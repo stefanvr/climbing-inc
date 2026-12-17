@@ -59,4 +59,4 @@ the auth domain from `.env.local`.
 
 Hosting serves `/__/auth/handler`. The service worker leaves `/__/` paths
 out of its navigation fallback (`navigateFallbackDenylist` in
-`vite.config.ts`); H5 checks this.
+`vite.config.ts`); A16 checks this.
