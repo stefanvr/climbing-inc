@@ -1,2 +1,9 @@
 WORK.md
 runs/
+node_modules/
+dist/
+dev-dist/
+*.log
+.firebase/
+.emulators/
+*.local
