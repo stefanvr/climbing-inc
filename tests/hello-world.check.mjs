@@ -26,10 +26,17 @@ const heading = () => page.getByRole("heading", { name: "Hello world" }).waitFor
 const signInBtn = () => page.getByRole("button", { name: "Sign in with Google" });
 const signOutBtn = () => page.getByRole("button", { name: "Sign out" });
 
-await check("H1", 'signed-out page shows "Hello world" and "Sign in with Google"', async () => {
-  await page.goto(URL_);
+// The signed-out state of H1: heading and sign-in button present; no "Sign out", no "Signed in as".
+const expectSignedOut = async () => {
   await heading();
   await signInBtn().waitFor(T);
+  if (await signOutBtn().count()) throw new Error('"Sign out" button visible in signed-out state');
+  if (await page.getByText(/Signed in as/).count()) throw new Error('"Signed in as" visible in signed-out state');
+};
+
+await check("H1", 'signed-out page shows "Hello world" and "Sign in with Google"', async () => {
+  await page.goto(URL_);
+  await expectSignedOut();
 });
 
 await check("H2", 'sign in through the emulator widget shows "Signed in as Test Climber" and "Sign out", no sign-in button', async () => {
@@ -53,9 +60,7 @@ await check("H3", "reload keeps the user signed in", async () => {
 
 await check("H4", "Sign out returns to the signed-out state", async () => {
   await signOutBtn().click();
-  await heading();
-  await signInBtn().waitFor(T);
-  if (await page.getByText(/Signed in as/).count()) throw new Error("still signed in");
+  await expectSignedOut();
 });
 
 await check("H5", 'manifest named "climbing-inc" is linked; a service worker controls the page after reload', async () => {
