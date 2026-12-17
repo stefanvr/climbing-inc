@@ -27,8 +27,14 @@ The real project id is `climbing-inc`. The app uses the demo project
 3. A production build (`npx vite build`) then uses the real project. The
    emulator connects only in the dev server, or when
    `VITE_AUTH_EMULATOR_HOST` is set.
-4. Deploy with Firebase Hosting (`firebase.json` serves `dist/` as a
-   single-page app). `.firebaserc` does not exist yet.
+4. Deploy with one command (type check, production build, Firebase Hosting):
+   `nix develop /etc/nixos#firebase -c npm run deploy`
+   The command refuses when `VITE_FIREBASE_PROJECT_ID` (environment or
+   `.env.local`) is missing or differs from the default project of
+   `.firebaserc`. It ignores `VITE_AUTH_EMULATOR_HOST`. `firebase.json`
+   serves `dist/` as a single-page app. Log in first with `firebase login`.
+5. Check the deploy command without a deploy (a stub replaces `firebase`):
+   `nix develop /etc/nixos#firebase -c node tests/deploy.check.mjs`
 
 ## Sign-in by redirect
 
