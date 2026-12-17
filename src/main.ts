@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut, type User } from "firebase/auth";
 import { auth } from "./firebase";
 import { registerSW } from "virtual:pwa-register";
 
@@ -26,10 +26,14 @@ function render(user: User | null): void {
     items.push(p, button("Sign out", () => void signOut(auth)));
   } else {
     // PROVISIONAL: hello-world wording, not settled by the user
-    items.push(button("Sign in with Google", () => void signInWithPopup(auth, new GoogleAuthProvider())));
+    items.push(button("Sign in with Google", () => void signInWithRedirect(auth, new GoogleAuthProvider())));
   }
   root.replaceChildren(...items);
 }
+
+// After the return from the sign-in page, onAuthStateChanged reports the user.
+// A failed sign-in shows in the console only.
+getRedirectResult(auth).catch((e) => console.error("Sign-in by redirect failed:", e));
 
 // While the auth state is unknown, the page shows neither button.
 onAuthStateChanged(auth, render);

@@ -29,3 +29,25 @@ The real project id is `climbing-inc`. The app uses the demo project
    `VITE_AUTH_EMULATOR_HOST` is set.
 4. Deploy with Firebase Hosting (`firebase.json` serves `dist/` as a
    single-page app). `.firebaserc` does not exist yet.
+
+## Sign-in by redirect
+
+The button sends the page to the Google sign-in and back
+(`signInWithRedirect`); `getRedirectResult` handles the return. An
+installed PWA on a phone handles a popup badly.
+
+Browsers that block third-party storage need one of the options in
+[Best practices for using signInWithRedirect](https://firebase.google.com/docs/auth/web/redirect-best-practices).
+This app uses option 1: the app's own domain is the `authDomain`. Hosting
+serves the app at `https://climbing-inc.web.app`. Two steps for the user:
+
+1. Set `VITE_FIREBASE_AUTH_DOMAIN=climbing-inc.web.app` in `.env.local`.
+   No code change is needed.
+2. In the Google Cloud console, add
+   `https://climbing-inc.web.app/__/auth/handler` as an authorized redirect
+   URI of the OAuth web client. Confirm that `climbing-inc.web.app` is in
+   the Firebase console list of authorized domains.
+
+Hosting serves `/__/auth/handler`. The service worker leaves `/__/` paths
+out of its navigation fallback (`navigateFallbackDenylist` in
+`vite.config.ts`); H5 checks this.

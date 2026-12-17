@@ -6,6 +6,9 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false,
+      // Firebase Hosting serves the sign-in handler under /__/auth/. The
+      // service worker must not answer those navigations with index.html.
+      workbox: { navigateFallbackDenylist: [/^\/__\//] },
       manifest: {
         // PROVISIONAL: hello-world wording, not settled by the user
         name: "climbing-inc",
