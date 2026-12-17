@@ -1,4 +1,4 @@
-# training-inc
+# climbing-inc
 
 The project layer. The personal layer applies unless a rule here overrides it.
 Each item has a status: `given`, `proposed`, `open` or `locked`.
@@ -22,7 +22,9 @@ The active roles, one line each. Library roles are in
 ## Constraints
 
 - Stack: Vite and TypeScript. `locked`
-- Firebase: a new Firebase project, created by the user. `locked`
+- Firebase: the project `climbing-inc`, created by the user. `locked`
+- Names: the project, the Firebase project and the GitHub repository are
+  `climbing-inc`; only the local folder is `training-inc`. `locked`
 - Sign-in: Google sign-in through Firebase Authentication. `locked`
 - Other constraints: `open`
 
