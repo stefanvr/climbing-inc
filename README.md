@@ -48,6 +48,9 @@ serves the app at `https://climbing-inc.web.app`. Two steps for the user:
    URI of the OAuth web client. Confirm that `climbing-inc.web.app` is in
    the Firebase console list of authorized domains.
 
+After both steps, build and deploy again (`npm run deploy`). The build reads
+the auth domain from `.env.local`.
+
 Hosting serves `/__/auth/handler`. The service worker leaves `/__/` paths
 out of its navigation fallback (`navigateFallbackDenylist` in
 `vite.config.ts`); H5 checks this.
