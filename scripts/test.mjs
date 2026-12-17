@@ -9,7 +9,7 @@ const run = (cmd, args, env = {}) =>
 if (run("npx", ["tsc", "--noEmit"]) !== 0) process.exit(1);
 if (run("npx", ["vite", "build"], { VITE_AUTH_EMULATOR_HOST: AUTH_HOST }) !== 0) process.exit(1);
 
-const inner = "nix develop /etc/nixos#browser -c node tests/hello-world.check.mjs";
+const inner = "nix develop /etc/nixos#browser -c node tests/app-shell.check.mjs";
 process.exit(
   run("firebase", ["emulators:exec", "--only", "auth", "--project", "demo-climbing-inc", inner]),
 );
