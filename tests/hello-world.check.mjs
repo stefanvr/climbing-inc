@@ -39,18 +39,23 @@ await check("H1", 'signed-out page shows "Hello world" and "Sign in with Google"
   await expectSignedOut();
 });
 
-await check("H2", 'sign in through the emulator widget shows "Signed in as Test Climber" and "Sign out", no sign-in button', async () => {
-  const popupP = page.waitForEvent("popup", T);
+await check("H2", 'sign in by redirect through the emulator widget shows "Signed in as Test Climber" and "Sign out", no sign-in button', async () => {
+  let popups = 0;
+  context.on("page", (p) => { if (p !== page) popups++; });
   await signInBtn().click();
-  const popup = await popupP;
-  await popup.getByText("Add new account").click();
-  await popup.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
-  await popup.locator("#display-name-input").fill("Test Climber");
-  await popup.locator("#email-input").fill("test@example.com");
-  await popup.getByRole("button", { name: /sign in with/i }).click();
+  // The page itself navigates to the emulator auth widget.
+  await page.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
+  await page.getByText("Add new account").click();
+  await page.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
+  await page.locator("#display-name-input").fill("Test Climber");
+  await page.locator("#email-input").fill("test@example.com");
+  await page.getByRole("button", { name: /sign in with/i }).click();
+  // The widget sends the page back to the app.
+  await page.waitForURL(URL_ + "**", T);
   await page.getByText("Signed in as Test Climber").waitFor(T);
   await signOutBtn().waitFor(T);
   if (await signInBtn().count()) throw new Error("sign-in button still visible");
+  if (popups) throw new Error(`${popups} popup window(s) opened`);
 });
 
 await check("H3", "reload keeps the user signed in", async () => {
@@ -72,6 +77,15 @@ await check("H5", 'manifest named "climbing-inc" is linked; a service worker con
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, T);
+});
+
+await check("H5", "the service worker does not answer /__/auth/handler navigations with index.html", async () => {
+  const sw = await (await page.request.get(new URL("sw.js", URL_).href)).text();
+  const m = sw.match(/denylist:\s*\[([^\]]*)\]/);
+  if (!m) throw new Error("sw.js has no navigation denylist");
+  const re = new RegExp(m[1].trim().replace(/^\/|\/[a-z]*$/g, ""));
+  if (!re.test("/__/auth/handler")) throw new Error("denylist does not match /__/auth/handler");
+  if (re.test("/")) throw new Error("denylist matches the app root");
 });
 
 await browser.close();
