@@ -1,0 +1,33 @@
+# climbing-inc
+
+The project layer. The personal layer applies unless a rule here overrides it.
+Each item has a status: `given`, `proposed`, `open` or `locked`.
+
+## Purpose
+
+- A Firebase progressive web app for climbing and fitness training. It
+  carries the product of `~/projects/climber-inc` forward. `given`
+- The app grows concept by concept from the training-inc proof of concept
+  (the final copy of the experiment). Then the needed material of climber-inc
+  moves in. `given`
+- More purpose: `open`
+
+## Roles
+
+The active roles, one line each. Library roles are in
+`~/factory/harness/roles/`; this project's own roles are in `roles/`.
+
+- `open`
+
+## Constraints
+
+- Stack: Vite and TypeScript. `locked`
+- Firebase: the project `climbing-inc`, created by the user. `locked`
+- Names: the project, the Firebase project and the GitHub repository are
+  `climbing-inc`; only the local folder is `training-inc`. `locked`
+- Sign-in: Google sign-in through Firebase Authentication. `locked`
+- Other constraints: `open`
+
+## Desk
+
+- The personal desk (`~/factory/harness/skills/queue`). A project desk comes later.
