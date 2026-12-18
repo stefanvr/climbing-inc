@@ -108,7 +108,7 @@ await check("A1", 'while the auth state is unknown the page shows "Signing in…
   await context.close();
 });
 
-await check("A2", "signed-out page shows the app name, one line and the sign-in button, no menu", async () => {
+await check("A2", "signed-out page shows the app name, one line, the sign-in button and the five groups unmarked with no sub-row", async () => {
   const { context, page } = await fresh();
   await page.goto(URL_);
   await expectSignedOut(page);
@@ -261,16 +261,25 @@ await check("A24", "signed out, Catalog opens directly with its views and the ba
   await context.close();
 });
 
-await check("A25", "signed out, a private view shows the sign-in screen with the line for that view", async () => {
+await check("A25", "signed out, a private view marks its group, shows an empty sub-row and the sign-in screen with the line for the group", async () => {
   const { context, page } = await fresh();
-  for (const [hash, label, group] of [["#today", "Today", "Track"], ["#profile", "Profile", "Basecamp"], ["#strategy", "Strategy", "Plan"], ["#stats", "Stats", "Analyse"]]) {
+  const subHeight = () => page.evaluate(() => Math.round(document.querySelector("nav.top .row.sub")?.getBoundingClientRect().height ?? -1));
+  await page.goto(URL_ + "#training");
+  await page.reload();
+  await page.getByRole("heading", { name: "Training", level: 1 }).waitFor(T);
+  const withItems = await subHeight();
+  for (const [hash, group] of [["#today", "Track"], ["#profile", "Basecamp"], ["#strategy", "Plan"], ["#plan", "Plan"], ["#stats", "Analyse"], ["#analyse", "Analyse"]]) {
     await page.goto(URL_ + hash);
     await page.reload();
     await signInBtn(page).waitFor(T);
-    await page.getByText(`Sign in to see ${label}.`, { exact: true }).waitFor(T);
+    await page.getByText(`Sign in to see ${group}.`, { exact: true }).waitFor(T);
     await page.getByRole("heading", { name: APP_NAME, level: 1 }).waitFor(T);
     await expectMenu(page);
-    if (await page.getByRole("navigation").locator(".row.main a.in-group").innerText() !== group) throw new Error(`${hash}: group`);
+    const nav = page.getByRole("navigation");
+    if (await nav.locator(".row.main a.in-group").innerText() !== group) throw new Error(`${hash}: group`);
+    if (await nav.locator(".row.sub").count() !== 1) throw new Error(`${hash}: no sub-row`);
+    if (await nav.locator(".row.sub a").count()) throw new Error(`${hash}: sub-row has items`);
+    if (await subHeight() !== withItems) throw new Error(`${hash}: sub-row height ${await subHeight()}, with items ${withItems}`);
     if (await page.getByText(/comes in a later version/).count()) throw new Error(`${hash}: view content visible`);
   }
   await context.close();
@@ -279,7 +288,7 @@ await check("A25", "signed out, a private view shows the sign-in screen with the
 await check("A26", "after sign-in the user lands on the view picked while signed out", async () => {
   const { context, page } = await fresh();
   await page.goto(URL_ + "#strategy");
-  await page.getByText("Sign in to see Strategy.").waitFor(T);
+  await page.getByText("Sign in to see Plan.").waitFor(T);
   await signIn(page);
   await page.getByRole("heading", { name: "Strategy", level: 1 }).waitFor(T);
   if (new URL(page.url()).hash !== "#strategy") throw new Error(`hash is ${new URL(page.url()).hash}`);
@@ -429,7 +438,7 @@ await check("A13", 'Sign out returns to the signed-out page with "You are signed
   await page.getByRole("heading", { name: "Training", level: 1 }).waitFor(T);
   if (await page.getByText("You are signed out.").count() && (await page.getByText("You are signed out.").innerText())) throw new Error("note still shows on a Catalog view");
   await page.getByRole("navigation").getByRole("link", { name: "Basecamp" }).click();
-  await page.getByText("Sign in to see Profile.").waitFor(T);
+  await page.getByText("Sign in to see Basecamp.").waitFor(T);
   if ((await page.locator('[role="status"]').first().innerText()).trim()) throw new Error("note came back on the next sign-in screen");
 });
 

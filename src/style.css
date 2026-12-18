@@ -96,3 +96,4 @@ h1:focus, .alert:focus { outline: none; }
 .alert:empty, .status-line:empty { border: 0; padding: 0; margin: 0; }
 .loading .status-line { margin: 0; color: var(--fg); }
 .see { margin: -12px 0 24px; font-weight: 500; }
+nav.top .row.sub.no-items { min-height: 41px; }

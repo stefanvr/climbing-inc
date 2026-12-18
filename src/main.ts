@@ -107,14 +107,15 @@ function renderBarPlain(): void {
 }
 
 // A null route marks nothing and shows no sub-row: the signed-out start page.
-function renderNav(route: string | null): void {
+// emptySub: the sub-row shows with no items (a private group, signed out).
+function renderNav(route: string | null, emptySub = false): void {
   const cur = route === null ? null : groupOf(route);
   const main = el("div", { class: "row main" }, GROUPS.map((g) => {
     const a = el("a", { href: "#" + firstRoute(g) }, [g.label]);
     if (g === cur) a.className = "in-group";
     return a;
   }));
-  const sub = el("div", { class: "row sub" }, (cur?.views ?? []).map((v) => {
+  const sub = el("div", { class: emptySub ? "row sub no-items" : "row sub" }, (emptySub ? [] : cur?.views ?? []).map((v) => {
     const a = el("a", { href: "#" + v.id }, [v.label]);
     if (v.id === route) a.setAttribute("aria-current", "page");
     return a;
@@ -159,14 +160,14 @@ function render(focus: Focus = null): void {
   statusEl.textContent = ""; // the text comes back through applyLive, after the screen is in place
   if (state.user) return renderSignedIn(state.user);
   const route = routeFromHash(location.hash);
-  renderNav(namesView(location.hash) ? route : null);
+  renderNav(namesView(location.hash) ? route : null, namesView(location.hash) && !isPublic(route));
   if (isPublic(route)) {
     app.replaceChildren(...viewEmpty(viewLabel(route)));
     document.title = `${viewLabel(route)} · ${APP_NAME}`;
     return;
   }
   // S2, S3, S4, S6; a private view adds the line for it
-  const see = namesView(location.hash) ? [el("p", { class: "see" }, [`Sign in to see ${viewLabel(route)}.`])] : [];
+  const see = namesView(location.hash) ? [el("p", { class: "see" }, [`Sign in to see ${groupOf(route).label}.` /* PROVISIONAL: the line names the group */])] : [];
   const b = el("button", { class: "primary" }, [state.opening ? "Opening Google…" : "Sign in with Google"]) as HTMLButtonElement;
   b.disabled = state.opening;
   b.onclick = startSignIn;
