@@ -20,7 +20,7 @@ const line = (label: string, text: string): El => el("p", {}, [el("span", { clas
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.fromEntries(list.map((r) => [r.id, r]));
 
-// Display labels of the concept (concept/catalog.md); the data holds lowercase ids.
+// Display labels of the concept (concept/01-catalog.md); the data holds lowercase ids.
 const SKILL_TYPE: Record<string, string> = { feet: "FEET", body: "BODY", move: "MOVE" };
 const LEVEL: Record<string, string> = { beginner: "Beginner · up to 5b", intermediate: "Intermediate · 5c–6b", advanced: "Advanced · 6b+" };
 const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];

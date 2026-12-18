@@ -12,7 +12,7 @@ registerSW({ immediate: true });
 
 // PROVISIONAL: app name
 const APP_NAME = "climbing-inc";
-// PROVISIONAL: the one line on what the app does (from concept/00.training-inc.md in the inbox)
+// PROVISIONAL: the one line on what the app does (from concept/00-training-inc.md)
 const TAGLINE = "A climbing training companion that helps you build, follow and understand your training.";
 
 const bar = document.getElementById("bar")!;

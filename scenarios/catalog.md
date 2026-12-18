@@ -1,6 +1,6 @@
 # Scenarios: catalog
 
-The Catalog group shows the two catalogs of `concept/catalog.md`, from
+The Catalog group shows the two catalogs of `concept/01-catalog.md`, from
 `data/catalog/`. The data is bundled into the app build. Catalog is public:
 signed out, its views open directly (`app-shell.md`, A24). The scenarios
 are numbered C1 and up. The shell rules V5 (no horizontal scroll at 375 px)
