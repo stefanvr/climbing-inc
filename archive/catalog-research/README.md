@@ -5,7 +5,7 @@ The concept, the glossary, the scenarios and `data/catalog` own the rules of
 training-inc. When this archive and those documents disagree, they win.
 
 The app build, the checks and the deploy do not read this folder. The folder
-lies outside `src`, the TypeScript include list is `["src", "vite.config.ts"]`,
+lies outside `app/src`, the TypeScript include list is `["src", "vite.config.ts"]`,
 Vite bundles only imported files, and Firebase Hosting serves `dist/`.
 
 ## Sources

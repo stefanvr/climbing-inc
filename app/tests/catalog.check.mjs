@@ -8,7 +8,7 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const URL_ = "http://127.0.0.1:4174/";
-const DATA = new URL("../data/catalog/", import.meta.url).pathname;
+const DATA = new URL("../../data/catalog/", import.meta.url).pathname;
 const training = JSON.parse(readFileSync(DATA + "training-catalog.json", "utf8"));
 const fitness = JSON.parse(readFileSync(DATA + "fitness-catalog.json", "utf8"));
 
