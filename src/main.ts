@@ -1,7 +1,7 @@
 import "./style.css";
 import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut, type User } from "firebase/auth";
 import { auth } from "./firebase";
-import { GROUPS, firstRoute, groupOf, routeFromHash, viewLabel } from "./routes";
+import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLabel } from "./routes";
 import { describeSignInError, type SignInProblem } from "./signin-error";
 import { registerSW } from "virtual:pwa-register";
 
@@ -58,7 +58,25 @@ function applyLive(): void {
   pendingFocus = null;
 }
 
+// The hash of the view picked while signed out survives the trip to Google.
+const RETURN_KEY = "climbing-inc.returnHash";
+function rememberHash(): void {
+  try {
+    if (namesView(location.hash)) sessionStorage.setItem(RETURN_KEY, location.hash);
+    else sessionStorage.removeItem(RETURN_KEY);
+  } catch { /* storage blocked: the user lands on the default view */ }
+}
+function restoreHash(): void {
+  try {
+    const h = sessionStorage.getItem(RETURN_KEY);
+    if (h === null) return;
+    sessionStorage.removeItem(RETURN_KEY);
+    if (!namesView(location.hash)) history.replaceState(null, "", location.pathname + location.search + h);
+  } catch { /* storage blocked */ }
+}
+
 function startSignIn(): void {
+  rememberHash();
   state.opening = true;
   state.problem = null;
   state.signedOutNote = false;
@@ -74,7 +92,9 @@ function startSignIn(): void {
 function startSignOut(): void {
   state.signOutError = false;
   signOut(auth).then(
-    () => { state.problem = null; state.signedOutNote = true; render("heading"); },
+    () => { state.problem = null; state.signedOutNote = true;
+      history.replaceState(null, "", location.pathname + location.search); // back to the start page
+      render("heading"); },
     (e) => { console.error("Sign-out failed:", e); state.signOutError = true; render("alert"); },
   );
 }
@@ -129,20 +149,28 @@ function render(focus: Focus = null): void {
   if (!state.authKnown || !state.redirectKnown) {
     // S1
     renderBarPlain();
+    statusEl.textContent = "Signing in…";
     app.replaceChildren(el("div", { class: "loading" }, [el("span", { class: "spinner", "aria-hidden": "true" }), statusEl]));
     return;
   }
+  statusEl.textContent = ""; // the text comes back through applyLive, after the screen is in place
   if (state.user) return renderSignedIn(state.user);
-  // S2, S3, S4, S6
-  renderBarPlain();
+  const route = routeFromHash(location.hash);
+  renderNav(route);
+  if (isPublic(route)) {
+    app.replaceChildren(...viewEmpty(viewLabel(route)));
+    document.title = `${viewLabel(route)} · ${APP_NAME}`;
+    return;
+  }
+  // S2, S3, S4, S6; a private view adds the line for it
+  const see = namesView(location.hash) ? [el("p", { class: "see" }, [`Sign in to see ${viewLabel(route)}.`])] : [];
   const b = el("button", { class: "primary" }, [state.opening ? "Opening Google…" : "Sign in with Google"]) as HTMLButtonElement;
   b.disabled = state.opening;
   b.onclick = startSignIn;
-  app.replaceChildren(el("h1", {}, [APP_NAME]), el("p", { class: "tagline" }, [TAGLINE]), statusEl, alertEl, b);
+  app.replaceChildren(el("h1", {}, [APP_NAME]), el("p", { class: "tagline" }, [TAGLINE]), ...see, statusEl, alertEl, b);
 }
 
 window.addEventListener("hashchange", () => {
-  if (!state.user) return;
   state.signOutError = false;
   render("heading");
 });
@@ -165,7 +193,7 @@ getRedirectResult(auth)
 onAuthStateChanged(auth, (user) => {
   state.authKnown = true;
   state.user = user;
-  if (user) { state.problem = null; state.signedOutNote = false; state.signOutError = false; state.opening = false; focusAfter = null; }
+  if (user) { restoreHash(); state.problem = null; state.signedOutNote = false; state.signOutError = false; state.opening = false; focusAfter = null; }
   render();
 });
 

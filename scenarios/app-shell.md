@@ -26,7 +26,7 @@ out, they show the sign-in screen. The app name
 - **A17** Given a signed-in user on Basecamp › Profile, and a sign-out that fails. When the user presses "Sign out", then an alert "Sign-out did not work. Try again." shows above the button, focus is on the alert, and the user stays signed in. When the user opens another view and returns, the alert has no text.
 - **A18** Given a page taller than the window. When the user scrolls down, then the top bar stays at the top of the window.
 - **A19** Given the button reads "Opening Google…". When the browser restores the page from the back-forward cache (`pageshow`, persisted), then the button is enabled and reads "Sign in with Google".
-- **A20** Given a failed redirect result that arrives after the user is signed in. Then the page shows no alert while signed in, and none after a later sign-out.
+- **A20** (the race itself cannot be built with the emulator; the check proves the outcome) Given a failed redirect result that arrives after the user is signed in. Then the page shows no alert while signed in, and none after a later sign-out.
 - **A21** Given a signed-in user. When the user activates a menu link, then focus moves to the h1 of the new view. When the user presses "Sign out", then focus moves to the h1 of the sign-in screen. (A failed sign-in moves focus to the alert: A4, A6.)
 - **A22** The alert and the status line are live regions that stay in the page and receive their text (checked in A17 and A13).
 - **A24** Given a signed-out visitor. When the hash is `#training` or `#fitness`, then the page opens that Catalog view with "<View> comes in a later version.", the top bar shows the five groups, and no sign-in button shows.

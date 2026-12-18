@@ -31,3 +31,14 @@ export function firstRoute(g: Group): string {
 export function viewLabel(route: string): string {
   return groupOf(route).views.find((v) => v.id === route)?.label ?? groupOf(route).label;
 }
+
+// True when the hash names a view (an alias counts). An empty or unknown hash opens the default view.
+export function namesView(hash: string): boolean {
+  const r = hash.replace(/^#/, "");
+  return r === "plan" || r === "analyse" || ROUTES.includes(r);
+}
+
+// Catalog is public: signed out, its views open directly. The other groups need a sign-in.
+export function isPublic(route: string): boolean {
+  return groupOf(route).id === "catalog";
+}
