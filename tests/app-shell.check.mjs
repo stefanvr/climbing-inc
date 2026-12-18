@@ -285,6 +285,28 @@ await check("A25", "signed out, a private view marks its group, shows an empty s
   await context.close();
 });
 
+await check("A29", "the main row sizes each button by its text up to 600 px and has equal buttons at 1024 px", async () => {
+  for (const width of [360, 412, 600, 1024]) {
+    const { context, page } = await fresh({ viewport: { width, height: 800 } });
+    await page.goto(URL_);
+    await signInBtn(page).waitFor(T);
+    const m = await page.evaluate(() => [...document.querySelectorAll("nav.top .row.main a")].map((a) => {
+      const r = document.createRange();
+      r.selectNodeContents(a);
+      return { button: a.getBoundingClientRect().width, text: r.getBoundingClientRect().width };
+    }));
+    if (m.length !== 5) throw new Error(`${width}: ${m.length} buttons`);
+    if (width === 1024) {
+      if (Math.max(...m.map((x) => x.button)) - Math.min(...m.map((x) => x.button)) > 1) throw new Error(`${width}: unequal buttons ${m.map((x) => x.button.toFixed(1))}`);
+    } else {
+      const spare = m.map((x) => x.button - x.text);
+      if (m.some((x) => x.text > x.button + 0.01)) throw new Error(`${width}: label wider than button ${JSON.stringify(m)}`);
+      if (Math.max(...spare) - Math.min(...spare) > 1) throw new Error(`${width}: spare ${spare.map((x) => x.toFixed(1))}`);
+    }
+    await context.close();
+  }
+});
+
 await check("A26", "after sign-in the user lands on the view picked while signed out", async () => {
   const { context, page } = await fresh();
   await page.goto(URL_ + "#strategy");
