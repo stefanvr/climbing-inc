@@ -212,7 +212,7 @@ await check("C10", "a levels set shows its exercises in the groups beginner, int
   await p.close();
 });
 
-await check("F1", "Fitness section headings are 16 px, muted, uppercase, with no top border; the view title keeps its rule", async () => {
+await check("C13", "Fitness section headings are 16 px, muted, uppercase, with no top border; the view title keeps its rule", async () => {
   await open("#fitness");
   const muted = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--muted)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
   const st = await page.evaluate(() => [...document.querySelectorAll("#app > h2, #app div.group > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));

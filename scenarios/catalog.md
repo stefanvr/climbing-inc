@@ -37,6 +37,9 @@ The check is `tests/catalog.check.mjs`; C11 is `tests/catalog-data.check.mjs`.
   "per hand" when the exercise is per side, such as "Seconds per hand". An
   exercise without a unit shows no unit line. A warm-up exercise also shows
   its suggested dose.
+- **C13** Given Fitness. When it shows, then its section headings (Side
+  quests and the exercise types) are small, muted and uppercase, with no rule
+  above them, as in the proof of concept. The view title keeps its rule.
 - **C9** Given a side quest set with form ladder. When Fitness shows, then a
   ladder card shows the set title and its exercises in order, on one line of
   points. It shows no done or current step: that is climber data.
