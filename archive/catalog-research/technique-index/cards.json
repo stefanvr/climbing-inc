@@ -1,0 +1,44 @@
+{
+  "current": 1,
+  "steps": [
+    {
+      "step": 1,
+      "date": "Tuesday 15 Dec",
+      "items": [
+        {
+          "id": "FOOT-001",
+          "name": "Silent feet",
+          "your_words": "\"silent feel\"",
+          "drill": "warm-up silent feet. Place every foot quietly through the warm-up. Then press each foot harder than feels needed and drop to the right pressure.",
+          "look_at": [
+            "\"Soft, well thought out foot placement.\"",
+            "\"Silent, precise foot placements.\"",
+            "\"Foot placed firmly.\""
+          ],
+          "faults": [
+            "Going too light to stay quiet, which builds poor habits.",
+            "Readjusting the foot, which wastes energy."
+          ],
+          "check": "one easy route with no audible foot placement and no re-placed foot.",
+          "check_status": "locked"
+        },
+        {
+          "id": "FOOT-002",
+          "name": "Watch your feet",
+          "your_words": "\"watch you feet\"",
+          "drill": "the silent-feet warm-up with the eyes on each foot.",
+          "look_at": [
+            "\"Watch the foot land, then look up.\"",
+            "\"Feet first.\""
+          ],
+          "faults": [
+            "Relying on the arms and ignoring the feet.",
+            "Looking at the foot for too long before the move."
+          ],
+          "check": "one easy route, eyes on each foothold until the foot weights it.",
+          "check_status": "locked"
+        }
+      ]
+    }
+  ]
+}
