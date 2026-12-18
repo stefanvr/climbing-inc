@@ -1,0 +1,4719 @@
+{
+ "meta": {
+  "title": "Technique Index",
+  "research_date": "2026-12-12",
+  "scale": "French",
+  "stage_scale": {
+   "beginner": "typically needed up to 5b",
+   "intermediate": "5c–6b",
+   "advanced": "6b+ and up"
+  }
+ },
+ "entries": [
+  {
+   "id": "MOV-001",
+   "name": "Feet → turn/hip → stable position → reach",
+   "aliases": [
+    "turn/hip"
+   ],
+   "category": "movement",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: a basic order for any reach, but sequencing becomes critical on steeper terrain at 5c and up.",
+   "description": "A movement order. Feet set first, hips turn toward the wall, the body settles, then the hand reaches. The order is the climber's sequence. ClimbStrong says the torso should move toward the target, using hips and toes.",
+   "description_mark": "S",
+   "your_input": "“feet, turn/hip, reach”; look at the feet and move the hand only after the hip is stable.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-002",
+    "MOV-002"
+   ],
+   "next": [
+    "BODY-003",
+    "BODY-002",
+    "FOOT-004"
+   ],
+   "drills": [
+    {
+     "text": "Hip shapes: climb an easy problem square-hipped, then with a backstep, and compare.",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    },
+    {
+     "text": "Feet-first ladder: on an easy route, pause after each foot set before any hand move.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Reaching before the feet set and the hips turn.",
+     "mark": "I"
+    },
+    {
+     "text": "Turning the hips without moving the feet first.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Feet, then hips, then hand.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Settle, then reach.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+     "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+    },
+    {
+     "title": "Crux Coach (silent-feet.html)",
+     "url": "https://cruxcoach.vercel.app/train/lessons/silent-feet.html"
+    },
+    {
+     "title": "The Climbing Lab (?m=1)",
+     "url": "https://theclimbinglab.blogspot.com/2011/10/silent-killer.html?m=1"
+    }
+   ],
+   "description_basis": "S ClimbStrong",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "MOV-002",
+   "name": "Weight transfer and balance",
+   "aliases": [
+    "balance",
+    "centre of gravity shift"
+   ],
+   "category": "movement",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: needed early on slab and vertical terrain.",
+   "description": "Moving the body's centre of mass over the feet before a reach. ClimbStrong says the centre of gravity should shift toward the target with hips and toes. Keeping weight over the feet reduces arm load.",
+   "description_mark": "S",
+   "your_input": "three-point balance, with the free hand relaxed and the next reach made after balance is found.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-005"
+   ],
+   "next": [
+    "MOV-001",
+    "BODY-001",
+    "BODY-002"
+   ],
+   "drills": [
+    {
+     "text": "Simple triangle: move between an upright triangle and an inverted triangle, focusing on transitions.",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    },
+    {
+     "text": "Heavy feet: load the feet as much as possible, starting on big holds, then reduce hold size.",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Hanging off the arms instead of loading the feet.",
+     "mark": "S",
+     "basis": "S Send Edition"
+    },
+    {
+     "text": "Moving the hand before the centre of mass shifts.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Weight over your feet.\"",
+     "mark": "S",
+     "basis": "S Send Edition"
+    },
+    {
+     "text": "\"Move one limb at a time.\"",
+     "mark": "S",
+     "basis": "S Send Edition"
+    }
+   ],
+   "sources": [
+    {
+     "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+     "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+    },
+    {
+     "title": "Send Edition (?p=4740)",
+     "url": "https://sendedition.com/?p=4740"
+    }
+   ],
+   "description_basis": "S ClimbStrong; S Send Edition \"keep weight over your feet, not hanging off your arms\"",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "MOV-003",
+   "name": "Relaxed arms / long arms",
+   "aliases": [
+    "straight arms",
+    "long arms exercise"
+   ],
+   "category": "movement",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: basic efficiency habit from first routes.",
+   "description": "Keeping arms straight and relaxed where possible. Bent arms tire quickly, so the body should carry load. Search snippets (Mojagear, Movement Gyms, UKC) say the same. Not read.",
+   "description_mark": "I",
+   "your_input": "“long arms exercise”.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-002",
+    "MOV-002"
+   ],
+   "next": [
+    "TECH-004",
+    "BODY-003"
+   ],
+   "drills": [
+    {
+     "text": "No-hands climbing on an easy route, with feet doing the work.",
+     "mark": "I",
+     "basis": "I (search snippet)"
+    },
+    {
+     "text": "Straight-arm traverse on an easy wall.",
+     "mark": "I",
+     "basis": "I (search snippet)"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Bending the arms to pull instead of stepping up.",
+     "mark": "I"
+    },
+    {
+     "text": "Holding a bent arm when a hip turn would extend the reach.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Straighten, breathe, then move.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Step up, do not pull.\"",
+     "mark": "I",
+     "basis": "I (search snippet phrasing)"
+    }
+   ],
+   "sources": [],
+   "source_note": "Search snippets only (mojagear.com/?p=29271, movementgyms blog, ukclimbing.com id=12519 not read).",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "FOOT-001",
+   "name": "Silent feet",
+   "aliases": [
+    "silent feel"
+   ],
+   "category": "footwork",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: Crux Coach tags it beginner. Crux Coach also says it suits all levels up to world class.",
+   "description": "Placing each foot softly and precisely so it needs no readjustment. A noisy placement shows a poor placement.",
+   "description_mark": "S",
+   "your_input": "“silent feel”.",
+   "is_new": false,
+   "prereq": [],
+   "next": [
+    "FOOT-002",
+    "FOOT-004",
+    "FOOT-005"
+   ],
+   "drills": [
+    {
+     "text": "Warm-up silent feet: place every foot quietly through a full warm-up.",
+     "mark": "S",
+     "basis": "S Crux Coach"
+    },
+    {
+     "text": "Over-pressing: press each foot harder than feels needed, then drop to the right pressure.",
+     "mark": "S",
+     "basis": "S The Climbing Lab"
+    },
+    {
+     "text": "Combined drill: alternate silent feet and over-pressing in one session.",
+     "mark": "S",
+     "basis": "S The Climbing Lab"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Going too light to stay quiet, which builds poor habits.",
+     "mark": "S",
+     "basis": "S The Climbing Lab"
+    },
+    {
+     "text": "Readjusting feet, which wastes energy.",
+     "mark": "S",
+     "basis": "S Crux Coach"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Soft, well thought out foot placement.\"",
+     "mark": "S",
+     "basis": "S Crux Coach"
+    },
+    {
+     "text": "\"Silent, precise foot placements.\"",
+     "mark": "S",
+     "basis": "S Crux Coach"
+    },
+    {
+     "text": "\"Over-press.\"",
+     "mark": "S",
+     "basis": "S The Climbing Lab"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Crux Coach (silent-feet.html)",
+     "url": "https://cruxcoach.vercel.app/train/lessons/silent-feet.html"
+    },
+    {
+     "title": "The Climbing Lab (?m=1)",
+     "url": "https://theclimbinglab.blogspot.com/2011/10/silent-killer.html?m=1"
+    }
+   ],
+   "description_basis": "S Crux Coach; S The Climbing Lab",
+   "source_note": "Note: The Climbing Lab says indoor plastic holds are louder than rock.",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "FOOT-002",
+   "name": "Watch your feet",
+   "aliases": [
+    "watch you feet"
+   ],
+   "category": "footwork",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: The Climbing Lab names it a novice habit to fix.",
+   "description": "Looking at a foothold while placing the foot. It improves accuracy. Beginners often neglect the feet and rely on arm pulls.",
+   "description_mark": "I",
+   "your_input": "“watch you feet”.",
+   "is_new": false,
+   "prereq": [],
+   "next": [
+    "FOOT-001",
+    "FOOT-005",
+    "BODY-001"
+   ],
+   "drills": [
+    {
+     "text": "Silent-feet warm-up with eyes on each foot.",
+     "mark": "I",
+     "basis": "S Crux Coach; I"
+    },
+    {
+     "text": "Feet-only traverse on an easy wall, eyes on each foot.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Relying on arms and ignoring the feet.",
+     "mark": "S",
+     "basis": "S The Climbing Lab"
+    },
+    {
+     "text": "Looking at the foot for too long before the move.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Watch the foot land, then look up.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Feet first.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "The Climbing Lab (?m=1)",
+     "url": "https://theclimbinglab.blogspot.com/2011/10/silent-killer.html?m=1"
+    }
+   ],
+   "description_basis": "I; S The Climbing Lab",
+   "source_note": "Visual timing claim is (I).",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "FOOT-003",
+   "name": "Foot swap",
+   "aliases": [
+    "stepping through"
+   ],
+   "category": "footwork",
+   "stage": "intermediate",
+   "grade": "5c–6b",
+   "stage_note": "Intermediate. Typically needed 5c to 6b. Reason: needed when a route runs out of usable footholds.",
+   "description": "Changing which foot holds a foothold so the other foot can move.",
+   "description_mark": "I",
+   "your_input": "not yet listed.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-002",
+    "MOV-002"
+   ],
+   "next": [
+    "FOOT-006",
+    "TECH-009"
+   ],
+   "drills": [
+    {
+     "text": "Large-hold swap: swap feet on big footholds, then smaller ones.",
+     "mark": "I"
+    },
+    {
+     "text": "Swap-and-step: on an easy route, swap the foot on every second hold.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Swapping on a hold that cannot take two feet.",
+     "mark": "I"
+    },
+    {
+     "text": "Swapping without loading the free foot first.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Swap, then load.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Keep one foot quiet.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [],
+   "source_note": "No source was found for this entry.",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "FOOT-004",
+   "name": "Smearing",
+   "aliases": [
+    "smear"
+   ],
+   "category": "footwork",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate. Typically needed 5c to 6a, on slab. Reason: Sportrock calls it a guide-level skill and says people lack confidence.",
+   "description": "Standing on the rubber against friction, with no defined hold. Use the shoe-to-rock contact, and keep weight over the big toe.",
+   "description_mark": "S",
+   "your_input": "not yet listed.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-005",
+    "MOV-002"
+   ],
+   "next": [
+    "WALL-001",
+    "FOOT-005"
+   ],
+   "drills": [
+    {
+     "text": "Slab smear ladder: climb slab routes one grade below onsight, smearing only.",
+     "mark": "I"
+    },
+    {
+     "text": "Heel height test: smear a uniform slope with a low heel, then a scoop with a high heel.",
+     "mark": "S",
+     "basis": "S V-Diff Climbing"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pressing with the toe alone, not the rubber.",
+     "mark": "I"
+    },
+    {
+     "text": "Putting too much weight on a smear that is too small.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"You can smear an edge, but you can't edge a smear.\"",
+     "mark": "S",
+     "basis": "S V-Diff Climbing"
+    },
+    {
+     "text": "\"Low heel on uniform slope, high heel on scoops.\"",
+     "mark": "S",
+     "basis": "S V-Diff Climbing"
+    },
+    {
+     "text": "\"Press, do not stand.\"",
+     "mark": "S",
+     "basis": "S Sportrock"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Sportrock (basics-of-footwork)",
+     "url": "https://www.sportrock.com/amp/basics-of-footwork"
+    },
+    {
+     "title": "V-Diff Climbing (sport-technique-footwork)",
+     "url": "https://www.vdiffclimbing.com/sport-technique-footwork/"
+    }
+   ],
+   "description_basis": "S V-Diff Climbing",
+   "source_note": "Note: Sportrock says shoes can tear from smearing.",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "FOOT-005",
+   "name": "Edging (inside and outside edge)",
+   "aliases": [
+    "edging",
+    "inside edge",
+    "outside edge"
+   ],
+   "category": "footwork",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: standard foot use from the first routes.",
+   "description": "Standing on the edge of the shoe on a hold. Inside edge: the front of the shoe under the big toe. Outside edge: the shoe's outer edge under the little toe.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-002"
+   ],
+   "next": [
+    "FOOT-004",
+    "FOOT-007",
+    "TECH-008"
+   ],
+   "drills": [
+    {
+     "text": "Edge ladder: move only on inside edges, then only on outside edges, on one route.",
+     "mark": "I"
+    },
+    {
+     "text": "Toe-tug: on a small edge, curl the toes down to pull, then release.",
+     "mark": "S",
+     "basis": "S Sportrock"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Using the heel too high on a small edge, losing contact.",
+     "mark": "I"
+    },
+    {
+     "text": "Using the outside edge in downturned shoes, which is awkward.",
+     "mark": "I",
+     "basis": "I (search snippet of V-Diff Climbing-type advice)"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Inside of the toe, under the big toe.\"",
+     "mark": "S",
+     "basis": "S V-Diff Climbing"
+    },
+    {
+     "text": "\"Edge with the little toe for back-step.\"",
+     "mark": "S",
+     "basis": "S V-Diff Climbing"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Sportrock (basics-of-footwork)",
+     "url": "https://www.sportrock.com/amp/basics-of-footwork"
+    },
+    {
+     "title": "V-Diff Climbing (sport-technique-footwork)",
+     "url": "https://www.vdiffclimbing.com/sport-technique-footwork/"
+    }
+   ],
+   "description_basis": "S V-Diff Climbing; S Sportrock",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "FOOT-006",
+   "name": "High step",
+   "aliases": [
+    "high foot"
+   ],
+   "category": "footwork",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate. Typically needed 5c to 6a. Reason: needed when footholds sit high on steep and slab terrain.",
+   "description": "Placing one foot high, then moving weight onto it quickly, then stepping up. A slab source describes this (MasterClass, not read).",
+   "description_mark": "I",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-002",
+    "MOV-002"
+   ],
+   "next": [
+    "FOOT-003",
+    "MOV-001"
+   ],
+   "drills": [
+    {
+     "text": "Step-up ladder: on an easy route, place a high foot, then hand move only after weight shifts.",
+     "mark": "I"
+    },
+    {
+     "text": "Three feet, one hand: on an easy route, make three foot moves for each hand move.",
+     "mark": "I",
+     "basis": "I (forum snippet)"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Stepping high before the weight is set.",
+     "mark": "I"
+    },
+    {
+     "text": "Pulling with the arms instead of stepping up.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Find the high spot, shift, step.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Stand up, do not pull.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [],
+   "source_note": "MasterClass slab guide failed (403).",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "FOOT-007",
+   "name": "Toe hook",
+   "aliases": [],
+   "category": "footwork",
+   "stage": "intermediate",
+   "grade": "6a–6b",
+   "stage_note": "Intermediate. Typically needed 6a to 6b. Reason: search sources call hooks more advanced. Sportrock does not assign a grade.",
+   "description": "Hooking the top of the toes behind a hold, then flexing the foot toward you to lock it. The toe pulls and adds reach.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "FOOT-005",
+    "FOOT-001",
+    "BODY-001"
+   ],
+   "next": [
+    "TECH-006",
+    "BODY-004"
+   ],
+   "drills": [
+    {
+     "text": "Toe-hook drill: hook and release on large features, then smaller ones.",
+     "mark": "I",
+     "basis": "I (search snippet: \"hook drill\")"
+    },
+    {
+     "text": "Hook-and-hold: hook a hold, then hold the position for three seconds.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Hooking with the sole, not the toe top.",
+     "mark": "S",
+     "basis": "S Sportrock (Sportrock states the toe top)"
+    },
+    {
+     "text": "Overusing hooks in triple-strap shoes, which wear out fast.",
+     "mark": "S",
+     "basis": "S Sportrock"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Flex the foot towards you.\"",
+     "mark": "S",
+     "basis": "S Sportrock"
+    },
+    {
+     "text": "\"Tops of the toes behind the hold.\"",
+     "mark": "S",
+     "basis": "S Sportrock"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Sportrock (basics-of-footwork)",
+     "url": "https://www.sportrock.com/amp/basics-of-footwork"
+    },
+    {
+     "title": "V-Diff Climbing (sport-technique-footwork)",
+     "url": "https://www.vdiffclimbing.com/sport-technique-footwork/"
+    }
+   ],
+   "description_basis": "S Sportrock",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "BODY-001",
+   "name": "Three-point balance",
+   "aliases": [
+    "tripod position",
+    "three points of contact"
+   ],
+   "category": "body",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: basic stance for any balance move. Balance-heavy terrain asks for it from 5c.",
+   "description": "A stable stance on three points: two feet and one hand, or two hands and one foot. Move one limb while three hold you steady.",
+   "description_mark": "S",
+   "your_input": "let one hand go loose; reach only once balance is found.",
+   "is_new": false,
+   "prereq": [
+    "MOV-002",
+    "FOOT-001"
+   ],
+   "next": [
+    "BODY-002",
+    "BODY-004"
+   ],
+   "drills": [
+    {
+     "text": "Simple triangle: move between an upright triangle and an inverted triangle.",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    },
+    {
+     "text": "Tripod hold: on an easy route, pause in a three-point stance before each move.",
+     "mark": "S",
+     "basis": "S Send Edition"
+    },
+    {
+     "text": "Three-point hold timing: hold each stance for 3 seconds, then move.",
+     "mark": "I",
+     "basis": "I (inbox user drill)"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Moving before a stable base is set.",
+     "mark": "S",
+     "basis": "S Send Edition"
+    },
+    {
+     "text": "Hanging weight off the arms.",
+     "mark": "S",
+     "basis": "S Send Edition"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Home base between holds.\"",
+     "mark": "S",
+     "basis": "S Send Edition"
+    },
+    {
+     "text": "\"Move one limb at a time.\"",
+     "mark": "S",
+     "basis": "S Send Edition"
+    }
+   ],
+   "sources": [
+    {
+     "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+     "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+    },
+    {
+     "title": "Send Edition (?p=4740)",
+     "url": "https://sendedition.com/?p=4740"
+    },
+    {
+     "title": "Alpine Institute (body-position-and-finger-strength-training)",
+     "url": "https://www.alpineinstitute.com/body-position-and-finger-strength-training/"
+    }
+   ],
+   "description_basis": "S Send Edition",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "BODY-002",
+   "name": "Three-second hover",
+   "aliases": [
+    "hover",
+    "deadstop (dynamic variant)"
+   ],
+   "category": "body",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate. Typically needed 5c to 6a. Reason: ClimbStrong uses this drill 2 to 3 grades below onsight. Its pause length is 1 to 2 seconds in ClimbStrong, not 3.",
+   "description": "Pausing a hand or foot just above a hold before contact, to expose balance and control.",
+   "description_mark": "S",
+   "your_input": "same three-point balance exercise, but hover above the next hold for three seconds.",
+   "is_new": false,
+   "prereq": [
+    "BODY-001",
+    "MOV-002",
+    "FOOT-001"
+   ],
+   "next": [
+    "TECH-002"
+   ],
+   "drills": [
+    {
+     "text": "Hover hands and feet: on problems 2 to 3 grades below onsight, pause 1 to 2 seconds before each hold.",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    },
+    {
+     "text": "Deadstop: move quickly, then stop just above the hold to create tension.",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Hovering on a hold that is too hard, causing a fall.",
+     "mark": "I"
+    },
+    {
+     "text": "Holding the pause for too long, creating strain.",
+     "mark": "I",
+     "basis": "I (search snippet: \"shorten or omit the pause\" logic)"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Hover, then make contact.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Create tension before the move.\"",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    }
+   ],
+   "sources": [
+    {
+     "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+     "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+    }
+   ],
+   "description_basis": "S ClimbStrong",
+   "source_note": "Search snippets for the 3-second version (Gripped, The Climbing Doctor) not read.",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "BODY-003",
+   "name": "Hip rotation / twisting",
+   "aliases": [
+    "hip turn",
+    "hip in",
+    "turn/hip"
+   ],
+   "category": "body",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner. Typically needed up to 5b. Reason: basic for reach on vertical terrain.",
+   "description": "Turning the hip toward the wall so the reach extends. It also shifts load to the feet. ClimbStrong names square and backstepped hips.",
+   "description_mark": "S",
+   "your_input": "included in the remembered “turn/hip” sequence; whether it happens naturally is something to check.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-005",
+    "MOV-001"
+   ],
+   "next": [
+    "FOOT-003",
+    "TECH-008",
+    "TECH-005"
+   ],
+   "drills": [
+    {
+     "text": "Hip shapes: square-hipped, then backstepped, on one easy problem.",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    },
+    {
+     "text": "Hips-in ladder: turn the hip toward the wall on every move on an easy route.",
+     "mark": "I",
+     "basis": "I (search snippet)"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Reaching across with the far hip only.",
+     "mark": "I",
+     "basis": "I (search snippet)"
+    },
+    {
+     "text": "Turning the hips before the feet are set.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Hip to the wall.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Compare square, then turned.\"",
+     "mark": "S",
+     "basis": "S ClimbStrong"
+    }
+   ],
+   "sources": [
+    {
+     "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+     "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+    }
+   ],
+   "description_basis": "S ClimbStrong",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "BODY-004",
+   "name": "Flags (overview)",
+   "aliases": [
+    "flag",
+    "flagging",
+    "free leg"
+   ],
+   "category": "body",
+   "stage": "intermediate",
+   "grade": "5c–6b",
+   "stage_note": "Intermediate. Typically needed 5c to 6b. Reason: flags serve steeper and balance-heavy terrain.",
+   "description": "Using a free leg as a counterweight. Alpine Institute uses \"flag\" for the inside-edge stance with the free foot crossed in front or behind.",
+   "description_mark": "S",
+   "your_input": "outside flag used regularly; inside flag not used.",
+   "is_new": false,
+   "prereq": [
+    "BODY-001",
+    "BODY-003",
+    "FOOT-005"
+   ],
+   "next": [
+    "TECH-003",
+    "TECH-007",
+    "TECH-005"
+   ],
+   "drills": [
+    {
+     "text": "Flag or edge: on one route, choose outside edge when holds line up, flag when not.",
+     "mark": "S",
+     "basis": "S Alpine Institute"
+    },
+    {
+     "text": "Flag hold: hold a flag for 3 seconds on an easy route.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Flagging when the edge already works.",
+     "mark": "S",
+     "basis": "S Alpine Institute (Alpine Institute: use flag when holds do not line up)"
+    },
+    {
+     "text": "Using the free leg as a swing rather than a brace.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Brace the free foot against the rock.\"",
+     "mark": "S",
+     "basis": "S Alpine Institute"
+    },
+    {
+     "text": "\"Flag when the holds do not line up.\"",
+     "mark": "S",
+     "basis": "S Alpine Institute"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Alpine Institute (climbing-technique-outside-edge-flag-and-drop-knee)",
+     "url": "https://www.alpineinstitute.com/climbing-technique-outside-edge-flag-and-drop-knee/"
+    },
+    {
+     "title": "Sportrock (basics-of-footwork)",
+     "url": "https://www.sportrock.com/amp/basics-of-footwork"
+    }
+   ],
+   "description_basis": "S Alpine Institute",
+   "run": "tech-index-a"
+  },
+  {
+   "id": "HOLD-001",
+   "name": "Crimp (open, half, full)",
+   "aliases": [
+    "open hand",
+    "half crimp",
+    "full crimp",
+    "chisel",
+    "open crimp",
+    "bird-beak open crimp",
+    "open drag",
+    "three-finger drag"
+   ],
+   "category": "holds",
+   "stage": "beginner",
+   "grade": "from about 5a (full crimp 5c–6b)",
+   "stage_note": "Beginner for open and half crimp, needed from about 5a on small edges. Intermediate for full crimp on demanding small edges, 5c–6b.",
+   "description": "A grip on small edges with fingers bent at the first and second joints. Open hand keeps a minimal bend. Half crimp bends the first and second joints. Full crimp bends them and hyperextends the third, with the thumb over the index finger.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-005",
+    "FOOT-001",
+    "FOOT-002",
+    "BODY-001"
+   ],
+   "next": [
+    "HOLD-003",
+    "HOLD-004",
+    "TECH-004"
+   ],
+   "drills": [
+    {
+     "text": "Grip-switching on a long route: alternate full, half and open-drag grips to save energy.",
+     "mark": "S",
+     "basis": "S: climbing.com grip article"
+    },
+    {
+     "text": "Hang on a half crimp at easy load, then switch to open hand on the same edge.",
+     "mark": "I"
+    },
+    {
+     "text": "Climb a route with half crimp only, using full crimp only on the hardest hold.",
+     "mark": "I",
+     "basis": "I, from the \"use only when needed\" advice"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Defaulting to full crimp when half crimp or open hand works.",
+     "mark": "S",
+     "basis": "S: Movement Gyms; climbing.com physio"
+    },
+    {
+     "text": "Straightening the index finger on hard grades, which turns a half crimp into a chisel or open grip.",
+     "mark": "S",
+     "basis": "S: climbing.com grip article"
+    },
+    {
+     "text": "Hips far from the wall, which adds load to the hands. Get under the hold and bring the waist close.",
+     "mark": "S",
+     "basis": "S: Gripped hold article"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Open first, half next, full last.\"",
+     "mark": "I",
+     "basis": "I, from the sources' order of use"
+    },
+    {
+     "text": "\"Get under it, hips to the wall.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Keep the thumb beside, not pressing, unless the hold demands it.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Climbing (how-to-avoid-climbing-finger-injuries-according-to-a-physio)",
+     "url": "https://www.climbing.com/skills/training/how-to-avoid-climbing-finger-injuries-according-to-a-physio/?scope=anon"
+    },
+    {
+     "title": "Climbing (master-these-4-grip-techniques-for-safe-efficient-and-successful-sending)",
+     "url": "https://www.climbing.com/skills/master-these-4-grip-techniques-for-safe-efficient-and-successful-sending/?scope=anon"
+    },
+    {
+     "title": "Gripped (?p=34039)",
+     "url": "https://gripped.com/?p=34039"
+    },
+    {
+     "title": "Movement Gyms (how-to-use-common-climbing-holds)",
+     "url": "https://movementgyms.com/blog/how-to-use-common-climbing-holds/"
+    },
+    {
+     "title": "Lattice Training (why-do-we-train-half-crimp)",
+     "url": "https://latticetraining.com/blog/why-do-we-train-half-crimp"
+    }
+   ],
+   "description_basis": "S: climbing.com physio article",
+   "notes": [
+    {
+     "text": "Full crimp puts the most stress on tendons and pulleys. Open hand loads them less. Coaches advise open hand and half crimp for most climbing and full crimp only when needed.",
+     "mark": "S",
+     "basis": "S: climbing.com physio article; Movement Gyms",
+     "label": "Finger-load note"
+    },
+    {
+     "text": "Lattice says open hand biases load to the long flexors and away from intrinsic muscles. Lattice says full crimp has excessive DIP stress. These are company claims with no cited study. Its test data (3,484 climbers) shows open-hand testers scored higher at V1–V4 and converged by V12+.",
+     "mark": "S",
+     "basis": "S: Lattice blog, company data, not peer-reviewed",
+     "label": "Finger-load conflict"
+    }
+   ],
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-002",
+   "name": "Sloper",
+   "aliases": [
+    "sloper pinch"
+   ],
+   "category": "holds",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a. Slopers feel easier to hold than they are to pull on.",
+   "description": "A rounded or sloping hold with no edge. Grip relies on friction and open hand.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-001",
+    "BODY-001",
+    "FOOT-005"
+   ],
+   "next": [
+    "HOLD-003",
+    "WALL-003"
+   ],
+   "drills": [
+    {
+     "text": "Sloper traverse on an easy wall, open hands, quiet feet.",
+     "mark": "I"
+    },
+    {
+     "text": "Sloper-to-jug switch: hold a sloper, then move to a jug, keeping the same body position.",
+     "mark": "I"
+    },
+    {
+     "text": "Hang on a sloper with feet smearing on low-angle wall, then move hands.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Failing to get under the hold, which strains shoulders and wrists.",
+     "mark": "S",
+     "basis": "S: Gripped hold article"
+    },
+    {
+     "text": "Pulling with the arms instead of driving from feet and hips.",
+     "mark": "I"
+    },
+    {
+     "text": "Gripping with fingers only instead of open palm contact.",
+     "mark": "S",
+     "basis": "search summary, page not fetched",
+     "weak": true
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Get under it.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Lay the hand out, use the whole palm.\"",
+     "mark": "S",
+     "basis": "search summary",
+     "weak": true
+    },
+    {
+     "text": "\"Feet do the work.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=34039)",
+     "url": "https://gripped.com/?p=34039"
+    }
+   ],
+   "description_basis": "S: Gripped hold article; search summary",
+   "description_weak": true,
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-003",
+   "name": "Pinch",
+   "aliases": [
+    "C-clamp",
+    "pinch block",
+    "slopey pinch"
+   ],
+   "category": "holds",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a. Pinches need thumb strength and hip distance from the wall.",
+   "description": "A hold held between thumb and fingers. Thumb presses the underside, fingers wrap the front.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-001",
+    "BODY-001",
+    "BODY-003"
+   ],
+   "next": [
+    "HOLD-002",
+    "HOLD-004"
+   ],
+   "drills": [
+    {
+     "text": "Pinch traverse on a wall with pinches, thumb pressing hard, feet quiet.",
+     "mark": "I"
+    },
+    {
+     "text": "Pinch-to-jug switch: hold a pinch, then a jug, keeping elbows in.",
+     "mark": "I"
+    },
+    {
+     "text": "Pinch hang with a half-crimp finger position on a training pinch block.",
+     "mark": "S",
+     "basis": "S: Gripped, half-crimp pinch training"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Not pressing the thumb hard enough.",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "Hanging on one flat side with elbows flaring out.",
+     "mark": "S",
+     "basis": "S: Movement Gyms"
+    },
+    {
+     "text": "Dropping the C-clamp shape because it feels unnatural.",
+     "mark": "S",
+     "basis": "S: Gripped"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Thumb hard, elbows in.\"",
+     "mark": "S",
+     "basis": "S: Movement Gyms"
+    },
+    {
+     "text": "\"Hips away from the wall for bigger moves.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Keep the C-clamp.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=34039)",
+     "url": "https://gripped.com/?p=34039"
+    },
+    {
+     "title": "Movement Gyms (how-to-use-common-climbing-holds)",
+     "url": "https://movementgyms.com/blog/how-to-use-common-climbing-holds/"
+    }
+   ],
+   "description_basis": "S: Gripped hold article; Movement Gyms",
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-004",
+   "name": "Pocket",
+   "aliases": [
+    "finger pocket",
+    "one-finger pocket",
+    "two-finger pocket",
+    "three-finger pocket"
+   ],
+   "category": "holds",
+   "stage": "intermediate",
+   "grade": "5c–6a (one-finger pockets 6b+)",
+   "stage_note": "Intermediate, typically needed 5c–6a. Single-finger pockets are advanced, 6b+.",
+   "description": "A hole that takes one, two or three fingers. Pull direction can vary.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-001",
+    "BODY-001"
+   ],
+   "next": [
+    "HOLD-006",
+    "HOLD-003",
+    "TECH-004"
+   ],
+   "drills": [
+    {
+     "text": "Three-finger pocket for 10–15 seconds, then two-finger, then pinky-ring combinations.",
+     "mark": "S",
+     "basis": "S: search summary, coach progression; page not fetched",
+     "weak": true
+    },
+    {
+     "text": "Climb a pocket route with all fingers in, no drop.",
+     "mark": "I"
+    },
+    {
+     "text": "Pocket traverse with feet only, hands fixed on one pocket.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Dropping one or two fingers on hard moves, which overloads the rest.",
+     "mark": "S",
+     "basis": "S: Movement Gyms"
+    },
+    {
+     "text": "Overstraining finger tendons on single-finger pockets.",
+     "mark": "S",
+     "basis": "S: search summary",
+     "weak": true
+    },
+    {
+     "text": "Pulling with a single finger from a pocket that takes three.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Fill every pocket finger you can.\"",
+     "mark": "S",
+     "basis": "S: Movement Gyms"
+    },
+    {
+     "text": "\"Press down on the bottom of the hole.\"",
+     "mark": "S",
+     "basis": "S: search summary",
+     "weak": true
+    },
+    {
+     "text": "\"Keep your feet solid.\"",
+     "mark": "S",
+     "basis": "S: Movement Gyms"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Movement Gyms (how-to-use-common-climbing-holds)",
+     "url": "https://movementgyms.com/blog/how-to-use-common-climbing-holds/"
+    }
+   ],
+   "description_basis": "S: Movement Gyms; search summary",
+   "description_weak": true,
+   "source_note": "Search summary only, page not fetched: finger-count advice and the coaching progression.",
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-005",
+   "name": "Jug",
+   "aliases": [
+    "big hold",
+    "positive hold"
+   ],
+   "category": "holds",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner, typically needed up to 5b.",
+   "description": "A large, positive hold that the whole hand can wrap around. Used as a pivot point.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "FOOT-001",
+    "MOV-001",
+    "MOV-003"
+   ],
+   "next": [
+    "HOLD-006",
+    "TECH-004"
+   ],
+   "drills": [
+    {
+     "text": "Hip-driven jug traverse, moving hand to hand with elbows soft.",
+     "mark": "I"
+    },
+    {
+     "text": "Jug-to-jug flag practice: one hand, feet placed quietly.",
+     "mark": "I"
+    },
+    {
+     "text": "Jug hang with feet on smears, hips level with the hold.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pulling hard with the arms instead of using hip-driven momentum.",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "Locking the elbows on a jug.",
+     "mark": "S",
+     "basis": "S: Gripped says keep a gentle flex"
+    },
+    {
+     "text": "Feet placed late, so the arms do the work.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Gentle flex in the elbows.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Move from the hips.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Feet first.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=34039)",
+     "url": "https://gripped.com/?p=34039"
+    }
+   ],
+   "description_basis": "S: Gripped hold article",
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-006",
+   "name": "Sidepull",
+   "aliases": [
+    "layaway"
+   ],
+   "category": "holds",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner, typically needed up to 5b.",
+   "description": "A hold pulled sideways toward the body, thumb often up. The body shifts weight over the feet.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-005",
+    "BODY-003"
+   ],
+   "next": [
+    "HOLD-007",
+    "TECH-013"
+   ],
+   "drills": [
+    {
+     "text": "Sidepull traverse on a wall with sidepulls and jugs, body weight shifting.",
+     "mark": "I"
+    },
+    {
+     "text": "Sidepull hang, then move feet only, keeping the hand on the hold.",
+     "mark": "I"
+    },
+    {
+     "text": "Sidepull-to-jug switch, same body line.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pulling straight down instead of sideways.",
+     "mark": "I"
+    },
+    {
+     "text": "Body too far from the wall, which loads the arm.",
+     "mark": "I"
+    },
+    {
+     "text": "Failing to shift weight over the feet.",
+     "mark": "S",
+     "basis": "S: advnture cue implies weight shift"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Pull sideways, weight over feet.\"",
+     "mark": "S",
+     "basis": "S: advnture"
+    },
+    {
+     "text": "\"Hip toward the hold.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Elbow out, like opening a door.\"",
+     "mark": "S",
+     "basis": "search summary",
+     "weak": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Advnture (rock-climbing-techniques)",
+     "url": "https://www.advnture.com/features/rock-climbing-techniques"
+    },
+    {
+     "title": "Movement Gyms (how-to-use-common-climbing-holds)",
+     "url": "https://movementgyms.com/blog/how-to-use-common-climbing-holds/"
+    }
+   ],
+   "description_basis": "S: advnture; search summary",
+   "description_weak": true,
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-007",
+   "name": "Undercling",
+   "aliases": [
+    "undercut"
+   ],
+   "category": "holds",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a.",
+   "description": "A hold gripped from below and pulled up and out. Body stays close to the wall and feet push.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-006",
+    "BODY-003",
+    "FOOT-005"
+   ],
+   "next": [
+    "HOLD-008",
+    "TECH-004"
+   ],
+   "drills": [
+    {
+     "text": "Undercling traverse on an easy wall, feet quiet.",
+     "mark": "I"
+    },
+    {
+     "text": "Undercling hang with feet on smears, body close to the wall.",
+     "mark": "I"
+    },
+    {
+     "text": "Undercling-to-jug switch, keeping the same foot placement.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Grabbing the undercling incorrectly and coming off the wall.",
+     "mark": "S",
+     "basis": "S: UKClimbing snippet, page not fetched; treat as weak",
+     "weak": true
+    },
+    {
+     "text": "Pulling outward and upward without body tension.",
+     "mark": "S",
+     "basis": "S: advnture cue"
+    },
+    {
+     "text": "Body too far from the wall.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Pull out and up.\"",
+     "mark": "S",
+     "basis": "S: advnture"
+    },
+    {
+     "text": "\"Push with the feet, stay close.\"",
+     "mark": "S",
+     "basis": "search summary",
+     "weak": true
+    },
+    {
+     "text": "\"Counter-intuitive at first; trust it.\"",
+     "mark": "S",
+     "basis": "S: advnture"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Advnture (rock-climbing-techniques)",
+     "url": "https://www.advnture.com/features/rock-climbing-techniques"
+    }
+   ],
+   "description_basis": "S: advnture; search summary",
+   "description_weak": true,
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-008",
+   "name": "Gaston",
+   "aliases": [],
+   "category": "holds",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a.",
+   "description": "A hold pushed sideways and outward with the thumb down and elbow out. Friction and push, not a pull.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-006",
+    "HOLD-007",
+    "BODY-003"
+   ],
+   "next": [
+    "HOLD-009",
+    "TECH-015"
+   ],
+   "drills": [
+    {
+     "text": "Gaston traverse on an easy wall, elbows out.",
+     "mark": "I"
+    },
+    {
+     "text": "Gaston-to-sidepull switch, same body position.",
+     "mark": "I"
+    },
+    {
+     "text": "Gaston hang with feet smearing, hands close to the face.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Hands far from the face, which loads the shoulder.",
+     "mark": "S",
+     "basis": "search summary",
+     "weak": true
+    },
+    {
+     "text": "Pulling instead of pushing outward.",
+     "mark": "I"
+    },
+    {
+     "text": "Thumb up instead of down.",
+     "mark": "S",
+     "basis": "S: advnture cue"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Thumb down, elbow out.\"",
+     "mark": "S",
+     "basis": "S: advnture"
+    },
+    {
+     "text": "\"Push outward, keep the body in.\"",
+     "mark": "S",
+     "basis": "search summary",
+     "weak": true
+    },
+    {
+     "text": "\"Feet drive the move.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Advnture (rock-climbing-techniques)",
+     "url": "https://www.advnture.com/features/rock-climbing-techniques"
+    }
+   ],
+   "description_basis": "S: advnture; search summary",
+   "description_weak": true,
+   "run": "tech-index-b"
+  },
+  {
+   "id": "HOLD-009",
+   "name": "Matching hands",
+   "aliases": [
+    "matching",
+    "both hands on one hold"
+   ],
+   "category": "holds",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner as a drill, up to 5b. Used in route climbing from 5c.",
+   "description": "Moving one hand so both hands sit on the same hold. Matching can also apply to feet.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-001",
+    "BODY-001"
+   ],
+   "next": [
+    "TECH-015",
+    "TECH-016"
+   ],
+   "drills": [
+    {
+     "text": "One Touch: climb a problem, touching each hold once with no readjustment.",
+     "mark": "S",
+     "basis": "S: La Sportiva"
+    },
+    {
+     "text": "Campus ladder with matching on each rung, then without.",
+     "mark": "S",
+     "basis": "S: search summary",
+     "weak": true
+    },
+    {
+     "text": "Perfect Repeat: five tries on one problem, filmed, reducing extra adjustments.",
+     "mark": "S",
+     "basis": "S: La Sportiva"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Habitual micro-adjustments that add moves.",
+     "mark": "S",
+     "basis": "S: La Sportiva"
+    },
+    {
+     "text": "Unnecessary foot matches.",
+     "mark": "S",
+     "basis": "S: La Sportiva"
+    },
+    {
+     "text": "Losing core tension on large moves.",
+     "mark": "S",
+     "basis": "S: La Sportiva"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Keep your eyes on the next hold until latched.\"",
+     "mark": "S",
+     "basis": "S: La Sportiva"
+    },
+    {
+     "text": "\"Match only when it helps.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Film it to check.\"",
+     "mark": "S",
+     "basis": "S: La Sportiva"
+    }
+   ],
+   "sources": [
+    {
+     "title": "La Sportiva (gym-series-climbing-technique)",
+     "url": "https://www.lasportivausa.com/blog/gym-series-climbing-technique/"
+    }
+   ],
+   "description_basis": "S: search summary",
+   "description_weak": true,
+   "source_note": "Search summary only, page not fetched: the matching definition and the campus ladder.",
+   "run": "tech-index-b"
+  },
+  {
+   "id": "WALL-001",
+   "name": "Slab",
+   "aliases": [],
+   "category": "terrain",
+   "stage": "beginner",
+   "grade": "5a–5b",
+   "stage_note": "Beginner, typically needed 5a–5b. Slab is often the first terrain for a new climber.",
+   "description": "Terrain under 90 degrees, climbed by friction and footwork.",
+   "description_mark": "S",
+   "your_input": "include slab as a distinct terrain category.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-004",
+    "MOV-002"
+   ],
+   "next": [
+    "WALL-002",
+    "FOOT-005"
+   ],
+   "drills": [
+    {
+     "text": "Quiet-feet slab climb: watch each foothold until set.",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    },
+    {
+     "text": "Heels-in smear on low-angle slab, weight over feet.",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    },
+    {
+     "text": "Palm-balance traverse on slab.",
+     "mark": "S",
+     "basis": "S: climbing.com palming advice"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Tapping or dragging feet across the rock.",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    },
+    {
+     "text": "Looking for the next hold before both feet set.",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    },
+    {
+     "text": "Using chalk, which reduces friction on smears.",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Quiet feet.\"",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    },
+    {
+     "text": "\"Nose over toes.\"",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    },
+    {
+     "text": "\"Relax after each move.\"",
+     "mark": "S",
+     "basis": "S: climbing.com"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Climbing (face-climbing-techniques-slab-climbing)",
+     "url": "https://www.climbing.com/skills/face-climbing-techniques-slab-climbing?scope=anon"
+    }
+   ],
+   "description_basis": "S: search summary; climbing.com",
+   "description_weak": true,
+   "run": "tech-index-b"
+  },
+  {
+   "id": "WALL-002",
+   "name": "Vertical",
+   "aliases": [
+    "vertical wall",
+    "near-vertical",
+    "90 degrees"
+   ],
+   "category": "terrain",
+   "stage": "beginner",
+   "grade": "5a–5b",
+   "stage_note": "Beginner, typically needed 5a–5b. Most routes at 5c and 6a are vertical or slightly overhung.",
+   "description": "Terrain at about 90 degrees, a bridge between slab and overhang skills.",
+   "description_mark": "S",
+   "your_input": "include vertical as a distinct terrain category.",
+   "is_new": false,
+   "prereq": [
+    "WALL-001",
+    "FOOT-005",
+    "MOV-001"
+   ],
+   "next": [
+    "WALL-003",
+    "WALL-005",
+    "TECH-001"
+   ],
+   "drills": [
+    {
+     "text": "Vertical route with feet-only tension, hands fixed.",
+     "mark": "I"
+    },
+    {
+     "text": "Vertical traverse with foot switches.",
+     "mark": "S",
+     "basis": "S: Gripped foot-switch drill"
+    },
+    {
+     "text": "Vertical route with three-point balance pauses.",
+     "mark": "S",
+     "basis": "S: BODY-002, existing reference entry"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Arm pulling without hip movement.",
+     "mark": "I"
+    },
+    {
+     "text": "Feet placed on the outside edge only.",
+     "mark": "I"
+    },
+    {
+     "text": "Rushing the moves on easy terrain.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Feet first, hips in.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Weight over the feet.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Breathe before the reach.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=47674)",
+     "url": "https://gripped.com/?p=47674"
+    }
+   ],
+   "description_basis": "S: search summary, Wikipedia-style snippet",
+   "description_weak": true,
+   "source_note": "Search summary only, no fetched page with a vertical technique section.",
+   "run": "tech-index-b"
+  },
+  {
+   "id": "WALL-003",
+   "name": "Overhang",
+   "aliases": [
+    "steep",
+    "overhung",
+    "over-the-lip"
+   ],
+   "category": "terrain",
+   "stage": "intermediate",
+   "grade": "5c–6b",
+   "stage_note": "Intermediate, typically needed 5c–6b.",
+   "description": "Terrain steeper than 90 degrees. Weight moves to the upper body and arms, with feet carrying less.",
+   "description_mark": "S",
+   "your_input": "include overhang, including more steeply overhanging routes.",
+   "is_new": false,
+   "prereq": [
+    "WALL-002",
+    "BODY-001",
+    "BODY-004",
+    "TECH-004"
+   ],
+   "next": [
+    "WALL-004",
+    "TECH-006",
+    "TECH-014"
+   ],
+   "drills": [
+    {
+     "text": "Body tension foot moves: two hand holds fixed, feet to ten holds.",
+     "mark": "S",
+     "basis": "S: Gripped foot-moves drill"
+    },
+    {
+     "text": "Straight-arm hang: keep arms straight between cranks.",
+     "mark": "S",
+     "basis": "S: Gripped, technique 1"
+    },
+    {
+     "text": "Toe-hook practice on an overhang at easy grade.",
+     "mark": "S",
+     "basis": "S: Gripped, technique 4 says it takes practice"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pulling with the arms instead of tension through the body.",
+     "mark": "I"
+    },
+    {
+     "text": "Bent arms when straight arms would work.",
+     "mark": "S",
+     "basis": "S: Gripped, straight arms cue"
+    },
+    {
+     "text": "Dropping feet on big moves without setting them.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Straight arms, back and shoulders work.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Tension through toes, mid-foot, calves.\"",
+     "mark": "S",
+     "basis": "S: Gripped foot-moves drill"
+    },
+    {
+     "text": "\"Pause, then move.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=31309)",
+     "url": "https://gripped.com/?p=31309"
+    },
+    {
+     "title": "Gripped (?p=47674)",
+     "url": "https://gripped.com/?p=47674"
+    }
+   ],
+   "description_basis": "S: search summary; Gripped",
+   "description_weak": true,
+   "run": "tech-index-b"
+  },
+  {
+   "id": "WALL-004",
+   "name": "Roof",
+   "aliases": [
+    "roof lip",
+    "roof exit",
+    "bat hang"
+   ],
+   "category": "terrain",
+   "stage": "advanced",
+   "grade": "6b+",
+   "stage_note": "Advanced, typically needed 6b+. Roof exits often need mantles and awkward moves.",
+   "description": "A section of overhang that has no hold above the lip for part of the move.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "WALL-003",
+    "TECH-006",
+    "TECH-014",
+    "TECH-011"
+   ],
+   "next": [
+    "TECH-011",
+    "TECH-014",
+    "WALL-003"
+   ],
+   "drills": [
+    {
+     "text": "Bat hang practice: hang from a double toe-hook, free hands.",
+     "mark": "S",
+     "basis": "S: Gripped, notes it as a party trick"
+    },
+    {
+     "text": "Roof lip mantle drill on low roof, body close to the lip.",
+     "mark": "I"
+    },
+    {
+     "text": "Roof exit on a jug, heel-hook first.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Cutting loose too early when the feet are not set.",
+     "mark": "I"
+    },
+    {
+     "text": "Awkward exits with the feet too far from the lip.",
+     "mark": "S",
+     "basis": "S: search summary",
+     "weak": true
+    },
+    {
+     "text": "Using the bat hang as a rest instead of a tool.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Hook first, then reach.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Stay on the lip.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Bat hang is a tool, not a rest.\"",
+     "mark": "S",
+     "basis": "S: Gripped, party trick note; reframed"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=31309)",
+     "url": "https://gripped.com/?p=31309"
+    }
+   ],
+   "description_basis": "S: search summary",
+   "description_weak": true,
+   "run": "tech-index-b"
+  },
+  {
+   "id": "WALL-005",
+   "name": "Arête",
+   "aliases": [
+    "layback arête",
+    "corner"
+   ],
+   "category": "terrain",
+   "stage": "intermediate",
+   "grade": "5c–6b",
+   "stage_note": "Intermediate, typically needed 5c–6b.",
+   "description": "A sharp edge where two walls meet. Climbers use side holds, arête holds or both.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "WALL-002",
+    "TECH-013",
+    "FOOT-004"
+   ],
+   "next": [
+    "TECH-012",
+    "WALL-003"
+   ],
+   "drills": [
+    {
+     "text": "Arête traverse with one hand on the arête, one on the wall.",
+     "mark": "I"
+    },
+    {
+     "text": "Body-angle drill: hold 45 degrees to the arête, move feet.",
+     "mark": "S",
+     "basis": "S: Rock Run gives 45 degrees"
+    },
+    {
+     "text": "Heel-hook rest on the arête, shake out, then continue.",
+     "mark": "S",
+     "basis": "S: Rock Run"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Barn-dooring from a poor body angle.",
+     "mark": "S",
+     "basis": "S: Rock Run"
+    },
+    {
+     "text": "Footwork slips and shin bruising.",
+     "mark": "S",
+     "basis": "S: Rock Run"
+    },
+    {
+     "text": "Poor planning without back-up sequences.",
+     "mark": "S",
+     "basis": "S: Rock Run"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"About 45 degrees to the arête.\"",
+     "mark": "S",
+     "basis": "S: Rock Run"
+    },
+    {
+     "text": "\"Tense the core if you swing out.\"",
+     "mark": "S",
+     "basis": "S: Rock Run"
+    },
+    {
+     "text": "\"Plan the sequence before the first move.\"",
+     "mark": "S",
+     "basis": "S: Rock Run"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Rock Run (technique-tips-article-3-aretes-training-and-skills)",
+     "url": "https://rockrun.com/blogs/the-flash-rock-run-blog/technique-tips-article-3-aretes-training-and-skills"
+    }
+   ],
+   "description_basis": "S: Rock Run",
+   "run": "tech-index-b"
+  },
+  {
+   "id": "STYLE-001",
+   "name": "Traversing",
+   "aliases": [
+    "traverse",
+    "sideways climbing"
+   ],
+   "category": "terrain",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner, typically needed up to 5b. The user's gym traverses are too hard now; start on easy traverses.",
+   "description": "Lateral climbing across a wall. It repeats foot placement, weight transfer and balance.",
+   "description_mark": "S",
+   "your_input": "traversing interests you, but the gym's boulder and spray walls currently seem too difficult or unsuitable. A Kilter Board is also available.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-001",
+    "FOOT-002",
+    "FOOT-003"
+   ],
+   "next": [
+    "FOOT-004",
+    "WALL-001",
+    "WALL-002"
+   ],
+   "drills": [
+    {
+     "text": "Quiet feet: repeat any move where the foot thuds.",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "Foot switches: switch feet about 20 times per set, three to five sets.",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "Downclimb a warm-up route, feet lead, arms unloaded.",
+     "mark": "S",
+     "basis": "S: Gripped; search summary",
+     "weak": true
+    }
+   ],
+   "errors": [
+    {
+     "text": "Hop-and-swap foot changes on poor holds.",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "Focusing on the next hold while feet are still moving.",
+     "mark": "S",
+     "basis": "S: Gripped eyes-on-footholds drill"
+    },
+    {
+     "text": "Overloading the arms in a downclimb.",
+     "mark": "S",
+     "basis": "S: Gripped"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Look at the foothold for two seconds.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Let the feet lead.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    },
+    {
+     "text": "\"Piano switch, not hop.\"",
+     "mark": "S",
+     "basis": "S: Gripped"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=47674)",
+     "url": "https://gripped.com/?p=47674"
+    }
+   ],
+   "description_basis": "S: search summary; Gripped",
+   "description_weak": true,
+   "source_note": "Search summary only: UKClimbing traverse drill and Mountain Project forum, page not fetched.",
+   "run": "tech-index-b"
+  },
+  {
+   "id": "TECH-001",
+   "name": "Rock-over",
+   "aliases": [],
+   "category": "techniques",
+   "stage": "beginner",
+   "grade": "4a–5b",
+   "stage_note": "Beginner, typically needed 4a–5b. Reason: the move is listed among basic techniques, and it works on easy terrain. No source gave a grade for this move.",
+   "description": "Shifting weight over a high foothold and straightening the leg to rise. The foot carries the body up.",
+   "description_mark": "S",
+   "your_input": "used regularly.",
+   "is_new": false,
+   "prereq": [
+    "MOV-002",
+    "BODY-001",
+    "FOOT-006"
+   ],
+   "next": [
+    "TECH-002",
+    "TECH-011"
+   ],
+   "drills": [
+    {
+     "text": "Stand on a high foothold and rock over, holding three seconds before you stand up.",
+     "mark": "I"
+    },
+    {
+     "text": "Climb an easy vertical problem where every high foot needs a rock-over.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pulling with the arms before the weight moves over the foot.",
+     "mark": "I"
+    },
+    {
+     "text": "Bending the knee, which makes it harder to stand up.",
+     "mark": "S",
+     "basis": "search only: REI result summary, not opened",
+     "weak": true
+    },
+    {
+     "text": "Keeping the hips away from the foot.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Chest over the foot.\"",
+     "mark": "I",
+     "basis": "search only; I"
+    },
+    {
+     "text": "\"Stand up, do not pull.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Indoor Rock Climbing 101 (techniques.html)",
+     "url": "https://indoorrockclimbing101.github.io/techniques.html"
+    },
+    {
+     "title": "Climbing (why-to-train-dynamic-climbing)",
+     "url": "https://www.climbing.com/skills/why-to-train-dynamic-climbing?scope=anon"
+    }
+   ],
+   "description_basis": "S: indoorrockclimbing101, climbing.com dynamic article",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-002",
+   "name": "Deadpoint",
+   "aliases": [
+    "dead point",
+    "deadpointing",
+    "slap"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "5c–6b",
+   "stage_note": "Intermediate, typically needed 5c–6b. Reason: sendedition lists it as intermediate. Climbing.com calls it essential for hard climbing. Sources differ on the grade.",
+   "description": "A controlled dynamic reach at speed, using momentum but not a full jump. The climber catches the hold at the top of the move.",
+   "description_mark": "S",
+   "your_input": "used regularly.",
+   "is_new": false,
+   "prereq": [
+    "MOV-001",
+    "MOV-002",
+    "BODY-001",
+    "FOOT-002"
+   ],
+   "next": [
+    "TECH-010",
+    "TECH-005"
+   ],
+   "drills": [
+    {
+     "text": "Jump and catch: jump to two holds with both hands, hold, then drop. Three sets of seven.",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=53271"
+    },
+    {
+     "text": "Box jumps onto a stable platform, landing with both feet together. Three sets of seven.",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=53271"
+    },
+    {
+     "text": "Clapping push-ups, to build timing and power.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pausing partway, which turns the move into a static lock-off.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    },
+    {
+     "text": "Releasing the lower hold too early or too late.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    },
+    {
+     "text": "Holding on too long, which loses momentum.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Commit. Do not static a move partway.\"",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    },
+    {
+     "text": "\"Keep your hips below the target.\"",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    },
+    {
+     "text": "\"Catch still. Engage toes, hamstrings and core at contact.\"",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Send Edition (?p=1331)",
+     "url": "https://sendedition.com/?p=1331"
+    },
+    {
+     "title": "Climbing (why-to-train-dynamic-climbing)",
+     "url": "https://www.climbing.com/skills/why-to-train-dynamic-climbing?scope=anon"
+    },
+    {
+     "title": "Gripped (?p=53271)",
+     "url": "https://gripped.com/?p=53271"
+    }
+   ],
+   "description_basis": "S: sendedition.com, climbing.com dynamic article",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-003",
+   "name": "Outside flag",
+   "aliases": [
+    "flag"
+   ],
+   "category": "techniques",
+   "stage": "beginner",
+   "grade": "5a–5c",
+   "stage_note": "Beginner, typically needed 5a–5c. Reason: sendedition lists flagging as beginner, V0–V2. Climbing.com says it needs a high foothold and steep terrain. Sources differ on level.",
+   "description": "The passive leg sits outside the body line and acts as a rudder. It helps balance on steep rock without a foot swap.",
+   "description_mark": "S",
+   "your_input": "used regularly.",
+   "is_new": false,
+   "prereq": [
+    "BODY-003",
+    "BODY-001",
+    "FOOT-005"
+   ],
+   "next": [
+    "TECH-007",
+    "TECH-004"
+   ],
+   "drills": [
+    {
+     "text": "Hold a flag with the outside leg for three seconds on an easy vertical wall, then reach.",
+     "mark": "I"
+    },
+    {
+     "text": "Practise on a low-angle wall, bringing the flag leg through fully before each reach.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Finding balance before pulling up. The article calls this the most common mistake.",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    },
+    {
+     "text": "Not bringing the flag leg through far enough.",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    },
+    {
+     "text": "Reaching too hastily.",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Pull up first, then find balance.\"",
+     "mark": "S",
+     "basis": "S, paraphrase of climbing.com flagging article"
+    },
+    {
+     "text": "\"Keep hips roughly parallel to the wall.\"",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    },
+    {
+     "text": "\"Swing the leg under, then brace it.\"",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Climbing (flagging)",
+     "url": "https://www.climbing.com/skills/flagging?scope=anon"
+    },
+    {
+     "title": "Send Edition (?p=1331)",
+     "url": "https://sendedition.com/?p=1331"
+    }
+   ],
+   "description_basis": "S: climbing.com flagging article",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-004",
+   "name": "Lock-off",
+   "aliases": [
+    "locking off"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a. Reason: the source says lock-offs matter more as holds get smaller and farther apart. No source gives a grade.",
+   "description": "Holding a bent-arm position, usually near 90 degrees, to reach or reposition another limb. The bent arm holds the body near the wall.",
+   "description_mark": "S",
+   "your_input": "used regularly.",
+   "is_new": false,
+   "prereq": [
+    "MOV-003",
+    "BODY-001",
+    "BODY-003"
+   ],
+   "next": [
+    "TECH-010"
+   ],
+   "drills": [
+    {
+     "text": "Jump and catch, then hold the catch with a lock-off.",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=53271"
+    },
+    {
+     "text": "Hold a lock-off for three seconds on an easy wall, keeping the hips over the feet.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Focusing only on the bent arm and ignoring the lower body and core.",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=27345"
+    },
+    {
+     "text": "Letting the hips drift away from the wall.",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=27345"
+    },
+    {
+     "text": "Locking off when the position is not needed.",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=27345"
+    },
+    {
+     "text": "Holding a lock-off too long on a crux. This wastes energy.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Hips directly over the heel.\"",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=27345"
+    },
+    {
+     "text": "\"Keep the back arched.\"",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=27345"
+    },
+    {
+     "text": "\"Use cross-body tension.\"",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=27345"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Philadelphia Rock Gym (?p=27345)",
+     "url": "https://philarockgym.com/?p=27345"
+    },
+    {
+     "title": "Climbing (why-to-train-dynamic-climbing)",
+     "url": "https://www.climbing.com/skills/why-to-train-dynamic-climbing?scope=anon"
+    },
+    {
+     "title": "Gripped (?p=38334)",
+     "url": "https://gripped.com/?p=38334"
+    },
+    {
+     "title": "Gripped (?p=53271)",
+     "url": "https://gripped.com/?p=53271"
+    }
+   ],
+   "description_basis": "S: philarockgym.com/?p=27345, gripped.com/?p=38334",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-005",
+   "name": "Drop knee",
+   "aliases": [
+    "drop-knee",
+    "twist-lock"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a. The full drop knee is advanced, at harder grades. Reason: sendedition lists it at intermediate. Philarockgym calls the full version advanced. Sources differ.",
+   "description": "The climber turns the hip toward the wall and lowers one knee. This brings the hip closer and extends reach.",
+   "description_mark": "S",
+   "your_input": "used sometimes.",
+   "is_new": false,
+   "prereq": [
+    "BODY-003",
+    "FOOT-005"
+   ],
+   "next": [
+    "TECH-008",
+    "TECH-002"
+   ],
+   "drills": [
+    {
+     "text": "On a low foothold, turn the hip in and hold three seconds without reaching.",
+     "mark": "I"
+    },
+    {
+     "text": "On an easy wall, drop the knee and reach with the same-side hand only.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Twisting through the knee, not the toe.",
+     "mark": "S",
+     "basis": "S: sendedition.com"
+    },
+    {
+     "text": "Dropping the knee past a comfortable range. Injury risk to knee ligaments and meniscus appears in a search summary. The source was not opened.",
+     "mark": "I",
+     "basis": "I; search only"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Turn the knee in, then point it down.\"",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=30182"
+    },
+    {
+     "text": "\"Twist through the toe.\"",
+     "mark": "S",
+     "basis": "S: sendedition.com"
+    },
+    {
+     "text": "\"Start the deadpoint with arms straight.\"",
+     "mark": "S",
+     "basis": "S: philarockgym.com/?p=30182"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Send Edition (?p=1331)",
+     "url": "https://sendedition.com/?p=1331"
+    },
+    {
+     "title": "Philadelphia Rock Gym (?p=30182)",
+     "url": "https://philarockgym.com/?p=30182"
+    },
+    {
+     "title": "Gripped (?p=38334)",
+     "url": "https://gripped.com/?p=38334"
+    }
+   ],
+   "description_basis": "S: sendedition.com, gripped.com/?p=38334",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-006",
+   "name": "Heel hook",
+   "aliases": [
+    "compression heel hook",
+    "heel perch",
+    "heel-toe cam"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "5c–6b",
+   "stage_note": "Intermediate, typically needed 5c–6b. Reason: Gresham's article is titled \"Beginners To Intermediates\". 99boulders calls it \"slightly more advanced\". Sources differ.",
+   "description": "The heel hooks a hold or feature to pull, stabilise or counterbalance. The climber pulls with the hamstring.",
+   "description_mark": "S",
+   "your_input": "used sometimes, mostly “overhand”.",
+   "is_new": false,
+   "prereq": [
+    "FOOT-002",
+    "BODY-001",
+    "BODY-003"
+   ],
+   "next": [
+    "FOOT-007",
+    "TECH-011"
+   ],
+   "drills": [
+    {
+     "text": "Hamstring curls with a band or machine, 2–3 times a week. Start at 20–30 reps light, move to 3–6 heavy.",
+     "mark": "S",
+     "basis": "S: climbing.com heel-hook article"
+    },
+    {
+     "text": "On a low foothold, hook the heel and hold for five seconds, then track it along.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Not looking for heel options.",
+     "mark": "S",
+     "basis": "S: climbing.com heel-hook article"
+    },
+    {
+     "text": "Giving up when the heel slips. The heel needs only a second or two.",
+     "mark": "S",
+     "basis": "S: climbing.com heel-hook article"
+    },
+    {
+     "text": "Over-stretching on roofs, which forces a release.",
+     "mark": "S",
+     "basis": "S: climbing.com heel-hook article"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Track your heel along.\"",
+     "mark": "S",
+     "basis": "S: climbing.com heel-hook article"
+    },
+    {
+     "text": "\"Pull actively with the hamstring.\"",
+     "mark": "S",
+     "basis": "S: climbing.com heel-hook article"
+    },
+    {
+     "text": "\"Draw your hips towards the hold.\"",
+     "mark": "S",
+     "basis": "S: climbing.com heel-hook article"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Climbing (rock-climbing-how-to-heel-hook)",
+     "url": "https://www.climbing.com/skills/rock-climbing-how-to-heel-hook/?scope=anon"
+    },
+    {
+     "title": "99Boulders (?p=12095)",
+     "url": "https://www.99boulders.com/?p=12095"
+    },
+    {
+     "title": "Gripped (?p=38334)",
+     "url": "https://gripped.com/?p=38334"
+    }
+   ],
+   "description_basis": "S: climbing.com heel-hook article, gripped.com/?p=38334",
+   "source_note": "Note: the user's word \"overhand\" does not appear in these sources.",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-007",
+   "name": "Inside flag",
+   "aliases": [
+    "inside-flag"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a. Reason: a low foothold is the usual case. Gripped says it is rarely forced.",
+   "description": "The passive foot passes in front of the standing leg, through the body line, to press the opposite wall or balance.",
+   "description_mark": "S",
+   "your_input": "not used.",
+   "is_new": false,
+   "prereq": [
+    "TECH-003",
+    "BODY-003",
+    "BODY-004"
+   ],
+   "next": [
+    "TECH-009"
+   ],
+   "drills": [
+    {
+     "text": "On an easy wall with a low foothold, flag through and hold three seconds.",
+     "mark": "I"
+    },
+    {
+     "text": "Step through a low foothold, then return the leg. Repeat on each side.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Keeping the active leg too bent.",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    },
+    {
+     "text": "Not flagging far enough.",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    },
+    {
+     "text": "Releasing the lower handhold too early.",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Stand up with the leg through in one motion.\"",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    },
+    {
+     "text": "\"Hips twist in; chest and shoulders roll.\"",
+     "mark": "S",
+     "basis": "S: climbing.com flagging article"
+    },
+    {
+     "text": "\"Press the inside edge into the wall.\"",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=38334"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Climbing (flagging)",
+     "url": "https://www.climbing.com/skills/flagging?scope=anon"
+    },
+    {
+     "title": "Gripped (?p=38334)",
+     "url": "https://gripped.com/?p=38334"
+    }
+   ],
+   "description_basis": "S: climbing.com flagging article, gripped.com/?p=38334",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-008",
+   "name": "Backstep",
+   "aliases": [
+    "back step"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically needed 5c–6a. Reason: sendedition lists \"drop knee and back step\" at intermediate, V3–V5.",
+   "description": "The outside edge of the shoe is placed on the hold. The hip turns to position the body. No climbing source read defines it. Sendedition lists it with the drop knee.",
+   "description_mark": "I",
+   "your_input": "not yet listed.",
+   "is_new": false,
+   "prereq": [
+    "BODY-003",
+    "FOOT-005",
+    "TECH-005"
+   ],
+   "next": [
+    "TECH-009"
+   ],
+   "drills": [
+    {
+     "text": "On a low foothold, place the outside edge, turn the hip, and hold three seconds.",
+     "mark": "I"
+    },
+    {
+     "text": "Compare backstep and drop knee on the same hold, noting the hip position.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Not turning the hip enough.",
+     "mark": "I"
+    },
+    {
+     "text": "Placing the foot toe-first, not on the outside edge.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Turn the hip first.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Keep the outside edge loaded.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Send Edition (?p=1331)",
+     "url": "https://sendedition.com/?p=1331"
+    }
+   ],
+   "source_note": "Gap: no climbing source defining the backstep was found. Search returned only skating and dance pages.",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-009",
+   "name": "Cross-through",
+   "aliases": [
+    "cross-over"
+   ],
+   "category": "techniques",
+   "stage": "beginner",
+   "grade": "up to 5b",
+   "stage_note": "Beginner, typically needed up to 5b. Reason: 99boulders lists it under \"more basics\".",
+   "description": "The climber reaches across the body midline, usually with the free hand, to a hold beyond the current hold.",
+   "description_mark": "S",
+   "your_input": "not yet listed.",
+   "is_new": false,
+   "prereq": [
+    "MOV-002",
+    "BODY-003"
+   ],
+   "next": [
+    "TECH-008",
+    "TECH-007"
+   ],
+   "drills": [
+    {
+     "text": "On an easy traverse, reach across with one hand while the other holds a good hold.",
+     "mark": "I"
+    },
+    {
+     "text": "Reach across on a jug ladder with the hips facing the wall.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Assuming each hand stays on its own side. Holds can lie far out to the other side.",
+     "mark": "S",
+     "basis": "S: 99boulders.com/?p=12095"
+    },
+    {
+     "text": "Re-grabbing a hold several times instead of moving the body.",
+     "mark": "S",
+     "basis": "search only: Climbing Tech Tips result",
+     "weak": true
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Reach across yourself and grab the next hold.\"",
+     "mark": "S",
+     "basis": "S: 99boulders.com/?p=12095"
+    },
+    {
+     "text": "\"Move the hips toward the hold.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "99Boulders (?p=12095)",
+     "url": "https://www.99boulders.com/?p=12095"
+    },
+    {
+     "title": "Indoor Rock Climbing 101 (techniques.html)",
+     "url": "https://indoorrockclimbing101.github.io/techniques.html"
+    }
+   ],
+   "description_basis": "S: 99boulders.com/?p=12095, indoorrockclimbing101",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-010",
+   "name": "Dyno",
+   "aliases": [
+    "dynamic move",
+    "fully dynamic move",
+    "jump"
+   ],
+   "category": "techniques",
+   "stage": "advanced",
+   "grade": "6b+",
+   "stage_note": "Advanced, typically needed 6b+. PROVISIONAL: stage of dyno, sources conflict. Sendedition lists it as advanced, V6+. Climbing.com says full dynos \"rarely crop up unless you're a hardened boulderer\". A coach quote (search only) calls jumping intermediate. Sources differ.",
+   "description": "Both hands leave the wall and the climber jumps to a distant hold. Momentum comes from the legs and hips.",
+   "description_mark": "S",
+   "your_input": "not used; somewhat excluded and no wish to do it.",
+   "is_new": false,
+   "prereq": [
+    "TECH-002",
+    "TECH-004",
+    "SKILL-004"
+   ],
+   "next": [],
+   "drills": [
+    {
+     "text": "Jump and catch: jump to a bar, hold, then drop. Three sets of seven.",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=53271"
+    },
+    {
+     "text": "Box jumps onto a stable platform. Three sets of seven.",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=53271"
+    },
+    {
+     "text": "Star jumps, to build timing and explosiveness.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pausing mid-move instead of committing.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    },
+    {
+     "text": "Releasing the lower hold too early or too late.",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    },
+    {
+     "text": "Catching while still moving takes more strength than arriving with momentum spent.",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=38334"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Momentum should come from the hips.\"",
+     "mark": "S",
+     "basis": "S: gripped.com/?p=38334"
+    },
+    {
+     "text": "\"Commit to one approach.\"",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    },
+    {
+     "text": "\"Hips below the target when you catch.\"",
+     "mark": "S",
+     "basis": "S: climbing.com dynamic article"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Send Edition (?p=1331)",
+     "url": "https://sendedition.com/?p=1331"
+    },
+    {
+     "title": "Climbing (why-to-train-dynamic-climbing)",
+     "url": "https://www.climbing.com/skills/why-to-train-dynamic-climbing?scope=anon"
+    },
+    {
+     "title": "Gripped (?p=38334)",
+     "url": "https://gripped.com/?p=38334"
+    },
+    {
+     "title": "Gripped (?p=53271)",
+     "url": "https://gripped.com/?p=53271"
+    }
+   ],
+   "description_basis": "S: sendedition.com, gripped.com/?p=38334",
+   "run": "tech-index-c"
+  },
+  {
+   "id": "TECH-011",
+   "name": "Mantle",
+   "aliases": [
+    "mantel",
+    "top-out press",
+    "press-out"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "from about 5c (6b+ on steep top-outs)",
+   "stage_note": "Intermediate, from about 5c on top-outs. Advanced (6b+) on steep or overhanging top-outs. Reason: sources call it unintuitive and needing practice before top-outs, and steep mantles need more foot control.",
+   "description": "Moving the body over a horizontal ledge with high feet, a locked arm and a push. Pull up, lock off, turn one palm down, then push up.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "MOV-002",
+    "FOOT-006",
+    "TECH-001",
+    "TECH-004"
+   ],
+   "next": [
+    "TECH-017",
+    "WALL-004"
+   ],
+   "drills": [
+    {
+     "text": "Mantle a lip at knee height, without topping out, five times on each side.",
+     "mark": "S",
+     "basis": "S, climbinghouse"
+    },
+    {
+     "text": "Heel-hook a box or low lip, then press up, with a spotter.",
+     "mark": "I"
+    },
+    {
+     "text": "Practise top-outs on a gym mantle problem, with a spotter and an experienced climber.",
+     "mark": "S",
+     "basis": "S, climbinghouse"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Hesitating mid-move, which costs momentum and sends the body backward.",
+     "mark": "S",
+     "basis": "S, lafabrique"
+    },
+    {
+     "text": "Keeping the feet low, so the hips stay too low for the top.",
+     "mark": "S",
+     "basis": "S, lafabrique"
+    },
+    {
+     "text": "Lying flat on the rock after a slip, called \"beach whaling\".",
+     "mark": "S",
+     "basis": "S, climbinghouse"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Just commit.\"",
+     "mark": "S",
+     "basis": "S, lafabrique"
+    },
+    {
+     "text": "\"Feet lead; keep hips close to the wall.\"",
+     "mark": "S",
+     "basis": "S, climbinghouse"
+    },
+    {
+     "text": "\"Use the trailing leg as a rudder.\"",
+     "mark": "S",
+     "basis": "S, lafabrique"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Climbing House (how-to-mantle-technique)",
+     "url": "https://climbinghouse.com/how-to-mantle-technique/"
+    },
+    {
+     "title": "La Fabrique Verticale (climbing-techniques-how-to-mantel)",
+     "url": "https://lafabriqueverticale.com/en/climbing-techniques-how-to-mantel/"
+    },
+    {
+     "title": "Gripped (?p=31309)",
+     "url": "https://gripped.com/?p=31309"
+    },
+    {
+     "title": "Climbing (mantle) [snippet only]",
+     "url": "https://www.climbing.com/tag/mantle/"
+    }
+   ],
+   "description_basis": "S, climbinghouse, lafabrique",
+   "source_note": "Sources agree on the steps. The two pages differ on emphasis: climbinghouse stresses the pull-then-push sequence, lafabrique stresses heel hook and commitment.",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "TECH-012",
+   "name": "Stemming / bridging",
+   "aliases": [],
+   "category": "techniques",
+   "stage": "beginner",
+   "grade": "from about 5a (5c+ on open faces)",
+   "stage_note": "Beginner, needed from about 5a in corners and chimneys. Intermediate (5c+) when stemming on open faces or slopers. Reason: the basic form is a corner or chimney move. Open-face use is described in a search snippet.",
+   "description": "Pressing the feet and hands against two opposing surfaces to hold the body. Used in chimneys, corners and on open faces.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "BODY-001",
+    "FOOT-004",
+    "MOV-002"
+   ],
+   "next": [
+    "TECH-013",
+    "WALL-005"
+   ],
+   "drills": [
+    {
+     "text": "Stem in a gym corner, moving one foot up at a time, for one minute.",
+     "mark": "S",
+     "basis": "S, wikibooks"
+    },
+    {
+     "text": "Press off a low hold to reach a higher sloper, on an open face.",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    },
+    {
+     "text": "Hold a stem for 10 seconds, then shake out, to build endurance.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pulling with the arms instead of pressing with the legs.",
+     "mark": "I",
+     "basis": "S, movementgyms: \"press outward with feet\"; error inferred; I"
+    },
+    {
+     "text": "Placing the feet on surfaces that do not oppose each other.",
+     "mark": "I"
+    },
+    {
+     "text": "Holding opposed pressure too long without a shake.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Press outward with the feet.\"",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    },
+    {
+     "text": "\"Balance, not muscle.\"",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    },
+    {
+     "text": "\"Move one foot up at a time.\"",
+     "mark": "S",
+     "basis": "S, wikibooks"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Wikibooks (Technique)",
+     "url": "https://en.wikibooks.org/wiki/Rock_Climbing/Technique"
+    },
+    {
+     "title": "Movement Gyms (climbing-techniques-part-2-7-more-moves-every-climber-should-know)",
+     "url": "https://movementgyms.com/blog/climbing-techniques-part-2-7-more-moves-every-climber-should-know/"
+    },
+    {
+     "title": "Hard Climbs (what-is-stemming-in-climbing) [snippet only]",
+     "url": "https://hardclimbs.info/what-is-stemming-in-climbing"
+    }
+   ],
+   "description_basis": "S, wikibooks, movementgyms",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "TECH-013",
+   "name": "Layback",
+   "aliases": [
+    "lieback",
+    "laybacking"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "from about 5c",
+   "stage_note": "Intermediate, from about 5c on vertical edges. Reason: sources describe high upper-body demand and no rest partway through. Gym edges in 5b are possible.",
+   "description": "Pulling on one side of a vertical edge or crack with the hands while pushing the feet against the other side. The body leans away from the wall.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "BODY-003",
+    "HOLD-006",
+    "TECH-004"
+   ],
+   "next": [
+    "TECH-017",
+    "WALL-005"
+   ],
+   "drills": [
+    {
+     "text": "Layback a vertical gym edge, three times on each side.",
+     "mark": "I"
+    },
+    {
+     "text": "Layback an off-vertical edge first, then move to a vertical one.",
+     "mark": "S",
+     "basis": "S, snippet: off-vertical is easier",
+     "weak": true
+    },
+    {
+     "text": "Alternate left and right laybacks on a short problem, keeping core tension.",
+     "mark": "I",
+     "basis": "S, movementgyms: \"keep core tension\"; I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Pulling with the arms while the feet slip.",
+     "mark": "I"
+    },
+    {
+     "text": "Standing too close to the wall, so the feet lose their push.",
+     "mark": "I"
+    },
+    {
+     "text": "Losing core tension, so the hips drop.",
+     "mark": "I",
+     "basis": "S, movementgyms: keep core tension; I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Lean away from the wall.\"",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    },
+    {
+     "text": "\"Push the feet sideways.\"",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    },
+    {
+     "text": "\"Keep core tension.\"",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Movement Gyms (climbing-techniques-part-2-7-more-moves-every-climber-should-know)",
+     "url": "https://movementgyms.com/blog/climbing-techniques-part-2-7-more-moves-every-climber-should-know/"
+    },
+    {
+     "title": "Wilderness Magazine (climbing-skills-tramping) [snippet only]",
+     "url": "https://wildernessmag.co.nz/climbing-skills-tramping"
+    },
+    {
+     "title": "Mountain Project [snippet only]",
+     "url": "https://www.mountainproject.com"
+    }
+   ],
+   "description_basis": "S, movementgyms",
+   "source_note": "Sources focus on crack climbing. Gym edge advice is inferred.",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "TECH-014",
+   "name": "Kneebar",
+   "aliases": [
+    "knee bar",
+    "thighbar"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "from about 6a+",
+   "stage_note": "Intermediate, typically needed on steep terrain from about 6a+. Reason: sources give it as a rest on steep rock and advise beginners to learn the drop knee first.",
+   "description": "Wedging the foot and the knee, above the kneecap, between two surfaces. The leg carries the weight and the arms rest.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "TECH-005",
+    "FOOT-007",
+    "BODY-001"
+   ],
+   "next": [
+    "SKILL-003",
+    "WALL-003"
+   ],
+   "drills": [
+    {
+     "text": "Set a kneebar on a gym roof hold and hold for 30 seconds, then switch legs.",
+     "mark": "I",
+     "basis": "S, snippet: switching legs; I"
+    },
+    {
+     "text": "Build a \"tripod\" on a low wall: knee, dominant toe and free foot.",
+     "mark": "S",
+     "basis": "S, frictionlabs"
+    },
+    {
+     "text": "Practise the exit on easy terrain, with controlled core movement.",
+     "mark": "I",
+     "basis": "S, snippet: exit is hard; I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Kneeling on the kneecap bone instead of above it.",
+     "mark": "S",
+     "basis": "S, frictionlabs"
+    },
+    {
+     "text": "Jamming the leg in too tight, which can trap it in a fall.",
+     "mark": "S",
+     "basis": "S, frictionlabs"
+    },
+    {
+     "text": "Too little core on steep terrain.",
+     "mark": "S",
+     "basis": "S, frictionlabs"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"A good kneebar is like a tripod.\"",
+     "mark": "S",
+     "basis": "S, frictionlabs"
+    },
+    {
+     "text": "\"Press above the kneecap, not on it.\"",
+     "mark": "S",
+     "basis": "S, frictionlabs"
+    },
+    {
+     "text": "\"Heel toward the hold, everything flexed.\"",
+     "mark": "S",
+     "basis": "S, frictionlabs"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Friction Labs (how-it-works-the-kneebar)",
+     "url": "https://frictionlabs.com/blogs/climb-your-impossible/how-it-works-the-kneebar"
+    },
+    {
+     "title": "Movement Gyms (climbing-techniques-part-2-7-more-moves-every-climber-should-know)",
+     "url": "https://movementgyms.com/blog/climbing-techniques-part-2-7-more-moves-every-climber-should-know/"
+    },
+    {
+     "title": "Gripped (?p=31309)",
+     "url": "https://gripped.com/?p=31309"
+    },
+    {
+     "title": "UKC (?id=3154) [snippet only]",
+     "url": "https://www.ukclimbing.com/articles/page.php?id=3154"
+    }
+   ],
+   "description_basis": "S, frictionlabs, movementgyms",
+   "source_note": "Sources are blogs and brand content, not federation texts.",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "TECH-015",
+   "name": "Hand-foot match",
+   "aliases": [
+    "match",
+    "foot match",
+    "hand match",
+    "matching hands or feet",
+    "highstep"
+   ],
+   "category": "techniques",
+   "stage": "beginner",
+   "grade": "from about 5a",
+   "stage_note": "Beginner, needed from about 5a. Reason: matching appears on early routes and boulders, and sources describe it as very common.",
+   "description": "Placing a hand or a foot on a hold that the other limb just used, then moving on. A match can also be a deliberate re-use of a hold.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-009",
+    "FOOT-002",
+    "FOOT-003"
+   ],
+   "next": [
+    "TECH-016",
+    "TECH-009"
+   ],
+   "drills": [
+    {
+     "text": "One Touch: climb a problem and touch each hold only once.",
+     "mark": "S",
+     "basis": "S, lasportiva"
+    },
+    {
+     "text": "Find one unnecessary match in a clean sequence and remove it.",
+     "mark": "S",
+     "basis": "S, lasportiva"
+    },
+    {
+     "text": "Move the eyes to the limb about to move.",
+     "mark": "S",
+     "basis": "S, snippet: UK training article",
+     "weak": true
+    }
+   ],
+   "errors": [
+    {
+     "text": "Readjusting a foot on a small hold instead of sliding it on.",
+     "mark": "I",
+     "basis": "S, snippet; I"
+    },
+    {
+     "text": "Touching holds again after a poor first placement.",
+     "mark": "I",
+     "basis": "S, lasportiva: keep going; I"
+    },
+    {
+     "text": "Matching on a large hold when one foot can move to the side. – this is advice, so the error is an inference.",
+     "mark": "I",
+     "basis": "S, snippet: place one foot to the side on large holds; I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Touch once; keep moving.\"",
+     "mark": "S",
+     "basis": "S, lasportiva"
+    },
+    {
+     "text": "\"Watch the limb that moves.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"On a large hold, place one foot to the side.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "La Sportiva (gym-series-climbing-technique)",
+     "url": "https://www.lasportivausa.com/blog/gym-series-climbing-technique/"
+    },
+    {
+     "title": "Wikibooks (Technique)",
+     "url": "https://en.wikibooks.org/wiki/Rock_Climbing/Technique"
+    },
+    {
+     "title": "Human Kinetics (wea-offers-tips-for-proper-climbing-technique) [snippet only]",
+     "url": "https://us.humankinetics.com/blogs/excerpt/wea-offers-tips-for-proper-climbing-technique"
+    }
+   ],
+   "description_basis": "S, snippet: book excerpt on hand-to-foot match",
+   "description_weak": true,
+   "source_note": "The sources do not give a full progression for matching.",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "TECH-016",
+   "name": "Bump (intermediate hand move)",
+   "aliases": [
+    "hand bump",
+    "bumping a hand"
+   ],
+   "category": "techniques",
+   "stage": "intermediate",
+   "grade": "5c–6a",
+   "stage_note": "Intermediate, typically 5c to 6a. Reason: no source gives a grade. The move appears in sequences of intermediate climbing.",
+   "description": "Moving one hand a short distance to a nearby hold. Used to reposition, stabilise on a balancy move, or add power.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "HOLD-009",
+    "TECH-004",
+    "FOOT-003"
+   ],
+   "next": [
+    "TECH-002",
+    "SKILL-001"
+   ],
+   "drills": [
+    {
+     "text": "Pick a problem with a poor hold. Bump the hand to a better hold, then back.",
+     "mark": "I"
+    },
+    {
+     "text": "Bump off a bad hold toward a good one, five times per problem.",
+     "mark": "I",
+     "basis": "S, snippet: bump off a bad hold; I"
+    },
+    {
+     "text": "Shuffle the bottom hand up from a fist stack, then return.",
+     "mark": "S",
+     "basis": "S, snippet: Mountain Project thread",
+     "weak": true
+    }
+   ],
+   "errors": [
+    {
+     "text": "Bumping before the body is stable, so balance is lost.",
+     "mark": "I"
+    },
+    {
+     "text": "Bumping onto a worse hold.",
+     "mark": "I"
+    },
+    {
+     "text": "Locking off on every bump, so the arm tires fast.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Bump to the hold that fits the hand.\".",
+     "mark": "I",
+     "basis": "S, snippet; I"
+    },
+    {
+     "text": "\"Stable first, then bump.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Bump off the bad hold toward a good one.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Lilys (185630) [snippet only, page did not load]",
+     "url": "https://lilys.ai/notes/185630"
+    }
+   ],
+   "description_basis": "S, snippet: lilys.ai note",
+   "description_weak": true,
+   "source_note": "Mountain Project forum (snippet). The evidence base is thin. Mark all content above as (S, snippet) or (I).",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "TECH-017",
+   "name": "Compression / squeeze",
+   "aliases": [
+    "squeeze"
+   ],
+   "category": "techniques",
+   "stage": "advanced",
+   "grade": "from about 6b+",
+   "stage_note": "Advanced, from about 6b+. Reason: sources use it on steep arêtes and roofs, which are harder terrain.",
+   "description": "Squeezing two opposing holds or features with the hands, feet or body. Common on arêtes and on roofs.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "TECH-013",
+    "TECH-012",
+    "WALL-005"
+   ],
+   "next": [
+    "WALL-004",
+    "WALL-003"
+   ],
+   "drills": [
+    {
+     "text": "Squeeze two opposed gym pinches on a vertical arête, for 10 seconds, then release.",
+     "mark": "I"
+    },
+    {
+     "text": "Bicycle foot: place both feet on one foothold, then squeeze in opposite directions.",
+     "mark": "S",
+     "basis": "S, gripped"
+    },
+    {
+     "text": "Think of holds as pairs; practise a left and a right side-pull together.",
+     "mark": "I",
+     "basis": "S, snippet: holds in pairs; I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Squeezing too weakly, so the holds slide apart.",
+     "mark": "I"
+    },
+    {
+     "text": "Placing the feet on one hold without squeezing it.",
+     "mark": "I"
+    },
+    {
+     "text": "Overgripping on an arête.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Think of holds in pairs.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"Squeeze the feet in opposite directions.\"",
+     "mark": "S",
+     "basis": "S, gripped"
+    },
+    {
+     "text": "\"Keep the hips close to the holds.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gripped (?p=31309)",
+     "url": "https://gripped.com/?p=31309"
+    },
+    {
+     "title": "TrainingBeta (compression-climbing-with-chris-schulte) [snippet only]",
+     "url": "https://www.trainingbeta.com/compression-climbing-with-chris-schulte/"
+    }
+   ],
+   "description_basis": "S, gripped, snippet",
+   "description_weak": true,
+   "source_note": "Climbing Tech Tips video series (snippet). Chris Schulte article: not read. The sources are mostly articles, not federation texts.",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "SKILL-001",
+   "name": "Route reading",
+   "aliases": [
+    "reading a route",
+    "route planning",
+    "beta planning"
+   ],
+   "category": "skills",
+   "stage": "beginner",
+   "grade": "from about 5a (5c+ for full onsight planning)",
+   "stage_note": "Beginner, a quick read on routes from about 5a. Intermediate (5c+) for full onsight planning. Reason: sources scale the read to the grade.",
+   "description": "Studying the holds, sequence, rests and crux before climbing, then adjusting as the route goes on.",
+   "description_mark": "S",
+   "your_input": "your training plan already includes a single-try route-reading exercise.",
+   "is_new": false,
+   "prereq": [
+    "MOV-001"
+   ],
+   "next": [
+    "SKILL-002",
+    "SKILL-003"
+   ],
+   "drills": [
+    {
+     "text": "Name every hold on a route before climbing.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "Mark rests and the crux on a route card, then check them after the climb.",
+     "mark": "I"
+    },
+    {
+     "text": "Compare the planned sequence with the sequence that worked, after each climb. Inbox recommendation as the source.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Starting before every hold is seen.",
+     "mark": "I",
+     "basis": "S, snippet; I"
+    },
+    {
+     "text": "Memorising moves without planning rests or the crux.",
+     "mark": "I"
+    },
+    {
+     "text": "Repeating a failed plan after a fall, without a new read.",
+     "mark": "I",
+     "basis": "S, snippet: reset and rethink; I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Holds, then rests, then the crux.\"",
+     "mark": "I"
+    },
+    {
+     "text": "\"Read in sections.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"Adjust as you climb.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "BMC (get-to-grips-with-route-reading) [snippet only, page did not load]",
+     "url": "https://thebmc.co.uk/en/get-to-grips-with-route-reading"
+    },
+    {
+     "title": "Friction Labs (6-ways-to-read-climbing-gym-routes) [snippet only, page did not load]",
+     "url": "https://frictionlabs.com/blog/6-ways-to-read-climbing-gym-routes"
+    },
+    {
+     "title": "Parthian Climbing (?p=2760) [snippet only]",
+     "url": "https://parthianclimbing.com/?p=2760"
+    },
+    {
+     "title": "UKC (?id=9300) [snippet only]",
+     "url": "https://www.ukclimbing.com/articles/page.php?id=9300"
+    }
+   ],
+   "description_basis": "S, snippet: BMC and Parthian",
+   "description_weak": true,
+   "run": "tech-index-d"
+  },
+  {
+   "id": "SKILL-002",
+   "name": "Clipping (lead)",
+   "aliases": [
+    "clip stance",
+    "pinch-and-snap",
+    "lead clipping"
+   ],
+   "category": "skills",
+   "stage": "beginner",
+   "grade": "5a–5b",
+   "stage_note": "Beginner, needed from the first lead, about 5a to 5b. Reason: lead climbing starts at this band.",
+   "description": "Putting the rope into the quickdraw gate while stable. Inside and outside clips use different hand positions.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "BODY-001",
+    "SKILL-001",
+    "TECH-001"
+   ],
+   "next": [
+    "SKILL-004",
+    "SKILL-005"
+   ],
+   "drills": [
+    {
+     "text": "Clip a draw from each angle, alternating hands and gate direction.",
+     "mark": "S",
+     "basis": "S, snippet: practise from every angle",
+     "weak": true
+    },
+    {
+     "text": "Stop and tap each clip as you pass it, while climbing a route.",
+     "mark": "S",
+     "basis": "S, cornell"
+    },
+    {
+     "text": "Mock lead: climb on top rope while clipping a second rope.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "errors": [
+    {
+     "text": "Back-clipping, with the rope behind the carabiner.",
+     "mark": "S",
+     "basis": "S, cornell"
+    },
+    {
+     "text": "Z-clipping, where the next clip uses rope from below the last clip.",
+     "mark": "S",
+     "basis": "S, cornell"
+    },
+    {
+     "text": "Putting fingers through the gate, or holding rope in the teeth.",
+     "mark": "S",
+     "basis": "S, cornell"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Grab the tie-in knot, then slide the hand down.\"",
+     "mark": "S",
+     "basis": "S, cornell"
+    },
+    {
+     "text": "\"Check the gate direction before you clip.\"",
+     "mark": "S",
+     "basis": "S, cornell"
+    },
+    {
+     "text": "\"Choose the highest stance you can reach.\"",
+     "mark": "S",
+     "basis": "S, cornell"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Cornell Lindseth Climbing Center (clipping)",
+     "url": "https://scl.cornell.edu/sub/sub/coe/lindseth-climbing-center/rock-climbing-resources/sport-lead-overview/clipping"
+    },
+    {
+     "title": "Cornell Lindseth Climbing Center (sport-lead-overview)",
+     "url": "https://scl.cornell.edu/coe/lindseth-climbing-center/resources/sport-lead-overview"
+    },
+    {
+     "title": "REI (clip-quickdraws) [snippet only, page did not load]",
+     "url": "https://www.rei.com/learn/expert-advice/clip-quickdraws"
+    }
+   ],
+   "description_basis": "S, cornell",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "SKILL-003",
+   "name": "Resting and shakeout",
+   "aliases": [
+    "shake out",
+    "shakeout",
+    "rest",
+    "G-tox"
+   ],
+   "category": "skills",
+   "stage": "intermediate",
+   "grade": "from about 5c",
+   "stage_note": "Intermediate, from about 5c on long routes and pumpy problems. Reason: rest needs grow with route length and pump.",
+   "description": "Recovering grip and arm strength during a route, by rests and timed shakes.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "SKILL-001",
+    "BODY-001",
+    "TECH-004"
+   ],
+   "next": [
+    "TECH-014",
+    "SKILL-005"
+   ],
+   "drills": [
+    {
+     "text": "Shake-out jug: climb a problem, downclimb to a jug, rest two minutes, then repeat.",
+     "mark": "S",
+     "basis": "S, snippet: Kris Hampton drill; source page not read",
+     "weak": true
+    },
+    {
+     "text": "G-tox alternation: a dangling arm, then an arm overhead, five seconds each.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "Rest at the anchor, with the belayer taking some weight.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "errors": [
+    {
+     "text": "Resting too long, so the body goes cold.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "Shaking vigorously instead of from a straight arm.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "Thinking about rests only after the pump has set in.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Shake from a straight arm, slowly, breathing.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"Rest on purpose, with a timer.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"Plan the rests before the crux.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Climbing (effective-resting-for-rock-climbing) [snippet only]",
+     "url": "https://www.climbing.com/skills/effective-resting-for-rock-climbing/"
+    },
+    {
+     "title": "La Crux (arme-richtig-schuetteln-am-ruhepunkt-beim-klettern-7-tipps) [snippet only]",
+     "url": "https://www.lacrux.com/en/klettern/arme-richtig-schuetteln-am-ruhepunkt-beim-klettern-7-tipps/"
+    },
+    {
+     "title": "ShareOK (335248) [snippet only]",
+     "url": "https://shareok.org/handle/11244/335248"
+    }
+   ],
+   "description_basis": "S, snippet: climbing.com (fetch redirected, not read)",
+   "description_weak": true,
+   "run": "tech-index-d"
+  },
+  {
+   "id": "SKILL-004",
+   "name": "Falling (lead)",
+   "aliases": [
+    "lead falling",
+    "taking a fall",
+    "falling on lead",
+    "lead fall"
+   ],
+   "category": "skills",
+   "stage": "beginner",
+   "grade": "5a–5b",
+   "stage_note": "Beginner, needed from the first lead, about 5a to 5b. Reason: falls start on the first lead climb. Sources say lead falls are longer and riskier than top-rope falls.",
+   "description": "Falling on the lead rope in control. Land feet first, knees bent, rope clear of the legs, hands not grabbing.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "SKILL-002",
+    "SKILL-001",
+    "BODY-001"
+   ],
+   "next": [
+    "SKILL-005",
+    "SKILL-003"
+   ],
+   "drills": [
+    {
+     "text": "Mock lead: climb on top rope while clipping a second rope, then fall on a low clip.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "Practise landing from low height on a pad, feet first, knees bent, five times.",
+     "mark": "I"
+    },
+    {
+     "text": "Downclimb a route to build control before leading.",
+     "mark": "S",
+     "basis": "S, cornell: downclimb to build control"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Grabbing a hold during a fall.",
+     "mark": "S",
+     "basis": "S, snippet: many injuries from grabbing",
+     "weak": true
+    },
+    {
+     "text": "Letting the rope wrap a leg.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "Falling on an unchecked bolt, or into a no-fall zone.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Land like a cat: feet first, knees bent.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"Do not grab.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"Tell the belayer to expect slack before a fall.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    }
+   ],
+   "sources": [
+    {
+     "title": "Cornell Lindseth Climbing Center (sport-lead-overview)",
+     "url": "https://scl.cornell.edu/coe/lindseth-climbing-center/resources/sport-lead-overview"
+    },
+    {
+     "title": "REI (climbing-how-to-fall) [snippet only, page did not load]",
+     "url": "https://www.rei.com/learn/expert-advice/climbing-how-to-fall"
+    },
+    {
+     "title": "BMC (climb-skills-falling-down) [snippet only, page did not load]",
+     "url": "https://www.thebmc.co.uk/climb-skills-falling-down"
+    }
+   ],
+   "description_basis": "S, snippet: REI, BMC; pages not read",
+   "description_weak": true,
+   "source_note": "A snippet gives a fall distance of up to twice the height above the last clip. This figure was not checked on a read page.",
+   "run": "tech-index-d"
+  },
+  {
+   "id": "SKILL-005",
+   "name": "Downclimbing",
+   "aliases": [
+    "downclimb",
+    "down-climbing",
+    "reverse climbing"
+   ],
+   "category": "skills",
+   "stage": "beginner",
+   "grade": "from about 5a",
+   "stage_note": "Beginner, from about 5a. Reason: sources recommend it as early control practice.",
+   "description": "Moving back down a route by reversing the holds. Used to rest, to build control, and to reduce repeated impact.",
+   "description_mark": "S",
+   "your_input": null,
+   "is_new": true,
+   "prereq": [
+    "FOOT-002",
+    "MOV-001",
+    "BODY-001"
+   ],
+   "next": [
+    "SKILL-003",
+    "SKILL-004"
+   ],
+   "drills": [
+    {
+     "text": "Downclimb a top-rope route after topping out, with the belayer feeding slack.",
+     "mark": "S",
+     "basis": "S, snippet: Gripped",
+     "weak": true
+    },
+    {
+     "text": "Downclimb to a jug on a boulder, then rest two minutes.",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "Downclimb with the feet only, after a boulder problem, for control.",
+     "mark": "I"
+    }
+   ],
+   "errors": [
+    {
+     "text": "Overgripping on the way down.",
+     "mark": "S",
+     "basis": "S, snippet: Gripped says you will overgrip at first",
+     "weak": true
+    },
+    {
+     "text": "Starting a hard move with no way down planned.",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    },
+    {
+     "text": "Looking at the wrong holds on the way down.",
+     "mark": "I"
+    }
+   ],
+   "cues": [
+    {
+     "text": "\"Plan the way down before the hard move.\"",
+     "mark": "S",
+     "basis": "S, movementgyms"
+    },
+    {
+     "text": "\"Let the belayer feed the slack.\"",
+     "mark": "S",
+     "basis": "S, snippet",
+     "weak": true
+    },
+    {
+     "text": "\"Look at the next hold down, not the wall.\"",
+     "mark": "I"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Movement Gyms (how-to-fall-when-bouldering-landing-techniques-downclimbing-tips)",
+     "url": "https://movementgyms.com/blog/how-to-fall-when-bouldering-landing-techniques-downclimbing-tips/"
+    },
+    {
+     "title": "Cornell Lindseth Climbing Center (sport-lead-overview)",
+     "url": "https://scl.cornell.edu/coe/lindseth-climbing-center/resources/sport-lead-overview"
+    },
+    {
+     "title": "Gripped [snippet only]",
+     "url": "https://gripped.com/"
+    }
+   ],
+   "description_basis": "S, movementgyms, cornell",
+   "source_note": "Canyoning and ascender downclimbs are out of scope for this index.",
+   "run": "tech-index-d"
+  }
+ ],
+ "open_points": [
+  {
+   "kind": "conflict",
+   "title": "Flag naming",
+   "text": "U8 uses \"flag\" for the inside-edge stance. U3 uses \"flagging\" for a position with no weight on the foot. The inbox page uses \"outside flag\" and \"inside flag\". The naming needs a decision before TECH-003 and TECH-007 are final.",
+   "from": [
+    "tech-index-a"
+   ],
+   "entries": [
+    "BODY-004",
+    "TECH-003",
+    "TECH-007"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Flag foothold height",
+   "text": "A search snippet says the outside flag suits high holds and the inside flag low holds. U8 states no heights. Not verified.",
+   "from": [
+    "tech-index-a"
+   ],
+   "entries": [
+    "BODY-004",
+    "TECH-003",
+    "TECH-007"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Outside flag level",
+   "text": "Send Edition lists flagging as beginner. Climbing.com says it needs a high foothold and steep terrain. The level depends on the source.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-003"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Inside flag energy",
+   "text": "Climbing.com says the inside flag saves arm energy. Gripped says it is rarely forced and rarely efficient.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-007"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Drop knee: foot requirement",
+   "text": "U8 says the drop knee needs two footholds. A search snippet says it works best with a hip-height foothold. Both may apply. Not resolved.",
+   "from": [
+    "tech-index-a"
+   ],
+   "entries": [
+    "TECH-005"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Drop knee: level and mechanics",
+   "text": "Send Edition lists the drop knee as intermediate (V3–V5). Philarockgym calls the full version advanced. The mechanics also differ: Send Edition says twist through the toe, Gripped says the hips turn perpendicular to the wall.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-005"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Drop knee and backstep as one technique",
+   "text": "Send Edition groups the two. Gripped treats the drop knee alone. No source read defines the backstep alone.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-005",
+    "TECH-008"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Hover pause length",
+   "text": "U5 says 1 to 2 seconds. A search snippet says 3 seconds. Not resolved.",
+   "from": [
+    "tech-index-a"
+   ],
+   "entries": [
+    "BODY-002"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Heel hook level",
+   "text": "Gresham (\"Beginners To Intermediates\") against 99Boulders (\"slightly more advanced\").",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-006"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Deadpoint grade",
+   "text": "Send Edition lists it as intermediate (V3–V5). Climbing.com calls it essential for hard climbing. The two are consistent, but the grade differs.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-002"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Dyno stage",
+   "text": "Send Edition: advanced, V6+. Climbing.com: full dynos rarely crop up unless you are a hardened boulderer. A coach quote (search only) calls jumping intermediate. PROVISIONAL: stage of dyno is advanced.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-010"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Open hand use",
+   "text": "Movement Gyms advises open hand for most climbing. Lattice says open hand biases load to the long flexors and is less suited to base training. Lattice data is company data, not peer reviewed.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "HOLD-001"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Full crimp traction",
+   "text": "Climbing.com says full crimp gives more traction on tiny edges for some strong climbers. Lattice says full crimp has no advantage at V12+ and gives no full-crimp load data. Not resolved.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "HOLD-001"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Crimp naming",
+   "text": "\"Open crimp\" means chisel in one Climbing.com section and bird-beak in another. Movement Gyms calls the three-finger grip \"drag\"; Climbing.com calls it \"open (drag)\". The index needs one name.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "HOLD-001"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Matching rule",
+   "text": "La Sportiva One Touch forbids adjustments. A campus ladder allows matching as an easier variant. Both are drills, not contradictions, but the index needs one rule.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "HOLD-009",
+    "TECH-015"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "HOLD-009 and TECH-015 names",
+   "text": "Matching hands (HOLD-009) and hand-foot match (TECH-015) are related names. The index must keep them apart.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "HOLD-009",
+    "TECH-015"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Cross-through scope and name",
+   "text": "99Boulders describes a hand move. A definition on indoorrockclimbing101 says \"arm or leg\". Decide whether a foot cross-through belongs in TECH-009. The name \"cross-through\" (99Boulders, indoorrockclimbing101) also differs from \"cross-over\" (search only).",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-009"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Compression and opposition",
+   "text": "One video series treats them as separate terms. Other sources use \"compression\" for both. The index should pick one term and define it.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": [
+    "TECH-017"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Stemming scope",
+   "text": "Wikibooks frames stemming as a chimney technique. A search snippet says it also works on open faces and slopers. Both may hold. The index should state the scope.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": [
+    "TECH-012"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Shaking evidence",
+   "text": "Coaching sources recommend deliberate straight-arm shakes. A college study found the shaking group had larger grip deficits than the resting group. The evidence is mixed. The index should not claim that shaking speeds recovery.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": [
+    "SKILL-003"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Fall distance",
+   "text": "A snippet gives a fall distance of up to twice the height above the last clip. Cornell says lead falls are longer, with no figure. The figure was not checked on a read page.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": [
+    "SKILL-004"
+   ]
+  },
+  {
+   "kind": "conflict",
+   "title": "Grade equivalents",
+   "text": "Mountain Project places 6b at 5.10 to 5.10c. Explorersweb places 6b at 5.10c. Mammut says the scales do not convert exactly and warns against direct comparison. The index uses French grades only. No source ties a technique to a French grade, so stage thresholds rest on inference.",
+   "from": [
+    "tech-index-b",
+    "tech-index-d"
+   ],
+   "entries": []
+  },
+  {
+   "kind": "conflict",
+   "title": "Backstep source gap",
+   "text": "No climbing source read defines the backstep. Search returned only skating and dance pages. Drills and errors for rock-over and backstep are mostly inference.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-008",
+    "TECH-001"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Back flag",
+   "text": "BODY-004 mixes it with the outside and inside flag. A separate entry helps. Source: gripped.com/?p=38334.",
+   "from": [
+    "tech-index-a",
+    "tech-index-c"
+   ],
+   "entries": [
+    "BODY-004"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Toe hook entry under techniques",
+   "text": "FOOT-007 exists, but the technique detail is in the Climbing.com foot and toe hooks article. Consider a TECH entry.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "FOOT-007"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Bat hang",
+   "text": "Hooking the feet above and hanging from the toes, for example at a roof lip. Sources: indoorrockclimbing101, Gripped overhang article.",
+   "from": [
+    "tech-index-c",
+    "tech-index-d"
+   ],
+   "entries": [
+    "WALL-004"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Bicycle",
+   "text": "Toe hook with one foot and standing with the other on overhangs. U3 names it an advanced footwork technique. Source: indoorrockclimbing101.",
+   "from": [
+    "tech-index-a",
+    "tech-index-c"
+   ],
+   "entries": []
+  },
+  {
+   "kind": "candidate",
+   "title": "Heel-toe cam",
+   "text": "A heel and toe cam under a feature. Sources: Climbing.com foot and toe hooks article, U4 (heel-toe lock). Not covered by any fetched source for rest positions.",
+   "from": [
+    "tech-index-a",
+    "tech-index-b",
+    "tech-index-c",
+    "tech-index-d"
+   ],
+   "entries": [
+    "TECH-006"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Bridge",
+   "text": "Pushing outward on two walls or a wall and a volume. Source: indoorrockclimbing101. Check overlap with TECH-012 stemming / bridging.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-012"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Jams: foot, toe, hand, fist, finger",
+   "text": "Foot jam and toe jam; hand jam, fist jam and finger jam. Source for hand jam: indoorrockclimbing101.",
+   "from": [
+    "tech-index-a",
+    "tech-index-c"
+   ],
+   "entries": []
+  },
+  {
+   "kind": "candidate",
+   "title": "Mono",
+   "text": "One-finger pocket as its own hold entry. Proposal only; no source.",
+   "from": [
+    "tech-index-a"
+   ],
+   "entries": [
+    "HOLD-004"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Frog position",
+   "text": "A common stance on overhangs. Proposal only; no source.",
+   "from": [
+    "tech-index-a"
+   ],
+   "entries": [
+    "WALL-003"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Step-through",
+   "text": "A foot-swap method, separate from FOOT-003.",
+   "from": [
+    "tech-index-a"
+   ],
+   "entries": [
+    "FOOT-003"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Palming",
+   "text": "Slab balance as a separate entry. Mentioned in the WALL-001 sources but not indexed.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "WALL-001"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Campusing",
+   "text": "Moving between holds with the feet off the wall. Named in Gripped as an advanced move.",
+   "from": [
+    "tech-index-b",
+    "tech-index-d"
+   ],
+   "entries": []
+  },
+  {
+   "kind": "candidate",
+   "title": "Grip switching",
+   "text": "Covered as a drill under HOLD-001, but it could be its own skill.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "HOLD-001"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Pivot and flag",
+   "text": "Named in a Mountain Project summary. Not indexed.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": []
+  },
+  {
+   "kind": "candidate",
+   "title": "Open crimp (bird-beak) and chisel",
+   "text": "Split these out of HOLD-001, if wanted.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "HOLD-001"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Smearing duplicates",
+   "text": "FOOT-004 covers smearing. Check for duplication with WALL-001.",
+   "from": [
+    "tech-index-b"
+   ],
+   "entries": [
+    "FOOT-004",
+    "WALL-001"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Dynamic lock-off (the pop)",
+   "text": "Source: gripped.com/?p=38334.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": [
+    "TECH-004"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Toe scum",
+   "text": "A hook that acts like an extra hand. The source is not recorded. Re-check before use.",
+   "from": [
+    "tech-index-c"
+   ],
+   "entries": []
+  },
+  {
+   "kind": "candidate",
+   "title": "Figure-4",
+   "text": "A leg lever against an arm on a jug. Source: Gripped overhang article.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": []
+  },
+  {
+   "kind": "candidate",
+   "title": "Straight-arm rest on overhangs",
+   "text": "Resting on back and shoulders. Source: Gripped overhang article.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": [
+    "WALL-003"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Dynamic cut-loose and jump start",
+   "text": "Partly covered by TECH-010 dyno. Not searched.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": [
+    "TECH-010"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Sloper press and open-hand pressing",
+   "text": "Not searched.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": [
+    "HOLD-002"
+   ]
+  },
+  {
+   "kind": "candidate",
+   "title": "Reach technique and long-reach set-up",
+   "text": "Not searched.",
+   "from": [
+    "tech-index-d"
+   ],
+   "entries": []
+  }
+ ]
+}

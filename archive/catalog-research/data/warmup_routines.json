@@ -1,0 +1,60 @@
+[
+  {
+    "id": "climbing-warm-up",
+    "title": "Warm-up routine",
+    "items": [
+      {
+        "exercise": "rowing-warm-up",
+        "dose": "2 min"
+      },
+      {
+        "exercise": "ankle-circles",
+        "dose": "10 per side"
+      },
+      {
+        "exercise": "knee-to-wall-rocks",
+        "dose": "10 per side"
+      },
+      {
+        "exercise": "hip-openers-and-closers",
+        "dose": "5–10 per side"
+      },
+      {
+        "exercise": "hip-circles",
+        "dose": "slow"
+      },
+      {
+        "exercise": "shoulder-rolls",
+        "dose": "3 forward, 3 back"
+      },
+      {
+        "exercise": "arm-circles",
+        "dose": "10 per direction"
+      },
+      {
+        "exercise": "band-pass-through",
+        "dose": "5–10"
+      },
+      {
+        "exercise": "neck-mobility",
+        "dose": "5 per direction"
+      },
+      {
+        "exercise": "wrist-circles",
+        "dose": "10 per direction"
+      },
+      {
+        "exercise": "finger-warm-up",
+        "dose": "20 + 1 set"
+      },
+      {
+        "exercise": "feet-assisted-hangs",
+        "dose": "3 × 5–10 s"
+      },
+      {
+        "exercise": "squat-to-stand-lateral-squat-shift-squat-circles",
+        "dose": "2 rounds"
+      }
+    ]
+  }
+]
