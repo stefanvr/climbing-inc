@@ -253,7 +253,7 @@ await check("A24", "signed out, Catalog opens directly with its views and the ba
     await page.goto(URL_ + "#" + v.toLowerCase());
     await page.reload();
     await page.getByRole("heading", { name: v, level: 1 }).waitFor(T);
-    await page.getByText(`${v} comes in a later version.`).waitFor(T);
+    await page.locator("article").first().waitFor(T); // the catalog (catalog.md)
     await expectMenu(page);
     if (await signInBtn(page).count()) throw new Error("sign-in button on a public view");
     if (await page.getByRole("navigation").locator(".row.main a.in-group").innerText() !== "Catalog") throw new Error("group is not Catalog");
@@ -333,8 +333,9 @@ await check("A10", "hash routes open their views", async () => {
   const go = async (hash, view, group, label = view) => {
     await page.evaluate((h) => { location.hash = h; }, hash);
     await page.getByRole("heading", { name: view, level: 1 }).waitFor(T);
-    if (await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
-    if (hash !== "#profile" && hash !== "#nonsense") {
+    if (group !== "Catalog" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
+    if (group === "Catalog") await page.locator("article").first().waitFor(T); // the catalog (catalog.md)
+    else if (hash !== "#profile" && hash !== "#nonsense") {
       await page.getByText(`${label} comes in a later version.`).waitFor(T);
     }
     const cur = await nav.locator('.row.sub a[aria-current="page"]').innerText();
