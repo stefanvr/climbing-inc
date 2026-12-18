@@ -3,13 +3,16 @@ import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithRe
 import { auth } from "./firebase";
 import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLabel } from "./routes";
 import { describeSignInError, type SignInProblem } from "./signin-error";
+import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
+import trainingCatalog from "../data/catalog/training-catalog.json";
+import fitnessCatalog from "../data/catalog/fitness-catalog.json";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
 
 // PROVISIONAL: app name
 const APP_NAME = "climbing-inc";
-// PROVISIONAL: the one line on what the app does (from concept/00.training-inc.md in the inbox)
+// PROVISIONAL: the one line on what the app does (from concept/00-training-inc.md)
 const TAGLINE = "A climbing training companion that helps you build, follow and understand your training.";
 
 const bar = document.getElementById("bar")!;
@@ -140,10 +143,17 @@ function viewEmpty(label: string): El[] {
   return [el("h1", { class: "view-title" }, [label]), el("p", { class: "empty" }, [`${label} comes in a later version.`])];
 }
 
+// The catalog data is bundled into the build (scenarios/catalog.md). Other views are empty for now.
+function viewFor(route: string): El[] {
+  if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
+  if (route === "fitness") return [el("h1", { class: "view-title" }, ["Fitness"]), ...renderFitness(fitnessCatalog as FitnessCatalog)];
+  return viewEmpty(viewLabel(route));
+}
+
 function renderSignedIn(user: User): void {
   const route = routeFromHash(location.hash);
   renderNav(route);
-  app.replaceChildren(...(route === "profile" ? viewProfile(user) : viewEmpty(viewLabel(route))));
+  app.replaceChildren(...(route === "profile" ? viewProfile(user) : viewFor(route)));
   document.title = `${viewLabel(route)} · ${APP_NAME}`;
 }
 
@@ -162,7 +172,7 @@ function render(focus: Focus = null): void {
   const route = routeFromHash(location.hash);
   renderNav(namesView(location.hash) ? route : null, namesView(location.hash) && !isPublic(route));
   if (isPublic(route)) {
-    app.replaceChildren(...viewEmpty(viewLabel(route)));
+    app.replaceChildren(...viewFor(route));
     document.title = `${viewLabel(route)} · ${APP_NAME}`;
     return;
   }

@@ -1,0 +1,497 @@
+{
+  "exercises": [
+    {
+      "id": "plank",
+      "title": "Plank",
+      "type": "core",
+      "unit": "seconds",
+      "how": "Forearm plank. Stop when the hips sag.",
+      "look_at": [
+        "Elbows under the shoulders.",
+        "One line head-hips-heels.",
+        "Brace gently; ribs down.",
+        "Breathe all the time.",
+        "Neck easy, eyes down."
+      ],
+      "common_errors": [
+        "Hips sag, or hips pike up.",
+        "Lower back arches as the hold goes on.",
+        "Head drops, or the neck cranes.",
+        "Holding the breath.",
+        "Going on after the position has failed."
+      ],
+      "stop": "back pain or other pain: stop and refer."
+    },
+    {
+      "id": "one-leg-while-brushing-teeth",
+      "title": "One leg while brushing teeth",
+      "type": "balance",
+      "how": "About 2 min. Switch legs halfway. Touch down lightly when needed.",
+      "look_at": [
+        "Hips over your foot, level.",
+        "Stand tall; soft knee, not locked.",
+        "Foot planted; eyes on one fixed point.",
+        "A stable support within reach; a dry, safe floor."
+      ],
+      "common_errors": [
+        "Hip drops or turns to the free-leg side.",
+        "Knee caves in; it should track over the toes.",
+        "Locking the knee.",
+        "Leaning on the sink, or twisting to stay up.",
+        "Going on after you lose control."
+      ],
+      "stop": "knee, hip or ankle pain, or a wobble you cannot control: stop and refer."
+    },
+    {
+      "id": "deep-squat",
+      "title": "Deep squat",
+      "type": "mobility",
+      "unit": "seconds",
+      "how": "Write the version you do now before you change it. Add no depth, load or hold time just to make it harder.",
+      "look_at": [
+        "Whole foot on the floor, as far as comfortable.",
+        "Knees follow the toes.",
+        "A depth that is comfortable and controlled.",
+        "Keep breathing; no bounce at the bottom.",
+        "A support, or a smaller range, if the PT says so."
+      ],
+      "common_errors": [
+        "Forcing depth against knee or ankle discomfort.",
+        "Heels lift when you did not mean it.",
+        "Knees cave in.",
+        "Dropping fast, or bouncing.",
+        "Pushing through stiffness."
+      ],
+      "stop": "knee or ankle pain, sharp pain, or a reaction that gets worse: stop and talk to the PT."
+    },
+    {
+      "id": "balance-board-squat",
+      "title": "Balance board squat",
+      "type": "balance",
+      "unit": "reps",
+      "how": "Squat on the board, slow.",
+      "look_at": [
+        "Feet wide on the board, weight on the whole foot; do not roll to an edge.",
+        "Knees track over the toes.",
+        "Trunk steady, chest up, eyes on one fixed point.",
+        "Only as deep as the knees stay calm and you stay in control."
+      ],
+      "common_errors": [
+        "Knees cave in.",
+        "Dropping fast into the squat.",
+        "Heels lift, or the feet roll to an edge.",
+        "Chasing depth and losing control.",
+        "Grabbing a support after the balance is already gone."
+      ],
+      "stop": "knee or ankle pain, a wobble you cannot control, or no safe way to recover: stop and refer."
+    },
+    {
+      "id": "slackline-board-standing",
+      "title": "Slackline board — standing",
+      "type": "balance",
+      "unit": "seconds",
+      "per_side": "leg",
+      "how": "Draft: start with supported practice on the board. Follow the maker's setup and safety rules. Practise only at a level where you can get off with control.",
+      "look_at": [
+        "A clear area and a stable support within reach.",
+        "Get on and off on purpose.",
+        "Steady eyes, relaxed breath.",
+        "Small corrections, not big sudden moves.",
+        "Stop while control is still good."
+      ],
+      "common_errors": [
+        "Starting without a check of the gear and the space.",
+        "Rushing to stand without support.",
+        "Big, frantic arm or trunk moves.",
+        "Going on after control has dropped.",
+        "Counting a near-fall as a good rep."
+      ],
+      "stop": "pain, an unsafe loss of balance, or no controlled way off: stop."
+    },
+    {
+      "id": "slackline-board-weight-transfer",
+      "title": "Slackline board — weight transfer",
+      "type": "balance",
+      "unit": "reps",
+      "how": "From a stable stance, shift your weight a little, on purpose, and stay able to recover. Do not go on to stepping until the shifts repeat.",
+      "look_at": [
+        "Shift slowly, not in sudden corrections.",
+        "Trunk steady.",
+        "A position you can recover from.",
+        "Come back to the start with control."
+      ],
+      "common_errors": [
+        "Big or abrupt shifts.",
+        "Uncontrolled edge-to-edge swings, repeated.",
+        "Using speed to hide poor control.",
+        "Going on after a loss of balance."
+      ],
+      "stop": "pain or an unsafe loss of balance: stop."
+    },
+    {
+      "id": "slackline-board-stepping",
+      "title": "Slackline board — stepping",
+      "type": "balance",
+      "unit": "reps",
+      "how": "One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
+      "look_at": [
+        "Shift the weight before you move the foot.",
+        "A small, deliberate step.",
+        "Regain stable control before the next step.",
+        "Slow enough to recover safely."
+      ],
+      "common_errors": [
+        "Stepping before the weight shift is under control.",
+        "Big steps.",
+        "Rushing several steps in a row.",
+        "Going on after repeated losses of balance."
+      ],
+      "stop": "pain, repeated uncontrolled losses of balance, or an unsafe way off: stop."
+    },
+    {
+      "id": "real-slackline-gym-check",
+      "title": "Real slackline — gym check",
+      "type": "balance",
+      "how": "A short check on the gym slackline, supervised or supported, only when your board skills are meaningful and repeatable. Follow the gym rules and the coach.",
+      "look_at": [
+        "Safe way on and off.",
+        "Calm, controlled mounting.",
+        "Find and keep a stable position.",
+        "Control small changes of balance.",
+        "Stop before you tire or lose control."
+      ],
+      "common_errors": [
+        "Taking one good stand as proof of readiness.",
+        "Trying to walk before the stand repeats.",
+        "Practising without a safe place or supervision.",
+        "Going on when tired or unable to recover."
+      ],
+      "stop": "pain, an unsafe loss of balance, or doubt about safe use: stop and ask the coach."
+    },
+    {
+      "id": "knee-push-ups",
+      "title": "Knee push-ups",
+      "type": "strength",
+      "unit": "reps",
+      "how": "Knees on the floor, body in one line from head to knees. Stop when the form breaks.",
+      "look_at": [
+        "Hands a bit wider than the shoulders, wrists comfortable.",
+        "One line head-hips-knees.",
+        "Elbows 30–45 degrees from the body.",
+        "Chest close to the floor, then push all the way back.",
+        "Lower slowly; keep the line on the way up."
+      ],
+      "common_errors": [
+        "Hips sag, or hips pike up.",
+        "Elbows flare out to the side.",
+        "Head pokes toward the floor.",
+        "Short range: chest stops far from the floor, or the range shrinks as you tire.",
+        "Shoulders shrug toward the ears."
+      ],
+      "stop": "shoulder or wrist pain: stop and refer. Pain is never a sign to progress."
+    },
+    {
+      "id": "fingerboard",
+      "title": "Fingerboard",
+      "type": "strength",
+      "unit": "seconds",
+      "per_side": "hand",
+      "how": "No-hang lift with the bucket, once a week on Friday, about 10 min. Start clearly below your maximum. Half-crimp on an edge of about 20 mm.",
+      "look_at": [
+        "Half-crimp grip on an edge of about 20 mm.",
+        "A load clearly below your maximum."
+      ],
+      "stop": "finger pain during the lift: stop. Refer when it stays."
+    },
+    {
+      "id": "dead-hang",
+      "title": "Dead hang",
+      "type": "strength",
+      "unit": "seconds",
+      "how": "Hang from a suitable bar with a secure grip, for a time you control. Keep the shoulders comfortable; do not force a passive end range.",
+      "look_at": [
+        "Secure grip, stable setup.",
+        "Shoulders comfortable.",
+        "Body quiet, no swing.",
+        "Get down with control."
+      ],
+      "common_errors": [
+        "Swinging or kicking.",
+        "Forcing the shoulders into a poor position.",
+        "Going on after the grip or the shoulder control fails.",
+        "Dropping off the bar."
+      ],
+      "stop": "shoulder, elbow, wrist or finger pain: stop and refer."
+    },
+    {
+      "id": "scapular-pulls",
+      "title": "Scapular pulls",
+      "type": "strength",
+      "unit": "seconds",
+      "how": "From a controlled hang, move the shoulder blades a little. Do not turn it into a pull-up with bent elbows.",
+      "look_at": [
+        "Elbows stay straight.",
+        "Small, deliberate move.",
+        "No swing or kick.",
+        "Come back with control."
+      ],
+      "common_errors": [
+        "Bending the elbows to finish the move.",
+        "Shrugging or forcing the shoulders.",
+        "Using momentum.",
+        "Chasing a big range."
+      ],
+      "stop": "shoulder, elbow or grip pain: stop and refer."
+    },
+    {
+      "id": "band-assisted-pull-up",
+      "title": "Band-assisted pull-up",
+      "type": "strength",
+      "unit": "reps",
+      "how": "Use the band and setup the PT chooses. Pull through a range you keep without swinging. Keep the assistance the same when you compare sessions.",
+      "look_at": [
+        "Band and bar secure.",
+        "Controlled start and finish.",
+        "No kick or swing.",
+        "Shoulders comfortable."
+      ],
+      "common_errors": [
+        "Using momentum.",
+        "Changing the band while you compare results.",
+        "Shrugging, or losing shoulder control.",
+        "Dropping fast from the top."
+      ],
+      "stop": "shoulder, elbow, wrist or finger pain, or insecure gear: stop."
+    },
+    {
+      "id": "slow-lowering",
+      "title": "Slow lowering",
+      "type": "strength",
+      "unit": "seconds",
+      "how": "Start only after the PT confirms readiness and a safe way to reach the top. Lower smoothly through a range you control. Do not drop, and do not force a long lowering.",
+      "look_at": [
+        "Secure start position.",
+        "Smooth, controlled lowering.",
+        "No sudden drop or swing.",
+        "End the rep before the shoulder control goes."
+      ],
+      "common_errors": [
+        "Dropping through the lower range.",
+        "Forcing a time you cannot control.",
+        "Repeating lowerings to exhaustion.",
+        "Jumping up to the start position."
+      ],
+      "stop": "shoulder, elbow, wrist or finger pain: stop and refer."
+    },
+    {
+      "id": "one-pull-up",
+      "title": "One pull-up",
+      "type": "strength",
+      "unit": "reps",
+      "how": "Use the technique the PT approves. Stop when a clean rep is no longer possible.",
+      "look_at": [
+        "Controlled start from the agreed hang.",
+        "No kick or swing.",
+        "Smooth pull, shoulders under control.",
+        "Controlled return."
+      ],
+      "common_errors": [
+        "Kipping or kicking.",
+        "Neck reaching for the bar.",
+        "Shrugging the shoulders.",
+        "Partial or uncontrolled range."
+      ],
+      "stop": "any shoulder, elbow, wrist or finger pain: stop and refer."
+    },
+    {
+      "id": "rowing-warm-up",
+      "title": "Rowing warm-up",
+      "type": "warmup",
+      "how": "Light setting; build up the pace.",
+      "suggested_dose": "2 min"
+    },
+    {
+      "id": "ankle-circles",
+      "title": "Ankle circles",
+      "type": "warmup",
+      "how": "May run together with wrist or arm circles.",
+      "suggested_dose": "10 per side"
+    },
+    {
+      "id": "knee-to-wall-rocks",
+      "title": "Knee-to-wall rocks",
+      "type": "warmup",
+      "how": "Knee to the wall, heel stays down.",
+      "suggested_dose": "10 per side"
+    },
+    {
+      "id": "hip-openers-and-closers",
+      "title": "Hip openers and closers",
+      "type": "warmup",
+      "how": "Raise the knee, turn it out; then the other way.",
+      "suggested_dose": "5–10 per side"
+    },
+    {
+      "id": "hip-circles",
+      "title": "Hip circles",
+      "type": "warmup",
+      "how": "Hula-hoop movement, full range.",
+      "suggested_dose": "slow"
+    },
+    {
+      "id": "shoulder-rolls",
+      "title": "Shoulder rolls",
+      "type": "warmup",
+      "how": "Shoulders up to the ears, then down.",
+      "suggested_dose": "3 forward, 3 back"
+    },
+    {
+      "id": "arm-circles",
+      "title": "Arm circles",
+      "type": "warmup",
+      "how": "Straight arms, small to large.",
+      "suggested_dose": "10 per direction"
+    },
+    {
+      "id": "band-pass-through",
+      "title": "Band pass-through",
+      "type": "warmup",
+      "how": "Straight arms over the head and back, 2–3 s each way.",
+      "suggested_dose": "5–10"
+    },
+    {
+      "id": "neck-mobility",
+      "title": "Neck mobility",
+      "type": "warmup",
+      "how": "Nod forward and back, ear to shoulder, turn left and right.",
+      "suggested_dose": "5 per direction"
+    },
+    {
+      "id": "wrist-circles",
+      "title": "Wrist circles",
+      "type": "warmup",
+      "how": "May run together with ankle circles.",
+      "suggested_dose": "10 per direction"
+    },
+    {
+      "id": "finger-warm-up",
+      "title": "Finger warm-up",
+      "type": "warmup",
+      "how": "Make a fist and spread the fingers 20 times, then one set of tendon glides.",
+      "suggested_dose": "20 + 1 set"
+    },
+    {
+      "id": "feet-assisted-hangs",
+      "title": "Feet-assisted hangs",
+      "type": "warmup",
+      "how": "Big latch. Start in a dead hang, then pull the shoulder blades into an active hang. Load: light, medium, near full.",
+      "suggested_dose": "3 × 5–10 s"
+    },
+    {
+      "id": "squat-to-stand-lateral-squat-shift-squat-circles",
+      "title": "Squat-to-stand, lateral squat shift, squat circles",
+      "type": "warmup",
+      "how": "Deep squat, hands on the floor, hips up; shift left and right, then circle.",
+      "suggested_dose": "2 rounds"
+    },
+    {
+      "id": "balance-board",
+      "title": "Balance board",
+      "type": "balance",
+      "unit": "seconds"
+    },
+    {
+      "id": "dead-bug",
+      "title": "Dead bug",
+      "type": "core",
+      "unit": "reps"
+    },
+    {
+      "id": "hollow-hold",
+      "title": "Hollow hold",
+      "type": "core",
+      "unit": "seconds"
+    },
+    {
+      "id": "incline-push-ups",
+      "title": "Incline push-ups",
+      "type": "strength",
+      "unit": "reps"
+    },
+    {
+      "id": "lower-incline-push-ups",
+      "title": "Lower incline push-ups",
+      "type": "strength",
+      "unit": "reps"
+    },
+    {
+      "id": "floor-push-ups",
+      "title": "Floor push-ups",
+      "type": "strength",
+      "unit": "reps"
+    }
+  ],
+  "side_quest_sets": [
+    {
+      "id": "balance",
+      "title": "Balance",
+      "form": "ladder",
+      "steps": [
+        "balance-board",
+        "balance-board-squat",
+        "slackline-board-standing",
+        "slackline-board-weight-transfer",
+        "slackline-board-stepping"
+      ]
+    },
+    {
+      "id": "core",
+      "title": "Core",
+      "form": "ladder",
+      "steps": [
+        "dead-bug",
+        "hollow-hold",
+        "plank"
+      ]
+    },
+    {
+      "id": "push-up",
+      "title": "Push-up",
+      "form": "ladder",
+      "steps": [
+        "knee-push-ups",
+        "incline-push-ups",
+        "lower-incline-push-ups",
+        "floor-push-ups"
+      ]
+    },
+    {
+      "id": "pull-up",
+      "title": "Pull-up",
+      "form": "ladder",
+      "steps": [
+        "dead-hang",
+        "scapular-pulls",
+        "band-assisted-pull-up",
+        "slow-lowering",
+        "one-pull-up"
+      ]
+    },
+    {
+      "id": "mobility",
+      "title": "Mobility",
+      "form": "ladder",
+      "steps": [
+        "deep-squat"
+      ]
+    },
+    {
+      "id": "grip-strength",
+      "title": "Grip strength",
+      "form": "ladder",
+      "steps": [
+        "fingerboard"
+      ]
+    }
+  ]
+}

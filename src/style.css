@@ -97,3 +97,35 @@ h1:focus, .alert:focus { outline: none; }
 .loading .status-line { margin: 0; color: var(--fg); }
 .see { margin: -12px 0 24px; font-weight: 500; }
 nav.top .row.sub.no-items { min-height: 41px; }
+
+/* Catalog views (copied from the inbox app, app/style.css). */
+.skill, .ex { border: 1px solid var(--line); background: var(--surface); padding: 16px; margin: 0 0 16px; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 600px) { .skill { padding: 20px; } }
+.skill h2, .ex h3 { font: 600 20px/1.2 var(--display); margin: 0 0 4px; padding: 0; border: 0; text-transform: none; letter-spacing: 0; color: var(--fg); }
+.ex h3 { font-size: 18px; }
+.skill h3, .ex h4 { font: 600 14px/1.3 var(--display); margin: 16px 0 6px; text-transform: none; letter-spacing: .04em; color: var(--muted); }
+.label { color: var(--muted); }
+.meta { color: var(--muted); margin: 0 0 8px; }
+.skill ul, .ex ul { margin: 0 0 8px; padding-left: 22px; }
+.skill ul a { color: var(--accent); }
+.skill p.desc { margin: 0 0 4px; }
+/* The Fitness section headings (h2) look like the PoC h3: small, muted, uppercase, no rule. The view title (h1) keeps its rule. */
+#app > h2, #app .group > h2 { font: 600 16px/1.3 var(--display); margin: 24px 0 8px; padding: 0; border: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+details.dr { border: 1px solid var(--line); margin: 0 0 8px; background: var(--surface); }
+details.dr > summary { cursor: pointer; padding: 10px 12px; display: grid; gap: 2px; }
+details.dr > summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+details.dr .dr-short { color: var(--muted); }
+details.dr .dr-desc { background: var(--holiday); color: var(--fg); padding: 12px 16px; border-top: 1px solid var(--line); }
+details.dr .dr-desc ul { margin: 0; }
+details.dr .dr-check { background: var(--tint); color: var(--fg); padding: 12px 16px; border-top: 1px solid var(--line); }
+ul.lgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+ul.lgrid > li.lcard { margin: 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+ul.lgrid h3 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font: 600 18px/1.2 var(--display); text-transform: none; letter-spacing: 0; color: var(--fg); }
+ul.lgrid h4 { margin: 12px 0 4px; font-size: 14px; color: var(--fg); }
+ul.lgrid ul { margin: 0; padding-left: 22px; }
+ul.lgrid ol.lsteps { list-style: none; margin: 0; padding: 0; }
+ul.lgrid ol.lsteps li { position: relative; margin: 0; padding: 0 0 10px 24px; overflow-wrap: anywhere; }
+ul.lgrid ol.lsteps li:last-child { padding-bottom: 0; }
+ul.lgrid ol.lsteps li::before { content: ""; position: absolute; left: 4px; top: 14px; bottom: -12px; width: 2px; background: var(--line); }
+ul.lgrid ol.lsteps li:last-child::before { display: none; }
+ul.lgrid ol.lsteps li::after { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }

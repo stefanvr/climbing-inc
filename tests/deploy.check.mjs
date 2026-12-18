@@ -28,9 +28,9 @@ chmodSync(join(dir, "firebase"), 0o755);
 const work = join(dir, "project");
 const src = resolve(".");
 mkdirSync(join(work, "scripts"), { recursive: true });
-for (const f of ["src", "public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "firebase.json", ".firebaserc"])
+for (const f of ["src", "data", "public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "firebase.json", ".firebaserc"])
   cpSync(join(src, f), join(work, f), { recursive: true });
-cpSync(join(src, "scripts/deploy.mjs"), join(work, "scripts/deploy.mjs"));
+for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
 symlinkSync(join(src, "node_modules"), join(work, "node_modules"));
 
 const deploy = (extra, envLocal) => {

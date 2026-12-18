@@ -6,10 +6,11 @@ const AUTH_HOST = "127.0.0.1:9099";
 const run = (cmd, args, env = {}) =>
   spawnSync(cmd, args, { stdio: "inherit", env: { ...process.env, ...env } }).status ?? 1;
 
+if (run("node", ["scripts/check-catalog.mjs"]) !== 0) process.exit(1); // C11: bad catalog data stops the check
 if (run("npx", ["tsc", "--noEmit"]) !== 0) process.exit(1);
 if (run("npx", ["vite", "build"], { VITE_AUTH_EMULATOR_HOST: AUTH_HOST }) !== 0) process.exit(1);
 
-const inner = "nix develop /etc/nixos#browser -c node tests/app-shell.check.mjs";
+const inner = "nix develop /etc/nixos#browser -c sh -c 'node tests/app-shell.check.mjs && node tests/catalog.check.mjs && node tests/catalog-data.check.mjs'";
 process.exit(
   run("firebase", ["emulators:exec", "--only", "auth", "--project", "demo-climbing-inc", inner]),
 );
