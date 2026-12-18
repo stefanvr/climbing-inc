@@ -1,5 +1,5 @@
 WORK.md
-runs/
+agent-work/runs/
 node_modules/
 dist/
 dev-dist/

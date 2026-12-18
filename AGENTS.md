@@ -17,9 +17,12 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 ## Roles
 
 The active roles, one line each. Library roles are in
-`~/factory/harness/roles/`; this project's own roles are in `roles/`.
+`~/factory/harness/roles/`; this project's own roles are in `agent-work/roles/`.
 
 - `open`
+
+`agent-work/` holds this project's roles and the run files. A sub-agent
+writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 
 ## Constraints
 
