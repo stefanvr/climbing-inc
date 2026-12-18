@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  // The catalog data lives in ../data, outside the Vite root.
+  server: { fs: { allow: [".", "../data"] } },
   plugins: [
     VitePWA({
       registerType: "autoUpdate",

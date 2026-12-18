@@ -25,10 +25,12 @@ chmodSync(join(dir, "firebase"), 0o755);
 
 // The deploy runs in a temp copy of the project, so the check controls the
 // .env.local that the script sees and never touches the real one.
-const work = join(dir, "project");
+const root = join(dir, "project");
+const work = join(root, "app");
 const src = resolve(".");
 mkdirSync(join(work, "scripts"), { recursive: true });
-for (const f of ["src", "data", "public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "firebase.json", ".firebaserc"])
+cpSync(join(src, "..", "data"), join(root, "data"), { recursive: true });
+for (const f of ["src", "public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "firebase.json", ".firebaserc"])
   cpSync(join(src, f), join(work, f), { recursive: true });
 for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
 symlinkSync(join(src, "node_modules"), join(work, "node_modules"));

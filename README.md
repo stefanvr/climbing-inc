@@ -3,9 +3,22 @@
 Progressive web app shell with Google sign-in through Firebase
 Authentication. Stack: Vite and TypeScript, no UI framework.
 
+## Layout
+
+- `app/`: the web app (Vite project, tests, scripts, Firebase config). Run
+  every command from `app/`. Build outputs and `node_modules/` live there.
+- `data/`: the catalog data. The app bundles it; `app/vite.config.ts`
+  lets the dev server read it from outside `app/`.
+- `concept/`: concept, glossary and decision log.
+- `scenarios/`: the executable specs, one file per area.
+- `design/`: design sources, such as the app icon.
+- `agent-work/`: this project's roles and the run files of sub-agents.
+- `archive/` and `inbox/`: older material and input files.
+
 ## Commands
 
-Tools come from the nix devshells.
+Tools come from the nix devshells. Run each command from `app/`
+(`cd app`).
 
 - Dev server with the Auth emulator:
   `nix develop /etc/nixos#firebase -c npm run dev`
@@ -15,7 +28,7 @@ Tools come from the nix devshells.
   `nix develop /etc/nixos#firebase -c npm test`
   The check starts the browser devshell itself. The scenarios are in
   `scenarios/app-shell.md` and `scenarios/catalog.md`. The catalog data
-  (`data/catalog/`) is bundled into the build; `scripts/check-catalog.mjs`
+  (`../data/catalog/`) is bundled into the build; `scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
 ## Switch to a real Firebase project

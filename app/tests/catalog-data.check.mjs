@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { validateCatalog } from "../scripts/catalog-rules.mjs";
 
-const DIR = new URL("../data/catalog/", import.meta.url).pathname;
+const DIR = new URL("../../data/catalog/", import.meta.url).pathname;
 const real = () => ({
   training: JSON.parse(readFileSync(DIR + "training-catalog.json", "utf8")),
   fitness: JSON.parse(readFileSync(DIR + "fitness-catalog.json", "utf8")),

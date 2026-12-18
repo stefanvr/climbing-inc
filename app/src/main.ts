@@ -4,8 +4,8 @@ import { auth } from "./firebase";
 import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLabel } from "./routes";
 import { describeSignInError, type SignInProblem } from "./signin-error";
 import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
-import trainingCatalog from "../data/catalog/training-catalog.json";
-import fitnessCatalog from "../data/catalog/fitness-catalog.json";
+import trainingCatalog from "../../data/catalog/training-catalog.json";
+import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });

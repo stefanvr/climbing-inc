@@ -1,9 +1,9 @@
 // Build step: stops the build (exit code 1) with a message when the catalog data breaks a rule of C11.
-// Usage: node scripts/check-catalog.mjs [data folder]; the default folder is data/catalog.
+// Usage: node scripts/check-catalog.mjs [data folder]; the default folder is ../data/catalog (data/catalog at the repo root).
 import { readFileSync } from "node:fs";
 import { validateCatalog } from "./catalog-rules.mjs";
 
-const dir = process.argv[2] ?? new URL("../data/catalog/", import.meta.url).pathname;
+const dir = process.argv[2] ?? new URL("../../data/catalog/", import.meta.url).pathname;
 const read = (f) => JSON.parse(readFileSync(`${dir.replace(/\/$/, "")}/${f}`, "utf8"));
 let problems;
 try {
