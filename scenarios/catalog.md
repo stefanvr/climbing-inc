@@ -5,7 +5,7 @@ The Catalog group shows the two catalogs of `concept/01-catalog.md`, from
 signed out, its views open directly (`app-shell.md`, A24). The scenarios
 are numbered C1 and up. The shell rules V5 (no horizontal scroll at 375 px)
 and V6 (the dark tokens when the system asks for dark) hold for both views.
-The check is `tests/catalog.check.mjs`; C11 is `tests/catalog-data.check.mjs`.
+The check is `app/tests/catalog.check.mjs`; C11 is `app/tests/catalog-data.check.mjs`.
 
 ## Shell
 
