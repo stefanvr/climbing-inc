@@ -3,8 +3,9 @@
 The app shows one screen per sign-in state. The menu (the top bar with its
 five groups) shows in every state except S1 (starting). Catalog is public:
 signed out, its views open directly. The other groups are private: signed
-out, they show the sign-in screen. The app name
-`climbing-inc` and the one-line description are PROVISIONAL.
+out, they show the sign-in screen. The app name is `climbing-inc`. The one
+line on what the app does reads "A climbing training companion that helps you
+build, follow and understand your training."
 
 - **A1** Given a visitor whose sign-in state is still unknown (page load, or return from Google). When the page shows, then the top bar has no menu (the bar shows the app name), and the page shows "Signing in…" with a spinner. The page shows no sign-in button until both the first auth state and the redirect result are known. The text "Signing in…" reaches the status region after the region is in the page.
 - **A2** Given a signed-out visitor. When the page loads, then it shows the app name, one line on what the app does, and the button "Sign in with Google", without a "Sign in to see" line. The top bar shows the five groups with no group marked and no sub-row; nothing is marked until the visitor picks a group (also after a sign-out). The page shows no "Sign out" and no "Signed in as".
