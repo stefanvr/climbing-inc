@@ -41,6 +41,13 @@ const expectMenu = async (p) => {
 };
 const activeInfo = (p) => p.evaluate(() => ({ tag: document.activeElement?.tagName, role: document.activeElement?.getAttribute("role"), text: document.activeElement?.textContent?.trim() }));
 
+const expectNoMarks = async (p) => {
+  const nav = p.getByRole("navigation");
+  if (await nav.locator(".row.main a.in-group").count()) throw new Error("a group is marked on the start page");
+  if (await nav.locator('a[aria-current="page"]').count()) throw new Error("a view is marked on the start page");
+  if (await nav.locator(".row.sub a").count()) throw new Error("a sub-row shows on the start page");
+};
+
 const expectSignedOut = async (p) => {
   await signInBtn(p).waitFor(T);
   await expectMenu(p);
@@ -68,10 +75,12 @@ const fresh = async (opts = {}) => {
 // ---- signed-out screens (fresh context each)
 // An init script records what the page shows at each change, so a short state is not missed.
 const recordStates = () => {
-  window.__seen = { loading: false, spinnerAnim: null, loadingWithMenu: false, loadingWithButton: false };
+  window.__seen = { loading: false, spinnerAnim: null, loadingWithMenu: false, loadingWithButton: false, snaps: [] };
   new MutationObserver(() => {
     const ob = [...document.querySelectorAll("button")].find((b) => b.textContent === "Opening Google…");
     if (ob && ob.disabled) window.__mark?.("opening");
+    const st = document.querySelector('[role="status"]');
+    if (st && st.isConnected) window.__seen.snaps.push(st.textContent);
     const t = document.body?.innerText ?? "";
     if (!t.includes("Signing in…")) return;
     const s = window.__seen;
@@ -94,6 +103,8 @@ await check("A1", 'while the auth state is unknown the page shows "Signing in…
   if (seen.loadingWithMenu) throw new Error("menu visible while loading");
   if (seen.loadingWithButton) throw new Error("button visible while loading");
   if (await page.getByText("Signing in…").count()) throw new Error('"Signing in…" still visible after load');
+  const i = seen.snaps.indexOf("Signing in…");
+  if (i < 1 || seen.snaps[i - 1] !== "") throw new Error(`"Signing in…" did not reach the status region after it was in place: ${JSON.stringify(seen.snaps.slice(0, 4))}`);
   await context.close();
 });
 
@@ -106,6 +117,7 @@ await check("A2", "signed-out page shows the app name, one line and the sign-in 
   const line = await page.locator("p.tagline").innerText();
   if (line.trim().length < 20) throw new Error(`description line missing: "${line}"`);
   if (await alertText(page)) throw new Error("alert has text");
+  await expectNoMarks(page);
   if (await page.getByText("You are signed out.").count()) throw new Error("sign-out line visible on first load");
   await context.close();
 });
@@ -216,6 +228,22 @@ await check("A20", "a failed redirect result never shows after the user is signe
   await page.getByText("You are signed out.").waitFor(T);
   await expectSignedOut(page);
   if (await alertText(page)) throw new Error(`stale alert after sign-out: ${await alertText(page)}`);
+  await context.close();
+});
+
+await check("A27", "a cancelled sign-in leaves no view behind for a later sign-in without a hash", async () => {
+  const { context, page } = await fresh();
+  await context.route(IDP, (route) => route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { code: 400, message: "USER_CANCELLED" } }) }));
+  await page.goto(URL_ + "#today");
+  await signIn(page);
+  await signInBtn(page).waitFor(T);
+  await context.unroute(IDP);
+  if (await page.evaluate(() => sessionStorage.getItem("climbing-inc.returnHash"))) throw new Error("the return key is still in the storage after the cancel");
+  await page.goto("about:blank");
+  await page.goto(URL_);
+  await signIn(page);
+  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  if (new URL(page.url()).hash) throw new Error(`landed on ${new URL(page.url()).hash}`);
   await context.close();
 });
 
@@ -382,7 +410,11 @@ await check("A21", "after a menu link, focus is on the new view's h1", async () 
 await check("A13", 'Sign out returns to the signed-out page with "You are signed out."', async () => {
   await page.evaluate(() => { location.hash = "#profile"; });
   await signOutBtn(page).waitFor(T);
-  await page.evaluate(() => { window.__s = document.querySelector('[role="status"]'); });
+  await page.evaluate(() => {
+    window.__s = document.querySelector('[role="status"]');
+    window.__flash = false;
+    new MutationObserver(() => { if (document.body.innerText.includes("Sign in to see")) window.__flash = true; }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   if (!(await page.evaluate(() => !!window.__s))) throw new Error("no live region for the status in the page");
   await signOutBtn(page).click();
   await expectSignedOut(page);
@@ -390,6 +422,15 @@ await check("A13", 'Sign out returns to the signed-out page with "You are signed
   if (!(await page.evaluate(() => document.querySelector('[role="status"]') === window.__s))) throw new Error("the status is not the persistent live region (A22)");
   if (await alertText(page)) throw new Error("alert has text after a sign-out");
   if (await page.getByText(/Sign in to see/).count()) throw new Error('"Sign in to see" after a sign-out');
+  if (await page.evaluate(() => window.__flash)) throw new Error('"Sign in to see" flashed during the sign-out');
+  await expectNoMarks(page);
+  // The note shows once: the first view change removes it.
+  await page.getByRole("navigation").getByRole("link", { name: "Catalog" }).click();
+  await page.getByRole("heading", { name: "Training", level: 1 }).waitFor(T);
+  if (await page.getByText("You are signed out.").count() && (await page.getByText("You are signed out.").innerText())) throw new Error("note still shows on a Catalog view");
+  await page.getByRole("navigation").getByRole("link", { name: "Basecamp" }).click();
+  await page.getByText("Sign in to see Profile.").waitFor(T);
+  if ((await page.locator('[role="status"]').first().innerText()).trim()) throw new Error("note came back on the next sign-in screen");
 });
 
 await check("A21", "after Sign out, focus is on the h1 of the sign-in screen", async () => {

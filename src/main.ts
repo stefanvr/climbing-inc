@@ -66,6 +66,9 @@ function rememberHash(): void {
     else sessionStorage.removeItem(RETURN_KEY);
   } catch { /* storage blocked: the user lands on the default view */ }
 }
+function forgetHash(): void {
+  try { sessionStorage.removeItem(RETURN_KEY); } catch { /* storage blocked */ }
+}
 function restoreHash(): void {
   try {
     const h = sessionStorage.getItem(RETURN_KEY);
@@ -91,9 +94,9 @@ function startSignIn(): void {
 
 function startSignOut(): void {
   state.signOutError = false;
+  history.replaceState(null, "", location.pathname + location.search); // the start page is the first signed-out screen
   signOut(auth).then(
     () => { state.problem = null; state.signedOutNote = true;
-      history.replaceState(null, "", location.pathname + location.search); // back to the start page
       render("heading"); },
     (e) => { console.error("Sign-out failed:", e); state.signOutError = true; render("alert"); },
   );
@@ -103,19 +106,20 @@ function renderBarPlain(): void {
   bar.replaceChildren(el("header", { class: "top" }, [el("span", { class: "brand" }, [APP_NAME])]));
 }
 
-function renderNav(route: string): void {
-  const cur = groupOf(route);
+// A null route marks nothing and shows no sub-row: the signed-out start page.
+function renderNav(route: string | null): void {
+  const cur = route === null ? null : groupOf(route);
   const main = el("div", { class: "row main" }, GROUPS.map((g) => {
     const a = el("a", { href: "#" + firstRoute(g) }, [g.label]);
     if (g === cur) a.className = "in-group";
     return a;
   }));
-  const sub = el("div", { class: "row sub" }, cur.views.map((v) => {
+  const sub = el("div", { class: "row sub" }, (cur?.views ?? []).map((v) => {
     const a = el("a", { href: "#" + v.id }, [v.label]);
     if (v.id === route) a.setAttribute("aria-current", "page");
     return a;
   }));
-  bar.replaceChildren(el("nav", { class: "top", "aria-label": "Views" }, [main, sub]));
+  bar.replaceChildren(el("nav", { class: "top", "aria-label": "Views" }, cur ? [main, sub] : [main]));
 }
 
 function viewProfile(user: User): El[] {
@@ -149,14 +153,13 @@ function render(focus: Focus = null): void {
   if (!state.authKnown || !state.redirectKnown) {
     // S1
     renderBarPlain();
-    statusEl.textContent = "Signing in…";
     app.replaceChildren(el("div", { class: "loading" }, [el("span", { class: "spinner", "aria-hidden": "true" }), statusEl]));
     return;
   }
   statusEl.textContent = ""; // the text comes back through applyLive, after the screen is in place
   if (state.user) return renderSignedIn(state.user);
   const route = routeFromHash(location.hash);
-  renderNav(route);
+  renderNav(namesView(location.hash) ? route : null);
   if (isPublic(route)) {
     app.replaceChildren(...viewEmpty(viewLabel(route)));
     document.title = `${viewLabel(route)} · ${APP_NAME}`;
@@ -172,6 +175,7 @@ function render(focus: Focus = null): void {
 
 window.addEventListener("hashchange", () => {
   state.signOutError = false;
+  state.signedOutNote = false; // "You are signed out." shows once
   render("heading");
 });
 
@@ -184,7 +188,9 @@ window.addEventListener("pageshow", (e) => {
 // A failure shows only while the user is signed out: it never outlives a sign-in.
 let focusAfter: Focus = null;
 getRedirectResult(auth)
+  .then((result) => { if (!result) forgetHash(); }) // no result: no sign-in came back (a cancel), the picked view is forgotten
   .catch((e) => {
+    forgetHash();
     console.error("Sign-in by redirect failed:", e);
     if (!state.user) { state.problem = describeSignInError(e); if (state.problem) focusAfter = "alert"; }
   })

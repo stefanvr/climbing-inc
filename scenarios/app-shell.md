@@ -32,3 +32,7 @@ out, they show the sign-in screen. The app name
 - **A24** Given a signed-out visitor. When the hash is `#training` or `#fitness`, then the page opens that Catalog view with "<View> comes in a later version.", the top bar shows the five groups, and no sign-in button shows.
 - **A25** Given a signed-out visitor. When the hash is a view of Basecamp, Plan, Track or Analyse, then the page shows the app name, the one line, "Sign in to see <View>." and the button "Sign in with Google", with the top bar showing the five groups.
 - **A26** Given a signed-out visitor on a private view. When the visitor signs in, then the page opens that view.
+- **A2** (added) On the start page (no hash) the top bar shows the five groups with no group marked and no sub-row. Nothing is marked until the visitor picks a group. This holds after a sign-out too (A13).
+- **A13** (added) "You are signed out." shows once, right after Sign out. The first view change removes it, and it does not come back. During the sign-out the page never shows "Sign in to see <View>.".
+- **A1** (added) The text "Signing in…" reaches the status region after the region is in place in the page.
+- **A27** Given a visitor who picked a private view, tapped Sign in, and came back signed out (cancel). When the visitor later signs in with no hash, then the page opens Profile, not the earlier view.
