@@ -29,6 +29,7 @@ for (let i = 0; i < 50; i++) {
 
 const browser = await chromium.launch();
 const context = await browser.newContext();
+context.setDefaultTimeout(8000);
 const page = await context.newPage();
 const open = async (hash) => {
   await page.goto(URL_ + hash);

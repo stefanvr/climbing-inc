@@ -10,10 +10,13 @@ Tools come from the nix devshells.
 - Dev server with the Auth emulator:
   `nix develop /etc/nixos#firebase -c npm run dev`
   Open the URL that Vite prints. The emulator listens on `127.0.0.1:9099`.
-- Whole check (type check, build, emulator, Chromium through A1-A16):
+- Whole check (catalog data check, type check, build, emulator, Chromium
+  through the app shell and catalog scenarios):
   `nix develop /etc/nixos#firebase -c npm test`
   The check starts the browser devshell itself. The scenarios are in
-  `scenarios/app-shell.md`.
+  `scenarios/app-shell.md` and `scenarios/catalog.md`. The catalog data
+  (`data/catalog/`) is bundled into the build; `scripts/check-catalog.mjs`
+  stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
 ## Switch to a real Firebase project
 
