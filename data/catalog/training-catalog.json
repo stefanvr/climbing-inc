@@ -1,0 +1,303 @@
+{
+  "skills": [
+    {
+      "id": "FOOT-001",
+      "title": "Silent feet",
+      "type": "feet",
+      "level": "beginner",
+      "description": "Placing each foot softly and precisely so it needs no readjustment. A noisy placement shows a poor placement.",
+      "look_at": [
+        "\"Soft, well thought out foot placement.\"",
+        "\"Silent, precise foot placements.\"",
+        "\"Foot placed firmly.\""
+      ],
+      "drills": [
+        "DRILL-001",
+        "DRILL-002",
+        "DRILL-003"
+      ],
+      "common_errors": [
+        "Going too light to stay quiet, which builds poor habits.",
+        "Readjusting the foot, which wastes energy."
+      ],
+      "sources": [
+        {
+          "title": "Crux Coach (silent-feet.html)",
+          "url": "https://cruxcoach.vercel.app/train/lessons/silent-feet.html"
+        },
+        {
+          "title": "The Climbing Lab (?m=1)",
+          "url": "https://theclimbinglab.blogspot.com/2011/10/silent-killer.html?m=1"
+        }
+      ]
+    },
+    {
+      "id": "FOOT-002",
+      "title": "Watch your feet",
+      "type": "feet",
+      "level": "beginner",
+      "description": "Looking at a foothold while placing the foot. It improves accuracy. Beginners often neglect the feet and rely on arm pulls.",
+      "look_at": [
+        "\"Watch the foot land, then look up.\"",
+        "\"Feet first.\""
+      ],
+      "drills": [
+        "DRILL-004",
+        "DRILL-005"
+      ],
+      "common_errors": [
+        "Relying on the arms and ignoring the feet.",
+        "Looking at the foot for too long before the move."
+      ],
+      "sources": [
+        {
+          "title": "The Climbing Lab (?m=1)",
+          "url": "https://theclimbinglab.blogspot.com/2011/10/silent-killer.html?m=1"
+        },
+        {
+          "title": "Gripped (Five Fun Drills to Improve Your Climbing Footwork)",
+          "url": "https://gripped.com/?p=47674"
+        },
+        {
+          "title": "99boulders (No-hands Slab, Foothold Stare)",
+          "url": "https://www.99boulders.com/?p=170"
+        }
+      ]
+    },
+    {
+      "id": "FOOT-005",
+      "title": "Edging (inside and outside edge)",
+      "type": "feet",
+      "level": "beginner",
+      "description": "Standing on the edge of the shoe on a hold. Inside edge: the front of the shoe under the big toe. Outside edge: the shoe's outer edge under the little toe.",
+      "look_at": [
+        "\"Inside of the toe, under the big toe.\"",
+        "\"Edge with the little toe for a back-step.\""
+      ],
+      "drills": [
+        "DRILL-006"
+      ],
+      "common_errors": [
+        "The heel too high on a small edge, so the shoe loses contact.",
+        "The outside edge in downturned shoes, which is awkward."
+      ],
+      "sources": [
+        {
+          "title": "Sportrock (basics-of-footwork)",
+          "url": "https://www.sportrock.com/amp/basics-of-footwork"
+        },
+        {
+          "title": "V-Diff Climbing (sport-technique-footwork)",
+          "url": "https://www.vdiffclimbing.com/sport-technique-footwork/"
+        }
+      ]
+    },
+    {
+      "id": "MOV-002",
+      "title": "Weight transfer and balance",
+      "type": "move",
+      "level": "beginner",
+      "description": "Moving the body's centre of mass over the feet before a reach. ClimbStrong says the centre of gravity should shift toward the target with hips and toes. Keeping weight over the feet reduces arm load.",
+      "look_at": [
+        "\"Weight over your feet.\"",
+        "\"Move one limb at a time.\""
+      ],
+      "drills": [
+        "DRILL-007"
+      ],
+      "common_errors": [
+        "Hanging off the arms instead of loading the feet.",
+        "Moving the hand before the centre of mass shifts."
+      ],
+      "sources": [
+        {
+          "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+          "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+        },
+        {
+          "title": "Send Edition (?p=4740)",
+          "url": "https://sendedition.com/?p=4740"
+        }
+      ]
+    },
+    {
+      "id": "BODY-001",
+      "title": "Three-point balance",
+      "type": "body",
+      "level": "beginner",
+      "description": "A stable stance on three points: two feet and one hand, or two hands and one foot. Move one limb while three hold you steady.",
+      "look_at": [
+        "\"Home base between holds.\"",
+        "\"Move one limb at a time.\""
+      ],
+      "drills": [
+        "DRILL-008",
+        "DRILL-010"
+      ],
+      "common_errors": [
+        "Moving before a stable base is set.",
+        "Hanging weight off the arms."
+      ],
+      "sources": [
+        {
+          "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+          "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+        },
+        {
+          "title": "Send Edition (?p=4740)",
+          "url": "https://sendedition.com/?p=4740"
+        },
+        {
+          "title": "Alpine Institute (body-position-and-finger-strength-training)",
+          "url": "https://www.alpineinstitute.com/body-position-and-finger-strength-training/"
+        }
+      ]
+    },
+    {
+      "id": "MOV-003",
+      "title": "Relaxed arms / long arms",
+      "type": "move",
+      "level": "beginner",
+      "description": "Keeping arms straight and relaxed where possible. Bent arms tire quickly, so the body should carry load.",
+      "look_at": [
+        "\"Straighten, breathe, then move.\"",
+        "\"Step up, do not pull.\""
+      ],
+      "drills": [
+        "DRILL-009"
+      ],
+      "common_errors": [
+        "Bending the arms to pull instead of stepping up.",
+        "Holding a bent arm when a hip turn would extend the reach."
+      ],
+      "sources": []
+    }
+  ],
+  "drills": [
+    {
+      "id": "DRILL-001",
+      "title": "Warm-up silent feet",
+      "short_description": "Place every foot quietly through the whole warm-up.",
+      "complete_description": [
+        "Choose easy routes for the warm-up, such as flash or onsight routes.",
+        "Apply the drill to every warm-up route.",
+        "Place each foot softly, so you hear no contact and need no readjustment.",
+        "Listen closely, because indoor plastic holds sound louder than rock.",
+        "Use the drill on regular climbs once it feels automatic."
+      ],
+      "check": "one easy route with no audible foot placement and no re-placed foot."
+    },
+    {
+      "id": "DRILL-002",
+      "title": "Over-pressing",
+      "short_description": "Press each foot harder than needed, then find the right pressure.",
+      "complete_description": [
+        "Place a foot on a hold, then press it down harder than feels natural.",
+        "Expect to find that you used less force than you thought.",
+        "Ease off over several routes, until you find the right pressure.",
+        "Use easy routes with large, secure holds, so the press is easy to control."
+      ],
+      "check": "one easy route where each foot stays put after a firm press, with no re-placed foot."
+    },
+    {
+      "id": "DRILL-003",
+      "title": "Combined drill",
+      "short_description": "Alternate silent feet and over-pressing in one session.",
+      "complete_description": [
+        "Practice each drill on its own, on different days, first.",
+        "Then do both drills on the same day.",
+        "Finally, do both drills at the same time.",
+        "Use easy routes, so that attention can stay on the feet."
+      ],
+      "check": "one easy route with each foot placed quietly and pressed firmly, and no re-placed foot."
+    },
+    {
+      "id": "DRILL-004",
+      "title": "Eyes-on-feet warm-up",
+      "short_description": "Eyes on each foot during the silent-feet warm-up.",
+      "complete_description": [
+        "Use the silent-feet warm-up on easy routes, as in Warm-up silent feet.",
+        "Before each foot move, find the exact spot where the foot lands.",
+        "After the foot lands, keep looking at it for two seconds.",
+        "Keep your eyes on the foot until it takes weight on the hold.",
+        "Use routes two to three grades below your maximum."
+      ],
+      "check": "one easy route, eyes on each foothold until the foot weights it."
+    },
+    {
+      "id": "DRILL-005",
+      "title": "Hands-off feet-only traverse",
+      "short_description": "Traverse with hands off, looking at each foot before it lands.",
+      "complete_description": [
+        "Choose an easy slab or wall section, with footholds across its width.",
+        "Keep both hands off the holds and off the wall.",
+        "Move sideways one foot at a time, switching feet on each hold.",
+        "Look at each foothold before the foot lands on it.",
+        "Keep looking until the foot takes weight, then move the next foot."
+      ],
+      "check": "one easy traverse with no hand on a hold, and each foot placed after you looked at it."
+    },
+    {
+      "id": "DRILL-006",
+      "title": "Edge ladder",
+      "short_description": "Climb one easy route on inside edges only, then one on outside edges only.",
+      "complete_description": [
+        "Choose easy routes with clear footholds.",
+        "Climb the first route on inside edges only: the front of the shoe, under the big toe.",
+        "Climb the second route on outside edges only: the outer edge, under the little toe.",
+        "Choose each edge before the foot lands, and keep it until the foot leaves."
+      ],
+      "check": "one easy route, every foot on a chosen edge, no foot slips and no foot is re-placed."
+    },
+    {
+      "id": "DRILL-007",
+      "title": "Heavy feet",
+      "short_description": "Load the feet as much as possible, with the hips over the foot before each reach.",
+      "complete_description": [
+        "Start on big holds.",
+        "Load the feet as much as you can.",
+        "Shift the hips over the foot before each reach.",
+        "Move the hand only after the weight sits on the foot."
+      ],
+      "check": "one easy route, each reach only after three-point balance, with the free hand relaxed."
+    },
+    {
+      "id": "DRILL-008",
+      "title": "Three-point hold timing",
+      "short_description": "Release one arm, hold the three-point stance for 3 seconds in balance and at rest, then move the arm to the next hold.",
+      "complete_description": [
+        "Use an easy route.",
+        "Release one arm and settle into a three-point stance.",
+        "Hold the stance for 3 seconds, in balance, relaxed and at rest.",
+        "Then move the arm to the next hold.",
+        "This is variant 1. DRILL-010 is the advanced variant."
+      ],
+      "check": "one easy route, a still three-point stance of 3 seconds before each move, with no hand or foot readjusted during the hold."
+    },
+    {
+      "id": "DRILL-009",
+      "title": "Straight-arm traverse",
+      "short_description": "Traverse an easy wall with straight arms, stepping up instead of pulling.",
+      "complete_description": [
+        "Choose an easy wall with a traverse line.",
+        "Keep the holding arm straight.",
+        "Step up with the feet instead of pulling with the arms.",
+        "Straighten, breathe, then move."
+      ],
+      "check": "one easy route or traverse, the holding arm straight at every rest stance."
+    },
+    {
+      "id": "DRILL-010",
+      "title": "Hover reach",
+      "short_description": "Move the arm to the next hold and hover just above it for 3 seconds, then grip.",
+      "complete_description": [
+        "Use an easy route.",
+        "Release one arm and move it to the next hold.",
+        "Hover just above the hold for 3 seconds, in balance and with body tension.",
+        "Then grip the hold.",
+        "This is variant 2, the advanced form of DRILL-008."
+      ],
+      "check": "one easy route, each reach hovers 3 seconds above the next hold before the grip, with no foot readjusted and no touch during the hover."
+    }
+  ]
+}
