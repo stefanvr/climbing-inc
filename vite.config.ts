@@ -10,7 +10,7 @@ export default defineConfig({
       // service worker must not answer those navigations with index.html.
       workbox: { navigateFallbackDenylist: [/^\/__\//] },
       manifest: {
-        // PROVISIONAL: hello-world wording, not settled by the user
+        // PROVISIONAL: app name
         name: "climbing-inc",
         short_name: "climbing-inc",
         start_url: "/",

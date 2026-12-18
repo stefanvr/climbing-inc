@@ -1,6 +1,6 @@
 # climbing-inc
 
-Hello-world progressive web app with Google sign-in through Firebase
+Progressive web app shell with Google sign-in through Firebase
 Authentication. Stack: Vite and TypeScript, no UI framework.
 
 ## Commands
@@ -10,10 +10,10 @@ Tools come from the nix devshells.
 - Dev server with the Auth emulator:
   `nix develop /etc/nixos#firebase -c npm run dev`
   Open the URL that Vite prints. The emulator listens on `127.0.0.1:9099`.
-- Whole check (type check, build, emulator, Chromium through H1-H5):
+- Whole check (type check, build, emulator, Chromium through A1-A16):
   `nix develop /etc/nixos#firebase -c npm test`
   The check starts the browser devshell itself. The scenarios are in
-  `scenarios/hello-world.md`.
+  `scenarios/app-shell.md`.
 
 ## Switch to a real Firebase project
 
@@ -59,4 +59,4 @@ the auth domain from `.env.local`.
 
 Hosting serves `/__/auth/handler`. The service worker leaves `/__/` paths
 out of its navigation fallback (`navigateFallbackDenylist` in
-`vite.config.ts`); H5 checks this.
+`vite.config.ts`); A16 checks this.
