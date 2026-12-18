@@ -68,7 +68,7 @@ function exerciseCard(e: Exercise): El {
   if (e.common_errors?.length) kids.push(el("h4", {}, ["Common errors"]), items(e.common_errors));
   if (e.stop) kids.push(line("Stop", e.stop));
   if (e.suggested_dose) kids.push(line("Suggested dose", e.suggested_dose));
-  // No unit: no line (C7). PROVISIONAL: the label "Log unit", and the side after the unit.
+  // No unit: no line (C7).
   if (e.unit) kids.push(line("Log unit", UNIT_CARD[e.unit] + (e.per_side ? " " + SIDE_CARD[e.per_side] : "")));
   return el("article", { class: "ex", id: "ex-" + e.id }, kids);
 }

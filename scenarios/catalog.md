@@ -36,8 +36,7 @@ The check is `tests/catalog.check.mjs`; C11 is `tests/catalog-data.check.mjs`.
   has the label "Log unit" and shows Reps, Seconds or Kg, with "per leg" or
   "per hand" when the exercise is per side, such as "Seconds per hand". An
   exercise without a unit shows no unit line. A warm-up exercise also shows
-  its suggested dose. `PROVISIONAL: the label "Log unit", and the side after
-  the unit.`
+  its suggested dose.
 - **C9** Given a side quest set with form ladder. When Fitness shows, then a
   ladder card shows the set title and its exercises in order, on one line of
   points. It shows no done or current step: that is climber data.
