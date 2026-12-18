@@ -29,9 +29,13 @@ changed the file there (climber-inc HEAD at copy time: `e38d4c9`).
 | concept/catalogue-page.md | catalogue-page.md | 71d984f |
 | concept/fitness-page.md | fitness-page.md | a72c908 |
 | data/warmup_routines.json | planner/data/curated/fitness-catalog.json, key `warmup_routines` (value unchanged) | dfae4ac |
+| drafts/climbing-catalogue-shape.md | drafts/climbing-catalogue-shape.md (redacted) | 8958126 |
+| drafts/beginner-walkthrough.md | drafts/beginner-walkthrough.md (redacted) | 1a86d0b |
 
-Every file is an unchanged copy, except `data/warmup_routines.json`, which is
-the extract of one key.
+Every file is an unchanged copy, with three exceptions.
+`data/warmup_routines.json` is the extract of one key. The two files in
+`drafts/` lack the personal health details of the source: the knee question
+and its references.
 
 ## Technique index page
 
