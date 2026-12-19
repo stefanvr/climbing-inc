@@ -38,8 +38,7 @@ checks use the Firestore emulator. The checks are `app/tests/basecamp.check.mjs`
   out"; `app-shell.md`, A9) shows below the profile, after the age and the
   health list.
 - **B8** Given a signed-in user who has no Basecamp record yet. When Basecamp
-  shows, then the page shows "No Basecamp data yet." `PROVISIONAL: wording of
-  the empty state`
+  shows, then the page shows "No Basecamp data yet."
 
 ## Setup
 
