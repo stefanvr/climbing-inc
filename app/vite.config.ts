@@ -6,7 +6,8 @@ export default defineConfig({
   server: { fs: { allow: [".", "../data"] } },
   plugins: [
     VitePWA({
-      registerType: "autoUpdate",
+      // A new service worker waits until the user presses "Reload" (src/update.ts).
+      registerType: "prompt",
       injectRegister: false,
       // Firebase Hosting serves the sign-in handler under /__/auth/. The
       // service worker must not answer those navigations with index.html.

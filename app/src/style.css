@@ -567,3 +567,11 @@ fieldset { scroll-margin-top: 144px; }
 table.gyms td a { color: var(--accent); }
 button.sortbtn, button.sortbtn:hover:not(:disabled):not([aria-disabled="true"]) { background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; padding: 0; min-height: 44px; border-radius: 0; box-shadow: none; }
 table.gyms th { vertical-align: middle; }
+
+/* The update bar (scenarios/app-shell.md, A35): the alert surface with an accent line, fixed above the safe area. */
+.update-bar { position: fixed; z-index: 10; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); max-width: 880px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px 10px 16px; background: var(--surface); color: var(--fg); border-radius: 18px; font-weight: 500;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14), inset 0 0 0 1px var(--accent); }
+.update-bar:empty { display: none; }
+.update-bar p { margin: 0; }
+.has-update-bar .wrap { padding-bottom: calc(48px + var(--update-bar-h, 0px) + 8px + env(safe-area-inset-bottom, 0px)); }

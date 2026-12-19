@@ -87,10 +87,10 @@ await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, T);
 
 await check("A30", "build A shows no bar; with B deployed, returning to the front shows the bar", async () => {
   if ((await mark(page)) !== "A") throw new Error("the page does not show build A");
-  if (await bar(page).count()) throw new Error("the bar shows before a new version");
+  if (await bar(page).isVisible()) throw new Error("the bar shows before a new version");
   live = "B";
   await returnToFront(page);
-  await bar(page).waitFor(T); // a missing bar after the check is the old behaviour: nothing looks for a new version
+  await bar(page).waitFor({ state: "visible", ...T }); // a missing bar after the check is the old behaviour: nothing looks for a new version
   const text = (await bar(page).innerText()).replace(/\s+/g, " ").trim();
   if (text !== "A new version is ready. Reload") throw new Error(`bar text: ${text}`);
   if ((await bar(page).getAttribute("role")) !== "status") throw new Error("the bar is no status region");
@@ -139,7 +139,7 @@ await check("A32", "Reload shows build B and removes the bar", async () => {
     bar(page).getByRole("button", { name: "Reload" }).click(),
   ]);
   await page.waitForFunction(() => document.documentElement.dataset.build === "B", null, T);
-  if (await bar(page).count()) throw new Error("the bar stays after the reload");
+  if (await bar(page).isVisible()) throw new Error("the bar stays after the reload");
 });
 
 await check("A33", "the app checks for a new version every hour while it stays open", async () => {
