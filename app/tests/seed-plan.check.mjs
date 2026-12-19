@@ -39,6 +39,11 @@ await test("P14", "the seed script writes the record under the uid of the email 
   if (!snap.exists) throw new Error("no record");
   if (JSON.stringify(snap.data()) !== JSON.stringify(real)) throw new Error("record differs from plan.json");
 });
+await test("P14", "the seeded record holds the schedule of plan.json: weekly routine, rhythm, side quest days and cycle", async () => {
+  const sched = (await db.doc(`plans/${user.uid}`).get()).data().schedule;
+  if (!real.schedule || !sched) throw new Error("no schedule");
+  for (const k of ["weekly_routine", "rhythm", "side_quests", "cycle"]) if (JSON.stringify(sched[k]) !== JSON.stringify(real.schedule[k]) || sched[k] === undefined) throw new Error(`${k} differs`);
+});
 await test("P14", "the seed script writes no record for another climber", async () => {
   if ((await db.doc(`plans/${other.uid}`).get()).exists) throw new Error("record exists");
 });

@@ -1,4 +1,4 @@
-// P8 to P10 and P20 to P22 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
+// P8 to P10, P20 to P22 and P30 to P32 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -21,6 +21,7 @@ const expectProblem = (id, mutate, word) => test(id, `fails on: ${word}`, () => 
 });
 const yp = (d) => d.strategy.year_plan;
 const pr = (d) => d.program;
+const sc = (d) => d.schedule;
 const sq = (d, name) => pr(d).side_quests.find((q) => q.side_quest === name);
 
 test("P8", "the real data passes", () => {
@@ -92,6 +93,66 @@ test("P22", "grip strength is an own measure: kg, per hand, side quest grip-stre
   if (JSON.stringify(g) !== JSON.stringify({ id: "grip-strength", kind: "own", side_quest: "grip-strength", unit: "kg", per_side: "hand" })) throw new Error(JSON.stringify(g));
 });
 expectProblem("P22", (d) => { pr(d).rep_schemes = []; }, "rep_schemes");
+
+// P30: the weekly routine and the rhythm
+const wr = (d) => sc(d).weekly_routine;
+const wk = (d, id) => sc(d).rhythm.weeks.find((w) => w.id === id);
+expectProblem("P30", (d) => { delete d.schedule; }, "schedule is required");
+expectProblem("P30", (d) => { delete wr(d).monday; }, "weekly routine: monday is missing");
+expectProblem("P30", (d) => { wr(d).sunday = "running"; }, "weekly routine: sunday has the kind \"running\"");
+expectProblem("P30", (d) => { wr(d).monday = "recovery"; }, "weekly routine: monday has the kind");
+expectProblem("P30", (d) => { wr(d).tuesday = { kind: "climbing", rope: "top-rope" }; }, "weekly routine: tuesday has the kind");
+expectProblem("P30", (d) => { sc(d).rhythm.activity_type = "fitness"; }, "rhythm: activity type must be climbing");
+expectProblem("P30", (d) => { delete sc(d).rhythm.from; }, "rhythm: from is required");
+expectProblem("P30", (d) => { sc(d).rhythm.weeks = []; }, "rhythm needs at least one week");
+expectProblem("P30", (d) => { sc(d).rhythm.weeks[1].id = sc(d).rhythm.weeks[0].id; }, "repeated id");
+expectProblem("P30", (d) => { wk(d, "week-a").sessions.monday = { focus: "endurance" }; }, "monday is not a climbing day");
+expectProblem("P30", (d) => { wk(d, "week-a").sessions.wednesday = { focus: "endurance" }; }, "wednesday is not a climbing day");
+expectProblem("P30", (d) => { wk(d, "week-a").sessions.tuesday.focus = "power"; }, "focus must be");
+expectProblem("P30", (d) => { delete wk(d, "week-a").sessions.tuesday.focus; }, "focus must be");
+expectProblem("P30", (d) => { wk(d, "week-a").sessions.saturday.additions = [{ id: "x", text: "bouldering" }]; }, "holds additions");
+expectProblem("P30", (d) => { wk(d, "week-b").sessions.thursday.intensity = "hard"; }, "holds intensity");
+test("P30", "the real data: the weekly routine and the rhythm of the decisions", () => {
+  const d = real();
+  const want = { monday: null, tuesday: "climbing", wednesday: "fitness", thursday: "climbing", friday: "test", saturday: "climbing", sunday: "fitness" };
+  if (JSON.stringify(wr(d)) !== JSON.stringify(want)) throw new Error(JSON.stringify(wr(d)));
+  const r = sc(d).rhythm;
+  const got = JSON.stringify([r.activity_type, r.from, r.weeks.map((w) => [w.week, Object.entries(w.sessions).map(([k, v]) => [k, v.focus, Object.keys(v).length])])]);
+  const exp = JSON.stringify(["climbing", "2026-12-15", [["A", [["tuesday", "endurance", 1], ["thursday", "technique", 1], ["saturday", "projecting", 1]]], ["B", [["tuesday", "technique", 1], ["thursday", "strength", 1], ["saturday", "projecting", 1]]]]]);
+  if (got !== exp) throw new Error(got);
+});
+// P31: the side quest days and the cycle
+const sd = (d, name) => sc(d).side_quests.find((q) => q.side_quest === name);
+expectProblem("P31", (d) => { sc(d).side_quests[0].side_quest = "nope"; }, "side quest \"nope\" is not a side quest of the program");
+expectProblem("P31", (d) => { sc(d).side_quests[1].side_quest = sc(d).side_quests[0].side_quest; }, "repeated side quest");
+expectProblem("P31", (d) => { sc(d).side_quests[1].id = sc(d).side_quests[0].id; }, "repeated id");
+expectProblem("P31", (d) => { sd(d, "balance").micro_exercise_days[0] = "someday"; }, "day \"someday\"");
+expectProblem("P31", (d) => { sd(d, "balance").micro_exercise_days.push("tuesday"); }, "repeated day");
+expectProblem("P31", (d) => { sd(d, "balance").dose = "3 x 5"; }, "holds a dose");
+expectProblem("P31", (d) => { sc(d).cycle.retest_every_weeks = 0; }, "interval must be a whole number of weeks");
+expectProblem("P31", (d) => { sc(d).cycle.retest_every_weeks = 2.5; }, "interval must be a whole number of weeks");
+expectProblem("P31", (d) => { sc(d).cycle.retest_day = "someday"; }, "cycle: day must be a weekday");
+expectProblem("P31", (d) => { sc(d).cycle.retest_day = "monday"; }, "does not hold the test");
+expectProblem("P31", (d) => { sc(d).cycle.retest_replaces = "nope"; }, "exercise \"nope\" is not in the catalog");
+expectProblem("P31", (d) => { delete sc(d).cycle.review; }, "review is required");
+expectProblem("P31", (d) => { delete sc(d).cycle; }, "cycle is required");
+test("P31", "the real data: side quest days and the cycle of the decisions", () => {
+  const d = real();
+  const days = sc(d).side_quests.map((q) => [q.side_quest, q.micro_exercise_days.join(",")]);
+  const want = [["balance", "tuesday,wednesday,thursday,friday"], ["push-up", "wednesday,friday,sunday"], ["pull-up", "wednesday,sunday"], ["grip-strength", "friday"]];
+  if (JSON.stringify(days) !== JSON.stringify(want)) throw new Error(JSON.stringify(days));
+  const c = sc(d).cycle;
+  if (JSON.stringify([c.retest_every_weeks, c.retest_day, c.retest_replaces, c.review]) !== JSON.stringify([4, "friday", "fingerboard", "The weekend after the re-test"])) throw new Error(JSON.stringify(c));
+});
+// P32: the Strategy rule texts
+const rule = (d, id) => d.strategy.how_it_works.find((r) => r.id === id)?.text;
+test("P32", "the rule bouldering-optional has the decided text", () => {
+  const want = "Bouldering: optional, 20–30 minutes in one session every 2 weeks. Low problems only; climb down instead of jumping off. Skip it at any symptom of the ankle or the knee. Low-intensity movement only, never a second hard part of the session.";
+  if (rule(real(), "bouldering-optional") !== want) throw new Error(rule(real(), "bouldering-optional"));
+});
+test("P32", "the rule retest-every-4-weeks is unchanged", () => {
+  if (rule(real(), "retest-every-4-weeks") !== "Test and review every 4 weeks. The numbers show progress, not targets.") throw new Error(rule(real(), "retest-every-4-weeks"));
+});
 
 // P10: the check step exits 1 on bad data
 const runStep = (file) => spawnSync("node", ["scripts/check-plan.mjs", ...(file ? [file] : [])], { cwd: APP, encoding: "utf8" });

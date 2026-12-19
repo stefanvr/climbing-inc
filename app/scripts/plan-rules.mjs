@@ -1,9 +1,12 @@
-// P8, P9 and P20 to P22 (scenarios/plan.md): the rules for data/plan/plan.json.
-// `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program rules read it.
+// P8, P9, P20 to P22 and P30 to P32 (scenarios/plan.md): the rules for data/plan/plan.json.
+// `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program and schedule rules read it.
 // Returns the list of problems; an empty list means the data is valid.
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const UNITS = ["reps", "seconds", "kg"];
 const SIDES = ["leg", "hand"];
+const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const KINDS = ["climbing", "fitness", "test"];
+const FOCUSES = ["endurance", "technique", "projecting", "strength"];
 const list = (v) => (Array.isArray(v) ? v : []);
 
 // Each item has a text id that is unique within its list.
@@ -17,7 +20,70 @@ function checkIds(problems, name, items) {
 }
 
 export function validatePlan(plan, fitness) {
-  return [...validateStrategy(plan?.strategy), ...validateProgram(plan?.program, fitness)];
+  return [
+    ...validateStrategy(plan?.strategy),
+    ...validateProgram(plan?.program, fitness),
+    ...validateSchedule(plan?.schedule, plan?.program, fitness),
+  ];
+}
+
+// P30 and P31: the schedule. Schedule reads the program (side quests) and the Catalog (exercises).
+function validateSchedule(sc, program, fitness) {
+  if (!sc || typeof sc !== "object") return ["schedule is required"];
+  const problems = [];
+  const routine = sc.weekly_routine && typeof sc.weekly_routine === "object" ? sc.weekly_routine : {};
+  WEEKDAYS.forEach((d) => {
+    if (!(d in routine)) problems.push(`weekly routine: ${d} is missing`);
+    else if (routine[d] !== null && !KINDS.includes(routine[d])) problems.push(`weekly routine: ${d} has the kind ${JSON.stringify(routine[d])} (use ${KINDS.join(", ")} or null)`);
+  });
+  Object.keys(routine).forEach((d) => { if (!WEEKDAYS.includes(d)) problems.push(`weekly routine: "${d}" is not a weekday`); });
+
+  const r = sc.rhythm && typeof sc.rhythm === "object" ? sc.rhythm : {};
+  if (r.activity_type !== "climbing") problems.push("rhythm: activity type must be climbing");
+  if (!isText(r.from) || !/^\d{4}-\d{2}-\d{2}$/.test(r.from) || Number.isNaN(Date.parse(r.from))) problems.push("rhythm: from is required, a date as YYYY-MM-DD");
+  const weeks = list(r.weeks);
+  if (weeks.length === 0) problems.push("rhythm needs at least one week");
+  checkIds(problems, "week", weeks);
+  weeks.forEach((w, i) => {
+    const at = `week ${w?.id ?? `#${i + 1}`}`;
+    if (!isText(w?.week)) problems.push(`${at}: label is required`);
+    const sessions = w?.sessions && typeof w.sessions === "object" ? w.sessions : {};
+    Object.entries(sessions).forEach(([d, x]) => {
+      if (!WEEKDAYS.includes(d)) problems.push(`${at}: "${d}" is not a weekday`);
+      else if (routine[d] !== "climbing") problems.push(`${at}: ${d} is not a climbing day in the weekly routine`);
+      if (!FOCUSES.includes(x?.focus)) problems.push(`${at}: ${d} focus must be ${FOCUSES.join(", ")}`);
+      if (x?.additions !== undefined) problems.push(`${at}: ${d} holds additions (the rhythm holds the climbing focus only)`);
+      if (x?.intensity !== undefined) problems.push(`${at}: ${d} holds intensity (the rhythm holds the climbing focus only)`);
+    });
+  });
+
+  const programQuests = new Set(list(program?.side_quests).map((q) => q.side_quest));
+  const quests = list(sc.side_quests);
+  checkIds(problems, "schedule side quest", quests);
+  const named = new Set();
+  quests.forEach((q, i) => {
+    const at = `schedule side quest ${q?.id ?? `#${i + 1}`}`;
+    if (!programQuests.has(q?.side_quest)) problems.push(`${at}: side quest "${q?.side_quest}" is not a side quest of the program`);
+    else if (named.has(q.side_quest)) problems.push(`${at}: repeated side quest "${q.side_quest}"`);
+    else named.add(q.side_quest);
+    const days = list(q?.micro_exercise_days);
+    days.forEach((d, j) => {
+      if (!WEEKDAYS.includes(d)) problems.push(`${at}: day "${d}" is not a weekday`);
+      else if (days.indexOf(d) !== j) problems.push(`${at}: repeated day "${d}"`);
+    });
+    ["dose", "rep_scheme", "rep_schemes"].forEach((k) => { if (q?.[k] !== undefined) problems.push(`${at}: holds a dose (${k}); doses come with Planning`); });
+  });
+
+  const c = sc.cycle;
+  if (!c || typeof c !== "object") problems.push("cycle is required");
+  else {
+    if (!Number.isInteger(c.retest_every_weeks) || c.retest_every_weeks < 1) problems.push("cycle: interval must be a whole number of weeks above zero");
+    if (!WEEKDAYS.includes(c.retest_day)) problems.push("cycle: day must be a weekday");
+    else if (routine[c.retest_day] !== "test") problems.push(`cycle: ${c.retest_day} does not hold the test in the weekly routine`);
+    if (!list(fitness?.exercises).some((e) => e.id === c.retest_replaces)) problems.push(`cycle: exercise "${c.retest_replaces}" is not in the catalog`);
+    if (!isText(c.review)) problems.push("cycle: review is required");
+  }
+  return problems;
 }
 
 function validateProgram(g, fitness) {

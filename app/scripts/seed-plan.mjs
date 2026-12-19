@@ -2,7 +2,7 @@
 // Usage: node scripts/seed-plan.mjs <email> [plan.json]
 // With FIRESTORE_EMULATOR_HOST set (and FIREBASE_AUTH_EMULATOR_HOST for the lookup) it writes to the emulators.
 // Otherwise it writes to the real project of .firebaserc, with the application default credentials
-// (gcloud auth application-default login). It refuses to run when the data check (P8, P9 and P20 to P22) fails.
+// (gcloud auth application-default login). It refuses to run when the data check (P8, P9, P20 to P22 and P30 to P32) fails.
 import { readFileSync } from "node:fs";
 import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
