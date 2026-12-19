@@ -6,7 +6,7 @@ import { describeSignInError, type SignInProblem } from "./signin-error";
 import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
 import { renderGyms, type Gym } from "./gym-view";
 import { renderNoRecord, renderProfile, renderSetup, type Basecamp } from "./basecamp-view";
-import { renderNoPlan, renderStrategy, type Plan } from "./plan-view";
+import { renderNoPlan, renderNoProgram, renderProgram, renderStrategy, type Plan } from "./plan-view";
 import { doc, getDoc } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
@@ -76,6 +76,14 @@ function planView(): El[] {
   if (p === undefined || p === "failed") return [];
   if (p === null) return [renderNoPlan()];
   return renderStrategy(p);
+}
+
+// The record part of Program: nothing while loading or after a failed read.
+function programView(): El[] {
+  const p = state.plan;
+  if (p === undefined || p === "failed") return [];
+  if (p === null || !p.program) return [renderNoProgram()];
+  return renderProgram(p.program, fitnessCatalog as FitnessCatalog);
 }
 
 // The alert and the status line are live regions. They stay in the page and receive their text after
@@ -191,6 +199,7 @@ function viewFor(route: string): El[] {
   if (route === "fitness") return [el("h1", { class: "view-title" }, ["Fitness"]), ...renderFitness(fitnessCatalog as FitnessCatalog)];
   if (route === "setup") return [el("h1", { class: "view-title" }, ["Setup"]), ...recordView("setup")];
   if (route === "strategy") return [el("h1", { class: "view-title" }, ["Strategy"]), ...planView()];
+  if (route === "program") return [el("h1", { class: "view-title" }, ["Program"]), ...programView()];
   if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
 }

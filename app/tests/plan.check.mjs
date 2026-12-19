@@ -1,4 +1,4 @@
-// Drives P1 to P7 (scenarios/plan.md) and V5, V6 for Strategy in Chromium against `vite preview`
+// Drives P1 to P7, P15 to P19 (scenarios/plan.md) and V5, V6 for Strategy and Program in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // The seed script writes the real record (P6); a fixture record covers a quarter with two goals (P2 to P4).
 import { spawn, spawnSync } from "node:child_process";
@@ -13,6 +13,7 @@ const URL_ = "http://127.0.0.1:4175/";
 const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = new URL("../../agent-work/runs/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   console.error("plan check refused: run it through npm test (it needs both emulators).");
   process.exit(1);
@@ -31,6 +32,18 @@ const fixture = {
       ],
     },
     how_it_works: [{ id: "r1", text: "Rule one." }, { id: "r2", text: "Rule two." }],
+  },
+  // A program that differs from the real data: a side quest not in use, one with a set and no micro exercise,
+  // one with micro exercises and no habit, one with a habit and no set.
+  program: {
+    test_values: [{ id: "grip-strength", side_quest: "grip-strength" }, { id: "weight", unit: "kg" }],
+    side_quests: [
+      { id: "core-side-quest", side_quest: "core", habits: [] },
+      { id: "grip-strength-side-quest", side_quest: "grip-strength", habits: [], set: "grip-strength", micro_exercises: [] },
+      { id: "push-up-side-quest", side_quest: "push-up", habits: [], set: "push-up", micro_exercises: ["knee-push-ups", "incline-push-ups"] },
+      { id: "mobility-side-quest", side_quest: "mobility", habits: [{ id: "mobility-deep-squat", exercise: "deep-squat" }] },
+    ],
+    warmup_routines: [{ id: "fixture-warm-up", title: "Fixture warm-up", items: [{ id: "hip-circles", exercise: "hip-circles" }, { id: "ankle-circles", exercise: "ankle-circles" }] }],
   },
 };
 
@@ -92,6 +105,30 @@ await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-fixture@example
 
 const s = real.strategy;
 const waitStrategy = (p) => p.locator("#app h2").first().waitFor(T);
+const waitProgram = (p) => p.locator("#app table").first().waitFor(T);
+
+// What Program must show for a program, worked out here from the data and the Catalog (not from the view code).
+const exTitle = (id) => cat.exercises.find((e) => e.id === id).title;
+const setOf = (id) => cat.side_quest_sets.find((x) => x.id === id);
+const label = (id) => { const t = id.replace(/-/g, " "); return t[0].toUpperCase() + t.slice(1); };
+const expectProgram = (pg) => ({
+  tests: pg.test_values.map((t) => [label(t.id), t.side_quest ? setOf(t.side_quest).title : "–", t.side_quest ? "Per step" : t.unit]),
+  quests: pg.side_quests.filter((q) => q.habits.length || q.set || (q.micro_exercises ?? []).length).map((q) => [
+    setOf(q.side_quest).title,
+    q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
+    (q.micro_exercises ?? []).map(exTitle).join("\n") || "–",
+    q.set ? `${setOf(q.set).title} (${setOf(q.set).form})` : "–",
+    pg.test_values.filter((t) => t.side_quest === q.side_quest).map((t) => label(t.id)).join(", ") || "–",
+  ]),
+  routines: pg.warmup_routines.map((r) => ({ title: r.title, rows: r.items.map((i) => [exTitle(i.exercise), cat.exercises.find((e) => e.id === i.exercise).suggested_dose]) })),
+});
+// The rows of the table that follows the sub-heading with the given text: each row is its cell texts.
+const tableAfter = async (p, heading) => {
+  const t = p.locator("#app > h2", { hasText: heading }).locator("xpath=following-sibling::div[1]/table");
+  const head = await t.locator("thead th").evaluateAll((ths) => ths.map((h) => h.textContent));
+  const rows = await t.locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => (c.querySelector("li") ? [...c.querySelectorAll("li")].map((l) => l.textContent).join("\n") : c.textContent.trim()))));
+  return { head, rows };
+};
 
 await check("P1", "Plan shows Strategy, Schedule, Program and Planning; Strategy is first and current; #plan opens Strategy", async () => {
   const p = realUser.page;
@@ -158,12 +195,106 @@ await check("P6", "Strategy shows the seeded record read-only: no control that c
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Strategy");
 });
 
-await check("P7", "Schedule, Program and Planning keep the placeholder", async () => {
+await check("P7", "Schedule and Planning keep the placeholder", async () => {
   const p = realUser.page;
-  for (const [hash, label] of [["#schedule", "Schedule"], ["#program", "Program"], ["#planning", "Planning"]]) {
+  for (const [hash, label] of [["#schedule", "Schedule"], ["#planning", "Planning"]]) {
     await show(p, hash);
     await p.getByText(`${label} comes in a later version.`, { exact: true }).waitFor(T);
   }
+});
+
+await check("P15", 'Program shows the heading "Program" and the "Test values" table: Test value, Side quest, Unit', async () => {
+  for (const [p, d] of [[realUser.page, real.program], [fix.page, fixture.program]]) {
+    await show(p, "#program");
+    await waitProgram(p);
+    await p.getByRole("heading", { name: "Program", level: 1 }).waitFor(T);
+    const t = await tableAfter(p, "Test values");
+    if (JSON.stringify(t.head) !== JSON.stringify(["Test value", "Side quest", "Unit"])) throw new Error(`head: ${t.head}`);
+    if (JSON.stringify(t.rows) !== JSON.stringify(expectProgram(d).tests)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+    if (await p.locator("#app > div.scroll > table").count() < 2) throw new Error("tables not in the scroll box");
+  }
+});
+
+await check("P16", "Side quests in use: one row per side quest in use, lines by exercise title, set with form, dashes, no dose", async () => {
+  for (const [p, d] of [[realUser.page, real.program], [fix.page, fixture.program]]) {
+    await show(p, "#program");
+    await waitProgram(p);
+    const t = await tableAfter(p, "Side quests in use");
+    if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercises", "Set", "Test values"])) throw new Error(`head: ${t.head}`);
+    const want = expectProgram(d).quests;
+    if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+    if (d === fixture.program && t.rows.some((r) => r[0] === "Core")) throw new Error("a side quest not in use shows");
+    if (/\d/.test(t.rows.flat().join(" ").replace(/Push-up|Pull-up/g, ""))) throw new Error("a digit (day, date or dose) shows");
+  }
+  const r = (await tableAfter(realUser.page, "Side quests in use")).rows;
+  if (r.length !== 6) throw new Error(`real data: ${r.length} rows, want 6`);
+  const bal = r.find((x) => x[0] === "Balance");
+  if (bal[2] !== `${exTitle("balance-board-squat")}\n${exTitle("slackline-board-standing")}` || bal[3] !== "Balance (ladder)") throw new Error(`balance row: ${JSON.stringify(bal)}`);
+});
+
+await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (suggested dose)", async () => {
+  for (const [p, d] of [[realUser.page, real.program], [fix.page, fixture.program]]) {
+    await show(p, "#program");
+    await waitProgram(p);
+    for (const r of expectProgram(d).routines) {
+      const t = await tableAfter(p, r.title);
+      if (JSON.stringify(t.head) !== JSON.stringify(["Exercise", "Dose"])) throw new Error(`head: ${t.head}`);
+      if (JSON.stringify(t.rows) !== JSON.stringify(r.rows)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+    }
+  }
+  if ((await tableAfter(realUser.page, "Warm-up routine")).rows.length !== 13) throw new Error("real routine has not 13 rows");
+});
+
+await check("P18", 'a signed-in user without a record, or with a record without a program, sees "No Program data yet."', async () => {
+  const noProgram = await session("Strategy Only", "plan-noprogram@example.com");
+  await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-noprogram@example.com")).uid}`).set({ strategy: fixture.strategy });
+  for (const p of [none.page, noProgram.page]) {
+    await show(p, "#program");
+    await p.getByText("No Program data yet.", { exact: true }).waitFor(T);
+    if (await p.locator("#app h2, #app table").count()) throw new Error("record parts show");
+  }
+  await noProgram.context.close();
+});
+
+await check("P19", "Program shows the seeded record read-only: no control that changes it", async () => {
+  const p = realUser.page;
+  await show(p, "#program");
+  await waitProgram(p);
+  if (!(await text(p)).includes(exTitle("slackline-board-standing"))) throw new Error("micro exercise missing");
+  if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Program");
+});
+
+await check("V5", "Program has no horizontal scroll at 375 px", async () => {
+  const p = realUser.page;
+  await p.setViewportSize({ width: 375, height: 740 });
+  await show(p, "#program");
+  await waitProgram(p);
+  const o = await overflow(p);
+  if (o > 0) throw new Error(`overflows by ${o}px`);
+  mkdirSync(SHOTS, { recursive: true });
+  await p.screenshot({ path: SHOTS + "program-light.png", fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 800 });
+});
+
+await check("V6", "with a dark system, Program uses the dark tokens", async () => {
+  const c = await browser.newContext({ colorScheme: "dark", viewport: { width: 375, height: 740 } });
+  const p = await c.newPage();
+  c.setDefaultTimeout(8000);
+  await p.goto(URL_);
+  await signIn(p, "Dark Program Climber", "plan-darkprogram@example.com");
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkprogram@example.com")).uid}`).set(real);
+  await show(p, "#program");
+  await waitProgram(p);
+  const r = await p.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    sbg: getComputedStyle(document.querySelector("#app .scroll")).backgroundColor,
+  }));
+  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
+  if (r.sbg === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  mkdirSync(SHOTS, { recursive: true });
+  await p.screenshot({ path: SHOTS + "program-dark.png", fullPage: true });
+  await c.close();
 });
 
 await check("V5", "Strategy has no horizontal scroll at 375 px", async () => {
