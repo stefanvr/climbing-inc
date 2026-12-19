@@ -18,6 +18,11 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Location | A place where the climber trains, with its activities, equipment and walls. A climbing location links to a gym by its slug. | locked |
 | Health item | One injury or condition: its period, treatment, current state and next step. | locked |
 
+## Plan
+| term | meaning | status |
+|---|---|---|
+| Strategy | The theme, the year plan and the rules that the plan follows. | locked |
+
 ## Catalog
 | term | meaning | status |
 |---|---|---|

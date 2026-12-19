@@ -44,4 +44,9 @@ It exits 1 on any difference.
 - **W10** Given the deployed Firestore ruleset. When the check compares it
   with `app/firestore.rules`, then the two are equal after trimming.
 
-The check also reports the count of climber records.
+- **W11** Given the same email. When the check reads `plans/{uid}`, then the
+  record exists.
+- **W12** Given the record of W11. When the check compares it with
+  `data/plan/plan.json`, then the two are deeply equal.
+
+The check also reports the count of climber records and of plan records.
