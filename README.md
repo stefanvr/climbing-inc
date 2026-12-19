@@ -11,7 +11,8 @@ Authentication. Stack: Vite and TypeScript, no UI framework.
   lets the dev server read it from outside `app/`.
 - `concept/`: the concept, `glossary.md` and the decision log `decisions.md`.
 - `scenarios/`: the executable specs, one file per area.
-- `design/`: design sources, such as the app icon.
+- `design/`: design sources: the app icon and the style guide
+  (`style-guide.html`, a lookup page; not part of the app build).
 - `agent-work/`: this project's roles and the run files of sub-agents.
 - `archive/` and `inbox/`: older material and input files.
 
@@ -24,10 +25,10 @@ Tools come from the nix devshells. Run each command from `app/`
   `nix develop /etc/nixos#firebase -c npm run dev`
   Open the URL that Vite prints. The emulator listens on `127.0.0.1:9099`.
 - Whole check (catalog data check, type check, build, emulator, Chromium
-  through the app shell and catalog scenarios):
+  through the app shell, catalog and style scenarios):
   `nix develop /etc/nixos#firebase -c npm test`
   The check starts the browser devshell itself. The scenarios are in
-  `scenarios/app-shell.md` and `scenarios/catalog.md`. The catalog data
+  `scenarios/app-shell.md`, `scenarios/catalog.md` and `scenarios/style.md`. The catalog data
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
