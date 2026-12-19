@@ -44,9 +44,23 @@ Tools come from the nix devshells. Run each command from `app/`
   default credentials: run `gcloud auth application-default login` once. When
   `FIRESTORE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` are set, it
   writes to the emulators instead (`npm test` checks this).
-- Security rules (`app/firestore.rules`, B18 to B20): deploy them once with
+- Security rules (`app/firestore.rules`, B18 to B20): deploy them after each change to the rules, as part of the deploy order below, with
   `nix develop /etc/nixos#firebase -c firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
+- Live smoke check (W1 to W7, `scenarios/live.md`): a signed-out, read-only
+  check of `https://climbing-inc.web.app` in headless Chromium. It saves
+  screenshots to `agent-work/runs/smoke/` (git-ignored). `npm test` does not
+  run it, so `npm test` stays offline.
+  `nix develop /etc/nixos#firebase -c npm run smoke`
+- Live data check (W8 to W10, `scenarios/live.md`): reads the Basecamp record
+  of one climber and the deployed Firestore rules, and compares them with
+  `data/basecamp/basecamp.json` and `app/firestore.rules`. It exits 1 on a
+  difference and never writes. It needs the application default credentials
+  (`gcloud auth application-default login`).
+  `nix develop /etc/nixos#firebase -c npm run live-data -- <email>`
+- Deploy order after a land: `npm test` on `main`, the rules deploy
+  (`firebase deploy --only firestore:rules --project climbing-inc`),
+  `npm run deploy`, then `npm run smoke`.
 
 ## Switch to a real Firebase project
 

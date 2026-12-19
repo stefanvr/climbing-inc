@@ -8,7 +8,9 @@
     "build": "node scripts/check-catalog.mjs && node scripts/check-basecamp.mjs && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "deploy": "node scripts/deploy.mjs",
-    "test": "node scripts/test.mjs"
+    "test": "node scripts/test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "live-data": "node scripts/live-data.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1"
