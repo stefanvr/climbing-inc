@@ -8,7 +8,7 @@ export const GROUPS: Group[] = [
   { id: "plan", label: "Plan", views: [{ id: "strategy", label: "Strategy" }, { id: "schedule", label: "Schedule" }, { id: "program", label: "Program" }, { id: "planning", label: "Planning" }] },
   { id: "track", label: "Track", views: [{ id: "measure", label: "Measure" }, { id: "today", label: "Today" }, { id: "session", label: "Session" }, { id: "training-log", label: "Training" }] },
   { id: "analyse", label: "Analyse", views: [{ id: "stats", label: "Stats" }] },
-  { id: "catalog", label: "Catalog", views: [{ id: "training", label: "Training" }, { id: "fitness", label: "Fitness" }] },
+  { id: "catalog", label: "Catalog", views: [{ id: "training", label: "Training" }, { id: "fitness", label: "Fitness" }, { id: "gyms", label: "Gyms" }] },
 ];
 const ROUTES = GROUPS.flatMap((g) => g.views.map((v) => v.id));
 

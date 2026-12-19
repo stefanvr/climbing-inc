@@ -35,3 +35,36 @@ export function validateCatalog(training, fitness) {
   }
   return problems;
 }
+
+// The gym list (concept/01-catalog.md › Gym list). Returns the list of problems.
+export const GYM_FIELDS = ["slug", "name", "city", "country", "lat", "lon", "discipline", "hasOutdoorWall", "website"];
+const isText = (v) => typeof v === "string" && v.trim() !== "";
+
+export function validateGyms(gyms) {
+  const problems = [];
+  const seen = new Set();
+  gyms.forEach((g, i) => {
+    const at = isText(g.slug) ? `gym ${g.slug}` : `gym #${i + 1}`;
+    const bad = (msg) => problems.push(`${at}: ${msg}`);
+    for (const f of Object.keys(g)) if (!GYM_FIELDS.includes(f)) bad(`field "${f}" is not allowed`);
+    for (const f of ["slug", "name", "country"]) if (g[f] === undefined) bad(`${f} is required`);
+    if (g.slug !== undefined) {
+      if (!isText(g.slug)) bad("slug must be a text that is not empty");
+      else {
+        if (seen.has(g.slug)) bad(`repeated slug "${g.slug}"`);
+        seen.add(g.slug);
+        if (g.slug !== g.slug.toLowerCase()) bad("slug must be in lower case");
+        if (g.slug.endsWith("-")) bad("slug must not end with a hyphen");
+        if (typeof g.country === "string" && /^[A-Z]{2}$/.test(g.country) && !g.slug.startsWith(g.country.toLowerCase() + "-")) bad(`slug must start with "${g.country.toLowerCase()}-"`);
+      }
+    }
+    if (g.name !== undefined && !isText(g.name)) bad("name must be a text that is not empty");
+    if (g.city !== undefined && !isText(g.city)) bad("city must be a text that is not empty");
+    if (g.country !== undefined && !(typeof g.country === "string" && /^[A-Z]{2}$/.test(g.country))) bad("country must be two capital letters");
+    for (const f of ["lat", "lon"]) if (g[f] !== undefined && !(typeof g[f] === "number" && Number.isFinite(g[f]))) bad(`${f} must be a number`);
+    if (g.discipline !== undefined && !(Array.isArray(g.discipline) && g.discipline.every(isText))) bad("discipline must be a list of texts that are not empty");
+    if (g.hasOutdoorWall !== undefined && typeof g.hasOutdoorWall !== "boolean") bad("hasOutdoorWall must be true or false");
+    if (g.website !== undefined && !(typeof g.website === "string" && g.website.startsWith("https://"))) bad("website must start with https://");
+  });
+  return problems;
+}

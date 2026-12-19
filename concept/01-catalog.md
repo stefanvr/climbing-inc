@@ -53,13 +53,33 @@ the Gym list for climbing gyms.
 
 ## Gym list
 
-- The gym list is `data/catalog/gyms.json`: a copy of the user's gym file,
-  with all fields as they are. The file is not in this repo yet; it comes
-  with Track › Session.
-- Each gym has a stable id: its slug.
+- The gym list is `data/catalog/gyms.json`. It holds facts about gyms only.
+- Each gym has a stable id: its slug. A slug has the form
+  `<country>-<name>-<city>`, in lower case. It may carry an extra part after
+  the city, such as a district or a venue. A gym without a city has the form
+  `<country>-<name>`. The build checks only what a machine can check: the
+  slug is in lower case, starts with the lower-case country and a hyphen,
+  and does not end with a hyphen.
 - A gym has a name, a city, a country, a position (lat, lon), its
-  disciplines, an outdoor wall flag, a visited flag, a bucket list flag, a
-  rating, a website, a last visit and notes.
-- The climbing session uses the name and the visited flag. The other fields
-  stay for later use.
-- The Catalog group does not show the gym list.
+  disciplines, an outdoor wall flag and a website. The fields are `name`,
+  `city`, `country`, `lat`, `lon`, `discipline`, `hasOutdoorWall` and
+  `website`. A gym has no other field.
+- Slug, name and country are required. The slug is unique. The other fields
+  are optional, and the build checks each one that is present: a text that
+  is not empty (`name`, `city`), two capital letters (`country`), a number
+  (`lat`, `lon`), a list of texts that are not empty (`discipline`), true or
+  false (`hasOutdoorWall`) and an address that starts with `https://`
+  (`website`).
+- A gym has no personal field (visited, bucket list, rating, last visit,
+  notes). The visited list holds the personal part
+  (Track › Climbing session).
+- The import mapping of gym ids comes with Track › Import.
+- The climbing session uses the name. The other fields stay for later use.
+- The Catalog group shows the gym list as the Gyms view: a table with the
+  columns Name, City, Country and Disciplines.
+  - A gym with a website has its name as a link that opens in a new tab.
+  - The Name and Country headers sort the table, ascending. Name sorts by
+    name. Country sorts by country, then by name. The default is Name.
+  - A check box for each discipline that the data holds filters the table. With
+    none checked, every gym shows. With one or more checked, a gym shows when
+    it has at least one of them; a gym without disciplines does not show.

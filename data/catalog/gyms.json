@@ -1,0 +1,1567 @@
+[
+  {
+    "slug": "be-alpamayo-beringen",
+    "name": "Klimcentrum Alpamayo",
+    "city": "Beringen",
+    "country": "BE",
+    "lat": 51.068471193894894,
+    "lon": 5.222822866112619,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.alpamayo.be/"
+  },
+  {
+    "slug": "be-beest-boulders-antwerpen",
+    "name": "Beest Boulders Antwerpen",
+    "city": "Antwerpen",
+    "country": "BE",
+    "lat": 51.23397713841443,
+    "lon": 4.403318552630137,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-apex-boulders-groningen",
+    "name": "Apex Boulders",
+    "city": "Groningen",
+    "country": "NL",
+    "lat": 53.216076,
+    "lon": 6.539211,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://apexboulders.nl/"
+  },
+  {
+    "slug": "nl-arendse-health-club-breda",
+    "name": "Arendse Health Club",
+    "city": "Breda",
+    "country": "NL",
+    "lat": 51.615142,
+    "lon": 4.775443,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://arendse.nl/"
+  },
+  {
+    "slug": "nl-arque-klimcentrum-enschede",
+    "name": "Arque Klimcentrum",
+    "city": "Enschede",
+    "country": "NL",
+    "lat": 52.207305,
+    "lon": 6.90002,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://arque.nl/"
+  },
+  {
+    "slug": "nl-baz-bouldergym-zaandam",
+    "name": "Baz Bouldergym",
+    "city": "Zaandam",
+    "country": "NL",
+    "lat": 52.460568,
+    "lon": 4.81391,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.bazbouldergym.nl/"
+  },
+  {
+    "slug": "nl-beest-boulders-amsterdam",
+    "name": "Beest Boulders Amsterdam",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.38176548393407,
+    "lon": 4.859423937791344,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-beest-boulders-breda",
+    "name": "Beest Boulders Breda",
+    "city": "Breda",
+    "country": "NL",
+    "lat": 51.595174764810984,
+    "lon": 4.757359698681951,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-beest-boulders-delft",
+    "name": "Beest Boulders Delft",
+    "city": "Delft",
+    "country": "NL",
+    "lat": 51.999921416536296,
+    "lon": 4.356210929393346,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-beest-boulders-den-haag-centrum",
+    "name": "Beest Boulders Den Haag Centrum",
+    "city": "Den Haag",
+    "country": "NL",
+    "lat": 52.076295006213634,
+    "lon": 4.3106856852191076,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-beest-boulders-den-haag-hs",
+    "name": "Beest Boulders / De klim muur - Den Haag Holland Spoor (HS)",
+    "city": "Den Haag",
+    "country": "NL",
+    "lat": 52.06946081293944,
+    "lon": 4.323566054532292,
+    "discipline": [
+      "boulder",
+      "toprope"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-beest-boulders-het-lab-amsterdam",
+    "name": "Beest Boulders Amsterdam Het Lab",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.392848421823594,
+    "lon": 4.851189947247325,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-beest-boulders-rotterdam",
+    "name": "Beest Boulders Rotterdam",
+    "city": "Rotterdam",
+    "country": "NL",
+    "lat": 51.927534144371606,
+    "lon": 4.476247108493925,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://beestboulders.com"
+  },
+  {
+    "slug": "nl-beta-boulders-amsterdam",
+    "name": "Beta Boulders",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.344124,
+    "lon": 4.855954,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://betaboulders.nl/"
+  },
+  {
+    "slug": "nl-bjoeks-excalibur-groningen",
+    "name": "Bjoeks Excalibur",
+    "city": "Groningen",
+    "country": "NL",
+    "lat": 53.24095940890341,
+    "lon": 6.6010265027550945,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://www.bjoeks.nl"
+  },
+  {
+    "slug": "nl-bossche-boulders-den-bosch",
+    "name": "Klim- en Boulderhal Bossche Boulders",
+    "city": "Den Bosch",
+    "country": "NL",
+    "lat": 51.69604487349423,
+    "lon": 5.2817707108434115,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.bosscheboulders.nl/"
+  },
+  {
+    "slug": "nl-bouldercentrum-delfts-bleau-delft",
+    "name": "Bouldercentrum Delfts Bleau",
+    "city": "Delft",
+    "country": "NL",
+    "lat": 51.994357,
+    "lon": 4.364422,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://delftsbleau.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-bruut-breda",
+    "name": "Boulderhal Bruut",
+    "city": "Breda",
+    "country": "NL",
+    "lat": 51.598555,
+    "lon": 4.755553,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhalbruut.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-de-campus-den-haag",
+    "name": "Boulderhal de Campus",
+    "city": "Den Haag",
+    "country": "NL",
+    "lat": 52.049778,
+    "lon": 4.254626,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhaldecampus.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-de-fabriek-haarlem",
+    "name": "Boulderhal de Fabriek Haarlem",
+    "city": "Haarlem",
+    "country": "NL",
+    "lat": 52.39231,
+    "lon": 4.647881,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhaldefabriek.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-de-fabriek-hoofddorp",
+    "name": "Boulderhal de Fabriek Hoofddorp",
+    "city": "Hoofddorp",
+    "country": "NL",
+    "lat": 52.313488,
+    "lon": 4.691553,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhaldefabriek.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-energiehaven-utrecht",
+    "name": "Boulderhal Energiehaven",
+    "city": "Utrecht",
+    "country": "NL",
+    "lat": 52.099411,
+    "lon": 5.070681,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhalenergiehaven.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-krachtstof-leiden",
+    "name": "Boulderhal Krachtstof",
+    "city": "Leiden",
+    "country": "NL",
+    "lat": 52.158549,
+    "lon": 4.511957,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhalkrachtstof.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-kunststof-leiden",
+    "name": "Boulderhal Kunststof",
+    "city": "Leiden",
+    "country": "NL",
+    "lat": 52.144307,
+    "lon": 4.481227,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhalkunststof.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-luchthaven-amsterdam",
+    "name": "Boulderhal Luchthaven",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.339894,
+    "lon": 4.842452,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhalluchthaven.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-nirvana-den-haag",
+    "name": "Boulderhal Nirvana",
+    "city": "Den Haag",
+    "country": "NL",
+    "lat": 52.110197,
+    "lon": 4.283571,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhalnirvana.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-roest-zwolle",
+    "name": "Boulderhal Roest",
+    "city": "Zwolle",
+    "country": "NL",
+    "lat": 52.498889,
+    "lon": 6.119615,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhalroest.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-sendmast-alkmaar",
+    "name": "Boulderhal Sendmast",
+    "city": "Alkmaar",
+    "country": "NL",
+    "lat": 52.61778,
+    "lon": 4.767016,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhalsendmast.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-sterk-spoor-utrecht",
+    "name": "Boulderhal Sterk Spoor",
+    "city": "Utrecht",
+    "country": "NL",
+    "lat": 52.105189,
+    "lon": 5.082756,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhalsterk.nl/sterkspoor"
+  },
+  {
+    "slug": "nl-boulderhal-sterk-utrecht",
+    "name": "Boulderhal Sterk",
+    "city": "Utrecht",
+    "country": "NL",
+    "lat": 52.076244,
+    "lon": 5.108385,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhalsterk.nl/sterk"
+  },
+  {
+    "slug": "nl-boulderhal-vrijhaven-deventer",
+    "name": "Boulderhal Vrijhaven",
+    "city": "Deventer",
+    "country": "NL",
+    "lat": 52.247579,
+    "lon": 6.172608,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhalvrijhaven.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-walhalla-den-haag",
+    "name": "Boulderhal Walhalla",
+    "city": "Den Haag",
+    "country": "NL",
+    "lat": 52.061708,
+    "lon": 4.313718,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderhalwalhalla.nl/"
+  },
+  {
+    "slug": "nl-boulderhal-zuidhaven-utrecht",
+    "name": "Boulderhal Zuidhaven",
+    "city": "Utrecht",
+    "country": "NL",
+    "lat": 52.064597,
+    "lon": 5.104425,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.boulderhalzuidhaven.nl/"
+  },
+  {
+    "slug": "nl-boulderkerk-venlo",
+    "name": "Boulderkerk Venlo",
+    "city": "Venlo",
+    "country": "NL",
+    "lat": 51.356734,
+    "lon": 6.183434,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderkerkvenlo.nl/"
+  },
+  {
+    "slug": "nl-boulderstation-enschede",
+    "name": "Boulderstation Enschede",
+    "city": "Enschede",
+    "country": "NL",
+    "lat": 52.224141,
+    "lon": 6.872101,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderstationenschede.nl/"
+  },
+  {
+    "slug": "nl-boulderwijk-beverwijk",
+    "name": "Boulderwijk",
+    "city": "Beverwijk",
+    "country": "NL",
+    "lat": 52.480209,
+    "lon": 4.664482,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderwijk.nl/"
+  },
+  {
+    "slug": "nl-climbing-network-amsterdam",
+    "name": "Climbing Network Amsterdam",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.3671,
+    "lon": 4.9088,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://www.climbingnetwork.nl/"
+  },
+  {
+    "slug": "nl-climbing-network-dordrecht",
+    "name": "Climbing Network Dordrecht",
+    "city": "Dordrecht",
+    "country": "NL",
+    "lat": 51.79900707104578,
+    "lon": 4.6789234275303295,
+    "discipline": [
+      "toprope",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.climbingnetwork.nl/"
+  },
+  {
+    "slug": "nl-climbing-network-heerenveen",
+    "name": "Climbing Network Heerenveen",
+    "city": "Heerenveen",
+    "country": "NL",
+    "lat": 52.95801884418999,
+    "lon": 5.936785610408849,
+    "discipline": [
+      "toprope",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.climbingnetwork.nl/"
+  },
+  {
+    "slug": "nl-climbing-network-leeuwarden",
+    "name": "Climbing Network Leeuwarden",
+    "city": "Leeuwarden",
+    "country": "NL",
+    "lat": 53.21242074673187,
+    "lon": 5.79134455830504,
+    "discipline": [
+      "toprope",
+      "toprope",
+      "lead",
+      "speed"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://www.climbingnetwork.nl/"
+  },
+  {
+    "slug": "nl-climbing-network-ncc-nieuwegein",
+    "name": "Climbing Network Nieuwegein - National Climbing centrum (NCC)",
+    "city": "Nieuwegein",
+    "country": "NL",
+    "lat": 52.058458971807575,
+    "lon": 5.097562836848153,
+    "discipline": [
+      "toprope",
+      "toprope",
+      "lead",
+      "speed"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.climbingnetwork.nl/"
+  },
+  {
+    "slug": "nl-climbing-network-olympus-arnhem",
+    "name": "Climbing Network Arnhem Olympus",
+    "city": "Arnhem",
+    "country": "NL",
+    "lat": 51.9622951,
+    "lon": 5.9039911,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.climbingnetwork.nl/"
+  },
+  {
+    "slug": "nl-climbing-network-rijnhal-arnhem",
+    "name": "Climbing Network Arnhem Rijnhal - RijnBoulder",
+    "city": "Arnhem",
+    "country": "NL",
+    "lat": 51.96295620145252,
+    "lon": 5.900756873828111,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://www.climbingnetwork.nl/indoor/locatie/bouldergym-arnhem"
+  },
+  {
+    "slug": "nl-cube-bouldergym-enschede",
+    "name": "Cube Bouldergym",
+    "city": "Enschede",
+    "country": "NL",
+    "lat": 52.223212,
+    "lon": 6.90392,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://cubebouldergym.nl/"
+  },
+  {
+    "slug": "nl-de-broekerberg-broek-op-langedijk",
+    "name": "De Broekerberg",
+    "city": "Broek op Langedijk",
+    "country": "NL",
+    "lat": 52.675407,
+    "lon": 4.792109,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://debroekerberg.nl/"
+  },
+  {
+    "slug": "nl-de-klimmuur-amsterdam-centraal",
+    "name": "De Klimmuur Amsterdam Centraal",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.3769946733237,
+    "lon": 4.911638369894617,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://deklimmuur.nl"
+  },
+  {
+    "slug": "nl-de-klimmuur-de-uithof-den-haag-bok",
+    "name": "De Klimmuur Den Haag - BOK",
+    "city": "Den Haag",
+    "country": "NL",
+    "lat": 52.038103144765415,
+    "lon": 4.239997168542053,
+    "discipline": [
+      "boulder",
+      "toprope"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://deklimmuur.nl"
+  },
+  {
+    "slug": "nl-de-klimmuur-haarlem",
+    "name": "De Klimmuur Haarlem",
+    "city": "Haarlem",
+    "country": "NL",
+    "lat": 52.39139167838601,
+    "lon": 4.649396123865957,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://deklimmuur.nl"
+  },
+  {
+    "slug": "nl-de-klimmuur-rotterdam",
+    "name": "De Klimmuur Rotterdam",
+    "city": "Rotterdam",
+    "country": "NL",
+    "lat": 51.93663703625413,
+    "lon": 4.53292369685245,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://deklimmuur.nl"
+  },
+  {
+    "slug": "nl-fliegerhorst-venlo",
+    "name": "Fliegerhorst",
+    "city": "Venlo",
+    "country": "NL",
+    "lat": 51.367579,
+    "lon": 6.20094,
+    "discipline": [
+      "boulder",
+      "lead"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://fliegerhorst.nl/"
+  },
+  {
+    "slug": "nl-grip-boulderhal-nijmegen",
+    "name": "GRIP Boulderhal",
+    "city": "Nijmegen",
+    "country": "NL",
+    "lat": 51.813171,
+    "lon": 5.838446,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://gripnijmegen.nl/"
+  },
+  {
+    "slug": "nl-gropo-bouldergym-groningen",
+    "name": "Gropo Bouldergym",
+    "city": "Groningen",
+    "country": "NL",
+    "lat": 53.230625,
+    "lon": 6.589805,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://gropo.nl/"
+  },
+  {
+    "slug": "nl-impact-boulderhal-almere",
+    "name": "Impact Boulderhal",
+    "city": "Almere",
+    "country": "NL",
+    "lat": 52.37603,
+    "lon": 5.238137,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://impactboulderhal.nl/"
+  },
+  {
+    "slug": "nl-ivy-climbing-sittard",
+    "name": "IVY Climbing",
+    "city": "Sittard",
+    "country": "NL",
+    "lat": 50.991944,
+    "lon": 5.840992,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead",
+      "speed"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.ivyclimbing.nl/"
+  },
+  {
+    "slug": "nl-kei-boulderhal-apeldoorn",
+    "name": "Kei Boulderhal Apeldoorn",
+    "city": "Apeldoorn",
+    "country": "NL",
+    "lat": 52.224364,
+    "lon": 5.971935,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://keiapeldoorn.nl/"
+  },
+  {
+    "slug": "nl-kei-boulderhal-de-hoef-amersfoort",
+    "name": "Kei Boulderhal De Hoef",
+    "city": "Amersfoort",
+    "country": "NL",
+    "lat": 52.180635,
+    "lon": 5.41521,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://keiboulderhal.nl/locaties/kei-boulderhal-de-hoef/"
+  },
+  {
+    "slug": "nl-kei-boulderhal-wagenwerkplaats-amersfoort",
+    "name": "Kei Boulderhal Wagenwerkplaats",
+    "city": "Amersfoort",
+    "country": "NL",
+    "lat": 52.156721,
+    "lon": 5.364763,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://keiboulderhal.nl/locaties/kei-boulderhal-wagenwerkplaats/"
+  },
+  {
+    "slug": "nl-klimcentrum-alkmaar",
+    "name": "Klimcentrum Alkmaar",
+    "city": "Alkmaar",
+    "country": "NL",
+    "lat": 52.626005,
+    "lon": 4.766523,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://klimcentrumalkmaar.nl/"
+  },
+  {
+    "slug": "nl-klimcentrum-monte-cervino-bergschenhoek",
+    "name": "Klimcentrum Monte Cervino",
+    "city": "Bergschenhoek",
+    "country": "NL",
+    "lat": 51.977239,
+    "lon": 4.536085,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://montecervino.nl/"
+  },
+  {
+    "slug": "nl-klimcentrum-noardwand-leeuwarden",
+    "name": "Klimcentrum Noardwand",
+    "city": "Leeuwarden",
+    "country": "NL",
+    "lat": 53.2123,
+    "lon": 5.791175,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://noardwand.nl/"
+  },
+  {
+    "slug": "nl-klimcentrum-yellow-stone-roosendaal",
+    "name": "Klimcentrum Yellow Stone",
+    "city": "Roosendaal",
+    "country": "NL",
+    "lat": 51.550611,
+    "lon": 4.478967,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://yellowstoneklimmen.nl/"
+  },
+  {
+    "slug": "nl-klimhal-stadsmuur-nijmegen",
+    "name": "Klimhal Stadsmuur",
+    "city": "Nijmegen",
+    "country": "NL",
+    "lat": 51.821838,
+    "lon": 5.787994,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://stadsmuur.com/"
+  },
+  {
+    "slug": "nl-klimmuur-kalymnos-utrecht",
+    "name": "Klimmuur Kalymnos (Olympos)",
+    "city": "Utrecht",
+    "country": "NL",
+    "lat": 52.088765,
+    "lon": 5.176592,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://olympos.nl/"
+  },
+  {
+    "slug": "nl-klimmuur-utrecht",
+    "name": "Klimmuur Utrecht",
+    "city": "Utrecht",
+    "country": "NL",
+    "lat": 52.10481507935301,
+    "lon": 5.084850283370275,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://www.klimmuur-utrecht.nl/"
+  },
+  {
+    "slug": "nl-krachtwereld-dordrecht",
+    "name": "Krachtwereld",
+    "city": "Dordrecht",
+    "country": "NL",
+    "lat": 51.796758,
+    "lon": 4.717876,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://krachtwereld.nl/"
+  },
+  {
+    "slug": "nl-monk-amsterdam",
+    "name": "Monk Bouldergym Amsterdam",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.383476,
+    "lon": 4.929407,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://monk.nl/amsterdam/"
+  },
+  {
+    "slug": "nl-monk-eindhoven",
+    "name": "Monk Bouldergym Eindhoven",
+    "city": "Eindhoven",
+    "country": "NL",
+    "lat": 51.443469,
+    "lon": 5.458708,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://monk.nl/eindhoven/"
+  },
+  {
+    "slug": "nl-monk-hilversum",
+    "name": "Monk Bouldergym Hilversum",
+    "city": "Hilversum",
+    "country": "NL",
+    "lat": 52.219897,
+    "lon": 5.14923,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://monk.nl/hilversum/"
+  },
+  {
+    "slug": "nl-monk-rotterdam",
+    "name": "Monk Bouldergym Rotterdam",
+    "city": "Rotterdam",
+    "country": "NL",
+    "lat": 51.941656,
+    "lon": 4.473403,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://monk.nl/rotterdam/"
+  },
+  {
+    "slug": "nl-mono-boulder-ede",
+    "name": "MONO Boulder Ede",
+    "city": "Ede",
+    "country": "NL",
+    "lat": 52.020782,
+    "lon": 5.66736,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://monoboulder.nl/"
+  },
+  {
+    "slug": "nl-multisportpark-berg-en-bal-castricum",
+    "name": "Multisportpark Berg en Bal",
+    "city": "Castricum",
+    "country": "NL",
+    "lat": 52.551256,
+    "lon": 4.68605,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://bergenbal.nl/"
+  },
+  {
+    "slug": "nl-neoliet-boulder-veldhoven",
+    "name": "Boulder Neoliet Veldhoven",
+    "city": "Veldhoven",
+    "country": "NL",
+    "lat": 51.425169598842125,
+    "lon": 5.4159418238060715,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderneoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-boulder-amsterdam",
+    "name": "Boulder Neoliet Amsterdam",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.38754433546344,
+    "lon": 4.8740077598909375,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderneoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-boulder-apeldoorn",
+    "name": "Boulder Neoliet Apeldoorn",
+    "city": "Apeldoorn",
+    "country": "NL",
+    "lat": 52.19289695508028,
+    "lon": 5.963543996868387,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderneoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-boulder-rotterdam",
+    "name": "Boulder Neoliet Rotterdam",
+    "city": "Rotterdam",
+    "country": "NL",
+    "lat": 51.92336998848186,
+    "lon": 4.420385979317014,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderneoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-boulder-tilburg",
+    "name": "Boulder Neoliet Tilburg",
+    "city": "Tilburg",
+    "country": "NL",
+    "lat": 51.565793994711406,
+    "lon": 5.111599196829509,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://boulderneoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-eindhoven-noord",
+    "name": "Klimcentrum / Boulder Neoliet Eindhoven Noord",
+    "city": "Eindhoven",
+    "country": "NL",
+    "lat": 51.47514400181492,
+    "lon": 5.4571449219585935,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://neoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-eindhoven-zuid",
+    "name": "Klimcentrum Neoliet Eindhoven-Zuid",
+    "city": "Eindhoven",
+    "country": "NL",
+    "lat": 51.41239534722091,
+    "lon": 5.480133710312702,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://neoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-heerlen",
+    "name": "Klimcentrum Neoliet Heerlen",
+    "city": "Heerlen",
+    "country": "NL",
+    "lat": 50.879485612760135,
+    "lon": 6.007491208429456,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://neoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-tilburg",
+    "name": "Klimcentrum Neoliet Tilburg",
+    "city": "Tilburg",
+    "country": "NL",
+    "lat": 51.54013310450213,
+    "lon": 5.075103469842738,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://neoliet.nl"
+  },
+  {
+    "slug": "nl-neoliet-utrecht",
+    "name": "Klimcentrum Neoliet Utrecht",
+    "city": "Utrecht",
+    "country": "NL",
+    "lat": 52.11292051323762,
+    "lon": 5.031424468027595,
+    "discipline": [
+      "boulder",
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": true,
+    "website": "https://neoliet.nl"
+  },
+  {
+    "slug": "nl-radium-boulders-maastricht",
+    "name": "Radium Boulders",
+    "city": "Maastricht",
+    "country": "NL",
+    "lat": 50.85686436333805,
+    "lon": 5.68217414568363,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://radiumboulders.nl"
+  },
+  {
+    "slug": "nl-revolt-climbing-delft",
+    "name": "Revolt Climbing",
+    "city": "Delft",
+    "country": "NL",
+    "lat": 52.025527,
+    "lon": 4.364376,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://revoltclimbing.com/"
+  },
+  {
+    "slug": "nl-rocca-gulpen",
+    "name": "Rocca sport & adventure",
+    "city": "Gulpen",
+    "country": "NL",
+    "lat": 50.809294,
+    "lon": 5.888395,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://rocca.nl/"
+  },
+  {
+    "slug": "nl-rock-steady-bussum",
+    "name": "Rock Steady",
+    "city": "Bussum",
+    "country": "NL",
+    "lat": 52.259744,
+    "lon": 5.168192,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://rocksteady.nl/"
+  },
+  {
+    "slug": "nl-silk-bouldergym-ede",
+    "name": "Silk Bouldergym",
+    "city": "Ede",
+    "country": "NL",
+    "lat": 52.025054,
+    "lon": 5.67642,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://silkbouldergym.nl/"
+  },
+  {
+    "slug": "nl-the-climbing-corner-heerlen",
+    "name": "The Climbing Corner",
+    "city": "Heerlen",
+    "country": "NL",
+    "lat": 50.895433428317155,
+    "lon": 5.956908463576944,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://theclimbingcorner.com"
+  },
+  {
+    "slug": "nl-usc-sportcentrum-universum-amsterdam",
+    "name": "USC (Sportcentrum Universum)",
+    "city": "Amsterdam",
+    "country": "NL",
+    "lat": 52.355769,
+    "lon": 4.956684,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://uscsport.nl/"
+  },
+  {
+    "slug": "nl-wellnesselande-barendrecht",
+    "name": "Wellnesselande",
+    "city": "Barendrecht",
+    "country": "NL",
+    "lat": 51.85981,
+    "lon": 4.518149,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://wellnesselande.nl/"
+  },
+  {
+    "slug": "nl-wildflower-climbing-gym-leiden",
+    "name": "WildFlower Climbing Gym",
+    "city": "Leiden",
+    "country": "NL",
+    "lat": 52.159334,
+    "lon": 4.513675,
+    "discipline": [
+      "boulder"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://wildflowerclimbinggym.org/"
+  },
+  {
+    "slug": "nl-yosemite-zwolle",
+    "name": "Klim- en Outdoorcentrum Yosemite",
+    "city": "Zwolle",
+    "country": "NL",
+    "lat": 52.483622,
+    "lon": 6.108196,
+    "discipline": [
+      "toprope",
+      "lead"
+    ],
+    "hasOutdoorWall": false,
+    "website": "https://yosemite.nl/"
+  },
+  {
+    "slug": "be-boulder-mania",
+    "name": "Boulder Mania",
+    "country": "BE"
+  },
+  {
+    "slug": "be-citadel-boulder",
+    "name": "Citadel Boulder",
+    "country": "BE"
+  },
+  {
+    "slug": "be-klimax",
+    "name": "Klimax",
+    "country": "BE"
+  },
+  {
+    "slug": "be-klimzaal-arsenaal",
+    "name": "Klimzaal Arsenaal",
+    "country": "BE"
+  },
+  {
+    "slug": "be-klimzaal-balance",
+    "name": "Klimzaal Balance",
+    "country": "BE"
+  },
+  {
+    "slug": "be-klimzaal-bleau",
+    "name": "Klimzaal Bleau",
+    "country": "BE"
+  },
+  {
+    "slug": "be-level-up",
+    "name": "Level Up",
+    "country": "BE"
+  },
+  {
+    "slug": "be-manta-boulder-gym",
+    "name": "Manta Boulder Gym",
+    "country": "BE"
+  },
+  {
+    "slug": "be-monk-hasselt",
+    "name": "Monk Hasselt",
+    "country": "BE"
+  },
+  {
+    "slug": "be-new-rock",
+    "name": "New Rock",
+    "country": "BE"
+  },
+  {
+    "slug": "be-rhino",
+    "name": "Rhino",
+    "country": "BE"
+  },
+  {
+    "slug": "be-rising-you",
+    "name": "Rising You",
+    "country": "BE"
+  },
+  {
+    "slug": "be-the-island",
+    "name": "The Island",
+    "country": "BE"
+  },
+  {
+    "slug": "de-blockhaus",
+    "name": "Blockhaus",
+    "country": "DE"
+  },
+  {
+    "slug": "de-boulder-hall-burgoberbach",
+    "name": "Boulder Hall - Burgoberbach",
+    "country": "DE"
+  },
+  {
+    "slug": "de-bouldercenter-grenzach-wyhlen",
+    "name": "Bouldercenter Grenzach-Wyhlen",
+    "country": "DE"
+  },
+  {
+    "slug": "de-boulderhaus-darmstadt",
+    "name": "Boulderhaus Darmstadt",
+    "country": "DE"
+  },
+  {
+    "slug": "de-boulderhaus-heidelberg",
+    "name": "Boulderhaus Heidelberg",
+    "country": "DE"
+  },
+  {
+    "slug": "de-boulderhaus-mannheim",
+    "name": "Boulderhaus Mannheim",
+    "country": "DE"
+  },
+  {
+    "slug": "de-boulderlounge-chemnitz",
+    "name": "Boulderlounge Chemnitz",
+    "country": "DE"
+  },
+  {
+    "slug": "de-cogito",
+    "name": "Cogito",
+    "country": "DE"
+  },
+  {
+    "slug": "de-crimp-heidelberg",
+    "name": "Crimp Heidelberg",
+    "country": "DE"
+  },
+  {
+    "slug": "de-dav-coburg",
+    "name": "DAV Coburg",
+    "country": "DE"
+  },
+  {
+    "slug": "de-dav-offenburg",
+    "name": "DAV Offenburg",
+    "country": "DE"
+  },
+  {
+    "slug": "de-dav-sparkassen-bergwelt",
+    "name": "DAV Sparkassen Bergwelt",
+    "country": "DE"
+  },
+  {
+    "slug": "de-dynochrom",
+    "name": "Dynochrom",
+    "country": "DE"
+  },
+  {
+    "slug": "de-einstein-boulderhalle-recklinghausen",
+    "name": "Einstein Boulderhalle Recklinghausen",
+    "country": "DE"
+  },
+  {
+    "slug": "de-element-boulders-berlin-moabit",
+    "name": "Element Boulders Berlin Moabit",
+    "country": "DE"
+  },
+  {
+    "slug": "de-element-boulders-essen",
+    "name": "Element Boulders Essen",
+    "country": "DE"
+  },
+  {
+    "slug": "de-element-boulders-kassel",
+    "name": "Element Boulders Kassel",
+    "country": "DE"
+  },
+  {
+    "slug": "de-element-boulders-koln",
+    "name": "Element Boulders Köln",
+    "country": "DE"
+  },
+  {
+    "slug": "de-element-boulders-koln-deutz",
+    "name": "Element Boulders Köln Deutz",
+    "country": "DE"
+  },
+  {
+    "slug": "de-element-boulders-munchen",
+    "name": "Element Boulders München",
+    "country": "DE"
+  },
+  {
+    "slug": "de-elys-boulderloft",
+    "name": "ELYS Boulderloft",
+    "country": "DE"
+  },
+  {
+    "slug": "de-felswerk",
+    "name": "Felswerk",
+    "country": "DE"
+  },
+  {
+    "slug": "de-kliff-boulderhalle",
+    "name": "Kliff Boulderhalle",
+    "country": "DE"
+  },
+  {
+    "slug": "de-level-8",
+    "name": "Level 8",
+    "country": "DE"
+  },
+  {
+    "slug": "de-neoliet-boulderbar-oberhausen",
+    "name": "Neoliet Boulderbar Oberhausen",
+    "country": "DE"
+  },
+  {
+    "slug": "de-sg-huset",
+    "name": "SG Huset",
+    "country": "DE"
+  },
+  {
+    "slug": "de-wiesbadener-nordwand",
+    "name": "Wiesbadener Nordwand",
+    "country": "DE"
+  },
+  {
+    "slug": "de-zenit-boulderhalle",
+    "name": "Zenit Boulderhalle",
+    "country": "DE"
+  },
+  {
+    "slug": "nl-block013",
+    "name": "Block013",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-boulderblok-lochem",
+    "name": "Boulderblok Lochem",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-bouldergym-arnhem",
+    "name": "Bouldergym Arnhem",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-brunssum-public-boulder-block",
+    "name": "Brunssum Public boulder block",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-huneboulder",
+    "name": "Huneboulder",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-klimmuur-den-helder",
+    "name": "Klimmuur Den Helder",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-maastricht-university",
+    "name": "Maastricht University",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-tsac",
+    "name": "TSAC",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-tuin-van-croese",
+    "name": "Tuin van Croese",
+    "country": "NL"
+  },
+  {
+    "slug": "nl-younity-utrecht",
+    "name": "Younity Utrecht",
+    "country": "NL"
+  },
+  {
+    "slug": "de-kletterkirche-monchengladbach",
+    "name": "Kletterkirche Mönchengladbach",
+    "country": "DE"
+  },
+  {
+    "slug": "de-einstein-boulderhalle-duisburg",
+    "name": "einstein Boulderhalle Duisburg",
+    "country": "DE"
+  },
+  {
+    "slug": "de-tivoli-sports",
+    "name": "Tivoli Sports",
+    "country": "DE"
+  },
+  {
+    "slug": "de-einstein-boulderhalle-dusseldorf",
+    "name": "einstein Boulderhalle Düsseldorf",
+    "country": "DE"
+  },
+  {
+    "slug": "de-kletter-und-boulderzentrum-bergstation-hilden",
+    "name": "Kletter- und Boulderzentrum Bergstation Hilden",
+    "country": "DE"
+  },
+  {
+    "slug": "de-chimpanzodrome-kletter-und-boulderhalle-gmbh",
+    "name": "Chimpanzodrome Kletter- und Boulderhalle GmbH",
+    "country": "DE"
+  },
+  {
+    "slug": "de-prisma-wuppertal",
+    "name": "Prisma Wuppertal",
+    "country": "DE"
+  },
+  {
+    "slug": "de-einstein-boulderhalle-koln",
+    "name": "Einstein Boulderhalle Köln",
+    "country": "DE"
+  },
+  {
+    "slug": "de-dav-kletterzentrum-wupperwande",
+    "name": "DAV Kletterzentrum Wupperwände",
+    "country": "DE"
+  },
+  {
+    "slug": "de-bronx-rock-kletterhalle",
+    "name": "Bronx Rock Kletterhalle",
+    "country": "DE"
+  },
+  {
+    "slug": "de-kletterwelt-sauerland",
+    "name": "Kletterwelt Sauerland",
+    "country": "DE"
+  },
+  {
+    "slug": "de-monolith-munster",
+    "name": "Monolith Münster",
+    "country": "DE"
+  },
+  {
+    "slug": "de-dav-kletterzentrum-siegerland",
+    "name": "DAV Kletterzentrum Siegerland",
+    "country": "DE"
+  },
+  {
+    "slug": "de-schlusselstelle",
+    "name": "Schlüsselstelle",
+    "country": "DE"
+  },
+  {
+    "slug": "de-eifelblock-koblenz",
+    "name": "Eifelblock Koblenz",
+    "country": "DE"
+  }
+]

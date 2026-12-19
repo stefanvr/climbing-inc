@@ -1,16 +1,18 @@
 # Scenarios: catalog
 
-The Catalog group shows the two catalogs of `concept/01-catalog.md`, from
-`data/catalog/`. The data is bundled into the app build. Catalog is public:
-signed out, its views open directly (`app-shell.md`, A24). The scenarios
-are numbered C1 and up. The shell rules V5 (no horizontal scroll at 375 px)
-and V6 (the dark tokens when the system asks for dark) hold for both views.
-The check is `app/tests/catalog.check.mjs`; C11 is `app/tests/catalog-data.check.mjs`.
+The Catalog group shows the three views of `concept/01-catalog.md`, from
+`data/catalog/`: Training, Fitness and Gyms. The data is bundled into the app
+build. Catalog is public: signed out, its views open directly
+(`app-shell.md`, A24). The scenarios are numbered C1 and up. The shell rules
+V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
+asks for dark) hold for all three views. The check is
+`app/tests/catalog.check.mjs`; C11 and C22 are
+`app/tests/catalog-data.check.mjs`.
 
 ## Shell
 
 - **C1** Given the Catalog group. When the page shows it, then the second row
-  shows Training and Fitness. Training is the first view of the group.
+  shows Training, Fitness and Gyms. Training is the first view of the group.
 
 ## Training catalog
 
@@ -56,12 +58,51 @@ The check is `app/tests/catalog.check.mjs`; C11 is `app/tests/catalog-data.check
   - a skill names a drill that does not exist;
   - a side quest step names an exercise that does not exist;
   - a warm-up exercise has no suggested dose, or another exercise has one;
-  - a skill type, level or exercise type is not in the concept.
+  - a skill type, level or exercise type is not in the concept;
+  - a gym breaks a rule of `gyms.json` (see Gyms, C22).
 
   Deferred to Plan, not active: the rules on `program.json` (a test value
   names a side quest set that does not exist, a test value hint is not a
   text, a warm-up routine item names an exercise that does not exist).
   The checks of the unit and the side of an exercise come with Track.
+
+## Gyms
+
+- **C14** Given the gym list. When Gyms shows, then it shows a table with the
+  columns Name, City, Country and Disciplines, and one row per gym. Country
+  shows the two-letter code. Disciplines show as text joined by ", ". A gym
+  without a city or disciplines shows empty cells. There is no website column.
+- **C15** Given a gym with a website. When Gyms shows, then its name is a link
+  to the website that opens in a new tab (`rel` has `noopener`). A gym without
+  a website shows its name as plain text.
+- **C16** Given Gyms at the start. When it shows, then the rows are sorted by
+  name, ascending, without regard to case. The Name header carries the mark
+  ▴ and `aria-sort="ascending"`. The Name and Country headers are buttons.
+- **C17** Given Gyms. When the climber activates the Country header, then the
+  rows are sorted by country, then by name within a country, and the mark and
+  `aria-sort` move to Country. When the climber activates Name, then the rows
+  sort by name again.
+- **C18** Given Gyms at the start. When it shows, then above the table is a
+  check box for each discipline that the data holds, none is checked, and
+  every gym shows.
+- **C19** Given Gyms. When the climber checks one or more disciplines, then a
+  gym shows when it has at least one of them. The sort stays as it was.
+- **C20** Given a gym without disciplines. When one or more disciplines are
+  checked, then the gym does not show. When none is checked, it shows again.
+- **C21** Given Gyms at 375 px. When it shows, then the page has no horizontal
+  scroll: a wide table scrolls inside its own container. Gyms is public like
+  the other Catalog views.
+- **C22** Given `data/catalog/gyms.json`. When the build step reads it, then it
+  stops with a message when:
+  - a gym has no slug, name or country, or a slug repeats;
+  - a slug is not in lower case, does not start with the lower-case country
+    and a hyphen, or ends with a hyphen;
+  - a country is not two capital letters;
+  - a name or city is present and empty, a lat or lon is not a number, a
+    discipline is not a list of texts that are not empty, hasOutdoorWall is
+    not true or false, or a website does not start with `https://`;
+  - a gym has a field that the concept does not list, such as a personal field
+    (visited, bucketList, rating, lastVisit, notes).
 
 ## Removed scenarios
 
