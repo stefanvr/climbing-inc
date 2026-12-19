@@ -110,11 +110,7 @@
             "exercise": "one-leg-while-brushing-teeth"
           }
         ],
-        "set": "balance",
-        "micro_exercises": [
-          "balance-board-squat",
-          "slackline-board-standing"
-        ]
+        "set": "balance"
       },
       {
         "id": "core-side-quest",
@@ -130,19 +126,13 @@
         "id": "push-up-side-quest",
         "side_quest": "push-up",
         "habits": [],
-        "set": "push-up",
-        "micro_exercises": [
-          "knee-push-ups"
-        ]
+        "set": "push-up"
       },
       {
         "id": "pull-up-side-quest",
         "side_quest": "pull-up",
         "habits": [],
-        "set": "pull-up",
-        "micro_exercises": [
-          "dead-hang"
-        ]
+        "set": "pull-up"
       },
       {
         "id": "mobility-side-quest",
@@ -158,10 +148,7 @@
         "id": "grip-strength-side-quest",
         "side_quest": "grip-strength",
         "habits": [],
-        "set": "grip-strength",
-        "micro_exercises": [
-          "fingerboard"
-        ]
+        "set": "grip-strength"
       }
     ],
     "warmup_routines": [

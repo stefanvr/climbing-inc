@@ -25,7 +25,6 @@ function validateProgram(g, fitness) {
   const problems = [];
   const exercises = new Map(list(fitness?.exercises).map((e) => [e.id, e]));
   const sets = new Map(list(fitness?.side_quest_sets).map((x) => [x.id, x]));
-  const stepsOf = (set) => (set.form === "levels" ? Object.values(set.levels ?? {}).flat() : set.steps ?? []);
   if (g.rep_schemes !== undefined) problems.push("program: rep_schemes are not allowed (doses come with Planning)");
 
   const tests = list(g.test_values);
@@ -59,18 +58,11 @@ function validateProgram(g, fitness) {
     const habits = list(q?.habits);
     checkIds(problems, `${at} habit`, habits);
     habits.forEach((h) => { if (!exercises.has(h?.exercise)) problems.push(`${at}: habit exercise "${h?.exercise}" is not in the catalog`); });
-    const micro = list(q?.micro_exercises);
+    if (q?.micro_exercises !== undefined) problems.push(`${at}: holds micro_exercises (Planning picks the micro exercises, not the program)`);
     if (q?.set !== undefined) {
       if (!sets.has(q.set)) problems.push(`${at}: set "${q.set}" is not in the catalog`);
       else if (q.set !== q.side_quest) problems.push(`${at}: set "${q.set}" is not the set of side quest "${q.side_quest}"`);
-    } else if (micro.length) problems.push(`${at}: micro exercises and no set`);
-    const seen = new Set();
-    micro.forEach((m) => {
-      if (seen.has(m)) problems.push(`${at}: repeated id "${m}" in micro exercises`);
-      seen.add(m);
-      const set = sets.get(q?.set);
-      if (set && !stepsOf(set).includes(m)) problems.push(`${at}: micro exercise "${m}" is not a step of set "${q.set}"`);
-    });
+    }
   });
 
   const routines = list(g.warmup_routines);

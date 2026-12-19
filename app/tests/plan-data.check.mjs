@@ -59,7 +59,6 @@ expectProblem("P20", (d) => { pr(d).test_values[1].id = pr(d).test_values[0].id;
 expectProblem("P20", (d) => { delete pr(d).side_quests[0].id; }, "id is required");
 expectProblem("P20", (d) => { pr(d).side_quests[1].id = pr(d).side_quests[0].id; }, "repeated id");
 expectProblem("P20", (d) => { delete sq(d, "balance").habits[0].id; }, "id is required");
-expectProblem("P20", (d) => { sq(d, "balance").micro_exercises.push(sq(d, "balance").micro_exercises[0]); }, "repeated id");
 expectProblem("P20", (d) => { pr(d).warmup_routines[0].items[1].id = pr(d).warmup_routines[0].items[0].id; }, "repeated id");
 expectProblem("P20", (d) => { delete pr(d).warmup_routines[0].items[0].id; }, "id is required");
 expectProblem("P20", (d) => { pr(d).warmup_routines[1] = { ...pr(d).warmup_routines[0] }; }, "repeated id");
@@ -69,8 +68,11 @@ expectProblem("P21", (d) => { pr(d).side_quests[0].side_quest = "nope"; }, "side
 expectProblem("P21", (d) => { sq(d, "core").habits[0].exercise = "nope"; }, "exercise \"nope\"");
 expectProblem("P21", (d) => { sq(d, "balance").set = "nope"; }, "set \"nope\"");
 expectProblem("P21", (d) => { sq(d, "balance").set = "core"; }, "is not the set of");
-expectProblem("P21", (d) => { sq(d, "balance").micro_exercises.push("dead-hang"); }, "is not a step");
-expectProblem("P21", (d) => { delete sq(d, "core").set; sq(d, "core").micro_exercises = ["plank"]; }, "no set");
+expectProblem("P21", (d) => { sq(d, "balance").micro_exercises = ["balance-board-squat"]; }, "holds micro_exercises");
+expectProblem("P21", (d) => { sq(d, "core").micro_exercises = []; }, "holds micro_exercises");
+test("P21", "the real data holds no micro_exercises", () => {
+  if (JSON.stringify(real()).includes("micro_exercises")) throw new Error("micro_exercises in plan.json");
+});
 expectProblem("P21", (d) => { pr(d).warmup_routines[0].items[0].exercise = "nope"; }, "exercise \"nope\"");
 expectProblem("P21", (d) => { pr(d).test_values[1].side_quest = "nope"; }, "side quest \"nope\"");
 // P22: test values (option A) and no rep schemes

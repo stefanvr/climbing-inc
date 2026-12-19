@@ -11,7 +11,7 @@ export interface Strategy {
 }
 export interface TestValue { id: string; kind: "ladder" | "own"; side_quest?: string; unit?: string; per_side?: string }
 export interface Habit { id: string; exercise: string }
-export interface ProgramSideQuest { id: string; side_quest: string; habits: Habit[]; set?: string; micro_exercises?: string[] }
+export interface ProgramSideQuest { id: string; side_quest: string; habits: Habit[]; set?: string }
 export interface WarmupRoutine { id: string; title: string; items: { id: string; exercise: string }[] }
 export interface Program { test_values: TestValue[]; side_quests: ProgramSideQuest[]; warmup_routines: WarmupRoutine[] }
 export interface Plan { strategy: Strategy; program?: Program }
@@ -65,7 +65,7 @@ export function renderProgram(g: Program, cat: FitnessCatalog): El[] {
   const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
   const dose = Object.fromEntries(cat.exercises.map((e) => [e.id, e.suggested_dose ?? DASH]));
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
-  const inUse = g.side_quests.filter((q) => q.habits.length || q.set || (q.micro_exercises ?? []).length);
+  const inUse = g.side_quests.filter((q) => q.habits.length || q.set);
   return [
     el("h2", {}, ["Test values"]),
     table(["Test value", "Side quest", "Unit"], g.test_values.map((t) => [

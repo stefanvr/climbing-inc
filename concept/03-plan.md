@@ -31,21 +31,22 @@ no review field.
 
 ## Program
 
-Program says what: it picks the side quests in use, their habits, their set
-and their micro exercises, and it holds the test values and the warm-up
-routine. Schedule (later) says when. Planning (later) says how: dose, start
-and stop. Dependencies go one way: Program never reads Schedule, Planning or
+Program says what: it picks the side quests in use, their habits and their
+set, and it holds the test values and the warm-up routine. Schedule (later)
+says when. Planning (later) says how: it picks the step on the ladder of a
+set, with start, stop and dose. Dependencies go one way: Program never reads Schedule, Planning or
 Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
 
 - Program is the field `program` of the plan record. It is read-only in the
   app, like the rest of the plan. The security rules stay as they are.
-- A side quest is in use when it has habits, a set or micro exercises. The
-  view shows only side quests in use.
-- A side quest in use names its habits, its set, and its micro exercises.
+- A side quest is in use when it has habits or a set. The view shows only
+  side quests in use.
+- A side quest in use names its habits and its set.
   - A habit has an id and names its exercise.
   - The set is a side quest set of the Catalog, the set of that side quest.
-  - The micro exercises are the exercises that the program picks from the
-    set. Each is a step of that set. The data lists them in set order.
+    It is the ladder that Planning picks micro exercises from.
+- Program does not pick micro exercises. Planning does, later. The data of a
+  side quest holds no `micro_exercises`.
 - A test value has an id and a kind: `ladder` or `own`.
   - A ladder test names its side quest. It measures the climber's step on
     that ladder at test time. The unit and the side come from the exercise of
@@ -59,7 +60,7 @@ Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
 - The warm-up routine has a title and a list of items. Each item names an
   exercise of the Catalog. The view shows the suggested dose of that
   exercise. Program holds no warm-up dose.
-- Program holds no dose for a habit or a micro exercise, and no `rep_schemes`.
-  Doses come with Planning.
-- The data keeps the order of the test values, the side quests, the habits,
-  the micro exercises and the warm-up items.
+- Program holds no dose for a habit, and no `rep_schemes`. Doses come with
+  Planning.
+- The data keeps the order of the test values, the side quests, the habits
+  and the warm-up items.

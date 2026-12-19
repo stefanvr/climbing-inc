@@ -54,11 +54,10 @@ doses. The data of Program is the field `program` of the plan record.
   it has a side ("kg per hand" for grip strength, "kg" for weight).
 - **P16** Given the program. When Program shows, then the sub-heading "Side
   quests in use" has a table with the columns Side quest, Habits and Micro
-  exercises. It has one row per side quest in use (habits, a set or micro
-  exercises), in data order. Habits show one per line, by the title of their
-  exercise. Micro exercises shows the title and the form of the set of the
-  side quest, such as "Balance (ladder)". It does not list the picked micro
-  exercises. An empty cell shows "–". A side quest that is not in use has no
+  exercises. It has one row per side quest in use (habits or a set), in data
+  order. Habits show one per line, by the title of their exercise. Micro
+  exercises shows the title and the form of the set of the side quest, such
+  as "Balance (ladder)". An empty cell shows "–". A side quest that is not in use has no
   row. The table shows no day, no date and no dose.
 - **P17** Given the warm-up routine. When Program shows, then it has a
   sub-heading with the title of the routine from the data, and a table with
@@ -86,8 +85,7 @@ doses. The data of Program is the field `program` of the plan record.
   program is required, and the check fails when it has no test value, no side
   quest or no warm-up routine, or when a routine has no title or no item. The
   check fails when an id is missing or repeats within its list, in the test
-  values, the side quests, the habits of a side quest, the micro exercises of a
-  side quest, the routines and the items of a routine.
+  values, the side quests, the habits of a side quest, the routines and the items of a routine.
 - **P21** Given the program and the Catalog. When the data check reads them,
   then it fails when:
   - a side quest of the program, or of a test value, is not a side quest of the
@@ -95,8 +93,8 @@ doses. The data of Program is the field `program` of the plan record.
   - a habit names an exercise that does not exist;
   - a side quest names a set that does not exist, or a set that is not the set
     of its side quest;
-  - a micro exercise is not a step of the set of its side quest, or a side
-    quest has micro exercises and no set;
+  - a side quest of the program holds `micro_exercises` (Planning picks the
+    micro exercises, not the program);
   - a warm-up item names an exercise that does not exist;
   - a side quest of the program repeats.
 - **P22** Given the test values. When the data check reads them, then it fails
