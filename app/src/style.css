@@ -1,4 +1,4 @@
-/* Copied from the inbox app (training-inc/app/style.css, from concept/style-guide.html): tokens, bar, base elements. */
+/* The look is Elevated Airy (scenarios/style.md, design/style-guide.html). Order: tokens, base elements and the shell, catalog views, the elements of the proof of concept that no view uses yet, then the Airy layer. */
 /* Tokens. Layout: one 880px column; sticky nav; sections as ruled blocks; wide tables scroll in their own box. */
 :root {
   --bg: #f5f7fa; --surface: #ffffff; --fg: #1a1a1a; --muted: #69707e; --line: #d9dee5;
@@ -59,7 +59,7 @@ nav.top .row.sub a[aria-current="page"] { background: transparent; color: var(--
 nav.top .row.main a.in-group { background: var(--accent-fill); color: var(--on-accent); }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, tr[tabindex]:focus-visible, select:focus-visible, label:has(input:focus-visible) { outline: 3px solid var(--warn); outline-offset: 2px; }
 h1 { font: 600 clamp(28px, 6vw, 40px)/1.1 var(--display); margin: 0 0 6px; letter-spacing: -0.01em; }
-h2, h1.view-title { font: 600 24px/1.2 var(--display); margin: 0 0 16px; padding-top: 8px; border-top: 2px solid var(--fg); }
+h2, h1.view-title { font: 600 24px/1.2 var(--display); margin: 0 0 16px; letter-spacing: -0.02em; }
 h3 { font: 600 16px/1.3 var(--display); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 h4 { font: 600 14px/1.3 var(--display); margin: 16px 0 6px; letter-spacing: .04em; color: var(--muted); }
 p { margin: 0 0 12px; }
@@ -102,9 +102,9 @@ h1:focus, .alert:focus { outline: none; }
 nav.top .row.sub.no-items { min-height: 41px; }
 
 /* Catalog views (copied from the inbox app, app/style.css). */
-.skill, .ex { border: 1px solid var(--line); background: var(--surface); padding: 16px; margin: 0 0 16px; min-width: 0; overflow-wrap: anywhere; }
+.skill, .ex, .ncard { border: 1px solid var(--line); background: var(--surface); padding: 16px; margin: 0 0 16px; min-width: 0; overflow-wrap: anywhere; }
 @media (min-width: 600px) { .skill { padding: 20px; } }
-.skill h2, .ex h3 { font: 600 20px/1.2 var(--display); margin: 0 0 4px; padding: 0; border: 0; text-transform: none; letter-spacing: 0; color: var(--fg); }
+.skill h2, .ncard h2, .ex h3, .ncard h3 { font: 600 20px/1.2 var(--display); margin: 0 0 4px; padding: 0; border: 0; text-transform: none; letter-spacing: 0; color: var(--fg); }
 .ex h3 { font-size: 18px; }
 .skill h3, .ex h4 { font: 600 14px/1.3 var(--display); margin: 16px 0 6px; text-transform: none; letter-spacing: .04em; color: var(--muted); }
 .label { color: var(--muted); }
@@ -112,7 +112,7 @@ nav.top .row.sub.no-items { min-height: 41px; }
 .skill ul, .ex ul { margin: 0 0 8px; padding-left: 22px; }
 .skill ul a { color: var(--accent); }
 .skill p.desc { margin: 0 0 4px; }
-/* The Fitness section headings (h2) look like the PoC h3: small, muted, uppercase, no rule. The view title (h1) keeps its rule. */
+/* The Fitness section headings (h2) look like the PoC h3: small, muted, uppercase, no rule. The view title (h1) has no rule above it either (L3). */
 #app > h2, #app .group > h2 { font: 600 16px/1.3 var(--display); margin: 24px 0 8px; padding: 0; border: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 details.dr { border: 1px solid var(--line); margin: 0 0 8px; background: var(--surface); }
 details.dr > summary { cursor: pointer; padding: 10px 12px; display: grid; gap: 2px; }
@@ -132,3 +132,227 @@ ul.lgrid ol.lsteps li:last-child { padding-bottom: 0; }
 ul.lgrid ol.lsteps li::before { content: ""; position: absolute; left: 4px; top: 14px; bottom: -12px; width: 2px; background: var(--line); }
 ul.lgrid ol.lsteps li:last-child::before { display: none; }
 ul.lgrid ol.lsteps li::after { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+
+/* Elements of the proof of concept that no view uses yet (copied from the v1 stylesheet; the Airy layer below restyles them). */
+section { padding-block: 32px 8px; min-width: 0; }
+.num, td.n, .stat b { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+dl.facts dt { color: var(--muted); } dl.facts dd { margin: 0; min-width: 0; }
+ol.timeline { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 2px solid var(--line); }
+ol.timeline > li { position: relative; padding-bottom: 16px; }
+ol.timeline > li:last-child { padding-bottom: 0; }
+ol.timeline > li::before { content: ""; position: absolute; left: -29px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-fill); box-shadow: 0 0 0 3px var(--bg); }
+ol.timeline .event { font-weight: 700; margin: 0 0 4px; }
+ol.timeline p { margin: 0 0 2px; }
+ul.setup { list-style: none; margin: 0; padding: 0; }
+ul.setup > li { margin-bottom: 12px; }
+ul.setup p { margin: 0 0 2px; }
+ul.setup ul.equipment { list-style: disc; margin: 0 0 2px; padding-left: 36px; }
+.mark { display: inline-block; font: 400 12px/1.4 var(--body); color: var(--muted); border: 1px solid var(--muted); border-radius: 4px; padding: 0 5px; margin-left: 4px; letter-spacing: 0; }
+/* Tables and Schedule tables, copied from concept/style-guide.html (sections "Tables", "Schedule tables"). */
+.scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); background: var(--surface); margin: 0 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+tbody tr:last-child td, tbody tr:last-child th, th.end { border-bottom: 0; } /* the style guide names td only; the row headers of the last row and a week header that spans to it need the same */
+/* Forms and inputs, copied from concept/style-guide.html (section "Forms and inputs"). */
+fieldset { border: 1px solid var(--line); background: var(--surface); padding: 14px; margin: 0 0 16px; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-weight: 500; }
+/* Measure test form only: each field spans three shared rows (label, input, step), so the inputs of one grid row line up. */
+.fields.aligned { gap: 0 14px; }
+.fields.aligned .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; padding-bottom: 14px; }
+.fields.aligned .field label { margin-bottom: 4px; align-self: end; }
+.fields.aligned .field select { margin-top: 4px; }
+.field.wide { grid-column: 1 / -1; }
+input, textarea, select { font: 400 16px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--muted); padding: 8px 10px; min-height: 44px; width: 100%; border-radius: 0; }
+select { appearance: auto; }
+textarea { font-family: var(--body); min-height: 70px; }
+input:disabled, textarea:disabled, select:disabled { opacity: .6; }
+button { font: 700 16px var(--body); background: var(--accent-fill); color: var(--on-accent); border: 0; padding: 10px 20px; min-height: 44px; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.actions p { margin: 0; min-height: 1.5em; flex: 1 1 200px; font-weight: 500; }
+.err { color: var(--danger); } .good { color: var(--ok); }
+td.num { white-space: nowrap; }
+.field .hint { font-size: 13px; color: var(--muted); }
+.fields.aligned .field .below { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.fields.aligned .field .below select { margin-top: 0; }
+/* A history row opens an edit (style guide, Tables: tr.row). */
+tr.row { cursor: pointer; } @media (hover: hover) { tr.row:hover td { background: var(--tint); } }
+fieldset { scroll-margin-top: 112px; } /* below the sticky nav */
+/* Stats (scenarios/v1-analyse.md), from concept/style-guide.html (Grade pyramid chart, Tables). */
+td.n, th.n { text-align: right; }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 14px; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--fg); }
+.chart { border: 1px solid var(--line); background: var(--surface); padding: 10px; overflow-x: auto; margin: 0 0 16px; }
+.chart svg { display: block; width: 100%; min-width: 560px; height: auto; } /* the style guide has 320px; at 375px the diagram scrolls in its box (A7), so the text keeps its size */
+svg text { fill: var(--fg); font: 400 12px var(--mono); }
+svg .mute { fill: var(--muted); }
+table.tiles td { width: 33.33%; }
+table.tiles .label { display: block; font-size: 13px; }
+table.tiles b { display: block; font: 600 20px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+table.grades tbody th { text-transform: none; letter-spacing: 0; font: 400 15px var(--mono); color: var(--fg); } /* the grade is a name: 6c+ stays lower case */
+@media (max-width: 400px) { table.tiles td { padding: 8px 6px; } table.tiles b { font-size: 15px; } }
+/* Today, from concept/style-guide.html (sections "Date bar", "Tick list"). */
+.tag { display: inline-block; font: 500 11px var(--mono); border: 1px solid var(--fg); padding: 0 4px; margin-left: 4px; }
+button.ghost { background: var(--surface); color: var(--fg); border: 1px solid var(--fg); }
+button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.daynav { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.daynav button.arrow { flex: none; min-width: 44px; min-height: 44px; padding: 10px 0; font-size: 22px; line-height: 1; }
+.daynav #t-today { flex: none; padding: 10px 12px; }
+.datepick { position: relative; flex: 1 1 0; min-width: 0; display: flex; }
+.datepick { align-items: center; justify-content: center; min-height: 44px; background: var(--surface); color: var(--fg); border: 1px solid var(--fg); }
+.datepick:has(input:disabled) { opacity: .5; }
+.datepick:focus-within { outline: 3px solid var(--warn); outline-offset: 2px; }
+.datepick .datetext { padding: 10px 4px; font-size: 15px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.datepick input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.datepick input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.ticks { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); background: var(--surface); }
+.ticks li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-bottom: 1px solid var(--line); padding-right: 12px; }
+.ticks li:last-child { border-bottom: 0; }
+.ticks .how { flex: 1 0 100%; margin: 0; padding: 0 12px 10px 52px; color: var(--muted); font-size: 0.9em; }
+.ticks .tag.added { flex: none; margin-left: 0; color: var(--muted); border-color: var(--muted); }
+.ticks .rm { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 0; height: 18px; padding: 0 4px; margin-left: 6px;
+  background: transparent; color: var(--muted); border: 1px solid var(--muted); line-height: 1; }
+.ticks .rm::after { content: ''; position: absolute; inset: -12px -10px; } /* a larger tap area than the icon */
+@media (hover: hover) { .ticks .rm:hover:not(:disabled) { background: transparent; color: var(--danger); border-color: var(--danger); } }
+.ticks .picks { flex: 1 0 100%; padding: 0 12px 10px 52px; }
+.ticks li > label { display: flex; align-items: center; gap: 12px; flex: 1 1 200px; min-height: 52px; padding: 8px 12px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.ticks input[type="checkbox"] { width: 28px; min-height: 28px; height: 28px; flex: none; padding: 0; accent-color: var(--accent); }
+/* Today values: inline on the item row, after the title when they fit, else below it; one line per side on a narrow screen (T127). */
+.ticks .vals { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 0; min-width: 0; }
+.ticks .vgroup { display: flex; align-items: center; gap: 6px; }
+.ticks .side-label { min-width: 40px; color: var(--muted); font-size: 0.9em; }
+.ticks input.val { flex: none; width: 58px; padding: 8px 4px; text-align: center; }
+.ticks .unit { color: var(--muted); font: 500 14px var(--mono); }
+@media (max-width: 760px) {
+  .ticks .vals { flex: 1 0 100%; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 0 10px 52px; }
+}
+.addbox { margin: 0 0 12px; }
+#t-status { font-weight: 500; } #t-status:empty { margin: 0; }
+[hidden] { display: none; }
+.add-panel { margin-top: 8px; border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; }
+.add-panel[hidden], .chips[hidden] { display: none; }
+.addbox > button { min-height: 44px; min-width: 88px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-width: 48px; min-height: 48px; padding: 8px 14px; background: var(--surface); color: var(--fg); border: 1px solid var(--fg); font: 500 17px var(--mono); }
+@media (hover: hover) { button:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--accent-fill-hover); } .chip:hover:not(:disabled) { background: var(--tint); color: var(--fg); } }
+/* Climbing session, from concept/style-guide.html (sections "Chips", "Feel scale"). */
+.feel { background: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; border: 0; padding: 0; margin: 0; }
+.feel label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; border: 1px solid var(--fg); background: var(--bg); font: 500 20px var(--mono); cursor: pointer; }
+.feel input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; cursor: pointer; }
+.feel label:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); }
+.feel label:has(input:focus-visible) { outline: 3px solid var(--warn); outline-offset: 2px; }
+.scale-ends { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.lab { font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border: 3px solid var(--on-accent); font-weight: 700; }
+.chip .swatch { display: inline-block; vertical-align: -1px; margin-right: 8px; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); flex-shrink: 0; }
+.chip .swatch.split { background: linear-gradient(135deg, var(--sw1) 50%, var(--sw2) 50%); }
+@media (hover: hover) { .chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-fill); color: var(--on-accent); } }
+.symrow { margin: 0 0 8px; } .symrow .lab { display: block; margin-bottom: 4px; }
+.fields > .field > .lab { display: block; }
+.ticks a { color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
+#datebar { padding-block: 12px 0; scroll-margin-top: 48px; } /* with the scroll padding: below the sticky nav, also where the nav wraps */
+#datebar[hidden] { display: none; }
+#datebar .daynav { margin: 0; }
+.fields.session { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } /* a feel scale needs the width */
+/* Routes, from concept/style-guide.html (sections "Result dots", "Chips"). */
+.gymrow { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.gymrow label { flex: none; } .gymrow select { flex: 1 1 auto; min-width: 0; width: auto; }
+.fields.session .field.loc { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; } /* the gym select sits on the Location line; below the chips on a narrow viewport */
+.field.loc > .lab { flex: 0 0 100%; }
+#i-box label { display: block; font-weight: 500; margin-bottom: 4px; }
+.notice { margin-top: 12px; border: 1px solid var(--warn); background: var(--surface); padding: 4px 12px 12px; }
+.notice[hidden], #i-panel[hidden] { display: none; }
+.routeli.pick { flex-wrap: wrap; } .routeli.pick > .chips { flex: 1 1 100%; padding: 0 6px 6px 24px; }
+.recent { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--line); background: var(--surface); }
+.recent li { border-bottom: 1px solid var(--line); } .recent li:last-child { border-bottom: 0; }
+.recent li.empty { border: 0; padding: 12px; color: var(--muted); }
+.routeli { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; overflow-wrap: anywhere; }
+.routeli .routetext { flex: 1 1 auto; min-width: 0; }
+.routeli .rl1 { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.routeli .rl2 { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; }
+.dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--c); background: transparent; }
+.dot.lead { background: var(--c); }
+.dot.attempt { --c: var(--r-attempt); } .dot.RP { --c: var(--r-redpoint); } .dot.FL { --c: var(--r-flash); } .dot.OS { --c: var(--r-onsight); }
+.dot.none { --c: var(--muted); }
+.rep { color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
+.routeli > button { flex: none; min-height: 44px; }
+.routeli > button.rsel { flex: 1 1 auto; min-width: 0; text-align: left; background: transparent; color: var(--fg); font: inherit; padding: 4px 0; border: 0; }
+@media (hover: hover) { button.rsel:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--tint); } }
+.chips.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.chips.results .chip { font-family: var(--body); font-weight: 700; }
+.gradeval { margin: 8px 0 0; font: 600 20px var(--mono); }
+.chips + .chips { margin-top: 8px; }
+.field[hidden] { display: none; }
+.gradeval:empty { display: none; }
+.tryrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-top: 10px; }
+.tryrow .field { flex: 1 1 140px; }
+/* Training session: note cards reuse the catalogue card (.skill); the tags, chips and route checkboxes reuse the tag, mark and route line looks.
+   */
+.ncard ul.recent { padding: 0; margin: 0 0 12px; }
+.ncard .field { margin: 0 0 12px; }
+.ncard .field > label, .ncard .field > .lab { display: block; margin-bottom: 4px; }
+.ntags { margin: 0 0 8px; }
+.ntag { display: inline-block; border: 1px solid var(--fg); padding: 2px 8px; margin: 0 6px 6px 0; font: 500 14px var(--body); }
+.ncard .actions p, #n-form .actions p { flex: 1 1 120px; }
+.routeli label.rchk { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.routeli label.rchk input[type="checkbox"] { width: 28px; min-height: 28px; height: 28px; flex: none; padding: 0; accent-color: var(--accent); }
+#n-status:empty, .nstatus:empty { margin: 0; }
+/* Collapsed manual note: the Edit button sits at the top right of the card (ghost button). */
+.ncard { position: relative; }
+/* The right padding equals the Edit button width (44px) plus the gap (8px) and 4px. */
+.ncard[data-state="collapsed"] h2, .ncard[data-state="collapsed"] h3, .ncard[data-state="collapsed"] .ntags { padding-right: 56px; }
+.ncard button.nedit { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1; }
+.ncard .ntext { margin: 0; white-space: pre-wrap; }
+/* Planning timeline: one catalogue card per week, a table of Day and Change, then the drills. */
+.week td.day { white-space: nowrap; width: 1%; }
+.week .scroll { margin-bottom: 8px; }
+.week p { margin: 0 0 8px; }
+
+/* === Elevated Airy (design/style-guide.html): borderless floating surfaces, 18px radius, soft shadows, pill controls. The tokens do not change. The main nav keeps its rounded box links; the sub nav keeps its underline. === */
+nav.top, header.top { position: sticky; top: 8px; margin: 8px max(8px, calc((100% - 880px) / 2)) 0; border: 0; border-radius: 20px; padding: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
+nav.top .row.main { padding-bottom: 8px; }
+nav.top .row.sub { border-top-color: color-mix(in srgb, var(--shell-line) 50%, transparent); }
+button, a.btn { border-radius: 999px; padding: 10px 22px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-fill) 32%, transparent); }
+button.ghost { border: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+/* L4, L5: an unpressed chip has a 1px inset ring in --muted; a pressed chip has the accent fill and no ring. */
+.chip { border: 0; border-radius: 999px; padding: 8px 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.07), inset 0 0 0 1px var(--muted); }
+.chip[aria-pressed="true"] { border: 0; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
+/* L1: one surface for every card, panel and box. */
+.skill, .ex, .ncard, details.dr, ul.lgrid > li.lcard, .stat, .recent, .hcard, fieldset, .scroll, .ticks, .chart, .add-panel, .empty, .notice, .alert, .datepick { border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+.notice { box-shadow: 0 6px 20px rgba(0,0,0,0.06), inset 0 0 0 1px var(--warn); }
+.alert { box-shadow: 0 6px 20px rgba(0,0,0,0.06), inset 0 0 0 1px var(--danger); }
+.alert:empty { box-shadow: none; }
+.empty { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 60%, transparent); }
+.feel { border-radius: 0; box-shadow: none; }
+details.dr { overflow: hidden; }
+details.dr .dr-desc, details.dr .dr-check { border-top-color: color-mix(in srgb, var(--line) 50%, transparent); }
+.routeli { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); padding: 12px 16px; }
+.ticks li, .recent li { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); }
+.ticks li:last-child, .recent li:last-child { border-bottom: 0; }
+.ticks, .recent { overflow: hidden; }
+ul.lgrid h3 { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); }
+/* L4: inputs have no border, a 12px radius and a 1px inset ring in --muted. */
+input, select, textarea { border: 0; border-radius: 12px; padding: 10px 14px; box-shadow: inset 0 0 0 1px var(--muted), inset 0 1px 3px rgba(0,0,0,0.08); }
+input[type="checkbox"], input[type="radio"], .datepick input { box-shadow: none; }
+.datepick input { border-radius: 0; }
+th, td { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); padding: 12px 14px; }
+.tag, .mark, .ntag, .ticks .rm { border-radius: 999px; }
+.feel label { border: 0; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); background: var(--surface); }
+.feel label:has(input:checked) { background: var(--accent-fill); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
+.routeli > button.rsel { border-radius: 12px; }
+.routeli > button.rsel, .ticks .rm { box-shadow: none; }
+tr.row:hover td { background: var(--tint); }
+ol.timeline { border-left-color: color-mix(in srgb, var(--line) 70%, transparent); }
+/* L7: a legend sits inside its card, above the first field, as a small heading. */
+fieldset > legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font: 600 16px/1.3 var(--display); }
+fieldset > legend + * { clear: both; }
+/* L8: a table in a card is flat; its rows keep their hairlines. A table on the page keeps the surface above. */
+:is(.skill, .ex, .ncard, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll { border-radius: 0; box-shadow: none; background: transparent; }
+:is(.skill, .ex, .ncard, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll:last-child { margin-bottom: 0; }
+/* The floating bar is taller (136px at 375px, with its margin): the scroll offsets below it grow with it. */
+html { scroll-padding-top: 144px; }
+#datebar { scroll-margin-top: 0; }
+fieldset { scroll-margin-top: 144px; }
