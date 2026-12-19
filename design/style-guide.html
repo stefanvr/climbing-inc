@@ -424,6 +424,8 @@ ol.timeline { border-left-color: color-mix(in srgb, var(--line) 70%, transparent
 .ticks .rm, .routeli > button.rsel { box-shadow: none; }
 /* Ring, legend and flat table in a card: the user's decisions of 2026-12-18 (L4, L7, L8). */
 .chip { box-shadow: 0 2px 8px rgba(0,0,0,0.07), inset 0 0 0 1px var(--muted); }
+.feel label { box-shadow: 0 2px 8px rgba(0,0,0,0.07), inset 0 0 0 1px var(--muted); }
+.feel label:has(input:checked) { box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
 .chip[aria-pressed="true"] { box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
 input, select, textarea { box-shadow: inset 0 0 0 1px var(--muted), inset 0 1px 3px rgba(0,0,0,0.08); }
 input[type="checkbox"], input[type="radio"], .datepick input { box-shadow: none; }
@@ -506,7 +508,7 @@ fieldset > legend + * { clear: both; }
 <h2 id="nav">Navigation</h2>
 <div class="sg-el">
   <div class="sg-note"><h3>Two-row nav</h3>
-    <p>Class <code>nav.top</code>. A floating bar, sticky 8px from the top, on <code>--shell</code>: no border, 20px radius, 12px padding, a shadow (<code>0 10px 28px</code>, black at 14%), 8px side margin inside the column. The top row holds the four groups. The group of the current view has <code>.in-group</code>: <code>--accent-fill</code> fill, <code>--on-accent</code> text. The second row shows the views of that group under a hairline (<code>--shell-line</code> at 50%). Main links are rounded boxes (8px radius), not pills.</p>
+    <p>Class <code>nav.top</code>. A floating bar, sticky 8px from the top, on <code>--shell</code>: no border, 20px radius, 12px padding, a shadow (<code>0 10px 28px</code>, black at 14%), 8px side margin inside the column. With a device safe area the bar sits 8px below it, and the side margins are at least the side insets (L2). The top row holds the four groups. The group of the current view has <code>.in-group</code>: <code>--accent-fill</code> fill, <code>--on-accent</code> text. The second row shows the views of that group under a hairline (<code>--shell-line</code> at 50%). Main links are rounded boxes (8px radius), not pills.</p>
     <p>The current view link has <code>aria-current="page"</code> and an underline of 3px in <code>--accent-fill</code>; its text is <code>--on-shell</code>, others are <code>--on-shell-muted</code>. Main links are 16px bold; sub links 14px, weight 600. The underline stays under the active sub link; the sub row has no pill. Hover (pointer devices only) uses <code>--shell-lighter</code>. Under 400px the fonts shrink to 12px and 13px.</p>
     <p class="sg-tok">Tokens: --shell, --shell-lighter, --shell-line, --on-shell, --on-shell-muted, --accent-fill, --on-accent.</p></div>
   <div class="demo">
@@ -711,7 +713,7 @@ fieldset > legend + * { clear: both; }
 </div>
 <div class="sg-el">
   <div class="sg-note"><h3>Feel scale</h3>
-    <p><code>.feel</code>: five equal cells, 52px high, mono 20px, pill cells with no border and a soft shadow. The checked cell is <code>--accent-fill</code> with an accent shadow. A radio input lies over each cell.</p></div>
+    <p><code>.feel</code>: five equal cells, 52px high, mono 20px, pill cells with no border, a soft shadow and a 1px inset ring in <code>--muted</code> (L4). The checked cell is <code>--accent-fill</code> with an accent shadow. A radio input lies over each cell.</p></div>
   <div class="demo">
     <fieldset class="feel" aria-label="Feel (example)"><label><input type="radio" name="feel" value="1">1</label><label><input type="radio" name="feel" value="2">2</label><label><input type="radio" name="feel" value="3" checked>3</label><label><input type="radio" name="feel" value="4">4</label><label><input type="radio" name="feel" value="5">5</label></fieldset>
     <p class="hint" style="font-size:13px;color:var(--muted);margin-top:6px">1 = bad. 5 = great.</p>

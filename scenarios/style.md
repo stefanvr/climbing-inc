@@ -10,18 +10,22 @@ renders yet.
 
 - **L1** Given a card (a skill or exercise card, a drill, a side quest card,
   a fieldset, a table on the page, a tick list, a chart, an add panel, a date
-  field). Then it has no border, a radius of 18px and a soft shadow
+  field, a stat tile, a health card, a sparkline, a step box, a note box, a
+  result list). Then it has no border, a radius of 18px and a soft shadow
   (`0 6px 20px`, black at 6%).
-- **L2** Given the top bar, with a menu or without. Then it floats: 8px below
-  the top of the window, with a margin at its sides, no border, a radius of
+- **L2** Given the top bar, with a menu or without (the signed-out start
+  bar is the same). Then it floats: 8px below the top of the window (in a
+  normal tab; with a device safe area it sits 8px below that area:
+  `top` and the top margin add `env(safe-area-inset-top)`, and the side margins
+  are at least the side insets), with a margin at its sides, no border, a radius of
   20px and a shadow. It stays at the top of the window when the page scrolls
   (A18).
 - **L3** Given a view title (`h1.view-title`) of Catalog, Basecamp or any other
   view. Then it has no rule above it: no top border and no padding above. It
   is 24px, weight 600, with a letter spacing of -0.02em.
 - **L4** Given an input, a select or a textarea. Then it has no border, a
-  radius of 12px, and a 1px inset ring in `--muted`. An unpressed chip has the
-  same ring. The ring shows in both themes.
+  radius of 12px, and a 1px inset ring in `--muted`. An unpressed chip and an
+  unchecked feel cell have the same ring. The ring shows in both themes.
 - **L5** Given a pressed chip (`aria-pressed="true"`). Then it has the fill
   `--accent-fill` with the text `--on-accent`, a shadow in `--accent-fill`, no
   border, no ring and no check mark (no `::before` or `::after` content). The text of the chip is its label.
@@ -43,3 +47,14 @@ renders yet.
 - **L11** Given an empty block or a notice. Then it keeps a 1px inset line,
   because the line carries its meaning: `--muted` at 60% for empty, `--warn` for
   a notice.
+- **L12** Given an alert (a failed sign-in). Then it is a card surface (L1) with a
+  1px inset line in `--danger`, because the line carries its meaning.
+- **L13** Given a tag (`.tag`, `.mark`, a tag chip, a date in the test list, a
+  tag in a side quest log), the fold button of a tick row, a health meter cell, a
+  link button or a mini button. Then it is a pill (radius 999px). A link button has
+  the shadow of a button.
+- **L14** Given a week block, a banner, a note, a tail, the dock or the stopwatch dialog.
+  Then it keeps the line of the style guide: a 1px `--line` border on the week
+  block and the dialog, a 1px `--muted` border on the banner, a 4px `--tr` left border on the note, a 1px border on the
+  tail, the `--shell` fill with a 1px rule above on the dock.
+  A stat tile shows its figure (26px) on its own line above its caption.

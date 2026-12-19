@@ -56,7 +56,7 @@ for (const scheme of ["light", "dark"]) {
     for (const sel of ["article.skill", "details.dr"]) await card(app, sel);
     await open("#fitness");
     for (const sel of ["article.ex", "ul.lgrid > li.lcard"]) await card(app, sel);
-    for (const sel of ["#form", "#table-on-page", ".ticks", ".chart", ".add-panel", ".datepick", ".recent", "#card-with-table", ".notice", ".empty"]) {
+    for (const sel of ["#form", "#table-on-page", ".ticks", ".chart", ".add-panel", ".datepick", ".recent", "#card-with-table", ".notice", ".empty", ".stat", ".hcard", ".spark", ".sq", ".trbox", ".trresults"]) {
       if (sel === ".empty") { const s = await cs(fx, sel, ["borderTopWidth", "borderRadius"]); must(s.borderTopWidth === "0px" && s.borderRadius === "18px", `${sel}: ${JSON.stringify(s)}`); }
       else await card(fx, sel);
     }
@@ -74,6 +74,9 @@ for (const scheme of ["light", "dark"]) {
     await sleep(300);
     const top = await app.evaluate(() => Math.round(document.querySelector("nav.top").getBoundingClientRect().top));
     must(top === 8, `after scrolling the bar is at ${top}px`);
+    // The safe-area insets cannot be set in Chromium; the check reads the rule as written.
+    const rule = await app.evaluate(() => { let found = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) if (r.selectorText === "nav.top, header.top" && r.style.getPropertyValue("top")) found = { top: r.style.getPropertyValue("top"), margin: r.style.getPropertyValue("margin") }; } return found; });
+    must(rule && rule.top.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-left") && rule.margin.includes("env(safe-area-inset-right"), `safe-area rule: ${JSON.stringify(rule)}`);
   });
 
   await check("L3", "the view title has no rule above it", async () => {
@@ -90,10 +93,10 @@ for (const scheme of ["light", "dark"]) {
   await check("L4", "inputs and unpressed chips have a 1px inset ring in --muted", async () => {
     const muted = await token(fx, "--muted", "color");
     const ring = `${muted} 0px 0px 0px 1px inset`;
-    for (const sel of ["#f-date", "#f-focus", "#f-note", '.chip[aria-pressed="false"]']) {
+    for (const sel of ["#f-date", "#f-focus", "#f-note", "#tr-note", "#pk", '.chip[aria-pressed="false"]', ".feel label:not(:has(input:checked))"]) {
       const s = await cs(fx, sel, ["borderTopWidth", "borderRadius", "boxShadow"]);
       must(s.borderTopWidth === "0px" && s.boxShadow.includes(ring), `${sel}: ${JSON.stringify(s)} (want ${ring})`);
-      if (!sel.startsWith(".chip")) must(s.borderRadius === "12px", `${sel}: radius ${s.borderRadius}`);
+      if (!sel.startsWith(".chip") && !sel.startsWith(".feel")) must(s.borderRadius === "12px", `${sel}: radius ${s.borderRadius}`);
     }
   });
 
@@ -154,6 +157,39 @@ for (const scheme of ["light", "dark"]) {
       must(s.boxShadow.includes("0px 0px 0px 1px inset"), `${sel}: ${s.boxShadow}`);
     }
     must((await cs(fx, ".notice", ["boxShadow"])).boxShadow.includes(await token(fx, "--warn", "color")), "notice line colour");
+  });
+
+  await check("L12", "an alert is a card surface with a 1px inset --danger line", async () => {
+    const s = await cs(fx, "#alert", ["borderTopWidth", "borderRadius", "boxShadow"]);
+    const danger = await token(fx, "--danger", "color");
+    must(s.borderTopWidth === "0px" && s.borderRadius === "18px" && s.boxShadow.includes(SHADOW) && s.boxShadow.includes(`${danger} 0px 0px 0px 1px inset`), JSON.stringify(s));
+  });
+
+  await check("L13", "tags, the fold button, the hold meter cells and link buttons are pills", async () => {
+    for (const sel of [".tchip", ".tq-tag", ".dates li", ".ticks .fold", ".hmeter li", ".tag", ".mark", "a.btn", "button.mini"]) {
+      const s = await cs(fx, sel, ["borderRadius"]);
+      must(s && s.borderRadius === "999px", `${sel}: ${JSON.stringify(s)}`);
+    }
+    const b = await cs(fx, "a.btn", ["boxShadow"]);
+    must(b.boxShadow.includes("0px 4px 12px"), `a.btn: ${b.boxShadow}`);
+  });
+
+  await check("L14", "the week block, banner, note, tail, dock and dialog keep the line of the style guide", async () => {
+    const line = await token(fx, "--line", "color");
+    const w = await cs(fx, ".week", ["borderTopWidth", "borderTopColor"]);
+    must(w.borderTopWidth === "1px" && w.borderTopColor === line, `.week: ${JSON.stringify(w)}`);
+    const n = await cs(fx, ".note", ["borderLeftWidth", "borderLeftColor"]);
+    must(n.borderLeftWidth === "4px" && n.borderLeftColor === await token(fx, "--tr", "color"), `.note: ${JSON.stringify(n)}`);
+    const bn = await cs(fx, ".banner", ["borderTopWidth", "borderTopColor", "backgroundColor"]);
+    must(bn.borderTopWidth === "1px" && bn.borderTopColor === await token(fx, "--muted", "color") && bn.backgroundColor === await token(fx, "--surface"), `.banner: ${JSON.stringify(bn)}`);
+    const sb = await cs(fx, ".stat b", ["display", "fontSize"]);
+    must(sb.display === "block" && sb.fontSize === "26px", `.stat b: ${JSON.stringify(sb)}`);
+    const t = await cs(fx, ".tail", ["borderTopWidth", "backgroundColor"]);
+    must(t.borderTopWidth === "1px" && t.backgroundColor === await token(fx, "--tint"), `.tail: ${JSON.stringify(t)}`);
+    const d = await cs(fx, ".dock", ["backgroundColor", "borderTopWidth"]);
+    must(d.backgroundColor === await token(fx, "--shell") && d.borderTopWidth === "1px", `.dock: ${JSON.stringify(d)}`);
+    const g = await cs(fx, "dialog", ["borderTopWidth", "backgroundColor"]);
+    must(g.borderTopWidth === "1px" && g.backgroundColor === await token(fx, "--surface"), `dialog: ${JSON.stringify(g)}`);
   });
 
   await context.close();
