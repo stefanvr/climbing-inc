@@ -340,14 +340,14 @@ await check("V6", "with a dark system, Program uses the dark tokens", async () =
   await c.close();
 });
 
-await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routine" table: Mon to Sun with the activity kind or "No activity"', async () => {
+await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routine" table (Day, Activity): Mon to Sun with the activity kind or "No activity"', async () => {
   for (const [page, sc, pg] of cases) {
     const p = page();
     await show(p, "#schedule");
     await waitSchedule(p);
     await p.getByRole("heading", { name: "Schedule", level: 1 }).waitFor(T);
     const t = await tableAfter(p, "Weekly routine");
-    if (t.head.length) throw new Error(`column heads: ${t.head}`);
+    if (JSON.stringify(t.head) !== JSON.stringify(["Day", "Activity"])) throw new Error(`head: ${t.head}`);
     if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).routine)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
     if (await p.locator("#app > div.scroll > table").count() < 4) throw new Error("tables not in the scroll box");
   }

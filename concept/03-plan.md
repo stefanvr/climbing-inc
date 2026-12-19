@@ -99,5 +99,4 @@ Program never reads Schedule.
   The rhythm holds no bouldering. The Strategy rule keeps bouldering as text,
   without a day.
 - The data keeps the order of the weeks, the sessions and the side quests.
-  PROVISIONAL: the view shows the weeks in data order and the days in weekday
-  order.
+  The view shows the weeks in data order and the days in weekday order.

@@ -81,8 +81,8 @@ is the field `schedule` of the plan record. Each table shows no dose.
   heading "Schedule" and the sub-heading "Weekly routine" with a table. It has
   one row per weekday, Monday to Sunday, with the short day (Mon to Sun) and
   the activity kind: "Climbing", "Fitness" or "Test", or "No activity" for a
-  weekday without activity. The row shows no rope, no title and no dose.
-  `PROVISIONAL: the table has no column heads.`
+  weekday without activity. The row shows no rope, no title and no dose. The
+  columns are Day and Activity.
 - **P24** Given the rhythm. When Schedule shows, then the sub-heading
   "Rhythm" has a table with the columns Week, Day and Focus. It has one row
   per session, week A first, then week B, each week in weekday order. The
@@ -90,22 +90,17 @@ is the field `schedule` of the plan record. Each table shows no dose.
   spans the rows of the week. The Day cell shows the short day. The Focus
   cell shows the climbing focus with a capital letter: Endurance, Technique,
   Projecting or Strength. The table shows no addition and no intensity.
-  `PROVISIONAL: the column heads Week, Day and Focus; the capital letter of
-  the focus.`
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
   columns Side quest, Habits and Micro exercise days. It has one row per side
   quest of Program, in Program order. The side quest shows its title from the
   Catalog. Habits shows one habit per line, by the title of its exercise, or
   "–". Micro exercise days shows the days of that side quest, or "–" when it
-  has none. The table shows no dose. `PROVISIONAL: the column heads Side
-  quest, Habits and Micro exercise days; the dash for an empty cell, as in
-  Program.`
+  has none. The table shows no dose.
 - **P26** Given a list of days. When Schedule shows it, then each run of 3 or
   more consecutive days shows as a range, such as "Tue–Fri". Other days show
   as a comma list, such as "Wed, Fri, Sun". Example: Balance shows "Tue–Fri",
   Push-up "Wed, Fri, Sun", Pull-up "Wed, Sun" and Grip strength "Fri".
-  `PROVISIONAL: the day list format (v1 P8).`
 - **P27** Given the cycle. When Schedule shows, then the sub-heading "Cycle"
   has a table with four rows, label and value: "Every" and "4 weeks";
   "Day" and "Friday"; "Note" and "Replaces Fingerboard" (the title of the
@@ -116,8 +111,7 @@ is the field `schedule` of the plan record. Each table shows no dose.
   and no table.
 - **P29** Given a signed-in user and a plan record that the seed script wrote.
   When Schedule shows, then it shows that record, and the page has no control
-  that changes it. `PROVISIONAL: the headings Weekly routine, Rhythm, Side
-  quests and Cycle, in the order of v1.`
+  that changes it.
 
 ## Data
 

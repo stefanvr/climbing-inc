@@ -142,7 +142,7 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
   const c = sc.cycle;
   return [
     el("h2", {}, ["Weekly routine"]),
-    headless(WEEKDAYS.map((d) => [shortDay(d), sc.weekly_routine[d] ? KIND_LABEL[sc.weekly_routine[d]!] : "No activity"])),
+    table(["Day", "Activity"], WEEKDAYS.map((d) => [shortDay(d), sc.weekly_routine[d] ? KIND_LABEL[sc.weekly_routine[d]!] : "No activity"])),
     el("h2", {}, ["Rhythm"]),
     el("div", { class: "scroll" }, [el("table", {}, [
       el("thead", {}, [el("tr", {}, ["Week", "Day", "Focus"].map((h) => el("th", {}, [h])))]),
