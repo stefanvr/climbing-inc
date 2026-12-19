@@ -61,9 +61,8 @@ asks for dark) hold for all three views. The check is
   - a skill type, level or exercise type is not in the concept;
   - a gym breaks a rule of `gyms.json` (see Gyms, C22).
 
-  Deferred to Plan, not active: the rules on `program.json` (a test value
-  names a side quest set that does not exist, a test value hint is not a
-  text, a warm-up routine item names an exercise that does not exist).
+  The rules on the program data (a test value, a habit, a set or a warm-up
+  item names something that does not exist) are `plan.md`, P20 to P22.
   The checks of the unit and the side of an exercise come with Track.
 
 ## Gyms
