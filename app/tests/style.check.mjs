@@ -1,0 +1,165 @@
+// Drives L1-L11 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
+// built app (signed out, `vite preview` of dist/) and of a fixture page with the elements that no view renders yet.
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { readdirSync, readFileSync } from "node:fs";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const URL_ = "http://127.0.0.1:4175/";
+const DIST = new URL("../dist/assets/", import.meta.url).pathname;
+const css = readdirSync(DIST).filter((f) => f.endsWith(".css")).map((f) => readFileSync(DIST + f, "utf8")).join("\n");
+const fixture = readFileSync(new URL("./fixtures/style-fixture.html", import.meta.url), "utf8");
+
+let failed = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const T = { timeout: 8000 };
+
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const stop = () => preview.kill();
+process.on("exit", stop);
+for (let i = 0; i < 50; i++) {
+  try { if ((await fetch(URL_)).ok) break; } catch {}
+  await sleep(200);
+}
+
+const browser = await chromium.launch();
+
+for (const scheme of ["light", "dark"]) {
+  const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 800 } });
+  context.setDefaultTimeout(8000);
+  const app = await context.newPage();
+  const fx = await context.newPage();
+  await fx.setContent(fixture);
+  await fx.addStyleTag({ content: css });
+
+  const check = async (id, msg, fn) => {
+    try { await fn(); console.log(`PASS ${id} (${scheme}) ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} (${scheme}) ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+  };
+  const open = async (hash) => {
+    await app.goto(URL_ + hash);
+    await app.reload();
+    await app.getByRole("heading", { level: 1 }).first().waitFor(T);
+  };
+  // A token as the browser resolves it: "rgb(...)".
+  const token = (p, name, prop = "backgroundColor") => p.evaluate(([n, pr]) => { const d = document.createElement("div"); d.style[pr] = `var(${n})`; document.body.append(d); const c = getComputedStyle(d)[pr]; d.remove(); return c; }, [name, prop]);
+  const cs = (p, sel, props) => p.evaluate(([s, ps]) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return Object.fromEntries(ps.map((x) => [x, c[x]])); }, [sel, props]);
+  const must = (cond, msg) => { if (!cond) throw new Error(msg); };
+  const SHADOW = "rgba(0, 0, 0, 0.06) 0px 6px 20px 0px";
+  const card = async (p, sel) => {
+    const s = await cs(p, sel, ["borderTopWidth", "borderRadius", "boxShadow"]);
+    must(s, `${sel}: not found`);
+    must(s.borderTopWidth === "0px" && s.borderRadius === "18px" && s.boxShadow.includes(SHADOW), `${sel}: ${JSON.stringify(s)}`);
+  };
+
+  await check("L1", "cards have no border, an 18px radius and the soft shadow", async () => {
+    await open("#training");
+    for (const sel of ["article.skill", "details.dr"]) await card(app, sel);
+    await open("#fitness");
+    for (const sel of ["article.ex", "ul.lgrid > li.lcard"]) await card(app, sel);
+    for (const sel of ["#form", "#table-on-page", ".ticks", ".chart", ".add-panel", ".datepick", ".recent", "#card-with-table", ".notice", ".empty"]) {
+      if (sel === ".empty") { const s = await cs(fx, sel, ["borderTopWidth", "borderRadius"]); must(s.borderTopWidth === "0px" && s.borderRadius === "18px", `${sel}: ${JSON.stringify(s)}`); }
+      else await card(fx, sel);
+    }
+  });
+
+  await check("L2", "the top bar floats: 8px down, side margin, no border, 20px radius, shadow, stays on scroll", async () => {
+    const want = async (p, sel) => {
+      const s = await p.evaluate((q) => { const e = document.querySelector(q); const c = getComputedStyle(e); return { pos: c.position, top: c.top, b: c.borderTopWidth, r: c.borderRadius, sh: c.boxShadow, left: Math.round(e.getBoundingClientRect().left) }; }, sel);
+      must(s.pos === "sticky" && s.top === "8px" && s.b === "0px" && s.r === "20px" && s.sh.includes("0px 10px 28px") && s.left >= 8, `${sel}: ${JSON.stringify(s)}`);
+    };
+    await open("#training");
+    await want(app, "nav.top");
+    await want(fx, "header.top");
+    await app.evaluate(() => { document.getElementById("app").style.minHeight = "3000px"; window.scrollTo(0, 1200); });
+    await sleep(300);
+    const top = await app.evaluate(() => Math.round(document.querySelector("nav.top").getBoundingClientRect().top));
+    must(top === 8, `after scrolling the bar is at ${top}px`);
+  });
+
+  await check("L3", "the view title has no rule above it", async () => {
+    const props = ["borderTopWidth", "paddingTop", "fontSize", "fontWeight", "letterSpacing"];
+    for (const h of ["#training", "#fitness"]) {
+      await open(h);
+      const s = await cs(app, "h1.view-title", props);
+      must(s.borderTopWidth === "0px" && s.paddingTop === "0px" && s.fontSize === "24px" && s.fontWeight === "600" && s.letterSpacing === "-0.48px", `${h}: ${JSON.stringify(s)}`);
+    }
+    const f = await cs(fx, "h1.view-title", props);
+    must(f.borderTopWidth === "0px" && f.paddingTop === "0px", `fixture: ${JSON.stringify(f)}`);
+  });
+
+  await check("L4", "inputs and unpressed chips have a 1px inset ring in --muted", async () => {
+    const muted = await token(fx, "--muted", "color");
+    const ring = `${muted} 0px 0px 0px 1px inset`;
+    for (const sel of ["#f-date", "#f-focus", "#f-note", '.chip[aria-pressed="false"]']) {
+      const s = await cs(fx, sel, ["borderTopWidth", "borderRadius", "boxShadow"]);
+      must(s.borderTopWidth === "0px" && s.boxShadow.includes(ring), `${sel}: ${JSON.stringify(s)} (want ${ring})`);
+      if (!sel.startsWith(".chip")) must(s.borderRadius === "12px", `${sel}: radius ${s.borderRadius}`);
+    }
+  });
+
+  await check("L5", "a pressed chip has the accent fill, no border, no ring, no check mark", async () => {
+    const sel = '.chip[aria-pressed="true"]';
+    const muted = await token(fx, "--muted", "color");
+    const s = await cs(fx, sel, ["backgroundColor", "color", "borderTopWidth", "boxShadow"]);
+    must(s.boxShadow.includes("0px 4px 14px"), `accent shadow: ${s.boxShadow}`);
+    must(s.backgroundColor === await token(fx, "--accent-fill") && s.color === await token(fx, "--on-accent") && s.borderTopWidth === "0px", JSON.stringify(s));
+    must(!s.boxShadow.includes(`${muted} 0px 0px 0px 1px inset`), `ring: ${s.boxShadow}`);
+    const pseudo = await fx.evaluate((q) => { const e = document.querySelector(q); return [getComputedStyle(e, "::before").content, getComputedStyle(e, "::after").content, e.textContent]; }, sel);
+    must(pseudo.slice(0, 2).every((c) => c === "none" || c === "normal") && pseudo[2] === "5b", JSON.stringify(pseudo));
+  });
+
+  await check("L6", "buttons and chips are pills with no border", async () => {
+    for (const [sel, shadow] of [["button:not(.ghost):not(.chip)", "0px 4px 12px"], ["button.ghost:not(.arrow)", "0px 2px 10px"], [".chip", "0px 2px 8px"]]) {
+      const s = await cs(fx, sel, ["borderTopWidth", "borderRadius", "boxShadow"]);
+      must(s.borderTopWidth === "0px" && s.borderRadius === "999px" && s.boxShadow.includes(shadow), `${sel}: ${JSON.stringify(s)}`);
+    }
+  });
+
+  await check("L7", "a legend sits inside its card, above the first field, as a 16px heading", async () => {
+    const r = await fx.evaluate(() => {
+      const f = document.querySelector("#form"), l = f.querySelector("legend"), first = f.querySelector(".fields");
+      const fr = f.getBoundingClientRect(), lr = l.getBoundingClientRect(), nr = first.getBoundingClientRect(), c = getComputedStyle(l);
+      return { fTop: fr.top, lTop: lr.top, lBottom: lr.bottom, lLeft: lr.left - fr.left, nTop: nr.top, fs: c.fontSize, fw: c.fontWeight };
+    });
+    must(r.lTop - r.fTop >= 10 && r.lLeft >= 10 && r.lBottom <= r.nTop && r.fs === "16px" && r.fw === "600", JSON.stringify(r));
+  });
+
+  await check("L8", "a table in a card is flat with row hairlines; a table on the page has the card surface", async () => {
+    const flat = await cs(fx, "#table-in-card", ["borderRadius", "boxShadow", "backgroundColor"]);
+    must(flat.borderRadius === "0px" && flat.boxShadow === "none" && flat.backgroundColor === "rgba(0, 0, 0, 0)", `in card: ${JSON.stringify(flat)}`);
+    const rows = await fx.evaluate(() => [...document.querySelectorAll("#table-in-card tbody tr")].map((tr) => getComputedStyle(tr.cells[1]).borderBottomWidth));
+    must(rows.join() === "1px,1px,0px", `row hairlines: ${rows}`);
+    await card(fx, "#table-on-page");
+    must((await cs(fx, "#table-on-page", ["backgroundColor"])).backgroundColor === await token(fx, "--surface"), "page table fill");
+  });
+
+  await check("L9", "a hold colour dot is 14px and round; a pair is split", async () => {
+    const a = await cs(fx, ".swatch:not(.split)", ["width", "height", "borderRadius"]);
+    const b = await cs(fx, ".swatch.split", ["backgroundImage"]);
+    must(a.width === "14px" && a.height === "14px" && a.borderRadius === "50%" && b.backgroundImage.includes("linear-gradient"), JSON.stringify([a, b]));
+  });
+
+  await check("L10", "a chip row switches two panels: one chip pressed, the other panel hidden", async () => {
+    const state = () => fx.evaluate(() => ({ pressed: [...document.querySelectorAll("#tabs .chip")].map((c) => c.getAttribute("aria-pressed")), add: getComputedStyle(document.getElementById("p-add")).display, imp: getComputedStyle(document.getElementById("p-import")).display }));
+    let s = await state();
+    must(s.pressed.join() === "true,false" && s.add !== "none" && s.imp === "none", `before: ${JSON.stringify(s)}`);
+    await fx.getByRole("button", { name: "Import" }).click();
+    s = await state();
+    must(s.pressed.join() === "false,true" && s.add === "none" && s.imp !== "none", `after: ${JSON.stringify(s)}`);
+  });
+
+  await check("L11", "an empty block and a notice keep a 1px inset line", async () => {
+    for (const sel of [".empty", ".notice"]) {
+      const s = await cs(fx, sel, ["boxShadow"]);
+      must(s.boxShadow.includes("0px 0px 0px 1px inset"), `${sel}: ${s.boxShadow}`);
+    }
+    must((await cs(fx, ".notice", ["boxShadow"])).boxShadow.includes(await token(fx, "--warn", "color")), "notice line colour");
+  });
+
+  await context.close();
+}
+
+await browser.close();
+stop();
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);

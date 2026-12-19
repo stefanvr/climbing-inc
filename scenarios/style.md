@@ -1,0 +1,45 @@
+# Scenarios: style
+
+The look of the app is Elevated Airy. The lookup page is
+`design/style-guide.html`; the stylesheet is `app/src/style.css`. The
+scenarios are numbered L1 and up. Each one holds in the light and the dark
+theme. The check is `app/tests/style.check.mjs`. It reads the computed styles
+of the built app (signed out) and of the fixture page
+`app/tests/fixtures/style-fixture.html`, which shows the elements that no view
+renders yet.
+
+- **L1** Given a card (a skill or exercise card, a drill, a side quest card,
+  a fieldset, a table on the page, a tick list, a chart, an add panel, a date
+  field). Then it has no border, a radius of 18px and a soft shadow
+  (`0 6px 20px`, black at 6%).
+- **L2** Given the top bar, with a menu or without. Then it floats: 8px below
+  the top of the window, with a margin at its sides, no border, a radius of
+  20px and a shadow. It stays at the top of the window when the page scrolls
+  (A18).
+- **L3** Given a view title (`h1.view-title`) of Catalog, Basecamp or any other
+  view. Then it has no rule above it: no top border and no padding above. It
+  is 24px, weight 600, with a letter spacing of -0.02em.
+- **L4** Given an input, a select or a textarea. Then it has no border, a
+  radius of 12px, and a 1px inset ring in `--muted`. An unpressed chip has the
+  same ring. The ring shows in both themes.
+- **L5** Given a pressed chip (`aria-pressed="true"`). Then it has the fill
+  `--accent-fill` with the text `--on-accent`, a shadow in `--accent-fill`, no
+  border, no ring and no check mark (no `::before` or `::after` content). The text of the chip is its label.
+- **L6** Given a button or a chip. Then it is a pill (radius 999px) with no
+  border. A button has a shadow in `--accent-fill`; a ghost button has a soft
+  black shadow.
+- **L7** Given a fieldset with a legend. Then the legend is inside the card:
+  below the card's top padding, above the first field, not on the card edge. It
+  is a small heading (16px, weight 600).
+- **L8** Given a table inside a card. Then its box is flat: no radius, no
+  shadow and no fill. Its rows keep the hairline between them. Given a table
+  directly on the page. Then its box has the card surface (L1).
+- **L9** Given a hold colour chip. Then the colour dot before the name is 14px
+  and round; a pair of colours shows a split dot. (The hex values are a rule of
+  the style guide, not a check.)
+- **L10** Given a row of chips with one pressed (a switch between two panels of
+  one area). When the user presses the other chip, then it is the only pressed
+  chip, its panel shows and the other panel is hidden.
+- **L11** Given an empty block or a notice. Then it keeps a 1px inset line,
+  because the line carries its meaning: `--muted` at 60% for empty, `--warn` for
+  a notice.

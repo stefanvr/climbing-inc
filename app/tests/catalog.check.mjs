@@ -212,14 +212,14 @@ await check("C10", "a levels set shows its exercises in the groups beginner, int
   await p.close();
 });
 
-await check("C13", "Fitness section headings are 16 px, muted, uppercase, with no top border; the view title keeps its rule", async () => {
+await check("C13", "Fitness section headings are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
   await open("#fitness");
   const muted = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--muted)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
   const st = await page.evaluate(() => [...document.querySelectorAll("#app > h2, #app div.group > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));
   if (st.length !== 1 + TYPE_ORDER.filter((t) => fitness.exercises.some((e) => e.type === t)).length) throw new Error(`headings: ${st.length}`);
   for (const h of st) if (h.fs !== "16px" || h.tt !== "uppercase" || h.color !== muted || h.bt !== "0px") throw new Error(JSON.stringify(h));
-  const t = await page.evaluate(() => getComputedStyle(document.querySelector("h1.view-title")).borderTopWidth);
-  if (t !== "2px") throw new Error(`view title border ${t}`);
+  const t = await page.evaluate(() => { const c = getComputedStyle(document.querySelector("h1.view-title")); return [c.borderTopWidth, c.paddingTop]; });
+  if (t.join() !== "0px,0px") throw new Error(`view title border and padding above: ${t}`);
 });
 
 await check("V5", "Training and Fitness have no horizontal scroll at 375 px", async () => {
