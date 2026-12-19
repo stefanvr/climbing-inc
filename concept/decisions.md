@@ -13,3 +13,9 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-19 | A data link from Strategy to Side quest (domain map "guides") | rejected | Strategy is a description on which Program, Schedule and Planning are built. The domain map shows "guides" as an arrow to a frame around them. |
 | 2026-12-19 | The v1 build check T67 (no rule `track-single-try-rate-6a` in Strategy) | rejected | It guards one old rule id. The four rules that moved in do not include it. |
 | 2026-12-19 | One owner for the re-test and bouldering rules (Strategy text or the Schedule cycle) | deferred | Revisit when Schedule moves in. Until then Strategy holds all four rules as text, and holds no values that other tabs read. |
+| 2026-12-19 | Program picks the micro exercises (v1 derived them from Planning starts; the first slice held a `micro_exercises` list) | rejected | Dependencies go one way. Planning picks the step on the ladder, with start, stop and dose. |
+| 2026-12-19 | A unit and a side on a test value on a ladder (v1 dead-hang in seconds, slackline stand per leg) | rejected | The step's exercise in the Catalog gives the unit and the side, at Measure. |
+| 2026-12-19 | Grip strength as a ladder test on the fingerboard | rejected | Grip strength is measured with a grip meter: an own measure in kg per hand. |
+| 2026-12-19 | A dose on the warm-up items in Program (v1 P12) | rejected | The domain map puts the warm-up dose in Planning. Until then an item shows the suggested dose from the Catalog. |
+| 2026-12-19 | The columns Micro exercises (picked) and Test values in the table "Side quests in use" | rejected | The user inspected the view. The table shows the side quest, its habits, and its set under the heading Micro exercises. |
+| 2026-12-19 | Another layout for the Program tables at 375 px (handover V1: a card per side quest, or a narrower table) | rejected | The user approved the current layout. |
