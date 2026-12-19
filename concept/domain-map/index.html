@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Inc Domain Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one 1100px reading column; each diagram sits in its own scroll box; tokens follow concept/style-guide.html (Elevated Airy). */
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --fg: #1a1a1a; --muted: #69707e; --line: #d9dee5;
+  --accent: #357a7d; --accent-fill: #41c7c7; --tint: #e5f8f8; --shell: #242424; --on-shell: #f5f7fa;
+  /* event-storming sticky colours (light) */
+  --st-event: #ffd8b0; --st-command: #bfe0ff; --st-actor: #fff3a8; --st-aggregate: #ffe58a;
+  --st-policy: #e3d4ff; --st-read: #c9f0c8; --st-ext: #ffc7cf; --st-ink: #1a1a1a;
+  --zone-catalog: #e5f8f8; --zone-training: #eef1fb; --zone-track: #fdf1e4; --zone-import: #f1f1f1; --zone-app: #eaf6ee;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1a; --surface: #242424; --fg: #f5f7fa; --muted: #9aa1ae; --line: #3a3d42;
+    --accent: #41c7c7; --accent-fill: #41c7c7; --tint: #163030; --shell: #0f0f0f; --on-shell: #f5f7fa;
+    --st-event: #6b3f17; --st-command: #1d3f63; --st-actor: #5a5216; --st-aggregate: #5e4b0f;
+    --st-policy: #42305f; --st-read: #24502a; --st-ext: #5c2830; --st-ink: #f5f7fa;
+    --zone-catalog: #163030; --zone-training: #1f2433; --zone-track: #33271b; --zone-import: #262626; --zone-app: #1b2e22;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a1a; --surface: #242424; --fg: #f5f7fa; --muted: #9aa1ae; --line: #3a3d42;
+  --accent: #41c7c7; --accent-fill: #41c7c7; --tint: #163030; --shell: #0f0f0f; --on-shell: #f5f7fa;
+  --st-event: #6b3f17; --st-command: #1d3f63; --st-actor: #5a5216; --st-aggregate: #5e4b0f;
+  --st-policy: #42305f; --st-read: #24502a; --st-ext: #5c2830; --st-ink: #f5f7fa;
+  --zone-catalog: #163030; --zone-training: #1f2433; --zone-track: #33271b; --zone-import: #262626; --zone-app: #1b2e22;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--body); }
+.wrap { max-width: 1100px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: grid; gap: 8px; padding-block: 8px 24px; }
+.eyebrow { font: 600 13px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(30px, 5vw, 44px)/1.1 var(--display); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font: 600 26px/1.2 var(--display); margin: 48px 0 8px; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font: 600 18px/1.3 var(--display); margin: 28px 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+.lede { color: var(--muted); max-width: 70ch; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+nav.toc a { color: var(--fg); text-decoration: none; background: var(--surface); padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); font-size: 14px; }
+nav.toc a:hover { background: var(--tint); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+figure { margin: 16px 0 8px; }
+.scroll { overflow-x: auto; background: var(--surface); border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); padding: 12px; }
+.scroll svg { display: block; min-width: 860px; width: 100%; height: auto; color: var(--fg); }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; max-width: 80ch; }
+.key { display: grid; gap: 10px; margin: 12px 0 4px; padding: 14px 16px; background: var(--surface); border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); font-size: 15px; }
+.key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.key-label { min-width: 76px; font: 700 12px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.loop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; list-style: none; margin: 0; padding: 0; }
+.loop li { position: relative; padding: 3px 12px; border-radius: 999px; background: var(--tint); font-weight: 700; }
+.loop li + li { margin-left: 24px; }
+.loop li + li::before { content: "\2192"; position: absolute; left: -18px; color: var(--muted); font-weight: 400; }
+.key-note { margin: 0; color: var(--muted); font-size: 13px; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; padding: 0; margin: 12px 0; font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+/* Event storm board */
+.board { display: grid; grid-template-columns: 130px repeat(6, minmax(140px, 1fr)); gap: 10px; min-width: 1040px; }
+.board .hd { font: 600 12px/1.2 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 4px; }
+.board .lane { font: 600 15px/1.25 var(--display); padding: 10px 4px; border-top: 1px solid var(--line); }
+.sticky { background: var(--c); color: var(--st-ink); padding: 8px 10px; border-radius: 4px; font-size: 14px; line-height: 1.35; box-shadow: 0 2px 6px rgba(0,0,0,0.10); }
+.sticky small { display: block; font-size: 12px; opacity: .8; margin-top: 3px; }
+.cell { display: grid; gap: 6px; align-content: start; padding-top: 10px; border-top: 1px solid var(--line); }
+.ev { --c: var(--st-event); } .cmd { --c: var(--st-command); } .act { --c: var(--st-actor); } .agg { --c: var(--st-aggregate); }
+.pol { --c: var(--st-policy); } .rm { --c: var(--st-read); } .ext { --c: var(--st-ext); }
+/* Notes */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+.card { background: var(--surface); border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); min-width: 0; }
+.card b { display: block; font-family: var(--display); font-weight: 600; margin-bottom: 4px; }
+.card p { font-size: 14px; margin: 0; }
+.tag { display: inline-block; font: 500 11px/1.6 var(--mono); padding: 0 6px; border-radius: 999px; background: var(--tint); color: var(--fg); margin-left: 4px; }
+footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Concept view · 18 Dec 2026</div>
+  <h1>Training Inc Domain Map</h1>
+  <p class="lede">How the climbing training app fits together: the archive that holds catalog and training data, the import that turns logbook exports into routes, and the page that stores what the climber tracks. A domain map, then one picture per domain. The rules stay in <code>concept/*.md</code>; this page is a view for lookup.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#domain-map">Domain map</a><a href="#catalog">Catalog</a><a href="#basecamp">Basecamp</a><a href="#plan">Plan</a><a href="#track">Track</a><a href="#import">Import</a>
+  </nav>
+</header>
+
+<section id="domain-map">
+  <h2>Domain map</h2>
+  <p>Five domains, two roles, and who keeps the data. The coach curates the catalog and maintains Basecamp and the plan, today through chat sessions. The climber follows the plan and logs the training in the app; that log is the only data the climber writes. Analyse turns the log into the review that feeds the next plan.</p>
+  <figure>
+    <div class="scroll"><svg viewBox="135 5 1060 590" role="img" aria-label="Domain map: Catalog is curated, Basecamp and Plan are chat maintained, Track is logged, Analyse is derived. The coach curates Catalog, maintains Basecamp, writes Plan and reviews Analyse; the climber follows Plan, logs Track and sees Analyse.">
+      <defs><marker id="dm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <rect x="150" y="110" width="220" height="380" rx="16" fill="var(--zone-catalog)"/>
+      <rect x="390" y="110" width="450" height="380" rx="16" fill="var(--zone-training)"/>
+      <rect x="860" y="110" width="150" height="380" rx="16" fill="var(--zone-track)"/>
+      <rect x="1030" y="110" width="150" height="380" rx="16" fill="var(--zone-import)"/>
+      <g font-family="var(--body)" font-size="12" font-weight="700" letter-spacing="0.08em" fill="var(--muted)">
+        <text x="166" y="136">CURATED</text><text x="824" y="136" text-anchor="end">CHAT MAINTAINED</text><text x="876" y="136">LOGGED</text><text x="1044" y="136">DERIVED</text>
+      </g>
+      <g font-family="var(--mono)" font-size="10.5" fill="var(--muted)">
+        <text x="166" y="152">data/catalog</text><text x="824" y="152" text-anchor="end">data/training</text><text x="876" y="152">app · data/track</text><text x="1044" y="152">no storage</text>
+      </g>
+      <rect x="150" y="20" width="1030" height="70" rx="14" fill="var(--st-actor)"/>
+      <text x="170" y="52" font-family="var(--display)" font-size="18" font-weight="600" fill="var(--st-ink)">Coach</text>
+      <text x="170" y="72" font-family="var(--body)" font-size="12" fill="var(--st-ink)">curates, plans, reviews · now via chat sessions; later maybe plan and evaluation editing in the app</text>
+      <rect x="150" y="510" width="1030" height="70" rx="14" fill="var(--st-command)"/>
+      <text x="170" y="542" font-family="var(--display)" font-size="18" font-weight="600" fill="var(--st-ink)">Climber</text>
+      <text x="170" y="562" font-family="var(--body)" font-size="12" fill="var(--st-ink)">follows the plan, logs the training · in the app only</text>
+      <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#dm-a)">
+        <path d="M260,90 V190"/><path d="M620,90 V175"/><path d="M480,90 V330 H520"/><path d="M1120,190 V90"/>
+        <path d="M620,380 V510"/><path d="M935,510 V350"/><path d="M1120,350 V510"/>
+        <path d="M620,255 V300"/><path d="M345,355 H520"/><path d="M720,330 H875"/><path d="M720,215 H875"/><path d="M995,270 H1060"/>
+        <path d="M300,370 V425 H905 V350"/>
+      </g>
+      <g font-family="var(--mono)" font-size="11" fill="currentColor" paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">
+        <text x="268" y="150">curates</text><text x="628" y="150">maintains</text><text x="472" y="205" text-anchor="end">writes the plan</text><text x="1112" y="178" text-anchor="end">reviews</text>
+        <text x="628" y="470">follows the plan</text><text x="943" y="470">logs</text><text x="1112" y="470" text-anchor="end">sees progress</text>
+        <text x="628" y="282">locations, health</text><text x="435" y="347" text-anchor="middle">exercise, skill ids</text>
+        <text x="797" y="322" text-anchor="middle">planned work, doses</text>
+        <text x="797" y="194" text-anchor="middle">default gym,</text><text x="797" y="208" text-anchor="middle">other locations</text>
+        <text x="760" y="418" text-anchor="middle">gym list</text><text x="1027" y="262" text-anchor="middle">history</text>
+      </g>
+      <g font-family="var(--body)" font-size="12" fill="currentColor">
+        <rect x="175" y="190" width="170" height="180" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="189" y="214" font-family="var(--display)" font-size="16" font-weight="600">Catalog</text>
+        <text x="189" y="238">skills and drills</text><text x="189" y="256">fitness exercises</text><text x="189" y="274">side quest sets</text><text x="189" y="292">gym list</text>
+        <rect x="520" y="175" width="200" height="80" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="534" y="199" font-family="var(--display)" font-size="16" font-weight="600">Basecamp</text>
+        <text x="534" y="221">profile · health</text><text x="534" y="239">locations · walls</text>
+        <rect x="520" y="300" width="200" height="80" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="534" y="324" font-family="var(--display)" font-size="16" font-weight="600">Plan</text>
+        <text x="534" y="346">strategy · schedule</text><text x="534" y="364">program · planning</text>
+        <rect x="875" y="190" width="120" height="160" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="889" y="214" font-family="var(--display)" font-size="16" font-weight="600">Track</text>
+        <text x="889" y="238">measure</text><text x="889" y="256">today</text><text x="889" y="274">session · routes</text><text x="889" y="292">training notes</text>
+        <rect x="1060" y="190" width="90" height="160" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="1072" y="214" font-family="var(--display)" font-size="16" font-weight="600">Analyse</text>
+        <text x="1072" y="238">stats</text><text x="1072" y="256">progress</text>
+      </g>
+    </svg></div>
+  </figure>
+  <div class="key" aria-label="How to read the domain map">
+    <div class="key-row"><span class="key-label">Columns</span><span>who keeps the data</span></div>
+    <div class="key-row"><span class="key-label">Lanes</span><span>who acts</span></div>
+    <div class="key-row"><span class="key-label">Loop</span><ol class="loop"><li>Coach</li><li>Plan</li><li>Climber</li><li>Track</li><li>Analyse</li></ol></div>
+  </div>
+  <div class="cards">
+    <div class="card"><b>Curated <span class="tag">catalog</span></b><p>Reference knowledge shared by every plan: skills, drills, exercises, side quest sets and the gym list. The coach curates it from sources.</p></div>
+    <div class="card"><b>Chat maintained <span class="tag">training</span></b><p>This climber's Basecamp and plan. The coach maintains them in chat sessions; the app shows them read-only.</p></div>
+    <div class="card"><b>Logged <span class="tag">track</span></b><p>What the climber did, per date, written in the app only. Old-app history entered once as snapshots.</p></div>
+    <div class="card"><b>Derived <span class="tag">analyse</span></b><p>Numbers and progress computed from the log; nothing is stored.</p></div>
+  </div>
+</section>
+
+<section id="catalog">
+  <h2>Catalog</h2>
+  <p>Shared reference data in three groups. Training catalog: skills are trained by drills. Fitness catalog: side quest sets order fitness exercises into a ladder. Location: the gym list holds the facts of each gym, with a stable id.</p>
+  <figure><div class="scroll"><svg id="d-catalog" role="img" aria-label="Catalog in three groups. Training catalog: a skill is trained by drills. Fitness catalog: a side quest set orders its exercises as steps. Location: the gym list holds the gyms."></svg></div></figure>
+</section>
+
+<section id="basecamp">
+  <h2>Basecamp</h2>
+  <p>The climber's starting point: profile and health, and the locations with their activities. A location that is a gym is a gym location; routes are logged only there.</p>
+  <figure><div class="scroll"><svg id="d-basecamp" role="img" aria-label="Basecamp: the profile has a list of health items; the setup has several locations, one is the base location; a climbing location is a gym."></svg></div></figure>
+</section>
+
+<section id="plan">
+  <h2>Plan</h2>
+  <p>The plan in the order the coach makes it. Strategy sets the theme and the rules. Program says <b>what</b>: the exercises and habits of the side quests, the warm-up and what to test. Then side by side, Schedule says <b>when</b> and Planning says <b>how</b>: the dose of each exercise and the skills and drills to work on. All read-only in the page; chat sessions write them.</p>
+  <figure><div class="scroll"><svg id="d-plan" role="img" aria-label="Plan in four groups, in the order of making. 1 Strategy guides 2 Program, what: side quests with habits and a set, test values, warm-up routine. Then side by side, 3 Schedule, when: weekly routine, rhythm, side quest days, cycle; and 3 Planning, how: side quest dose for habits and micro exercises, warm-up dose, skills and drills, notes and events."></svg></div></figure>
+</section>
+
+<section id="track">
+  <h2>Track</h2>
+  <p>What the climber does, per date, in the order of the Track parts: Measure, Today, Climbing session, Training session. Today ticks the activities and the side quests: a climbing session holds its routes, a side quest the results of its habits and micro exercises. Routes come from the Add form or, optionally, from an import of a day file. The import also creates training notes for the skills and drills that its drill comments match. Track data is the only data the app stores.</p>
+  <figure><div class="scroll"><svg id="d-track" role="img" aria-label="Track in four groups: Measure, Today with side quest results, Climbing session with routes and visited gyms, Training session with training notes. Routes are added, or optionally imported from a day file. The import creates training notes for the matched skills and drills. Today reads the activations of the plan and the progression; the gym list and the skills and drills come from the Catalog."></svg></div></figure>
+</section>
+
+<section id="import">
+  <h2>Import</h2>
+  <p>Climbs from 8a.nu and TopLogger reach the app in two ways: the cleaned log of the historical data, or a day file of one date, as an option. One processing step takes either, applies the translation lists and produces routes. A top-rope climb without a result gets one: automatically from a list for the history, or manually by the climber for a day file. A new gym, colour or drill text needs a list entry, not code.</p>
+  <figure><div class="scroll"><svg id="d-import" role="img" aria-label="Import: historical data is cleaned once into a cleaned log; a day file is an optional import of one date. Processing takes either, applies the translation lists and produces routes. Automatic classification sets the result of a top-rope climb from a list for the history; manual classification lets the climber pick it in the page for a day file."></svg></div></figure>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var ROW = 17, HEAD = 26, PAD = 8;
+  function nodeH(n) { return n.h || (HEAD + PAD + (n.fields ? n.fields.length : 0) * ROW + (n.fields && n.fields.length ? 2 : 0)); }
+  function anchor(n, side, off) {
+    var h = nodeH(n); off = off || 0;
+    if (side === 'r') return [n.x + n.w, n.y + h / 2 + off];
+    if (side === 'l') return [n.x, n.y + h / 2 + off];
+    if (side === 't') return [n.x + n.w / 2 + off, n.y];
+    return [n.x + n.w / 2 + off, n.y + h];
+  }
+  function draw(id, W, H, nodes, edges, zones) {
+    var svg = document.getElementById(id);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var defs = mk('defs', {});
+    var m = mk('marker', { id: id + '-a', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
+    m.appendChild(mk('path', { d: 'M0,0 L10,5 L0,10 z', fill: 'currentColor' }));
+    defs.appendChild(m); svg.appendChild(defs);
+    var by = {};
+    (zones || []).forEach(function (z) {
+      svg.appendChild(mk('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 16, fill: 'var(' + z.fill + ')', stroke: 'none' }));
+      svg.appendChild(mk('text', { x: z.x + 14, y: z.y + 22, fill: 'var(--muted)', 'font-family': 'var(--body)', 'font-size': 12, 'font-weight': 700, 'letter-spacing': '0.08em' }, z.title.toUpperCase()));
+    });
+    nodes.forEach(function (n) { by[n.id] = n; });
+    // edges under nodes
+    edges.forEach(function (e) {
+      var a = by[e.from], b = by[e.to];
+      var p1 = anchor(a, e.fs || 'r', e.fo), p2 = anchor(b, e.ts || 'l', e.to2);
+      var d, lx, ly;
+      var horiz = (e.fs || 'r') === 'r' || (e.fs || 'r') === 'l';
+      if (horiz && ((e.ts || 'l') === 'l' || (e.ts || 'l') === 'r')) {
+        var mx = e.mx != null ? e.mx : (p1[0] + p2[0]) / 2;
+        d = 'M' + p1[0] + ',' + p1[1] + ' H' + mx + ' V' + p2[1] + ' H' + p2[0];
+        lx = mx + 4; ly = (p1[1] + p2[1]) / 2 - 4;
+        if (Math.abs(p1[1] - p2[1]) < 4) { lx = (p1[0] + p2[0]) / 2; ly = p1[1] - 6; }
+      } else if (!horiz && ((e.ts || 'l') === 't' || (e.ts || 'l') === 'b')) {
+        var my = e.my != null ? e.my : (p1[1] + p2[1]) / 2;
+        d = 'M' + p1[0] + ',' + p1[1] + ' V' + my + ' H' + p2[0] + ' V' + p2[1];
+        lx = (p1[0] + p2[0]) / 2; ly = my - 6;
+        if (Math.abs(p1[0] - p2[0]) < 4) { lx = p1[0] + 6; ly = (p1[1] + p2[1]) / 2; }
+      } else if (horiz) {
+        d = 'M' + p1[0] + ',' + p1[1] + ' H' + p2[0] + ' V' + p2[1];
+        lx = (p1[0] + p2[0]) / 2; ly = p1[1] - 6;
+      } else {
+        d = 'M' + p1[0] + ',' + p1[1] + ' V' + p2[1] + ' H' + p2[0];
+        lx = p1[0] + 6; ly = (p1[1] + p2[1]) / 2;
+      }
+      svg.appendChild(mk('path', { d: d, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-dasharray': e.ref ? '5 4' : 'none', 'marker-end': 'url(#' + id + '-a)', opacity: 0.85 }));
+      if (e.label) {
+        var anchorTxt = e.la || (Math.abs(p1[1] - p2[1]) < 4 || !horiz ? 'middle' : 'start');
+        var t = mk('text', { x: (e.lx != null ? e.lx : lx), y: (e.ly != null ? e.ly : ly), 'text-anchor': anchorTxt, fill: 'currentColor', 'font-family': 'var(--mono)', 'font-size': 11, 'paint-order': 'stroke', stroke: 'var(--surface)', 'stroke-width': 4, 'stroke-linejoin': 'round' }, e.label);
+        svg.appendChild(t);
+      }
+    });
+    nodes.forEach(function (n) {
+      var h = nodeH(n), g = mk('g', {});
+      if (n.proc) {
+        // A process, not data: a pill with the accent fill and no header band.
+        g.appendChild(mk('rect', { x: n.x, y: n.y, width: n.w, height: h, rx: h / 2, fill: 'var(--tint)', stroke: 'var(--accent)', 'stroke-width': 2 }));
+        g.appendChild(mk('text', { x: n.x + 24, y: n.y + 22, fill: 'currentColor', 'font-family': 'var(--display)', 'font-size': 13.5, 'font-weight': 600 }, n.title));
+        if (n.sub) g.appendChild(mk('text', { x: n.x + n.w - 24, y: n.y + 22, 'text-anchor': 'end', fill: 'var(--accent)', 'font-family': 'var(--mono)', 'font-size': 10.5 }, n.sub));
+        (n.fields || []).forEach(function (f, i) {
+          g.appendChild(mk('text', { x: n.x + 24, y: n.y + HEAD + PAD + 8 + i * ROW, fill: 'currentColor', 'font-family': 'var(--body)', 'font-size': 12.5 }, f));
+        });
+        svg.appendChild(g);
+        return;
+      }
+      var fill = n.ext ? 'var(--bg)' : 'var(--surface)';
+      g.appendChild(mk('rect', { x: n.x, y: n.y, width: n.w, height: h, rx: 10, fill: fill, stroke: n.ext ? 'var(--muted)' : 'var(--accent)', 'stroke-width': n.ext ? 1 : 1.4, 'stroke-dasharray': n.ext ? '4 3' : 'none' }));
+      g.appendChild(mk('rect', { x: n.x, y: n.y, width: n.w, height: HEAD, rx: 10, fill: n.ext ? 'var(--line)' : 'var(--tint)' }));
+      g.appendChild(mk('rect', { x: n.x, y: n.y + HEAD - 10, width: n.w, height: 10, fill: n.ext ? 'var(--line)' : 'var(--tint)' }));
+      g.appendChild(mk('text', { x: n.x + 10, y: n.y + 17, fill: 'currentColor', 'font-family': 'var(--display)', 'font-size': 13.5, 'font-weight': 600 }, n.title));
+      if (n.sub) g.appendChild(mk('text', { x: n.x + n.w - 10, y: n.y + 17, 'text-anchor': 'end', fill: 'var(--muted)', 'font-family': 'var(--mono)', 'font-size': 10.5 }, n.sub));
+      (n.fields || []).forEach(function (f, i) {
+        var y = n.y + HEAD + PAD + 8 + i * ROW;
+        var key = f.charAt(0) === '*';
+        g.appendChild(mk('text', { x: n.x + 10, y: y, fill: key ? 'var(--accent)' : 'currentColor', 'font-family': n.prose ? 'var(--body)' : 'var(--mono)', 'font-size': n.prose ? 12.5 : 11.5, 'font-weight': key ? 700 : 400 }, key ? f.slice(1) : f));
+      });
+      svg.appendChild(g);
+    });
+  }
+
+  /* ---------- Basecamp ---------- */
+  draw('d-basecamp', 1000, 300, [
+    { id: 'prof', x: 30, y: 30, w: 270, prose: 1, title: 'Profile', fields: ['The climber\u2019s own data:', 'birth date and health list'] },
+    { id: 'hi', x: 30, y: 170, w: 270, prose: 1, title: 'Health item', fields: ['One injury or condition: its period,', 'treatment, current state and next step'] },
+    { id: 'setup', x: 360, y: 30, w: 270, prose: 1, title: 'Setup', fields: ['The places where the', 'climber trains'] },
+    { id: 'loc', x: 360, y: 170, w: 270, prose: 1, title: 'Location', fields: ['A place to train: its activities', '(climbing, fitness), equipment, walls'] },
+    { id: 'gym', x: 740, y: 170, w: 220, ext: 1, prose: 1, title: 'Gym', sub: 'Catalog', fields: ['A climbing gym from', 'the gym list'] }
+  ], [
+    { from: 'prof', to: 'hi', fs: 'b', ts: 't', label: 'has a list of' },
+    { from: 'setup', to: 'loc', fs: 'b', ts: 't', label: 'has several; one is the base location' },
+    { from: 'loc', to: 'gym', ref: 1, fs: 'r', ts: 'l', label: 'can be a gym', lx: 685, ly: 199 }
+  ]);
+
+  /* ---------- Catalog ---------- */
+  draw('d-catalog', 1000, 310, [
+    { id: 'skill', x: 30, y: 60, w: 270, prose: 1, title: 'Skill', fields: ['A climbing technique with a type,', 'a level and a check'] },
+    { id: 'drill', x: 30, y: 210, w: 270, prose: 1, title: 'Drill', fields: ['A practice task that trains', 'a skill, with a check'] },
+    { id: 'sqs', x: 360, y: 60, w: 270, prose: 1, title: 'Side quest set', fields: ['The exercises of one side quest,', 'as a ladder or as levels'] },
+    { id: 'ex', x: 360, y: 210, w: 270, prose: 1, title: 'Exercise', fields: ['A fitness exercise: how to do it', 'and when to stop'] },
+    { id: 'gl', x: 690, y: 60, w: 270, prose: 1, title: 'Gym list', sub: 'gyms.json', fields: ['All known climbing gyms,', 'each with a stable id (its slug)'] },
+    { id: 'gym', x: 690, y: 210, w: 270, prose: 1, title: 'Gym', fields: ['A climbing gym: name, place,', 'disciplines and website'] }
+  ], [
+    { from: 'skill', to: 'drill', fs: 'b', ts: 't', label: 'is trained by drills' },
+    { from: 'sqs', to: 'ex', fs: 'b', ts: 't', label: 'orders its exercises as steps' },
+    { from: 'gl', to: 'gym', fs: 'b', ts: 't', label: 'holds the gyms' }
+  ], [
+    { x: 15, y: 15, w: 300, h: 280, fill: '--zone-training', title: 'Training catalog' },
+    { x: 345, y: 15, w: 300, h: 280, fill: '--zone-training', title: 'Fitness catalog' },
+    { x: 675, y: 15, w: 300, h: 280, fill: '--zone-training', title: 'Location' }
+  ]);
+
+  /* ---------- Plan ---------- */
+  draw('d-plan', 1180, 840, [
+    { id: 'strat', x: 30, y: 85, w: 210, prose: 1, title: 'Strategy', fields: ['The theme, the year plan with', 'a goal per quarter, and the', 'rules that the plan follows'] },
+    { id: 'psq', x: 290, y: 85, w: 270, prose: 1, title: 'Side quest', sub: 'program', fields: ['A fitness side quest in use:', 'its habits and its set'] },
+    { id: 'habit', x: 290, y: 205, w: 270, prose: 1, title: 'Habit', sub: 'program', fields: ['A short exercise beside the', 'activities; it names its exercise'] },
+    { id: 'tv', x: 290, y: 325, w: 270, prose: 1, title: 'Test value', sub: 'program', fields: ['What the climber measures', 'to show progress'] },
+    { id: 'wu', x: 290, y: 575, w: 230, prose: 1, title: 'Warm-up routine', sub: 'program', fields: ['The warm-up exercises', 'before an activity'] },
+    { id: 'wr', x: 610, y: 85, w: 310, prose: 1, title: 'Weekly routine', sub: 'plan', fields: ['The activities of each weekday;', 'a day without one is recovery'] },
+    { id: 'rhy', x: 610, y: 170, w: 310, prose: 1, title: 'Rhythm', sub: 'plan', fields: ['Week A and week B: the focus', 'of each session'] },
+    { id: 'sqd', x: 610, y: 255, w: 310, prose: 1, title: 'Side quest days', sub: 'plan', fields: ['The micro exercise days; habits', 'run daily unless days are given'] },
+    { id: 'cyc', x: 610, y: 340, w: 310, prose: 1, title: 'Cycle', sub: 'plan', fields: ['A re-test at a fixed interval,', 'then a review'] },
+    { id: 'act', x: 610, y: 495, w: 310, prose: 1, title: 'Side quest dose', sub: 'activations', fields: ['Start, change or stop the dose of', 'a habit or a micro exercise'] },
+    { id: 'wud', x: 610, y: 575, w: 310, prose: 1, title: 'Warm-up dose', sub: 'Catalog today', fields: ['The dose of each warm-up item;', 'today the suggested dose'] },
+    { id: 'sk', x: 610, y: 655, w: 310, prose: 1, title: 'Skills and drills', sub: 'entries', fields: ['What to work on in a week:', 'skills, drills or both'] },
+    { id: 'ne', x: 610, y: 735, w: 310, prose: 1, title: 'Notes and events', sub: 'entries', fields: ['A holiday minimum; the baseline', 'test, a review, a re-test'] },
+    { id: 'set', x: 980, y: 85, w: 185, ext: 1, prose: 1, title: 'Side quest set', sub: 'Catalog', fields: ['The exercises of', 'one side quest'] },
+    { id: 'ex', x: 980, y: 504, w: 185, ext: 1, prose: 1, title: 'Exercise', sub: 'Catalog', fields: ['A fitness exercise'] },
+    { id: 'sd', x: 980, y: 655, w: 185, ext: 1, prose: 1, title: 'Skill \u00b7 Drill', sub: 'Catalog', fields: ['Climbing techniques', 'and their drills'] }
+  ], [
+    { from: 'strat', to: 'psq', fs: 'r', ts: 'l', fo: -8.5, label: 'guides' },
+    { from: 'psq', to: 'habit', fs: 'b', ts: 't', label: 'has habits', la: 'start' },
+    { from: 'psq', to: 'set', fs: 't', ts: 't', ref: 1, my: 25, fo: 110, label: 'uses a set' },
+    { from: 'sqd', to: 'psq', fs: 'l', ts: 'r', mx: 589, label: 'days', lx: 576, ly: 185, la: 'end' },
+    { from: 'act', to: 'habit', fs: 'l', ts: 'r', mx: 580, label: 'dose for', lx: 574, ly: 303, la: 'end' },
+    { from: 'wud', to: 'wu', fs: 'l', ts: 'r', label: 'dose for', lx: 578, ly: 604, la: 'end' },
+    { from: 'act', to: 'ex', fs: 'r', ts: 'l', ref: 1, label: 'use' },
+    { from: 'sk', to: 'sd', fs: 'r', ts: 'l', ref: 1, label: 'use' }
+  ], [
+    { x: 15, y: 45, w: 240, h: 780, fill: '--zone-training', title: '1 \u00b7 Strategy' },
+    { x: 275, y: 45, w: 300, h: 780, fill: '--zone-training', title: '2 \u00b7 Program \u00b7 what' },
+    { x: 595, y: 45, w: 340, h: 390, fill: '--zone-training', title: '3 \u00b7 Schedule \u00b7 when' },
+    { x: 595, y: 455, w: 340, h: 370, fill: '--zone-training', title: '3 \u00b7 Planning \u00b7 how' }
+  ]);
+
+  /* ---------- Track ---------- */
+  draw('d-track', 1230, 500, [
+    { id: 'meas', x: 30, y: 85, w: 200, prose: 1, title: 'Measure', fields: ['One test day: a result per', 'test value, and a note'] },
+    { id: 'day', x: 275, y: 85, w: 185, prose: 1, title: 'Today', fields: ['Planned work of a date:', 'activities and side quests,', 'each with a tick'] },
+    { id: 'sq', x: 275, y: 235, w: 185, prose: 1, title: 'Side quest', fields: ['Results of its habits and', 'micro exercises, per rep'] },
+    { id: 'ses', x: 520, y: 85, w: 185, prose: 1, title: 'Climbing session', fields: ['Location, focus, intensity,', 'feel, symptoms, a note'] },
+    { id: 'route', x: 775, y: 85, w: 185, prose: 1, title: 'Route', fields: ['One climb: grade, result,', 'wall, colour, comment'] },
+    { id: 'vis', x: 520, y: 235, w: 185, prose: 1, title: 'Visited gyms', fields: ['Gyms before the app, plus', 'every gym logged since'] },
+    { id: 'dayf', x: 775, y: 235, w: 185, ext: 1, prose: 1, title: 'Day file', sub: 'bookmarklet', fields: ['The routes of one date', 'from 8a.nu or TopLogger'] },
+    { id: 'note', x: 1025, y: 85, w: 190, prose: 1, title: 'Training note', fields: ['Text, skills and drills,', 'linked routes, drill chips'] },
+    { id: 'prog', x: 30, y: 400, w: 200, ext: 1, prose: 1, title: 'Progression', sub: 'chat', fields: ['The current step of', 'each side quest'] },
+    { id: 'act', x: 275, y: 400, w: 185, ext: 1, prose: 1, title: 'Activation', sub: 'Plan', fields: ['The active items of a', 'date and their dose'] },
+    { id: 'gym', x: 520, y: 400, w: 185, ext: 1, prose: 1, title: 'Gym list', sub: 'Catalog', fields: ['All known climbing gyms,', 'each with a stable id'] },
+    { id: 'sd', x: 1025, y: 400, w: 190, ext: 1, prose: 1, title: 'Skill \u00b7 Drill', sub: 'Catalog', fields: ['Climbing techniques', 'and their drills'] }
+  ], [
+    { from: 'ses', to: 'route', fs: 'r', ts: 'l', fo: 0, label: 'routes' },
+    { from: 'dayf', to: 'route', fs: 't', ts: 'b', ref: 1, label: 'optional import', la: 'start' },
+    { from: 'route', to: 'note', fs: 'r', ts: 'l', label: 'linked' },
+    { from: 'ses', to: 'vis', fs: 'b', ts: 't', ref: 1, label: 'updates', la: 'start' },
+    { from: 'dayf', to: 'note', fs: 'r', ts: 'l', ref: 1, mx: 992, to2: 20, label: 'notes', lx: 996, ly: 205, la: 'start' },
+    { from: 'day', to: 'ses', fs: 'r', ts: 'l', fo: -8.5, label: 'record' },
+    { from: 'day', to: 'sq', fs: 'b', ts: 't', label: 'record', la: 'start' },
+    { from: 'act', to: 'sq', fs: 't', ts: 'b', ref: 1, label: 'active items, dose', la: 'start' },
+    { from: 'prog', to: 'sq', fs: 'r', ts: 'l', ref: 1, mx: 252, label: 'current step', lx: 246, ly: 340, la: 'end' },
+    { from: 'gym', to: 'vis', fs: 't', ts: 'b', ref: 1, label: 'gyms', la: 'start' },
+    { from: 'sd', to: 'note', fs: 't', ts: 'b', ref: 1, label: 'tags', la: 'start' }
+  ], [
+    { x: 15, y: 45, w: 230, h: 300, fill: '--zone-training', title: 'Measure' },
+    { x: 260, y: 45, w: 230, h: 300, fill: '--zone-training', title: 'Today' },
+    { x: 505, y: 45, w: 470, h: 300, fill: '--zone-training', title: 'Climbing session' },
+    { x: 1010, y: 45, w: 205, h: 300, fill: '--zone-training', title: 'Training session' }
+  ]);
+
+  /* ---------- Import ---------- */
+  draw('d-import', 980, 450, [
+    { id: 'hist', x: 30, y: 85, w: 260, prose: 1, title: 'Historical data', sub: '8a.nu, TopLogger', fields: ['Past logbook exports, cleaned', 'once: no personal data'] },
+    { id: 'clean', x: 30, y: 195, w: 260, prose: 1, title: 'Cleaned log', fields: ['The same climbs in one', 'format for both sources'] },
+    { id: 'dayf', x: 30, y: 345, w: 260, prose: 1, title: 'Day file', sub: 'bookmarklet', fields: ['The routes of one date, from', '8a.nu or TopLogger'] },
+    { id: 'maps', x: 355, y: 85, w: 270, prose: 1, title: 'Translation lists', fields: ['Match gyms, colours, walls,', 'drills and tags to app terms'] },
+    { id: 'proc', x: 355, y: 255, w: 270, proc: 1, title: 'Processing', sub: 'process', fields: ['Turns each climb into a route,', 'with the translation lists'] },
+    { id: 'route', x: 700, y: 264, w: 200, ext: 1, prose: 1, title: 'Route', sub: 'Track', fields: ['One climb on one date'] },
+    { id: 'auto', x: 675, y: 150, w: 250, prose: 1, title: 'Automatic classification', fields: ['The result of a top-rope climb', 'from a list, for the history'] },
+    { id: 'man', x: 675, y: 360, w: 250, prose: 1, title: 'Manual classification', fields: ['The climber picks the result in', 'the page, for a day file'] }
+  ], [
+    { from: 'hist', to: 'clean', fs: 'b', ts: 't', label: 'clean once', la: 'start' },
+    { from: 'clean', to: 'proc', fs: 'r', ts: 'l', mx: 322, to2: -12, label: 'history', lx: 296, ly: 224, la: 'start' },
+    { from: 'dayf', to: 'proc', fs: 'r', ts: 'l', mx: 330, to2: 12, label: 'log', lx: 296, ly: 373, la: 'start' },
+    { from: 'maps', to: 'proc', fs: 'b', ts: 't', label: 'applies', la: 'start' },
+    { from: 'proc', to: 'route', fs: 'r', ts: 'l', fo: 0.5, label: 'produces' },
+    { from: 'auto', to: 'route', fs: 'b', ts: 't' },
+    { from: 'man', to: 'route', fs: 't', ts: 'b' }
+  ], [
+    { x: 15, y: 45, w: 290, h: 245, fill: '--zone-training', title: 'History' },
+    { x: 15, y: 305, w: 290, h: 125, fill: '--zone-training', title: 'Day by day' },
+    { x: 340, y: 45, w: 300, h: 385, fill: '--zone-training', title: 'Processing' }
+  ]);
+
+})();
+</script>
+</body>
+</html>

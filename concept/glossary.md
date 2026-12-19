@@ -12,3 +12,4 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Exercise | A fitness exercise with a type, how to do it and when to stop. | locked |
 | Unit | What a value of an exercise or a test value counts: reps, seconds or kg. An exercise without a unit has no value. | locked |
 | Per side | A property of an exercise or a test value with one value for each side, left and right. The side is a leg or a hand. | locked |
+| Coach | The person who maintains the catalog and a climber's Basecamp and plan. | locked |
