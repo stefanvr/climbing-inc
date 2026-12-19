@@ -357,6 +357,7 @@ await check("A10", "hash routes open their views", async () => {
     await page.getByRole("heading", { name: view, level: 1 }).waitFor(T);
     if (group !== "Catalog" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
     if (group === "Catalog") await page.locator("article").first().waitFor(T); // the catalog (catalog.md)
+    else if (hash === "#strategy" || hash === "#plan") await page.getByText("No Strategy data yet.", { exact: true }).waitFor(T); // Strategy shows the plan record (plan.md)
     else if (hash !== "#profile" && hash !== "#nonsense") {
       await page.getByText(`${label} comes in a later version.`).waitFor(T);
     }
@@ -366,6 +367,8 @@ await check("A10", "hash routes open their views", async () => {
   };
   await go("#strategy", "Strategy", "Plan");
   await go("#plan", "Strategy", "Plan");
+  await go("#schedule", "Schedule", "Plan");
+  if (await page.getByText("Strategy comes in a later version.").count()) throw new Error("Strategy shows the placeholder");
   await go("#analyse", "Stats", "Analyse");
   await go("#today", "Today", "Track");
   await go("#training-log", "Training", "Track");

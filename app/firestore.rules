@@ -7,5 +7,10 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
+    // P11 to P13 (scenarios/plan.md): the plan of a climber, plans/{uid}, with the same rule.
+    match /plans/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
   }
 }

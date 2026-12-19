@@ -6,6 +6,7 @@ import { describeSignInError, type SignInProblem } from "./signin-error";
 import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
 import { renderGyms, type Gym } from "./gym-view";
 import { renderNoRecord, renderProfile, renderSetup, type Basecamp } from "./basecamp-view";
+import { renderNoPlan, renderStrategy, type Plan } from "./plan-view";
 import { doc, getDoc } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
@@ -40,14 +41,21 @@ const state = {
   // The climber's record (B8, B12): undefined while it loads, null when none exists, "failed" when the read failed.
   record: undefined as Basecamp | null | "failed" | undefined,
   recordUid: null as string | null,
+  // The climber's plan record (P5, P6): the same states as the Basecamp record.
+  plan: undefined as Plan | null | "failed" | undefined,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.recordUid = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.recordUid = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
+  state.plan = undefined;
+  getDoc(doc(db, "plans", user.uid)).then(
+    (snap) => { if (state.recordUid !== user.uid) return; state.plan = snap.exists() ? (snap.data() as Plan) : null; render(); },
+    (e) => { console.error("Reading the plan record failed:", e); if (state.recordUid === user.uid) { state.plan = "failed"; render(); } },
+  );
   getDoc(doc(db, "climbers", user.uid)).then(
     (snap) => { if (state.recordUid !== user.uid) return; state.record = snap.exists() ? (snap.data() as Basecamp) : null; render(); },
     (e) => { console.error("Reading the Basecamp record failed:", e); if (state.recordUid === user.uid) { state.record = "failed"; render(); } },
@@ -60,6 +68,14 @@ function recordView(route: string): El[] {
   if (r === undefined || r === "failed") return [];
   if (r === null) return [renderNoRecord()];
   return route === "profile" ? renderProfile(r) : renderSetup(r);
+}
+
+// The record part of Strategy: nothing while loading or after a failed read.
+function planView(): El[] {
+  const p = state.plan;
+  if (p === undefined || p === "failed") return [];
+  if (p === null) return [renderNoPlan()];
+  return renderStrategy(p);
 }
 
 // The alert and the status line are live regions. They stay in the page and receive their text after
@@ -169,11 +185,12 @@ function viewEmpty(label: string): El[] {
   return [el("h1", { class: "view-title" }, [label]), el("p", { class: "empty" }, [`${label} comes in a later version.`])];
 }
 
-// The catalog data is bundled into the build (scenarios/catalog.md). Other views are empty for now.
+// The catalog data is bundled into the build (scenarios/catalog.md). The Basecamp and Plan records come from Firestore. Other views are empty for now.
 function viewFor(route: string): El[] {
   if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
   if (route === "fitness") return [el("h1", { class: "view-title" }, ["Fitness"]), ...renderFitness(fitnessCatalog as FitnessCatalog)];
   if (route === "setup") return [el("h1", { class: "view-title" }, ["Setup"]), ...recordView("setup")];
+  if (route === "strategy") return [el("h1", { class: "view-title" }, ["Strategy"]), ...planView()];
   if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
 }

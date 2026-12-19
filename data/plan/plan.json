@@ -1,0 +1,73 @@
+{
+  "strategy": {
+    "theme": "Health and fun come first, progress second, and grade targets third. Fun and progress come before deadlines. Improvement without 6c also counts as a good year.",
+    "year_plan": {
+      "year": 2027,
+      "year_goal": "Send 6c. The range runs from one 6c send to an occasional 7a.",
+      "quarter_goals": [
+        {
+          "id": "2027-q1",
+          "quarter": "2027-Q1",
+          "goals": [
+            {
+              "id": "q1-lead-5c-6a",
+              "text": "Lead: comfortable and consistent at 5c–6a."
+            },
+            {
+              "id": "q1-top-rope-6a-plus",
+              "text": "Top-rope: 6a+ in a few tries becomes normal."
+            }
+          ]
+        },
+        {
+          "id": "2027-q2",
+          "quarter": "2027-Q2",
+          "goals": [
+            {
+              "id": "q2-consolidate-lead-6a",
+              "text": "Consolidate lead 6a, explore 6a+."
+            }
+          ]
+        },
+        {
+          "id": "2027-q3",
+          "quarter": "2027-Q3",
+          "goals": [
+            {
+              "id": "q3-build-toward-lead-6b",
+              "text": "Build toward lead 6b, when the progression supports it."
+            }
+          ]
+        },
+        {
+          "id": "2027-q4",
+          "quarter": "2027-Q4",
+          "goals": [
+            {
+              "id": "q4-tournament-block",
+              "text": "Tournament block at a fitting level: single-try top-rope, then a lighter final week before the event."
+            }
+          ]
+        }
+      ]
+    },
+    "how_it_works": [
+      {
+        "id": "quarterly-goals-are-outcomes",
+        "text": "The quarterly goals are possible outcomes, not expectations. They follow when the period before goes well."
+      },
+      {
+        "id": "retest-every-4-weeks",
+        "text": "Test and review every 4 weeks. The numbers show progress, not targets."
+      },
+      {
+        "id": "no-outdoor-planning",
+        "text": "Outdoor climbing is not planned. Outdoor days go into the log when they happen."
+      },
+      {
+        "id": "bouldering-optional",
+        "text": "Bouldering: optional, 20–30 minutes in one session every 2 weeks, the Saturday of week A. Low problems only; climb down instead of jumping off. Skip it at any symptom of the ankle or the knee. Low-intensity movement only, never a second hard part of the session."
+      }
+    ]
+  }
+}

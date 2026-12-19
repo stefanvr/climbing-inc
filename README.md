@@ -7,7 +7,7 @@ Authentication. Stack: Vite and TypeScript, no UI framework.
 
 - `app/`: the web app (Vite project, tests, scripts, Firebase config). Run
   every command from `app/`. Build outputs and `node_modules/` live there.
-- `data/`: the catalog data and the Basecamp record (`data/basecamp/`). The app bundles the catalog; `app/vite.config.ts`
+- `data/`: the catalog data, the Basecamp record (`data/basecamp/`) and the plan record (`data/plan/`). The app bundles the catalog; `app/vite.config.ts`
   lets the dev server read it from outside `app/`.
 - `concept/`: the concept, `glossary.md` and the decision log `decisions.md`.
 - `scenarios/`: the executable specs, one file per area.
@@ -44,7 +44,12 @@ Tools come from the nix devshells. Run each command from `app/`
   default credentials: run `gcloud auth application-default login` once. When
   `FIRESTORE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` are set, it
   writes to the emulators instead (`npm test` checks this).
-- Security rules (`app/firestore.rules`, B18 to B20): deploy them after each change to the rules, as part of the deploy order below, with
+- Plan data check (P8 and P9; also part of `npm run build`, `npm test` and `npm run deploy`):
+  `nix develop /etc/nixos#firebase -c node scripts/check-plan.mjs`
+- Plan seed: writes `data/plan/plan.json` as the plan record of one climber,
+  `plans/{uid}`. It works like the Basecamp seed.
+  `nix develop /etc/nixos#firebase -c node scripts/seed-plan.mjs <email>`
+- Security rules (`app/firestore.rules`, B18 to B20, P11 to P13): deploy them after each change to the rules, as part of the deploy order below, with
   `nix develop /etc/nixos#firebase -c firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
 - Live smoke check (W1 to W7, `scenarios/live.md`): a signed-out, read-only
@@ -52,9 +57,9 @@ Tools come from the nix devshells. Run each command from `app/`
   screenshots to `agent-work/runs/smoke/` (git-ignored). `npm test` does not
   run it, so `npm test` stays offline.
   `nix develop /etc/nixos#firebase -c npm run smoke`
-- Live data check (W8 to W10, `scenarios/live.md`): reads the Basecamp record
+- Live data check (W8 to W12, `scenarios/live.md`): reads the Basecamp and plan records
   of one climber and the deployed Firestore rules, and compares them with
-  `data/basecamp/basecamp.json` and `app/firestore.rules`. It exits 1 on a
+  `data/basecamp/basecamp.json`, `data/plan/plan.json` and `app/firestore.rules`. It exits 1 on a
   difference and never writes. It needs the application default credentials
   (`gcloud auth application-default login`).
   `nix develop /etc/nixos#firebase -c npm run live-data -- <email>`
