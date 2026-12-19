@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync, existsSync, statSync, readdirSync } from "no
 import { tmpdir } from "node:os";
 import { join, extname, resolve } from "node:path";
 import { createRequire } from "node:module";
+import { demoBuildEnv } from "../scripts/demo-env.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const PORT = 4174;
@@ -22,7 +23,7 @@ const build = (mark) => {
   const out = join(work, mark);
   const r = spawnSync("npx", ["vite", "build", "--config", "tests/fixtures/marked-build.vite.config.ts", "--outDir", out, "--emptyOutDir"], {
     stdio: "inherit",
-    env: { ...process.env, APP_BUILD_MARK: mark, VITE_AUTH_EMULATOR_HOST: "127.0.0.1:9099" },
+    env: { ...process.env, ...demoBuildEnv, APP_BUILD_MARK: mark },
   });
   if (r.status !== 0) throw new Error(`build ${mark} failed`);
   return out;
