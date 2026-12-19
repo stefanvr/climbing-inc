@@ -21,6 +21,6 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-19 | Another layout for the Program tables at 375 px (handover V1: a card per side quest, or a narrower table) | rejected | The user approved the current layout. |
 | 2026-12-19 | The re-test interval and day as Strategy values (Strategy text or the Schedule cycle) | rejected | Schedule owns the when. The cycle holds the interval, the day, the replaced exercise and the review. The Strategy rule text stays unchanged. |
 | 2026-12-19 | Bouldering as a rhythm addition on Saturday of week A | rejected | The rhythm holds no bouldering. The Strategy rule keeps bouldering as text, without a day. |
-| 2026-12-19 | Additions and intensity in the rhythm (v1 "lead", "easy") | rejected | The climbing rhythm holds the climbing focus only. |
-| 2026-12-19 | Rope, title or dose in the weekly routine (v1 "Climbing (top-rope)", "PT program") | rejected | The weekly routine shows the activity kind only. The fitness rhythm holds the session title. Dose belongs to Planning. |
+| 2026-12-19 | Additions and intensity in the rhythm (v1 "lead", "easy") | rejected | The climbing rhythm holds the focus only. |
+| 2026-12-19 | Rope, title or dose in the weekly routine (v1 "Climbing (top-rope)", "PT program") | rejected | The weekly routine shows the activity kind only. The fitness rhythm holds the focus of each session. Dose belongs to Planning. |
 | 2026-12-19 | The label "Recovery day" for a weekday without activity | rejected | The weekly routine shows "No activity". |

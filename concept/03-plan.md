@@ -87,10 +87,10 @@ Program never reads Schedule.
     weekday that the weekly routine marks with the activity type of the
     rhythm.
   - The climbing rhythm has two weeks, A and B. Week A is an odd ISO week and
-    week B is an even ISO week. Each session holds the climbing focus only:
+    week B is an even ISO week. Each session holds the focus only:
     endurance, technique, projecting or strength.
-  - The fitness rhythm has week A only. Each session holds a title, the text
-    that the view shows, and no dose.
+  - The fitness rhythm has week A only. Each session holds a focus, a free
+    text that is not empty and that the view shows as it is, and no dose.
   - A rhythm with only week A runs every week.
   - A rhythm holds no additions, no intensity and no dose.
 - Side quest days: for each side quest of Program, the weekdays of its micro
