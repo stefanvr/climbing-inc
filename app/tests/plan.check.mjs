@@ -116,9 +116,7 @@ const expectProgram = (pg) => ({
   quests: pg.side_quests.filter((q) => q.habits.length || q.set || (q.micro_exercises ?? []).length).map((q) => [
     setOf(q.side_quest).title,
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
-    (q.micro_exercises ?? []).map(exTitle).join("\n") || "–",
     q.set ? `${setOf(q.set).title} (${setOf(q.set).form})` : "–",
-    pg.test_values.filter((t) => t.side_quest === q.side_quest).map((t) => label(t.id)).join(", ") || "–",
   ]),
   routines: pg.warmup_routines.map((r) => ({ title: r.title, rows: r.items.map((i) => [exTitle(i.exercise), cat.exercises.find((e) => e.id === i.exercise).suggested_dose]) })),
 });
@@ -215,12 +213,12 @@ await check("P15", 'Program shows the heading "Program" and the "Test values" ta
   }
 });
 
-await check("P16", "Side quests in use: one row per side quest in use, lines by exercise title, set with form, dashes, no dose", async () => {
+await check("P16", "Side quests in use: one row per side quest in use, habits by exercise title, the set with its form under Micro exercises, dashes, no dose", async () => {
   for (const [p, d] of [[realUser.page, real.program], [fix.page, fixture.program]]) {
     await show(p, "#program");
     await waitProgram(p);
     const t = await tableAfter(p, "Side quests in use");
-    if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercises", "Set", "Test values"])) throw new Error(`head: ${t.head}`);
+    if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercises"])) throw new Error(`head: ${t.head}`);
     const want = expectProgram(d).quests;
     if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
     if (d === fixture.program && t.rows.some((r) => r[0] === "Core")) throw new Error("a side quest not in use shows");
@@ -229,7 +227,9 @@ await check("P16", "Side quests in use: one row per side quest in use, lines by 
   const r = (await tableAfter(realUser.page, "Side quests in use")).rows;
   if (r.length !== 6) throw new Error(`real data: ${r.length} rows, want 6`);
   const bal = r.find((x) => x[0] === "Balance");
-  if (bal[2] !== `${exTitle("balance-board-squat")}\n${exTitle("slackline-board-standing")}` || bal[3] !== "Balance (ladder)") throw new Error(`balance row: ${JSON.stringify(bal)}`);
+  if (bal[2] !== "Balance (ladder)" || bal[1] !== "One leg while brushing teeth") throw new Error(`balance row: ${JSON.stringify(bal)}`);
+  if (r.find((x) => x[0] === "Core")[2] !== "–") throw new Error("core has no set: a dash is expected");
+  if (r.some((x) => x.length !== 3)) throw new Error("a row has not three cells");
 });
 
 await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (suggested dose)", async () => {
@@ -260,7 +260,7 @@ await check("P19", "Program shows the seeded record read-only: no control that c
   const p = realUser.page;
   await show(p, "#program");
   await waitProgram(p);
-  if (!(await text(p)).includes(exTitle("slackline-board-standing"))) throw new Error("micro exercise missing");
+  if (!(await text(p)).includes("Balance (ladder)")) throw new Error("set text missing");
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Program");
 });
 

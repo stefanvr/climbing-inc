@@ -74,12 +74,10 @@ export function renderProgram(g: Program, cat: FitnessCatalog): El[] {
       t.kind === "ladder" ? "Per step" : `${t.unit ?? DASH}${t.per_side ? ` per ${t.per_side}` : ""}`,
     ])),
     el("h2", {}, ["Side quests in use"]),
-    table(["Side quest", "Habits", "Micro exercises", "Set", "Test values"], inUse.map((q) => [
+    table(["Side quest", "Habits", "Micro exercises"], inUse.map((q) => [
       sets[q.side_quest].title,
       lines(q.habits.map((h) => title[h.exercise])),
-      lines((q.micro_exercises ?? []).map((m) => title[m])),
       q.set ? `${sets[q.set].title} (${sets[q.set].form})` : DASH,
-      g.test_values.filter((t) => t.side_quest === q.side_quest).map((t) => testLabel(t.id)).join(", ") || DASH,
     ])),
     ...g.warmup_routines.flatMap((r) => [
       el("h2", {}, [r.title]),

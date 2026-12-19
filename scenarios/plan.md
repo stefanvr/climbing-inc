@@ -53,14 +53,13 @@ doses. The data of Program is the field `program` of the plan record.
   own measure shows its own unit, followed by " per leg" or " per hand" when
   it has a side ("kg per hand" for grip strength, "kg" for weight).
 - **P16** Given the program. When Program shows, then the sub-heading "Side
-  quests in use" has a table with the columns Side quest, Habits, Micro
-  exercises, Set and Test values. It has one row per side quest in use
-  (habits, a set or micro exercises), in data order. Habits and micro
-  exercises show one per line, by the title of their exercise. Set shows the
-  title and the form of the set, such as "Balance (ladder)". Test values show
-  the labels of the test values of that side quest, joined by ", ". An empty
-  cell shows "–". A side quest that is not in use has no row. The table shows
-  no day, no date and no dose.
+  quests in use" has a table with the columns Side quest, Habits and Micro
+  exercises. It has one row per side quest in use (habits, a set or micro
+  exercises), in data order. Habits show one per line, by the title of their
+  exercise. Micro exercises shows the title and the form of the set of the
+  side quest, such as "Balance (ladder)". It does not list the picked micro
+  exercises. An empty cell shows "–". A side quest that is not in use has no
+  row. The table shows no day, no date and no dose.
 - **P17** Given the warm-up routine. When Program shows, then it has a
   sub-heading with the title of the routine from the data, and a table with
   the columns Exercise and Dose. It has one row per item, in data order. The
