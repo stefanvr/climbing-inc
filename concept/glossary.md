@@ -13,3 +13,5 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Unit | What a value of an exercise or a test value counts: reps, seconds or kg. An exercise without a unit has no value. | locked |
 | Per side | A property of an exercise or a test value with one value for each side, left and right. The side is a leg or a hand. | locked |
 | Coach | The person who maintains the catalog and a climber's Basecamp and plan. | locked |
+| Gym list | All known climbing gyms, each with a stable id: its slug (`concept/01-catalog.md`). | locked |
+| Slug | The stable id of a gym in the gym list. | locked |

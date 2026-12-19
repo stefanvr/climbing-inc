@@ -62,8 +62,6 @@ The director checked the first two against the data.
   route stores the hex in `colour` and the name in `colour_chip`.
 - **Session location** (conflict). The spec says a Basecamp location. The
   session stores its name (`"IVY Climbing"`), not the id `ivy-climbing`.
-- **Gym key term** (wording). Basecamp calls `location.gym` "the id in the
-  gym list". The gym list and the glossary call it the slug.
 - **Progression** (gap). Current steps, working levels and skill
   evaluations have data, but no spec section and no view.
 - **Analyse** (gap). The glossary links `analyse.md`, which is not in the
