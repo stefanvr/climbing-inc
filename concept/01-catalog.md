@@ -48,8 +48,8 @@ the Gym list for climbing gyms.
   value; that is the default.
 - Per side: a one-sided exercise has one value for each side. The side is
   a leg or a hand. An exercise per side has a unit.
-- How many reps Today logs is program data: the rep schemes of the Plan
-  group (not in this repo yet).
+- The catalog holds no dose except the suggested dose of a warm-up exercise.
+  The dose of a habit or a micro exercise comes with Planning.
 
 ## Gym list
 

@@ -2,7 +2,7 @@
 // Usage: node scripts/seed-plan.mjs <email> [plan.json]
 // With FIRESTORE_EMULATOR_HOST set (and FIREBASE_AUTH_EMULATOR_HOST for the lookup) it writes to the emulators.
 // Otherwise it writes to the real project of .firebaserc, with the application default credentials
-// (gcloud auth application-default login). It refuses to run when the data check (P8 and P9) fails.
+// (gcloud auth application-default login). It refuses to run when the data check (P8, P9 and P20 to P22) fails.
 import { readFileSync } from "node:fs";
 import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -15,13 +15,14 @@ if (!email) fail("usage: node scripts/seed-plan.mjs <email> [plan.json]");
 
 const data = new URL("../../data/", import.meta.url).pathname;
 const file = process.argv[3] ?? `${data}plan/plan.json`;
-let record;
+let record, fitness;
 try {
   record = JSON.parse(readFileSync(file, "utf8"));
+  fitness = JSON.parse(readFileSync(`${data}catalog/fitness-catalog.json`, "utf8"));
 } catch (e) {
   fail(`cannot read the data: ${e.message}`);
 }
-const problems = validatePlan(record);
+const problems = validatePlan(record, fitness);
 if (problems.length) fail(`the plan data is invalid, nothing written:\n- ${problems.join("\n- ")}`);
 
 // Both emulator hosts or neither: one alone would look up the account in one place and write in another.
