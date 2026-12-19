@@ -83,13 +83,17 @@ is the field `schedule` of the plan record. Each table shows no dose.
   the activity kind: "Climbing", "Fitness" or "Test", or "No activity" for a
   weekday without activity. The row shows no rope, no title and no dose. The
   columns are Day and Activity.
-- **P24** Given the rhythm. When Schedule shows, then the sub-heading
-  "Rhythm" has a table with the columns Week, Day and Focus. It has one row
-  per session, week A first, then week B, each week in weekday order. The
-  Week cell shows "Week A" or "Week B" on the first row of that week and
-  spans the rows of the week. The Day cell shows the short day. The Focus
-  cell shows the climbing focus with a capital letter: Endurance, Technique,
-  Projecting or Strength. The table shows no addition and no intensity.
+- **P24** Given the rhythms. When Schedule shows, then the sub-heading
+  "Rhythm" has two tables, each under its own small heading: "Climbing" and
+  "Fitness", in that order. The Climbing table has the columns Week, Day and
+  Focus. It has one row per session, week A first, then week B, each week in
+  weekday order. The Week cell shows "Week A" or "Week B" on the first row of
+  that week and spans the rows of the week. The Day cell shows the short day.
+  The Focus cell shows the climbing focus with a capital letter: Endurance,
+  Technique, Projecting or Strength. The Fitness table has the columns Week,
+  Day and Session, with the same rows rule; its Session cell shows the title
+  of the session, such as "PT program" on Wed and "Spinning" on Sun, in week
+  A. The tables show no addition, no intensity and no dose.
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
   columns Side quest, Habits and Micro exercise days. It has one row per side
@@ -149,11 +153,13 @@ is the field `schedule` of the plan record. Each table shows no dose.
 - **P30** Given `data/plan/plan.json`. When the data check reads it, then the
   schedule is required. The check fails when a weekday of the weekly routine
   is missing or has a kind other than climbing, fitness or test (no activity
-  is `null`). It fails when the rhythm has an activity type other than
-  climbing, no `from` date, no week, a repeated week id, or a session on a
-  weekday that the weekly routine does not mark as climbing, or a session with
-  a focus other than endurance, technique, projecting or strength, or with
-  an addition or an intensity.
+  is `null`). It fails when there is no rhythm, when a rhythm has an activity
+  type other than climbing or fitness, or repeats an activity type, when it
+  has no `from` date, no week or a repeated week id, or when a session is on a
+  weekday that the weekly routine does not mark with the activity type of the
+  rhythm. It fails when a climbing session has a focus other than endurance,
+  technique, projecting or strength, when a fitness session has no title, and
+  when a session holds an addition, an intensity or a dose.
 - **P31** Given the schedule and Program. When the data check reads them, then
   it fails when a side quest entry of the schedule is not a side quest of
   Program, when it repeats, when its days are not weekdays or repeat. It fails

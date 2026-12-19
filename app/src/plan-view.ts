@@ -16,13 +16,14 @@ export interface WarmupRoutine { id: string; title: string; items: { id: string;
 export interface Program { test_values: TestValue[]; side_quests: ProgramSideQuest[]; warmup_routines: WarmupRoutine[] }
 export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 export type ActivityKind = "climbing" | "fitness" | "test";
-export interface Session { focus: string }
+export interface Session { focus?: string; title?: string }
 export interface RhythmWeek { id: string; week: string; sessions: Partial<Record<Weekday, Session>> }
+export interface Rhythm { id: string; activity_type: "climbing" | "fitness"; from: string; weeks: RhythmWeek[] }
 export interface ScheduleSideQuest { id: string; side_quest: string; micro_exercise_days: Weekday[] }
 export interface Cycle { retest_every_weeks: number; retest_day: Weekday; retest_replaces: string; review: string }
 export interface Schedule {
   weekly_routine: Record<Weekday, ActivityKind | null>;
-  rhythm: { activity_type: string; from: string; weeks: RhythmWeek[] };
+  rhythms: Rhythm[];
   side_quests: ScheduleSideQuest[];
   cycle: Cycle;
 }
@@ -126,28 +127,34 @@ const headless = (rows: string[][]): El =>
     el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el(i === 0 ? "th" : "td", {}, [c]))))),
   ])]);
 
-// P23 to P27: the weekly routine, the rhythm, the side quests with their days, and the cycle.
+// P23 to P27: the weekly routine, the rhythms, the side quests with their days, and the cycle.
 // Schedule reads the side quests and habits of Program (may be absent) and the titles of the Catalog.
 export function renderSchedule(sc: Schedule, program: Program | undefined, cat: FitnessCatalog): El[] {
   const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
-  const rhythmRows = sc.rhythm.weeks.flatMap((w) => {
-    const days = WEEKDAYS.filter((d) => w.sessions[d]);
-    return days.map((d, i) => el("tr", {}, [
-      ...(i === 0 ? [el("th", { rowspan: String(days.length) }, [`Week ${w.week}`])] : []),
-      el("th", {}, [shortDay(d)]),
-      el("td", {}, [cap(w.sessions[d]!.focus)]),
-    ]));
-  });
+  const rhythmTable = (r: Rhythm, last: string, text: (x: Session) => string): El => {
+    const rows = r.weeks.flatMap((w) => {
+      const days = WEEKDAYS.filter((d) => w.sessions[d]);
+      return days.map((d, i) => el("tr", {}, [
+        ...(i === 0 ? [el("th", { rowspan: String(days.length) }, [`Week ${w.week}`])] : []),
+        el("th", {}, [shortDay(d)]),
+        el("td", {}, [text(w.sessions[d]!)]),
+      ]));
+    });
+    return el("div", { class: "scroll" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, ["Week", "Day", last].map((h) => el("th", {}, [h])))]),
+      el("tbody", {}, rows),
+    ])]);
+  };
+  const climbing = sc.rhythms.find((r) => r.activity_type === "climbing");
+  const fitness = sc.rhythms.find((r) => r.activity_type === "fitness");
   const c = sc.cycle;
   return [
     el("h2", {}, ["Weekly routine"]),
     table(["Day", "Activity"], WEEKDAYS.map((d) => [shortDay(d), sc.weekly_routine[d] ? KIND_LABEL[sc.weekly_routine[d]!] : "No activity"])),
     el("h2", {}, ["Rhythm"]),
-    el("div", { class: "scroll" }, [el("table", {}, [
-      el("thead", {}, [el("tr", {}, ["Week", "Day", "Focus"].map((h) => el("th", {}, [h])))]),
-      el("tbody", {}, rhythmRows),
-    ])]),
+    ...(climbing ? [el("h3", {}, ["Climbing"]), rhythmTable(climbing, "Focus", (x) => cap(x.focus ?? ""))] : []),
+    ...(fitness ? [el("h3", {}, ["Fitness"]), rhythmTable(fitness, "Session", (x) => x.title ?? "")] : []),
     el("h2", {}, ["Side quests"]),
     table(["Side quest", "Habits", "Micro exercise days"], (program?.side_quests ?? []).map((q) => {
       const days = sc.side_quests.find((x) => x.side_quest === q.side_quest)?.micro_exercise_days ?? [];

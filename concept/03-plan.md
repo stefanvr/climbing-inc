@@ -81,12 +81,18 @@ Program never reads Schedule.
   activity" for a weekday without activity. Monday, no activity; Tuesday,
   climbing; Wednesday, fitness; Thursday, climbing; Friday, test; Saturday,
   climbing; Sunday, fitness.
-- Rhythm: the activity type (climbing), the date it starts (`from`), and two
-  weeks, A and B. Week A is an odd ISO week and week B is an even ISO week.
-  A week has sessions on weekdays. Each session holds the climbing focus
-  only: endurance, technique, projecting or strength. A session is on a
-  weekday that the weekly routine marks as climbing. The rhythm holds no
-  additions and no intensity.
+- Rhythm: one rhythm for each activity type, climbing and fitness. A rhythm
+  has the activity type, the date it starts (`from`) and its weeks.
+  - A week has a label (A or B) and sessions on weekdays. A session is on a
+    weekday that the weekly routine marks with the activity type of the
+    rhythm.
+  - The climbing rhythm has two weeks, A and B. Week A is an odd ISO week and
+    week B is an even ISO week. Each session holds the climbing focus only:
+    endurance, technique, projecting or strength.
+  - The fitness rhythm has week A only. Each session holds a title, the text
+    that the view shows, and no dose.
+  - A rhythm with only week A runs every week.
+  - A rhythm holds no additions, no intensity and no dose.
 - Side quest days: for each side quest of Program, the weekdays of its micro
   exercises. A side quest of Program without days has no entry. The view shows
   every side quest of Program, with its habits from Program and its days.

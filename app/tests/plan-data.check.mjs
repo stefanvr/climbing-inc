@@ -96,16 +96,27 @@ expectProblem("P22", (d) => { pr(d).rep_schemes = []; }, "rep_schemes");
 
 // P30: the weekly routine and the rhythm
 const wr = (d) => sc(d).weekly_routine;
-const wk = (d, id) => sc(d).rhythm.weeks.find((w) => w.id === id);
+const rh = (d, type) => sc(d).rhythms.find((r) => r.activity_type === type);
+const wk = (d, id, type = "climbing") => rh(d, type).weeks.find((w) => w.id === id);
 expectProblem("P30", (d) => { delete d.schedule; }, "schedule is required");
 expectProblem("P30", (d) => { delete wr(d).monday; }, "weekly routine: monday is missing");
 expectProblem("P30", (d) => { wr(d).sunday = "running"; }, "weekly routine: sunday has the kind \"running\"");
 expectProblem("P30", (d) => { wr(d).monday = "recovery"; }, "weekly routine: monday has the kind");
 expectProblem("P30", (d) => { wr(d).tuesday = { kind: "climbing", rope: "top-rope" }; }, "weekly routine: tuesday has the kind");
-expectProblem("P30", (d) => { sc(d).rhythm.activity_type = "fitness"; }, "rhythm: activity type must be climbing");
-expectProblem("P30", (d) => { delete sc(d).rhythm.from; }, "rhythm: from is required");
-expectProblem("P30", (d) => { sc(d).rhythm.weeks = []; }, "rhythm needs at least one week");
-expectProblem("P30", (d) => { sc(d).rhythm.weeks[1].id = sc(d).rhythm.weeks[0].id; }, "repeated id");
+expectProblem("P30", (d) => { delete sc(d).rhythms; }, "rhythms needs at least one rhythm");
+expectProblem("P30", (d) => { sc(d).rhythms = []; }, "rhythms needs at least one rhythm");
+expectProblem("P30", (d) => { rh(d, "fitness").activity_type = "yoga"; }, "activity type must be climbing or fitness");
+expectProblem("P30", (d) => { rh(d, "fitness").activity_type = "climbing"; }, "repeated activity type");
+expectProblem("P30", (d) => { delete rh(d, "climbing").from; }, "from is required");
+expectProblem("P30", (d) => { rh(d, "fitness").weeks = []; }, "needs at least one week");
+expectProblem("P30", (d) => { rh(d, "climbing").weeks[1].id = rh(d, "climbing").weeks[0].id; }, "repeated id");
+expectProblem("P30", (d) => { wk(d, "week-a", "fitness").sessions.tuesday = { title: "Run" }; }, "tuesday is not a fitness day");
+expectProblem("P30", (d) => { wk(d, "week-a", "fitness").sessions.friday = { title: "Run" }; }, "friday is not a fitness day");
+expectProblem("P30", (d) => { wk(d, "week-a", "fitness").sessions.wednesday.title = " "; }, "title is required");
+expectProblem("P30", (d) => { delete wk(d, "week-a", "fitness").sessions.sunday.title; }, "title is required");
+expectProblem("P30", (d) => { wk(d, "week-a", "fitness").sessions.sunday.dose = "30 min"; }, "holds a dose");
+expectProblem("P30", (d) => { wk(d, "week-a", "fitness").sessions.sunday.intensity = "easy"; }, "holds intensity");
+expectProblem("P30", (d) => { wk(d, "week-a").sessions.tuesday.dose = "3 x 5"; }, "holds a dose");
 expectProblem("P30", (d) => { wk(d, "week-a").sessions.monday = { focus: "endurance" }; }, "monday is not a climbing day");
 expectProblem("P30", (d) => { wk(d, "week-a").sessions.wednesday = { focus: "endurance" }; }, "wednesday is not a climbing day");
 expectProblem("P30", (d) => { wk(d, "week-a").sessions.tuesday.focus = "power"; }, "focus must be");
@@ -116,9 +127,12 @@ test("P30", "the real data: the weekly routine and the rhythm of the decisions",
   const d = real();
   const want = { monday: null, tuesday: "climbing", wednesday: "fitness", thursday: "climbing", friday: "test", saturday: "climbing", sunday: "fitness" };
   if (JSON.stringify(wr(d)) !== JSON.stringify(want)) throw new Error(JSON.stringify(wr(d)));
-  const r = sc(d).rhythm;
-  const got = JSON.stringify([r.activity_type, r.from, r.weeks.map((w) => [w.week, Object.entries(w.sessions).map(([k, v]) => [k, v.focus, Object.keys(v).length])])]);
-  const exp = JSON.stringify(["climbing", "2026-12-15", [["A", [["tuesday", "endurance", 1], ["thursday", "technique", 1], ["saturday", "projecting", 1]]], ["B", [["tuesday", "technique", 1], ["thursday", "strength", 1], ["saturday", "projecting", 1]]]]]);
+  const shape = (r, key) => [r.activity_type, r.from, r.weeks.map((w) => [w.week, Object.entries(w.sessions).map(([k, v]) => [k, v[key], Object.keys(v).length])])];
+  const got = JSON.stringify(sc(d).rhythms.map((r) => shape(r, r.activity_type === "climbing" ? "focus" : "title")));
+  const exp = JSON.stringify([
+    ["climbing", "2026-12-15", [["A", [["tuesday", "endurance", 1], ["thursday", "technique", 1], ["saturday", "projecting", 1]]], ["B", [["tuesday", "technique", 1], ["thursday", "strength", 1], ["saturday", "projecting", 1]]]]],
+    ["fitness", "2026-12-15", [["A", [["wednesday", "PT program", 1], ["sunday", "Spinning", 1]]]]],
+  ]);
   if (got !== exp) throw new Error(got);
 });
 // P31: the side quest days and the cycle

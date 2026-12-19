@@ -31,7 +31,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Activity kind | What a weekday holds: climbing, fitness or test. Test is the re-test. A weekday may hold no activity. | proposed |
 | Weekly routine | The activity kind of each weekday, Monday to Sunday. | proposed |
 | Climbing focus | What a climbing session trains: endurance, technique, projecting or strength. | proposed |
-| Rhythm | The climbing focus of each climbing day in two alternating weeks, A and B. Week A is an odd ISO week; week B is an even ISO week. | proposed |
+| Rhythm | What each day of the weekly routine holds in a week A and a week B, for each activity type. The climbing rhythm holds a climbing focus; the fitness rhythm holds a session title. Week A is an odd ISO week; week B is an even ISO week. A rhythm with only week A runs every week. | proposed |
 | Cycle | The re-test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | proposed |
 
 ## Catalog

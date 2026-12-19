@@ -222,42 +222,64 @@
       "saturday": "climbing",
       "sunday": "fitness"
     },
-    "rhythm": {
-      "activity_type": "climbing",
-      "from": "2026-12-15",
-      "weeks": [
-        {
-          "id": "week-a",
-          "week": "A",
-          "sessions": {
-            "tuesday": {
-              "focus": "endurance"
-            },
-            "thursday": {
-              "focus": "technique"
-            },
-            "saturday": {
-              "focus": "projecting"
+    "rhythms": [
+      {
+        "id": "climbing-rhythm",
+        "activity_type": "climbing",
+        "from": "2026-12-15",
+        "weeks": [
+          {
+            "id": "week-a",
+            "week": "A",
+            "sessions": {
+              "tuesday": {
+                "focus": "endurance"
+              },
+              "thursday": {
+                "focus": "technique"
+              },
+              "saturday": {
+                "focus": "projecting"
+              }
+            }
+          },
+          {
+            "id": "week-b",
+            "week": "B",
+            "sessions": {
+              "tuesday": {
+                "focus": "technique"
+              },
+              "thursday": {
+                "focus": "strength"
+              },
+              "saturday": {
+                "focus": "projecting"
+              }
             }
           }
-        },
-        {
-          "id": "week-b",
-          "week": "B",
-          "sessions": {
-            "tuesday": {
-              "focus": "technique"
-            },
-            "thursday": {
-              "focus": "strength"
-            },
-            "saturday": {
-              "focus": "projecting"
+        ]
+      },
+      {
+        "id": "fitness-rhythm",
+        "activity_type": "fitness",
+        "from": "2026-12-15",
+        "weeks": [
+          {
+            "id": "week-a",
+            "week": "A",
+            "sessions": {
+              "wednesday": {
+                "title": "PT program"
+              },
+              "sunday": {
+                "title": "Spinning"
+              }
             }
           }
-        }
-      ]
-    },
+        ]
+      }
+    ],
     "side_quests": [
       {
         "id": "balance-side-quest",

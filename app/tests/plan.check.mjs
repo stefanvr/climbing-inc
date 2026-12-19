@@ -48,9 +48,15 @@ const fixture = {
   // A schedule that differs from the real data: other kinds, one week, a range with a gap, a day alone, another cycle.
   schedule: {
     weekly_routine: { monday: "fitness", tuesday: null, wednesday: "climbing", thursday: null, friday: "climbing", saturday: "test", sunday: null },
-    rhythm: { activity_type: "climbing", from: "2031-01-06", weeks: [
-      { id: "week-a", week: "A", sessions: { wednesday: { focus: "strength" }, friday: { focus: "projecting" } } },
-    ] },
+    rhythms: [
+      { id: "climbing-rhythm", activity_type: "climbing", from: "2031-01-06", weeks: [
+        { id: "week-a", week: "A", sessions: { wednesday: { focus: "strength" }, friday: { focus: "projecting" } } },
+      ] },
+      { id: "fitness-rhythm", activity_type: "fitness", from: "2031-01-06", weeks: [
+        { id: "week-a", week: "A", sessions: { monday: { title: "Fixture swim" } } },
+        { id: "week-b", week: "B", sessions: { monday: { title: "Fixture row" } } },
+      ] },
+    ],
     side_quests: [
       { id: "push-up-side-quest", side_quest: "push-up", micro_exercise_days: ["monday", "tuesday", "wednesday", "friday"] },
       { id: "grip-strength-side-quest", side_quest: "grip-strength", micro_exercise_days: ["sunday"] },
@@ -160,10 +166,11 @@ const dayText = (days) => {
 };
 const expectSchedule = (sc, pg) => ({
   routine: DAYS.map((d) => [short(d), sc.weekly_routine[d] ? KIND[sc.weekly_routine[d]] : "No activity"]),
-  rhythm: sc.rhythm.weeks.flatMap((w) => Object.keys(w.sessions).sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b)).map((d, i) => {
-    const focus = w.sessions[d].focus;
-    return [...(i === 0 ? [`Week ${w.week}`] : []), short(d), focus[0].toUpperCase() + focus.slice(1)];
-  })),
+  rhythm: Object.fromEntries(sc.rhythms.map((r) => [r.activity_type, r.weeks.flatMap((w) => Object.keys(w.sessions).sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b)).map((d, i) => {
+    const x = w.sessions[d];
+    const text = r.activity_type === "climbing" ? x.focus[0].toUpperCase() + x.focus.slice(1) : x.title;
+    return [...(i === 0 ? [`Week ${w.week}`] : []), short(d), text];
+  }))])),
   quests: pg.side_quests.map((q) => [
     setOf(q.side_quest).title,
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
@@ -357,21 +364,33 @@ await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routin
   if (/Recovery|rope|PT program|Spinning/i.test(t.rows.flat().join(" "))) throw new Error("a v1 label shows");
 });
 
-await check("P24", "Rhythm: the columns Week, Day and Focus, one row per session, the week label on the first row of each week", async () => {
+await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness (Week, Day, Session), one row per session, the week label on the first row of each week", async () => {
+  const sub = (p, name) => p.locator("#app > h3", { hasText: name }).locator("xpath=following-sibling::div[1]/table");
   for (const [page, sc, pg] of cases) {
     const p = page();
     await show(p, "#schedule");
     await waitSchedule(p);
-    const t = await tableAfter(p, "Rhythm");
-    if (JSON.stringify(t.head) !== JSON.stringify(["Week", "Day", "Focus"])) throw new Error(`head: ${t.head}`);
-    if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).rhythm)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
-    const spans = await p.locator("#app > h2", { hasText: "Rhythm" }).locator("xpath=following-sibling::div[1]/table/tbody/tr/th[@rowspan]").evaluateAll((ths) => ths.map((h) => h.getAttribute("rowspan")));
-    if (JSON.stringify(spans) !== JSON.stringify(sc.rhythm.weeks.map((w) => String(Object.keys(w.sessions).length)))) throw new Error(`rowspans: ${spans}`);
+    const heads = await p.locator("#app > h2, #app > h3").allTextContents();
+    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+    for (const [name, type, last] of [["Climbing", "climbing", "Focus"], ["Fitness", "fitness", "Session"]]) {
+      const t = sub(p, name);
+      const head = await t.locator("thead th").allTextContents();
+      if (JSON.stringify(head) !== JSON.stringify(["Week", "Day", last])) throw new Error(`${name} head: ${head}`);
+      const rows = await t.locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent.trim())));
+      const want = expectSchedule(sc, pg).rhythm[type];
+      if (JSON.stringify(rows) !== JSON.stringify(want)) throw new Error(`${name} rows: ${JSON.stringify(rows)}`);
+      const spans = await t.locator("tbody tr th[rowspan]").evaluateAll((ths) => ths.map((h) => h.getAttribute("rowspan")));
+      const rh = sc.rhythms.find((r) => r.activity_type === type);
+      if (JSON.stringify(spans) !== JSON.stringify(rh.weeks.map((w) => String(Object.keys(w.sessions).length)))) throw new Error(`${name} rowspans: ${spans}`);
+    }
   }
-  const t = await tableAfter(realUser.page, "Rhythm");
-  const want = [["Week A", "Tue", "Endurance"], ["Thu", "Technique"], ["Sat", "Projecting"], ["Week B", "Tue", "Technique"], ["Thu", "Strength"], ["Sat", "Projecting"]];
-  if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`real rows: ${JSON.stringify(t.rows)}`);
-  if (/lead|bouldering|easy|hard|moderate/i.test(t.rows.flat().join(" "))) throw new Error("an addition or an intensity shows");
+  const rowsOf = async (name) => sub(realUser.page, name).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent.trim())));
+  const c = await rowsOf("Climbing");
+  const wantC = [["Week A", "Tue", "Endurance"], ["Thu", "Technique"], ["Sat", "Projecting"], ["Week B", "Tue", "Technique"], ["Thu", "Strength"], ["Sat", "Projecting"]];
+  if (JSON.stringify(c) !== JSON.stringify(wantC)) throw new Error(`real climbing rows: ${JSON.stringify(c)}`);
+  const f = await rowsOf("Fitness");
+  if (JSON.stringify(f) !== JSON.stringify([["Week A", "Wed", "PT program"], ["Sun", "Spinning"]])) throw new Error(`real fitness rows: ${JSON.stringify(f)}`);
+  if (/lead|bouldering|easy|hard|moderate/i.test(c.flat().join(" "))) throw new Error("an addition or an intensity shows");
 });
 
 await check("P25", "Side quests: one row per side quest of Program in Program order, habits by exercise title, days, dashes, no dose", async () => {

@@ -6,6 +6,7 @@ const UNITS = ["reps", "seconds", "kg"];
 const SIDES = ["leg", "hand"];
 const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const KINDS = ["climbing", "fitness", "test"];
+const RHYTHM_TYPES = ["climbing", "fitness"];
 const FOCUSES = ["endurance", "technique", "projecting", "strength"];
 const list = (v) => (Array.isArray(v) ? v : []);
 
@@ -38,22 +39,31 @@ function validateSchedule(sc, program, fitness) {
   });
   Object.keys(routine).forEach((d) => { if (!WEEKDAYS.includes(d)) problems.push(`weekly routine: "${d}" is not a weekday`); });
 
-  const r = sc.rhythm && typeof sc.rhythm === "object" ? sc.rhythm : {};
-  if (r.activity_type !== "climbing") problems.push("rhythm: activity type must be climbing");
-  if (!isText(r.from) || !/^\d{4}-\d{2}-\d{2}$/.test(r.from) || Number.isNaN(Date.parse(r.from))) problems.push("rhythm: from is required, a date as YYYY-MM-DD");
-  const weeks = list(r.weeks);
-  if (weeks.length === 0) problems.push("rhythm needs at least one week");
-  checkIds(problems, "week", weeks);
-  weeks.forEach((w, i) => {
-    const at = `week ${w?.id ?? `#${i + 1}`}`;
-    if (!isText(w?.week)) problems.push(`${at}: label is required`);
-    const sessions = w?.sessions && typeof w.sessions === "object" ? w.sessions : {};
-    Object.entries(sessions).forEach(([d, x]) => {
-      if (!WEEKDAYS.includes(d)) problems.push(`${at}: "${d}" is not a weekday`);
-      else if (routine[d] !== "climbing") problems.push(`${at}: ${d} is not a climbing day in the weekly routine`);
-      if (!FOCUSES.includes(x?.focus)) problems.push(`${at}: ${d} focus must be ${FOCUSES.join(", ")}`);
-      if (x?.additions !== undefined) problems.push(`${at}: ${d} holds additions (the rhythm holds the climbing focus only)`);
-      if (x?.intensity !== undefined) problems.push(`${at}: ${d} holds intensity (the rhythm holds the climbing focus only)`);
+  const rhythms = list(sc.rhythms);
+  if (rhythms.length === 0) problems.push("rhythms needs at least one rhythm");
+  const types = new Set();
+  rhythms.forEach((r, i) => {
+    const at = `rhythm ${r?.activity_type ?? `#${i + 1}`}`;
+    if (!RHYTHM_TYPES.includes(r?.activity_type)) problems.push(`${at}: activity type must be ${RHYTHM_TYPES.join(" or ")}`);
+    else if (types.has(r.activity_type)) problems.push(`${at}: repeated activity type "${r.activity_type}"`);
+    else types.add(r.activity_type);
+    if (!isText(r?.from) || !/^\d{4}-\d{2}-\d{2}$/.test(r.from) || Number.isNaN(Date.parse(r.from))) problems.push(`${at}: from is required, a date as YYYY-MM-DD`);
+    const weeks = list(r?.weeks);
+    if (weeks.length === 0) problems.push(`${at} needs at least one week`);
+    checkIds(problems, `${at} week`, weeks);
+    weeks.forEach((w, j) => {
+      const wat = `${at} week ${w?.id ?? `#${j + 1}`}`;
+      if (!isText(w?.week)) problems.push(`${wat}: label is required`);
+      const sessions = w?.sessions && typeof w.sessions === "object" ? w.sessions : {};
+      Object.entries(sessions).forEach(([d, x]) => {
+        if (!WEEKDAYS.includes(d)) problems.push(`${wat}: "${d}" is not a weekday`);
+        else if (routine[d] !== r?.activity_type) problems.push(`${wat}: ${d} is not a ${r?.activity_type} day in the weekly routine`);
+        if (r?.activity_type === "climbing" && !FOCUSES.includes(x?.focus)) problems.push(`${wat}: ${d} focus must be ${FOCUSES.join(", ")}`);
+        if (r?.activity_type === "fitness" && !isText(x?.title)) problems.push(`${wat}: ${d} title is required`);
+        if (x?.additions !== undefined) problems.push(`${wat}: ${d} holds additions`);
+        if (x?.intensity !== undefined) problems.push(`${wat}: ${d} holds intensity`);
+        if (x?.dose !== undefined) problems.push(`${wat}: ${d} holds a dose; doses come with Planning`);
+      });
     });
   });
 
