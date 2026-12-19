@@ -4,8 +4,10 @@ import { auth } from "./firebase";
 import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLabel } from "./routes";
 import { describeSignInError, type SignInProblem } from "./signin-error";
 import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
+import { renderGyms, type Gym } from "./gym-view";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
+import gymList from "../../data/catalog/gyms.json";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
@@ -145,6 +147,7 @@ function viewEmpty(label: string): El[] {
 function viewFor(route: string): El[] {
   if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
   if (route === "fitness") return [el("h1", { class: "view-title" }, ["Fitness"]), ...renderFitness(fitnessCatalog as FitnessCatalog)];
+  if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
 }
 
