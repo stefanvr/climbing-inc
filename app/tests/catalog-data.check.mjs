@@ -1,4 +1,4 @@
-// C11 (scenarios/catalog.md): the data rules. Each rule fails on its fixture; the real data passes.
+// C11 and C22 (scenarios/catalog.md): the data rules. Each rule fails on its fixture; the real data passes.
 // The build step is scripts/check-catalog.mjs; it stops the build with exit code 1.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,7 +31,7 @@ test("C11", "the real data passes", () => {
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 
-const expectGymProblem = (mutate, word) => test("C11", `gyms fail on: ${word}`, () => {
+const expectGymProblem = (mutate, word) => test("C22", `gyms fail on: ${word}`, () => {
   const d = real();
   mutate(d.gyms);
   const problems = validateGyms(d.gyms);
@@ -39,13 +39,13 @@ const expectGymProblem = (mutate, word) => test("C11", `gyms fail on: ${word}`, 
   if (!problems.some((p) => p.includes(word))) throw new Error(`no message with "${word}": ${JSON.stringify(problems)}`);
 });
 
-test("C11", "the real gym list passes and holds 157 gyms", () => {
+test("C22", "the real gym list passes and holds 157 gyms", () => {
   const { gyms } = real();
   const problems = validateGyms(gyms);
   if (problems.length) throw new Error(JSON.stringify(problems));
   if (gyms.length !== 157) throw new Error(`${gyms.length} gyms`);
 });
-test("C11", "a gym with a city and extra slug part, and a gym without a city, pass", () => {
+test("C22", "a gym with a city and extra slug part, and a gym without a city, pass", () => {
   const ok = [
     { slug: "nl-neoliet-eindhoven-noord", name: "N", city: "Eindhoven", country: "NL" },
     { slug: "de-kletterhalle", name: "K", country: "DE" },
@@ -100,7 +100,7 @@ test("C11", "the build step exits 1 with a message on a bad data folder, 0 on th
   if (!/unknown drill/.test(bad.stderr)) throw new Error(`no message: ${bad.stderr}`);
 });
 
-test("C11", "the build step exits 1 with a message on a gym with a personal field", () => {
+test("C22", "the build step exits 1 with a message on a gym with a personal field", () => {
   const dir = mkdtempSync(join(tmpdir(), "catalog-badgym-"));
   const d = real();
   d.gyms[0].visited = true;
