@@ -8,6 +8,16 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Coach | The person who maintains the catalog and a climber's Basecamp and plan. | locked |
 | Climber | The person who follows a plan and logs the training in the app. The app holds the data of several climbers. | locked |
 
+## Basecamp
+| term | meaning | status |
+|---|---|---|
+| Basecamp | Where the climber starts from: the profile and the setup (`concept/02-basecamp.md`). | locked |
+| Profile | The climber's own data: the birth date and the health list. | locked |
+| Setup | The locations where the climber trains, each with its activities and equipment. | locked |
+| Base location | The climbing location of the setup that is the default location of a climbing session. | locked |
+| Location | A place where the climber trains, with its activities, equipment and walls. A climbing location links to a gym by its slug. | locked |
+| Health item | One injury or condition: its period, treatment, current state and next step. | locked |
+
 ## Catalog
 | term | meaning | status |
 |---|---|---|

@@ -1,4 +1,4 @@
-// One command to deploy: guard, catalog data check, type check, production build, Firebase Hosting.
+// One command to deploy: guard, catalog and Basecamp data checks, type check, production build, Firebase Hosting.
 // Run inside the firebase devshell: nix develop /etc/nixos#firebase -c npm run deploy
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -25,9 +25,10 @@ if (!projectId) fail("VITE_FIREBASE_PROJECT_ID is missing (the build would use t
 if (projectId !== project) fail(`VITE_FIREBASE_PROJECT_ID is "${projectId}", not "${project}"`);
 
 // An empty value overrides the caller's value and any value of .env.local.
-const env = { ...process.env, VITE_AUTH_EMULATOR_HOST: "" };
+const env = { ...process.env, VITE_AUTH_EMULATOR_HOST: "", VITE_FIRESTORE_EMULATOR_HOST: "" };
 
 if (run("node", ["scripts/check-catalog.mjs"], env) !== 0) process.exit(1);
+if (run("node", ["scripts/check-basecamp.mjs"], env) !== 0) process.exit(1);
 if (run("npx", ["tsc", "--noEmit"], env) !== 0) process.exit(1);
 if (run("npx", ["vite", "build"], env) !== 0) process.exit(1);
 process.exit(run("firebase", ["deploy", "--only", "hosting", "--project", project], env));

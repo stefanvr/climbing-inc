@@ -32,7 +32,7 @@ mkdirSync(join(work, "scripts"), { recursive: true });
 cpSync(join(src, "..", "data"), join(root, "data"), { recursive: true });
 for (const f of ["src", "public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "firebase.json", ".firebaserc"])
   cpSync(join(src, f), join(work, f), { recursive: true });
-for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
+for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs", "check-basecamp.mjs", "basecamp-rules.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
 symlinkSync(join(src, "node_modules"), join(work, "node_modules"));
 
 const deploy = (extra, envLocal) => {
@@ -71,6 +71,7 @@ const ok = deploy({
   VITE_FIREBASE_AUTH_DOMAIN: "climbing-inc.firebaseapp.com",
   VITE_FIREBASE_APP_ID: "test-app",
   VITE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
+  VITE_FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
 });
 check("D3 deploy exits 0", ok.status === 0, `status=${ok.status}\n${ok.stdout}${ok.stderr}`);
 check("D3 firebase called once with deploy --only hosting and the project",
@@ -80,6 +81,16 @@ const bundle = assets.map((f) => readFileSync(join(work, "dist/assets", f), "utf
 check("D3 bundle exists", bundle.length > 0);
 // The build inlines the env object of the app; the emulator host must be empty.
 check("D3 bundle sets no emulator host", bundle.includes("VITE_AUTH_EMULATOR_HOST:``") && !bundle.includes("127.0.0.1:9099`,V"));
+check("D3 bundle sets no Firestore emulator host", bundle.includes("VITE_FIRESTORE_EMULATOR_HOST:``") && !bundle.includes("VITE_FIRESTORE_EMULATOR_HOST:`127.0.0.1:8080`"));
+
+// (4) the Basecamp data check stops the deploy
+const goodEnv = { VITE_FIREBASE_PROJECT_ID: "climbing-inc", VITE_FIREBASE_API_KEY: "test-key", VITE_FIREBASE_AUTH_DOMAIN: "climbing-inc.firebaseapp.com", VITE_FIREBASE_APP_ID: "test-app" };
+const bcFile = join(root, "data/basecamp/basecamp.json");
+const bcGood = readFileSync(bcFile, "utf8");
+writeFileSync(bcFile, JSON.stringify({ ...JSON.parse(bcGood), setup: { base_location_id: "none", locations: [] } }));
+const bad = deploy(goodEnv);
+check("D4 refuses when the Basecamp data check fails", bad.status !== 0 && bad.calls === "", `status=${bad.status} calls=${bad.calls}`);
+writeFileSync(bcFile, bcGood);
 check("D3 bundle holds the real web config", bundle.includes("VITE_FIREBASE_PROJECT_ID:`climbing-inc`") && bundle.includes("VITE_FIREBASE_API_KEY:`test-key`"));
 
 rmSync(dir, { recursive: true, force: true });

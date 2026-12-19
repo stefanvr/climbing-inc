@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "firebase emulators:exec --only auth --project demo-climbing-inc \"vite\"",
-    "build": "node scripts/check-catalog.mjs && tsc --noEmit && vite build",
+    "dev": "firebase emulators:exec --only auth,firestore --project demo-climbing-inc \"vite\"",
+    "build": "node scripts/check-catalog.mjs && node scripts/check-basecamp.mjs && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "deploy": "node scripts/deploy.mjs",
     "test": "node scripts/test.mjs"
@@ -14,7 +14,9 @@
     "firebase": "^13.5.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^26.6.12",
+    "firebase-admin": "^14.7.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0"

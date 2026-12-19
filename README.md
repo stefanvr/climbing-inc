@@ -7,7 +7,7 @@ Authentication. Stack: Vite and TypeScript, no UI framework.
 
 - `app/`: the web app (Vite project, tests, scripts, Firebase config). Run
   every command from `app/`. Build outputs and `node_modules/` live there.
-- `data/`: the catalog data. The app bundles it; `app/vite.config.ts`
+- `data/`: the catalog data and the Basecamp record (`data/basecamp/`). The app bundles the catalog; `app/vite.config.ts`
   lets the dev server read it from outside `app/`.
 - `concept/`: the concept, `glossary.md` and the decision log `decisions.md`.
 - `scenarios/`: the executable specs, one file per area.
@@ -23,7 +23,8 @@ Tools come from the nix devshells. Run each command from `app/`
 
 - Dev server with the Auth emulator:
   `nix develop /etc/nixos#firebase -c npm run dev`
-  Open the URL that Vite prints. The emulator listens on `127.0.0.1:9099`.
+  Open the URL that Vite prints. The Auth emulator listens on
+  `127.0.0.1:9099`, the Firestore emulator on `127.0.0.1:8080`.
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
   `nix develop /etc/nixos#firebase -c npm test`
@@ -31,6 +32,21 @@ Tools come from the nix devshells. Run each command from `app/`
   `scenarios/app-shell.md`, `scenarios/catalog.md` and `scenarios/style.md`. The catalog data
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
+
+- Basecamp data check (B13 to B17; also part of `npm run build` and `npm test`):
+  `nix develop /etc/nixos#firebase -c node scripts/check-basecamp.mjs`
+- Basecamp seed: writes `data/basecamp/basecamp.json` as the record of one
+  climber, `climbers/{uid}` in Cloud Firestore. The climber is chosen by the
+  email of the Google account; the account must have signed in once. The
+  script refuses to run when the data check fails.
+  `nix develop /etc/nixos#firebase -c node scripts/seed-basecamp.mjs <email>`
+  It writes to the real project of `.firebaserc` and needs the application
+  default credentials: run `gcloud auth application-default login` once. When
+  `FIRESTORE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` are set, it
+  writes to the emulators instead (`npm test` checks this).
+- Security rules (`app/firestore.rules`, B18 to B20): deploy them once with
+  `nix develop /etc/nixos#firebase -c firebase deploy --only firestore:rules --project climbing-inc`.
+  `npm run deploy` deploys Hosting only.
 
 ## Switch to a real Firebase project
 

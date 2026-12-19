@@ -27,11 +27,18 @@ writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 ## Constraints
 
 - Stack: Vite and TypeScript. `locked`
+- Per-climber data: Cloud Firestore. The checks run against the Firestore
+  emulator. `locked`
 - Firebase: the project `climbing-inc`, created by the user. `locked`
 - Names: the project, the Firebase project and the GitHub repository are
   `climbing-inc`; only the local folder is `climber-inc`. `locked`
 - Sign-in: Google sign-in through Firebase Authentication. `locked`
 - Other constraints: `open`
+
+## Worktrees
+
+- Worktrees live as subfolders of one folder, `~/projects/climber-inc-wt/<slug>`,
+  so the editor opens one folder. `locked`
 
 ## Desk
 

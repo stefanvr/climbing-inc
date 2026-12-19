@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 
 // The web config of a real Firebase project replaces these demo defaults
 // through VITE_FIREBASE_* variables (see README.md). No code change is needed.
@@ -18,3 +19,13 @@ export const auth = getAuth(app);
 const emulatorHost: string | undefined =
   env.VITE_AUTH_EMULATOR_HOST ?? (env.DEV ? "127.0.0.1:9099" : undefined);
 if (emulatorHost) connectAuthEmulator(auth, `http://${emulatorHost}`, { disableWarnings: true });
+
+// Cloud Firestore holds the record of the climber. The dev server and the
+// check use the Firestore emulator, as with Auth.
+export const db = getFirestore(app);
+const firestoreHost: string | undefined =
+  env.VITE_FIRESTORE_EMULATOR_HOST ?? (env.DEV ? "127.0.0.1:8080" : undefined);
+if (firestoreHost) {
+  const [host, port] = firestoreHost.split(":");
+  connectFirestoreEmulator(db, host, Number(port));
+}

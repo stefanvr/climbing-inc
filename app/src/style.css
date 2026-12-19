@@ -94,6 +94,7 @@ h1:focus, .alert:focus { outline: none; }
 .loading { display: flex; align-items: center; gap: 12px; margin: 0; }
 .spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.profile { margin-top: 24px; }
 .profile .email { color: var(--muted); }
 [hidden] { display: none; }
 .alert:empty, .status-line:empty { border: 0; padding: 0; margin: 0; }

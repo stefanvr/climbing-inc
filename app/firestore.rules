@@ -1,0 +1,11 @@
+// B18 to B20 (scenarios/basecamp.md): the record of a climber is climbers/{uid}.
+// Only the signed-in owner reads it. No client writes; the seed script writes with the Admin SDK, which ignores these rules.
+rules_version = "2";
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /climbers/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
