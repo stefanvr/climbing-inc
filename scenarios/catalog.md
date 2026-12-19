@@ -39,7 +39,8 @@ The check is `app/tests/catalog.check.mjs`; C11 is `app/tests/catalog-data.check
   its suggested dose.
 - **C13** Given Fitness. When it shows, then its section headings (Side
   quests and the exercise types) are small, muted and uppercase, with no rule
-  above them, as in the proof of concept. The view title keeps its rule.
+  above them, as in the proof of concept. The view title has no rule above it
+  either (`style.md`, L3).
 - **C9** Given a side quest set with form ladder. When Fitness shows, then a
   ladder card shows the set title and its exercises in order, on one line of
   points. It shows no done or current step: that is climber data.

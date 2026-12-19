@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style fixture</title>
+</head>
+<body>
+<!-- The elements that no view renders yet, as the Style scenarios (scenarios/style.md) and the screenshots use them. The check adds the built stylesheet. -->
+<header class="top"><span class="brand">climbing-inc</span></header>
+<div class="wrap">
+<h1 class="view-title">Style fixture</h1>
+
+<h2>Chips</h2>
+<div class="chips" role="group" aria-label="Grade"><button type="button" class="chip" aria-pressed="false">5a</button><button type="button" class="chip" aria-pressed="true">5b</button><button type="button" class="chip" aria-pressed="false">5c</button></div>
+<div class="chips" role="group" aria-label="Hold colour"><button type="button" class="chip" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw:#FF0000"></span>red</button><button type="button" class="chip" aria-pressed="false"><span class="swatch split" aria-hidden="true" style="--sw1:#FFFFFF;--sw2:#FFFF00"></span>white/yellow</button></div>
+<div class="chips" id="tabs" role="group" aria-label="Add routes"><button type="button" class="chip" aria-pressed="true" data-panel="p-add">Add</button><button type="button" class="chip" aria-pressed="false" data-panel="p-import">Import</button></div>
+<div id="p-add" class="add-panel">The Add panel.</div>
+<div id="p-import" class="add-panel" hidden>The Import panel.</div>
+<p><button type="button">Save</button> <button type="button" class="ghost">Cancel</button> <span class="tag">TODAY</span> <span class="mark">proposed</span></p>
+
+<h2>Form</h2>
+<fieldset id="form"><legend>Enter test values</legend>
+  <div class="fields">
+    <div class="field"><label for="f-date">Date</label><input id="f-date" type="text" value="2026-12-14" autocomplete="off"></div>
+    <div class="field"><label for="f-focus">Focus trained</label><select id="f-focus"><option>Choose a focus</option><option>Technique</option></select></div>
+    <div class="field wide"><label for="f-note">Note (optional)</label><textarea id="f-note" rows="2"></textarea></div>
+  </div>
+  <div class="actions"><button type="button">Save test</button><p class="good">Saved.</p></div>
+</fieldset>
+<fieldset class="feel" aria-label="Feel"><label><input type="radio" name="feel" value="1">1</label><label><input type="radio" name="feel" value="2">2</label><label><input type="radio" name="feel" value="3" checked>3</label><label><input type="radio" name="feel" value="4">4</label><label><input type="radio" name="feel" value="5">5</label></fieldset>
+
+<h2>Cards and tables</h2>
+<article class="ex" id="card-with-table"><h3>Plank</h3><p class="meta">Core</p>
+  <div class="scroll" id="table-in-card"><table><thead><tr><th>Week</th><th class="n">Seconds</th></tr></thead><tbody><tr><th>1</th><td class="n">30</td></tr><tr><th>2</th><td class="n">40</td></tr><tr><th>3</th><td class="n">50</td></tr></tbody></table></div>
+</article>
+<div class="scroll" id="table-on-page"><table><thead><tr><th>Grade</th><th>Rope</th><th class="n">OS</th><th class="n">RP</th></tr></thead><tbody>
+  <tr><th>5b</th><td>Lead</td><td class="n">3</td><td class="n">2</td></tr>
+  <tr class="row"><th>5c</th><td>TR</td><td class="n">4</td><td class="n">0</td></tr>
+  <tr><th>6a</th><td>Lead</td><td class="n">0</td><td class="n">3</td></tr></tbody></table></div>
+<p class="empty">No stats yet.</p>
+<div class="notice"><h4>Notice</h4><p>A caveat next to a block.</p></div>
+<div class="chart"><svg viewBox="0 0 240 64" focusable="false"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="10,50 80,38 150,30 230,14"/></svg></div>
+<ul class="legend" aria-label="Legend"><li><i style="background:var(--os)"></i>OS</li><li><i style="background:var(--fl)"></i>FL</li><li><i style="background:var(--rp)"></i>RP</li></ul>
+
+<h2>Date bar, ticks, routes</h2>
+<div class="daynav"><button type="button" class="ghost arrow" aria-label="Previous day">&lsaquo;</button><span class="datepick"><span class="datetext num">14 Dec 2026</span><input type="date" aria-label="Choose a date" value="2026-12-14"></span><button type="button" class="ghost arrow" aria-label="Next day">&rsaquo;</button><button type="button" disabled>Today</button></div>
+<ul class="ticks">
+  <li><label><input type="checkbox" checked><span>Plank</span></label><p class="how">Hold a straight line.</p></li>
+  <li><label><input type="checkbox"><span>Wrist roller</span></label><span class="tag added">added</span></li>
+</ul>
+<ul class="recent">
+  <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot OS lead" role="img" aria-label="onsight, lead"></span><span>6a lead</span></span><span class="rl2">Blue Moon · 20m · blue</span></span><button type="button" class="ghost">Delete</button></li>
+  <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot RP" role="img" aria-label="redpoint, top-rope"></span><span>5c top-rope</span></span></span><button type="button" class="ghost">Delete</button></li>
+</ul>
+
+<h2>Parts of the style guide</h2>
+<div class="stats"><div class="stat"><b>Mar 2025</b><span>Start</span></div><div class="stat"><b>6a+</b><span>Highest: top-rope</span></div><div class="stat"><b>214</b><span>Ascents logged</span></div></div>
+<div class="hgrid" style="margin-top:12px">
+  <div class="hcard h-ok"><div class="hhead"><span class="hname"><b>Core</b><span class="hsep"> &mdash; </span><span class="hstep">Plank</span><span class="sr"> (good)</span></span></div><ol class="hmeter" aria-label="Step 3 of 5"><li class="on">1</li><li class="on">2</li><li class="on" aria-current="step">3</li><li>4</li><li>5</li></ol></div>
+  <div class="hcard h-caution"><div class="hhead"><span class="hname"><b>Balance</b><span class="hsep"> &mdash; </span><span class="hstep">One-leg stand</span></span></div><ol class="hmeter" aria-label="Step 2 of 4"><li class="on">1</li><li class="on" aria-current="step">2</li><li>3</li><li>4</li></ol></div>
+</div>
+<div class="spark" style="margin-top:12px"><h4>Dead hang (s)</h4><svg viewBox="0 0 240 64" focusable="false"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="10,50 80,38 150,30 230,14"/></svg></div>
+<div class="sq-list" style="margin-top:12px"><div class="sq"><h5>Core</h5><p>Plank, 3 sets of 40 s.</p></div></div>
+<div class="trbox"><label for="tr-note">Note</label><textarea id="tr-note" rows="2"></textarea>
+  <div class="trchips"><span class="tchip"><span class="tl">Heel hook</span><button type="button" aria-label="Remove tag">&#10005;</button></span><span class="tchip"><span class="tl">Flagging</span><button type="button" aria-label="Remove tag">&#10005;</button></span></div>
+  <ul class="trresults"><li><button type="button">Blue Moon<span class="rmeta">20m · blue</span></button></li><li><button type="button">Red Planet<span class="rmeta">1450 · red</span></button></li></ul></div>
+<ul class="dates"><li class="done">15 Nov 2026 (done)</li><li class="next">15 Dec 2026</li><li>15 Jan 2027</li></ul>
+<p class="banner">Plan for 14 Dec: climbing, habits.</p>
+<p class="note">A note: a caveat next to a block.</p>
+<div class="tail">A tail: the closing text of a block, on --tint.</div>
+<div class="week" style="margin-top:12px"><header><b>Week 3 (A)</b><span>13 Dec to 19 Dec</span></header>
+  <div class="days"><div class="day"><h4>Sun 13 Dec</h4><ul><li>Rest</li></ul></div><div class="day is-today" aria-current="date"><h4>Mon 14 Dec<span class="tag">TODAY</span></h4><ul><li>Climbing</li></ul></div><div class="day is-test"><h4>Tue 15 Dec</h4><ul><li>Test day</li></ul></div><div class="day is-holiday"><h4>Wed 16 Dec</h4><ul><li>Holiday</li></ul></div></div></div>
+<ul class="lgrid" style="margin-top:12px"><li class="lcard"><h3>Pull-up</h3><ol class="lsteps"><li class="done"><span class="tick">&#10003; </span>dead hang</li><li class="now" aria-current="step"><b>band-assisted pull-up</b></li><li class="later">slow lowering</li></ol><p class="lnote">Later milestone: ten pull-ups.</p>
+  <details class="tq"><summary><span class="tq-name">Test log</span><span class="tq-meta">3 tests</span></summary><ul class="tq-log"><li>14 Dec: <span class="tq-tag">45 s</span></li></ul></details></li></ul>
+<ul class="ticks" style="margin-top:12px"><li><label><input type="checkbox"><span>Plank</span></label><button type="button" class="fold" aria-expanded="false" aria-label="Open"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <div class="plank-tools"><div class="field"><label for="pk">Seconds</label><input id="pk" type="text" value="40"></div><button type="button">Start</button></div></li></ul>
+<div class="alert" id="alert">Sign-in did not work. Try again later.</div>
+<div class="btn-row"><a class="btn" href="#x">Training Catalogue &rarr;</a><a class="btn" href="#x">Fitness Catalogue &rarr;</a></div>
+<p><button type="button" class="mini">Mini</button></p>
+<div class="dock" style="position:static;margin-top:12px"><div class="dock-bar"><button type="button">Stopwatch</button><span id="sw-copied">Copied 45 s</span></div></div>
+<dialog id="sw" open aria-label="Stopwatch" style="position:static;margin:12px auto 0;color:var(--fg)"><h2>Stopwatch</h2><div class="sw-digits num">0:45</div><p class="sw-secs">45 s</p><div class="sw-btns"><button type="button">Stop</button><button type="button" class="ghost">&minus;1 s</button></div><div class="sw-foot"><button type="button" class="ghost">Close</button></div></dialog>
+</div>
+<script>
+// The chips as tabs (D163): the pressed chip shows its panel, the other panel is hidden.
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-panel]");
+  if (!b) return;
+  for (const c of b.parentElement.children) {
+    c.setAttribute("aria-pressed", String(c === b));
+    document.getElementById(c.dataset.panel).hidden = c !== b;
+  }
+});
+</script>
+</body>
+</html>

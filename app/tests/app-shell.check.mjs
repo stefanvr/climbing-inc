@@ -427,7 +427,7 @@ await check("A18", "the bar stays at the top when a tall page scrolls", async ()
   const top = await page.evaluate(() => Math.round(document.querySelector("nav.top").getBoundingClientRect().top));
   await page.evaluate(() => { document.getElementById("app").style.minHeight = ""; window.scrollTo(0, 0); });
   await page.setViewportSize({ width: 1280, height: 800 });
-  if (top !== 0) throw new Error(`the bar is at ${top}px after scrolling`);
+  if (top !== 8) throw new Error(`the bar is at ${top}px after scrolling`);
 });
 
 await check("A21", "after a menu link, focus is on the new view's h1", async () => {

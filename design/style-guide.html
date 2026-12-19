@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>climbing-inc Style Guide</title>
+<style>
+/* Tokens. Layout: one 880px column; sticky nav; sections as ruled blocks; wide tables scroll in their own box. */
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --fg: #1a1a1a; --muted: #69707e; --line: #d9dee5;
+  --accent: #357a7d; --accent-fill: #41c7c7; --accent-fill-hover: #4d989b; --on-accent: #10312f; --tint: #e5f8f8;
+  --shell: #242424; --shell-lighter: #2e2e2e; --shell-line: #5c6069; --on-shell: #f5f7fa; --on-shell-muted: #8d94a2;
+  --ok: #2e7d4f; --warn: #a3620a;
+  --caution: #f2c200; --caution-ink: #1a1a1a; --on-caution: #1a1a1a; --alert-orange: #a14a08; --on-status: #ffffff; /* health cards: yellow is a fill; its text uses --caution-ink */
+  /* derived for this page, not in the desk: */
+  --danger: #b3261e; --today: #f6e7c8; --holiday: #eceff3;
+  --os: #1b4a4d; --fl: #357a7d; --rp: #7fd6d6; --tr: var(--warn);
+  --r-attempt: #2f6fd6; --r-redpoint: #d33a2c; --r-flash: #d9a400; --r-onsight: #1a9e9e;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+/* dark values from the desk; derived ones marked above */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1a; --surface: #242424; --fg: #f5f7fa; --muted: #8d94a2; --line: #3a3d42;
+    --accent: #41c7c7; --accent-fill: #41c7c7; --accent-fill-hover: #4d989b; --on-accent: #10312f; --tint: #163030;
+    --shell: #0f0f0f; --shell-lighter: #1f1f1f; --shell-line: #3a3d42; --on-shell: #f5f7fa; --on-shell-muted: #8d94a2;
+    --ok: #6cc28f; --warn: #e0a447;
+    --caution: #e6c34a; --caution-ink: #e6c34a; --on-caution: #151515; --alert-orange: #f09a4a; --on-status: #151515;
+    --danger: #ef6b6b; --today: #3a2e14; --holiday: #2b2d31;
+    --os: #41c7c7; --fl: #4d989b; --rp: #2b6568; --tr: var(--warn);
+    --r-attempt: #6aa0ff; --r-redpoint: #ff6b5e; --r-flash: #ffd54a; --r-onsight: #41c7c7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a1a; --surface: #242424; --fg: #f5f7fa; --muted: #8d94a2; --line: #3a3d42;
+  --accent: #41c7c7; --accent-fill: #41c7c7; --accent-fill-hover: #4d989b; --on-accent: #10312f; --tint: #163030;
+  --shell: #0f0f0f; --shell-lighter: #1f1f1f; --shell-line: #3a3d42; --on-shell: #f5f7fa; --on-shell-muted: #8d94a2;
+  --ok: #6cc28f; --warn: #e0a447;
+  --caution: #e6c34a; --caution-ink: #e6c34a; --on-caution: #151515; --alert-orange: #f09a4a; --on-status: #151515;
+  --danger: #ef6b6b; --today: #3a2e14; --holiday: #2b2d31;
+  --os: #41c7c7; --fl: #4d989b; --rp: #2b6568; --tr: var(--warn);
+  --r-attempt: #6aa0ff; --r-redpoint: #ff6b5e; --r-flash: #ffd54a; --r-onsight: #41c7c7;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--body); }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 0 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+nav.top { position: sticky; top: 0; z-index: 5; background: var(--shell); color: var(--on-shell); border-bottom: 1px solid var(--shell-line);
+  display: block; padding-block: 8px 0; padding-top: max(8px, env(safe-area-inset-top, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px), calc((100% - 880px) / 2)); padding-right: max(16px, env(safe-area-inset-right, 0px), calc((100% - 880px) / 2)); }
+nav.top a { flex: 1 1 0; min-width: 0; justify-content: center; color: var(--on-shell); text-decoration: none; font-weight: 700; padding: 8px 4px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 8px; }
+@media (hover: hover) { nav.top a:hover { background: var(--shell-lighter); } }
+nav.top a[aria-current="page"] { background: var(--accent-fill); color: var(--on-accent); }
+nav.top a:focus-visible { outline-color: var(--accent-fill); }
+nav.top .row { display: flex; gap: 4px; }
+nav.top .row.main { padding-bottom: 8px; }
+nav.top .row.sub { border-top: 1px solid var(--shell-line); }
+nav.top .row.sub[hidden] { display: none; }
+nav.top .row.sub a { font-weight: 600; font-size: 14px; min-height: 40px; border-radius: 0; color: var(--on-shell-muted); border-bottom: 3px solid transparent; padding-top: 6px; }
+nav.top .row.sub a[aria-current="page"] { background: transparent; color: var(--on-shell); border-bottom-color: var(--accent-fill); }
+nav.top .row.main a.in-group { background: var(--accent-fill); color: var(--on-accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, tr[tabindex]:focus-visible, select:focus-visible, label:has(input:focus-visible) { outline: 3px solid var(--warn); outline-offset: 2px; }
+header.hero { padding-block: 28px 8px; }
+h1 { font: 600 clamp(28px, 6vw, 40px)/1.1 var(--display); margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font: 600 24px/1.2 var(--display); margin: 0 0 16px; padding-top: 8px; border-top: 2px solid var(--fg); }
+h3 { font: 600 16px/1.3 var(--display); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+h4 { font: 600 14px/1.3 var(--display); margin: 16px 0 6px; letter-spacing: .04em; color: var(--muted); }
+p { margin: 0 0 12px; }
+.lede { color: var(--muted); margin: 0; }
+section { padding-block: 32px 8px; min-width: 0; }
+.num, td.n, .stat b { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--surface); }
+.stat { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
+.stat b { display: block; font-size: 26px; font-weight: 500; line-height: 1.2; }
+.stat span { color: var(--muted); font-size: 14px; }
+.hgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.hcard { --hc: var(--muted); min-width: 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); }
+.hcard { --hc-ink: var(--hc); --hc-on: var(--on-status); }
+.hcard.h-ok { --hc: var(--ok); } .hcard.h-caution { --hc: var(--caution); --hc-ink: var(--caution-ink); --hc-on: var(--on-caution); } .hcard.h-alert { --hc: var(--alert-orange); } .hcard.h-danger { --hc: var(--danger); }
+.hcard.h-none { background: color-mix(in srgb, var(--muted) 8%, var(--surface)); }
+.hhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.hname { min-width: 0; overflow-wrap: anywhere; }
+.hsep { color: var(--muted); }
+.hstep { color: var(--hc-ink); font-weight: 600; font-size: 12px; }
+.hmeter { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.hmeter li { flex: 1 1 0; min-width: 0; text-align: center; font: 600 13px/22px var(--mono); border-radius: 4px; background: color-mix(in srgb, var(--muted) 18%, var(--surface)); color: var(--muted); }
+.hmeter li.on { background: var(--hc); color: var(--hc-on); }
+.scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+td.n, th.n { text-align: right; }
+tbody tr:last-child td { border-bottom: 0; }
+.legend .legend-tool { margin-left: auto; }
+button.mini { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 14px; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--fg); }
+.chart { border: 1px solid var(--line); background: var(--surface); padding: 10px; overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 320px; height: auto; }
+svg text { fill: var(--fg); font: 400 12px var(--mono); }
+svg .mute { fill: var(--muted); }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+dl.facts dt { color: var(--muted); } dl.facts dd { margin: 0; min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+.cols > * { min-width: 0; }
+ol.timeline { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 2px solid var(--line); }
+ol.timeline > li { position: relative; padding-bottom: 16px; }
+ol.timeline > li:last-child { padding-bottom: 0; }
+ol.timeline > li::before { content: ""; position: absolute; left: -29px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-fill); box-shadow: 0 0 0 3px var(--bg); }
+ol.timeline .event { font-weight: 700; margin: 0 0 4px; }
+ol.timeline p { margin: 0 0 2px; }
+.label { color: var(--muted); }
+ul.setup { list-style: none; margin: 0; padding: 0; }
+ul.setup > li { margin-bottom: 12px; }
+ul.setup p { margin: 0 0 2px; }
+ul.plain { margin: 0; padding-left: 20px; } ul.plain li { margin-bottom: 4px; }
+.note { border-left: 4px solid var(--tr); padding: 4px 12px; margin: 0 0 12px; background: var(--surface); }
+.prov { color: var(--muted); font-style: italic; }
+/* calendar */
+.week { margin-bottom: 14px; border: 1px solid var(--line); background: var(--surface); }
+.week > header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.week > header b { font-weight: 600; }
+.week > header span { color: var(--muted); font-size: 14px; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.day { padding: 8px; border-right: 1px solid var(--line); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.day:last-child { border-right: 0; }
+.day h4 { margin: 0 0 6px; font: 600 13px var(--mono); }
+.day ul { list-style: none; margin: 0; padding: 0; }
+.day li { margin-bottom: 5px; line-height: 1.3; }
+.day.is-test { background: var(--tint); }
+.day.is-holiday { background: var(--holiday); }
+.day.is-today { background: var(--today); outline: 3px solid var(--tr); outline-offset: -3px; }
+.tag { display: inline-block; font: 500 11px var(--mono); border: 1px solid var(--fg); padding: 0 4px; margin-left: 4px; }
+.tail { margin-top: 12px; border: 1px solid var(--line); background: var(--tint); padding: 10px 12px; }
+@media (max-width: 720px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  #stats, #now-stats { grid-auto-flow: column; grid-template-rows: repeat(3, auto); }
+  .days { grid-template-columns: 1fr; }
+  .day { border-right: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+  .day:last-child { border-bottom: 0; }
+  .day h4 { margin: 0; }
+}
+@media (max-width: 400px) {
+  nav.top .row { gap: 2px; }
+  nav.top { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  nav.top a { font-size: 12px; padding: 8px 0; flex: 1 1 auto; white-space: nowrap; }
+  nav.top .row.sub a { font-size: 13px; }
+}
+.mark { display: inline-block; font: 400 12px/1.4 var(--body); color: var(--muted); border: 1px solid var(--muted); border-radius: 4px; padding: 0 5px; margin-left: 4px; letter-spacing: 0; }
+.lnote { display: block; color: var(--muted); }
+ul.lgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+ul.lgrid > li.lcard { margin: 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+ul.lgrid h4 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--fg); }
+ul.lgrid ol.lsteps { list-style: none; margin: 0; padding: 0; }
+ul.lgrid ol.lsteps li { position: relative; margin: 0; padding: 0 0 10px 24px; overflow-wrap: anywhere; }
+ul.lgrid ol.lsteps li:last-child { padding-bottom: 0; }
+ul.lgrid ol.lsteps li::before { content: ""; position: absolute; left: 4px; top: 14px; bottom: -12px; width: 2px; background: var(--line); }
+ul.lgrid ol.lsteps li:last-child::before { display: none; }
+ul.lgrid ol.lsteps li::after { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+ul.lgrid ol.lsteps li.done::before { background: var(--accent); }
+ul.lgrid ol.lsteps li.done::after { background: var(--accent); }
+ul.lgrid ol.lsteps li.now { color: var(--accent); }
+ul.lgrid ol.lsteps li.now::after { background: var(--accent-fill); box-shadow: 0 0 0 3px var(--tint), 0 0 0 4px var(--accent); }
+ul.lgrid ol.lsteps li.rot { color: var(--fl); }
+ul.lgrid ol.lsteps li.rot::after { background: var(--fl); box-shadow: 0 0 0 3px var(--tint), 0 0 0 4px var(--fl); }
+ul.lgrid ol.lsteps li.rot .tick { color: var(--fl); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+ul.lgrid .tick { color: var(--accent); }
+ul.lgrid details.tq > summary { cursor: pointer; display: grid; gap: 2px; list-style: none; }
+ul.lgrid details.tq > summary::-webkit-details-marker { display: none; }
+ul.lgrid details.tq > summary::before { content: "\25B8"; position: absolute; right: 14px; color: var(--muted); }
+ul.lgrid details.tq[open] > summary::before { content: "\25BE"; }
+ul.lgrid details.tq > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul.lgrid li.lcard:has(details.tq) { position: relative; }
+ul.lgrid .tq-name { font-weight: 700; color: var(--fg); }
+ul.lgrid .tq-meta { color: var(--muted); font-size: 14px; }
+ul.lgrid details.tq h5 { margin: 12px 0 4px; font-size: 14px; color: var(--fg); }
+ul.lgrid ul.tq-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+ul.lgrid ul.tq-log li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.lgrid .tq-tag { display: inline-block; margin: 2px 4px 0 0; padding: 0 8px; border: 1px solid var(--line); background: var(--tint); color: var(--fg); font-size: 13px; }
+ul.lgrid p.lnote { margin: 8px 0 0; font-size: 14px; }
+ul.lgrid .lcard > p:not(.lnote) { margin: 0; }
+.draft { color: var(--muted); }
+.ticks a.about { padding: 0 4px; font-size: 14px; }
+.ticks .how a.about { margin-left: 4px; }
+/* form */
+fieldset { border: 1px solid var(--line); background: var(--surface); padding: 14px; margin: 0; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-weight: 500; }
+.field .hint { font-size: 13px; color: var(--muted); }
+/* Measure test form only: each field spans three shared rows (label, input, hint), so the inputs of one grid row line up. */
+.fields.aligned { gap: 0 14px; }
+.fields.aligned .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; padding-bottom: 14px; }
+.fields.aligned .field label { margin-bottom: 4px; align-self: end; }
+.fields.aligned .field .hint { margin-top: 4px; }
+.field.wide { grid-column: 1 / -1; }
+input, textarea, select { font: 400 16px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--muted); padding: 8px 10px; min-height: 44px; width: 100%; border-radius: 0; }
+select { appearance: auto; }
+textarea { font-family: var(--body); min-height: 70px; }
+button.ghost { background: var(--surface); color: var(--fg); border: 1px solid var(--fg); }
+input:disabled, textarea:disabled, select:disabled { opacity: .6; }
+button { font: 700 16px var(--body); background: var(--accent-fill); color: var(--on-accent); border: 0; padding: 10px 20px; min-height: 44px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 8px; }
+.btn-row a.btn { margin-top: 16px; flex: 1 1 0; min-width: 0; justify-content: center; padding: 10px 8px; white-space: nowrap; }
+@media (max-width: 400px) { .btn-row { gap: 8px; } .btn-row a.btn { font-size: 14px; padding: 10px 4px; } }
+@media (max-width: 340px) { .btn-row a.btn { white-space: normal; text-align: center; line-height: 1.2; } }
+a.btn { display: inline-flex; margin-top: 16px; align-items: center; font: 700 16px var(--body); background: var(--accent-fill); color: var(--on-accent); text-decoration: none; padding: 10px 20px; min-height: 44px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+#f-status { margin: 0; }
+#f-status, #s-status, #t-status, #r-status { min-height: 1.5em; flex: 1 1 200px; font-weight: 500; }
+.err { color: var(--danger); } .good { color: var(--ok); }
+.banner { border: 1px solid var(--muted); padding: 8px 12px; margin: 0 0 12px; background: var(--surface); }
+.dates { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; margin: 0 0 16px; }
+.dates li { border: 1px solid var(--fg); padding: 2px 8px; font: 400 14px var(--mono); background: var(--surface); }
+.dates li.next { background: var(--tr); color: var(--bg); border-color: var(--tr); }
+.dates li.done { background: var(--tint); }
+tr.row { cursor: pointer; } @media (hover: hover) { tr.row:hover td { background: var(--tint); } }
+.spark-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.spark { border: 1px solid var(--line); background: var(--surface); padding: 8px 10px; min-width: 0; }
+.spark h4 { margin: 0; font: 400 14px var(--body); color: var(--muted); }
+.spark svg { width: 100%; height: auto; display: block; }
+.empty { border: 1px dashed var(--muted); padding: 14px; background: var(--surface); }
+/* today and session */
+.daynav { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.daynav button.arrow { flex: none; min-width: 44px; min-height: 44px; padding: 10px 0; font-size: 22px; line-height: 1; }
+.daynav #t-today, .daynav #s-today { flex: none; padding: 10px 12px; }
+.datepick { position: relative; flex: 1 1 0; min-width: 0; display: flex; }
+.datepick { align-items: center; justify-content: center; min-height: 44px; background: var(--surface); color: var(--fg); border: 1px solid var(--fg); }
+.datepick:has(input:disabled) { opacity: .5; }
+.datepick:focus-within { outline: 3px solid var(--warn); outline-offset: 2px; }
+.datepick .datetext { padding: 10px 4px; font-size: 15px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The real date input lies over the text, transparent, so a tap lands on it and the browser opens its picker. */
+.datepick input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; z-index: 1; cursor: pointer; }
+/* Chrome opens its picker only from the calendar indicator; stretch it, invisible, over the whole input so a click anywhere hits it, also in a cross-origin frame. */
+.datepick input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.ticks { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); background: var(--surface); }
+.ticks li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-bottom: 1px solid var(--line); padding-right: 12px; }
+.ticks li:last-child { border-bottom: 0; }
+.ticks .how { flex: 1 0 100%; margin: 0; padding: 0 12px 10px 52px; color: var(--muted); font-size: 0.9em; }
+.plank-tools { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 12px 12px 52px; }
+.plank-tools .field { display: flex; align-items: center; gap: 8px; }
+.plank-tools input { min-height: 44px; width: 96px; }
+.plank-tools button { min-height: 44px; min-width: 88px; }
+.squat-tools { align-items: center; } /* same indent and inline label as the plank row */
+.squat-tools p { flex: 1 0 100%; margin: 0; }
+
+.squat-tools [hidden] { display: none; }
+.squat-tools button { min-height: 44px; min-width: 56px; padding: 10px 12px; }
+.sq-list { display: grid; gap: 8px; margin-bottom: 8px; }
+.sq { border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; overflow-wrap: anywhere; }
+.sq h5 { margin: 0 0 4px; font-size: 1em; }
+.sq p { margin: 0 0 2px; }
+.addbox { margin: 0 0 12px; }
+.addbox > button { min-height: 44px; min-width: 88px; }
+.add-panel { margin-top: 8px; border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; }
+.add-panel[hidden] { display: none; }
+.add-group h4 { margin: 8px 0 6px; font-size: 1em; }
+.ticks .tag.added { flex: none; margin-left: 0; color: var(--muted); border-color: var(--muted); }
+.ticks .rm { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 0; height: 18px; padding: 0 4px; margin-left: 6px;
+  background: transparent; color: var(--muted); border: 1px solid var(--muted); line-height: 1; }
+.ticks .rm::after { content: ''; position: absolute; inset: -12px -10px; } /* a larger tap area than the icon */
+@media (hover: hover) { .ticks .rm:hover:not(:disabled) { background: transparent; color: var(--danger); border-color: var(--danger); } }
+.ticks .rm:disabled { opacity: .5; }
+.ticks .last { flex: 1 0 100%; margin: 0; padding: 0 12px 6px 52px; color: var(--muted); font-size: 0.9em; }
+.ticks .picks { flex: 1 0 100%; padding: 0 12px 10px 52px; }
+.note-tools { flex: 1 0 100%; padding: 0 12px 12px 52px; }
+.note-tools label { display: block; margin-bottom: 4px; }
+.note-tools textarea { min-height: 70px; width: 100%; }
+/* The dock: a small fixed bar at the bottom with the tools of the current view. */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--shell); color: var(--on-shell); border-top: 1px solid var(--shell-line);
+  padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px), calc((100% - 880px) / 2)); padding-right: max(16px, env(safe-area-inset-right, 0px), calc((100% - 880px) / 2)); }
+.dock[hidden], .dock-bar[hidden] { display: none; }
+.dock-bar { display: flex; align-items: center; gap: 8px; }
+.dock-bar button, .dock-bar a.btn { margin: 0; min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.dock-bar a.btn { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; padding-inline: 6px; }
+@media (max-width: 360px) { .dock-bar a.btn { font-size: 13px; padding-inline: 4px; } .dock { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); } }
+body.has-dock .wrap { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+#sw-copied { font-size: 13px; color: var(--on-shell-muted); }
+dialog#sw { border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 16px 20px 20px; width: min(92vw, 360px); text-align: center; }
+dialog#sw::backdrop { background: rgba(0, 0, 0, .55); }
+dialog#sw h2 { border-top: 0; padding-top: 0; margin-bottom: 8px; font-size: 20px; }
+.sw-digits { font-size: 72px; font-weight: 700; line-height: 1.1; }
+.sw-digits.lead { color: var(--muted); }
+.sw-secs { margin: 0 0 12px; color: var(--muted); }
+.sw-btns { display: flex; gap: 8px; justify-content: center; }
+.sw-btns button { flex: 1 1 0; }
+.sw-btns button[hidden] { display: none; }
+.sw-hint { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.sw-foot { margin-top: 12px; }
+.sw-foot button { width: 100%; }
+.ticks li > label { display: flex; align-items: center; gap: 12px; flex: 1 1 200px; min-height: 52px; padding: 8px 12px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.ticks input[type="checkbox"] { width: 28px; min-height: 28px; height: 28px; flex: none; padding: 0; accent-color: var(--accent); }
+.ticks a { color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
+.ticks li.collapsed > :not(label):not(.tag):not(.rm):not(.fold) { display: none; }
+.ticks .fold { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; width: 32px; padding: 0; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.ticks .fold svg { transition: transform .15s; }
+.ticks .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media (hover: hover) { .ticks .fold:hover:not(:disabled) { background: var(--tint); color: var(--fg); border-color: var(--muted); } }
+.feel { background: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; border: 0; padding: 0; margin: 0; }
+.feel label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; border: 1px solid var(--fg); background: var(--bg); font: 500 20px var(--mono); cursor: pointer; }
+.feel input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; cursor: pointer; }
+.feel label:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); }
+.lab { font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-width: 48px; min-height: 48px; padding: 8px 14px; background: var(--surface); color: var(--fg); border: 1px solid var(--fg); font: 500 17px var(--mono); }
+.chip[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border: 3px solid var(--on-accent); font-weight: 700; }
+@media (hover: hover) {
+  button:hover:not(:disabled) { background: var(--accent-fill-hover); }
+  a.btn:hover { background: var(--accent-fill-hover); }
+  .chip:hover:not(:disabled) { background: var(--tint); color: var(--fg); }
+  .chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-fill); color: var(--on-accent); }
+}
+.symrow { margin: 0 0 8px; } .symrow .lab { display: block; margin-bottom: 4px; }
+.chips.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.chips.results .chip { font-family: var(--body); font-weight: 700; }
+.routeli { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; overflow-wrap: anywhere; }
+.routeli .routetext { flex: 1 1 auto; min-width: 0; }
+.routeli .rl1 { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.routeli .rl2 { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; }
+.dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--c); background: transparent; }
+.dot.lead { background: var(--c); }
+.dot.attempt { --c: var(--r-attempt); } .dot.RP { --c: var(--r-redpoint); } .dot.FL { --c: var(--r-flash); } .dot.OS { --c: var(--r-onsight); }
+.rep { color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
+.routeli > button { flex: none; min-height: 44px; }
+.trbox { border: 1px solid var(--line); background: var(--surface); padding: 12px; margin: 0 0 12px; }
+.trbox textarea { min-height: 96px; }
+.trchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .trchips:empty { display: none; }
+.tchip { display: inline-flex; align-items: center; border: 1px solid var(--fg); background: var(--surface); font: 500 15px var(--body); max-width: 100%; }
+.tchip .tl { padding: 6px 2px 6px 12px; overflow-wrap: anywhere; }
+.tchip button { flex: none; min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: var(--fg); border: 0; font-size: 16px; }
+.trbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.trresults { list-style: none; margin: 8px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; border: 1px solid var(--line); }
+.trresults[hidden] { display: none; }
+.trresults li.empty { padding: 12px; }
+.trresults li { border-bottom: 1px solid var(--line); } .trresults li:last-child { border-bottom: 0; }
+.trresults li button { display: block; width: 100%; text-align: left; background: var(--surface); color: var(--fg); font: 500 15px var(--body); padding: 8px 12px; min-height: 48px; border: 0; overflow-wrap: anywhere; }
+.trresults .rmeta { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+@media (hover: hover) { .trresults li button:hover { background: var(--tint); } }
+.improw { flex-wrap: wrap; }
+.improw .routetext { flex: 1 1 140px; }
+.improw .impres { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 6px; }
+.imptick { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-right: 4px; font-size: 14px; }
+.imptick input { width: 24px; min-height: 24px; height: 24px; margin: 0; padding: 0; }
+.rl-saved { font-size: 13px; font-weight: 400; color: var(--muted); }
+.rawwall { font-style: italic; }
+.dot.none { --c: var(--muted); }
+.recent { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--line); background: var(--surface); }
+.recent li.empty { border: 0; padding: 12px; }
+.recent li { border-bottom: 1px solid var(--line); } .recent li:last-child { border-bottom: 0; }
+.recent li:not(.routeli) > button { display: block; width: 100%; text-align: left; background: var(--surface); color: var(--fg); font: 400 15px var(--body); padding: 10px 12px; min-height: 48px; overflow-wrap: anywhere; }
+@media (hover: hover) { .recent li:not(.routeli) > button:hover { background: var(--tint); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* --- This guide only: layout of the guide itself. The element rules above are copied from the page. --- */
+.sg-wrap { max-width: 1120px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+.sg-head { padding-bottom: 8px; }
+.sg-bar { margin: 12px 0; }
+.sg-index { columns: 2 220px; margin-top: 8px; }
+.sg-el { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 28px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.sg-el h3 { margin-top: 0; }
+.sg-note { min-width: 0; }
+.sg-note p, .sg-note ul { font-size: 15px; }
+.sg-tok { color: var(--muted); }
+.demo { min-width: 0; }
+@media (min-width: 900px) {
+  .sg-el { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); align-items: start; }
+  .sg-el .demo { grid-column: 1; grid-row: 1; }
+  .sg-el .sg-note { grid-column: 2; grid-row: 1; }
+}
+/* demos: the nav and the dock sit in the flow, not fixed to the screen */
+.demo nav.top { position: static; margin-bottom: 8px; padding-left: 16px; padding-right: 16px; }
+.demo .dock { position: static; padding-left: 16px; padding-right: 16px; }
+.demo dialog { position: static; }
+.sg-box { padding: 10px 12px; margin: 0 0 8px; }
+.sg-sw { display: inline-block; width: 48px; height: 24px; border: 1px solid var(--fg); vertical-align: middle; }
+.sg-font { font-size: 18px; }
+.sg-tt td { vertical-align: middle; }
+.sg-tt code { font-size: 13px; }
+code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+.hint { font-size: 13px; color: var(--muted); }
+/* Look: Elevated Airy (applied). Borderless floating surfaces, generous radii, soft shadows, pill buttons and chips. The tokens above do not change. The nav keeps the rounded box main selector (8px, filled when active) and the underline in the sub row. This block follows the end of app/src/style.css. */
+h2 { border-top: 0; padding-top: 0; letter-spacing: -0.02em; }
+nav.top { position: sticky; top: 8px; margin: 8px max(8px, calc((100% - 880px) / 2)) 0; border: 0; border-radius: 20px; padding: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
+nav.top .row.main { padding-bottom: 8px; }
+nav.top .row.sub { border-top-color: color-mix(in srgb, var(--shell-line) 50%, transparent); }
+button, a.btn { border-radius: 999px; padding: 10px 22px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-fill) 32%, transparent); }
+button.ghost { border: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+.chip { border: 0; border-radius: 999px; padding: 8px 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.chip[aria-pressed="true"] { border: 0; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
+.chip .swatch { display: inline-block; vertical-align: -1px; margin-right: 8px; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); flex-shrink: 0; }
+.chip .swatch.split { background: linear-gradient(135deg, var(--sw1) 50%, var(--sw2) 50%); }
+.stat, .recent, .hcard, fieldset, .scroll { border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+.routeli { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); padding: 12px 16px; }
+.hmeter li { border-radius: 999px; }
+input, select, textarea { border: 0; border-radius: 12px; padding: 10px 14px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.08); }
+th, td { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); padding: 12px 14px; }
+.tech, .ex, details.dr, ul.lgrid > li.lcard, .ticks, .chart, .add-panel, .empty, .notice, .datepick { border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+.notice { box-shadow: 0 6px 20px rgba(0,0,0,0.06), inset 0 0 0 1px var(--warn); }
+.empty { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 60%, transparent); }
+details.dr { overflow: hidden; }
+details.dr .dr-desc, details.dr .dr-check { border-top-color: color-mix(in srgb, var(--line) 50%, transparent); }
+.ticks li, .recent li { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); }
+.ticks li:last-child, .recent li:last-child { border-bottom: 0; }
+.ticks, .recent { overflow: hidden; }
+ul.lgrid h4 { border-bottom-color: color-mix(in srgb, var(--line) 50%, transparent); }
+.tag, .mark, .ntag { border-radius: 999px; }
+.ticks .rm { border-radius: 999px; }
+.feel label { border: 0; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); background: var(--surface); }
+.feel label:has(input:checked) { background: var(--accent-fill); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
+.datepick input { box-shadow: none; border-radius: 0; }
+.ticks input[type="checkbox"], .routeli label.rchk input[type="checkbox"] { box-shadow: none; }
+tr.row:hover td { background: var(--tint); }
+ol.timeline { border-left-color: color-mix(in srgb, var(--line) 70%, transparent); }
+.routeli > button.rsel { box-shadow: none; border-radius: 12px; }
+.ticks .rm, .routeli > button.rsel { box-shadow: none; }
+/* Ring, legend and flat table in a card: the user's decisions of 2026-12-18 (L4, L7, L8). */
+.chip { box-shadow: 0 2px 8px rgba(0,0,0,0.07), inset 0 0 0 1px var(--muted); }
+.feel label { box-shadow: 0 2px 8px rgba(0,0,0,0.07), inset 0 0 0 1px var(--muted); }
+.feel label:has(input:checked) { box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
+.chip[aria-pressed="true"] { box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent); }
+input, select, textarea { box-shadow: inset 0 0 0 1px var(--muted), inset 0 1px 3px rgba(0,0,0,0.08); }
+input[type="checkbox"], input[type="radio"], .datepick input { box-shadow: none; }
+fieldset > legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font: 600 16px/1.3 var(--display); }
+fieldset > legend + * { clear: both; }
+:is(.tech, .ex, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll { border-radius: 0; box-shadow: none; background: transparent; }
+:is(.tech, .ex, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div class="sg-wrap">
+<header class="sg-head">
+  <h1>Style guide</h1>
+  <p class="lede">The look of the app, Elevated Airy: <code>app/src/style.css</code>. Each element shows with its name, tokens and rule next to it. The rules that tests check are in <code>scenarios/style.md</code> (L1 to L11). This page is a lookup page; it is not part of the app build.</p>
+  <p class="sg-bar"><button type="button" class="ghost mini" id="sg-theme" aria-pressed="false">Theme: follows the system</button></p>
+  <ul class="plain sg-index" aria-label="Contents">
+    <li><a href="#colours">Colours</a></li><li><a href="#type">Fonts and type scale</a></li><li><a href="#rules">Spacing, radius and surface rules</a></li>
+    <li><a href="#nav">Navigation</a></li><li><a href="#buttons">Buttons</a></li><li><a href="#chips">Chips</a></li><li><a href="#dots">Result dots</a></li>
+    <li><a href="#cards">Cards and blocks</a></li><li><a href="#status">Status colours</a></li><li><a href="#datebar">Date bar</a></li><li><a href="#dock">Bottom dock</a></li>
+    <li><a href="#forms">Forms and inputs</a></li><li><a href="#ticks">Tick list</a></li><li><a href="#tables">Tables</a></li><li><a href="#schedule-tables">Schedule tables</a></li><li><a href="#pyramid">Grade pyramid chart</a></li>
+    <li><a href="#timeline">Health timeline</a></li><li><a href="#steps">Side quest step cards</a></li><li><a href="#ring">Focus ring</a></li><li><a href="#misc">Other elements</a></li>
+  </ul>
+</header>
+
+<h2 id="colours">Colours</h2>
+<p>Every colour is a custom property on <code>:root</code>. The light values are the default. The dark values apply when the system asks for dark (<code>prefers-color-scheme</code>), or when <code>data-theme="dark"</code> is set; <code>data-theme="light"</code> forces light. A component never writes a hex value: it names a token. The swatch below each token shows the live value of the active theme.</p>
+<div class="sg-tokens"><h3>Surface and text</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--bg</code></td><td><span class="sg-sw" style="background:var(--bg)"></span></td><td><code>#f5f7fa</code></td><td><code>#1a1a1a</code></td><td>Page background; field fill; header of a week block.</td></tr><tr><td><code>--surface</code></td><td><span class="sg-sw" style="background:var(--surface)"></span></td><td><code>#ffffff</code></td><td><code>#242424</code></td><td>Cards, tables, chips, banners, dialog.</td></tr><tr><td><code>--fg</code></td><td><span class="sg-sw" style="background:var(--fg)"></span></td><td><code>#1a1a1a</code></td><td><code>#f5f7fa</code></td><td>Text; the 1px borders that remain (dashed draft, dialog, week block).</td></tr><tr><td><code>--muted</code></td><td><span class="sg-sw" style="background:var(--muted)"></span></td><td><code>#69707e</code></td><td><code>#8d94a2</code></td><td>Secondary text; field and chip ring; attempt bars; empty-block border.</td></tr><tr><td><code>--line</code></td><td><span class="sg-sw" style="background:var(--line)"></span></td><td><code>#d9dee5</code></td><td><code>#3a3d42</code></td><td>Hairlines inside surfaces (at 50%); timeline line; the borders that remain.</td></tr></tbody></table></div><h3>Accent</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--accent</code></td><td><span class="sg-sw" style="background:var(--accent)"></span></td><td><code>#357a7d</code></td><td><code>#41c7c7</code></td><td>Links, ticks, done steps, check boxes, sparkline.</td></tr><tr><td><code>--accent-fill</code></td><td><span class="sg-sw" style="background:var(--accent-fill)"></span></td><td><code>#41c7c7</code></td><td><code>#41c7c7</code></td><td>Button fill, current nav group, pressed chip, timeline dot.</td></tr><tr><td><code>--accent-fill-hover</code></td><td><span class="sg-sw" style="background:var(--accent-fill-hover)"></span></td><td><code>#4d989b</code></td><td><code>#4d989b</code></td><td>Button hover.</td></tr><tr><td><code>--on-accent</code></td><td><span class="sg-sw" style="background:var(--on-accent)"></span></td><td><code>#10312f</code></td><td><code>#10312f</code></td><td>Text on --accent-fill.</td></tr><tr><td><code>--tint</code></td><td><span class="sg-sw" style="background:var(--tint)"></span></td><td><code>#e5f8f8</code></td><td><code>#163030</code></td><td>Hover rows, test day, tail, tags, drill check.</td></tr></tbody></table></div><h3>Shell (nav and dock)</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--shell</code></td><td><span class="sg-sw" style="background:var(--shell)"></span></td><td><code>#242424</code></td><td><code>#0f0f0f</code></td><td>Background of the nav and the dock.</td></tr><tr><td><code>--shell-lighter</code></td><td><span class="sg-sw" style="background:var(--shell-lighter)"></span></td><td><code>#2e2e2e</code></td><td><code>#1f1f1f</code></td><td>Nav link hover.</td></tr><tr><td><code>--shell-line</code></td><td><span class="sg-sw" style="background:var(--shell-line)"></span></td><td><code>#5c6069</code></td><td><code>#3a3d42</code></td><td>Borders of the nav and the dock.</td></tr><tr><td><code>--on-shell</code></td><td><span class="sg-sw" style="background:var(--on-shell)"></span></td><td><code>#f5f7fa</code></td><td><code>#f5f7fa</code></td><td>Text on the shell.</td></tr><tr><td><code>--on-shell-muted</code></td><td><span class="sg-sw" style="background:var(--on-shell-muted)"></span></td><td><code>#8d94a2</code></td><td><code>#8d94a2</code></td><td>Inactive sub nav links; dock status text.</td></tr></tbody></table></div><h3>Status</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--ok</code></td><td><span class="sg-sw" style="background:var(--ok)"></span></td><td><code>#2e7d4f</code></td><td><code>#6cc28f</code></td><td>Good text; ok health card; ok zone dot.</td></tr><tr><td><code>--warn</code></td><td><span class="sg-sw" style="background:var(--warn)"></span></td><td><code>#a3620a</code></td><td><code>#e0a447</code></td><td>Focus ring; warn zone dot; the colour of --tr.</td></tr><tr><td><code>--caution</code></td><td><span class="sg-sw" style="background:var(--caution)"></span></td><td><code>#f2c200</code></td><td><code>#e6c34a</code></td><td>Fill of a caution health card (yellow).</td></tr><tr><td><code>--caution-ink</code></td><td><span class="sg-sw" style="background:var(--caution-ink)"></span></td><td><code>#1a1a1a</code></td><td><code>#e6c34a</code></td><td>Text of a caution card (light: dark ink; dark: yellow).</td></tr><tr><td><code>--on-caution</code></td><td><span class="sg-sw" style="background:var(--on-caution)"></span></td><td><code>#1a1a1a</code></td><td><code>#151515</code></td><td>Text on the caution fill.</td></tr><tr><td><code>--alert-orange</code></td><td><span class="sg-sw" style="background:var(--alert-orange)"></span></td><td><code>#a14a08</code></td><td><code>#f09a4a</code></td><td>Fill of an alert health card.</td></tr><tr><td><code>--on-status</code></td><td><span class="sg-sw" style="background:var(--on-status)"></span></td><td><code>#ffffff</code></td><td><code>#151515</code></td><td>Text on an ok, alert or danger fill.</td></tr><tr><td><code>--danger</code></td><td><span class="sg-sw" style="background:var(--danger)"></span></td><td><code>#b3261e</code></td><td><code>#ef6b6b</code></td><td>Error text; danger health card; delete hover.</td></tr></tbody></table></div><h3>Calendar (derived for the page, not in the desk)</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--today</code></td><td><span class="sg-sw" style="background:var(--today)"></span></td><td><code>#f6e7c8</code></td><td><code>#3a2e14</code></td><td>Background of today in a week block.</td></tr><tr><td><code>--holiday</code></td><td><span class="sg-sw" style="background:var(--holiday)"></span></td><td><code>#eceff3</code></td><td><code>#2b2d31</code></td><td>Background of a holiday; drill description.</td></tr></tbody></table></div><h3>Chart</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--os</code></td><td><span class="sg-sw" style="background:var(--os)"></span></td><td><code>#1b4a4d</code></td><td><code>#41c7c7</code></td><td>Onsight bars.</td></tr><tr><td><code>--fl</code></td><td><span class="sg-sw" style="background:var(--fl)"></span></td><td><code>#357a7d</code></td><td><code>#4d989b</code></td><td>Flash bars; a step in rotation.</td></tr><tr><td><code>--rp</code></td><td><span class="sg-sw" style="background:var(--rp)"></span></td><td><code>#7fd6d6</code></td><td><code>#2b6568</code></td><td>Redpoint bars.</td></tr><tr><td><code>--tr</code></td><td><span class="sg-sw" style="background:var(--tr)"></span></td><td><code>var(--warn)</code></td><td><code>var(--warn)</code></td><td>Top-rope bars; note border; next test date. Equals --warn.</td></tr></tbody></table></div><h3>Result dots</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--r-attempt</code></td><td><span class="sg-sw" style="background:var(--r-attempt)"></span></td><td><code>#2f6fd6</code></td><td><code>#6aa0ff</code></td><td>Attempt dot.</td></tr><tr><td><code>--r-redpoint</code></td><td><span class="sg-sw" style="background:var(--r-redpoint)"></span></td><td><code>#d33a2c</code></td><td><code>#ff6b5e</code></td><td>Redpoint dot.</td></tr><tr><td><code>--r-flash</code></td><td><span class="sg-sw" style="background:var(--r-flash)"></span></td><td><code>#d9a400</code></td><td><code>#ffd54a</code></td><td>Flash dot.</td></tr><tr><td><code>--r-onsight</code></td><td><span class="sg-sw" style="background:var(--r-onsight)"></span></td><td><code>#1a9e9e</code></td><td><code>#41c7c7</code></td><td>Onsight dot.</td></tr></tbody></table></div><h3>Fonts</h3><div class="scroll"><table class="sg-tt"><thead><tr><th>Token</th><th>Now</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody><tr><td><code>--display</code></td><td><span class="sg-font" style="font-family:var(--display)">Aa 12</span></td><td><code>"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif</code></td><td><code>undefined</code></td><td>Headings.</td></tr><tr><td><code>--body</code></td><td><span class="sg-font" style="font-family:var(--body)">Aa 12</span></td><td><code>"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif</code></td><td><code>undefined</code></td><td>Text, buttons, nav.</td></tr><tr><td><code>--mono</code></td><td><span class="sg-font" style="font-family:var(--mono)">Aa 12</span></td><td><code>"JetBrains Mono", ui-monospace, Consolas, monospace</code></td><td><code>undefined</code></td><td>Numbers, dates, inputs, chips.</td></tr></tbody></table></div></div>
+
+<h2 id="type">Fonts and type scale</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Font families</h3>
+    <p><code>--display</code>: headings h1 to h4. <code>--body</code>: text, buttons, nav. <code>--mono</code>: numbers, dates, inputs, chips with codes, tags.</p>
+    <p>The page loads Bricolage Grotesque (600), Atkinson Hyperlegible (400, 700) and JetBrains Mono (400) from Google Fonts. This guide loads no font: it shows the fallbacks (Segoe UI, system-ui, ui-monospace).</p></div>
+  <div class="demo">
+    <p style="font-family:var(--display);font-size:20px;margin:0 0 6px">Display: Bricolage Grotesque</p>
+    <p style="font-family:var(--body);font-size:20px;margin:0 0 6px">Body: Atkinson Hyperlegible</p>
+    <p style="font-family:var(--mono);font-size:20px;margin:0">Mono: 2026-12-14 5c+ 0:45</p></div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Type scale</h3>
+    <p>Body is 16px with a 1.5 line height. No heading has a rule above it. h3 and h4 are muted; h3 is uppercase. Numbers use <code>.num</code>: mono with tabular figures. Wide tables and chips keep 15px or more; hints and marks go down to 12px.</p>
+    <p>The first thing on a view is its title, <code>h1.view-title</code>: 24px, weight 600, display font, letter spacing -0.02em, no rule above it (L3). A section heading inside a view, such as a Fitness exercise type, is small, muted and uppercase.</p></div>
+  <div class="demo">
+    <h1>h1 600 clamp(28px, 6vw, 40px) display</h1>
+    <h2 style="margin-top:12px">h2 600 24px display</h2>
+    <h3>h3 600 16px display, uppercase, .06em</h3>
+    <h4>h4 600 14px display, .04em</h4>
+    <p>p 400 16px body</p>
+    <p class="hint" style="font-size:13px;color:var(--muted)">hint 13px muted</p>
+    <p><span class="num" style="font-size:26px;font-weight:500">26</span> stat figure: mono 26px, weight 500</p>
+    <p><span class="mark">proposed</span> mark: 12px body, muted, 1px border, pill</p>
+    <p><span class="tag">TODAY</span> tag: mono 11px, 1px border in <code>--fg</code>, pill</p>
+  </div>
+</div>
+
+<h2 id="rules">Spacing, radius and surface rules</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Rules</h3>
+    <ul class="plain">
+      <li>One column, 880px at most, centred. Gutter 16px (8px under 400px). The nav and the dock keep the same column.</li>
+      <li>Gaps: 4px (nav rows, results), 6px, 8px (chips, button rows), 12px (action rows, stacked blocks), 14px (field grids), 16px (card grids), 24px (columns).</li>
+      <li>Surfaces float: <code>--surface</code> fill, no border, 18px radius, a soft shadow (<code>0 6px 20px</code>, black at 6%). The floating nav has 20px, inputs 12px. Hairlines inside a surface (table rows, list rows, a rule below a title) use <code>--line</code> at 50%.</li>
+      <li>Controls are pills (999px radius): buttons, chips, the feel scale, tags, marks, health meter cells. Buttons and the feel scale have no border. A chip is also borderless; see the ring rule below. A button has a shadow in <code>--accent-fill</code> at 32%; a chip, ghost button and feel cell a shadow in black at 7 to 8%; a pressed chip a shadow in <code>--accent-fill</code> at 40%. Inputs have no border.</li>
+      <li>Ring (L4): input, select, textarea and an unpressed chip have a 1px inset ring in <code>--muted</code>, in both themes, so the edge shows on <code>--surface</code> and on <code>--bg</code>. A pressed chip has no ring: the accent fill marks it.</li>
+      <li>A table inside a card is flat: no radius, shadow or fill, and its rows keep their hairlines (L8). A table directly on the page keeps the card surface.</li>
+      <li>Exceptions: main nav links keep the rounded box (8px radius, filled when active, not a pill); the sub nav keeps its underline; dots and timeline points are 50%.</li>
+      <li>An empty block (<code>.empty</code>) and a notice (<code>.notice</code>) keep a 1px inset line, because the line carries their meaning: <code>--muted</code> at 60% for empty, <code>--warn</code> for a notice. A draft (<code>.ex.draft</code>) keeps its dashed border and muted text.</li>
+      <li>Touch targets: 44px for buttons, inputs and nav links; 48px for chips; 52px for tick rows; 40px for dock buttons and the sub nav; 32px for mini buttons.</li>
+    </ul></div>
+  <div class="demo">
+    <div class="sg-box" style="border:0;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,0.06);background:var(--surface)">Surface: no border, 18px radius, soft shadow</div>
+    <div class="sg-box" style="border:0;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.07);background:var(--surface)">Control: pill, soft shadow (chip)</div>
+    <div class="sg-box" style="border:0;border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--muted) 60%, transparent);background:var(--surface)">1px inset --muted at 60% (empty)</div>
+    <div class="sg-box" style="border:0;border-radius:999px;box-shadow:0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent);background:var(--accent-fill);color:var(--on-accent);font-weight:700">Pressed chip: --accent-fill, no border, accent shadow</div>
+    <div class="sg-box" style="border-left:4px solid var(--tr);background:var(--surface)">4px left --tr (note)</div>
+    <div class="sg-box" style="border:0;font:600 24px/1.2 var(--display);letter-spacing:-0.02em">View title: no rule above</div>
+  </div>
+</div>
+
+<h2 id="nav">Navigation</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Two-row nav</h3>
+    <p>Class <code>nav.top</code>. A floating bar, sticky 8px from the top, on <code>--shell</code>: no border, 20px radius, 12px padding, a shadow (<code>0 10px 28px</code>, black at 14%), 8px side margin inside the column. With a device safe area the bar sits 8px below it, and the side margins are at least the side insets (L2). The top row holds the four groups. The group of the current view has <code>.in-group</code>: <code>--accent-fill</code> fill, <code>--on-accent</code> text. The second row shows the views of that group under a hairline (<code>--shell-line</code> at 50%). Main links are rounded boxes (8px radius), not pills.</p>
+    <p>The current view link has <code>aria-current="page"</code> and an underline of 3px in <code>--accent-fill</code>; its text is <code>--on-shell</code>, others are <code>--on-shell-muted</code>. Main links are 16px bold; sub links 14px, weight 600. The underline stays under the active sub link; the sub row has no pill. Hover (pointer devices only) uses <code>--shell-lighter</code>. Under 400px the fonts shrink to 12px and 13px.</p>
+    <p class="sg-tok">Tokens: --shell, --shell-lighter, --shell-line, --on-shell, --on-shell-muted, --accent-fill, --on-accent.</p></div>
+  <div class="demo">
+    <nav class="top" aria-label="Views (example: Log group, Today)">
+      <div class="row main"><a href="#nav" data-group="profile">Basecamp</a><a href="#nav" data-group="plan">Plan</a><a href="#nav" class="in-group" data-group="log">Log</a><a href="#nav" data-group="exercises">Catalog</a></div>
+      <div class="row sub" data-group="log"><a href="#nav">Measure</a><a href="#nav" aria-current="page">Today</a><a href="#nav">Session</a><a href="#nav">Training</a></div>
+    </nav>
+    <p class="hint" style="font-size:13px;color:var(--muted)">Example: the Log group, view Today.</p>
+    <nav class="top" aria-label="Views (example: Basecamp group, Stats)">
+      <div class="row main"><a href="#nav" class="in-group" data-group="profile">Basecamp</a><a href="#nav" data-group="plan">Plan</a><a href="#nav" data-group="log">Log</a><a href="#nav" data-group="exercises">Catalog</a></div>
+      <div class="row sub" data-group="profile"><a href="#nav" aria-current="page">Stats</a><a href="#nav">Historical</a><a href="#nav">Profile</a></div>
+    </nav>
+  </div>
+</div>
+
+<h2 id="buttons">Buttons</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Button, ghost, mini, arrow, link button</h3>
+    <p><code>button</code>: <code>--accent-fill</code> fill, <code>--on-accent</code> text, bold 16px, 44px high, no border, pill (999px, 10px by 22px padding), a shadow in <code>--accent-fill</code>. Hover (pointer devices) uses <code>--accent-fill-hover</code>. Disabled: opacity .5.</p>
+    <p><code>button.ghost</code>: <code>--surface</code> fill, <code>--fg</code> text, no border, a soft black shadow. <code>button.mini</code>: 32px high, 13px. <code>button.arrow</code>: 44px wide, 22px glyph (date bar). <code>a.btn</code>: a link drawn as a button; in <code>.btn-row</code> the links share the width.</p>
+    <p class="sg-tok">Tokens: --accent-fill, --accent-fill-hover, --on-accent, --surface, --fg.</p></div>
+  <div class="demo">
+    <div class="btn-row" style="margin-bottom:12px"><button type="button">Save session</button><button type="button" class="ghost">Cancel</button><button type="button" disabled>Disabled</button></div>
+    <div class="btn-row" style="margin-bottom:12px"><button type="button" class="ghost mini" aria-pressed="false">Hide repeats</button><button type="button" class="ghost arrow" style="min-width:44px;font-size:22px;line-height:1;padding:10px 0">&lsaquo;</button><button type="button" class="ghost arrow" style="min-width:44px;font-size:22px;line-height:1;padding:10px 0">&rsaquo;</button></div>
+    <div class="btn-row"><a class="btn" href="#buttons" style="margin-top:0">Training Catalogue &rarr;</a><a class="btn" href="#buttons" style="margin-top:0">Fitness Catalogue &rarr;</a></div>
+  </div>
+</div>
+
+<h2 id="chips">Chips</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Chip, pressed chip</h3>
+    <p><code>button.chip</code> in <code>.chips</code> (flex, 8px gap, wraps). 48px high, mono 17px, <code>--surface</code> fill, pill, no border, a soft shadow and a 1px inset ring in <code>--muted</code>. Pressed (<code>aria-pressed="true"</code>): <code>--accent-fill</code> fill with <code>--on-accent</code> text, bold, and an accent shadow. The pressed chip shows the highlight colour only; it has no check mark, no border and no ring. Hover on a not pressed chip: <code>--tint</code>.</p>
+    <p>Used for focus, additions, intensity, grade, rope and repeat. The groups carry a <code>.lab</code> label (weight 500) and a <code>role="group"</code>.</p></div>
+  <div class="demo">
+    <span class="lab">Grade</span>
+    <div class="chips" role="group" aria-label="Grade (example)"><button type="button" class="chip" aria-pressed="false">5a</button><button type="button" class="chip" aria-pressed="true">5b</button><button type="button" class="chip" aria-pressed="false">5c</button><button type="button" class="chip" aria-pressed="false">6a</button></div>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Result chips</h3>
+    <p><code>.chips.results</code>: a grid with columns of at least 120px. The label font is the body font, bold. The result chips carry no colour; the colour of a result shows in the route list (see Result dots).</p></div>
+  <div class="demo">
+    <span class="lab">Result</span>
+    <div class="chips results" role="group" aria-label="Result (example)"><button type="button" class="chip" aria-pressed="false">Onsight</button><button type="button" class="chip" aria-pressed="false">Flash</button><button type="button" class="chip" aria-pressed="true">Redpoint</button><button type="button" class="chip" aria-pressed="false">Attempt</button></div>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Wall chips and hold colour chips</h3>
+    <p>A wall chip is a plain chip with a text label in mono. A hold colour chip shows a colour dot (<code>.swatch</code>, 14px, a 1px ring of <code>--fg</code> at 30%) before the name of the colour (for example "white/yellow"). A pair of colours shows a split dot, the first colour on the upper left half. The same pressed rule applies. The hex value of each colour dot is the first hex of that chip name in <code>data/import/mapping/8a.json</code> of the proof of concept (decision D162, settled). One chip is pressed at most.</p></div>
+  <div class="demo">
+    <span class="lab">Wall (optional)</span>
+    <div class="chips" role="group" aria-label="Wall (example)"><button type="button" class="chip" aria-pressed="false">sharma</button><button type="button" class="chip" aria-pressed="true">20m</button><button type="button" class="chip" aria-pressed="false">1450</button><button type="button" class="chip" aria-pressed="false">dak</button><button type="button" class="chip" aria-pressed="false">instructie wand</button></div>
+    <span class="lab" style="display:block;margin-top:12px">Hold colour (optional)</span>
+    <div class="chips" role="group" aria-label="Hold colour (example)"><button type="button" class="chip" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw:#FF0000"></span>red</button><button type="button" class="chip" aria-pressed="true"><span class="swatch" aria-hidden="true" style="--sw:#0000FF"></span>blue</button><button type="button" class="chip" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw:#32CD32"></span>green</button><button type="button" class="chip" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw:#76D2B6"></span>mint</button><button type="button" class="chip" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw:#FFFF00"></span>yellow</button><button type="button" class="chip" aria-pressed="false"><span class="swatch split" aria-hidden="true" style="--sw1:#FFFFFF;--sw2:#FFFF00"></span>white/yellow</button><button type="button" class="chip" aria-pressed="false"><span class="swatch split" aria-hidden="true" style="--sw1:#000000;--sw2:#FFFFFF"></span>black/white</button></div>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Chips as tabs</h3>
+    <p>A short switch between two panels of one area is a chip row with one chip pressed (<code>aria-pressed</code>). The unselected panel is hidden. Example: "Add" and "Import" in Session (decision D163, settled).</p></div>
+  <div class="demo">
+    <div class="chips" role="group" aria-label="Add routes (example)"><button type="button" class="chip" aria-pressed="true">Add</button><button type="button" class="chip" aria-pressed="false">Import</button></div>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Tag chip and mark</h3>
+    <p><code>.tchip</code>: a removable tag in a comment (1px <code>--fg</code> border, body 15px, a 44px remove button). <code>.tq-tag</code>: a small tag on <code>--tint</code>. <code>.mark</code>: a muted label such as "proposed".</p>
+    <p class="sg-tok">Tokens: --fg, --surface, --tint, --line, --muted.</p></div>
+  <div class="demo">
+    <div class="trchips" style="margin-top:0"><span class="tchip"><span class="tl">Heel hook</span><button type="button" aria-label="Remove tag">&#10005;</button></span><span class="tchip"><span class="tl">Flagging</span><button type="button" aria-label="Remove tag">&#10005;</button></span></div>
+    <p style="margin-top:12px"><span class="tq-tag" style="display:inline-block;margin:2px 4px 0 0;padding:0 8px;border:1px solid var(--line);background:var(--tint);color:var(--fg);font-size:13px">Silent feet</span><span class="mark">proposed</span></p>
+  </div>
+</div>
+
+<h2 id="dots">Result dots</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Dot</h3>
+    <p><code>.dot</code> is 16px round with a 3px ring in its colour. A lead route has a filled dot (<code>.lead</code>); a top-rope route has a hollow dot. The result sets the colour through <code>--c</code>.</p>
+    <ul class="plain"><li>Attempt: <code>--r-attempt</code> (blue).</li><li>Redpoint (RP): <code>--r-redpoint</code> (red).</li><li>Flash (FL): <code>--r-flash</code> (yellow).</li><li>Onsight (OS): <code>--r-onsight</code> (teal).</li><li>No result: <code>--muted</code> (<code>.dot.none</code>).</li></ul>
+    <p>A repeat shows the sign &#8635; in muted 18px after the grade. The route line is bold; its second line (<code>.rl2</code>) is 13px muted.</p></div>
+  <div class="demo">
+    <ul class="recent" style="margin:0">
+      <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot OS lead" role="img" aria-label="onsight, lead"></span><span>6a lead</span></span><span class="rl2">Blue Moon · 20m · blue</span></span><button type="button" class="ghost">Delete</button></li>
+      <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot FL" role="img" aria-label="flash, top-rope"></span><span>5c top-rope</span></span></span><button type="button" class="ghost">Delete</button></li>
+      <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot RP lead" role="img" aria-label="redpoint, lead"></span><span>6a+ lead</span><span class="rep" role="img" aria-label="repeat">&#8635;</span></span></span><button type="button" class="ghost">Delete</button></li>
+      <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot attempt" role="img" aria-label="attempt, top-rope"></span><span>6b top-rope</span></span></span><button type="button" class="ghost">Delete</button></li>
+      <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot none" role="img" aria-label="no result"></span><span>5a top-rope</span></span></span><button type="button" class="ghost">Delete</button></li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="cards">Cards and blocks</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Stat tiles</h3>
+    <p><code>.stats</code>: a 3 column grid (2 columns under 720px) of tiles, each a card surface on <code>--surface</code>. The figure is mono 26px; the caption is 14px muted.</p></div>
+  <div class="demo"><div class="stats">
+    <div class="stat"><b>Mar 2025</b><span>Start</span></div><div class="stat"><b>6a+</b><span>Highest: top-rope</span></div><div class="stat"><b>6a</b><span>Highest: lead</span></div>
+    <div class="stat"><b>214</b><span>Ascents logged</span></div><div class="stat"><b>62%</b><span>First sends (133 of 214)</span></div><div class="stat"><b>38%</b><span>Lead share (81 of 214)</span></div></div></div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Card, banner, empty block, note, tail</h3>
+    <ul class="plain">
+      <li><code>.lcard</code>, <code>.hcard</code>, <code>.spark</code>, <code>.sq</code>, <code>.trbox</code>, <code>.add-panel</code>: card surface (no border, 18px radius, soft shadow) on <code>--surface</code>, 8 to 14px padding.</li>
+      <li><code>.banner</code>: 1px <code>--muted</code> line on <code>--surface</code>; states a fact about the view (for example the plan of a day).</li>
+      <li><code>.empty</code>: 1px inset <code>--muted</code> line at 60%, rounded; says that nothing is there yet.</li>
+      <li><code>.note</code>: 4px left border in <code>--tr</code>.</li>
+      <li><code>.tail</code>: 1px <code>--line</code> border on <code>--tint</code>.</li>
+      <li><code>.prov</code>: muted italic text for a source or caveat line.</li>
+    </ul></div>
+  <div class="demo">
+    <p class="banner">Plan for 14 Dec: climbing, habits, micro exercises.</p>
+    <p class="empty" style="margin:0 0 12px">No stats yet. They appear here once routes are logged.</p>
+    <p class="note">A note: a caveat next to a block.</p>
+    <div class="tail" style="margin-top:0">A tail: the closing text of a block, on --tint.</div>
+    <p class="prov" style="margin-top:12px">Source line: muted italic.</p>
+    <div class="spark" style="margin-top:12px"><h4>Dead hang (s)</h4><svg viewBox="0 0 240 64" focusable="false"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="10,50 80,38 150,30 230,14"/><circle cx="10" cy="50" r="3.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1"/><circle cx="80" cy="38" r="3.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1"/><circle cx="150" cy="30" r="3.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1"/><circle cx="230" cy="14" r="3.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1"/></svg></div>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Week block and day cell</h3>
+    <p><code>.week</code>: a block with a 1px <code>--line</code> border (unchanged) with a header on <code>--bg</code> and a 7 column grid of days. Under 720px the days stack, each with a 92px date column. A day on a test date has <code>--tint</code> (<code>.is-test</code>); a holiday has <code>--holiday</code>; today has <code>--today</code> and a 3px inset <code>--tr</code> outline plus the tag TODAY.</p>
+    <p class="sg-tok">Tokens: --line, --surface, --bg, --tint, --holiday, --today, --tr.</p></div>
+  <div class="demo">
+    <div class="week"><header><b>Week 3 (A)</b><span>13 Dec to 19 Dec</span></header>
+      <div class="days">
+        <div class="day"><h4>Sun 13 Dec</h4><ul><li>Rest</li></ul></div>
+        <div class="day is-today" aria-current="date"><h4>Mon 14 Dec<span class="tag">TODAY</span></h4><ul><li>Climbing</li><li>Plank</li></ul></div>
+        <div class="day is-test"><h4>Tue 15 Dec</h4><ul><li>Test day</li></ul></div>
+        <div class="day is-holiday"><h4>Wed 16 Dec</h4><ul><li>Holiday</li></ul></div>
+        <div class="day"><h4>Thu 17 Dec</h4><ul><li>Climbing</li></ul></div>
+        <div class="day"><h4>Fri 18 Dec</h4><ul><li>Fitness</li></ul></div>
+        <div class="day"><h4>Sat 19 Dec</h4><ul><li>Rest</li></ul></div>
+      </div></div>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Catalogue entry card</h3>
+    <p>The catalogue pages use bigger cards: <code>.tech</code> (card surface, 16px padding, 20px from 600px wide) and <code>.ex</code> (a fitness exercise). A draft exercise (<code>.ex.draft</code>) has a dashed border and muted text. Drill details (<code>.dr</code>) open as a card with a description on <code>--holiday</code> and a check on <code>--tint</code>.</p></div>
+  <div class="demo">
+    <article class="ex"><h4>Plank <span class="mark">proposed</span></h4><p class="meta">Core</p><div class="scroll"><table><thead><tr><th>Week</th><th class="n">Seconds</th></tr></thead><tbody><tr><th>1</th><td class="n">30</td></tr><tr><th>2</th><td class="n">40</td></tr></tbody></table></div><p><b>How:</b> Hold a straight line from head to heels.</p><p><b>Stop:</b> The hips sag.</p></article>
+    <article class="ex draft"><h4>Slow lowering <span class="mark">proposed</span></h4><p><b>How:</b> A draft exercise: dashed border, muted text.</p></article>
+    <div class="card" style="border:1px solid var(--line)"><div style="background:var(--holiday);color:var(--fg);padding:12px 16px">Drill description on --holiday.</div><div style="background:var(--tint);color:var(--fg);padding:12px 16px;border-top:1px solid var(--line)">Check: on --tint.</div></div>
+  </div>
+</div>
+
+<h2 id="status">Status colours</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Text and zone status</h3>
+    <p>Status text: <code>.good</code> uses <code>--ok</code>; <code>.err</code> uses <code>--danger</code>. Save results show next to a button in a <code>role="status"</code> line. <code>.zone</code> is a 10px dot: <code>--ok</code>, <code>--warn</code> or <code>--danger</code>.</p>
+    <p>Health cards use five states: ok (<code>--ok</code>), caution (<code>--caution</code>, yellow, with text in <code>--caution-ink</code>), alert (<code>--alert-orange</code>), danger (<code>--danger</code>) and none (muted, a tinted card). Text on a status fill uses <code>--on-status</code>, or <code>--on-caution</code> on yellow. Colour never stands alone: a hidden text names the state for screen readers.</p></div>
+  <div class="demo">
+    <p class="good" style="font-weight:500">Saved.</p><p class="err" style="font-weight:500">The date is not valid.</p>
+    <p><span class="zone" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--ok)"></span>ok <span class="zone" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 12px;background:var(--warn)"></span>warn <span class="zone" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 12px;background:var(--danger)"></span>danger</p>
+  </div>
+</div>
+
+<h2 id="datebar">Date bar</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Date bar</h3>
+    <p><code>.daynav</code>: one line that never wraps. Previous (&lsaquo;), the date, next (&rsaquo;), Today. The date is text in a field (<code>.datepick</code>, card surface, bold 15px mono); a transparent date input lies over it, so a tap opens the picker. The Today button is disabled on today. The arrows are ghost buttons, 44px wide.</p>
+    <p class="sg-tok">Tokens: --surface, --fg, --warn (focus).</p></div>
+  <div class="demo">
+    <div class="daynav"><button type="button" class="ghost arrow" aria-label="Previous day">&lsaquo;</button><span class="datepick"><span class="datetext num">14 Dec 2026</span><input type="date" aria-label="Choose a date" value="2026-12-14"></span><button type="button" class="ghost arrow" aria-label="Next day">&rsaquo;</button><button type="button" disabled>Today</button></div>
+  </div>
+</div>
+
+<h2 id="dock">Bottom dock</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Dock</h3>
+    <p><code>.dock</code>: fixed at the bottom on <code>--shell</code>, with a 1px <code>--shell-line</code> rule above. It holds one bar of buttons for the current view and has no other content. Buttons are 40px high, 14px. The page adds 72px of bottom padding when a dock shows. Views without a tool show no dock.</p>
+    <p>The bars: Today shows the button Stopwatch; the Exercises views show two links that share the width. In this guide the dock is not fixed.</p>
+    <p class="sg-tok">Tokens: --shell, --shell-line, --on-shell, --on-shell-muted, --accent-fill.</p></div>
+  <div class="demo">
+    <div class="dock"><div class="dock-bar"><button type="button">Stopwatch</button><span id="sw-copied" style="font-size:13px;color:var(--on-shell-muted)">Copied 45 s</span></div></div>
+    <div class="dock" style="margin-top:12px"><div class="dock-bar"><a class="btn" href="#dock" style="margin:0">Training Catalogue &rarr;</a><a class="btn" href="#dock" style="margin:0">Fitness Catalogue &rarr;</a></div></div>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Dialog</h3>
+    <p>The stopwatch opens a modal <code>dialog</code>: 1px <code>--line</code> border on <code>--surface</code> (unchanged), at most 360px wide, with a backdrop of 55% black. Its h2 has no rule. The digits are 72px bold.</p></div>
+  <div class="demo">
+    <dialog open aria-label="Stopwatch (example)" style="position:static;margin:0 auto;color:var(--fg)"><h2>Stopwatch</h2><div class="sw-digits num">0:45</div><p class="sw-secs">45 s</p><div class="sw-btns"><button type="button">Stop</button><button type="button" class="ghost">&minus;1 s</button></div><p class="sw-hint">Starts after 5 seconds. Close copies the seconds.</p><div class="sw-foot"><button type="button" class="ghost">Close</button></div></dialog>
+  </div>
+</div>
+
+<h2 id="forms">Forms and inputs</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Fieldset, field, input, select, textarea</h3>
+    <p><code>fieldset</code>: card surface (no border, 18px radius, soft shadow) on <code>--surface</code>, 14px padding. Its <code>legend</code> sits inside the card, above the first field, as a small heading (16px, weight 600); it does not straddle the card edge (L7). <code>.fields</code>: a grid with columns of at least 190px, 14px gap. <code>.field.wide</code> spans the row. A label is weight 500; a hint is 13px muted.</p>
+    <p>Input, select and textarea: 44px high, 16px (so a phone does not zoom), mono, <code>--bg</code> fill, no border, 12px radius, a 1px inset ring in <code>--muted</code> and a soft inner shadow. A textarea uses the body font. Disabled: opacity .6. The action row (<code>.actions</code>) holds the button and a status line.</p>
+    <p class="sg-tok">Tokens: --line, --surface, --bg, --muted, --fg.</p></div>
+  <div class="demo">
+    <fieldset><legend>Enter test values</legend>
+      <div class="fields">
+        <div class="field"><label for="d-date">Date (YYYY-MM-DD)</label><input id="d-date" type="text" value="2026-12-14" autocomplete="off"></div>
+        <div class="field"><label for="d-hang">Dead hang (s)</label><input id="d-hang" type="text" autocomplete="off"><span class="hint">Stop at the first breakdown of technique.</span></div>
+        <div class="field"><label for="d-focus">Focus trained</label><select id="d-focus"><option>Choose a focus</option><option>Technique</option></select></div>
+        <div class="field wide"><label for="d-note">Note (optional)</label><textarea id="d-note" rows="2"></textarea></div>
+      </div>
+      <div class="actions"><button type="button">Save test</button><p style="margin:0;flex:1 1 200px;font-weight:500" class="good">Saved.</p></div>
+    </fieldset>
+  </div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Feel scale</h3>
+    <p><code>.feel</code>: five equal cells, 52px high, mono 20px, pill cells with no border, a soft shadow and a 1px inset ring in <code>--muted</code> (L4). The checked cell is <code>--accent-fill</code> with an accent shadow. A radio input lies over each cell.</p></div>
+  <div class="demo">
+    <fieldset class="feel" aria-label="Feel (example)"><label><input type="radio" name="feel" value="1">1</label><label><input type="radio" name="feel" value="2">2</label><label><input type="radio" name="feel" value="3" checked>3</label><label><input type="radio" name="feel" value="4">4</label><label><input type="radio" name="feel" value="5">5</label></fieldset>
+    <p class="hint" style="font-size:13px;color:var(--muted);margin-top:6px">1 = bad. 5 = great.</p>
+  </div>
+</div>
+
+<h2 id="ticks">Tick list</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Tick list</h3>
+    <p><code>ul.ticks</code>: a card list, one row per plan item. A row is 52px high with a 28px check box (<code>accent-color: --accent</code>). Under the label come a how-line (muted, 0.9em) and tools, indented 52px. A row added by the climber has the tag "added" and a small delete button.</p>
+    <p class="sg-tok">Tokens: --line, --surface, --accent, --muted, --danger (delete hover).</p></div>
+  <div class="demo">
+    <ul class="ticks">
+      <li class="is-done"><label><input type="checkbox" checked><span>Plank</span></label><p class="how">Hold a straight line.</p></li>
+      <li><label><input type="checkbox"><span>Climbing session</span></label></li>
+      <li><label><input type="checkbox"><span>Wrist roller</span></label><span class="tag added">added</span></li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="tables">Tables</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Table</h3>
+    <p><code>.scroll</code> wraps a table in a card box that scrolls sideways when the table is wider than the screen. On the page the box has the card surface; inside a card (<code>.ex</code>, <code>.tech</code>, <code>fieldset</code>, <code>.lcard</code>) the box is flat: no radius, shadow or fill (L8). 15px text, cells with 12px by 14px padding and a hairline (<code>--line</code> at 50%) below; the last row has none. Header cells: 13px, uppercase, muted, no wrap. Number columns (<code>.n</code>) align right in mono with tabular figures. A row that opens an edit (<code>tr.row</code>) takes <code>--tint</code> on hover.</p></div>
+  <div class="demo"><div class="scroll"><table><thead><tr><th>Grade</th><th>Rope</th><th class="n">OS</th><th class="n">FL</th><th class="n">RP</th><th class="n">Att.</th><th class="n">Sends</th><th class="n">Unique</th></tr></thead><tbody>
+    <tr><th>5b</th><td>Lead</td><td class="n">3</td><td class="n">1</td><td class="n">2</td><td class="n">1</td><td class="n">6</td><td class="n">5</td></tr>
+    <tr><th>5c</th><td>TR</td><td class="n">4</td><td class="n">2</td><td class="n">0</td><td class="n">0</td><td class="n">6</td><td class="n">6</td></tr>
+    <tr class="row"><th>6a</th><td>Lead</td><td class="n">0</td><td class="n">1</td><td class="n">3</td><td class="n">2</td><td class="n">4</td><td class="n">3</td></tr></tbody></table></div></div>
+</div>
+
+<h2 id="schedule-tables">Schedule tables</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Weekly routine, rotation, side quests</h3>
+    <p>A row header is a <code>th</code> at the start of a body row. It names the row: the day, the week or the side quest. It uses the header cell style of Tables (13px, uppercase, muted).</p>
+    <p>The weekly routine has no head row: each row is the day as row header and the activities as cell. Days use short capitalised names: Mon, Tue, Wed, Thu, Fri, Sat, Sun. A list of days that holds a run of 3 or more consecutive days is written as a range, such as "Tue&ndash;Fri". Other lists use commas, such as "Wed, Fri, Sun".</p>
+    <p>The climbing rotation has the head Week, Day, Session. The week header (<code>Week A</code>) has a <code>rowspan</code> that equals the number of sessions of the week. The session text is the focus and the additions joined with " + ", then ": " and the intensity, such as "technique + lead: easy". The side quest table keeps the columns Side quest, Habits and Micro exercise days; the side quest name is the row header.</p></div>
+  <div class="demo">
+    <div class="scroll"><table><tbody><tr><th>Mon</th><td><span class="label">Recovery day</span></td></tr><tr><th>Tue</th><td>Climbing (top-rope)</td></tr><tr><th>Wed</th><td>PT program</td></tr></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Week</th><th>Day</th><th>Session</th></tr></thead><tbody>
+      <tr><th rowspan="3">Week A</th><th>Tue</th><td>endurance: moderate</td></tr><tr><th>Thu</th><td>technique + lead: easy</td></tr><tr><th>Sat</th><td>projecting + bouldering: hard</td></tr></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Side quest</th><th>Habits</th><th>Micro exercise days</th></tr></thead><tbody>
+      <tr><th>Balance</th><td>One leg while brushing teeth (daily)</td><td>Tue&ndash;Fri</td></tr><tr><th>Push-up</th><td>&ndash;</td><td>Wed, Fri, Sun</td></tr></tbody></table></div>
+  </div>
+</div>
+
+<h2 id="pyramid">Grade pyramid chart</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Pyramid chart</h3>
+    <p>An inline SVG in <code>.chart</code> (card surface, 10px padding, scrolls sideways under 320px). One row per grade, hardest on top. Lead bars run left from the middle, top-rope bars run right. Each bar is stacked: onsight at the middle, then flash, redpoint, attempts. Bars are 18px high in rows of 24px, with a 1px <code>--surface</code> stroke between segments. The grade label is mono 12px in <code>--fg</code>; the number after a bar counts the sends, in <code>--muted</code>.</p>
+    <p>Bar colours: OS <code>--os</code>, FL <code>--fl</code>, RP <code>--rp</code>, attempt <code>--muted</code>. The legend (<code>.legend</code>) has 12px square keys with a 1px <code>--fg</code> border. The numbers in the example are sample data.</p></div>
+  <div class="demo">
+    <ul class="legend" aria-label="Legend"><li><i style="background:var(--os)"></i>OS</li><li><i style="background:var(--fl)"></i>FL</li><li><i style="background:var(--rp)"></i>RP</li><li><i style="background:var(--muted)"></i>Attempt</li><li class="legend-tool"><button type="button" class="ghost mini" aria-pressed="false">Hide repeats</button></li></ul>
+    <div class="chart" role="img" aria-label="Pyramid chart per grade (sample data)"><svg viewBox="0 0 560 146" focusable="false"><text x="256" y="14" text-anchor="end" class="mute">Lead</text><text x="304" y="14" class="mute">Top-rope</text><text x="280" y="36" text-anchor="middle">6a</text><rect x="235.3" y="22" width="20.7" height="18" fill="var(--fl)" stroke="var(--surface)" stroke-width="1"><title>6a L FL: 1</title></rect><rect x="193.8" y="22" width="41.5" height="18" fill="var(--rp)" stroke="var(--surface)" stroke-width="1"><title>6a L RP: 2</title></rect><rect x="131.6" y="22" width="62.2" height="18" fill="var(--muted)" stroke="var(--surface)" stroke-width="1"><title>6a L attempt: 3</title></rect><text x="125.6" y="36" class="mute" text-anchor="end">3</text><text x="280" y="60" text-anchor="middle">5c</text><rect x="235.3" y="46" width="20.7" height="18" fill="var(--os)" stroke="var(--surface)" stroke-width="1"><title>5c L OS: 1</title></rect><rect x="214.5" y="46" width="20.7" height="18" fill="var(--fl)" stroke="var(--surface)" stroke-width="1"><title>5c L FL: 1</title></rect><rect x="152.4" y="46" width="62.2" height="18" fill="var(--rp)" stroke="var(--surface)" stroke-width="1"><title>5c L RP: 3</title></rect><rect x="110.9" y="46" width="41.5" height="18" fill="var(--muted)" stroke="var(--surface)" stroke-width="1"><title>5c L attempt: 2</title></rect><text x="104.9" y="60" class="mute" text-anchor="end">5</text><rect x="304.0" y="46" width="20.7" height="18" fill="var(--os)" stroke="var(--surface)" stroke-width="1"><title>5c TR OS: 1</title></rect><rect x="324.7" y="46" width="41.5" height="18" fill="var(--fl)" stroke="var(--surface)" stroke-width="1"><title>5c TR FL: 2</title></rect><rect x="366.2" y="46" width="62.2" height="18" fill="var(--rp)" stroke="var(--surface)" stroke-width="1"><title>5c TR RP: 3</title></rect><rect x="428.4" y="46" width="41.5" height="18" fill="var(--muted)" stroke="var(--surface)" stroke-width="1"><title>5c TR attempt: 2</title></rect><text x="475.8" y="60" class="mute">6</text><text x="280" y="84" text-anchor="middle">5b</text><rect x="214.5" y="70" width="41.5" height="18" fill="var(--os)" stroke="var(--surface)" stroke-width="1"><title>5b L OS: 2</title></rect><rect x="193.8" y="70" width="20.7" height="18" fill="var(--fl)" stroke="var(--surface)" stroke-width="1"><title>5b L FL: 1</title></rect><rect x="152.4" y="70" width="41.5" height="18" fill="var(--rp)" stroke="var(--surface)" stroke-width="1"><title>5b L RP: 2</title></rect><rect x="131.6" y="70" width="20.7" height="18" fill="var(--muted)" stroke="var(--surface)" stroke-width="1"><title>5b L attempt: 1</title></rect><text x="125.6" y="84" class="mute" text-anchor="end">5</text><rect x="304.0" y="70" width="82.9" height="18" fill="var(--os)" stroke="var(--surface)" stroke-width="1"><title>5b TR OS: 4</title></rect><rect x="386.9" y="70" width="62.2" height="18" fill="var(--fl)" stroke="var(--surface)" stroke-width="1"><title>5b TR FL: 3</title></rect><rect x="449.1" y="70" width="41.5" height="18" fill="var(--rp)" stroke="var(--surface)" stroke-width="1"><title>5b TR RP: 2</title></rect><rect x="490.5" y="70" width="41.5" height="18" fill="var(--muted)" stroke="var(--surface)" stroke-width="1"><title>5b TR attempt: 2</title></rect><text x="538.0" y="84" class="mute">9</text><text x="280" y="108" text-anchor="middle">5a</text><rect x="235.3" y="94" width="20.7" height="18" fill="var(--os)" stroke="var(--surface)" stroke-width="1"><title>5a L OS: 1</title></rect><rect x="214.5" y="94" width="20.7" height="18" fill="var(--rp)" stroke="var(--surface)" stroke-width="1"><title>5a L RP: 1</title></rect><text x="208.5" y="108" class="mute" text-anchor="end">2</text><rect x="304.0" y="94" width="62.2" height="18" fill="var(--os)" stroke="var(--surface)" stroke-width="1"><title>5a TR OS: 3</title></rect><rect x="366.2" y="94" width="41.5" height="18" fill="var(--fl)" stroke="var(--surface)" stroke-width="1"><title>5a TR FL: 2</title></rect><rect x="407.6" y="94" width="20.7" height="18" fill="var(--rp)" stroke="var(--surface)" stroke-width="1"><title>5a TR RP: 1</title></rect><rect x="428.4" y="94" width="20.7" height="18" fill="var(--muted)" stroke="var(--surface)" stroke-width="1"><title>5a TR attempt: 1</title></rect><text x="455.1" y="108" class="mute">6</text><text x="280" y="132" text-anchor="middle">4c</text><rect x="304.0" y="118" width="41.5" height="18" fill="var(--os)" stroke="var(--surface)" stroke-width="1"><title>4c TR OS: 2</title></rect><rect x="345.5" y="118" width="20.7" height="18" fill="var(--fl)" stroke="var(--surface)" stroke-width="1"><title>4c TR FL: 1</title></rect><text x="372.2" y="132" class="mute">3</text></svg></div>
+  </div>
+</div>
+
+<h2 id="timeline">Health timeline</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Timeline</h3>
+    <p><code>ol.timeline</code>: a vertical 2px line in <code>--line</code>, 22px to the left of the text. Each event has a 10px dot in <code>--accent-fill</code> ringed by 3px of <code>--bg</code>. The header "period &middot; event" is bold; the lines Treatment, Current state and Next step follow, with muted labels. Newest first.</p>
+    <p>The Setup list (<code>ul.setup</code>) uses the same line style: the bold name, then lines with muted labels.</p></div>
+  <div class="demo">
+    <ol class="timeline"><li><p class="event">Apr &ndash; Sep 2026 &middot; Ankle injury (fall)</p><p><span class="label">Treatment:</span> Physiotherapist review: fit to train.</p><p><span class="label">Current state:</span> No limits since September 2026.</p><p><span class="label">Next step:</span> An extra session is optional.</p></li>
+      <li><p class="event">2024 &middot; Finger pulley strain</p><p><span class="label">Treatment:</span> Rest and a loading plan.</p></li></ol>
+    <h3>Setup</h3>
+    <ul class="setup"><li><b>IVY Climbing</b><p><span class="label">Activities:</span> Climbing, Fitness</p><p><span class="label">Equipment:</span> Hangbar, Fingerboard</p></li><li><b>Home</b><p><span class="label">Equipment:</span> Balance board, Resistance bands</p></li></ul>
+  </div>
+</div>
+
+<h2 id="steps">Side quest step cards</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Health card with meter</h3>
+    <p><code>.hcard</code> (in <code>.hgrid</code>, columns of at least 260px): the side quest name in bold, a dash, the current step; under it a meter (<code>ol.hmeter</code>) with one numbered cell per step. Cells up to the current step are filled in the status colour <code>--hc</code>; the others are muted at 18%. The current cell has <code>aria-current="step"</code>.</p>
+    <p>Status sets <code>--hc</code>: ok, caution, alert, danger. No data gives a card tinted 8% muted.</p></div>
+  <div class="demo"><div class="hgrid">
+    <div class="hcard h-ok"><div class="hhead"><span class="hname"><b>Core</b><span class="hsep"> &mdash; </span><span class="hstep">Plank</span><span class="sr"> (good)</span></span></div><ol class="hmeter" aria-label="Step 3 of 5"><li class="on">1</li><li class="on">2</li><li class="on" aria-current="step">3</li><li>4</li><li>5</li></ol></div>
+    <div class="hcard h-caution"><div class="hhead"><span class="hname"><b>Balance</b><span class="hsep"> &mdash; </span><span class="hstep">One-leg stand</span><span class="sr"> (fair)</span></span></div><ol class="hmeter" aria-label="Step 2 of 4"><li class="on">1</li><li class="on" aria-current="step">2</li><li>3</li><li>4</li></ol></div>
+    <div class="hcard h-alert"><div class="hhead"><span class="hname"><b>Push-up</b><span class="hsep"> &mdash; </span><span class="hstep">Knee push-up</span><span class="sr"> (low)</span></span></div><ol class="hmeter" aria-label="Step 1 of 4"><li class="on" aria-current="step">1</li><li>2</li><li>3</li><li>4</li></ol></div>
+    <div class="hcard h-danger"><div class="hhead"><span class="hname"><b>Pull-up</b><span class="hsep"> &mdash; </span><span class="hstep">Dead hang</span><span class="sr"> (very low)</span></span></div><ol class="hmeter" aria-label="Step 1 of 5"><li class="on" aria-current="step">1</li><li>2</li><li>3</li><li>4</li><li>5</li></ol></div>
+    <div class="hcard h-none"><div class="hhead"><span class="hname"><b>Grip</b><span class="hsep"> &mdash; </span><span class="hstep">Hangbar</span><span class="sr"> (no data)</span></span></div><ol class="hmeter" aria-label="Step 1 of 3"><li class="on" aria-current="step">1</li><li>2</li><li>3</li></ol></div>
+  </div></div>
+</div>
+<div class="sg-el">
+  <div class="sg-note"><h3>Ladder card</h3>
+    <p><code>ul.lgrid &gt; li.lcard</code>: columns of at least 220px, 16px gap. The title has a rule below. Each step is a point on a 2px vertical line. A done step: <code>--accent</code> line and point, with a check mark. The current step (<code>.now</code>): bold, <code>--accent</code> text, an <code>--accent-fill</code> point with a double ring (<code>--tint</code>, <code>--accent</code>). A step in rotation (<code>.rot</code>): <code>--fl</code>. Later steps: a <code>--muted</code> point.</p></div>
+  <div class="demo"><ul class="plain lgrid"><li class="lcard"><h4>Pull-up</h4><ol class="lsteps"><li class="done"><span class="tick">&#10003; </span>dead hang</li><li class="done rot"><span class="tick">&#10003; </span><b>scapular pulls</b></li><li class="now" aria-current="step"><b>band-assisted pull-up</b></li><li class="later">slow lowering</li><li class="later">one pull-up</li></ol><p class="lnote">Later milestone: ten pull-ups.</p></li></ul></div>
+</div>
+
+<h2 id="ring">Focus ring</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Focus ring</h3>
+    <p>The page has no ring-shaped component other than the focus ring and the dot ring. Every focusable element (link, button, input, select, textarea, table row, label of a focused input) shows a 3px solid outline in <code>--warn</code> with a 2px offset on keyboard focus. The date field and the details summary use the same ring. Today's day cell has a 3px inset ring in <code>--tr</code>.</p>
+    <p class="sg-tok">Tokens: --warn.</p></div>
+  <div class="demo"><div class="btn-row"><button type="button" style="outline:3px solid var(--warn);outline-offset:2px">Focused button</button><input type="text" value="Focused input" style="outline:3px solid var(--warn);outline-offset:2px" aria-label="Focused input (example)"></div></div>
+</div>
+
+<h2 id="misc">Other elements</h2>
+<div class="sg-el">
+  <div class="sg-note"><h3>Test date list, facts, columns</h3>
+    <p><code>ul.dates</code>: test dates as small bordered tags in mono 14px. The next date is filled with <code>--tr</code>; a done date is on <code>--tint</code>. <code>dl.facts</code>: a two column list with muted terms. <code>.cols</code>: columns of at least 260px, 24px gap.</p></div>
+  <div class="demo">
+    <ul class="dates"><li class="done">15 Nov 2026 (done)</li><li class="next">15 Dec 2026</li><li>15 Jan 2027</li></ul>
+    <dl class="facts"><dt>Age</dt><dd>50</dd></dl>
+  </div>
+</div>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('sg-theme'), root = document.documentElement, modes = ['auto', 'light', 'dark'], i = 0;
+  var label = { auto: 'Theme: follows the system', light: 'Theme: light', dark: 'Theme: dark' };
+  try { var s = localStorage.getItem('sg-theme'); if (modes.indexOf(s) >= 0) i = modes.indexOf(s); } catch (e) {}
+  function apply() {
+    if (modes[i] === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', modes[i]);
+    b.textContent = label[modes[i]]; b.setAttribute('aria-pressed', String(modes[i] !== 'auto'));
+    try { localStorage.setItem('sg-theme', modes[i]); } catch (e) {}
+  }
+  b.addEventListener('click', function () { i = (i + 1) % 3; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>
