@@ -8,9 +8,9 @@ import { renderGyms, type Gym } from "./gym-view";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
 import gymList from "../../data/catalog/gyms.json";
-import { registerSW } from "virtual:pwa-register";
+import { startUpdates } from "./update";
 
-registerSW({ immediate: true });
+startUpdates();
 
 const APP_NAME = "climbing-inc";
 const TAGLINE = "A climbing training companion that helps you build, follow and understand your training.";

@@ -12,7 +12,7 @@ if (run("npx", ["vite", "build"], { VITE_AUTH_EMULATOR_HOST: AUTH_HOST }) !== 0)
 
 if (run("node", ["tests/icons.check.mjs"]) !== 0) process.exit(1); // A28: the app icons
 
-const inner = "nix develop /etc/nixos#browser -c sh -c 'node tests/app-shell.check.mjs && node tests/catalog.check.mjs && node tests/catalog-data.check.mjs && node tests/style.check.mjs'";
+const inner = "nix develop /etc/nixos#browser -c sh -c 'node tests/app-shell.check.mjs && node tests/catalog.check.mjs && node tests/catalog-data.check.mjs && node tests/style.check.mjs && node tests/app-update.check.mjs'";
 process.exit(
   run("firebase", ["emulators:exec", "--only", "auth", "--project", "demo-climbing-inc", inner]),
 );
