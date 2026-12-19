@@ -1,4 +1,4 @@
-// P8 to P10 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
+// P8 to P10 and P20 to P22 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -6,6 +6,7 @@ import { validatePlan } from "../scripts/plan-rules.mjs";
 
 const APP = new URL("..", import.meta.url).pathname;
 const real = () => JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const catalog = () => JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
 
 let failed = 0;
 const test = (id, msg, fn) => {
@@ -14,14 +15,16 @@ const test = (id, msg, fn) => {
 const expectProblem = (id, mutate, word) => test(id, `fails on: ${word}`, () => {
   const d = real();
   mutate(d);
-  const problems = validatePlan(d);
+  const problems = validatePlan(d, catalog());
   if (!problems.length) throw new Error("no problem reported");
   if (!problems.some((p) => p.includes(word))) throw new Error(`no message with "${word}": ${JSON.stringify(problems)}`);
 });
 const yp = (d) => d.strategy.year_plan;
+const pr = (d) => d.program;
+const sq = (d, name) => pr(d).side_quests.find((q) => q.side_quest === name);
 
 test("P8", "the real data passes", () => {
-  const problems = validatePlan(real());
+  const problems = validatePlan(real(), catalog());
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 
@@ -43,6 +46,39 @@ expectProblem("P9", (d) => { delete yp(d).quarter_goals[0].goals[0].text; }, "te
 expectProblem("P9", (d) => { delete d.strategy.how_it_works[0].id; }, "id is required");
 expectProblem("P9", (d) => { d.strategy.how_it_works[1].id = d.strategy.how_it_works[0].id; }, "repeated id");
 expectProblem("P9", (d) => { d.strategy.how_it_works[0].text = ""; }, "text is required");
+
+// P20: required parts, ids
+expectProblem("P20", (d) => { delete d.program; }, "program is required");
+expectProblem("P20", (d) => { pr(d).test_values = []; }, "at least one test value");
+expectProblem("P20", (d) => { pr(d).side_quests = []; }, "at least one side quest");
+expectProblem("P20", (d) => { pr(d).warmup_routines = []; }, "at least one warm-up routine");
+expectProblem("P20", (d) => { delete pr(d).warmup_routines[0].title; }, "title is required");
+expectProblem("P20", (d) => { pr(d).warmup_routines[0].items = []; }, "at least one item");
+expectProblem("P20", (d) => { delete pr(d).test_values[0].id; }, "id is required");
+expectProblem("P20", (d) => { pr(d).test_values[1].id = pr(d).test_values[0].id; }, "repeated id");
+expectProblem("P20", (d) => { delete pr(d).side_quests[0].id; }, "id is required");
+expectProblem("P20", (d) => { pr(d).side_quests[1].id = pr(d).side_quests[0].id; }, "repeated id");
+expectProblem("P20", (d) => { delete sq(d, "balance").habits[0].id; }, "id is required");
+expectProblem("P20", (d) => { sq(d, "balance").micro_exercises.push(sq(d, "balance").micro_exercises[0]); }, "repeated id");
+expectProblem("P20", (d) => { pr(d).warmup_routines[0].items[1].id = pr(d).warmup_routines[0].items[0].id; }, "repeated id");
+expectProblem("P20", (d) => { delete pr(d).warmup_routines[0].items[0].id; }, "id is required");
+expectProblem("P20", (d) => { pr(d).warmup_routines[1] = { ...pr(d).warmup_routines[0] }; }, "repeated id");
+// P21: references into the Catalog
+expectProblem("P21", (d) => { pr(d).side_quests[1].side_quest = pr(d).side_quests[0].side_quest; }, "repeated side quest");
+expectProblem("P21", (d) => { pr(d).side_quests[0].side_quest = "nope"; }, "side quest \"nope\"");
+expectProblem("P21", (d) => { sq(d, "core").habits[0].exercise = "nope"; }, "exercise \"nope\"");
+expectProblem("P21", (d) => { sq(d, "balance").set = "nope"; }, "set \"nope\"");
+expectProblem("P21", (d) => { sq(d, "balance").set = "core"; }, "is not the set of");
+expectProblem("P21", (d) => { sq(d, "balance").micro_exercises.push("dead-hang"); }, "is not a step");
+expectProblem("P21", (d) => { delete sq(d, "core").set; sq(d, "core").micro_exercises = ["plank"]; }, "no set");
+expectProblem("P21", (d) => { pr(d).warmup_routines[0].items[0].exercise = "nope"; }, "exercise \"nope\"");
+expectProblem("P21", (d) => { pr(d).test_values[1].side_quest = "nope"; }, "side quest \"nope\"");
+// P22: test values (option A) and no rep schemes
+expectProblem("P22", (d) => { pr(d).test_values[1].unit = "seconds"; }, "holds no unit");
+expectProblem("P22", (d) => { pr(d).test_values[1].per_side = "hand"; }, "holds no per side");
+expectProblem("P22", (d) => { pr(d).test_values[0].with_step = true; }, "holds no with step");
+expectProblem("P22", (d) => { delete pr(d).test_values.find((t) => !t.side_quest).unit; }, "needs a unit");
+expectProblem("P22", (d) => { pr(d).rep_schemes = []; }, "rep_schemes");
 
 // P10: the check step exits 1 on bad data
 const runStep = (file) => spawnSync("node", ["scripts/check-plan.mjs", ...(file ? [file] : [])], { cwd: APP, encoding: "utf8" });

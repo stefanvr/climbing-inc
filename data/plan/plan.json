@@ -69,5 +69,153 @@
         "text": "Bouldering: optional, 20–30 minutes in one session every 2 weeks, the Saturday of week A. Low problems only; climb down instead of jumping off. Skip it at any symptom of the ankle or the knee. Low-intensity movement only, never a second hard part of the session."
       }
     ]
+  },
+  "program": {
+    "test_values": [
+      {
+        "id": "push-ups",
+        "side_quest": "push-up"
+      },
+      {
+        "id": "dead-hang",
+        "side_quest": "pull-up"
+      },
+      {
+        "id": "slackline-stand",
+        "side_quest": "balance"
+      },
+      {
+        "id": "grip-strength",
+        "side_quest": "grip-strength"
+      },
+      {
+        "id": "weight",
+        "unit": "kg"
+      }
+    ],
+    "side_quests": [
+      {
+        "id": "balance-side-quest",
+        "side_quest": "balance",
+        "habits": [
+          {
+            "id": "balance-one-leg-while-brushing-teeth",
+            "exercise": "one-leg-while-brushing-teeth"
+          }
+        ],
+        "set": "balance",
+        "micro_exercises": [
+          "balance-board-squat",
+          "slackline-board-standing"
+        ]
+      },
+      {
+        "id": "core-side-quest",
+        "side_quest": "core",
+        "habits": [
+          {
+            "id": "core-plank",
+            "exercise": "plank"
+          }
+        ]
+      },
+      {
+        "id": "push-up-side-quest",
+        "side_quest": "push-up",
+        "habits": [],
+        "set": "push-up",
+        "micro_exercises": [
+          "knee-push-ups"
+        ]
+      },
+      {
+        "id": "pull-up-side-quest",
+        "side_quest": "pull-up",
+        "habits": [],
+        "set": "pull-up",
+        "micro_exercises": [
+          "dead-hang"
+        ]
+      },
+      {
+        "id": "mobility-side-quest",
+        "side_quest": "mobility",
+        "habits": [
+          {
+            "id": "mobility-deep-squat",
+            "exercise": "deep-squat"
+          }
+        ]
+      },
+      {
+        "id": "grip-strength-side-quest",
+        "side_quest": "grip-strength",
+        "habits": [],
+        "set": "grip-strength",
+        "micro_exercises": [
+          "fingerboard"
+        ]
+      }
+    ],
+    "warmup_routines": [
+      {
+        "id": "climbing-warm-up",
+        "title": "Warm-up routine",
+        "items": [
+          {
+            "id": "rowing-warm-up",
+            "exercise": "rowing-warm-up"
+          },
+          {
+            "id": "ankle-circles",
+            "exercise": "ankle-circles"
+          },
+          {
+            "id": "knee-to-wall-rocks",
+            "exercise": "knee-to-wall-rocks"
+          },
+          {
+            "id": "hip-openers-and-closers",
+            "exercise": "hip-openers-and-closers"
+          },
+          {
+            "id": "hip-circles",
+            "exercise": "hip-circles"
+          },
+          {
+            "id": "shoulder-rolls",
+            "exercise": "shoulder-rolls"
+          },
+          {
+            "id": "arm-circles",
+            "exercise": "arm-circles"
+          },
+          {
+            "id": "band-pass-through",
+            "exercise": "band-pass-through"
+          },
+          {
+            "id": "neck-mobility",
+            "exercise": "neck-mobility"
+          },
+          {
+            "id": "wrist-circles",
+            "exercise": "wrist-circles"
+          },
+          {
+            "id": "finger-warm-up",
+            "exercise": "finger-warm-up"
+          },
+          {
+            "id": "feet-assisted-hangs",
+            "exercise": "feet-assisted-hangs"
+          },
+          {
+            "id": "squat-to-stand-lateral-squat-shift-squat-circles",
+            "exercise": "squat-to-stand-lateral-squat-shift-squat-circles"
+          }
+        ]
+      }
+    ]
   }
 }
