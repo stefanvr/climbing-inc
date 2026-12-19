@@ -225,7 +225,7 @@ await check("B9", "Setup lists each location: bold name, Activities, Equipment o
   if (await ivy.locator("b").innerText() !== "IVY Climbing") throw new Error("name");
   const t = await ivy.innerText();
   if (!t.includes("Activities: Climbing, Fitness")) throw new Error(`activities: ${t}`);
-  if (!t.includes("Walls: sharma, 20m, 1450, dak, instructie wand")) throw new Error(`walls: ${t}`);
+  if (/Walls/.test(t)) throw new Error(`walls show for a location without walls: ${t}`);
   const eq = await ivy.locator("ul.equipment > li").allInnerTexts();
   if (JSON.stringify(eq) !== JSON.stringify(["Hangbar", "Fingerboard", "Slackline"])) throw new Error(`equipment: ${eq}`);
   const y = await ivy.evaluate((e) => ({
@@ -237,6 +237,17 @@ await check("B9", "Setup lists each location: bold name, Activities, Equipment o
   if (y.list < y.label - 1) throw new Error(`list above the label: ${JSON.stringify(y)}`);
   if (y.style !== "disc") throw new Error(`bullets: ${y.style}`);
   if (y.labelColor === y.nameColor) throw new Error("labels are not muted");
+  // The real data has no walls; the fixture location "kit" proves the Walls line.
+  const fp = fix.page;
+  await show(fp, "#setup");
+  const kit = fp.locator("ul.setup > li", { hasText: "Kit place" });
+  await kit.waitFor(T);
+  if (!(await kit.innerText()).includes("Walls: north")) throw new Error("fixture walls");
+  const wl = await kit.evaluate((e) => {
+    const l = [...e.querySelectorAll(".label")].find((x) => x.textContent.startsWith("Walls"));
+    return l ? getComputedStyle(l).color : null;
+  });
+  if (!wl || wl === (await kit.evaluate((e) => getComputedStyle(e.querySelector("b")).color))) throw new Error(`walls label not muted: ${wl}`);
 });
 
 await check("B10", "a location without equipment or walls shows neither label", async () => {
