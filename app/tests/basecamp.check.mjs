@@ -1,0 +1,322 @@
+// Drives B1-B12 (scenarios/basecamp.md) and V5, V6 for Profile and Setup in Chromium against `vite preview`
+// of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
+// A signed-in account without a record shows B8. The seed script then writes the real record (B12).
+// A fixture record (written by the Admin SDK) covers the cases that the real data lacks (B4-B6, B10).
+// The date is set with ?today=YYYY-MM-DD (the test hook of the age, B2).
+import { spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { readFileSync, mkdirSync } from "node:fs";
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const URL_ = "http://127.0.0.1:4175/";
+const ROOT = new URL("../", import.meta.url).pathname;
+const SHOTS = new URL("../../agent-work/runs/", import.meta.url).pathname;
+const real = JSON.parse(readFileSync(new URL("../../data/basecamp/basecamp.json", import.meta.url), "utf8"));
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+  console.error("basecamp check refused: run it through npm test (it needs both emulators).");
+  process.exit(1);
+}
+
+// The fixture: health items for B3-B6 (the start months differ, so the order is clear) and locations for B10.
+const fixture = {
+  profile: {
+    birth_date: "1976-09-15",
+    health: [
+      { id: "a", name: "Fixture A", start: "2025-11", end: "2026-02", treatment: "ta", current_state: "ca", next_step: "na" },
+      { id: "b", name: "Fixture B", start: "2026-04", end: "2026-09", treatment: "tb", current_state: "cb", next_step: "nb" },
+      { id: "c", name: "Fixture C", start: "2026-02", end: "2026-02", treatment: "tc", current_state: "cc", next_step: "nc" },
+      { id: "d", name: "Fixture D", start: "2026-11", treatment: "td", current_state: "cd", next_step: "nd" },
+    ],
+  },
+  setup: {
+    base_location_id: "bare",
+    locations: [
+      { id: "bare", name: "Bare place", activities: ["climbing"], gym: "nl-ivy-climbing-sittard" },
+      { id: "kit", name: "Kit place", activities: ["fitness"], equipment: ["Rings"], walls: ["north"] },
+    ],
+  },
+};
+
+let failed = 0;
+const check = async (id, msg, fn) => {
+  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const T = { timeout: 8000 };
+
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const stop = () => preview.kill();
+process.on("exit", stop);
+for (let i = 0; i < 50; i++) {
+  try { if ((await fetch(URL_)).ok) break; } catch {}
+  await sleep(200);
+}
+
+const admin = initializeApp({ projectId: "demo-climbing-inc" });
+const adminAuth = getAuth(admin);
+const adminDb = getFirestore(admin);
+const browser = await chromium.launch();
+
+const signIn = async (p, name, email) => {
+  await p.getByRole("button", { name: "Sign in with Google" }).click();
+  await p.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
+  await p.getByText("Add new account").click();
+  await p.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
+  await p.locator("#display-name-input").fill(name);
+  await p.locator("#email-input").fill(email);
+  await p.getByRole("button", { name: /sign in with/i }).click();
+  await p.waitForURL(URL_ + "**", T);
+};
+// A signed-in page, on the given hash, with the date of the age set.
+const session = async (name, email, opts = {}) => {
+  const context = await browser.newContext(opts);
+  context.setDefaultTimeout(8000);
+  const page = await context.newPage();
+  await page.goto(URL_);
+  await signIn(page, name, email);
+  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  return { context, page };
+};
+const show = async (page, hash, today = "2026-12-15") => {
+  await page.goto(`${URL_}?today=${today}${hash}`);
+  await page.getByRole("heading", { level: 1 }).first().waitFor(T);
+};
+const text = (page) => page.locator("#app").innerText();
+const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+// ---- account without a record (B8)
+const none = await session("No Record", "norecord@example.com");
+// ---- account with the real record, written by the seed script (B12)
+const realUser = await session("Real Climber", "real@example.com");
+const seeded = spawnSync("node", ["scripts/seed-basecamp.mjs", "real@example.com"], { cwd: ROOT, encoding: "utf8" });
+if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
+// ---- account with the fixture record
+const fix = await session("Fixture Climber", "fixture@example.com");
+await adminDb.doc(`climbers/${(await adminAuth.getUserByEmail("fixture@example.com")).uid}`).set(fixture);
+
+// ---- account with a record without health items (B3)
+const nohealth = await session("No Health", "nohealth@example.com");
+await adminDb.doc(`climbers/${(await adminAuth.getUserByEmail("nohealth@example.com")).uid}`).set({ profile: { birth_date: "1976-09-15" }, setup: fixture.setup });
+
+await check("B1", "Basecamp shows Profile and Setup in the second row; Profile is first; the current view is marked", async () => {
+  const p = realUser.page;
+  await show(p, "#profile");
+  const nav = p.getByRole("navigation");
+  const links = await nav.locator(".row.sub a").allInnerTexts();
+  if (JSON.stringify(links) !== JSON.stringify(["Profile", "Setup"])) throw new Error(`second row: ${links}`);
+  if (await nav.locator('a[aria-current="page"]').innerText() !== "Profile") throw new Error("Profile not current");
+  await nav.getByRole("link", { name: "Setup" }).click();
+  await p.getByRole("heading", { name: "Setup", level: 1 }).waitFor(T);
+  if (await nav.locator('a[aria-current="page"]').innerText() !== "Setup") throw new Error("Setup not current");
+});
+
+await check("B2", "Profile shows the age in whole years on the current date", async () => {
+  const p = realUser.page;
+  await show(p, "#profile", "2026-12-15");
+  await p.locator("dl.facts").getByText("50", { exact: true }).waitFor(T);
+  await show(p, "#profile", "2026-09-14");
+  await p.locator("dl.facts").getByText("49", { exact: true }).waitFor(T);
+  await show(p, "#profile", "2026-09-15");
+  await p.locator("dl.facts").getByText("50", { exact: true }).waitFor(T);
+  if (!(await p.locator("dl.facts dt").innerText()).includes("Age")) throw new Error("no label Age");
+});
+
+await check("B3", "the health timeline lists the items newest first, each with its header and three lines", async () => {
+  const p = fix.page;
+  await show(p, "#profile");
+  const items = p.locator("ol.timeline > li");
+  await items.first().waitFor(T);
+  const heads = await items.locator(".event").allInnerTexts();
+  const want = ["Since Nov 2026 · active · Fixture D", "Apr – Sep 2026 · Fixture B", "Feb 2026 · Fixture C", "Nov 2025 – Feb 2026 · Fixture A"];
+  if (JSON.stringify(heads) !== JSON.stringify(want)) throw new Error(`headers: ${JSON.stringify(heads)}`);
+  const first = await items.nth(1).innerText();
+  for (const l of ["Treatment: tb", "Current state: cb", "Next step: nb"]) if (!first.includes(l)) throw new Error(`missing "${l}" in "${first}"`);
+  const labelColor = await items.nth(1).locator(".label").first().evaluate((e) => getComputedStyle(e).color);
+  const bodyColor = await items.nth(1).locator(".event").evaluate((e) => getComputedStyle(e).color);
+  if (labelColor === bodyColor) throw new Error("labels are not muted");
+});
+
+await check("B3", "the real health item shows in full", async () => {
+  const p = realUser.page;
+  await show(p, "#profile");
+  const h = real.profile.health[0];
+  const t = await p.locator("ol.timeline > li").first().innerText();
+  for (const s of ["Apr – Sep 2026 · Ankle injury (fall)", `Treatment: ${h.treatment}`, `Current state: ${h.current_state}`, `Next step: ${h.next_step}`]) {
+    if (!t.includes(s)) throw new Error(`missing "${s}"`);
+  }
+});
+
+await check("B3", 'the timeline sits under the heading "Health", styled as the Fitness section headings (C13); without health items neither shows', async () => {
+  const p = fix.page;
+  await show(p, "#profile");
+  await p.locator("ol.timeline").waitFor(T);
+  const heads = await p.locator("#app > h2").allTextContents();
+  if (JSON.stringify(heads) !== JSON.stringify(["Health"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+  const st = await p.evaluate(() => {
+    const h = document.querySelector("#app > h2"), t = document.querySelector("ol.timeline");
+    const m = document.createElement("div"); m.style.color = "var(--muted)"; document.body.append(m); const muted = getComputedStyle(m).color; m.remove();
+    const c = getComputedStyle(h);
+    return { fs: c.fontSize, tt: c.textTransform, color: c.color, muted, bt: c.borderTopWidth, above: h.getBoundingClientRect().bottom <= t.getBoundingClientRect().top, next: h.nextElementSibling === t };
+  });
+  if (st.fs !== "16px" || st.tt !== "uppercase" || st.color !== st.muted || st.bt !== "0px") throw new Error(JSON.stringify(st));
+  if (!st.above || !st.next) throw new Error(`heading not directly above the timeline: ${JSON.stringify(st)}`);
+  const q = nohealth.page;
+  await show(q, "#profile");
+  await q.locator("dl.facts").waitFor(T);
+  if (await q.locator("ol.timeline, #app > h2").count()) throw new Error("heading or timeline shows without health items");
+});
+
+await check("B4", 'a period in one year reads "Apr – Sep 2026"; one across years reads "Nov 2025 – Feb 2026"', async () => {
+  const p = fix.page;
+  await show(p, "#profile");
+  const heads = await p.locator("ol.timeline .event").allInnerTexts();
+  if (!heads.includes("Apr – Sep 2026 · Fixture B")) throw new Error(JSON.stringify(heads));
+  if (!heads.includes("Nov 2025 – Feb 2026 · Fixture A")) throw new Error(JSON.stringify(heads));
+});
+
+await check("B5", 'a period in one month reads "Feb 2026"', async () => {
+  const p = fix.page;
+  await show(p, "#profile");
+  const heads = await p.locator("ol.timeline .event").allInnerTexts();
+  if (!heads.includes("Feb 2026 · Fixture C")) throw new Error(JSON.stringify(heads));
+});
+
+await check("B6", "a period without an end shows as active", async () => {
+  const p = fix.page;
+  await show(p, "#profile");
+  const heads = await p.locator("ol.timeline .event").allInnerTexts();
+  if (!heads.includes("Since Nov 2026 · active · Fixture D")) throw new Error(JSON.stringify(heads));
+});
+
+await check("B7", "the account block shows below the age and the health list", async () => {
+  const p = realUser.page;
+  await show(p, "#profile");
+  await p.getByText("Signed in as Real Climber", { exact: true }).waitFor(T);
+  await p.getByRole("button", { name: "Sign out" }).waitFor(T);
+  const y = await p.evaluate(() => ({
+    list: document.querySelector("ol.timeline").getBoundingClientRect().bottom,
+    age: document.querySelector("dl.facts").getBoundingClientRect().bottom,
+    acct: document.querySelector(".profile").getBoundingClientRect().top,
+  }));
+  if (y.acct < y.list || y.acct < y.age) throw new Error(`account block above the profile: ${JSON.stringify(y)}`);
+});
+
+await check("B8", 'a signed-in user without a record sees "No Basecamp data yet." on Profile and on Setup', async () => {
+  const p = none.page;
+  for (const h of ["#profile", "#setup"]) {
+    await show(p, h);
+    await p.getByText("No Basecamp data yet.", { exact: true }).waitFor(T);
+    if (await p.locator("dl.facts, ol.timeline, ul.setup").count()) throw new Error(`${h}: record parts show`);
+  }
+  await show(p, "#profile");
+  await p.getByText("Signed in as No Record").waitFor(T);
+});
+
+await check("B9", "Setup lists each location: bold name, Activities, Equipment over a bullet list, Walls; labels muted", async () => {
+  const p = realUser.page;
+  await show(p, "#setup");
+  const lis = p.locator("ul.setup > li");
+  await lis.first().waitFor(T);
+  if (await lis.count() !== real.setup.locations.length) throw new Error(`${await lis.count()} locations`);
+  const ivy = lis.first();
+  if (await ivy.locator("b").innerText() !== "IVY Climbing") throw new Error("name");
+  const t = await ivy.innerText();
+  if (!t.includes("Activities: Climbing, Fitness")) throw new Error(`activities: ${t}`);
+  if (!t.includes("Walls: sharma, 20m, 1450, dak, instructie wand")) throw new Error(`walls: ${t}`);
+  const eq = await ivy.locator("ul.equipment > li").allInnerTexts();
+  if (JSON.stringify(eq) !== JSON.stringify(["Hangbar", "Fingerboard", "Slackline"])) throw new Error(`equipment: ${eq}`);
+  const y = await ivy.evaluate((e) => ({
+    label: [...e.querySelectorAll(".label")].find((l) => l.textContent.startsWith("Equipment")).getBoundingClientRect().bottom,
+    list: e.querySelector("ul.equipment").getBoundingClientRect().top,
+    style: getComputedStyle(e.querySelector("ul.equipment")).listStyleType,
+    labelColor: getComputedStyle(e.querySelector(".label")).color, nameColor: getComputedStyle(e.querySelector("b")).color,
+  }));
+  if (y.list < y.label - 1) throw new Error(`list above the label: ${JSON.stringify(y)}`);
+  if (y.style !== "disc") throw new Error(`bullets: ${y.style}`);
+  if (y.labelColor === y.nameColor) throw new Error("labels are not muted");
+});
+
+await check("B10", "a location without equipment or walls shows neither label", async () => {
+  const p = fix.page;
+  await show(p, "#setup");
+  const bare = p.locator("ul.setup > li", { hasText: "Bare place" });
+  await bare.waitFor(T);
+  const t = await bare.innerText();
+  if (/Equipment|Walls/.test(t)) throw new Error(`labels show: ${t}`);
+  if (await bare.locator("ul.equipment").count()) throw new Error("empty list shows");
+  if (!t.includes("Activities: Climbing")) throw new Error(`activities: ${t}`);
+  const kit = await p.locator("ul.setup > li", { hasText: "Kit place" }).innerText();
+  if (!kit.includes("Equipment") || !kit.includes("Walls: north")) throw new Error(`kit: ${kit}`);
+});
+
+await check("B11", "the base location carries a mark, and no other location does", async () => {
+  const p = realUser.page;
+  await show(p, "#setup");
+  const marks = p.locator("ul.setup .mark");
+  await marks.first().waitFor(T);
+  if (await marks.count() !== 1) throw new Error(`${await marks.count()} marks`);
+  if (await marks.innerText() !== "Base location") throw new Error("mark text");
+  if (!(await p.locator("ul.setup > li").first().locator(".mark").count())) throw new Error("mark is not on IVY Climbing");
+});
+
+await check("B12", "the views show the seeded record read-only: no control that changes it", async () => {
+  const p = realUser.page;
+  await show(p, "#setup");
+  await p.locator("ul.setup > li").first().waitFor(T);
+  for (const l of real.setup.locations) if (!(await text(p)).includes(l.name)) throw new Error(`no ${l.name}`);
+  if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Setup");
+  await show(p, "#profile");
+  await p.locator("ol.timeline").waitFor(T);
+  if (await p.locator("#app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a field on Profile");
+  const buttons = await p.locator("#app button").allInnerTexts();
+  if (JSON.stringify(buttons) !== JSON.stringify(["Sign out"])) throw new Error(`buttons: ${buttons}`);
+});
+
+await check("V5", "Profile and Setup have no horizontal scroll at 375 px", async () => {
+  const p = realUser.page;
+  await p.setViewportSize({ width: 375, height: 740 });
+  for (const h of ["#profile", "#setup"]) {
+    await show(p, h);
+    await p.locator("ol.timeline, ul.setup").first().waitFor(T);
+    const o = await overflow(p);
+    if (o > 0) throw new Error(`${h} overflows by ${o}px`);
+  }
+  mkdirSync(SHOTS, { recursive: true });
+  await show(p, "#profile");
+  await p.locator("ol.timeline").waitFor(T);
+  await p.screenshot({ path: SHOTS + "basecamp-profile.png", fullPage: true });
+  await show(p, "#setup");
+  await p.locator("ul.setup").waitFor(T);
+  await p.screenshot({ path: SHOTS + "basecamp-setup.png", fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 800 });
+});
+
+await check("V6", "with a dark system, Profile and Setup use the dark tokens", async () => {
+  const c = await browser.newContext({ colorScheme: "dark" });
+  const p = await c.newPage();
+  c.setDefaultTimeout(8000);
+  await p.goto(URL_);
+  await signIn(p, "Dark Climber", "dark@example.com");
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await adminDb.doc(`climbers/${(await adminAuth.getUserByEmail("dark@example.com")).uid}`).set(real);
+  for (const h of ["#profile", "#setup"]) {
+    await show(p, h);
+    await p.locator("ol.timeline, ul.setup").first().waitFor(T);
+    const r = await p.evaluate(() => ({
+      bg: getComputedStyle(document.body).backgroundColor,
+      muted: getComputedStyle(document.querySelector(".label")).color,
+      fg: getComputedStyle(document.querySelector("ol.timeline .event, ul.setup b")).color,
+    }));
+    if (r.bg !== "rgb(26, 26, 26)" || r.muted !== "rgb(141, 148, 162)" || r.fg !== "rgb(245, 247, 250)") throw new Error(`${h}: ${JSON.stringify(r)}`);
+  }
+  await c.close();
+});
+
+for (const s of [none, realUser, fix]) await s.context.close();
+await browser.close();
+stop();
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);

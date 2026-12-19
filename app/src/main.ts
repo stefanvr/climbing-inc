@@ -1,10 +1,12 @@
 import "./style.css";
 import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut, type User } from "firebase/auth";
-import { auth } from "./firebase";
+import { auth, db } from "./firebase";
 import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLabel } from "./routes";
 import { describeSignInError, type SignInProblem } from "./signin-error";
 import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
 import { renderGyms, type Gym } from "./gym-view";
+import { renderNoRecord, renderProfile, renderSetup, type Basecamp } from "./basecamp-view";
+import { doc, getDoc } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
 import gymList from "../../data/catalog/gyms.json";
@@ -35,7 +37,30 @@ const state = {
   problem: null as SignInProblem, // S4
   signedOutNote: false, // S6: "You are signed out."
   signOutError: false, // S6: the sign-out failed, the user stays signed in
+  // The climber's record (B8, B12): undefined while it loads, null when none exists, "failed" when the read failed.
+  record: undefined as Basecamp | null | "failed" | undefined,
+  recordUid: null as string | null,
 };
+
+// Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
+function loadRecord(user: User | null): void {
+  if (!user) { state.record = undefined; state.recordUid = null; return; }
+  if (state.recordUid === user.uid) return;
+  state.recordUid = user.uid;
+  state.record = undefined;
+  getDoc(doc(db, "climbers", user.uid)).then(
+    (snap) => { if (state.recordUid !== user.uid) return; state.record = snap.exists() ? (snap.data() as Basecamp) : null; render(); },
+    (e) => { console.error("Reading the Basecamp record failed:", e); if (state.recordUid === user.uid) { state.record = "failed"; render(); } },
+  );
+}
+
+// The record part of Profile and Setup: nothing while loading or after a failed read.
+function recordView(route: string): El[] {
+  const r = state.record;
+  if (r === undefined || r === "failed") return [];
+  if (r === null) return [renderNoRecord()];
+  return route === "profile" ? renderProfile(r) : renderSetup(r);
+}
 
 // The alert and the status line are live regions. They stay in the page and receive their text after
 // they are in place, so a screen reader announces the text. Each screen moves them to the place it needs.
@@ -129,6 +154,7 @@ function renderNav(route: string | null, emptySub = false): void {
 function viewProfile(user: User): El[] {
   return [
     el("h1", { class: "view-title" }, ["Profile"]),
+    ...recordView("profile"),
     el("div", { class: "profile" }, [
       el("p", {}, [`Signed in as ${user.displayName || user.email}`]),
       el("p", { class: "email" }, [user.email ?? ""]),
@@ -147,6 +173,7 @@ function viewEmpty(label: string): El[] {
 function viewFor(route: string): El[] {
   if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
   if (route === "fitness") return [el("h1", { class: "view-title" }, ["Fitness"]), ...renderFitness(fitnessCatalog as FitnessCatalog)];
+  if (route === "setup") return [el("h1", { class: "view-title" }, ["Setup"]), ...recordView("setup")];
   if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
 }
@@ -211,6 +238,7 @@ getRedirectResult(auth)
 onAuthStateChanged(auth, (user) => {
   state.authKnown = true;
   state.user = user;
+  loadRecord(user);
   if (user) { restoreHash(); state.problem = null; state.signedOutNote = false; state.signOutError = false; state.opening = false; focusAfter = null; }
   render();
 });
