@@ -39,8 +39,7 @@ writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 
 ## Worktrees
 
-- Worktrees live as subfolders of one folder, `~/projects/climber-inc-wt/<slug>`,
-  so the editor opens one folder. `locked`
+- Claude Code makes the worktrees, under `.claude/worktrees/` in the repository. `locked`
 
 ## Desk
 
