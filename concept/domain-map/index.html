@@ -264,6 +264,11 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     });
     nodes.forEach(function (n) {
       var h = nodeH(n), g = mk('g', {});
+      if (n.frame) {
+        // An outline around a group of zones: no fill, so the zones and edges stay visible.
+        svg.appendChild(mk('rect', { x: n.x, y: n.y, width: n.w, height: h, rx: 22, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.2, 'stroke-dasharray': '6 4' }));
+        return;
+      }
       if (n.proc) {
         // A process, not data: a pill with the accent fill and no header band.
         g.appendChild(mk('rect', { x: n.x, y: n.y, width: n.w, height: h, rx: h / 2, fill: 'var(--tint)', stroke: 'var(--accent)', 'stroke-width': 2 }));
@@ -323,7 +328,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
 
   /* ---------- Plan ---------- */
   draw('d-plan', 1180, 840, [
-    { id: 'strat', x: 30, y: 85, w: 210, prose: 1, title: 'Strategy', fields: ['The theme, the year plan with', 'a goal per quarter, and the', 'rules that the plan follows'] },
+    { id: 'strat', x: 30, y: 85, w: 175, prose: 1, title: 'Strategy', fields: ['The theme, the year plan', 'with a goal per quarter,', 'and the rules that the', 'plan follows'] },
+    { id: 'build', frame: 1, x: 259, y: 35, w: 692, h: 800 },
     { id: 'psq', x: 290, y: 85, w: 270, prose: 1, title: 'Side quest', sub: 'program', fields: ['A fitness side quest in use:', 'its habits and its set'] },
     { id: 'habit', x: 290, y: 205, w: 270, prose: 1, title: 'Habit', sub: 'program', fields: ['A short exercise beside the', 'activities; it names its exercise'] },
     { id: 'tv', x: 290, y: 325, w: 270, prose: 1, title: 'Test value', sub: 'program', fields: ['What the climber measures', 'to show progress'] },
@@ -336,20 +342,20 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { id: 'wud', x: 610, y: 575, w: 310, prose: 1, title: 'Warm-up dose', sub: 'Catalog today', fields: ['The dose of each warm-up item;', 'today the suggested dose'] },
     { id: 'sk', x: 610, y: 655, w: 310, prose: 1, title: 'Skills and drills', sub: 'entries', fields: ['What to work on in a week:', 'skills, drills or both'] },
     { id: 'ne', x: 610, y: 735, w: 310, prose: 1, title: 'Notes and events', sub: 'entries', fields: ['A holiday minimum; the baseline', 'test, a review, a re-test'] },
-    { id: 'set', x: 980, y: 85, w: 185, ext: 1, prose: 1, title: 'Side quest set', sub: 'Catalog', fields: ['The exercises of', 'one side quest'] },
-    { id: 'ex', x: 980, y: 504, w: 185, ext: 1, prose: 1, title: 'Exercise', sub: 'Catalog', fields: ['A fitness exercise'] },
-    { id: 'sd', x: 980, y: 655, w: 185, ext: 1, prose: 1, title: 'Skill \u00b7 Drill', sub: 'Catalog', fields: ['Climbing techniques', 'and their drills'] }
+    { id: 'set', x: 1000, y: 85, w: 165, ext: 1, prose: 1, title: 'Side quest set', sub: 'Catalog', fields: ['The exercises of', 'one side quest'] },
+    { id: 'ex', x: 1000, y: 504, w: 165, ext: 1, prose: 1, title: 'Exercise', sub: 'Catalog', fields: ['A fitness exercise'] },
+    { id: 'sd', x: 1000, y: 655, w: 165, ext: 1, prose: 1, title: 'Skill \u00b7 Drill', sub: 'Catalog', fields: ['Climbing techniques', 'and their drills'] }
   ], [
-    { from: 'strat', to: 'psq', fs: 'r', ts: 'l', fo: -8.5, label: 'guides' },
+    { from: 'strat', to: 'build', fs: 'r', ts: 'l', fo: 0, to2: -298, label: 'guides' },
     { from: 'psq', to: 'habit', fs: 'b', ts: 't', label: 'has habits', la: 'start' },
     { from: 'psq', to: 'set', fs: 't', ts: 't', ref: 1, my: 25, fo: 110, label: 'uses a set' },
     { from: 'sqd', to: 'psq', fs: 'l', ts: 'r', mx: 589, label: 'days', lx: 576, ly: 185, la: 'end' },
     { from: 'act', to: 'habit', fs: 'l', ts: 'r', mx: 580, label: 'dose for', lx: 574, ly: 303, la: 'end' },
     { from: 'wud', to: 'wu', fs: 'l', ts: 'r', label: 'dose for', lx: 578, ly: 604, la: 'end' },
-    { from: 'act', to: 'ex', fs: 'r', ts: 'l', ref: 1, label: 'use' },
-    { from: 'sk', to: 'sd', fs: 'r', ts: 'l', ref: 1, label: 'use' }
+    { from: 'act', to: 'ex', fs: 'r', ts: 'l', ref: 1, label: 'use', lx: 975 },
+    { from: 'sk', to: 'sd', fs: 'r', ts: 'l', ref: 1, label: 'use', lx: 975 }
   ], [
-    { x: 15, y: 45, w: 240, h: 780, fill: '--zone-training', title: '1 \u00b7 Strategy' },
+    { x: 15, y: 45, w: 205, h: 780, fill: '--zone-training', title: '1 \u00b7 Strategy' },
     { x: 275, y: 45, w: 300, h: 780, fill: '--zone-training', title: '2 \u00b7 Program \u00b7 what' },
     { x: 595, y: 45, w: 340, h: 390, fill: '--zone-training', title: '3 \u00b7 Schedule \u00b7 when' },
     { x: 595, y: 455, w: 340, h: 370, fill: '--zone-training', title: '3 \u00b7 Planning \u00b7 how' }
