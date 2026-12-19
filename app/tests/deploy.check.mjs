@@ -32,7 +32,7 @@ mkdirSync(join(work, "scripts"), { recursive: true });
 cpSync(join(src, "..", "data"), join(root, "data"), { recursive: true });
 for (const f of ["src", "public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "firebase.json", ".firebaserc"])
   cpSync(join(src, f), join(work, f), { recursive: true });
-for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs", "check-basecamp.mjs", "basecamp-rules.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
+for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs", "check-basecamp.mjs", "basecamp-rules.mjs", "check-plan.mjs", "plan-rules.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
 symlinkSync(join(src, "node_modules"), join(work, "node_modules"));
 
 const deploy = (extra, envLocal) => {
@@ -91,6 +91,13 @@ writeFileSync(bcFile, JSON.stringify({ ...JSON.parse(bcGood), setup: { base_loca
 const bad = deploy(goodEnv);
 check("D4 refuses when the Basecamp data check fails", bad.status !== 0 && bad.calls === "", `status=${bad.status} calls=${bad.calls}`);
 writeFileSync(bcFile, bcGood);
+// (5) the plan data check stops the deploy
+const planFile = join(root, "data/plan/plan.json");
+const planGood = readFileSync(planFile, "utf8");
+writeFileSync(planFile, JSON.stringify({ strategy: { ...JSON.parse(planGood).strategy, how_it_works: [] } }));
+const badPlan = deploy(goodEnv);
+check("D5 refuses when the plan data check fails", badPlan.status !== 0 && badPlan.calls === "", `status=${badPlan.status} calls=${badPlan.calls}`);
+writeFileSync(planFile, planGood);
 check("D3 bundle holds the real web config", bundle.includes("VITE_FIREBASE_PROJECT_ID:`climbing-inc`") && bundle.includes("VITE_FIREBASE_API_KEY:`test-key`"));
 
 rmSync(dir, { recursive: true, force: true });
