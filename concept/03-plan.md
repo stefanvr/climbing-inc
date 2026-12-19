@@ -46,12 +46,16 @@ Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
   - The set is a side quest set of the Catalog, the set of that side quest.
   - The micro exercises are the exercises that the program picks from the
     set. Each is a step of that set. The data lists them in set order.
-- A test value has an id. It names a side quest or none.
-  - A test value on a ladder names its side quest only. It measures the
-    climber's step on that ladder at test time. The unit and the side come
-    from the exercise of that step in the Catalog, at Measure (later). So it
-    holds no unit.
-  - A test value without a side quest, such as weight, holds its own unit.
+- A test value has an id and a kind: `ladder` or `own`.
+  - A ladder test names its side quest. It measures the climber's step on
+    that ladder at test time. The unit and the side come from the exercise of
+    that step in the Catalog, at Measure (later). So it holds no unit and no
+    side.
+  - An own measure holds its own unit (reps, seconds or kg) and, when needed,
+    its own side: `per_side`, a leg or a hand. It may name a side quest that
+    it shows progress for. The set of that side quest is not used for the
+    measure. Grip strength (a grip meter, kg per hand) and weight (kg, no
+    side quest) are own measures.
 - The warm-up routine has a title and a list of items. Each item names an
   exercise of the Catalog. The view shows the suggested dose of that
   exercise. Program holds no warm-up dose.

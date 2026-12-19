@@ -74,22 +74,29 @@
     "test_values": [
       {
         "id": "push-ups",
+        "kind": "ladder",
         "side_quest": "push-up"
       },
       {
         "id": "dead-hang",
+        "kind": "ladder",
         "side_quest": "pull-up"
       },
       {
         "id": "slackline-stand",
+        "kind": "ladder",
         "side_quest": "balance"
       },
       {
         "id": "grip-strength",
-        "side_quest": "grip-strength"
+        "kind": "own",
+        "side_quest": "grip-strength",
+        "unit": "kg",
+        "per_side": "hand"
       },
       {
         "id": "weight",
+        "kind": "own",
         "unit": "kg"
       }
     ],

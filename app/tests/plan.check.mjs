@@ -36,7 +36,7 @@ const fixture = {
   // A program that differs from the real data: a side quest not in use, one with a set and no micro exercise,
   // one with micro exercises and no habit, one with a habit and no set.
   program: {
-    test_values: [{ id: "grip-strength", side_quest: "grip-strength" }, { id: "weight", unit: "kg" }],
+    test_values: [{ id: "push-ups", kind: "ladder", side_quest: "push-up" }, { id: "grip-strength", kind: "own", side_quest: "grip-strength", unit: "kg", per_side: "hand" }, { id: "slackline-stand", kind: "own", unit: "seconds", per_side: "leg" }, { id: "weight", kind: "own", unit: "kg" }],
     side_quests: [
       { id: "core-side-quest", side_quest: "core", habits: [] },
       { id: "grip-strength-side-quest", side_quest: "grip-strength", habits: [], set: "grip-strength", micro_exercises: [] },
@@ -112,7 +112,7 @@ const exTitle = (id) => cat.exercises.find((e) => e.id === id).title;
 const setOf = (id) => cat.side_quest_sets.find((x) => x.id === id);
 const label = (id) => { const t = id.replace(/-/g, " "); return t[0].toUpperCase() + t.slice(1); };
 const expectProgram = (pg) => ({
-  tests: pg.test_values.map((t) => [label(t.id), t.side_quest ? setOf(t.side_quest).title : "–", t.side_quest ? "Per step" : t.unit]),
+  tests: pg.test_values.map((t) => [label(t.id), t.side_quest ? setOf(t.side_quest).title : "–", t.kind === "ladder" ? "Per step" : t.unit + (t.per_side ? ` per ${t.per_side}` : "")]),
   quests: pg.side_quests.filter((q) => q.habits.length || q.set || (q.micro_exercises ?? []).length).map((q) => [
     setOf(q.side_quest).title,
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",

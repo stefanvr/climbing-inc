@@ -9,7 +9,7 @@ export interface Strategy {
   year_plan: { year: number; year_goal: string; quarter_goals: QuarterGoals[] };
   how_it_works: Rule[];
 }
-export interface TestValue { id: string; side_quest?: string; unit?: string }
+export interface TestValue { id: string; kind: "ladder" | "own"; side_quest?: string; unit?: string; per_side?: string }
 export interface Habit { id: string; exercise: string }
 export interface ProgramSideQuest { id: string; side_quest: string; habits: Habit[]; set?: string; micro_exercises?: string[] }
 export interface WarmupRoutine { id: string; title: string; items: { id: string; exercise: string }[] }
@@ -71,7 +71,7 @@ export function renderProgram(g: Program, cat: FitnessCatalog): El[] {
     table(["Test value", "Side quest", "Unit"], g.test_values.map((t) => [
       testLabel(t.id),
       t.side_quest ? sets[t.side_quest].title : DASH,
-      t.side_quest ? "Per step" : (t.unit ?? DASH),
+      t.kind === "ladder" ? "Per step" : `${t.unit ?? DASH}${t.per_side ? ` per ${t.per_side}` : ""}`,
     ])),
     el("h2", {}, ["Side quests in use"]),
     table(["Side quest", "Habits", "Micro exercises", "Set", "Test values"], inUse.map((q) => [

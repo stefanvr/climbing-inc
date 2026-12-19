@@ -25,7 +25,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Program | What the plan uses, and says what: the test values that measure progress, and the habits, the set and the micro exercises of each side quest in use, and the warm-up routine. It never reads Schedule, Planning or Track. | locked |
 | Habit | A short exercise of one side quest, done beside the activities. The program picks it. | locked |
 | Micro exercise | An exercise from the set of a side quest, done outside an activity. The program picks it from the set. | locked |
-| Test value | What the climber measures to show progress. On a ladder, it measures the climber's step on the ladder of its side quest at test time. | locked |
+| Test value | What the climber measures to show progress. A ladder test measures the climber's step on the ladder of its side quest at test time. An own measure has its own unit and side, and may name the side quest it shows progress for. | locked |
 | Warm-up routine | The warm-up exercises before an activity, in order. Each shows the suggested dose of its exercise. | locked |
 
 ## Catalog

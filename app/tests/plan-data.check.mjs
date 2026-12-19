@@ -74,10 +74,21 @@ expectProblem("P21", (d) => { delete sq(d, "core").set; sq(d, "core").micro_exer
 expectProblem("P21", (d) => { pr(d).warmup_routines[0].items[0].exercise = "nope"; }, "exercise \"nope\"");
 expectProblem("P21", (d) => { pr(d).test_values[1].side_quest = "nope"; }, "side quest \"nope\"");
 // P22: test values (option A) and no rep schemes
-expectProblem("P22", (d) => { pr(d).test_values[1].unit = "seconds"; }, "holds no unit");
-expectProblem("P22", (d) => { pr(d).test_values[1].per_side = "hand"; }, "holds no per side");
-expectProblem("P22", (d) => { pr(d).test_values[0].with_step = true; }, "holds no with step");
-expectProblem("P22", (d) => { delete pr(d).test_values.find((t) => !t.side_quest).unit; }, "needs a unit");
+const own = (d, id) => pr(d).test_values.find((t) => t.id === id);
+expectProblem("P22", (d) => { delete pr(d).test_values[0].kind; }, "kind is required");
+expectProblem("P22", (d) => { pr(d).test_values[0].kind = "ladders"; }, "kind is required");
+expectProblem("P22", (d) => { pr(d).test_values[1].unit = "seconds"; }, "a ladder test holds no unit");
+expectProblem("P22", (d) => { pr(d).test_values[1].per_side = "hand"; }, "a ladder test holds no per side");
+expectProblem("P22", (d) => { pr(d).test_values[0].with_step = true; }, "a ladder test holds no with step");
+expectProblem("P22", (d) => { delete pr(d).test_values[0].side_quest; }, "a ladder test needs a side quest");
+expectProblem("P22", (d) => { delete own(d, "weight").unit; }, "an own measure needs a unit");
+expectProblem("P22", (d) => { own(d, "weight").unit = "stones"; }, "unit must be");
+expectProblem("P22", (d) => { own(d, "grip-strength").per_side = "foot"; }, "per side must be");
+expectProblem("P22", (d) => { own(d, "grip-strength").with_step = true; }, "an own measure holds no with step");
+test("P22", "grip strength is an own measure: kg, per hand, side quest grip-strength", () => {
+  const g = own(real(), "grip-strength");
+  if (JSON.stringify(g) !== JSON.stringify({ id: "grip-strength", kind: "own", side_quest: "grip-strength", unit: "kg", per_side: "hand" })) throw new Error(JSON.stringify(g));
+});
 expectProblem("P22", (d) => { pr(d).rep_schemes = []; }, "rep_schemes");
 
 // P10: the check step exits 1 on bad data

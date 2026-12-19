@@ -2,6 +2,8 @@
 // `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program rules read it.
 // Returns the list of problems; an empty list means the data is valid.
 const isText = (v) => typeof v === "string" && v.trim() !== "";
+const UNITS = ["reps", "seconds", "kg"];
+const SIDES = ["leg", "hand"];
 const list = (v) => (Array.isArray(v) ? v : []);
 
 // Each item has a text id that is unique within its list.
@@ -31,12 +33,18 @@ function validateProgram(g, fitness) {
   checkIds(problems, "test value", tests);
   tests.forEach((t, i) => {
     const at = `test value ${t?.id ?? `#${i + 1}`}`;
-    if (t?.side_quest !== undefined) {
-      if (!sets.has(t.side_quest)) problems.push(`${at}: side quest "${t.side_quest}" is not in the catalog`);
-      for (const [f, name] of [["unit", "unit"], ["per_side", "per side"], ["with_step", "with step"]]) {
-        if (t[f] !== undefined) problems.push(`${at}: a test value on a side quest holds no ${name}`);
-      }
-    } else if (!isText(t?.unit)) problems.push(`${at}: a test value without a side quest needs a unit`);
+    if (t?.kind !== "ladder" && t?.kind !== "own") { problems.push(`${at}: kind is required, "ladder" or "own"`); return; }
+    if (t.side_quest !== undefined && !sets.has(t.side_quest)) problems.push(`${at}: side quest "${t.side_quest}" is not in the catalog`);
+    if (t.with_step !== undefined) problems.push(`${at}: ${t.kind === "ladder" ? "a ladder test" : "an own measure"} holds no with step`);
+    if (t.kind === "ladder") {
+      if (t.side_quest === undefined) problems.push(`${at}: a ladder test needs a side quest`);
+      if (t.unit !== undefined) problems.push(`${at}: a ladder test holds no unit`);
+      if (t.per_side !== undefined) problems.push(`${at}: a ladder test holds no per side`);
+    } else {
+      if (t.unit === undefined) problems.push(`${at}: an own measure needs a unit`);
+      else if (!UNITS.includes(t.unit)) problems.push(`${at}: unit must be ${UNITS.join(", ")}`);
+      if (t.per_side !== undefined && !SIDES.includes(t.per_side)) problems.push(`${at}: per side must be ${SIDES.join(" or ")}`);
+    }
   });
 
   const quests = list(g.side_quests);

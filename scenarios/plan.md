@@ -49,9 +49,9 @@ doses. The data of Program is the field `program` of the plan record.
   Test value, Side quest and Unit. It has one row per test value, in data
   order. The test value shows its id as a label (hyphens as spaces, first
   letter capital). The side quest shows its title from the Catalog, or "–"
-  when the test value has none. A test value on a side quest shows the unit
-  "Per step". A test value without a side quest shows its own unit ("kg" for
-  weight).
+  when the test value has none. A ladder test shows the unit "Per step". An
+  own measure shows its own unit, followed by " per leg" or " per hand" when
+  it has a side ("kg per hand" for grip strength, "kg" for weight).
 - **P16** Given the program. When Program shows, then the sub-heading "Side
   quests in use" has a table with the columns Side quest, Habits, Micro
   exercises, Set and Test values. It has one row per side quest in use
@@ -101,9 +101,12 @@ doses. The data of Program is the field `program` of the plan record.
   - a warm-up item names an exercise that does not exist;
   - a side quest of the program repeats.
 - **P22** Given the test values. When the data check reads them, then it fails
-  when a test value on a side quest holds a unit, a per side or a with step
-  field, and when a test value without a side quest holds no unit. The check
-  fails when the program holds `rep_schemes`.
+  when a test value has no kind, or a kind other than `ladder` or `own`. It
+  fails when a ladder test has no side quest, or holds a unit, a per side or
+  a with step field. It fails when an own measure holds no unit, holds a unit
+  that is not reps, seconds or kg, holds a per side that is not leg or hand,
+  or holds a with step field. The check fails when the program holds
+  `rep_schemes`.
 - **P14** Given `data/plan/plan.json` and the email of an account that signed
   in once. When the seed script runs with that email, then it writes the record
   under the uid of that account in `plans`, and no other record. It exits 1
