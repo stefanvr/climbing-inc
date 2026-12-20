@@ -37,12 +37,13 @@ export function validateCatalog(training, fitness) {
 }
 
 // The gym list (concept/01-catalog.md › Gym list). Returns the list of problems.
-export const GYM_FIELDS = ["slug", "name", "city", "country", "lat", "lon", "discipline", "hasOutdoorWall", "website"];
+export const GYM_FIELDS = ["slug", "name", "city", "country", "lat", "lon", "discipline", "hasOutdoorWall", "website", "slug8a"];
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 
 export function validateGyms(gyms) {
   const problems = [];
   const seen = new Set();
+  const seen8a = new Set();
   gyms.forEach((g, i) => {
     const at = isText(g.slug) ? `gym ${g.slug}` : `gym #${i + 1}`;
     const bad = (msg) => problems.push(`${at}: ${msg}`);
@@ -64,6 +65,10 @@ export function validateGyms(gyms) {
     for (const f of ["lat", "lon"]) if (g[f] !== undefined && !(typeof g[f] === "number" && Number.isFinite(g[f]))) bad(`${f} must be a number`);
     if (g.discipline !== undefined && !(Array.isArray(g.discipline) && g.discipline.every(isText))) bad("discipline must be a list of texts that are not empty");
     if (g.hasOutdoorWall !== undefined && typeof g.hasOutdoorWall !== "boolean") bad("hasOutdoorWall must be true or false");
+    if (g.slug8a !== undefined) {
+      if (!(typeof g.slug8a === "string" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(g.slug8a))) bad("slug8a must be a text of lower-case letters, digits and hyphens");
+      else { if (seen8a.has(g.slug8a)) bad(`slug8a must be unique: "${g.slug8a}" repeats`); seen8a.add(g.slug8a); }
+    }
     if (g.website !== undefined && !(typeof g.website === "string" && g.website.startsWith("https://"))) bad("website must start with https://");
   });
   return problems;

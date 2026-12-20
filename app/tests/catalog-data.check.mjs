@@ -70,6 +70,18 @@ expectGymProblem((g) => { g[0].discipline = "boulder"; }, "discipline");
 expectGymProblem((g) => { g[0].discipline = ["boulder", ""]; }, "discipline");
 expectGymProblem((g) => { g[0].hasOutdoorWall = "no"; }, "hasOutdoorWall");
 expectGymProblem((g) => { g[0].website = "http://www.alpamayo.be/"; }, "website");
+expectGymProblem((g) => { g[0].slug8a = ""; }, "slug8a must");
+expectGymProblem((g) => { g[0].slug8a = "Ivy NL"; }, "slug8a must");
+expectGymProblem((g) => { g[0].slug8a = 5; }, "slug8a must");
+expectGymProblem((g) => { g[0].slug8a = "ivy-nl"; g[1].slug8a = "ivy-nl"; }, "slug8a must");
+test("G25", "the IVY gym is linked to its 8a.nu gym `ivy-nl`; a valid slug8a passes", () => {
+  const { gyms } = real();
+  const ivy = gyms.find((g) => g.slug === "nl-ivy-climbing-sittard");
+  if (ivy?.slug8a !== "ivy-nl") throw new Error(`slug8a: ${ivy?.slug8a}`);
+  if (gyms.filter((g) => g.slug8a !== undefined).length !== 1) throw new Error("only IVY is linked so far");
+  const problems = validateGyms(gyms);
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
 for (const f of ["visited", "bucketList", "rating", "lastVisit", "notes"]) expectGymProblem((g) => { g[0][f] = 1; }, `field "${f}"`);
 
 const firstOf = (list, pred) => list.find(pred);
