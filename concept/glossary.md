@@ -33,15 +33,15 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Focus | What an activity theme is, e.g. for climbing activity: endurance, technique, projecting or strength. | locked |
 | Rhythm | What each day of the weekly routine holds in a week A and a week B, for each activity type: a focus. Week A is an odd ISO week; week B is an even ISO week. A rhythm with only week A runs every week. | locked |
 | Cycle | The re-test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | locked |
-| Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes and the events. It may read Program, Schedule and the Catalog. Program and Schedule never read it. Read-only in the app. | proposed |
-| Activation | A dated change of a habit or a micro exercise in Planning: a start, a dose change or a stop. | proposed |
-| Start | The activation that turns a habit or a micro exercise on, from its date, with an optional dose. | proposed |
-| Dose change | The activation that gives an active habit or micro exercise a new dose, from its date. | proposed |
-| Stop | The activation that turns a habit or a micro exercise off, from its date. | proposed |
-| Active | A habit or a micro exercise is active from the date of its start up to the day before its stop. Without a stop, it stays active. | proposed |
-| Dose | How much of an exercise the climber does. The dose of an activation has the number of reps that the log holds, each with its own value, and an optional target per rep in the unit of the exercise. An exercise with several units has an optional edge in millimetres and an optional weight in kg instead of a target. An exercise with several units plans no seconds; the climber logs them. | proposed |
-| Planning note | A dated text in Planning, such as a holiday minimum. It explains a deviation; it does not change the schedule. | proposed |
-| Event | A dated point of the plan in Planning, such as the baseline test, a review, a re-test or the start of full logging. It can span days. | proposed |
+| Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes and the events. It may read Program, Schedule and the Catalog. Program and Schedule never read it. Read-only in the app. | locked |
+| Activation | A dated change of a habit or a micro exercise in Planning: a start, a dose change or a stop. | locked |
+| Start | The activation that turns a habit or a micro exercise on, from its date, with an optional dose. | locked |
+| Dose change | The activation that gives an active habit or micro exercise a new dose, from its date. | locked |
+| Stop | The activation that turns a habit or a micro exercise off, from its date. | locked |
+| Active | A habit or a micro exercise is active from the date of its start up to the day before its stop. Without a stop, it stays active. | locked |
+| Dose | How much of an exercise the climber does. The dose of an activation has the number of reps that the log holds, each with its own value, and an optional target per rep in the unit of the exercise. An exercise with several units has an optional edge in millimetres and an optional weight in kg instead of a target. An exercise with several units plans no seconds; the climber logs them. | locked |
+| Planning note | A dated text in Planning, such as a holiday minimum. It explains a deviation; it does not change the schedule. | locked |
+| Event | A dated point of the plan in Planning, such as the baseline test, a review, a re-test or the start of full logging. It can span days. | locked |
 
 ## Catalog
 | term | meaning | status |
