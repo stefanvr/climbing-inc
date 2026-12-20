@@ -29,7 +29,7 @@ Tools come from the nix devshells. Run each command from `app/`
   through the app shell, catalog and style scenarios):
   `nix develop /etc/nixos#firebase -c npm test`
   The check starts the browser devshell itself. The scenarios are in
-  `scenarios/app-shell.md`, `scenarios/catalog.md` and `scenarios/style.md`. The catalog data
+  `scenarios/app-shell.md`, `scenarios/catalog.md`, `scenarios/track.md` and `scenarios/style.md`. The catalog data
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
@@ -49,7 +49,7 @@ Tools come from the nix devshells. Run each command from `app/`
 - Plan seed: writes `data/plan/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `nix develop /etc/nixos#firebase -c node scripts/seed-plan.mjs <email>`
-- Security rules (`app/firestore.rules`, B18 to B20, P11 to P13): deploy them after each change to the rules, as part of the deploy order below, with
+- Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24): deploy them after each change to the rules, as part of the deploy order below, with
   `nix develop /etc/nixos#firebase -c firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
 - Live smoke check (W1 to W7, `scenarios/live.md`): a signed-out, read-only
