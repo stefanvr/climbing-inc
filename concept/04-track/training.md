@@ -128,10 +128,10 @@ Drills, Routes, Drill chip, and Text, then the button "Add" with a status line.
   note. They check that the keys are exactly the nine above, that `date` is a valid date
   that is not later than tomorrow in the time zone UTC+14 and that the id starts with
   it and a dash, that `id` equals the key, origin "app" or "auto", a text of at most
-  5000 characters, at most 16 tags, at most 50 routes, chips from the list, and a
-  `created` of the form of an ISO time. An update keeps `date`, `origin`, `skill` and
-  `created`. The rules cannot read the catalog: the app checks that each tag is an id of the
-  catalog, of at most 20 characters, and that each route exists.
+  5000 characters, at most 16 tags that are texts of 1 to 20 characters, at most 50 routes,
+  chips from the list, and a `created` of the form of an ISO time. An update keeps `date`,
+  `origin`, `skill` and `created`. The rules cannot read the catalog: the app checks that
+  each tag is an id of the catalog and that each route exists.
 
 Example:
 

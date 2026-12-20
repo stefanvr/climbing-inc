@@ -93,7 +93,7 @@ date. A "note record" is `climbers/{uid}/notes/{id}`. The skills and drills are 
 - **N16** The security rules let the owner read, create, update and delete a note of the climber and
   nobody else. They refuse a date that is no date, a date that differs from the id prefix, a date far
   in the future, an extra key, a missing key, an origin out of its list, a text of 5001 characters, 17 tags,
-  51 routes, a chip out of its list, a text that is no text, and a `created` that is no ISO time. They pass the
+  a tag that is no text or has 21 characters, 51 routes, a chip out of its list, a text that is no text, and a `created` that is no ISO time. They pass the
   limits (5000, 16, 50). An update that changes the date, the origin, the skill or `created` is refused.
 
 ## Deleted routes

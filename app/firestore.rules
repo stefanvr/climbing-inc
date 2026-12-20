@@ -119,6 +119,39 @@ service cloud.firestore {
           && request.resource.data.date == resource.data.date && request.resource.data.source == resource.data.source;
         allow delete: if request.auth != null && request.auth.uid == uid;
       }
+
+      // N16 (scenarios/track/training.md): the training note, climbers/{uid}/notes/{id}. Only the signed-in owner reads, creates,
+      // updates and deletes it. The keys are exactly the nine of the record (the keys of the old app). `date` is a date that
+      // exists, not later than tomorrow in the time zone UTC+14 (as for the routes), and the id of the document (and the field `id`)
+      // starts with it and a dash. The rules check the values that a rule can check: origin "app" or "auto", a text of at most 5000
+      // characters, a list of at most 16 tags that are texts of 1 to 20 characters, a list of at most 50 routes, chips from their list, a skill that is null or a text,
+      // and `created` in the form of an ISO time. A rule cannot read the catalog, so the app checks that each tag is an id of the
+      // catalog and that each route exists (training-notes.ts). An update keeps `date`, `origin`, `skill` and `created`.
+      match /notes/{nid} {
+        function tagAt(t, i) { return t.size() <= i || (t[i] is string && t[i].size() >= 1 && t[i].size() <= 20); }
+        function validNote() {
+          let d = request.resource.data;
+          let keys = ["id", "date", "text", "tags", "routes", "created", "skill", "origin", "chips"];
+          return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+            && d.date is string && d.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+            && timestamp.date(int(d.date[0:4]), int(d.date[5:7]), int(d.date[8:10])) <= request.time + duration.value(38, "h")
+            && d.id is string && d.id == nid && nid.size() > 11 && nid[0:10] == d.date && nid[10:11] == "-"
+            && d.origin in ["app", "auto"]
+            && d.text is string && d.text.size() <= 5000
+            && d.tags is list && d.tags.size() <= 16
+            && tagAt(d.tags, 0) && tagAt(d.tags, 1) && tagAt(d.tags, 2) && tagAt(d.tags, 3) && tagAt(d.tags, 4) && tagAt(d.tags, 5) && tagAt(d.tags, 6) && tagAt(d.tags, 7) && tagAt(d.tags, 8) && tagAt(d.tags, 9) && tagAt(d.tags, 10) && tagAt(d.tags, 11) && tagAt(d.tags, 12) && tagAt(d.tags, 13) && tagAt(d.tags, 14) && tagAt(d.tags, 15)
+            && d.routes is list && d.routes.size() <= 50
+            && d.chips is list && d.chips.size() <= 2 && d.chips.hasOnly(["warmup", "ex"])
+            && (d.skill == null || (d.skill is string && d.skill.size() <= 100))
+            && d.created is string && d.created.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$") && d.created.size() <= 40;
+        }
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid && validNote();
+        allow update: if request.auth != null && request.auth.uid == uid && validNote()
+          && request.resource.data.date == resource.data.date && request.resource.data.origin == resource.data.origin
+          && request.resource.data.skill == resource.data.skill && request.resource.data.created == resource.data.created;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
     }
     // P11 to P13 (scenarios/plan.md): the plan of a climber, plans/{uid}, with the same rule.
     match /plans/{uid} {
