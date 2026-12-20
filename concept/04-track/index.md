@@ -1,17 +1,19 @@
 # Track
 
-Track holds what the climber does and uses in a session. So far two views have
-moved in: Today, with its log, and Menu, with one fold, Gym routes. Measure,
-Session and Training stay empty.
+Track holds what the climber does and uses in a session. So far three views have
+moved in: Today, with its log, Menu, with one fold, Gym routes, and Session.
+Measure and Training stay empty.
 
 The parts of this document, one for each view:
 
 - `today.md`: Today, the planned work of one date and its log, and the day record.
+- `session.md`: Session, the form of the climbing session of one date.
 - `menu.md`: Menu, with the fold Gym routes.
 
 ## Track date
 
-Today shows one date at a time. The date bar sets it.
+Today and Session each show one date. The two views share one browsed date, the
+Track date. The date bar sets it.
 
 - The date bar shows the date as "Sun 20 Dec 2026", with a button "Previous
   day", a button "Next day" and a button "Today". "Today" returns to the
@@ -20,18 +22,24 @@ Today shows one date at a time. The date bar sets it.
   date, for a screen reader. The focus stays on the pressed button.
 - The date bar has no date picker. The climber can go to any date, past or
   future.
+- The Track date starts as the current date. It stays when the climber goes to
+  another view of Track. Leaving the group Track sets it back to the current
+  date.
 - The browsed date, the focus, and a half-typed value with its cursor survive a
-  render that comes from another read. Leaving Today and coming back starts on
-  the current date.
+  render that comes from another read.
+- Today and Session show the same date bar. A step on one shows the same date
+  on the other.
 
 ## Common log rules
+
+They hold for the log of Today and for the form of Session.
 
 - The log needs a network. A save without a server fails, shows a message in
   plain words, and writes nothing later: it never waits in a queue. A lost
   connection says "Not saved. Check the connection and try again." Any other
-  cause says "Not saved. Try again later." A failed tick goes back to the
-  stored state. A typed value stays in its field, marked "Not saved", so that
-  the climber can try again. A retry is an action of the climber: Enter, or a
-  changed text. Leaving the field does not save again. A row with several
-  fields shows each message on its own line, with the name of its field, for
-  example "Left, rep 2: Not saved". Offline logging comes later.
+  cause says "Not saved. Try again later." Offline logging comes later.
+- A view reads its record from the server each time a date shows, and a read
+  waits until the saves of that date have ended, good or failed. The order
+  lives in the store of the signed-in user, not in the view.
+- A save that fails after the climber left the date, or left the view and came
+  back, still shows its alert, with the date ("Fri 25 Dec 2026: Not saved. ...").

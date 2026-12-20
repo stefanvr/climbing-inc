@@ -50,8 +50,10 @@ the check sets; a date up to the current date has the log.
 - **T10** Given a browsed date. When a render comes from another read (the plan or
   the record ends), then Today keeps the browsed date and the focus on the
   date control. Given a half-typed value in a field with the focus, then the
-  render keeps the text, the focus and the cursor. When the climber leaves
-  Today and comes back, then Today shows the current date.
+  render keeps the text, the focus and the cursor. When the climber moves to
+  another view of Track and back, then Today shows the browsed date (the Track
+  date, `concept/04-track/index.md`). When the climber leaves the group Track and
+  comes back, then Today shows the current date.
 - **T11** Given a signed-in climber without a plan record, or with a record that
   lacks Schedule, Program or Planning. Then Today shows "No Plan data yet." and
   no date bar. Given a plan that names an item that the Catalog lacks, then the

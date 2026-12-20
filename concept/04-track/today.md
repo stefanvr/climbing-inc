@@ -27,6 +27,9 @@ exercises. Each part has a heading.
   on an even one, and the one week of a rhythm that has only week A. A date
   before the `from` date of the rhythm has no focus. Climbing shows its focus
   with a capital, as Schedule does; fitness shows its focus text as it is.
+- The row of a climbing activity has the link "Session" after the tick row. It
+  opens Session on the same date (`session.md`). It is no part of the tick
+  label. Only the climbing activity has it: not fitness and not a re-test.
 - A weekday without activity says "No activity". A Friday that holds the kind
   test says "No activity" too, unless the date is a re-test date. A re-test
   date says "Re-test" as its activity.

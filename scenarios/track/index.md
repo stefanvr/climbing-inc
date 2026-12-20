@@ -1,13 +1,14 @@
 # Scenarios: track
 
-The Track group shows the views of `concept/04-track/`. So far Today and Menu
-have moved in. Today shows the planned work of a date and holds its log. Menu
+The Track group shows the views of `concept/04-track/`. So far Today, Menu and
+Session have moved in. Today shows the planned work of a date and holds its log. Menu
 has one fold: Gym routes. Track is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The data of the climber is in Cloud Firestore:
-`climbers/{uid}/gymRouteLists/{gym}` and `climbers/{uid}/days/{date}`. The
-scenarios of Menu are numbered G1 and up, the scenarios of Today T1 and up. The shell rules V5
-(no horizontal scroll at 375 px) and V6 (the dark tokens when the system asks
-for dark) hold for Today and Menu.
+`climbers/{uid}/gymRouteLists/{gym}`, `climbers/{uid}/days/{date}` and
+`climbers/{uid}/sessions/{date}`. The scenarios of Menu are numbered G1 and up,
+the scenarios of Today T1 and up, the scenarios of Session S1 and up. The shell
+rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
+asks for dark) hold for Today, Menu and Session.
 
 The checks of Today are:
 
@@ -28,6 +29,18 @@ The checks of Today are:
 - `app/tests/today-log.check.mjs`: T17, T18, T21, T23, T25 and T26 on the
   signed-in page, with both emulators.
 
+The checks of Session are:
+
+- `app/tests/session-data.check.mjs`: S4, S15, S16 and S14 (the limit), the pure
+  model (defaults, the form and the stored shape, the reading of a malformed
+  record, the gym groups), without a browser;
+- `app/tests/session-view.check.mjs`: S1 to S3, S5 to S16, S19 to S21 on a
+  fixture page with a fake store, without sign-in, with fixed dates;
+- `app/tests/session-rules.check.mjs`: S17 and S18, the security rules, on the
+  Firestore emulator;
+- `app/tests/session.check.mjs`: S1, S7, S8, S12, S19 and S20 on the signed-in
+  page, with both emulators.
+
 The checks of Menu are:
 
 - `app/tests/gym-routes-data.check.mjs`: G6 to G7 (the refusals and the
@@ -44,4 +57,4 @@ The fixture is `app/tests/fixtures/gym-routes-fixture.json`: a made-up list in
 the format of the bookmarklet. No real list is in the repository, because a
 real list holds the names of setters.
 
-The scenarios of each view are in one part: `menu.md` (G1 and up) and `today.md` (T1 and up).
+The scenarios of each view are in one part: `menu.md` (G1 and up), `today.md` (T1 and up) and `session.md` (S1 and up).
