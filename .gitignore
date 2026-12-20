@@ -8,3 +8,4 @@ dev-dist/
 .emulators/
 *.local
 inbox/
+.vite/
