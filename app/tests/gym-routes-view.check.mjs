@@ -1,0 +1,466 @@
+// Drives G2, G3, G5 to G15 and G19 (scenarios/track.md) on a fixture page: the Menu view function from
+// src/gym-routes-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the
+// emulators. The fixture is a made-up list (tests/fixtures/gym-routes-fixture.json). The signed-in run is in
+// gym-routes.check.mjs. Set GYM_SHOTS to a folder to write screenshots (375 px, light and dark).
+import { createRequire } from "node:module";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const SRC = new URL("../src/", import.meta.url).pathname;
+const fixtureText = readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8");
+const fixture = JSON.parse(fixtureText);
+const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url), "utf8"));
+const SHOTS = process.env.GYM_SHOTS;
+
+let failed = 0;
+const check = async (id, msg, fn) => {
+  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+};
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
+
+const { build } = await import("vite");
+const out = mkdtempSync(join(tmpdir(), "gym-view-"));
+await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "v"), emptyOutDir: true, minify: false, lib: { entry: SRC + "gym-routes-view.ts", name: "GymView", formats: ["iife"], fileName: "gv" } } });
+await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "p"), emptyOutDir: true, minify: false, lib: { entry: SRC + "gym-routes.ts", formats: ["es"], fileName: "gr" } } });
+await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "r"), emptyOutDir: true, minify: false, lib: { entry: SRC + "routes.ts", name: "Routes", formats: ["iife"], fileName: "rt" } } });
+const bundle = join(out, "v", "gv.iife.js");
+const P = await import(pathToFileURL(join(out, "p", "gr.js")).href);
+const NOW = new Date("2026-12-20T12:00:00Z"); // the clock of the page and of the parser: set here, not by the real time
+const listOf = (d, over = {}) => { const r = P.parseImport(JSON.stringify(d), gyms, [], NOW); if (!r.ok) throw new Error(r.reason); return { ...r.list, ...over }; };
+const IVY = listOf(fixture);
+// A second list, for another gym: the first four ropes of the fixture, under the gym Alpamayo.
+const OTHER = { ...IVY, gym: "be-alpamayo-beringen", extracted_at: "2026-12-10T10:00:00Z", gym_routes: IVY.gym_routes.slice(0, 4).map((g, i) => ({ ...g, id: 800 + i, name: `Other ${i + 1}` })) };
+
+const browser = await chromium.launch();
+// A page with the Menu view. `lists` is the stored lists; `now` the date of today; `fail` makes the write fail.
+const view = async (lists, now = "2026-12-20", opts = {}) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, ...opts });
+  const p = await context.newPage();
+  await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="app"></main>');
+  await p.addStyleTag({ path: SRC + "style.css" });
+  await p.addScriptTag({ path: bundle });
+  await p.evaluate(([l, g, d]) => {
+    window.__saves = [];
+    window.__fail = null; // null, or the fields of the error that the write throws (a code, for example)
+    window.__delay = 0; // ms that a write takes
+    const h = document.createElement("h1");
+    h.className = "view-title";
+    h.textContent = "Menu";
+    document.getElementById("app").replaceChildren(h, ...window.GymView.renderMenu({
+      lists: l, gyms: g, now: d, clock: () => new Date("2026-12-20T12:00:00Z"),
+      save: async (list) => { if (window.__delay) await new Promise((r) => setTimeout(r, window.__delay)); if (window.__fail) throw Object.assign(new Error("write failed"), window.__fail); window.__saves.push(list); },
+    }));
+  }, [lists, gyms, now]);
+  return { p, context };
+};
+const rows = (p) => p.locator(".gr-rows > details").evaluateAll((ds) => ds.map((d) => d.querySelector(".gr-name").textContent));
+const pressed = (p, sel) => p.locator(`${sel} button[aria-pressed="true"]`).allTextContents();
+const text = (p) => p.locator("#app").innerText();
+const paste = async (p, t) => { if (!(await p.locator("#gr-text").isVisible())) await p.locator("details.gr-import > summary").click(); await p.locator("#gr-text").fill(t); await p.getByRole("button", { name: "Import", exact: true }).click(); };
+
+// The top bar of the app, built as renderNav in main.ts builds it, from GROUPS in routes.ts, with the stylesheet of the app.
+// The signed-in run of the same bar is in gym-routes.check.mjs.
+await check("G1", "the Track row shows Measure, Today, Menu, Session, Training; Menu is #menu; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
+  for (const width of [375, 320]) {
+    const context = await browser.newContext({ viewport: { width, height: 740 } });
+    const p = await context.newPage();
+    await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div>');
+    await p.addStyleTag({ path: SRC + "style.css" });
+    await p.addScriptTag({ path: join(out, "r", "rt.iife.js") });
+    const r = await p.evaluate(() => {
+      const { GROUPS, firstRoute, routeFromHash } = window.Routes;
+      const track = GROUPS.find((g) => g.id === "track");
+      const mk = (t, a) => Object.assign(document.createElement(t), a);
+      const main = mk("div", { className: "row main" });
+      for (const g of GROUPS) main.append(mk("a", { href: "#" + firstRoute(g), textContent: g.label, className: g === track ? "in-group" : "" }));
+      const sub = mk("div", { className: "row sub" });
+      for (const v of track.views) { const a = mk("a", { href: "#" + v.id, textContent: v.label }); if (v.id === "menu") a.setAttribute("aria-current", "page"); sub.append(a); }
+      const nav = mk("nav", { className: "top" }); nav.append(main, sub);
+      document.getElementById("bar").append(nav);
+      const cut = [...nav.querySelectorAll(".row a")].filter((a) => a.scrollWidth > a.clientWidth).map((a) => a.textContent);
+      return {
+        labels: track.views.map((v) => v.label), hrefs: track.views.map((v) => "#" + v.id), first: firstRoute(track), menu: routeFromHash("#menu"),
+        cut, rowOver: sub.scrollWidth - sub.clientWidth, over: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    eq(r.labels, ["Measure", "Today", "Menu", "Session", "Training"], "labels");
+    eq(r.hrefs, ["#measure", "#today", "#menu", "#session", "#training-log"], "hrefs");
+    eq([r.first, r.menu], ["today", "menu"], "first view and #menu");
+    if (r.cut.length || r.rowOver > 0 || r.over > 0) throw new Error(`at ${width}px: cut ${r.cut}, row overflow ${r.rowOver}, page overflow ${r.over}`);
+    if (SHOTS && width === 375) await p.screenshot({ path: join(SHOTS, "gym-routes-nav-375.png") });
+    if (SHOTS && width === 320) await p.screenshot({ path: join(SHOTS, "gym-routes-nav-320.png") });
+    await context.close();
+  }
+});
+
+await check("G2", "Menu has the heading and one fold, Gym routes; no fold or placeholder for the other folds", async () => {
+  const { p, context } = await view([IVY]);
+  eq(await p.locator("#app > h1").allTextContents(), ["Menu"], "h1");
+  eq(await p.locator("#app > details.fold > summary > h2").allTextContents(), ["Gym routes"], "folds");
+  eq(await p.locator("#app > details.fold").count(), 1, "one fold");
+  const t = await text(p);
+  for (const w of ["Warm-up", "Skills and drills", "later version"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
+  await context.close();
+});
+
+await check("G3", "without a list: \"No gym route list yet.\", the help text, a text area and the button Import", async () => {
+  const { p, context } = await view([]);
+  const t = await text(p);
+  if (!t.includes("No gym route list yet.")) throw new Error(t);
+  if (!t.includes("Run the bookmarklet on 8a.nu, then paste its text here.")) throw new Error("no help text");
+  if (!(await p.getByLabel("Pasted gym route list").isVisible())) throw new Error("no text area");
+  if (!(await p.getByRole("button", { name: "Import", exact: true }).isVisible())) throw new Error("no Import button");
+  if (await p.locator(".gr-rows").count()) throw new Error("rows without a list");
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "gym-routes-empty-light.png"), fullPage: true }); }
+  await context.close();
+});
+
+await check("G9", "the fold shows the gym name, the date of the list and the shown ropes and boulders; ropes first, in the order of the import", async () => {
+  const { p, context } = await view([IVY]);
+  eq(await p.locator(".gr-sum").textContent(), "IVY Climbing · list of 19 Dec 2026 · 6 ropes · 4 boulders", "summary line");
+  eq(await pressed(p, ".gr-kind"), ["Ropes"], "kind");
+  eq(await rows(p), ["Test Alpha", "Test Bravo", "Test Charlie", "Test Delta", "Test Foxtrot", "Test Golf"], "ropes in import order");
+  const one = await view([{ ...IVY, gym_routes: IVY.gym_routes.slice(0, 1) }]);
+  eq(await one.p.locator(".gr-sum").textContent(), "IVY Climbing · list of 19 Dec 2026 · 1 rope · 0 boulders", "singular");
+  await one.context.close();
+  await context.close();
+});
+
+await check("G10", "a gym route hides from the day after its end date, shows on its end date, and stays in the stored list", async () => {
+  for (const [now, ropes, boulders, first] of [["2026-12-19", 7, 4, "Test Echo"], ["2026-12-20", 6, 4, null], ["2026-12-21", 5, 4, null]]) {
+    const { p, context } = await view([IVY], now);
+    const s = await p.locator(".gr-sum").textContent();
+    if (!s.endsWith(`${ropes} ropes · ${boulders} boulders`)) throw new Error(`${now}: ${s}`);
+    const names = await rows(p);
+    if (first && !names.includes(first)) throw new Error(`${now}: ${first} missing`);
+    if (!first && names.includes("Test Echo")) throw new Error(`${now}: Test Echo shows`);
+    if (names.includes("Test Foxtrot") !== (now <= "2026-12-20")) throw new Error(`${now}: Foxtrot`);
+    await context.close();
+  }
+  eq(IVY.gym_routes.length, 12, "the stored list holds the hidden ones");
+});
+
+await check("G11", "filters: kind, wall and maximum grade, in grade order; a switch of the kind resets the others", async () => {
+  const { p, context } = await view([IVY]);
+  eq(await p.locator("#gr-grade option").allTextContents(), ["Any", "3", "4c", "5a", "5a+", "6a", "6b+"], "rope grades");
+  eq(await p.locator(".gr-walls button").allTextContents(), ["All", "Sharmawand", "20m Wand", "Dak"], "rope walls");
+  await p.locator(".gr-walls button", { hasText: "20m Wand" }).click();
+  eq(await rows(p), ["Test Charlie", "Test Delta"], "wall");
+  await p.locator("#gr-grade").selectOption({ label: "5a" });
+  eq(await rows(p), ["Test Delta"], "wall and grade");
+  eq(await pressed(p, ".gr-walls"), ["20m Wand"], "wall pressed");
+  await p.locator(".gr-walls button", { hasText: "All" }).click();
+  eq(await rows(p), ["Test Alpha", "Test Delta", "Test Golf"], "grade only, up to 5a");
+  eq(await p.locator("#gr-grade").inputValue(), "5a", "grade stays on a wall switch");
+  await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+  eq(await pressed(p, ".gr-kind"), ["Boulders"], "kind");
+  eq(await pressed(p, ".gr-walls"), ["All"], "wall reset");
+  eq(await p.locator("#gr-grade").inputValue(), "", "grade reset");
+  eq(await p.locator("#gr-grade option").allTextContents(), ["Any", "5", "5+", "6A", "6B"], "boulder grades");
+  eq(await rows(p), ["Test Hotel", "Test India", "Test Juliet", "<b>Test</b> & <img src=x onerror=alert(1)>"], "boulders in import order");
+  await p.locator("#gr-grade").selectOption({ label: "5+" });
+  eq(await rows(p), ["Test Hotel", "Test Juliet"], "boulders up to 5+");
+  await context.close();
+});
+
+const active = (p) => p.evaluate(() => { const a = document.activeElement; return a ? `${a.tagName}${a.id ? "#" + a.id : ""}:${a.textContent.slice(0, 20)}` : null; });
+
+await check("G11", "the focus stays on the control that the climber used: kind, wall, maximum grade and gym", async () => {
+  const { p, context } = await view([IVY, OTHER]);
+  await p.locator(".gr-walls button", { hasText: "Dak" }).focus();
+  await p.keyboard.press("Enter");
+  eq(await active(p), "BUTTON:Dak", "wall chip");
+  await p.locator("#gr-grade").focus();
+  await p.locator("#gr-grade").selectOption({ label: "6a" });
+  eq((await active(p)).split(":")[0], "SELECT#gr-grade", "grade select");
+  await p.locator(".gr-kind button", { hasText: "Boulders" }).focus();
+  await p.keyboard.press("Enter");
+  eq(await active(p), "BUTTON:Boulders", "kind chip");
+  await p.locator("#gr-gym").focus();
+  await p.locator("#gr-gym").selectOption({ label: "Klimcentrum Alpamayo" });
+  eq((await active(p)).split(":")[0], "SELECT#gr-gym", "gym select");
+  await context.close();
+});
+
+await check("G11", "a filter that matches nothing shows \"No gym routes match the filters.\" and no rows", async () => {
+  const { p, context } = await view([IVY]);
+  await p.locator(".gr-walls button", { hasText: "Sharmawand" }).click();
+  await p.locator("#gr-grade").selectOption({ label: "3" });
+  eq(await rows(p), [], "rows");
+  if (!(await text(p)).includes("No gym routes match the filters.")) throw new Error(await text(p));
+  await p.locator("#gr-grade").selectOption({ label: "Any" });
+  if ((await text(p)).includes("No gym routes match")) throw new Error("the message stays");
+  await context.close();
+});
+
+await check("G4", "after a good import the import panel closes, the status stays visible, and the focus is on the panel summary", async () => {
+  const { p, context } = await view([IVY]);
+  await p.locator("details.gr-import > summary").click();
+  await p.locator("#gr-text").fill(fixtureText);
+  await p.getByRole("button", { name: "Import", exact: true }).focus();
+  await p.keyboard.press("Enter");
+  await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
+  eq(await p.locator("details.gr-import").evaluate((d) => d.open), false, "panel open");
+  if (!(await p.locator(".gr-status").isVisible())) throw new Error("status hidden");
+  eq((await active(p)).split(":")[0], "SUMMARY", "focus");
+  await context.close();
+});
+
+await check("G12", "a closed row: swatch with a text alternative, card label, name, grade and wall; the row is a details element", async () => {
+  const { p, context } = await view([IVY]);
+  const r = await p.locator(".gr-rows > details").first().evaluate((d) => ({
+    open: d.open,
+    swatch: d.querySelector("summary .swatch").getAttribute("aria-label"),
+    role: d.querySelector("summary .swatch").getAttribute("role"),
+    card: d.querySelector(".gr-card").textContent, name: d.querySelector(".gr-name").textContent, grade: d.querySelector(".gr-grade").textContent,
+    wall: d.querySelector("summary .dr-short").textContent,
+    desc: getComputedStyle(d.querySelector(".dr-desc")).display, tag: d.tagName,
+    visible: d.querySelector(".dr-desc").checkVisibility?.() ?? null,
+  }));
+  eq([r.tag, r.open, r.role], ["DETAILS", false, "img"], "details");
+  eq([r.swatch, r.card, r.name, r.grade, r.wall], ["Colour: white", "1.1", "Test Alpha", "4c", "Sharmawand"], "closed row");
+  if (r.visible) throw new Error("the details show on a closed row");
+  const t = await p.locator(".gr-rows > details").first().evaluate((d) => d.querySelector("summary").textContent);
+  for (const w of ["Aug", "Main Area", "15 m"]) if (t.includes(w)) throw new Error(`closed row shows "${w}"`);
+  // the swatch colour is the colour of the data
+  const bg = await p.locator(".gr-rows > details").first().locator("summary .swatch").evaluate((e) => getComputedStyle(e).backgroundColor);
+  eq(bg, "rgb(255, 255, 255)", "swatch colour");
+  await context.close();
+});
+
+await check("G13", "an open row: set date, end date, height, sector and second colour; a null value shows no line; no link, no setter", async () => {
+  const { p, context } = await view([IVY]);
+  const open = async (name) => {
+    const d = p.locator(".gr-rows > details", { hasText: name }).first();
+    await d.locator("summary").click();
+    return d.locator(".dr-desc").innerText();
+  };
+  const a = await open("Test Alpha");
+  for (const w of ["Set", "21 Aug 2026", "Ends", "24 Feb 2027", "Height", "15 m", "Sector", "Main Area"]) if (!a.includes(w)) throw new Error(`Alpha lacks "${w}": ${a}`);
+  if (a.includes("Second colour")) throw new Error("Alpha has a second colour line");
+  const d = await open("Test Delta");
+  if (!/Second colour\s*white/.test(d)) throw new Error(`Delta: ${d}`);
+  const g = await open("Test Golf");
+  for (const w of ["Sector", "Height", "Set", "Ends"]) if (g.includes(w)) throw new Error(`Golf shows "${w}": ${g}`);
+  if (await p.locator("#app a").count()) throw new Error("a link in Menu");
+  if ((await text(p)).includes("Test Setter")) throw new Error("setter shown");
+  if (SHOTS) {
+    const el = p.locator(".gr-rows > details", { hasText: "Test Delta" }).first();
+    await el.scrollIntoViewIfNeeded();
+    await p.screenshot({ path: join(SHOTS, "gym-routes-open-row-light.png"), fullPage: false });
+  }
+  await context.close();
+});
+
+await check("G7", "text from the list shows as text: no element comes from a name or a sector", async () => {
+  const { p, context } = await view([IVY]);
+  await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+  const html = await p.locator(".gr-rows > details", { hasText: "Test</b>" }).first().evaluate((d) => ({ name: d.querySelector(".gr-name").innerHTML, imgs: d.querySelectorAll(".gr-name *, .dr-desc *:not(dl):not(dt):not(dd)").length }));
+  eq(html.imgs, 0, "elements from text");
+  if (!html.name.includes("&lt;b&gt;")) throw new Error(html.name);
+  await p.locator(".gr-rows > details", { hasText: "Test</b>" }).first().locator("summary").click();
+  if (!(await p.locator("#app").innerText()).includes("<i>Hall</i>")) throw new Error("sector not shown as text");
+  eq(await p.locator("#app img, #app i").count(), 0, "img or i in the page");
+  await context.close();
+});
+
+await check("G14", "no climbing result: no \"Not sent\", no best result, no number of logs", async () => {
+  const { p, context } = await view([IVY]);
+  const t = await text(p);
+  for (const w of ["Not sent", "Best", "Logs", "Onsight", "Flash", "Redpoint"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
+  await context.close();
+});
+
+await check("G15", "with two lists a choice \"Gym\" comes first; with one list there is none", async () => {
+  const one = await view([IVY]);
+  eq(await one.p.locator("#gr-gym").count(), 0, "no choice with one list");
+  await one.context.close();
+  const { p, context } = await view([IVY, OTHER]);
+  eq(await p.locator("#gr-gym option").allTextContents(), ["IVY Climbing", "Klimcentrum Alpamayo"], "gym choice");
+  eq(await p.locator(".gr-sum").textContent(), "IVY Climbing · list of 19 Dec 2026 · 6 ropes · 4 boulders", "first list");
+  await p.locator("#gr-gym").selectOption({ label: "Klimcentrum Alpamayo" });
+  eq(await p.locator(".gr-sum").textContent(), "Klimcentrum Alpamayo · list of 10 Dec 2026 · 4 ropes · 0 boulders", "second list");
+  eq(await rows(p), ["Other 1", "Other 2", "Other 3", "Other 4"], "rows of the second list");
+  await context.close();
+});
+
+await check("G4", "an import: the list is saved under the Catalog gym, the status shows the counts, the list shows, the text area is empty", async () => {
+  const { p, context } = await view([]);
+  await paste(p, fixtureText);
+  await p.locator(".gr-status").filter({ hasText: "Imported IVY Climbing: 6 ropes and 4 boulders (2 hidden after their end date)." }).waitFor({ timeout: 5000 });
+  const saves = await p.evaluate(() => window.__saves);
+  eq(saves.length, 1, "saves");
+  eq([saves[0].gym, saves[0].gym_routes.length], ["nl-ivy-climbing-sittard", 12], "saved list");
+  if (JSON.stringify(saves[0]).includes("Test Setter")) throw new Error("setter saved");
+  eq(await p.locator(".gr-sum").textContent(), "IVY Climbing · list of 19 Dec 2026 · 6 ropes · 4 boulders", "list shows");
+  eq(await p.locator("#gr-text").inputValue(), "", "text area");
+  if (await p.locator(".gr-empty").isVisible()) throw new Error("the empty message stays");
+  await context.close();
+});
+
+await check("G5", "an import replaces the whole list of that gym and leaves the list of another gym", async () => {
+  const { p, context } = await view([IVY, OTHER]);
+  const d = structuredClone(fixture);
+  d.extracted_at = "2026-12-20T10:00:00Z";
+  d.routes = d.routes.slice(0, 3);
+  d.routes[0].name = "New Alpha";
+  await paste(p, JSON.stringify(d));
+  await p.locator(".gr-status", { hasText: "Imported IVY Climbing: 3 ropes and 0 boulders." }).waitFor({ timeout: 5000 });
+  eq(await rows(p), ["New Alpha", "Test Bravo", "Test Charlie"], "replaced");
+  eq(await p.locator("#gr-gym option").allTextContents(), ["IVY Climbing", "Klimcentrum Alpamayo"], "other list stays");
+  await p.locator("#gr-gym").selectOption({ label: "Klimcentrum Alpamayo" });
+  eq(await rows(p), ["Other 1", "Other 2", "Other 3", "Other 4"], "other list unchanged");
+  await context.close();
+});
+
+await check("G6", "a refused import shows its reason in the alert, saves nothing and keeps the list", async () => {
+  const { p, context } = await view([IVY]);
+  const before = await rows(p);
+  const cases = [
+    ["not json {", "not JSON"],
+    [JSON.stringify({ ...fixture, gym: "zz" }), 'The gym "zz" on 8a.nu is not linked'],
+    [JSON.stringify({ ...fixture, missing: ["boulder"] }), "boulders"],
+    [JSON.stringify({ ...fixture, extracted_at: "2026-12-01T00:00:00Z" }), "older than the stored list"],
+  ];
+  for (const [t, word] of cases) {
+    await paste(p, t);
+    await p.locator(".gr-alert", { hasText: word }).waitFor({ timeout: 5000 });
+    eq(await p.locator(".gr-alert").getAttribute("role"), "alert", "role");
+  }
+  eq(await p.evaluate(() => window.__saves.length), 0, "no save");
+  eq(await rows(p), before, "list stays");
+  await paste(p, fixtureText);
+  await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
+  eq((await p.locator(".gr-alert").innerText()).trim(), "", "the alert clears on a good import");
+  await context.close();
+});
+
+await check("G8", "a failed write shows the message and keeps the list; a failed read shows the message and no import control", async () => {
+  const { p, context } = await view([]);
+  await p.evaluate(() => { window.__fail = { code: "unavailable" }; });
+  await paste(p, fixtureText);
+  await p.locator(".gr-alert", { hasText: "The list was not saved. Check the connection and try again." }).waitFor({ timeout: 5000 });
+  if (!(await p.locator(".gr-empty").isVisible())) throw new Error("the list shows after a failed write");
+  if (!(await p.getByRole("button", { name: "Import", exact: true }).isEnabled())) throw new Error("Import stays disabled");
+  await context.close();
+  const c = await browser.newContext();
+  const q = await c.newPage();
+  await q.setContent('<main id="app"></main>');
+  await q.addScriptTag({ path: bundle });
+  await q.evaluate(() => document.getElementById("app").replaceChildren(...window.GymView.renderMenuFailed()));
+  const t = await q.locator("#app").innerText();
+  if (!t.includes("The gym route lists did not load. Try again later.")) throw new Error(t);
+  if (await q.locator("textarea, button").count()) throw new Error("an import control after a failed read");
+  await c.close();
+});
+
+await check("G19", "Menu has no horizontal scroll at 375 px and 320 px, with the list, an open row and the import panel", async () => {
+  for (const width of [375, 320]) {
+    const { p, context } = await view([IVY, OTHER], "2026-12-20", { viewport: { width, height: 740 } });
+    await p.locator(".gr-rows > details").first().locator("summary").click();
+    await p.locator("details.gr-import > summary").click();
+    await p.locator("#gr-text").fill(fixtureText);
+    const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (o > 0) throw new Error(`overflows by ${o}px at ${width}`);
+    await context.close();
+  }
+});
+
+await check("G6", "an import date more than a day after the clock is refused with a plain message; the clock is the one the page gets", async () => {
+  const { p, context } = await view([]);
+  await paste(p, JSON.stringify({ ...fixture, extracted_at: "2026-12-22T00:00:00Z" }));
+  await p.locator(".gr-alert", { hasText: "clock" }).waitFor({ timeout: 5000 });
+  eq(await p.evaluate(() => window.__saves.length), 0, "no save");
+  await context.close();
+});
+
+await check("G8", "a failed write names its cause: the connection, a newer stored list, or no cause", async () => {
+  const { p, context } = await view([]);
+  const text = async (fail) => {
+    await p.evaluate((f) => { window.__fail = f; document.querySelector(".gr-alert").replaceChildren(); }, fail);
+    await paste(p, fixtureText);
+    await p.waitForFunction(() => document.querySelector(".gr-alert")?.textContent && !document.querySelector(".gr-status")?.textContent.startsWith("Saving"));
+    return (await p.locator(".gr-alert").innerText()).trim();
+  };
+  const conn = await text({ code: "unavailable" });
+  if (!conn.includes("Check the connection and try again.")) throw new Error(conn);
+  const newer = await text({ code: "stored-newer" });
+  if (!/newer list/.test(newer) || /connection/i.test(newer)) throw new Error(newer);
+  for (const other of [{ code: "permission-denied" }, { code: "invalid-argument" }, {}]) {
+    const m = await text(other);
+    if (/connection|newer/i.test(m) || !m.startsWith("The list was not saved.")) throw new Error(`${JSON.stringify(other)}: ${m}`);
+  }
+  if (!(await p.getByRole("button", { name: "Import", exact: true }).isEnabled())) throw new Error("Import stays disabled");
+  await context.close();
+});
+
+// F3: another read ends and main.ts renders the page again. The Menu view called again with the same lists keeps its state.
+await check("G4", "a render that comes from another read keeps the pasted text, the filters, the open card and the result of an import", async () => {
+  const { p, context } = await view([IVY]);
+  const again = (fresh) => p.evaluate((f) => { window.__o.lists = f ? [...window.__o.lists] : window.__o.lists; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); return null; }, fresh);
+  await p.evaluate(() => { const a = document.getElementById("app"); window.__h = a.firstChild; });
+  // The helper `view` does not keep its options: rebuild them as main.ts would, with the same array every time.
+  await p.evaluate(([l, g]) => { window.__o = { lists: l, gyms: g, now: "2026-12-20", clock: () => new Date("2026-12-20T12:00:00Z"), save: async (x) => { await new Promise((r) => setTimeout(r, window.__delay)); window.__saves.push(x); } }; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); }, [[IVY], gyms]);
+  await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+  await p.locator("details.gr-import > summary").click();
+  await p.locator("#gr-text").fill("half pasted text");
+  await again(false);
+  eq(await p.locator("#gr-text").inputValue(), "half pasted text", "pasted text after a render");
+  eq(await pressed(p, ".gr-kind"), ["Boulders"], "kind after a render");
+  eq(await p.locator("details.gr-import").evaluate((d) => d.open), true, "card stays open");
+  // A render while a save runs, and after it ends: the result is in the page that shows.
+  await p.evaluate(() => { window.__delay = 400; });
+  await p.locator("#gr-text").fill(fixtureText);
+  await p.getByRole("button", { name: "Import", exact: true }).click();
+  await again(false);
+  await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
+  eq(await p.locator(".gr-sum").textContent(), "IVY Climbing · list of 19 Dec 2026 · 6 ropes · 4 boulders", "the new list shows");
+  await again(false);
+  if (!(await p.locator(".gr-status").innerText()).includes("Imported")) throw new Error("the result of the import is gone after a render");
+  // Lists that come from a new read are new data: the view starts again.
+  await again(true);
+  eq(await p.locator("#gr-text").inputValue(), "", "a new read starts a new view");
+  await context.close();
+});
+
+await check("G4", "a double click on Import saves once", async () => {
+  const { p, context } = await view([]);
+  await p.evaluate(() => { window.__delay = 400; });
+  await p.locator("#gr-text").fill(fixtureText);
+  await p.getByRole("button", { name: "Import", exact: true }).dblclick();
+  await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
+  eq(await p.evaluate(() => window.__saves.length), 1, "saves");
+  await context.close();
+});
+
+// Screenshots: 375 px, light and dark: the empty state, the import, the list and an open row.
+if (SHOTS) {
+  mkdirSync(SHOTS, { recursive: true });
+  for (const scheme of ["light", "dark"]) {
+    const shot = async (name, lists, act) => {
+      const { p, context } = await view(lists, "2026-12-20", { colorScheme: scheme });
+      if (act) await act(p);
+      await p.screenshot({ path: join(SHOTS, `gym-routes-${name}-${scheme}.png`), fullPage: true });
+      await context.close();
+    };
+    await shot("empty", []);
+    await shot("import", [IVY], async (p) => { await p.locator("details.gr-import > summary").click(); await p.locator("#gr-text").fill(fixtureText.slice(0, 400)); await p.getByRole("button", { name: "Import", exact: true }).click(); await p.locator(".gr-alert", { hasText: "not" }).waitFor(); });
+    await shot("list", [IVY, OTHER]);
+    await shot("open-row", [IVY], async (p) => { await p.locator(".gr-rows > details", { hasText: "Test Delta" }).first().locator("summary").click(); });
+  }
+}
+
+await check("V6", "with a dark system, Menu uses the dark tokens", async () => {
+  const { p, context } = await view([IVY], "2026-12-20", { colorScheme: "dark" });
+  const r = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, row: getComputedStyle(document.querySelector(".gr-rows > details")).backgroundColor }));
+  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
+  if (r.row === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  await context.close();
+});
+
+await browser.close();
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);
