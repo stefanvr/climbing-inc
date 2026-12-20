@@ -1,0 +1,186 @@
+// Drives T1, T2, T6, T9 to T11 and T13 (scenarios/track.md) in Chromium against `vite preview` of the production
+// build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The seed script writes the real
+// plan record. Every date is fixed with the ?today= hook of the app: no check reads the real clock. The view itself
+// is checked on a fixture page in today-view.check.mjs.
+import { spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const URL_ = "http://127.0.0.1:4175/";
+const ROOT = new URL("../", import.meta.url).pathname;
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+  console.error("today check refused: run it through npm test (it needs both emulators).");
+  process.exit(1);
+}
+
+let failed = 0;
+const check = async (id, msg, fn) => {
+  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+};
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const T = { timeout: 8000 };
+
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const stop = () => preview.kill();
+process.on("exit", stop);
+for (let i = 0; i < 50; i++) {
+  try { if ((await fetch(URL_)).ok) break; } catch {}
+  await sleep(200);
+}
+
+const admin = initializeApp({ projectId: "demo-climbing-inc" });
+const adminAuth = getAuth(admin);
+const adminDb = getFirestore(admin);
+const browser = await chromium.launch();
+
+const signIn = async (p, name, email) => {
+  await p.getByRole("button", { name: "Sign in with Google" }).click();
+  await p.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
+  await p.getByText("Add new account").click();
+  await p.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
+  await p.locator("#display-name-input").fill(name);
+  await p.locator("#email-input").fill(email);
+  await p.getByRole("button", { name: /sign in with/i }).click();
+  await p.waitForURL(URL_ + "**", T);
+};
+const session = async (name, email, opts = {}) => {
+  const context = await browser.newContext(opts);
+  context.setDefaultTimeout(8000);
+  const page = await context.newPage();
+  await page.goto(URL_);
+  await signIn(page, name, email);
+  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  return { context, page };
+};
+let loads = 0;
+const show = async (page, date, hash = "#today") => {
+  await page.goto(`${URL_}?today=${date}&load=${++loads}${hash}`); // a new query makes a full load, so the page reads the record again
+  await page.getByRole("heading", { level: 1 }).first().waitFor(T);
+};
+const dateText = (p) => p.locator(".daynav .datetext").innerText();
+const rows = (p, part) => p.locator("#app > h2", { hasText: part }).evaluate((h) => [...h.nextElementSibling.querySelectorAll(":scope > li")].map((li) => [li.querySelector(".t-name")?.textContent, li.querySelector(".t-note")?.textContent ?? null, li.querySelector(".t-dose")?.textContent ?? null]));
+const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+// location.hash changes before the hashchange event renders the page: wait for the marked link, not for the hash.
+const marked = (p, name) => p.getByRole("navigation").locator('.row.sub a[aria-current="page"]', { hasText: name });
+
+const me = await session("Today Climber", "today-real@example.com", { viewport: { width: 375, height: 740 } });
+const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "today-real@example.com"], { cwd: ROOT, encoding: "utf8" });
+if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
+const none = await session("No Plan", "today-noplan@example.com", { viewport: { width: 375, height: 740 } });
+const partial = await session("Partial Plan", "today-partial@example.com", { viewport: { width: 375, height: 740 } });
+await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("today-partial@example.com")).uid}`).set({ strategy: { theme: "x", year_plan: { year: 2027, year_goal: "x", quarter_goals: [] }, how_it_works: [] } });
+const p = me.page;
+
+await check("T1", "Track opens on Today; Today shows the heading, the date bar of the ?today= date and the three parts", async () => {
+  await show(p, "2026-12-20", "#profile");
+  const nav = p.getByRole("navigation");
+  await nav.getByRole("link", { name: "Track" }).click();
+  await marked(p, "Today").waitFor(T);
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  eq(await dateText(p), "Sun 20 Dec 2026", "date");
+  eq(await p.locator("#app > h2").allTextContents(), ["Activity", "Habits", "Micro exercises"], "parts");
+  if (await p.getByText("Today comes in a later version.").count()) throw new Error("the placeholder shows");
+});
+
+await check("T2", "Sunday 2026-12-20: Fitness, Spinning; two habits; Dead hang in Pull-up (the seeded record)", async () => {
+  await show(p, "2026-12-20");
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  eq(await rows(p, "Activity"), [["Fitness", "Spinning", null]], "activity");
+  eq((await rows(p, "Habits")).map((r) => r[0]), ["One leg while brushing teeth", "Plank"], "habits");
+  eq(await rows(p, "Micro exercises"), [["Dead hang", "Pull-up", "3 reps"]], "micro");
+});
+
+await check("T6", "the re-test date 2027-01-29 shows Re-test and no weighted fingerboard; the seeded record has the marker", async () => {
+  await show(p, "2027-01-29");
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  eq(await rows(p, "Activity"), [["Re-test", null, null]], "activity");
+  eq((await rows(p, "Micro exercises")).map((r) => r[0]), ["Balance board squat", "Slackline — standing", "Knee push-ups"], "micro");
+  const t = await p.locator("#app").innerText();
+  for (const w of ["Holiday minimum", "Full logging", "Re-test, in place of"]) if (t.includes(w)) throw new Error(`a note or event shows: "${w}"`);
+  await show(p, "2026-12-25");
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  eq(await rows(p, "Activity"), [["No activity", null, null]], "Friday");
+});
+
+await check("T9", "Next day, Previous day and Today change the date and keep the focus on the pressed button", async () => {
+  await show(p, "2026-12-20");
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  await p.getByRole("button", { name: "Next day" }).click();
+  eq(await dateText(p), "Mon 21 Dec 2026", "next");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "next", "focus");
+  eq(await rows(p, "Activity"), [["No activity", null, null]], "Monday");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  eq(await dateText(p), "Sun 20 Dec 2026", "previous");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await p.getByRole("button", { name: "Today", exact: true }).click();
+  eq(await dateText(p), "Sun 20 Dec 2026", "today");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "today", "focus on Today");
+});
+
+await check("T10", "a render of the real page keeps the browsed date; leaving Today and coming back shows the current date (the focus after a render from another read: today-view.check.mjs T10)", async () => {
+  await show(p, "2026-12-20");
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  await p.getByRole("button", { name: "Next day" }).click();
+  await p.getByRole("button", { name: "Next day" }).click();
+  eq(await dateText(p), "Tue 22 Dec 2026", "browsed");
+  // A read that ends cannot be held alone: the three reads share one Listen channel and one request, so no check here makes
+  // a late read. The hashchange event runs the same render of main.ts. That render also moves the focus to the heading
+  // on purpose, so the focus after a render without a focus request is checked on the fixture page.
+  await p.evaluate(() => { document.querySelector(".daynav").dataset.old = "1"; window.dispatchEvent(new Event("hashchange")); });
+  await p.waitForFunction(() => !document.querySelector("[data-old]"), null, T); // the nodes of the page were replaced
+  eq(await dateText(p), "Tue 22 Dec 2026", "after the render");
+  const nav = p.getByRole("navigation");
+  await nav.getByRole("link", { name: "Menu", exact: true }).click();
+  await marked(p, "Menu").waitFor(T);
+  await nav.getByRole("link", { name: "Today", exact: true }).click();
+  await marked(p, "Today").waitFor(T);
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  eq(await dateText(p), "Sun 20 Dec 2026", "after leaving");
+});
+
+await check("T11", 'a climber without a plan record, or with a record without Schedule, Program and Planning, sees "No Plan data yet." and no date bar', async () => {
+  for (const c of [none, partial]) {
+    await show(c.page, "2026-12-20");
+    await c.page.getByText("No Plan data yet.", { exact: true }).waitFor(T);
+    if (await c.page.locator(".daynav, #app button, #app h2").count()) throw new Error("parts of the view show");
+  }
+});
+
+await check("T13", "Today has no horizontal scroll at 375 and 320 px, and the dark tokens show with a dark system", async () => {
+  for (const width of [375, 320]) {
+    await p.setViewportSize({ width, height: 740 });
+    for (const d of ["2026-12-20", "2027-01-06", "2027-01-29"]) {
+      await show(p, d);
+      await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+      const o = await overflow(p);
+      if (o > 0) throw new Error(`${d} at ${width}: overflows by ${o}px`);
+    }
+  }
+  await p.setViewportSize({ width: 375, height: 740 });
+  const c = await browser.newContext({ colorScheme: "dark", viewport: { width: 375, height: 740 } });
+  const q = await c.newPage();
+  c.setDefaultTimeout(8000);
+  await q.goto(URL_);
+  await signIn(q, "Dark Today", "today-dark@example.com");
+  await q.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("today-dark@example.com")).uid}`).set((await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("today-real@example.com")).uid}`).get()).data());
+  await show(q, "2027-01-06");
+  await q.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  const r = await q.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, row: getComputedStyle(document.querySelector("#app ul.ticks")).backgroundColor }));
+  if (r.bg !== "rgb(26, 26, 26)" || r.row === "rgb(255, 255, 255)") throw new Error(JSON.stringify(r));
+  eq(await overflow(q), 0, "dark overflow");
+  await c.close();
+});
+
+await me.context.close();
+await none.context.close();
+await partial.context.close();
+await browser.close();
+stop();
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);

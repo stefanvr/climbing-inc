@@ -1,4 +1,4 @@
-// P8 to P10, P20 to P22, P30 to P32 and P39 to P42 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
+// P8 to P10, P20 to P22, P30 to P32 and P39 to P43 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -308,6 +308,26 @@ test("P42", "the re-test is a dated event in Planning and a rule in Schedule: Fr
   const e = ent(d, "2027-01-29-re-test");
   if (new Date(e.from + "T00:00:00Z").getUTCDay() !== 5) throw new Error("not a Friday");
   if (sc(d).cycle.retest_every_weeks !== 4 || sc(d).cycle.retest_day !== "friday") throw new Error("cycle");
+});
+
+// P43: the marker retest on an event
+expectProblem("P43", (d) => { ent(d, "2026-12-21-holiday-minimum").retest = true; }, "only an event can be the re-test");
+expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").retest = "yes"; }, "retest must be true");
+expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").retest = false; }, "retest must be true");
+expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").until = "2027-01-30"; }, "re-test has an until date");
+expectProblem("P43", (d) => { ent(d, "2026-12-14-baseline-test").retest = true; }, "is not the retest day of the cycle");
+expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").from = "2027-01-28"; }, "is not the retest day of the cycle");
+test("P43", "a plan without any marker passes", () => {
+  const d = real();
+  pl(d).entries.forEach((e) => { delete e.retest; });
+  const problems = validatePlan(d, catalog());
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
+test("P43", "the real data marks the event of 2027-01-29 only; the baseline test of Monday 2026-12-14 has no marker", () => {
+  const d = real();
+  const marked = pl(d).entries.filter((e) => e.retest !== undefined).map((e) => e.id);
+  if (JSON.stringify(marked) !== JSON.stringify(["2027-01-29-re-test"])) throw new Error(JSON.stringify(marked));
+  if (ent(d, "2026-12-14-baseline-test").retest !== undefined) throw new Error("the baseline test is marked");
 });
 
 // P10: the check step exits 1 on bad data
