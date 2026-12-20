@@ -103,10 +103,15 @@ export function readNote(id: string, raw: unknown): NoteRow | null {
   if (bad.length) console.error(`Training: the stored note ${id} holds data that the app does not read (${bad.join(", ")}).`);
   return row;
 }
-// N4: the cards of the date, in the order of creation, then the number of the id. Only notes of origin "app" show.
+// N4: the order of the cards: the order of creation, then the number of the id.
+export function byCreation(a: NoteRow, b: NoteRow): number {
+  if (a.created !== b.created) return a.created < b.created ? -1 : 1;
+  const x = noteNumber(a.id) ?? Infinity, y = noteNumber(b.id) ?? Infinity;
+  return x !== y ? x - y : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+// N4: the cards of the date. Only notes of origin "app" show.
 export function readNotes(items: { id: string; data: unknown }[]): NoteRow[] {
-  const rows = items.map((i) => readNote(i.id, i.data)).filter((r): r is NoteRow => r !== null && r.origin === "app");
-  return rows.sort((a, b) => (a.created < b.created ? -1 : a.created > b.created ? 1 : (noteNumber(a.id) ?? Infinity) - (noteNumber(b.id) ?? Infinity) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+  return items.map((i) => readNote(i.id, i.data)).filter((r): r is NoteRow => r !== null && r.origin === "app").sort(byCreation);
 }
 
 // N5: the form that a stored note fills. `exist` is the ids of the routes of the date: a linked route that no longer exists is not in it.

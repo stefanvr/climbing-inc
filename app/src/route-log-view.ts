@@ -45,8 +45,9 @@ function swatch(name: string): El | null {
   return dot;
 }
 
-// One route line (R6): the dot of the result and the rope, the grade and the rope, the repeat sign, a second line.
-function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
+// The text of a route line (R6): the dot of the result and the rope, the grade and the rope, the repeat sign, a second line. The
+// note cards of Training show the same text (training-view.ts).
+export function routeSpans(r: RouteRow): El[] {
   const rope = r.kind === "boulder" ? "boulder" : r.rope ? ROPE_TEXT[r.rope] : null;
   const label = (r.result ?? "no result") + (r.result && rope ? `, ${rope}` : "");
   const dot = el("span", { class: `dot ${r.result ? DOT_CLASS[r.result] : "none"}${r.rope === "lead" && r.kind !== "boulder" ? " lead" : ""}`, role: "img", "aria-label": label });
@@ -55,8 +56,13 @@ function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
   const second = [r.name.trim(), r.wall.trim(), r.colour?.trim() ?? ""].filter(Boolean).join(" · ");
   const text = [el("span", { class: "rl1" }, l1)];
   if (second) text.push(el("span", { class: "rl2" }, [second]));
+  return text;
+}
+
+// One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete".
+function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
   const li = el("li", { class: "routeli", "data-id": r.id });
-  const body = el("button", { type: "button", class: "routetext rsel" }, text);
+  const body = el("button", { type: "button", class: "routetext rsel" }, routeSpans(r));
   body.addEventListener("click", select);
   const del = el("button", { type: "button", class: "ghost rdel" }, ["Delete"]);
   del.addEventListener("click", remove);

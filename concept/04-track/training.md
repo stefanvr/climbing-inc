@@ -68,7 +68,7 @@ Drills, Routes, Drill chip, and Text, then the button "Add" with a status line.
   at the field ("The text is too long: 5001 of 5000 characters.") and the button does nothing
   until the text fits.
 - A note holds at most 16 tags and at most 50 routes. A further tag or route gives a
-  message at the group and the press does nothing.
+  message at the group, and "Add" and "Save" do nothing until the note fits.
 - A good add says "Added." in the status line, the new card shows last and collapsed,
   and the form returns to its start without moving the focus. A failed one keeps the
   input and shows its message in the status line next to the button, in the error
