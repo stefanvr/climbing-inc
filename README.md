@@ -49,7 +49,7 @@ Tools come from the nix devshells. Run each command from `app/`
 - Plan seed: writes `data/plan/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `nix develop /etc/nixos#firebase -c node scripts/seed-plan.mjs <email>`
-- Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24): deploy them after each change to the rules, as part of the deploy order below, with
+- Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30 and T31): deploy them after each change to the rules, as part of the deploy order below, with
   `nix develop /etc/nixos#firebase -c firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
 - Live smoke check (W1 to W7, `scenarios/live.md`): a signed-out, read-only

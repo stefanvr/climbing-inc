@@ -1,10 +1,11 @@
 # Scenarios: track
 
 The Track group shows the views of `concept/04-track.md`. So far Today and Menu
-have moved in. Menu has one fold: Gym routes. Track is private: signed out, it
-shows the sign-in screen (`app-shell.md`, A25). The data of the climber is in
-Cloud Firestore: `climbers/{uid}/gymRouteLists/{gym}`. The scenarios of Menu
-are numbered G1 and up, the scenarios of Today T1 and up. The shell rules V5
+have moved in. Today shows the planned work of a date and holds its log. Menu
+has one fold: Gym routes. Track is private: signed out, it shows the sign-in
+screen (`app-shell.md`, A25). The data of the climber is in Cloud Firestore:
+`climbers/{uid}/gymRouteLists/{gym}` and `climbers/{uid}/days/{date}`. The
+scenarios of Menu are numbered G1 and up, the scenarios of Today T1 and up. The shell rules V5
 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system asks
 for dark) hold for Today and Menu.
 
@@ -12,10 +13,20 @@ The checks of Today are:
 
 - `app/tests/today-data.check.mjs`: T2 to T8, T14 and T15, the planned work of
   a date from the plan data and the Catalog, without a browser;
+- `app/tests/today-log-data.check.mjs`: T18 to T20, T22, T24, T27, T28, T32, T34 and T35,
+  the pure model and the order of saves and reads of the log (keys, fields, merge, number parsing), without a
+  browser;
 - `app/tests/today-view.check.mjs`: T1, T2, T9 to T13 and T16 on a fixture
   page, without sign-in, with fixed dates;
+- `app/tests/today-log-view.check.mjs`: T17 to T26, T29 and T32 to T35 on a fixture page
+  with a fake store, without sign-in, with fixed dates;
+- `app/tests/today-log-rules.check.mjs`: T27 (a key with a dot or a bracket
+  in a field path), T30 and T31, the security rules, on the Firestore
+  emulator;
 - `app/tests/today.check.mjs`: T1, T9 to T11 and T13 on the signed-in page,
-  with both emulators, with the `?today=` hook of the app.
+  with both emulators, with the `?today=` hook of the app;
+- `app/tests/today-log.check.mjs`: T17, T18, T21, T23, T25 and T26 on the
+  signed-in page, with both emulators.
 
 The checks of Menu are:
 
@@ -160,9 +171,11 @@ real list holds the names of setters.
 
 ## Today
 
-Today shows the planned work of one date, read-only (`concept/04-track.md`,
-Today). The dates below are fixed, and no check depends on the real date. The
-expected rows use the data of `data/plan/plan.json`.
+Today shows the planned work of one date and holds its log
+(`concept/04-track.md`, Today). The dates below are fixed, and no check
+depends on the real date. The expected rows use the data of
+`data/plan/plan.json`. The log scenarios (T17 and up) use a current date that
+the check sets; a date up to the current date has the log.
 
 - **T1** Given a signed-in climber. When the climber opens Track, then the group
   opens on Today, and Today shows the heading "Today", the date bar and the
@@ -207,8 +220,9 @@ expected rows use the data of `data/plan/plan.json`.
   no date picker, no checkbox, no text field and no select.
 - **T10** Given a browsed date. When a render comes from another read (the plan or
   the record ends), then Today keeps the browsed date and the focus on the
-  date control. When the climber leaves Today and comes back, then Today shows
-  the current date.
+  date control. Given a half-typed value in a field with the focus, then the
+  render keeps the text, the focus and the cursor. When the climber leaves
+  Today and comes back, then Today shows the current date.
 - **T11** Given a signed-in climber without a plan record, or with a record that
   lacks Schedule, Program or Planning. Then Today shows "No Plan data yet." and
   no date bar. Given a plan that names an item that the Catalog lacks, then the
@@ -221,11 +235,128 @@ expected rows use the data of `data/plan/plan.json`.
   scroll (V5), also with the longest titles, and with a dark system the dark
   tokens show (V6).
 - **T14** Given any date. Then Today shows no rope, no additions, no intensity,
-  no week pick and no label "Recovery day".
+  no week pick, no label "Recovery day", no stopwatch and no notes field.
 - **T15** Given the plan data. Then exactly one event carries the marker
   `retest` (2027-01-29), and the baseline test (2026-12-14, a Monday) and the
   other events do not. Given a plan whose Planning has no marker, then Today
   still works, and a Friday shows "No activity".
-- **T16** Given a row. Then a row is a list item with room for a tick and value
-  fields: the name and the dose stand in their own elements, and the item can
-  wrap to a second line at 320 px.
+- **T16** Given a row. Then a row is a list item that wraps: the tick with the
+  name and the note stand in the first element, the dose in its own element, and
+  the value fields in their own element below. At 320 px the item wraps to more
+  lines and nothing is cut off.
+
+### Log
+
+The log scenarios use a store that the check controls (on the fixture page) or
+the Firestore emulator (on the signed-in page). A "day record" is
+`climbers/{uid}/days/{date}`.
+
+- **T17** Given a date up to the current date, with the day loaded. Then each
+  row has a checkbox named after its row, except the row "No activity". The
+  row "Re-test" has a tick. Habits and micro exercises have their own tick
+  each: two micro exercises of one side quest are two rows with two ticks. There
+  is no pick list and no preselection. Given the day of a later date, then
+  Today shows its plan and no checkbox and no field.
+- **T18** Given a row. When the climber ticks it, then the tick saves at once,
+  and after a reload the row is ticked. A value in a field ticks its item. When
+  the climber unticks an item, then its values stay. When the climber empties a
+  field, then the tick stays and the value is gone. There is no save button.
+  When the climber types a value and then presses the tick, with the mouse or by
+  touch, on the box or on its label, then the item ends ticked with its value; a
+  later, separate press unticks it.
+- **T19** Given an exercise with a unit. Then it has one field for each rep of
+  the dose of the date: "3 reps" gives three fields, "1 × 30 s" gives one, no
+  dose gives one. An exercise per side has a left and a right field for each
+  rep. An exercise without a unit has a tick only. An activity has a tick only.
+- **T20** Given the weighted fingerboard. Then it has the seconds fields for each
+  rep and each hand (three reps: six fields), one field for the edge in mm and
+  one for the added weight in kg. The fields group by hand: left, right, and
+  the edge with the weight. When the plan fills the edge or the weight in the
+  dose of the date and the day has no log of the item, then the field starts
+  with that value, and the first save of the item stores it. The real plan
+  fills neither, so both start empty.
+- **T21** Given today and an earlier date. Then both have ticks and fields. Given
+  a date later than the current date. Then it shows the plan only: no tick and
+  no field, also for a date that holds a stored day record.
+- **T22** Given a value text. Then "12", "12.5" and "12,5" are numbers (12, 12.5
+  and 12.5), "0" is a number and an empty text clears the value. A negative
+  number, "abc", "1.2.3", "1e3", a number over the limit of its unit (3600
+  seconds, 1000 reps, 500 kg, 100 mm) are not saved, and the field says why
+  ("Enter a number from 0 to 3600."). The field keeps the text and shows it as
+  invalid.
+- **T23** Given a day record. Then it is one document, with the key of the date.
+  It holds `date` and `items`; an item holds `done`, `exercise` and `values`;
+  a value holds `unit`, `rep`, `side` and `value` as in the concept. A save
+  changes only the item that the climber touched, and the change applies to the
+  item that the server holds. Given two sessions of one climber that touch
+  different items of the same day, or different reps of one item, then both
+  changes are in the record after both saves, whatever the order.
+- **T24** Given a logged day and a plan that no longer asks an item on that date
+  (a stop, a dose change, a change of the routine). Then the item still shows,
+  with its tick and values and the note "Not in the plan on this date." A dose
+  change that lowers the reps keeps the fields that hold a value.
+- **T25** Given a save that fails. Then an alert says "Not saved. Check the
+  connection and try again." for a lost connection, and "Not saved. Try again
+  later." for any other cause. A failed tick goes back to the stored state. A
+  typed value stays in its field, marked "Not saved", and a new change or Enter
+  tries again; leaving the field after a failed Enter does not save again. A row
+  with several fields shows each message on its own line, with the name of its
+  field. A failed save writes nothing later, also not when the network
+  returns. Given saves for one day, then they run in order: a quick double tap
+  ends in the state that the climber sees.
+- **T26** Given a date. Then the day record is read from the server each time the
+  date shows. While it loads, the planned rows show at once, and the ticks and
+  fields are disabled; the page does not jump when they enable. A failed read
+  shows "The log of this day did not load. Try again later." and no tick and no
+  field. A quick step over several dates never shows the log of another date,
+  and a read or a save that ends late never lands in the wrong day: a step
+  during a save keeps the save for its own date.
+- **T27** Given the model. Then the item key of the activity is `activity:climbing`,
+  `activity:fitness` or `activity:retest`; of a habit `habit:{habit}`; of a micro
+  exercise `exercise:{side quest}:{exercise}`. A key with a dot or another special
+  character is written and read back without a change.
+- **T28** Given a stored day and the planned work of the date. Then the merge shows
+  the planned rows in the order of Today, each with its stored item, and then the
+  stored items with a log that the plan does not ask, in their part (an
+  activity, a habit, a micro exercise). A stored item without a tick and
+  without a value is not shown when the plan does not ask it.
+- **T29** Given the log on a phone. Then a checkbox is named after its row; a field
+  is named "<title>, <side>, rep <n> (<unit>)" without the parts that do not
+  apply, for example "Weighted fingerboard, left, rep 2 (seconds)" and "Weighted
+  fingerboard (kg)"; the sides and the unit have a visible short label; each
+  control is at least 44 px high; each input has text of at least 16 px. At 375 px
+  and at 320 px, light and dark, the page has no horizontal scroll and no label
+  is cut off, also for the fingerboard with six seconds fields.
+
+- **T32** Given a save of a date that still runs. When the climber steps to
+  another date and back, or leaves Today and comes back, then the read of that
+  date waits until the save has ended, good or failed. The ticks and fields
+  stay disabled while it waits. After the wait the day shows the saved value,
+  and a next value saves without a loss of the first. A read of another date
+  does not wait.
+- **T33** Given a row with fields at 375 px and at 320 px, light and dark. Then
+  the lines of fields start at the same left edge as the title, and the first
+  fields of all lines (left, right, edge, weight) start at one left edge. With
+  three reps the fingerboard has one line for each hand at 375 px. The dose never
+  starts left of the title. A line of fields names its unit in its label.
+- **T34** Given a save that fails after the climber left the date, or left Today
+  and came back. Then the next view shows the alert with the date, for example
+  "Fri 25 Dec 2026: Not saved. Check the connection and try again.", and the
+  tick shows the state that the server holds.
+- **T35** Given a stored item with no `values`, with `values` that is no list, or
+  with an entry that is no value. Then the day is not locked, the row shows what
+  can be read, a save keeps the entries that are values (also one with an unknown
+  unit), and the console shows an error. No text and no name says "undefined".
+
+### Day record and rules
+
+- **T30** Given the security rules. Then the signed-in owner reads the days of the
+  climber, creates a day whose key is a valid date and equals `date`, and
+  updates it. Another account and a signed-out visitor read and write nothing.
+- **T31** Given a write to a day. Then the rules refuse: a key that is not a
+  date (`2026-02-3`, `20261201`, a month 13), a `date` that differs from the key, a
+  date later than tomorrow in the time zone UTC+14, a key other than `date`
+  and `items`, an `items` that is no map or holds more than 100 items, and a
+  delete. A date of the past passes. The rules cannot check the keys and the
+  values of the items (a rule cannot loop over a map): the app checks them. The
+  records `climbers/{uid}` and `plans/{uid}` stay read-only for a client.

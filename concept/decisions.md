@@ -28,3 +28,11 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-20 | Week picks in Planning | deferred | Revisit when Track moves in. The domain map leaves them out. |
 | 2026-12-20 | The re-test only as a rule in Schedule, with no event in Planning | rejected | Planning holds the dated event. Schedule keeps the rule (every 4 weeks, on Friday). |
 | 2026-12-20 | Week A and week B that always alternate, counted from a start week | rejected | An odd ISO week is week A and an even one is week B, so any calendar with week numbers shows the week. After a year with 53 weeks, week A runs twice in a row (28 Dec 2026 and 4 Jan 2027). |
+| 2026-12-20 | A stopwatch on Today | deferred | Today logs typed values only. Revisit with Track › Measure (`direction.md`). |
+| 2026-12-20 | Notes, rope, additions and intensity on a day of Today | rejected | The log holds ticks and values only. |
+| 2026-12-20 | A pick list or a preselection of the micro exercise (v1 slot select) | rejected | Each active micro exercise has its own row, tick and fields. |
+| 2026-12-20 | Ticks and values on a date later than the current date | rejected | A later date shows its plan only. |
+| 2026-12-20 | One document for the whole log of a climber (v1 `track_daily` list in one file) | rejected | One document per date, with one map entry per item, so that two devices that touch different items do not overwrite each other, and a document stays far below 1 MiB. |
+| 2026-12-20 | Offline logging: a save that waits in a queue and lands later | deferred | The log needs a network. A failed save writes nothing later. Revisit with the offline step. |
+| 2026-12-20 | Adding an item that the plan does not ask (add activity, add habit, add micro exercise) | deferred | A later step. The stored shape can hold an added item without a change of the existing records. |
+| 2026-12-20 | One edge and one weight for each rep of the weighted fingerboard | rejected | One edge and one added weight for the whole exercise; seconds for each rep and each hand. |

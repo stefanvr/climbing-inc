@@ -131,8 +131,8 @@ await check("T10", "a render of the real page keeps the browsed date; leaving To
   // A read that ends cannot be held alone: the three reads share one Listen channel and one request, so no check here makes
   // a late read. The hashchange event runs the same render of main.ts. That render also moves the focus to the heading
   // on purpose, so the focus after a render without a focus request is checked on the fixture page.
-  await p.evaluate(() => { document.querySelector(".daynav").dataset.old = "1"; window.dispatchEvent(new Event("hashchange")); });
-  await p.waitForFunction(() => !document.querySelector("[data-old]"), null, T); // the nodes of the page were replaced
+  await p.evaluate(() => { document.querySelector("#app h1").dataset.old = "1"; window.dispatchEvent(new Event("hashchange")); });
+  await p.waitForFunction(() => !document.querySelector("[data-old]"), null, T); // the heading of the page was replaced; Today keeps its own nodes
   eq(await dateText(p), "Tue 22 Dec 2026", "after the render");
   const nav = p.getByRole("navigation");
   await nav.getByRole("link", { name: "Menu", exact: true }).click();
