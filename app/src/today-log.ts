@@ -4,6 +4,7 @@
 import type { Exercise, FitnessCatalog } from "./catalog-view";
 import type { Dose } from "./plan-view";
 import type { TodayModel, TodayRow } from "./today";
+import { orderedRuns } from "./ordered-store";
 
 export type Unit = "seconds" | "reps" | "kg" | "mm-edge";
 export type Side = "left" | "right";
@@ -29,28 +30,12 @@ export interface DayStore {
 // ended (good or failed). A read that overtook a slow save would show a day without the last value, and the next
 // save would then lose it. The wrapper belongs to the store of the signed-in user, so it outlives the Today view.
 export function orderedStore(inner: DayStore): DayStore {
-  const tails = new Map<string, Promise<unknown>>();
-  const after = <T>(date: string, run: () => Promise<T>): Promise<T> => {
-    const p = (tails.get(date) ?? Promise.resolve()).then(run);
-    const tail = p.then(() => undefined, () => undefined);
-    tails.set(date, tail);
-    tail.then(() => { if (tails.get(date) === tail) tails.delete(date); });
-    return p;
-  };
-  const listeners = new Set<(date: string, error: unknown) => boolean>();
-  const unseen: { date: string; error: unknown }[] = [];
+  const runs = orderedRuns();
   return {
-    read: (date) => (tails.has(date) ? after(date, () => inner.read(date)) : inner.read(date)),
-    save: (date, key, change) => after(date, () => inner.save(date, key, change)),
-    reportFailure(date, error) {
-      for (const l of [...listeners]) if (l(date, error)) return;
-      unseen.push({ date, error });
-    },
-    onFailure(listener) {
-      listeners.add(listener);
-      for (const f of unseen.splice(0)) if (!listener(f.date, f.error)) unseen.push(f);
-      return () => { listeners.delete(listener); };
-    },
+    read: (date) => (runs.busy(date) ? runs.after(date, () => inner.read(date)) : inner.read(date)),
+    save: (date, key, change) => runs.after(date, () => inner.save(date, key, change)),
+    reportFailure: runs.reportFailure,
+    onFailure: runs.onFailure,
   };
 }
 

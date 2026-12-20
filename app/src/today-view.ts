@@ -4,7 +4,8 @@
 // A render that comes from another read gives the same nodes back (showToday), so that the browsed date, the focus
 // and a half-typed value stay (T10).
 import type { FitnessCatalog } from "./catalog-view";
-import { addDays, fullDayLabel } from "./plan-logic";
+import { dateBar } from "./date-bar";
+import { fullDayLabel } from "./plan-logic";
 import type { Plan } from "./plan-view";
 import { plannedWork, type TodayPlan } from "./today";
 import {
@@ -53,21 +54,8 @@ export function renderToday(o: TodayOptions): El[] {
   let date = o.date;
   let shown = 0; // counts the dates that showed: a read, a save or a message that ends for an older one is dropped
   let alertDate: string | null = null;
-  const dateText = el("span", { class: "datetext" });
-  const datepick = el("div", { class: "datepick" }, [dateText]);
   const alertBox = el("div", { class: "alert t-alert", role: "alert" });
-  const live = el("p", { class: "sr-only", role: "status" }); // T9: announces the new date, empty at the start
-  const button = (keep: string, text: string, label: string | null, cls: string, to: () => string): El => {
-    const b = el("button", { type: "button", class: cls, "data-keep": keep, ...(label ? { "aria-label": label } : {}) }, [text]);
-    b.addEventListener("click", () => { show(to()); live.textContent = fullDayLabel(date); o.onDate(date); });
-    return b;
-  };
-  const bar = el("div", { class: "daynav t-nav" }, [
-    button("prev", "‹", "Previous day", "arrow ghost", () => addDays(date, -1)),
-    datepick,
-    button("next", "›", "Next day", "arrow ghost", () => addDays(date, 1)),
-    Object.assign(button("today", "Today", null, "ghost", () => o.now), { id: "t-today" }),
-  ]);
+  const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
   const part = (title: string, none: string | null) => {
     const list = el("ul", { class: "ticks" });
     const empty = el("p", { class: "empty" }, [none ?? ""]);
@@ -227,8 +215,7 @@ export function renderToday(o: TodayOptions): El[] {
     date = d;
     const mine = ++shown;
     const model = plannedWork(o.plan, o.cat, d);
-    dateText.textContent = fullDayLabel(d);
-    if (d === o.now) datepick.setAttribute("aria-current", "date"); else datepick.removeAttribute("aria-current");
+    showDate(d);
     setAlert("", null);
     const set = (s: LogState) => { bar.dataset.log = s; };
     if (!o.store || d > o.now) { set("none"); draw(model, null, "plain"); return; }
