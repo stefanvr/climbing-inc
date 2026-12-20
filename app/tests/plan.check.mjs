@@ -267,7 +267,7 @@ await check("P6", "Strategy shows the seeded record read-only: no control that c
 // Planning: the date of the check is set with ?today= (the test hook of the Basecamp view).
 const TODAY = "&today=2026-12-20";
 const waitPlanning = (p) => p.locator("#app div.week").first().waitFor(T);
-const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent))]));
+const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent)]));
 
 await check("P33", 'Planning shows the heading "Planning" and one card per week with an item (seeded record, 2026-12-20): heading, Day and Change rows; P35 and P36: the lines and the doses', async () => {
   const p = realUser.page;
@@ -285,8 +285,8 @@ await check("P34", 'the card of this week (the week of Mon 14 Dec on 2026-12-20)
   await show(p, `${TODAY}#planning`);
   await waitPlanning(p);
   const cs = await p.locator("#app > div.week").evaluateAll((c) => c.map((x) => [x.getAttribute("aria-current"), x.querySelector("h3 .mark")?.textContent ?? null]));
-  if (JSON.stringify(cs[0]) !== JSON.stringify(["date", "this week"])) throw new Error(JSON.stringify(cs[0]));
-  if (cs.slice(1).some((x) => x[0] !== null || x[1] !== null)) throw new Error(JSON.stringify(cs));
+  if (JSON.stringify(cs[1]) !== JSON.stringify(["date", "this week"])) throw new Error(JSON.stringify(cs[1]));
+  if (cs.some((x, i) => i !== 1 && (x[0] !== null || x[1] !== null))) throw new Error(JSON.stringify(cs));
   await show(p, "&today=2027-01-26#planning");
   await waitPlanning(p);
   const heading = await p.locator('#app > div.week[aria-current="date"] h3').innerText();
