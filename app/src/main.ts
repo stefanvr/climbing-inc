@@ -5,8 +5,8 @@ import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLa
 import { describeSignInError, type SignInProblem } from "./signin-error";
 import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
 import { renderGyms, type Gym } from "./gym-view";
-import { renderNoRecord, renderProfile, renderSetup, type Basecamp } from "./basecamp-view";
-import { renderNoPlan, renderNoProgram, renderNoSchedule, renderProgram, renderSchedule, renderStrategy, type Plan } from "./plan-view";
+import { renderNoRecord, renderProfile, renderSetup, today, type Basecamp } from "./basecamp-view";
+import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, type Plan } from "./plan-view";
 import { doc, getDoc } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
@@ -92,6 +92,14 @@ function scheduleView(): El[] {
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.schedule) return [renderNoSchedule()];
   return renderSchedule(p.schedule, p.program, fitnessCatalog as FitnessCatalog);
+}
+
+// The record part of Planning: nothing while loading or after a failed read. Planning reads Program and the Catalog.
+function planningView(): El[] {
+  const p = state.plan;
+  if (p === undefined || p === "failed") return [];
+  if (p === null || !p.planning || !p.program) return [renderNoPlanning()];
+  return renderPlanning(p.planning, p.program, fitnessCatalog as FitnessCatalog, today());
 }
 
 // The alert and the status line are live regions. They stay in the page and receive their text after
@@ -209,6 +217,7 @@ function viewFor(route: string): El[] {
   if (route === "strategy") return [el("h1", { class: "view-title" }, ["Strategy"]), ...planView()];
   if (route === "program") return [el("h1", { class: "view-title" }, ["Program"]), ...programView()];
   if (route === "schedule") return [el("h1", { class: "view-title" }, ["Schedule"]), ...scheduleView()];
+  if (route === "planning") return [el("h1", { class: "view-title" }, ["Planning"]), ...planningView()];
   if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
 }

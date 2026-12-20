@@ -1,4 +1,4 @@
-// Drives P1 to P7, P15 to P19, P23 to P29 (scenarios/plan.md) and V5, V6 for Strategy, Program and Schedule in Chromium against `vite preview`
+// Drives P1 to P6, P15 to P19, P23 to P29, P33 to P38 (scenarios/plan.md) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // The seed script writes the real record (P6); a fixture record covers a quarter with two goals (P2 to P4).
 import { spawn, spawnSync } from "node:child_process";
@@ -7,6 +7,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { REAL } from "./fixtures/planning-real.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const URL_ = "http://127.0.0.1:4175/";
@@ -245,10 +246,82 @@ await check("P6", "Strategy shows the seeded record read-only: no control that c
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Strategy");
 });
 
-await check("P7", "Planning keeps the placeholder", async () => {
+// Planning: the date of the check is set with ?today= (the test hook of the Basecamp view).
+const TODAY = "&today=2026-12-20";
+const waitPlanning = (p) => p.locator("#app div.week").first().waitFor(T);
+const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent))]));
+
+await check("P33", 'Planning shows the heading "Planning" and one card per week with an item (seeded record, 2026-12-20): heading, Day and Change rows; P35 and P36: the lines and the doses', async () => {
   const p = realUser.page;
-  await show(p, "#planning");
-  await p.getByText("Planning comes in a later version.", { exact: true }).waitFor(T);
+  await show(p, `${TODAY}#planning`);
+  await waitPlanning(p);
+  await p.getByRole("heading", { name: "Planning", level: 1 }).waitFor(T);
+  if (JSON.stringify(await planningCards(p)) !== JSON.stringify(REAL)) throw new Error(`cards: ${JSON.stringify(await planningCards(p))}`);
+  const head = await p.locator("#app > div.week").first().locator("thead th").allTextContents();
+  if (JSON.stringify(head) !== JSON.stringify(["Day", "Change"])) throw new Error(`head: ${head}`);
+  if (await p.getByText("Planning comes in a later version.").count()) throw new Error("the placeholder shows");
+});
+
+await check("P34", 'the card of this week (the week of Mon 14 Dec on 2026-12-20) has aria-current="date" and the tag "this week"; no other card has it', async () => {
+  const p = realUser.page;
+  await show(p, `${TODAY}#planning`);
+  await waitPlanning(p);
+  const cs = await p.locator("#app > div.week").evaluateAll((c) => c.map((x) => [x.getAttribute("aria-current"), x.querySelector("h3 .mark")?.textContent ?? null]));
+  if (JSON.stringify(cs[0]) !== JSON.stringify(["date", "this week"])) throw new Error(JSON.stringify(cs[0]));
+  if (cs.slice(1).some((x) => x[0] !== null || x[1] !== null)) throw new Error(JSON.stringify(cs));
+  await show(p, "&today=2027-01-26#planning");
+  await waitPlanning(p);
+  const heading = await p.locator('#app > div.week[aria-current="date"] h3').innerText();
+  if (!heading.startsWith("Week of Mon 25 Jan (B)") || !heading.includes("this week")) throw new Error(heading);
+});
+
+await check("P37", 'a signed-in user without a record, or with a record without Planning data, sees "No Planning data yet."', async () => {
+  for (const p of [none.page, fix.page]) {
+    await show(p, "#planning");
+    await p.getByText("No Planning data yet.", { exact: true }).waitFor(T);
+    if (await p.locator("#app h2, #app table, #app .week").count()) throw new Error("record parts show");
+    if (await p.getByText("Planning comes in a later version.").count()) throw new Error("the placeholder shows");
+  }
+});
+
+await check("P38", "Planning shows the seeded record read-only: no control that changes it", async () => {
+  const p = realUser.page;
+  await show(p, `${TODAY}#planning`);
+  await waitPlanning(p);
+  if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Planning");
+});
+
+await check("V5", "Planning has no horizontal scroll at 375 px", async () => {
+  const p = realUser.page;
+  await p.setViewportSize({ width: 375, height: 740 });
+  await show(p, `${TODAY}#planning`);
+  await waitPlanning(p);
+  const o = await overflow(p);
+  if (o > 0) throw new Error(`overflows by ${o}px`);
+  mkdirSync(SHOTS, { recursive: true });
+  await p.screenshot({ path: SHOTS + "planning-light.png", fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 800 });
+});
+
+await check("V6", "with a dark system, Planning uses the dark tokens", async () => {
+  const c = await browser.newContext({ colorScheme: "dark", viewport: { width: 375, height: 740 } });
+  const p = await c.newPage();
+  c.setDefaultTimeout(8000);
+  await p.goto(URL_);
+  await signIn(p, "Dark Planning Climber", "plan-darkplanning@example.com");
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkplanning@example.com")).uid}`).set(real);
+  await show(p, `${TODAY}#planning`);
+  await waitPlanning(p);
+  const r = await p.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    card: getComputedStyle(document.querySelector("#app .week")).backgroundColor,
+  }));
+  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
+  if (r.card === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  mkdirSync(SHOTS, { recursive: true });
+  await p.screenshot({ path: SHOTS + "planning-dark.png", fullPage: true });
+  await c.close();
 });
 
 await check("P15", 'Program shows the heading "Program" and the "Test values" table: Test value, Side quest, Unit', async () => {

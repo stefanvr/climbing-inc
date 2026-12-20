@@ -313,8 +313,9 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .ncard[data-state="collapsed"] h2, .ncard[data-state="collapsed"] h3, .ncard[data-state="collapsed"] .ntags { padding-right: 56px; }
 .ncard button.nedit { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1; }
 .ncard .ntext { margin: 0; white-space: pre-wrap; }
-/* Planning timeline: one catalogue card per week, a table of Day and Change, then the drills. */
-.week td.day { white-space: nowrap; width: 1%; }
+/* Planning timeline (scenarios/plan.md, P33): one catalogue card per week with a table of Day and Change. */
+.week th:first-child, .week td.when { width: 6em; min-width: 6em; }
+.week td.when { white-space: nowrap; } /* one Day column width in every card */
 .week .scroll { margin-bottom: 8px; }
 .week p { margin: 0 0 8px; }
 
