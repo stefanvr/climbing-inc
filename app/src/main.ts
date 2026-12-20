@@ -136,7 +136,7 @@ function planningView(): El[] {
   const p = state.plan;
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.planning || !p.program) return [renderNoPlanning()];
-  return renderPlanning(p.planning, p.program, fitnessCatalog as FitnessCatalog, today());
+  return renderPlanning(p.planning, p.program, fitnessCatalog as FitnessCatalog, today(), trainingCatalog as TrainingCatalog);
 }
 
 // The record part of Today: nothing while the plan loads or after a failed read. Today reads the plan record and the Catalog.

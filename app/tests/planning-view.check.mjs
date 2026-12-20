@@ -221,7 +221,7 @@ await check("P48", "a week with a drill entry shows the group Drills after the t
   const { p, context } = await view(drillFx, "2027-03-03");
   const cs = await cards(p);
   if (cs.length !== 2) throw new Error(`cards: ${cs.map((c) => c.heading)}`);
-  const want = ["Edging (FOOT-005)", "Weight transfer and balance (MOV-002)", "Three-point balance (BODY-001)", "Relaxed arms / long arms (MOV-003)", "First entry.", "Later entry."];
+  const want = ["Edging (inside and outside edge) (FOOT-005)", "Weight transfer and balance (MOV-002)", "Three-point balance (BODY-001)", "Relaxed arms / long arms (MOV-003)", "First entry.", "Later entry."];
   // Each entry shows its text once: a capital first letter and a final period.
   if (JSON.stringify(cs[0].drills) !== JSON.stringify(want)) throw new Error(`week 1: ${JSON.stringify(cs[0].drills)}`);
   if (cs[0].drillsHeading !== "Drills" || cs[0].tables !== 1) throw new Error(`week 1: ${cs[0].drillsHeading} ${cs[0].tables}`);

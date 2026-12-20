@@ -1,5 +1,6 @@
-// P8, P9, P20 to P22, P30 to P32 and P39 to P43 and P46 (scenarios/plan.md): the rules for data/plan/plan.json.
+// P8, P9, P20 to P22, P30 to P32 and P39 to P43, P46 and P47 (scenarios/plan.md): the rules for data/plan/plan.json.
 // `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program and schedule rules read it.
+// `training` is the Training catalog (data/catalog/training-catalog.json); the drill entries of Planning read it.
 // Returns the list of problems; an empty list means the data is valid.
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const UNITS = ["reps", "seconds", "kg"];
@@ -20,12 +21,12 @@ function checkIds(problems, name, items) {
   });
 }
 
-export function validatePlan(plan, fitness) {
+export function validatePlan(plan, fitness, training) {
   return [
     ...validateStrategy(plan?.strategy),
     ...validateProgram(plan?.program, fitness),
     ...validateSchedule(plan?.schedule, plan?.program, fitness),
-    ...validatePlanning(plan?.planning, plan?.program, fitness, plan?.schedule),
+    ...validatePlanning(plan?.planning, plan?.program, fitness, plan?.schedule, training),
   ];
 }
 
@@ -36,12 +37,12 @@ const isDate = (v) => {
 };
 const isNumber = (v) => typeof v === "number" && Number.isFinite(v) && v > 0;
 const CHANGES = ["start", "dose", "stop"];
-const ENTRY_KINDS = ["note", "event"];
+const ENTRY_KINDS = ["note", "event", "drills"];
 // The dose keys, each with the Catalog unit that it needs. `reps` needs none; `target` needs an exercise with one unit.
 const DOSE_KEYS = { reps: null, target: null, edge_mm: "mm-edge", kg: "kg" };
 
 // P39 to P41: Planning reads the program (habits, sets) and the Catalog (steps, units). It holds activations and notes and events.
-function validatePlanning(pl, program, fitness, schedule) {
+function validatePlanning(pl, program, fitness, schedule, training) {
   if (!pl || typeof pl !== "object") return ["planning is required"];
   const problems = [];
   const exercises = new Map(list(fitness?.exercises).map((e) => [e.id, e]));
@@ -53,6 +54,7 @@ function validatePlanning(pl, program, fitness, schedule) {
   if (!Array.isArray(pl.entries)) problems.push("planning: entries must be a list");
   const acts = list(pl.activations);
   const entries = list(pl.entries);
+  const trainingIds = new Set([...list(training?.skills), ...list(training?.drills)].map((x) => x?.id));
   checkIds(problems, "activation", acts);
   checkIds(problems, "planning entry", entries);
   const ids = new Set(acts.map((a) => a?.id));
@@ -96,7 +98,8 @@ function validatePlanning(pl, program, fitness, schedule) {
 
   entries.forEach((e, i) => {
     const at = `planning entry ${e?.id ?? `#${i + 1}`}`;
-    if (!ENTRY_KINDS.includes(e?.kind)) problems.push(`${at}: kind must be note or event`);
+    if (!ENTRY_KINDS.includes(e?.kind)) problems.push(`${at}: kind must be note, event or drills`);
+    if (e?.kind === "drills") { checkDrills(problems, at, e, trainingIds); return; }
     if (!isDate(e?.from)) problems.push(`${at}: from is required, a date as YYYY-MM-DD`);
     if (e?.until !== undefined) {
       if (!isDate(e.until)) problems.push(`${at}: until must be a date as YYYY-MM-DD`);
@@ -114,6 +117,26 @@ function validatePlanning(pl, program, fitness, schedule) {
   });
   validateWarmupDoses(problems, pl.warmup_doses, program, exercises);
   return problems;
+}
+
+// P47: a drill entry. `week` is a Monday, `date` is inside that week, `items` hold the id of a skill or a drill of the Training catalog.
+function checkDrills(problems, at, e, trainingIds) {
+  const monday = (d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 1;
+  if (!isDate(e.week)) problems.push(`${at}: week is required, a date as YYYY-MM-DD`);
+  else if (!monday(e.week)) problems.push(`${at}: week ${e.week} is not a Monday`);
+  if (e.date !== undefined) {
+    if (!isDate(e.date)) problems.push(`${at}: date must be a date as YYYY-MM-DD`);
+    else if (isDate(e.week) && !(e.date >= e.week && e.date <= new Date(Date.parse(`${e.week}T00:00:00Z`) + 6 * 86400000).toISOString().slice(0, 10))) problems.push(`${at}: date ${e.date} is not inside the week of ${e.week}`);
+  }
+  const items = Array.isArray(e.items) ? e.items : [];
+  if (items.length === 0) problems.push(`${at}: needs at least one item`);
+  items.forEach((it, i) => {
+    if (!isText(it?.id)) problems.push(`${at}: item #${i + 1}: item id is required`);
+    else if (!trainingIds.has(it.id)) problems.push(`${at}: item "${it.id}" is not a skill or a drill of the Training catalog`);
+    Object.keys(it ?? {}).forEach((k) => { if (k !== "id") problems.push(`${at}: item ${it?.id ?? `#${i + 1}`} holds "${k}" (an item holds the id only)`); });
+  });
+  if (e.text !== undefined && !isText(e.text)) problems.push(`${at}: text must not be empty`);
+  Object.keys(e).forEach((k) => { if (!["id", "kind", "week", "date", "items", "text"].includes(k)) problems.push(`${at}: a drill entry holds "${k}"`); });
 }
 
 // P46: the warm-up dose changes. The list is optional. An item is a warm-up item of a routine of the program.

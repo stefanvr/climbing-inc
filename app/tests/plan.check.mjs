@@ -275,7 +275,7 @@ await check("P33", 'Planning shows the heading "Planning" and one card per week 
   await waitPlanning(p);
   await p.getByRole("heading", { name: "Planning", level: 1 }).waitFor(T);
   if (JSON.stringify(await planningCards(p)) !== JSON.stringify(REAL)) throw new Error(`cards: ${JSON.stringify(await planningCards(p))}`);
-  const head = await p.locator("#app > div.week").first().locator("thead th").allTextContents();
+  const head = await p.locator("#app > div.week").nth(1).locator("thead th").allTextContents();
   if (JSON.stringify(head) !== JSON.stringify(["Day", "Change"])) throw new Error(`head: ${head}`);
   if (await p.getByText("Planning comes in a later version.").count()) throw new Error("the placeholder shows");
 });

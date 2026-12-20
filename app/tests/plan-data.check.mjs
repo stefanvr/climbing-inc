@@ -362,9 +362,9 @@ expectProblem("P46", (d) => { withWd(d, { ...WD, dose: { seconds: 10 } }); }, "d
 const drill = (d, id) => pl(d).entries.find((e) => e.id === id);
 const D1 = "2026-12-15-drills";
 expectProblem("P47", (d) => { delete drill(d, D1).week; }, "week is required");
-expectProblem("P47", (d) => { drill(d, D1).week = "2026-12-15"; }, "week is not a Monday");
+expectProblem("P47", (d) => { drill(d, D1).week = "2026-12-15"; }, "is not a Monday");
 expectProblem("P47", (d) => { drill(d, D1).week = "soon"; }, "week is required");
-expectProblem("P47", (d) => { drill(d, D1).date = "2026-12-21"; }, "date is not inside the week");
+expectProblem("P47", (d) => { drill(d, D1).date = "2026-12-21"; }, "is not inside the week");
 expectProblem("P47", (d) => { drill(d, D1).date = "tomorrow"; }, "date must be a date");
 expectProblem("P47", (d) => { drill(d, D1).items = []; }, "needs at least one item");
 expectProblem("P47", (d) => { delete drill(d, D1).items; }, "needs at least one item");
