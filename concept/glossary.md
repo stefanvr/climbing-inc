@@ -61,6 +61,6 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 ## Track
 | term | meaning | status |
 |---|---|---|
-| Menu | The Track view that shows what the climber can do in a session, in folds (`concept/04-track.md`). | proposed |
+| Menu | The Track view that shows what the climber can do in a session, in folds (`concept/04-track.md`). | locked |
 | Gym route | One route or boulder that is on the wall of a gym now. It is not a logged climb. | locked |
 | Gym route list | All gym routes of one gym, from one import. | locked |
