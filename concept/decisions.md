@@ -36,3 +36,8 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-20 | Offline logging: a save that waits in a queue and lands later | deferred | The log needs a network. A failed save writes nothing later. Revisit with the offline step. |
 | 2026-12-20 | Adding an item that the plan does not ask (add activity, add habit, add micro exercise) | deferred | A later step. The stored shape can hold an added item without a change of the existing records. |
 | 2026-12-20 | One edge and one weight for each rep of the weighted fingerboard | rejected | One edge and one added weight for the whole exercise; seconds for each rep and each hand. |
+| 2026-12-20 | The visited list of v1 (`data/track/visited-gyms.json`) in the gym select of Session | rejected | The visited gyms are the gyms of the sessions that this app stores. |
+| 2026-12-20 | A session form on a date later than the current date | rejected | A session is logged on its date or later; a later date shows one line. |
+| 2026-12-20 | Routes inside the session document (v1 stored them with the session) | rejected | Routes are records of their own, later. |
+| 2026-12-20 | The old v1 sessions, the import of sessions, and training notes in Session | deferred | A later step. The session record has the shape that an import can fill. |
+| 2026-12-20 | Intensity and additions as defaults from the plan | rejected | The plan holds neither now. They start empty; only the focus has a default. |

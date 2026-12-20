@@ -50,6 +50,7 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   with the slug as its text, selected.
 - Focus: endurance, projecting, strength and technique. Intensity: easy,
   moderate and hard. Additions: lead and bouldering, a fixed list, in this order.
+  `PROVISIONAL: the fixed list, because the plan holds no additions now.`
   The climber presses a chip of Focus or Intensity to choose it and presses it
   again to clear it. At most one chip of each of these two groups is pressed.
   Any number of Additions is pressed.
