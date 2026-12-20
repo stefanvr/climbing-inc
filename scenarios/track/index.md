@@ -1,12 +1,12 @@
 # Scenarios: track
 
 The Track group shows the views of `concept/04-track/`. So far Today, Menu and
-Session have moved in. Today shows the planned work of a date and holds its log. Menu
+Session have moved in. Session holds the routes of its date. Today shows the planned work of a date and holds its log. Menu
 has one fold: Gym routes. Track is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The data of the climber is in Cloud Firestore:
 `climbers/{uid}/gymRouteLists/{gym}`, `climbers/{uid}/days/{date}` and
 `climbers/{uid}/sessions/{date}`. The scenarios of Menu are numbered G1 and up,
-the scenarios of Today T1 and up, the scenarios of Session S1 and up. The shell
+the scenarios of Today T1 and up, the scenarios of Session S1 and up, the scenarios of Routes R1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
 asks for dark) hold for Today, Menu and Session.
 
@@ -40,6 +40,20 @@ The checks of Session are:
   Firestore emulator;
 - `app/tests/session.check.mjs`: S1, S7, S8, S12, S19 and S20 on the signed-in
   page, with both emulators.
+
+The checks of Routes (`routes.md`) are:
+
+- `app/tests/route-log-data.check.mjs`: R6 to R8, R12, R13 and R19, the pure model
+  (the record, the limits, the order, the change of a record, the reading of a
+  malformed record), without a browser;
+- `app/tests/route-log-view.check.mjs`: R1 to R5, R7 to R19, R21 and R22 on a
+  fixture page with fake stores, without sign-in, with fixed dates;
+- `app/tests/route-log-rules.check.mjs`: R20, the security rules, on the Firestore
+  emulator;
+- `app/tests/route-log-store.check.mjs`: R8 (two devices) and the read by date, on the
+  Firestore emulator;
+- `app/tests/route-log.check.mjs`: R6, R12, R14 and R23 on the signed-in page, with
+  both emulators.
 
 The checks of Menu are:
 

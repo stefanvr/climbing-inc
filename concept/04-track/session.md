@@ -7,8 +7,8 @@ Session, Training).
 
 A climbing session is the climbing of one date. A date has at most one climbing
 session. A session has a location, a focus, an intensity, additions, a feel, a
-lead confidence, symptoms and a note. Its routes come later and never sit in the
-session record.
+lead confidence, symptoms and a note. Its routes are records of their own
+(`routes.md`) and never sit in the session record.
 
 - Session shows the Track date (`index.md`, Track date) with the same date bar as
   Today.
@@ -33,7 +33,9 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   and below them on a narrow screen. It has an empty choice first, then two
   groups: "Visited gyms" and "More gyms". Each group lists gyms of the gym list
   of the Catalog by name. The visited gyms are the gyms of the sessions that this
-  app stores for the climber. A group without a gym does not show. A gym that has
+  app stores for the climber, and the gyms of the routes that it stores
+  (`routes.md`, Visited gyms). The form does not wait for this read. A group
+  without a gym does not show. A gym that has
   a Basecamp location (the field `gym` of the location) is that location: when
   the climber chooses it, the chip of the location is pressed and the select
   shows the empty choice.
@@ -120,8 +122,8 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   `mild` or `strong`) and `note` (a text, or null). The record stores ids, not
   names. An empty value is null, or an empty list. A note that holds only
   white space is null.
-- The routes of a session are records of their own and never sit in this
-  document.
+- The routes of a date are records of their own (`routes.md`) and never sit in
+  this document. "Save" of the session form stores no route.
 - The security rules let only the signed-in owner read, create and update a
   session. They check that the key is a valid date, that `date` equals the key,
   that the date is not later than tomorrow in the time zone UTC+14, that the

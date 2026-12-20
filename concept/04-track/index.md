@@ -1,13 +1,14 @@
 # Track
 
 Track holds what the climber does and uses in a session. So far three views have
-moved in: Today, with its log, Menu, with one fold, Gym routes, and Session.
+moved in: Today, with its log, Menu, with one fold, Gym routes, and Session, with the routes of its date.
 Measure and Training stay empty.
 
 The parts of this document, one for each view:
 
 - `today.md`: Today, the planned work of one date and its log, and the day record.
 - `session.md`: Session, the form of the climbing session of one date.
+- `routes.md`: Routes, the route list and the route form below the session form.
 - `menu.md`: Menu, with the fold Gym routes.
 
 ## Track date

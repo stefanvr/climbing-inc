@@ -67,5 +67,6 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Today | The Track view that shows the planned work of one date: the activity, the habits and the micro exercises. It holds the log of the date (`concept/04-track/today.md`). | locked |
 | Day record | The document of one date in the data of the climber, `climbers/{uid}/days/{date}`: the ticks and values of that day, by item (`concept/04-track/today.md`, Day record). | proposed |
 | Climbing session | The climbing of one date: its location, focus, intensity, additions, feel, lead confidence, symptoms and note. A date has at most one (`concept/04-track/session.md`). | proposed |
+| Logged route | One route or boulder that the climber climbed on a date, with its result. It is a record of its own, `climbers/{uid}/routes/{id}` (`concept/04-track/routes.md`). It is not a Gym route. | proposed |
 | Track date | The date that Today and Session share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | proposed |
 | Re-test date | A date with an event of Planning that carries the marker `retest`. Today shows the re-test as the activity of that date. | locked |
