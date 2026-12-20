@@ -200,8 +200,7 @@ P33 to P38 also run on a fixture page without sign-in
   Example: the week of Mon 7 Dec shows "Silent feet (FOOT-001)", "Watch your feet
   (FOOT-002)", then "Done before the plan."; the week of Mon 14 Dec shows its
   table, then the four items of its two entries, from "Edging (inside and outside edge) (FOOT-005)".
-  `PROVISIONAL: the group name "Drills"; two entries with equal texts each show
-  their own text.`
+  `PROVISIONAL: the group name "Drills".`
 - **P45** Given a warm-up dose change in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
