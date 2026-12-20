@@ -46,3 +46,4 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-20 | A change of a route that rewrites its gym to the location of the form (v1) | rejected | A change keeps the gym and every field that the climber did not change. |
 | 2026-12-20 | Routes on a date later than the current date | rejected | A later date shows no routes. |
 | 2026-12-20 | The old-app routes with the mark "old app", the route import, Add and Import tabs, and Stats | deferred | Later steps. The route record has the shape that an import can fill. |
+| 2026-12-20 | Automatic training notes, the route import, comment tags, skill status and the old v1 notes in Training | deferred | Revisit with the import job. Training holds manual notes only; its record has the shape that an import fills (`concept/04-track/training.md`, Note record). |

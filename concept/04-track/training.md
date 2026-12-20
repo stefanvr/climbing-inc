@@ -1,0 +1,158 @@
+# Training
+
+Training shows the training notes of one date in Track: a card for each note, and
+a form to add a manual note. A training note is a record of its own and never sits
+in the session record or in a route record. This part holds manual notes only.
+Automatic notes, the import, comment tags and skill status come later.
+
+## Scope
+
+- Training belongs to the Track date (`index.md`, Track date) and shows the same
+  date bar as Today and Session. A step on one shows the same date on the others.
+- The climber logs notes on the current date and on an earlier date. On a later
+  date Training shows one line in place of the cards and the form: "Training notes
+  can be logged on the current date or an earlier date." `PROVISIONAL: the wording of this line.`
+- Training needs a network (`index.md`, Common log rules). A failed add, change or
+  delete shows the same messages as Today, Session and Routes, and writes nothing
+  later.
+- A training note has a date, a text, tags, linked routes and drill chips. The tags
+  are skills and drills of the training catalog. The linked routes are logged routes
+  of the date of the note. A drill chip is Warmup or Ex.
+- A date holds many notes.
+
+## Note cards
+
+- The heading "Training notes" stands above the cards. A card shows for each
+  note, in creation order (`created`, then the number at the end of the id), the
+  title "Training note", the tags, the drill chips as marks, the linked routes as
+  route lines, and the text when it has text. A tag shows the title of its skill
+  or drill; a tag that the catalog lacks shows its id.
+- A date without a note shows "No training notes on this date."
+- A card is collapsed. It has a button "Edit", with a pencil glyph, at the top
+  right. The button covers no title, tag, mark or route line.
+- "Edit" opens the card into the editor: the fields of the add form with the stored
+  values, and the buttons "Save", "Cancel" and "Delete". The focus goes to the Text
+  box. Several cards can be open at once. A card that is open with no change collapses
+  when the date shows again.
+- "Save" writes only the fields that the climber changed. Every other stored value stays,
+  also a value that the editor does not show. A good save collapses the card and
+  puts the focus on its "Edit" button. "Cancel" collapses the card without a change,
+  also with the same focus.
+- "Delete" removes the note at once, without a question, after the server confirms.
+  The focus goes to the "Edit" button of the next card, else of the previous card,
+  else the first control of the add form. A failed delete leaves the card and shows
+  "Not deleted. Check the connection and try again." or "Not deleted. Try again
+  later." in the card. `PROVISIONAL: the wording of the delete messages.`
+- A change of a note that another device deleted stores nothing and says "Not saved.
+  This note no longer exists." `PROVISIONAL: the wording of this line.`
+- A note that holds no text, no tag and no route is not saved: "Add text, a tag or a
+  route first."
+
+## Form
+
+The form has the legend "Add training note" and these groups in this order: Skills,
+Drills, Routes, Drill chip, and Text, then the button "Add" with a status line.
+
+- Skills and Drills: one chip for each skill and each drill of the training
+  catalog, in catalog order, with the title as text. A chip has the state
+  pressed or not. A second press clears it. A tag that the form holds and that no
+  chip offers shows as one extra chip in Skills, pressed.
+- Routes: one checkbox for each logged route of the date, in the order of the
+  route list, with the route line as label. A date without a route shows "No routes
+  on this date." A linked route that no longer exists shows nothing, and the next
+  save of that note drops it.
+- Drill chip: the chips Warmup, Ex and None, one pressed. None is pressed at the
+  start. A note holds the chips as a list, none, one or both. The form shows the first
+  of the list, and a save writes the list that the climber chose.
+- Text: a text box. The text is trimmed. A text over 5000 characters gives a message
+  at the field ("The text is too long: 5001 of 5000 characters.") and the button does nothing
+  until the text fits.
+- A note holds at most 16 tags and at most 50 routes. A further tag or route gives a
+  message at the group and the press does nothing.
+- A good add says "Added." in the status line, the new card shows last and collapsed,
+  and the form returns to its start without moving the focus. A failed one keeps the
+  input and shows its message in the status line next to the button, in the error
+  style. A message goes away at the next press or the next change of the form.
+- A press does nothing while an add, a change or a delete runs for the date that
+  shows. A step to another date does not end the guard of a run for the old date. A
+  value typed or set directly before the press counts, also with no input event.
+
+## Reads
+
+- The cards come from the server by a query on `date`, each time a date shows. A
+  read of the notes waits until the saves of that date have ended, and so does the
+  read of the routes of that date, which comes first. The list changes only after
+  the server confirms an add, a change or a delete.
+- A failed read of the notes or of the routes shows "The training notes of this day
+  did not load. Try again later." in the alert at the top, and as a plain line (no
+  alert role) in place of the cards and the form. A late read never lands in
+  another date and never writes the alert for another date.
+- While the notes load, Training shows its heading only.
+- A stored note that the app never writes (a text that is no text, a chip out of its
+  list, a tag that is no text, a missing key) does not lock the date. The card shows
+  what the app can read, shows the rest as empty, and writes one console error for the
+  note. A change keeps the values that the app cannot read. A value that is no object
+  is no note.
+- Only notes with origin "app" show. `PROVISIONAL: notes with origin "auto" show with the import.`
+
+## Unsaved input
+
+- The input of the add form and of each open card stays in memory by date until it
+  is stored or the app closes. It survives a step to another date, another view, and a
+  render from another read. A form or a card with input that differs from its start
+  shows "Not saved yet."
+- A change keeps with its input the note that it started from, and compares against
+  that note: a field that the climber did not touch stays as the server holds it,
+  also after another device changed it meanwhile. A note that is gone when the date
+  shows again drops its input. `PROVISIONAL: the input of a deleted note is dropped.`
+- A good add or save clears the input that it stored. Input that the climber typed during the
+  save stays.
+- A failure after the climber left the date shows later in the alert at the top, with
+  the date ("Fri 25 Dec 2026, training note: Not saved. Try again later.").
+
+## Note record
+
+- One note is one document: `climbers/{uid}/notes/{id}`. The id of a manual note is
+  `{date}-app-{n}`: the date, "app", and one more than the highest number of the
+  manual notes of that date that the app knows, or the next free number when that id
+  exists. The app creates the document in a transaction that reads the id, so that
+  two devices never write the same note.
+- The fields, all present: `id`, `date`, `text` ("" when empty), `tags` (ids of skills
+  and drills of the training catalog, skills first, each in catalog order), `routes`
+  (ids of routes of the same date, in the order of the route list), `created` (the time
+  of the first save, an ISO time, never changed), `skill` (null for a manual note),
+  `origin` ("app" for a manual note, "auto" for an automatic note) and `chips` (a list
+  of "warmup" and "ex", in this order). The shape is the shape of the notes of the old
+  app, so that a later import fills the same fields.
+- The security rules let only the signed-in owner read, create, update and delete a
+  note. They check that the keys are exactly the nine above, that `date` is a valid date
+  that is not later than tomorrow in the time zone UTC+14 and that the id starts with
+  it and a dash, that `id` equals the key, origin "app" or "auto", a text of at most
+  5000 characters, at most 16 tags, at most 50 routes, chips from the list, and a
+  `created` of the form of an ISO time. An update keeps `date`, `origin`, `skill` and
+  `created`. The rules cannot read the catalog: the app checks that each tag is an id of the
+  catalog, of at most 20 characters, and that each route exists.
+
+Example:
+
+```
+climbers/{uid}/notes/2026-12-22-app-1
+{ id: "2026-12-22-app-1", date: "2026-12-22", text: "Heel hook", tags: ["FOOT-001", "DRILL-004"],
+  routes: ["2026-12-22-app-1"], created: "2026-12-22T18:30:12.345Z", skill: null, origin: "app",
+  chips: ["ex"] }
+```
+
+## Deleted routes
+
+When the climber deletes a route in Session, the route leaves each note of its date
+that links it, in the same transaction as the delete (`routes.md`, Change and delete).
+A note that then has no routes and no text goes.
+
+## States
+
+- A control is at least 44 px high and wide. Every control stays inside its card at 375,
+  360 and 320 px, and the page has no horizontal scroll, in light and in dark.
+- A chip group has a group name and a state, and works by keyboard. A control that the
+  climber used keeps the keyboard focus, except where this part names a move.
+- A failure message stands where the climber looks: in the status line next to the
+  pressed button, or in the card.

@@ -102,6 +102,12 @@ The form has the legend "Add route", and these fields in this order: Kind, Name
   Check the connection and try again." or "Not deleted. Try again later." in the
   line of that route. `PROVISIONAL: the wording of the delete messages.`
   Deleting the route that the form holds returns the form to its start.
+- The delete of a route also takes the route out of each training note of its date
+  that links it, in the same transaction (`training.md`, Deleted routes). A note
+  that then has no routes and no text is deleted in that transaction. When one of
+  the writes fails, the route stays and so do the notes. A note that the app cannot
+  write back (a stored value out of its limits) stays as it is and keeps the dead
+  route id.
 - A change of a route that another device deleted stores nothing and says "Not saved.
   This route no longer exists." `PROVISIONAL: the wording of this line.`
 
