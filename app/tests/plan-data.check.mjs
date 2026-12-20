@@ -1,4 +1,4 @@
-// P8 to P10, P20 to P22, P30 to P32 and P39 to P43 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
+// P8 to P10, P20 to P22, P30 to P32, P39 to P43 and P46 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -329,6 +329,25 @@ test("P43", "the real data marks the event of 2027-01-29 only; the baseline test
   if (JSON.stringify(marked) !== JSON.stringify(["2027-01-29-re-test"])) throw new Error(JSON.stringify(marked));
   if (ent(d, "2026-12-14-baseline-test").retest !== undefined) throw new Error("the baseline test is marked");
 });
+
+// P46: the warm-up dose changes (planning.warmup_doses)
+const WD = { date: "2026-12-14", item: "ankle-circles", dose: { reps: 3 } };
+const withWd = (d, ...entries) => { pl(d).warmup_doses = entries; };
+test("P46", "a plan without the list warmup_doses passes; an empty list and a valid change pass", () => {
+  const a = real(); delete pl(a).warmup_doses;
+  const b = real(); withWd(b);
+  const c = real(); withWd(c, WD, { date: "2027-01-04", item: "ankle-circles", dose: { reps: 5 } });
+  for (const d of [a, b, c]) { const p = validatePlan(d, catalog()); if (p.length) throw new Error(JSON.stringify(p)); }
+});
+expectProblem("P46", (d) => { pl(d).warmup_doses = "none"; }, "warmup_doses must be a list");
+expectProblem("P46", (d) => { withWd(d, { item: "ankle-circles", dose: { reps: 3 } }); }, "date is required");
+expectProblem("P46", (d) => { withWd(d, { ...WD, date: "2026-02-30" }); }, "date is required");
+expectProblem("P46", (d) => { withWd(d, { ...WD, item: "nope" }); }, "is not a warm-up item of the program");
+expectProblem("P46", (d) => { withWd(d, { date: WD.date, dose: { reps: 3 } }); }, "is not a warm-up item of the program");
+expectProblem("P46", (d) => { withWd(d, { date: WD.date, item: "ankle-circles" }); }, "dose is required");
+expectProblem("P46", (d) => { withWd(d, { ...WD, dose: 3 }); }, "dose must be an object");
+expectProblem("P46", (d) => { withWd(d, { ...WD, dose: { reps: 0 } }); }, "reps must be a positive whole number");
+expectProblem("P46", (d) => { withWd(d, { ...WD, dose: { seconds: 10 } }); }, "dose holds \"seconds\"");
 
 // P10: the check step exits 1 on bad data
 const runStep = (file) => spawnSync("node", ["scripts/check-plan.mjs", ...(file ? [file] : [])], { cwd: APP, encoding: "utf8" });

@@ -1,4 +1,4 @@
-// Drives P33 to P38 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
+// Drives P33 to P38, P44 and P45 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
 // bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // The signed-in run of the same view is in plan.check.mjs. Set PLANNING_SHOTS to a folder to write screenshots.
 import { createRequire } from "node:module";
@@ -138,6 +138,68 @@ await check("P36", "dose text: \"3 reps\", \"1 × 30 s\", with an edge and a wei
   const edge = { activations: [{ id: "x", date: "2027-03-01", change: "start", side_quest: "grip-strength", exercise: "fingerboard", dose: { reps: 2, edge_mm: 15 } }], entries: [] };
   const r = await view(edge, "2027-03-01");
   if ((await cards(r.p))[0].rows[0][1] !== "Start Weighted fingerboard in Grip strength, 2 reps, 15 mm edge") throw new Error("edge only");
+  await r.context.close();
+});
+
+// P44 and P45: the warm-up dose changes. Ankle circles change on Wed 2027-03-03 (week 1) and on Mon 2027-03-15; hip circles have none.
+const wd = [
+  { date: "2027-03-03", item: "ankle-circles", dose: { reps: 3 } },
+  { date: "2027-03-15", item: "ankle-circles", dose: { reps: 5 } },
+  { date: "2027-03-15", item: "ankle-circles", dose: { reps: 1 } },
+];
+const warmup = { activations: fx.activations, entries: fx.entries, warmup_doses: wd };
+const WARM = { id: "w", title: "Warm-up", items: [{ id: "hip-circles", exercise: "hip-circles" }, { id: "ankle-circles", exercise: "ankle-circles" }] };
+const program = async (planning, now) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 } });
+  const p = await context.newPage();
+  await p.setContent('<!doctype html><main id="app"></main>');
+  await p.addStyleTag({ path: SRC + "style.css" });
+  await p.addScriptTag({ path: bundle });
+  await p.evaluate(([pr, c, pl, d]) => {
+    document.getElementById("app").replaceChildren(...window.PlanView.renderProgram(pr, c, pl, d));
+  }, [{ ...real.program, warmup_routines: [WARM] }, cat, planning, now]);
+  const rows = await p.locator("#app h2", { hasText: "Warm-up" }).locator("xpath=following-sibling::div[1]/table/tbody/tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent)));
+  return { p, context, rows };
+};
+
+await check("P44", "Program shows the latest Planning warm-up dose on or before the current date, else the suggested dose with \" (suggested)\"", async () => {
+  const want = {
+    "2027-03-02": [["Hip circles", "slow (suggested)"], ["Ankle circles", "10 per side (suggested)"]],
+    "2027-03-03": [["Hip circles", "slow (suggested)"], ["Ankle circles", "3 reps"]],
+    "2027-03-14": [["Hip circles", "slow (suggested)"], ["Ankle circles", "3 reps"]],
+    "2027-03-15": [["Hip circles", "slow (suggested)"], ["Ankle circles", "1 rep"]],
+  };
+  for (const [now, rows] of Object.entries(want)) {
+    const r = await program(warmup, now);
+    if (JSON.stringify(r.rows) !== JSON.stringify(rows)) throw new Error(`${now}: ${JSON.stringify(r.rows)}`);
+    await r.context.close();
+  }
+  for (const pl of [undefined, { activations: [], entries: [] }]) {
+    const r = await program(pl, "2027-03-15");
+    if (JSON.stringify(r.rows.map((x) => x[1])) !== JSON.stringify(["slow (suggested)", "10 per side (suggested)"])) throw new Error(`no data: ${JSON.stringify(r.rows)}`);
+    await r.context.close();
+  }
+  if (JSON.stringify(real.program).includes("dose")) throw new Error("Program data holds a dose");
+});
+
+await check("P45", "Planning shows a warm-up dose change in its week, after the activations and before the notes, as \"<title>: <dose> (warm-up).\"", async () => {
+  const { p, context } = await view(warmup, "2027-03-03");
+  const cs = await cards(p);
+  const rows = cs[0].rows;
+  const i = rows.findIndex((r) => r[1] === "Ankle circles: 3 reps (warm-up).");
+  if (i < 0) throw new Error(`no row: ${JSON.stringify(rows)}`);
+  if (rows[i][0] !== "Wed") throw new Error(`day: ${rows[i][0]}`);
+  // Wed holds the start of the fingerboard, the warm-up change, then the short note.
+  if (rows[i - 1][1] !== FX_WEEK1[2][1] || rows[i + 1][1] !== "Short note, until Thu.") throw new Error(`order: ${JSON.stringify(rows.slice(i - 1, i + 2))}`);
+  const second = cs[1].rows.map((r) => r[1]);
+  if (!second.includes("Ankle circles: 5 reps (warm-up).") || !second.includes("Ankle circles: 1 rep (warm-up).")) throw new Error(`second: ${JSON.stringify(second)}`);
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-warmup.png"), fullPage: true }); }
+  await context.close();
+  const only = await view({ activations: [], entries: [], warmup_doses: [wd[0]] }, "2027-03-03");
+  if ((await cards(only.p)).length !== 1) throw new Error("a warm-up dose change alone makes no card");
+  await only.context.close();
+  const r = await program(warmup, "2027-03-03");
+  if (SHOTS) await r.p.screenshot({ path: join(SHOTS, "program-warmup.png"), fullPage: true });
   await r.context.close();
 });
 

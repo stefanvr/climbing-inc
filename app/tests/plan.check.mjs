@@ -46,6 +46,15 @@ const fixture = {
     ],
     warmup_routines: [{ id: "fixture-warm-up", title: "Fixture warm-up", items: [{ id: "hip-circles", exercise: "hip-circles" }, { id: "ankle-circles", exercise: "ankle-circles" }] }],
   },
+  // Planning with warm-up dose changes (P17, P44): ankle circles change on 2026-12-14 and again on 2027-01-04; hip circles have none.
+  planning: {
+    activations: [],
+    entries: [],
+    warmup_doses: [
+      { date: "2026-12-14", item: "ankle-circles", dose: { reps: 3 } },
+      { date: "2027-01-04", item: "ankle-circles", dose: { reps: 5 } },
+    ],
+  },
   // A schedule that differs from the real data: other kinds, one week, a range with a gap, a day alone, another cycle.
   schedule: {
     weekly_routine: { monday: "fitness", tuesday: null, wednesday: "climbing", thursday: null, friday: "climbing", saturday: "test", sunday: null },
@@ -130,14 +139,19 @@ const waitProgram = (p) => p.locator("#app table").first().waitFor(T);
 const exTitle = (id) => cat.exercises.find((e) => e.id === id).title;
 const setOf = (id) => cat.side_quest_sets.find((x) => x.id === id);
 const label = (id) => { const t = id.replace(/-/g, " "); return t[0].toUpperCase() + t.slice(1); };
-const expectProgram = (pg) => ({
+const expectProgram = (pg, planning, now) => ({
   tests: pg.test_values.map((t) => [label(t.id), t.side_quest ? setOf(t.side_quest).title : "–", t.kind === "ladder" ? "Per step" : t.unit + (t.per_side ? ` per ${t.per_side}` : "")]),
   quests: pg.side_quests.filter((q) => q.habits.length || q.set).map((q) => [
     setOf(q.side_quest).title,
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
     q.set ? `${setOf(q.set).title} (${setOf(q.set).form})` : "–",
   ]),
-  routines: pg.warmup_routines.map((r) => ({ title: r.title, rows: r.items.map((i) => [exTitle(i.exercise), cat.exercises.find((e) => e.id === i.exercise).suggested_dose]) })),
+  // The dose of an item: the latest Planning change on or before `now`, as "<n> reps"; else the suggested dose of the Catalog with " (suggested)".
+  routines: pg.warmup_routines.map((r) => ({ title: r.title, rows: r.items.map((i) => {
+    const ch = (planning?.warmup_doses ?? []).filter((c) => c.item === i.id && c.date <= now).sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
+    const dose = ch ? `${ch.dose.reps} ${ch.dose.reps === 1 ? "rep" : "reps"}` : `${cat.exercises.find((e) => e.id === i.exercise).suggested_dose} (suggested)`;
+    return [exTitle(i.exercise), dose];
+  }) })),
 });
 // The rows of the table that follows the sub-heading with the given text: each row is its cell texts.
 const tableAfter = async (p, heading) => {
@@ -355,16 +369,20 @@ await check("P16", "Side quests in use: one row per side quest in use, habits by
   if (r.some((x) => x.length !== 3)) throw new Error("a row has not three cells");
 });
 
-await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (suggested dose)", async () => {
-  for (const [p, d] of [[realUser.page, real.program], [fix.page, fixture.program]]) {
-    await show(p, "#program");
-    await waitProgram(p);
-    for (const r of expectProgram(d).routines) {
-      const t = await tableAfter(p, r.title);
-      if (JSON.stringify(t.head) !== JSON.stringify(["Exercise", "Dose"])) throw new Error(`head: ${t.head}`);
-      if (JSON.stringify(t.rows) !== JSON.stringify(r.rows)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (the Planning dose, else the suggested dose marked as suggested)", async () => {
+  for (const [p, d, pl] of [[realUser.page, real.program, real.planning], [fix.page, fixture.program, fixture.planning]]) {
+    for (const now of ["2026-12-13", "2026-12-20", "2027-01-04"]) {
+      await show(p, `&today=${now}#program`);
+      await waitProgram(p);
+      for (const r of expectProgram(d, pl, now).routines) {
+        const t = await tableAfter(p, r.title);
+        if (JSON.stringify(t.head) !== JSON.stringify(["Exercise", "Dose"])) throw new Error(`head: ${t.head}`);
+        if (JSON.stringify(t.rows) !== JSON.stringify(r.rows)) throw new Error(`${now}: rows: ${JSON.stringify(t.rows)}`);
+      }
     }
   }
+  const t = await tableAfter(fix.page, "Fixture warm-up");
+  if (JSON.stringify(t.rows.map((r) => r[1])) !== JSON.stringify(["slow (suggested)", "5 reps"])) throw new Error(`fixture 2027-01-04: ${JSON.stringify(t.rows)}`);
   if ((await tableAfter(realUser.page, "Warm-up routine")).rows.length !== 13) throw new Error("real routine has not 13 rows");
 });
 
