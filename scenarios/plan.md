@@ -1,11 +1,11 @@
 # Scenarios: plan
 
 The Plan group shows the views of `concept/03-plan.md`, read-only. So far
-Strategy, Schedule, Program and Planning have moved in. The data of a climber is one record in Cloud Firestore,
+Strategy, Program, Schedule and Planning have moved in. The data of a climber is one record in Cloud Firestore,
 from `data/plan/plan.json`. Plan is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
-system asks for dark) hold for Strategy, Schedule, Program and Planning. The checks use the Firestore emulator.
+system asks for dark) hold for Strategy, Program, Schedule and Planning. The checks use the Firestore emulator.
 The checks are `app/tests/plan.check.mjs` (views),
 `app/tests/planning-view.check.mjs` (P33 to P38 on a fixture page, without sign-in),
 `app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P43), `app/tests/plan-rules.check.mjs`
@@ -14,7 +14,7 @@ The checks are `app/tests/plan.check.mjs` (views),
 ## Shell
 
 - **P1** Given the Plan group. When the page shows it, then the second row
-  shows Strategy, Schedule, Program and Planning. Strategy is the first view
+  shows Strategy, Program, Schedule and Planning. Strategy is the first view
   of the group. The current view link has `aria-current="page"`. The hash
   `#plan` opens Strategy.
 
