@@ -367,7 +367,7 @@ await check("A10", "hash routes open their views", async () => {
   };
   await go("#strategy", "Strategy", "Plan");
   await go("#plan", "Strategy", "Plan");
-  await go("#schedule", "Schedule", "Plan");
+  await go("#planning", "Planning", "Plan");
   if (await page.getByText("Strategy comes in a later version.").count()) throw new Error("Strategy shows the placeholder");
   await go("#analyse", "Stats", "Analyse");
   await go("#today", "Today", "Track");

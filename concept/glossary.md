@@ -27,6 +27,12 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Micro exercise | An exercise from the set of a side quest, done outside an activity. Planning picks it from the set, not the program. | locked |
 | Test value | What the climber measures to show progress. A ladder test measures the climber's step on the ladder of its side quest at test time. An own measure has its own unit and side, and may name the side quest it shows progress for. | locked |
 | Warm-up routine | The warm-up exercises before an activity, in order. Each shows the suggested dose of its exercise. | locked |
+| Schedule | Says when: the weekly routine, the rhythm, the days of the micro exercises of each side quest, and the cycle. It may read Program and the Catalog. Program never reads it. | locked |
+| Activity kind | What a weekday holds: climbing, fitness or test. Test is the re-test. A weekday may hold no activity. | locked |
+| Weekly routine | The activity kind of each weekday, Monday to Sunday. | locked |
+| Focus | What an activity theme is, e.g. for climbing activity: endurance, technique, projecting or strength. | locked |
+| Rhythm | What each day of the weekly routine holds in a week A and a week B, for each activity type: a focus. Week A is an odd ISO week; week B is an even ISO week. A rhythm with only week A runs every week. | locked |
+| Cycle | The re-test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | locked |
 
 ## Catalog
 | term | meaning | status |

@@ -1,13 +1,13 @@
 # Scenarios: plan
 
 The Plan group shows the views of `concept/03-plan.md`, read-only. So far
-Strategy and Program have moved in. The data of a climber is one record in Cloud Firestore,
+Strategy, Schedule and Program have moved in. The data of a climber is one record in Cloud Firestore,
 from `data/plan/plan.json`. Plan is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
-system asks for dark) hold for Strategy and Program. The checks use the Firestore emulator.
+system asks for dark) hold for Strategy, Schedule and Program. The checks use the Firestore emulator.
 The checks are `app/tests/plan.check.mjs` (views),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22), `app/tests/plan-rules.check.mjs`
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
@@ -34,9 +34,9 @@ The checks are `app/tests/plan.check.mjs` (views),
 - **P6** Given a signed-in user and a plan record that the seed script wrote.
   When Strategy shows, then it shows that record, and the page has no control
   that changes it.
-- **P7** Given a signed-in user on the Plan views Schedule and Planning. When the view shows, then it shows the placeholder
-  "<View> comes in a later version." (`app-shell.md`, A10). (Program has its
-  view: P15 to P18.)
+- **P7** Given a signed-in user on the Plan view Planning. When the view shows, then it shows the placeholder
+  "Planning comes in a later version." (`app-shell.md`, A10). (Program has its
+  view: P15 to P19. Schedule has its view: P23 to P29.)
 
 ## Program
 
@@ -69,6 +69,52 @@ doses. The data of Program is the field `program` of the plan record.
   and no table.
 - **P19** Given a signed-in user and a plan record that the seed script wrote.
   When Program shows, then it shows that record, and the page has no control
+  that changes it.
+
+## Schedule
+
+Schedule says when (`concept/03-plan.md` › Schedule). It reads Program (the
+side quests and their habits) and the Catalog (titles). The data of Schedule
+is the field `schedule` of the plan record. Each table shows no dose.
+
+- **P23** Given the weekly routine. When Schedule shows, then the view has the
+  heading "Schedule" and the sub-heading "Weekly routine" with a table. It has
+  one row per weekday, Monday to Sunday, with the short day (Mon to Sun) and
+  the activity kind: "Climbing", "Fitness" or "Test", or "No activity" for a
+  weekday without activity. The row shows no rope, no title and no dose. The
+  columns are Day and Activity.
+- **P24** Given the rhythms. When Schedule shows, then the sub-heading
+  "Rhythm" has two tables, each under its own small heading: "Climbing" and
+  "Fitness", in that order. The Climbing table has the columns Week, Day and
+  Focus. It has one row per session, week A first, then week B, each week in
+  weekday order. The Week cell shows "Week A" or "Week B" on the first row of
+  that week and spans the rows of the week. The Day cell shows the short day.
+  The Focus cell of the Climbing table shows the focus with a capital letter:
+  Endurance, Technique, Projecting or Strength. The Fitness table has the
+  columns Week, Day and Focus, with the same rows rule; its Focus cell shows
+  the focus as it is, such as "PT program" on Wed and "Spinning" on Sun, in
+  week A. The tables show no addition, no intensity and no dose.
+- **P25** Given the side quests of Program and the days of Schedule. When
+  Schedule shows, then the sub-heading "Side quests" has a table with the
+  columns Side quest, Habits and Micro exercise days. It has one row per side
+  quest of Program, in Program order. The side quest shows its title from the
+  Catalog. Habits shows one habit per line, by the title of its exercise, or
+  "–". Micro exercise days shows the days of that side quest, or "–" when it
+  has none. The table shows no dose.
+- **P26** Given a list of days. When Schedule shows it, then each run of 3 or
+  more consecutive days shows as a range, such as "Tue–Fri". Other days show
+  as a comma list, such as "Wed, Fri, Sun". Example: Balance shows "Tue–Fri",
+  Push-up "Wed, Fri, Sun", Pull-up "Wed, Sun" and Grip strength "Fri".
+- **P27** Given the cycle. When Schedule shows, then the sub-heading "Cycle"
+  has a table with four rows, label and value: "Every" and "4 weeks";
+  "Day" and "Friday"; "Note" and "Replaces Fingerboard" (the title of the
+  Catalog exercise the cycle names); "Review" and "The weekend after the
+  re-test". The table has no column heads.
+- **P28** Given a signed-in user who has no plan record, or a record without
+  a schedule. When Schedule shows, then the page shows "No Schedule data yet."
+  and no table.
+- **P29** Given a signed-in user and a plan record that the seed script wrote.
+  When Schedule shows, then it shows that record, and the page has no control
   that changes it.
 
 ## Data
@@ -104,6 +150,31 @@ doses. The data of Program is the field `program` of the plan record.
   that is not reps, seconds or kg, holds a per side that is not leg or hand,
   or holds a with step field. The check fails when the program holds
   `rep_schemes`.
+- **P30** Given `data/plan/plan.json`. When the data check reads it, then the
+  schedule is required. The check fails when a weekday of the weekly routine
+  is missing or has a kind other than climbing, fitness or test (no activity
+  is `null`). It fails when there is no rhythm, when a rhythm has an activity
+  type other than climbing or fitness, or repeats an activity type, when it
+  has no `from` date, no week or a repeated week id, or when a session is on a
+  weekday that the weekly routine does not mark with the activity type of the
+  rhythm. It fails when a climbing session has a focus other than endurance,
+  technique, projecting or strength, when a fitness session has no focus or
+  holds a title, and when a session holds an addition, an intensity or a dose.
+- **P31** Given the schedule and Program. When the data check reads them, then
+  it fails when a side quest entry of the schedule is not a side quest of
+  Program, when it repeats, when its days are not weekdays or repeat. It fails
+  when the cycle has an interval that is not a whole number of weeks above
+  zero, a day that is not a weekday or that the weekly routine does not mark
+  as test, an exercise that is not in the Catalog, or no review. It fails when
+  the schedule holds a rope, a title or a dose in the weekly routine. The
+  record still passes the rules of Strategy and Program (P8, P9, P20 to P22).
+- **P32** Given the Strategy rules. When the data check reads them, then the
+  rule `bouldering-optional` has exactly the text "Bouldering: optional,
+  20–30 minutes in one session every 2 weeks. Low problems only; climb down
+  instead of jumping off. Skip it at any symptom of the ankle or the knee.
+  Low-intensity movement only, never a second hard part of the session." and
+  the rule `retest-every-4-weeks` has its text unchanged: "Test and review
+  every 4 weeks. The numbers show progress, not targets."
 - **P14** Given `data/plan/plan.json` and the email of an account that signed
   in once. When the seed script runs with that email, then it writes the record
   under the uid of that account in `plans`, and no other record. It exits 1

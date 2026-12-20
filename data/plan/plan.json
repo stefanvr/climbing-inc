@@ -66,7 +66,7 @@
       },
       {
         "id": "bouldering-optional",
-        "text": "Bouldering: optional, 20–30 minutes in one session every 2 weeks, the Saturday of week A. Low problems only; climb down instead of jumping off. Skip it at any symptom of the ankle or the knee. Low-intensity movement only, never a second hard part of the session."
+        "text": "Bouldering: optional, 20–30 minutes in one session every 2 weeks. Low problems only; climb down instead of jumping off. Skip it at any symptom of the ankle or the knee. Low-intensity movement only, never a second hard part of the session."
       }
     ]
   },
@@ -211,5 +211,116 @@
         ]
       }
     ]
+  },
+  "schedule": {
+    "weekly_routine": {
+      "monday": null,
+      "tuesday": "climbing",
+      "wednesday": "fitness",
+      "thursday": "climbing",
+      "friday": "test",
+      "saturday": "climbing",
+      "sunday": "fitness"
+    },
+    "rhythms": [
+      {
+        "id": "climbing-rhythm",
+        "activity_type": "climbing",
+        "from": "2026-12-15",
+        "weeks": [
+          {
+            "id": "week-a",
+            "week": "A",
+            "sessions": {
+              "tuesday": {
+                "focus": "endurance"
+              },
+              "thursday": {
+                "focus": "technique"
+              },
+              "saturday": {
+                "focus": "projecting"
+              }
+            }
+          },
+          {
+            "id": "week-b",
+            "week": "B",
+            "sessions": {
+              "tuesday": {
+                "focus": "technique"
+              },
+              "thursday": {
+                "focus": "strength"
+              },
+              "saturday": {
+                "focus": "projecting"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "fitness-rhythm",
+        "activity_type": "fitness",
+        "from": "2026-12-15",
+        "weeks": [
+          {
+            "id": "week-a",
+            "week": "A",
+            "sessions": {
+              "wednesday": {
+                "focus": "PT program"
+              },
+              "sunday": {
+                "focus": "Spinning"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "side_quests": [
+      {
+        "id": "balance-side-quest",
+        "side_quest": "balance",
+        "micro_exercise_days": [
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ]
+      },
+      {
+        "id": "push-up-side-quest",
+        "side_quest": "push-up",
+        "micro_exercise_days": [
+          "wednesday",
+          "friday",
+          "sunday"
+        ]
+      },
+      {
+        "id": "pull-up-side-quest",
+        "side_quest": "pull-up",
+        "micro_exercise_days": [
+          "wednesday",
+          "sunday"
+        ]
+      },
+      {
+        "id": "grip-strength-side-quest",
+        "side_quest": "grip-strength",
+        "micro_exercise_days": [
+          "friday"
+        ]
+      }
+    ],
+    "cycle": {
+      "retest_every_weeks": 4,
+      "retest_day": "friday",
+      "retest_replaces": "fingerboard",
+      "review": "The weekend after the re-test"
+    }
   }
 }

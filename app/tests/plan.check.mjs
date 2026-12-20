@@ -1,4 +1,4 @@
-// Drives P1 to P7, P15 to P19 (scenarios/plan.md) and V5, V6 for Strategy and Program in Chromium against `vite preview`
+// Drives P1 to P7, P15 to P19, P23 to P29 (scenarios/plan.md) and V5, V6 for Strategy, Program and Schedule in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // The seed script writes the real record (P6); a fixture record covers a quarter with two goals (P2 to P4).
 import { spawn, spawnSync } from "node:child_process";
@@ -44,6 +44,24 @@ const fixture = {
       { id: "mobility-side-quest", side_quest: "mobility", habits: [{ id: "mobility-deep-squat", exercise: "deep-squat" }] },
     ],
     warmup_routines: [{ id: "fixture-warm-up", title: "Fixture warm-up", items: [{ id: "hip-circles", exercise: "hip-circles" }, { id: "ankle-circles", exercise: "ankle-circles" }] }],
+  },
+  // A schedule that differs from the real data: other kinds, one week, a range with a gap, a day alone, another cycle.
+  schedule: {
+    weekly_routine: { monday: "fitness", tuesday: null, wednesday: "climbing", thursday: null, friday: "climbing", saturday: "test", sunday: null },
+    rhythms: [
+      { id: "climbing-rhythm", activity_type: "climbing", from: "2031-01-06", weeks: [
+        { id: "week-a", week: "A", sessions: { wednesday: { focus: "strength" }, friday: { focus: "projecting" } } },
+      ] },
+      { id: "fitness-rhythm", activity_type: "fitness", from: "2031-01-06", weeks: [
+        { id: "week-a", week: "A", sessions: { monday: { focus: "Fixture swim" } } },
+        { id: "week-b", week: "B", sessions: { monday: { focus: "Fixture row" } } },
+      ] },
+    ],
+    side_quests: [
+      { id: "push-up-side-quest", side_quest: "push-up", micro_exercise_days: ["monday", "tuesday", "wednesday", "friday"] },
+      { id: "grip-strength-side-quest", side_quest: "grip-strength", micro_exercise_days: ["sunday"] },
+    ],
+    cycle: { retest_every_weeks: 6, retest_day: "saturday", retest_replaces: "finger-warm-up", review: "Fixture review." },
   },
 };
 
@@ -128,6 +146,40 @@ const tableAfter = async (p, heading) => {
   return { head, rows };
 };
 
+const waitSchedule = (p) => p.locator("#app table").first().waitFor(T);
+
+// What Schedule must show, worked out here from the data, Program and the Catalog (not from the view code).
+const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const short = (d) => d[0].toUpperCase() + d.slice(1, 3);
+const KIND = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
+const dayText = (days) => {
+  const idx = days.map((d) => DAYS.indexOf(d)).sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < idx.length;) {
+    let j = i;
+    while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
+    if (j - i >= 2) out.push(`${short(DAYS[idx[i]])}–${short(DAYS[idx[j]])}`);
+    else for (let k = i; k <= j; k++) out.push(short(DAYS[idx[k]]));
+    i = j + 1;
+  }
+  return out.join(", ");
+};
+const expectSchedule = (sc, pg) => ({
+  routine: DAYS.map((d) => [short(d), sc.weekly_routine[d] ? KIND[sc.weekly_routine[d]] : "No activity"]),
+  rhythm: Object.fromEntries(sc.rhythms.map((r) => [r.activity_type, r.weeks.flatMap((w) => Object.keys(w.sessions).sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b)).map((d, i) => {
+    const x = w.sessions[d];
+    const text = r.activity_type === "climbing" ? x.focus[0].toUpperCase() + x.focus.slice(1) : x.focus;
+    return [...(i === 0 ? [`Week ${w.week}`] : []), short(d), text];
+  }))])),
+  quests: pg.side_quests.map((q) => [
+    setOf(q.side_quest).title,
+    q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
+    (() => { const e = sc.side_quests.find((x) => x.side_quest === q.side_quest); return e && e.micro_exercise_days.length ? dayText(e.micro_exercise_days) : "–"; })(),
+  ]),
+  cycle: [["Every", `${sc.cycle.retest_every_weeks} weeks`], ["Day", sc.cycle.retest_day[0].toUpperCase() + sc.cycle.retest_day.slice(1)], ["Note", `Replaces ${exTitle(sc.cycle.retest_replaces)}`], ["Review", sc.cycle.review]],
+});
+const cases = [[() => realUser.page, real.schedule, real.program], [() => fix.page, fixture.schedule, fixture.program]];
+
 await check("P1", "Plan shows Strategy, Schedule, Program and Planning; Strategy is first and current; #plan opens Strategy", async () => {
   const p = realUser.page;
   await show(p, "#plan");
@@ -193,12 +245,10 @@ await check("P6", "Strategy shows the seeded record read-only: no control that c
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Strategy");
 });
 
-await check("P7", "Schedule and Planning keep the placeholder", async () => {
+await check("P7", "Planning keeps the placeholder", async () => {
   const p = realUser.page;
-  for (const [hash, label] of [["#schedule", "Schedule"], ["#planning", "Planning"]]) {
-    await show(p, hash);
-    await p.getByText(`${label} comes in a later version.`, { exact: true }).waitFor(T);
-  }
+  await show(p, "#planning");
+  await p.getByText("Planning comes in a later version.", { exact: true }).waitFor(T);
 });
 
 await check("P15", 'Program shows the heading "Program" and the "Test values" table: Test value, Side quest, Unit', async () => {
@@ -294,6 +344,144 @@ await check("V6", "with a dark system, Program uses the dark tokens", async () =
   if (r.sbg === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "program-dark.png", fullPage: true });
+  await c.close();
+});
+
+await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routine" table (Day, Activity): Mon to Sun with the activity kind or "No activity"', async () => {
+  for (const [page, sc, pg] of cases) {
+    const p = page();
+    await show(p, "#schedule");
+    await waitSchedule(p);
+    await p.getByRole("heading", { name: "Schedule", level: 1 }).waitFor(T);
+    const t = await tableAfter(p, "Weekly routine");
+    if (JSON.stringify(t.head) !== JSON.stringify(["Day", "Activity"])) throw new Error(`head: ${t.head}`);
+    if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).routine)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+    if (await p.locator("#app > div.scroll > table").count() < 4) throw new Error("tables not in the scroll box");
+  }
+  const t = await tableAfter(realUser.page, "Weekly routine");
+  const want = [["Mon", "No activity"], ["Tue", "Climbing"], ["Wed", "Fitness"], ["Thu", "Climbing"], ["Fri", "Test"], ["Sat", "Climbing"], ["Sun", "Fitness"]];
+  if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`real rows: ${JSON.stringify(t.rows)}`);
+  if (/Recovery|rope|PT program|Spinning/i.test(t.rows.flat().join(" "))) throw new Error("a v1 label shows");
+});
+
+await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness (Week, Day, Focus), one row per session, the week label on the first row of each week", async () => {
+  const sub = (p, name) => p.locator("#app > h3", { hasText: name }).locator("xpath=following-sibling::div[1]/table");
+  for (const [page, sc, pg] of cases) {
+    const p = page();
+    await show(p, "#schedule");
+    await waitSchedule(p);
+    const heads = await p.locator("#app > h2, #app > h3").allTextContents();
+    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+    for (const [name, type, last] of [["Climbing", "climbing", "Focus"], ["Fitness", "fitness", "Focus"]]) {
+      const t = sub(p, name);
+      const head = await t.locator("thead th").allTextContents();
+      if (JSON.stringify(head) !== JSON.stringify(["Week", "Day", last])) throw new Error(`${name} head: ${head}`);
+      const rows = await t.locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent.trim())));
+      const want = expectSchedule(sc, pg).rhythm[type];
+      if (JSON.stringify(rows) !== JSON.stringify(want)) throw new Error(`${name} rows: ${JSON.stringify(rows)}`);
+      const spans = await t.locator("tbody tr th[rowspan]").evaluateAll((ths) => ths.map((h) => h.getAttribute("rowspan")));
+      const rh = sc.rhythms.find((r) => r.activity_type === type);
+      if (JSON.stringify(spans) !== JSON.stringify(rh.weeks.map((w) => String(Object.keys(w.sessions).length)))) throw new Error(`${name} rowspans: ${spans}`);
+    }
+  }
+  const rowsOf = async (name) => sub(realUser.page, name).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent.trim())));
+  const c = await rowsOf("Climbing");
+  const wantC = [["Week A", "Tue", "Endurance"], ["Thu", "Technique"], ["Sat", "Projecting"], ["Week B", "Tue", "Technique"], ["Thu", "Strength"], ["Sat", "Projecting"]];
+  if (JSON.stringify(c) !== JSON.stringify(wantC)) throw new Error(`real climbing rows: ${JSON.stringify(c)}`);
+  const f = await rowsOf("Fitness");
+  if (JSON.stringify(f) !== JSON.stringify([["Week A", "Wed", "PT program"], ["Sun", "Spinning"]])) throw new Error(`real fitness rows: ${JSON.stringify(f)}`);
+  if (/lead|bouldering|easy|hard|moderate/i.test(c.flat().join(" "))) throw new Error("an addition or an intensity shows");
+});
+
+await check("P25", "Side quests: one row per side quest of Program in Program order, habits by exercise title, days, dashes, no dose", async () => {
+  for (const [page, sc, pg] of cases) {
+    const p = page();
+    await show(p, "#schedule");
+    await waitSchedule(p);
+    const t = await tableAfter(p, "Side quests");
+    if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercise days"])) throw new Error(`head: ${t.head}`);
+    if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).quests)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+  }
+  const r = (await tableAfter(realUser.page, "Side quests")).rows;
+  if (r.length !== 6) throw new Error(`real data: ${r.length} rows, want 6`);
+  if (JSON.stringify(r.map((x) => x[0])) !== JSON.stringify(["Balance", "Core", "Push-up", "Pull-up", "Mobility", "Grip strength"])) throw new Error("order");
+  if (r.find((x) => x[0] === "Core")[2] !== "–" || r.find((x) => x[0] === "Mobility")[2] !== "–") throw new Error("core and mobility have no days: dashes expected");
+  if (r.find((x) => x[0] === "Balance")[1] !== "One leg while brushing teeth") throw new Error("balance habit");
+  if (/reps|sets|×|\bx\b/.test(r.flat().join(" "))) throw new Error("a dose shows");
+});
+
+await check("P26", 'a run of 3 or more consecutive days shows as a range ("Tue–Fri"), other days as a comma list', async () => {
+  const r = (await tableAfter(realUser.page, "Side quests")).rows;
+  const days = Object.fromEntries(r.map((x) => [x[0], x[2]]));
+  if (days["Balance"] !== "Tue–Fri" || days["Push-up"] !== "Wed, Fri, Sun" || days["Pull-up"] !== "Wed, Sun" || days["Grip strength"] !== "Fri") throw new Error(JSON.stringify(days));
+  const f = (await tableAfter(fix.page, "Side quests")).rows;
+  if (f.find((x) => x[0] === "Push-up")[2] !== "Mon–Wed, Fri") throw new Error(`fixture: ${JSON.stringify(f)}`);
+});
+
+await check("P27", "Cycle: four rows, Every, Day, Note and Review, no column heads", async () => {
+  for (const [page, sc, pg] of cases) {
+    const p = page();
+    await show(p, "#schedule");
+    await waitSchedule(p);
+    const t = await tableAfter(p, "Cycle");
+    if (t.head.length) throw new Error(`column heads: ${t.head}`);
+    if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).cycle)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+  }
+  const t = await tableAfter(realUser.page, "Cycle");
+  const want = [["Every", "4 weeks"], ["Day", "Friday"], ["Note", "Replaces Fingerboard"], ["Review", "The weekend after the re-test"]];
+  if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`real rows: ${JSON.stringify(t.rows)}`);
+});
+
+await check("P28", 'a signed-in user without a record, or with a record without a schedule, sees "No Schedule data yet."', async () => {
+  const noSchedule = await session("Strategy Only Two", "plan-noschedule@example.com");
+  await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-noschedule@example.com")).uid}`).set({ strategy: fixture.strategy });
+  for (const p of [none.page, noSchedule.page]) {
+    await show(p, "#schedule");
+    await p.getByText("No Schedule data yet.", { exact: true }).waitFor(T);
+    if (await p.locator("#app h2, #app table").count()) throw new Error("record parts show");
+  }
+  await noSchedule.context.close();
+});
+
+await check("P29", "Schedule shows the seeded record read-only: four headings in order, no control that changes it", async () => {
+  const p = realUser.page;
+  await show(p, "#schedule");
+  await waitSchedule(p);
+  const heads = await p.locator("#app > h2").allTextContents();
+  if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+  if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Schedule");
+});
+
+await check("V5", "Schedule has no horizontal scroll at 375 px", async () => {
+  const p = realUser.page;
+  await p.setViewportSize({ width: 375, height: 740 });
+  await show(p, "#schedule");
+  await waitSchedule(p);
+  const o = await overflow(p);
+  if (o > 0) throw new Error(`overflows by ${o}px`);
+  mkdirSync(SHOTS, { recursive: true });
+  await p.screenshot({ path: SHOTS + "schedule-light.png", fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 800 });
+});
+
+await check("V6", "with a dark system, Schedule uses the dark tokens", async () => {
+  const c = await browser.newContext({ colorScheme: "dark", viewport: { width: 375, height: 740 } });
+  const p = await c.newPage();
+  c.setDefaultTimeout(8000);
+  await p.goto(URL_);
+  await signIn(p, "Dark Schedule Climber", "plan-darkschedule@example.com");
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkschedule@example.com")).uid}`).set(real);
+  await show(p, "#schedule");
+  await waitSchedule(p);
+  const r = await p.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    sbg: getComputedStyle(document.querySelector("#app .scroll")).backgroundColor,
+  }));
+  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
+  if (r.sbg === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  mkdirSync(SHOTS, { recursive: true });
+  await p.screenshot({ path: SHOTS + "schedule-dark.png", fullPage: true });
   await c.close();
 });
 

@@ -2,7 +2,7 @@
 
 The plan says how the climber trains. The app shows the plan read-only. This
 file holds the parts that the app has moved in so far: the data of the plan,
-Strategy and Program. Schedule and Planning join it when they move in.
+Strategy, Schedule and Program. Planning joins it when it moves in.
 
 ## Data
 
@@ -14,7 +14,8 @@ Strategy and Program. Schedule and Planning join it when they move in.
 - The source of the record is `data/plan/plan.json`. A local seed script
   writes the record once from this file.
 - Each part of the plan is one field of the record. Strategy is the field
-  `strategy`.
+  `strategy`, Schedule is the field `schedule` and Program is the field
+  `program`.
 
 ## Strategy
 
@@ -32,7 +33,7 @@ no review field.
 ## Program
 
 Program says what: it picks the side quests in use, their habits and their
-set, and it holds the test values and the warm-up routine. Schedule (later)
+set, and it holds the test values and the warm-up routine. Schedule
 says when. Planning (later) says how: it picks the step on the ladder of a
 set, with start, stop and dose. Dependencies go one way: Program never reads Schedule, Planning or
 Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
@@ -64,3 +65,44 @@ Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
   Planning.
 - The data keeps the order of the test values, the side quests, the habits
   and the warm-up items.
+
+## Schedule
+
+Schedule says when. It shows four parts, read-only: the weekly routine, the
+rhythm, the side quest days and the cycle. Dependencies go one way: Schedule
+may read Program and the Catalog (`data/catalog/fitness-catalog.json`).
+Program never reads Schedule.
+
+- Schedule is the field `schedule` of the plan record. It is read-only in the
+  app, like the rest of the plan. The security rules stay as they are.
+- Weekly routine: each weekday, Monday to Sunday, has no activity or one
+  activity kind: climbing, fitness or test. Test is the re-test. The routine
+  holds the kind only: no rope, no title and no dose. The view shows "No
+  activity" for a weekday without activity. Monday, no activity; Tuesday,
+  climbing; Wednesday, fitness; Thursday, climbing; Friday, test; Saturday,
+  climbing; Sunday, fitness.
+- Rhythm: one rhythm for each activity type, climbing and fitness. A rhythm
+  has the activity type, the date it starts (`from`) and its weeks.
+  - A week has a label (A or B) and sessions on weekdays. A session is on a
+    weekday that the weekly routine marks with the activity type of the
+    rhythm.
+  - The climbing rhythm has two weeks, A and B. Week A is an odd ISO week and
+    week B is an even ISO week. Each session holds the focus only:
+    endurance, technique, projecting or strength.
+  - The fitness rhythm has week A only. Each session holds a focus, a free
+    text that is not empty and that the view shows as it is, and no dose.
+  - A rhythm with only week A runs every week.
+  - A rhythm holds no additions, no intensity and no dose.
+- Side quest days: for each side quest of Program, the weekdays of its micro
+  exercises. A side quest of Program without days has no entry. The view shows
+  every side quest of Program, with its habits from Program and its days.
+  Schedule holds no dose.
+- Cycle: the interval in weeks, the weekday, the exercise that the re-test
+  replaces, and the review. The weekday is a weekday that the weekly routine
+  marks as test. The exercise is an exercise of the Catalog.
+- Schedule owns the when. The Strategy rules `retest-every-4-weeks` and
+  `bouldering-optional` stay text. The cycle holds the interval and the day.
+  The rhythm holds no bouldering. The Strategy rule keeps bouldering as text,
+  without a day.
+- The data keeps the order of the weeks, the sessions and the side quests.
+  The view shows the weeks in data order and the days in weekday order.
