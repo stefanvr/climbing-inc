@@ -23,10 +23,6 @@ it.
   - The map shows the box "Skills and drills, entries". Planning entries hold
     the kinds `note` and `event` only. The decision log defers the drill
     entries until the Catalog holds the missing skills.
-- **Plan tab order.** The map orders Strategy, Program, then Schedule and
-  Planning side by side. The app orders the tabs Strategy, Schedule, Program,
-  Planning (`app/src/routes.ts`). The concept lists Program, Schedule,
-  Planning (`03-plan.md`). Which order does the map guide?
 
 ### Track
 
