@@ -1,4 +1,4 @@
-// Drives L1-L11 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
+// Drives L1-L15 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
 // built app (signed out, `vite preview` of dist/) and of a fixture page with the elements that no view renders yet.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -79,15 +79,17 @@ for (const scheme of ["light", "dark"]) {
     must(rule && rule.top.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-left") && rule.margin.includes("env(safe-area-inset-right"), `safe-area rule: ${JSON.stringify(rule)}`);
   });
 
-  await check("L3", "the view title has no rule above it", async () => {
-    const props = ["borderTopWidth", "paddingTop", "fontSize", "fontWeight", "letterSpacing"];
-    for (const h of ["#training", "#fitness"]) {
+  await check("L3", "the view title is hidden from view: no space, still read by a screen reader", async () => {
+    for (const h of ["#training", "#fitness", "#gyms"]) {
       await open(h);
-      const s = await cs(app, "h1.view-title", props);
-      must(s.borderTopWidth === "0px" && s.paddingTop === "0px" && s.fontSize === "24px" && s.fontWeight === "600" && s.letterSpacing === "-0.48px", `${h}: ${JSON.stringify(s)}`);
+      const s = await app.evaluate(() => {
+        const e = document.querySelector("h1.view-title"); const c = getComputedStyle(e); const r = e.getBoundingClientRect();
+        return { display: c.display, visibility: c.visibility, position: c.position, w: r.width, h: r.height, text: e.textContent, inFlow: e.nextElementSibling ? e.nextElementSibling.getBoundingClientRect().top - e.getBoundingClientRect().top : null };
+      });
+      must(s.display !== "none" && s.visibility === "visible" && s.position === "absolute" && s.w <= 1 && s.h <= 1 && s.text.length > 0, `${h}: ${JSON.stringify(s)}`);
     }
-    const f = await cs(fx, "h1.view-title", props);
-    must(f.borderTopWidth === "0px" && f.paddingTop === "0px", `fixture: ${JSON.stringify(f)}`);
+    const f = await cs(fx, "h1.view-title", ["position"]);
+    must(f.position === "absolute", `fixture: ${JSON.stringify(f)}`);
   });
 
   await check("L4", "inputs and unpressed chips have a 1px inset ring in --muted", async () => {
@@ -190,6 +192,23 @@ for (const scheme of ["light", "dark"]) {
     must(d.backgroundColor === await token(fx, "--shell") && d.borderTopWidth === "1px", `.dock: ${JSON.stringify(d)}`);
     const g = await cs(fx, "dialog", ["borderTopWidth", "backgroundColor"]);
     must(g.borderTopWidth === "1px" && g.backgroundColor === await token(fx, "--surface"), `dialog: ${JSON.stringify(g)}`);
+  });
+
+  await check("L15", "the first visible element of a view starts 12px below the top bar", async () => {
+    const seen = [];
+    for (const h of ["#training", "#fitness", "#gyms", "#planning", "#strategy", "#program", "#schedule", "#setup"]) {
+      await open(h);
+      await app.evaluate(() => window.scrollTo(0, 0));
+      const g = await app.evaluate(() => {
+        const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
+        let first = [...document.getElementById("app").children].find((e) => !e.matches("h1.view-title"));
+        if (first.matches("details.fold")) first = first.querySelector("summary > h2") ?? first;
+        return { tag: first.tagName.toLowerCase() + (first.className ? "." + first.className : ""), gap: first.getBoundingClientRect().top - bar.bottom };
+      });
+      seen.push(`${h} ${g.tag}`);
+      must(Math.abs(g.gap - 12) < 0.5, `${h}: first element ${g.tag} is ${g.gap}px below the top bar`);
+    }
+    must(seen.some((x) => x.endsWith(" h2")) && seen.some((x) => !x.endsWith(" h2")), `want a view that starts with a fold heading and one that does not: ${seen.join(", ")}`);
   });
 
   await context.close();

@@ -91,7 +91,7 @@ await check("T18", "a value saves on Enter and ticks its item; the value shows a
   await field(p, FB, "seconds:2:right").fill("7,5");
   await field(p, FB, "seconds:2:right").press("Enter");
   await field(p, FB, "kg:-:-").fill("10");
-  await p.locator("h1").click(); // leaving the field saves it
+  await p.mouse.click(2, 2); // leaving the field saves it (the page margin: the hidden view title takes no click, L3)
   await until(async () => (await stored(DAY))?.items?.[FB]?.values?.length === 2, "the values are stored");
   eq((await stored(DAY)).items[FB], { done: true, exercise: "fingerboard", values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "item");
   eq((await stored(DAY)).items[PLANK].done, true, "the other item is untouched");

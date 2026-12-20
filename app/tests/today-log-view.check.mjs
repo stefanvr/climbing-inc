@@ -161,7 +161,7 @@ await check("T18", "a value ticks its item; emptying the field keeps the tick an
   const { p, context } = await view();
   await ready(p);
   await field(p, PLANK, "seconds:1:-").fill("25");
-  await p.locator("h1").click(); // the field loses the focus: a change
+  await p.mouse.click(2, 2); /* the page margin: the hidden view title takes no click (L3) */ // the field loses the focus: a change
   await waitSaves(p, 1);
   eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), true, "ticked by the value");
   await field(p, PLANK, "seconds:1:-").fill("");
@@ -478,7 +478,7 @@ await check("T25", "after a failed Enter, leaving the field does not save again;
   await p.keyboard.press("Enter");
   await p.waitForFunction(() => document.querySelector("#app .t-alert")?.textContent, null, T);
   eq((await saved(p)).length, 1, "one attempt");
-  await p.locator("h1").click(); // the field loses the focus
+  await p.mouse.click(2, 2); // the field loses the focus
   await p.waitForTimeout(250);
   eq((await saved(p)).length, 1, "no quiet second save on blur");
   await f.click();
@@ -486,7 +486,7 @@ await check("T25", "after a failed Enter, leaving the field does not save again;
   await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save").length === 2, null, T);
   await p.evaluate(() => { window.__fail.save = null; });
   await f.fill("31");
-  await p.locator("h1").click();
+  await p.mouse.click(2, 2);
   await waitSaves(p, 1);
   eq((await stored(p)).items[PLANK].values[0].value, 31, "a changed text saves on blur");
   await context.close();
