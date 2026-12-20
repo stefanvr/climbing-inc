@@ -2,7 +2,7 @@
 
 The plan says how the climber trains. The app shows the plan read-only. This
 file holds the parts that the app has moved in so far: the data of the plan,
-Strategy, Schedule and Program. Planning joins it when it moves in.
+Strategy, Schedule, Program and Planning.
 
 ## Data
 
@@ -14,8 +14,8 @@ Strategy, Schedule and Program. Planning joins it when it moves in.
 - The source of the record is `data/plan/plan.json`. A local seed script
   writes the record once from this file.
 - Each part of the plan is one field of the record. Strategy is the field
-  `strategy`, Schedule is the field `schedule` and Program is the field
-  `program`.
+  `strategy`, Schedule is the field `schedule`, Program is the field
+  `program` and Planning is the field `planning`.
 
 ## Strategy
 
@@ -34,7 +34,7 @@ no review field.
 
 Program says what: it picks the side quests in use, their habits and their
 set, and it holds the test values and the warm-up routine. Schedule
-says when. Planning (later) says how: it picks the step on the ladder of a
+says when. Planning says how: it picks the step on the ladder of a
 set, with start, stop and dose. Dependencies go one way: Program never reads Schedule, Planning or
 Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
 
@@ -46,7 +46,7 @@ Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
   - A habit has an id and names its exercise.
   - The set is a side quest set of the Catalog, the set of that side quest.
     It is the ladder that Planning picks micro exercises from.
-- Program does not pick micro exercises. Planning does, later. The data of a
+- Program does not pick micro exercises. Planning does. The data of a
   side quest holds no `micro_exercises`.
 - A test value has an id and a kind: `ladder` or `own`.
   - A ladder test names its side quest. It measures the climber's step on
@@ -71,7 +71,7 @@ Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
 Schedule says when. It shows four parts, read-only: the weekly routine, the
 rhythm, the side quest days and the cycle. Dependencies go one way: Schedule
 may read Program and the Catalog (`data/catalog/fitness-catalog.json`).
-Program never reads Schedule.
+Program never reads Schedule. Schedule never reads Planning.
 
 - Schedule is the field `schedule` of the plan record. It is read-only in the
   app, like the rest of the plan. The security rules stay as they are.
@@ -106,3 +106,98 @@ Program never reads Schedule.
   without a day.
 - The data keeps the order of the weeks, the sessions and the side quests.
   The view shows the weeks in data order and the days in weekday order.
+
+## Planning
+
+Planning says how the program is carried out, with the dated starts, dose
+changes and stops and their doses. It shows the dated items of the plan as a
+timeline, read-only. Dependencies go one way:
+Planning may read Program, Schedule and the Catalog
+(`data/catalog/fitness-catalog.json`). Program and Schedule never read Planning.
+
+- Planning is the field `planning` of the plan record, with the lists
+  `activations` and `entries`. It is read-only in the app, like the rest of
+  the plan. The security rules stay as they are.
+- Planning picks the micro exercises: an activation names a step of the set of
+  its side quest. Program picks the habits; an activation names a habit of
+  the program.
+
+### Activation
+
+- An activation is a start, a dose change or a stop of one habit or one micro
+  exercise, on a date. It has an id, a date, the change, the side quest, the
+  habit or the exercise, and for a start or a dose change an optional dose.
+- A start turns the item on, from its date. A start can give a dose.
+- A dose change gives an active item a new dose, from its date. A dose change
+  has a dose.
+- A stop turns it off, from its date. The stop date itself is off. A stop has
+  no dose.
+- An item is active from its start up to the day before its stop. Without a
+  stop, it stays active. After a stop, a new start turns it on again. A start
+  names an item that is not active on its date. A dose change and a stop name
+  an item that is active on their date. On one date the activations apply in
+  data order.
+- An item without a start is never active.
+- A micro exercise activation names an exercise that is a step of the set of
+  its side quest. A side quest can have more than one active micro exercise.
+- A habit activation names a habit of its side quest in Program.
+
+### Dose
+
+- A dose belongs to one activation of one exercise. It names an exercise with
+  a unit. An exercise without a unit has no dose. A dose has:
+  - `reps`: how many values the log holds for the exercise, each with its
+    own value. A positive whole number; default 1.
+  - `target`: an optional amount per rep in the unit of the exercise: reps,
+    seconds or kg. Only an exercise with one unit has a target.
+  - `edge_mm` and `kg`: an optional edge in millimetres and an optional
+    weight in kilograms. Only an exercise with several units has them, each
+    only when that unit is in its unit list. The weighted fingerboard has
+    them.
+- Planning plans no seconds for an exercise with several units. The climber
+  logs the seconds only.
+- When the plan holds an edge or a weight, the log pre-fills it when Track
+  moves in. The climber can change it.
+- Planning shows a dose as text: "3 reps", "1 × 30 s". An edge and a weight
+  follow: "3 reps, 20 mm edge, 10 kg per hand". The words "per hand" or "per
+  leg" come from the side of the exercise.
+- An exercise per side gets the same dose for each side.
+
+### Notes and events
+
+- The list `entries` holds planning notes and events, each with an id, a kind
+  (`note` or `event`), a "from" date, an optional "until" date, and a text.
+  "Until" is not before "from".
+- A planning note explains a deviation, such as "Holiday minimum: 2 climbing
+  sessions a week". It has a "from" date and an optional "until" date. It does
+  not change the schedule.
+- An event is a dated point: the baseline test, a review, a re-test, the
+  start of full logging. It has a "from" date, and an "until" date when it
+  spans days. An event does not change the schedule.
+- The re-test is a dated event in Planning. Schedule keeps the rule of the
+  cycle (every 4 weeks, on Friday).
+
+### View
+
+- Planning shows a timeline: one card per week that has an item. A week
+  without an item has no card. The cards run in date order.
+- An item belongs to the week of its date: the date of an activation, the
+  "from" date of a note or an event. The week starts on Monday.
+- The heading of a card is "Week of <Mon d Mon> (<A or B>)". Week A is an odd
+  ISO week and week B is an even ISO week.
+- A card holds a table with the columns Day and Change. It has one row per
+  item, in date order. On one date the activations come first, then the notes,
+  then the events, each in data order.
+- A row shows the weekday of its date, not the day number or the month, because
+  the heading gives the week. An event that spans days shows its span of
+  weekdays. A date in another week keeps its day number and month.
+- An activation shows as the change: "Start <title>", "Stop <title>" or
+  "<title>: <dose>" for a dose change. A micro exercise adds " in <set title>"
+  and a habit adds " (habit)". A start with a dose adds ", <dose>". A note shows
+  its text, and ", until <day>" when it has an "until" date. An event shows its
+  text. Each text ends with a period. Titles come from the Catalog.
+- The card of the week of the current date carries a small "this week" tag
+  and `aria-current="date"`.
+- Without Planning data the view shows "No Planning data yet."
+- The data keeps the order of the activations and the entries. The view
+  sorts the rows by date.

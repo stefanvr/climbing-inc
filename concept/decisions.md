@@ -12,7 +12,7 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-19 | A review field in Strategy | rejected | Strategy is only a description, so it needs no review. |
 | 2026-12-19 | A data link from Strategy to Side quest (domain map "guides") | rejected | Strategy is a description on which Program, Schedule and Planning are built. The domain map shows "guides" as an arrow to a frame around them. |
 | 2026-12-19 | The v1 build check T67 (no rule `track-single-try-rate-6a` in Strategy) | rejected | It guards one old rule id. The four rules that moved in do not include it. |
-| 2026-12-19 | One owner for the re-test and bouldering rules (Strategy text or the Schedule cycle) | deferred | Revisit when Schedule moves in. Until then Strategy holds all four rules as text, and holds no values that other tabs read. |
+| 2026-12-19 | Strategy text as the owner of the re-test and bouldering rules, instead of the Schedule cycle | rejected | The user settled it on 2026-12-19: Schedule owns the when, through the cycle (interval, day, replaced exercise, review). The bouldering part left the rhythm; the Strategy rule keeps it as text, without a day. |
 | 2026-12-19 | Program picks the micro exercises (v1 derived them from Planning starts; the first slice held a `micro_exercises` list) | rejected | Dependencies go one way. Planning picks the step on the ladder, with start, stop and dose. |
 | 2026-12-19 | A unit and a side on a test value on a ladder (v1 dead-hang in seconds, slackline stand per leg) | rejected | The step's exercise in the Catalog gives the unit and the side, at Measure. |
 | 2026-12-19 | Grip strength as a ladder test on the fingerboard | rejected | Grip strength is measured with a grip meter: an own measure in kg per hand. |
@@ -24,3 +24,6 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-19 | Additions and intensity in the rhythm (v1 "lead", "easy") | rejected | The climbing rhythm holds the focus only. |
 | 2026-12-19 | Rope, title or dose in the weekly routine (v1 "Climbing (top-rope)", "PT program") | rejected | The weekly routine shows the activity kind only. The fitness rhythm holds the focus of each session. Dose belongs to Planning. |
 | 2026-12-19 | The label "Recovery day" for a weekday without activity | rejected | The weekly routine shows "No activity". |
+| 2026-12-20 | The weekly skills and an "Up next" part in Planning (v1 drill entries) | deferred | Revisit when the missing skills are in the Catalog. 18 of the 24 v1 skills are not there yet. |
+| 2026-12-20 | Week picks in Planning | deferred | Revisit when Track moves in. The domain map leaves them out. |
+| 2026-12-20 | The re-test only as a rule in Schedule, with no event in Planning | rejected | Planning holds the dated event. Schedule keeps the rule (every 4 weeks, on Friday). |
