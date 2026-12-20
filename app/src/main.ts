@@ -7,7 +7,9 @@ import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalo
 import { renderGyms, type Gym } from "./gym-view";
 import { renderNoRecord, renderProfile, renderSetup, today, type Basecamp } from "./basecamp-view";
 import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, type Plan } from "./plan-view";
-import { doc, getDoc } from "firebase/firestore";
+import { renderMenu, renderMenuFailed } from "./gym-routes-view";
+import { STORED_NEWER, type GymRouteList } from "./gym-routes";
+import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
 import gymList from "../../data/catalog/gyms.json";
@@ -43,15 +45,23 @@ const state = {
   recordUid: null as string | null,
   // The climber's plan record (P5, P6): the same states as the Basecamp record.
   plan: undefined as Plan | null | "failed" | undefined,
+  // The climber's gym route lists (G3, G8): undefined while they load, "failed" when the read failed.
+  gymLists: undefined as GymRouteList[] | "failed" | undefined,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.recordUid = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
   state.plan = undefined;
+  state.gymLists = undefined;
+  // getDocsFromServer: without a network, getDocs would answer from the cache with an empty list.
+  getDocsFromServer(collection(db, "climbers", user.uid, "gymRouteLists")).then(
+    (snap) => { if (state.recordUid !== user.uid) return; state.gymLists = snap.docs.map((d) => d.data() as GymRouteList); render(); },
+    (e) => { console.error("Reading the gym route lists failed:", e); if (state.recordUid === user.uid) { state.gymLists = "failed"; render(); } },
+  );
   getDoc(doc(db, "plans", user.uid)).then(
     (snap) => { if (state.recordUid !== user.uid) return; state.plan = snap.exists() ? (snap.data() as Plan) : null; render(); },
     (e) => { console.error("Reading the plan record failed:", e); if (state.recordUid === user.uid) { state.plan = "failed"; render(); } },
@@ -100,6 +110,29 @@ function planningView(): El[] {
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.planning || !p.program) return [renderNoPlanning()];
   return renderPlanning(p.planning, p.program, fitnessCatalog as FitnessCatalog, today());
+}
+
+// The record part of Menu: nothing while the lists load. The import is the one client write of the app (G4).
+function menuView(user: User): El[] {
+  const lists = state.gymLists;
+  if (lists === undefined) return [];
+  if (lists === "failed") return renderMenuFailed();
+  const save = async (list: GymRouteList): Promise<void> => {
+    // A transaction, not setDoc: without a server setDoc stays pending and the write lands later, but a transaction
+    // rejects and writes nothing. It also reads the stored list, so an older import never replaces a newer one.
+    const ref = doc(db, "climbers", user.uid, "gymRouteLists", list.gym);
+    await runTransaction(db, async (tx) => {
+      const stored = await tx.get(ref);
+      // The same compare as the rules: both dates have one form (whole seconds and Z), so a text compare is a time compare.
+      if (stored.exists() && (stored.data() as GymRouteList).extracted_at > list.extracted_at) throw Object.assign(new Error("The stored list is newer."), { code: STORED_NEWER });
+      tx.set(ref, list);
+    }, { maxAttempts: 2 });
+    if (state.recordUid !== user.uid || !Array.isArray(state.gymLists)) return;
+    // In place: the array is the key of the Menu view (renderMenu), and a new array would start a new view.
+    const at = state.gymLists.findIndex((l) => l.gym === list.gym);
+    if (at >= 0) state.gymLists[at] = list; else state.gymLists.push(list);
+  };
+  return renderMenu({ lists, gyms: gymList as Gym[], now: today(), save });
 }
 
 // The alert and the status line are live regions. They stay in the page and receive their text after
@@ -210,7 +243,7 @@ function viewEmpty(label: string): El[] {
 }
 
 // The catalog data is bundled into the build (scenarios/catalog.md). The Basecamp and Plan records come from Firestore. Other views are empty for now.
-function viewFor(route: string): El[] {
+function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
   if (route === "fitness") return [el("h1", { class: "view-title" }, ["Fitness"]), ...renderFitness(fitnessCatalog as FitnessCatalog)];
   if (route === "setup") return [el("h1", { class: "view-title" }, ["Setup"]), ...recordView("setup")];
@@ -218,6 +251,7 @@ function viewFor(route: string): El[] {
   if (route === "program") return [el("h1", { class: "view-title" }, ["Program"]), ...programView()];
   if (route === "schedule") return [el("h1", { class: "view-title" }, ["Schedule"]), ...scheduleView()];
   if (route === "planning") return [el("h1", { class: "view-title" }, ["Planning"]), ...planningView()];
+  if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
   if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
 }
@@ -225,7 +259,10 @@ function viewFor(route: string): El[] {
 function renderSignedIn(user: User): void {
   const route = routeFromHash(location.hash);
   renderNav(route);
-  app.replaceChildren(...(route === "profile" ? viewProfile(user) : viewFor(route)));
+  const active = document.activeElement;
+  app.replaceChildren(...(route === "profile" ? viewProfile(user) : viewFor(route, user)));
+  // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus.
+  if (active instanceof HTMLElement && active !== document.body && app.contains(active)) active.focus();
   document.title = `${viewLabel(route)} · ${APP_NAME}`;
 }
 

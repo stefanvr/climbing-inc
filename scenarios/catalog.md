@@ -121,7 +121,8 @@ asks for dark) hold for all three views. The check is
   - a country is not two capital letters;
   - a name or city is present and empty, a lat or lon is not a number, a
     discipline is not a list of texts that are not empty, hasOutdoorWall is
-    not true or false, or a website does not start with `https://`;
+    not true or false, a website does not start with `https://`, or a `slug8a`
+    is not a text of lower-case letters, digits and hyphens, or repeats;
   - a gym has a field that the concept does not list, such as a personal field
     (visited, bucketList, rating, lastVisit, notes).
 
