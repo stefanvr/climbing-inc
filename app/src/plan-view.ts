@@ -16,7 +16,7 @@ export interface WarmupRoutine { id: string; title: string; items: { id: string;
 export interface Program { test_values: TestValue[]; side_quests: ProgramSideQuest[]; warmup_routines: WarmupRoutine[] }
 export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 export type ActivityKind = "climbing" | "fitness" | "test";
-export interface Session { focus?: string; title?: string }
+export interface Session { focus?: string }
 export interface RhythmWeek { id: string; week: string; sessions: Partial<Record<Weekday, Session>> }
 export interface Rhythm { id: string; activity_type: "climbing" | "fitness"; from: string; weeks: RhythmWeek[] }
 export interface ScheduleSideQuest { id: string; side_quest: string; micro_exercise_days: Weekday[] }
@@ -154,7 +154,7 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
     table(["Day", "Activity"], WEEKDAYS.map((d) => [shortDay(d), sc.weekly_routine[d] ? KIND_LABEL[sc.weekly_routine[d]!] : "No activity"])),
     el("h2", {}, ["Rhythm"]),
     ...(climbing ? [el("h3", {}, ["Climbing"]), rhythmTable(climbing, "Focus", (x) => cap(x.focus ?? ""))] : []),
-    ...(fitness ? [el("h3", {}, ["Fitness"]), rhythmTable(fitness, "Session", (x) => x.title ?? "")] : []),
+    ...(fitness ? [el("h3", {}, ["Fitness"]), rhythmTable(fitness, "Focus", (x) => x.focus ?? "")] : []),
     el("h2", {}, ["Side quests"]),
     table(["Side quest", "Habits", "Micro exercise days"], (program?.side_quests ?? []).map((q) => {
       const days = sc.side_quests.find((x) => x.side_quest === q.side_quest)?.micro_exercise_days ?? [];

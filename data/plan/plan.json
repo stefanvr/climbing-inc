@@ -270,10 +270,10 @@
             "week": "A",
             "sessions": {
               "wednesday": {
-                "title": "PT program"
+                "focus": "PT program"
               },
               "sunday": {
-                "title": "Spinning"
+                "focus": "Spinning"
               }
             }
           }

@@ -53,8 +53,8 @@ const fixture = {
         { id: "week-a", week: "A", sessions: { wednesday: { focus: "strength" }, friday: { focus: "projecting" } } },
       ] },
       { id: "fitness-rhythm", activity_type: "fitness", from: "2031-01-06", weeks: [
-        { id: "week-a", week: "A", sessions: { monday: { title: "Fixture swim" } } },
-        { id: "week-b", week: "B", sessions: { monday: { title: "Fixture row" } } },
+        { id: "week-a", week: "A", sessions: { monday: { focus: "Fixture swim" } } },
+        { id: "week-b", week: "B", sessions: { monday: { focus: "Fixture row" } } },
       ] },
     ],
     side_quests: [
@@ -168,7 +168,7 @@ const expectSchedule = (sc, pg) => ({
   routine: DAYS.map((d) => [short(d), sc.weekly_routine[d] ? KIND[sc.weekly_routine[d]] : "No activity"]),
   rhythm: Object.fromEntries(sc.rhythms.map((r) => [r.activity_type, r.weeks.flatMap((w) => Object.keys(w.sessions).sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b)).map((d, i) => {
     const x = w.sessions[d];
-    const text = r.activity_type === "climbing" ? x.focus[0].toUpperCase() + x.focus.slice(1) : x.title;
+    const text = r.activity_type === "climbing" ? x.focus[0].toUpperCase() + x.focus.slice(1) : x.focus;
     return [...(i === 0 ? [`Week ${w.week}`] : []), short(d), text];
   }))])),
   quests: pg.side_quests.map((q) => [
@@ -364,7 +364,7 @@ await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routin
   if (/Recovery|rope|PT program|Spinning/i.test(t.rows.flat().join(" "))) throw new Error("a v1 label shows");
 });
 
-await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness (Week, Day, Session), one row per session, the week label on the first row of each week", async () => {
+await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness (Week, Day, Focus), one row per session, the week label on the first row of each week", async () => {
   const sub = (p, name) => p.locator("#app > h3", { hasText: name }).locator("xpath=following-sibling::div[1]/table");
   for (const [page, sc, pg] of cases) {
     const p = page();
@@ -372,7 +372,7 @@ await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness 
     await waitSchedule(p);
     const heads = await p.locator("#app > h2, #app > h3").allTextContents();
     if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
-    for (const [name, type, last] of [["Climbing", "climbing", "Focus"], ["Fitness", "fitness", "Session"]]) {
+    for (const [name, type, last] of [["Climbing", "climbing", "Focus"], ["Fitness", "fitness", "Focus"]]) {
       const t = sub(p, name);
       const head = await t.locator("thead th").allTextContents();
       if (JSON.stringify(head) !== JSON.stringify(["Week", "Day", last])) throw new Error(`${name} head: ${head}`);

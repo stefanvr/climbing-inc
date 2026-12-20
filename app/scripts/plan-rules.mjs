@@ -59,7 +59,8 @@ function validateSchedule(sc, program, fitness) {
         if (!WEEKDAYS.includes(d)) problems.push(`${wat}: "${d}" is not a weekday`);
         else if (routine[d] !== r?.activity_type) problems.push(`${wat}: ${d} is not a ${r?.activity_type} day in the weekly routine`);
         if (r?.activity_type === "climbing" && !FOCUSES.includes(x?.focus)) problems.push(`${wat}: ${d} focus must be ${FOCUSES.join(", ")}`);
-        if (r?.activity_type === "fitness" && !isText(x?.title)) problems.push(`${wat}: ${d} title is required`);
+        if (r?.activity_type === "fitness" && !isText(x?.focus)) problems.push(`${wat}: ${d} focus is required`);
+        if (x?.title !== undefined) problems.push(`${wat}: ${d} holds a title; use focus`);
         if (x?.additions !== undefined) problems.push(`${wat}: ${d} holds additions`);
         if (x?.intensity !== undefined) problems.push(`${wat}: ${d} holds intensity`);
         if (x?.dose !== undefined) problems.push(`${wat}: ${d} holds a dose; doses come with Planning`);
