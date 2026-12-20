@@ -30,18 +30,22 @@ asks for dark) hold for all three views. The check is
 
 ## Fitness catalog
 
-- **C6** Given exercises. When Fitness shows, then it lists one card per
-  exercise, grouped by type in the concept order: Warmup, Core, Mobility,
-  Strength, Balance.
+- **C6** Given exercises. When Fitness shows, then it shows the sections Side
+  quests, Warm-up, Core, Mobility, Strength and Balance, in that order. Side
+  quests holds one card per side quest set. Each other section holds one
+  card per exercise of its type. Warm-up is its own section, labelled
+  "Warm-up".
 - **C7** Given an exercise. When Fitness shows, then its card shows the title,
-  the type, How, Look at, Common errors, Stop and the unit. The unit line
-  has the label "Log unit" and shows Reps, Seconds or Kg, with "per leg" or
-  "per hand" when the exercise is per side, such as "Seconds per hand". An
-  exercise without a unit shows no unit line. A warm-up exercise also shows
+  the type, How, Look at, Common errors, Stop and the units. The unit line
+  has the label "Log unit" and shows Reps, Seconds, Kg or Edge mm. An
+  exercise with several units shows them joined with ", ", with "per leg" or
+  "per hand" after them when the exercise is per side. The fingerboard shows
+  "Log unit: Seconds, Edge mm, Kg per hand"; one unit shows as before, such
+  as "Seconds per hand". An exercise without a unit shows no unit line. A warm-up exercise also shows
   its suggested dose.
-- **C13** Given Fitness. When it shows, then its section headings (Side
-  quests and the exercise types) are small, muted and uppercase, with no rule
-  above them, as in the proof of concept. The view title has no rule above it
+- **C13** Given Fitness. When it shows, then its section headings (the
+  fold headings of C23) are small, muted and uppercase, with no rule above
+  them, as in the proof of concept. The view title has no rule above it
   either (`style.md`, L3).
 - **C9** Given a side quest set with form ladder. When Fitness shows, then a
   ladder card shows the set title and its exercises in order, on one line of
@@ -49,6 +53,12 @@ asks for dark) hold for all three views. The check is
 - **C10** Given a side quest set with form levels. When Fitness shows, then
   it shows the exercises in groups: beginner, intermediate, advanced. (The
   data has no such set now; the check uses a fixture.)
+
+- **C23** Given Fitness. When it shows, then every section starts closed and
+  shows only its heading. When the climber taps a heading, then the section
+  opens and shows its cards. When the climber taps it again, then the
+  section closes. Several sections may be open at once. The state is not
+  saved: a new visit shows every section closed.
 
 ## Data
 

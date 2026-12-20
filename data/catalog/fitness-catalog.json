@@ -87,7 +87,7 @@
     },
     {
       "id": "slackline-board-standing",
-      "title": "Slackline board — standing",
+      "title": "Slackline — standing",
       "type": "balance",
       "unit": "seconds",
       "per_side": "leg",
@@ -110,10 +110,10 @@
     },
     {
       "id": "slackline-board-weight-transfer",
-      "title": "Slackline board — weight transfer",
+      "title": "Slackline — weight transfer",
       "type": "balance",
       "unit": "reps",
-      "how": "From a stable stance, shift your weight a little, on purpose, and stay able to recover. Do not go on to stepping until the shifts repeat.",
+      "how": "Draft: From a stable stance, shift your weight a little, on purpose, and stay able to recover. Do not go on to stepping until the shifts repeat.",
       "look_at": [
         "Shift slowly, not in sudden corrections.",
         "Trunk steady.",
@@ -130,10 +130,10 @@
     },
     {
       "id": "slackline-board-stepping",
-      "title": "Slackline board — stepping",
+      "title": "Slackline — stepping",
       "type": "balance",
       "unit": "reps",
-      "how": "One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
+      "how": "Draft: One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
       "look_at": [
         "Shift the weight before you move the foot.",
         "A small, deliberate step.",
@@ -147,26 +147,6 @@
         "Going on after repeated losses of balance."
       ],
       "stop": "pain, repeated uncontrolled losses of balance, or an unsafe way off: stop."
-    },
-    {
-      "id": "real-slackline-gym-check",
-      "title": "Real slackline — gym check",
-      "type": "balance",
-      "how": "A short check on the gym slackline, supervised or supported, only when your board skills are meaningful and repeatable. Follow the gym rules and the coach.",
-      "look_at": [
-        "Safe way on and off.",
-        "Calm, controlled mounting.",
-        "Find and keep a stable position.",
-        "Control small changes of balance.",
-        "Stop before you tire or lose control."
-      ],
-      "common_errors": [
-        "Taking one good stand as proof of readiness.",
-        "Trying to walk before the stand repeats.",
-        "Practising without a safe place or supervision.",
-        "Going on when tired or unable to recover."
-      ],
-      "stop": "pain, an unsafe loss of balance, or doubt about safe use: stop and ask the coach."
     },
     {
       "id": "knee-push-ups",
@@ -192,11 +172,11 @@
     },
     {
       "id": "fingerboard",
-      "title": "Fingerboard",
+      "title": "Weighted fingerboard",
       "type": "strength",
-      "unit": "seconds",
+      "unit": ["seconds", "mm-edge", "kg"],
       "per_side": "hand",
-      "how": "No-hang lift with the bucket, once a week on Friday, about 10 min. Start clearly below your maximum. Half-crimp on an edge of about 20 mm.",
+      "how": "Lift a weight with the fingerboard. Start clearly below your maximum.",
       "look_at": [
         "Half-crimp grip on an edge of about 20 mm.",
         "A load clearly below your maximum."
@@ -248,7 +228,7 @@
       "title": "Band-assisted pull-up",
       "type": "strength",
       "unit": "reps",
-      "how": "Use the band and setup the PT chooses. Pull through a range you keep without swinging. Keep the assistance the same when you compare sessions.",
+      "how": "Use the band setup. Pull through a range you keep without swinging. Keep the assistance the same when you compare sessions.",
       "look_at": [
         "Band and bar secure.",
         "Controlled start and finish.",
@@ -268,7 +248,7 @@
       "title": "Slow lowering",
       "type": "strength",
       "unit": "seconds",
-      "how": "Start only after the PT confirms readiness and a safe way to reach the top. Lower smoothly through a range you control. Do not drop, and do not force a long lowering.",
+      "how": "Lower smoothly through a range you control. Do not drop, and do not force a long lowering.",
       "look_at": [
         "Secure start position.",
         "Smooth, controlled lowering.",
@@ -288,7 +268,7 @@
       "title": "One pull-up",
       "type": "strength",
       "unit": "reps",
-      "how": "Use the technique the PT approves. Stop when a clean rep is no longer possible.",
+      "how": "Stop when a clean rep is no longer possible.",
       "look_at": [
         "Controlled start from the agreed hang.",
         "No kick or swing.",

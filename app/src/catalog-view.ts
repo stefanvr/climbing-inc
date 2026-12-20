@@ -4,7 +4,7 @@ export interface Source { title: string; url?: string }
 export interface Skill { id: string; title: string; type: string; level: string; description: string; look_at: string[]; common_errors: string[]; sources: Source[]; drills: string[] }
 export interface Drill { id: string; title: string; short_description: string; complete_description: string[]; check: string }
 export interface TrainingCatalog { skills: Skill[]; drills: Drill[] }
-export interface Exercise { id: string; title: string; type: string; unit?: string; per_side?: string; how?: string; look_at?: string[]; common_errors?: string[]; stop?: string; suggested_dose?: string }
+export interface Exercise { id: string; title: string; type: string; unit?: string | string[]; per_side?: string; how?: string; look_at?: string[]; common_errors?: string[]; stop?: string; suggested_dose?: string }
 export interface SideQuestSet { id: string; title: string; form: string; steps?: string[]; levels?: Record<string, string[]> }
 export interface FitnessCatalog { exercises: Exercise[]; side_quest_sets: SideQuestSet[] }
 
@@ -24,9 +24,9 @@ const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.
 const SKILL_TYPE: Record<string, string> = { feet: "FEET", body: "BODY", move: "MOVE" };
 const LEVEL: Record<string, string> = { beginner: "Beginner · up to 5b", intermediate: "Intermediate · 5c–6b", advanced: "Advanced · 6b+" };
 const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];
-const EXERCISE_TYPE: Record<string, string> = { warmup: "Warmup", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
+const EXERCISE_TYPE: Record<string, string> = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
 const EXERCISE_TYPE_ORDER = ["warmup", "core", "mobility", "strength", "balance"];
-const UNIT_CARD: Record<string, string> = { seconds: "Seconds", reps: "Reps", kg: "Kg" };
+const UNIT_CARD: Record<string, string> = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
 const SIDE_CARD: Record<string, string> = { leg: "per leg", hand: "per hand" };
 
 function drillBlock(d: Drill): El {
@@ -69,7 +69,8 @@ function exerciseCard(e: Exercise): El {
   if (e.stop) kids.push(line("Stop", e.stop));
   if (e.suggested_dose) kids.push(line("Suggested dose", e.suggested_dose));
   // No unit: no line (C7).
-  if (e.unit) kids.push(line("Log unit", UNIT_CARD[e.unit] + (e.per_side ? " " + SIDE_CARD[e.per_side] : "")));
+  const units = ([] as string[]).concat(e.unit ?? []);
+  if (units.length) kids.push(line("Log unit", units.map((u) => UNIT_CARD[u]).join(", ") + (e.per_side ? " " + SIDE_CARD[e.per_side] : "")));
   return el("article", { class: "ex", id: "ex-" + e.id }, kids);
 }
 
@@ -85,15 +86,17 @@ function sideQuestCard(sq: SideQuestSet, exercises: Record<string, Exercise>): E
   return el("li", { class: "lcard" }, kids);
 }
 
+// A section of Fitness folds open and closed (C23). It starts closed; nothing saves its state.
+function fold(title: string, body: El[]): El {
+  return el("details", { class: "fold" }, [el("summary", {}, [el("h2", {}, [title])]), ...body]);
+}
+
 export function renderFitness(catalog: FitnessCatalog): El[] {
   const exercises = byId(catalog.exercises);
-  const out: El[] = [
-    el("h2", {}, ["Side quests"]),
-    el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises))),
-  ];
+  const out: El[] = [fold("Side quests", [el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises)))])];
   for (const t of EXERCISE_TYPE_ORDER) {
     const list = catalog.exercises.filter((e) => e.type === t);
-    if (list.length) out.push(el("div", { class: "group" }, [el("h2", {}, [EXERCISE_TYPE[t]]), ...list.map(exerciseCard)]));
+    if (list.length) out.push(fold(EXERCISE_TYPE[t], list.map(exerciseCard)));
   }
   return out;
 }
