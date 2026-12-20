@@ -103,8 +103,8 @@ for (const [id, date] of [["T2", "2026-12-20"], ["T3", "2026-12-22"], ["T4", "20
 
 await check("T9", "Previous day, Next day and Today go to the date; the pressed button keeps the focus; no date picker and no select (without a store: no tick, no field)", async () => {
   const { p, context } = await view(real, "2026-12-20");
-  eq(await p.locator("#app button").allTextContents(), ["‹", "›", "Today"], "buttons");
-  eq(await p.locator("#app button").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label"))), ["Previous day", "Next day", null], "labels");
+  eq(await p.locator("#app button:visible").allTextContents(), ["‹", "›", "Today"], "buttons");
+  eq(await p.locator("#app button:visible").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label"))), ["Previous day", "Next day", null], "labels");
   if (await p.locator("#app input, #app select, #app textarea, #app a, #app [contenteditable]").count()) throw new Error("another control");
   const focused = () => p.evaluate(() => document.activeElement?.getAttribute("data-keep"));
   await p.getByRole("button", { name: "Next day" }).click();

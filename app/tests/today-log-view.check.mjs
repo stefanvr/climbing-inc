@@ -154,7 +154,7 @@ await check("T18", "a tick saves at once, only that item; no save button; untick
   await waitSaves(p, 3);
   eq((await saved(p))[2][2], { done: false, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "unticked keeps the value");
   eq(await field(p, PLANK, "seconds:1:-").inputValue(), "30", "field keeps its text");
-  eq(await p.locator("#app button").allTextContents(), ["‹", "›", "Today"], "no save button");
+  eq(await p.locator("#app button:not(.choice)").allTextContents(), ["‹", "›", "Today", "Add activity", "Add habit", "Add micro exercise"], "no save button; only the add buttons");
   await context.close();
 });
 await check("T18", "a value ticks its item; emptying the field keeps the tick and drops the value; a change on blur saves", async () => {
@@ -675,7 +675,7 @@ await check("T14", "no stopwatch, no notes field, no rope, additions, intensity 
   const { p, context } = await view();
   await ready(p);
   const t = (await p.locator("#app").innerText()).toLowerCase();
-  for (const w of ["stopwatch", "notes", "rope", "addition", "intensity", "recovery", "add activity", "add habit"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
+  for (const w of ["stopwatch", "notes", "rope", "addition", "intensity", "recovery"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
   eq(await p.locator("#app textarea, #app select, #app input[type=date]").count(), 0, "no other control");
   await context.close();
 });
