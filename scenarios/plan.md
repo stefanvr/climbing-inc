@@ -165,15 +165,16 @@ P33 to P38 also run on a fixture page without sign-in
 - **P35** Given the items of a week. When Planning shows the rows, then the
   Day cell shows the weekday only (Mon to Sun). The Change cell shows, for an
   activation, "Start <exercise title>", "Stop <exercise title>" or
-  "<exercise title>: <dose>" (a dose change). A micro exercise adds " in <set
+  "<exercise title>: <dose>" (a dose change), each with no final period (an
+  action, not a sentence). A micro exercise adds " in <set
   title>" after the title; a habit adds " (habit)". A start with a dose adds
   ", <dose>"; a start without a dose adds nothing. A note shows its text with
   a final period, and ", until <day>." when it has an "until" date. The
   <day> is the weekday when it falls in the same week, else the weekday with
   the day number and the month. An event shows its text with a final period.
   The Day cell of an event that spans days shows the span ("Sat–Sun"), or
-  "<weekday> – <weekday> <d Mon>" when it ends in another week. The text is not
-  doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
+  "<weekday> – <weekday> <d Mon>" when it ends in another week. The text of a note, an event or
+  a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
   1 × 60 s"; Mon | "Holiday minimum: 2 climbing sessions a week, until Sun 3
   Jan."; Sat–Sun | "Monthly review, no re-test. It makes January final."
   Titles come from the Catalog.
@@ -199,14 +200,14 @@ P33 to P38 also run on a fixture page without sign-in
   Example: the week of Mon 7 Dec shows "Silent feet (FOOT-001)", "Watch your feet
   (FOOT-002)", then "Done before the plan."; the week of Mon 14 Dec shows its
   table, then the four items of its two entries, from "Edging (inside and outside edge) (FOOT-005)".
-  `PROVISIONAL: the group name "Drills" and the item line.`
+  `PROVISIONAL: the group name "Drills".`
 - **P45** Given a warm-up dose change in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
-  for any item and the Change cell "<exercise title>: <dose> (warm-up).", the
+  for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
   title being the title of the exercise of the item. On one date the activations
   come first, then the warm-up dose changes, then the notes, then the events.
-  Example: Wed | "Ankle circles: 3 reps (warm-up)." `PROVISIONAL: this row text
-  is a default.`
+  Example: Wed | "Ankle circles: 3 reps (warm-up)". `PROVISIONAL: the row ends
+  with no period, as an action.`
 
 ## Data
 
@@ -308,9 +309,7 @@ P33 to P38 also run on a fixture page without sign-in
   (`YYYY-MM-DD`), when its item is not the id of a warm-up item of a warm-up
   routine of the program, or when it has no dose. The dose follows P40 for the
   exercise of the item, except that a warm-up exercise has no unit and still
-  takes a dose (`{ "reps": 3 }` passes). `PROVISIONAL: this exception is a
-  default of the builder.`
-  `PROVISIONAL: an absent list passes.`
+  takes a dose (`{ "reps": 3 }` passes). An absent list passes.
 - **P41** Given the notes and events. When the data check reads them, then it
   fails when a kind is not note, event or drills, when a note or an event has no
   date in `from` (a `drills` entry follows P47), when `from`

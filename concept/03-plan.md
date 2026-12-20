@@ -164,13 +164,11 @@ Planning may read Program, Schedule, the Catalog
   has the shape of the dose of an activation (see Dose); its exercise is the
   exercise of the item. A warm-up exercise has no unit in the Catalog, so the
   rule that an exercise without a unit has no dose does not apply to a warm-up
-  dose. `PROVISIONAL: the exception for the unit rule is a default of the
-  builder; the dose text of "reps" holds, and a target shows without a unit.`
+  dose. The dose text of "reps" holds, and a target shows without a unit.
 - A warm-up dose change gives the item a new dose from its date. On one date
   the changes apply in data order. The dose of an item on a date is the dose
   of its latest change on or before that date.
-- The list may be absent or empty. `PROVISIONAL: an absent list passes the data
-  check, so that existing plan data stays valid.`
+- The list may be absent or empty. An absent list passes the data check.
 
 ### Dose
 
@@ -252,17 +250,20 @@ Planning may read Program, Schedule, the Catalog
   "<title>: <dose>" for a dose change. A micro exercise adds " in <set title>"
   and a habit adds " (habit)". A start with a dose adds ", <dose>". A note shows
   its text, and ", until <day>" when it has an "until" date. An event shows its
-  text. Each text ends with a period. Titles come from the Catalog.
-- A warm-up dose change shows as "<exercise title>: <dose> (warm-up)." The
-  title is the title of the exercise of the item. `PROVISIONAL: this row text
-  is a default of the director.`
+  text. Titles come from the Catalog.
+- A row for an activation is an action, not a sentence: "Start …", "Stop …" and
+  a dose change end with no period. The text of a note, an event and a drill
+  entry ends with a period.
+- A warm-up dose change is an action too. It shows as "<exercise title>: <dose>
+  (warm-up)" with no final period. The title is the title of the exercise of the
+  item. `PROVISIONAL: the warm-up row ends with no period, as an action.`
 - After the table, a card shows the group "Drills" when its week has a drill
   entry. The group lists the items of the drill entries of the week, in date
   order (an entry without a date counts as its week), each as "<Training
   catalog title> (<id>)", then the text of the entries, once each. A text starts
   with a capital letter and ends with a period. A week that has only drill
   entries gets a card with the group and no table. `PROVISIONAL: the group
-  name "Drills" and the item line are defaults of the director.`
+  name "Drills" is a default of the director.`
 - The card of the week of the current date carries a small "this week" tag
   and `aria-current="date"`.
 - Without Planning data the view shows "No Planning data yet."
