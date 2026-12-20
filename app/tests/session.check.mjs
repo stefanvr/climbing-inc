@@ -91,7 +91,7 @@ await check("S1", "Session shows the heading, the date bar and the form with the
   await open(p);
   eq(await p.locator("h1").innerText(), "Session", "heading");
   eq(await dateText(p), "Thu 17 Dec 2026", "date");
-  eq(await p.locator("legend").innerText(), "Climbing session", "legend");
+  eq(await p.locator("#app .s-form legend").innerText(), "Climbing session", "legend");
   eq(await pressed(p, "Focus"), ["technique"], "focus");
   eq(await pressed(p, "Location"), ["IVY Climbing"], "location");
   await marked(p, "Session").waitFor(T);

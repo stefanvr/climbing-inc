@@ -41,3 +41,8 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-20 | Routes inside the session document (v1 stored them with the session) | rejected | Routes are records of their own, later. |
 | 2026-12-20 | The old v1 sessions, the import of sessions, and training notes in Session | deferred | A later step. The session record has the shape that an import can fill. |
 | 2026-12-20 | Intensity and additions as defaults from the plan | rejected | The plan holds neither now. They start empty; only the focus has a default. |
+| 2026-12-20 | The walls of the base location in Basecamp as the wall chips of a route (v1) | rejected | The wall chips are the walls of the gym route list of the gym of the route. Without a list the wall is typed text. Basecamp holds no walls. |
+| 2026-12-20 | Hold colour chips from the route history, most common first (v1) | rejected | A fixed list of ten chips, then "More" with four more. The list does not depend on the logged routes. |
+| 2026-12-20 | A change of a route that rewrites its gym to the location of the form (v1) | rejected | A change keeps the gym and every field that the climber did not change. |
+| 2026-12-20 | Routes on a date later than the current date | rejected | A later date shows no routes. |
+| 2026-12-20 | The old-app routes with the mark "old app", the route import, Add and Import tabs, and Stats | deferred | Later steps. The route record has the shape that an import can fill. |

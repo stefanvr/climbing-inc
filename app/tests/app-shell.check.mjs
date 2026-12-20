@@ -355,7 +355,7 @@ await check("A10", "hash routes open their views", async () => {
   const go = async (hash, view, group, label = view) => {
     await page.evaluate((h) => { location.hash = h; }, hash);
     await page.getByRole("heading", { name: view, level: 1 }).waitFor(T);
-    if (group !== "Catalog" && hash !== "#menu" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
+    if (group !== "Catalog" && hash !== "#menu" && hash !== "#session" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
     if (group === "Catalog") await page.locator("article").first().waitFor(T); // the catalog (catalog.md)
     else if (hash === "#strategy" || hash === "#plan") await page.getByText("No Strategy data yet.", { exact: true }).waitFor(T); // Strategy shows the plan record (plan.md)
     else if (hash === "#planning") await page.getByText("No Planning data yet.", { exact: true }).waitFor(T); // Planning shows the plan record (plan.md)

@@ -81,6 +81,44 @@ service cloud.firestore {
         allow create, update: if request.auth != null && request.auth.uid == uid && validSession();
         allow delete: if false;
       }
+
+      // R20 (scenarios/track/routes.md): the logged route, climbers/{uid}/routes/{id}. Only the signed-in owner reads, creates,
+      // updates and deletes it. The keys are exactly the 23 of the record (the keys of the old app). `date` is a date that
+      // exists, not later than tomorrow in the time zone UTC+14 (as for the sessions), and the id of the document (and the
+      // field `id`) starts with it and a dash. The rules check the values that a rule can check: kind, rope and result from
+      // their lists (kind not null, a boulder without a rope), the grade of the form 6a+ or 4, a boolean repeat, tries a whole
+      // number from 1 to 999, name and wall of at most 200 characters, a comment of at most 1000, and a gym slug of 1 to 100
+      // characters. An update keeps `date` and `source`. The app keeps the same limits and shows a message (route-log.ts).
+      match /routes/{rid} {
+        function text(v, max) { return v == null || (v is string && v.size() <= max); }
+        function validRoute() {
+          let d = request.resource.data;
+          let keys = ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "tries", "name", "wall", "colour",
+            "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"];
+          return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+            && d.date is string && d.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+            && timestamp.date(int(d.date[0:4]), int(d.date[5:7]), int(d.date[8:10])) <= request.time + duration.value(38, "h")
+            && d.id is string && d.id == rid && rid.size() > 11 && rid[0:10] == d.date && rid[10:11] == "-"
+            && d.source in ["app", "8a.nu", "toplogger"] && text(d.source_id, 100)
+            && d.kind in ["route", "boulder"]
+            && (d.rope == null || d.rope in ["top_rope", "lead"])
+            && (d.kind != "boulder" || d.rope == null)
+            && (d.result == null || d.result in ["onsight", "flash", "redpoint", "attempt"])
+            && d.grade is string && d.grade.matches("^[2-7]([abc][+]?)?$")
+            && d.repeat is bool
+            && d.tries is int && d.tries >= 1 && d.tries <= 999
+            && text(d.name, 200) && text(d.wall, 200) && text(d.comment, 1000)
+            && text(d.colour, 200) && text(d.colour2, 200) && text(d.wall_chip, 200) && text(d.colour_chip, 200) && text(d.colour2_chip, 200)
+            && text(d.gym, 200)
+            && d.gym_slug is string && d.gym_slug.size() >= 1 && d.gym_slug.size() <= 100
+            && d.extra is map && d.drills is list && d.tags is map;
+        }
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid && validRoute();
+        allow update: if request.auth != null && request.auth.uid == uid && validRoute()
+          && request.resource.data.date == resource.data.date && request.resource.data.source == resource.data.source;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
     }
     // P11 to P13 (scenarios/plan.md): the plan of a climber, plans/{uid}, with the same rule.
     match /plans/{uid} {

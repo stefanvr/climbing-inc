@@ -12,6 +12,8 @@ import {
   toStored, type SessionForm, type SessionStore,
 } from "./session";
 import { describeSaveError } from "./today-log";
+import { READ_FAILED as ROUTES_READ_FAILED, type RouteDraft, type RouteStore } from "./route-log";
+import { renderRoutes } from "./route-log-view";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -30,14 +32,16 @@ export interface SessionOptions {
   now: string; // the current date (YYYY-MM-DD)
   store: SessionStore;
   drafts: Map<string, SessionForm>; // the unsaved input by date: it lives as long as the app
+  routes: RouteStore; // the logged routes of the date, below the form (concept/04-track/routes.md)
+  routeDrafts: Map<string, RouteDraft>; // the unsaved input of the route form by date
   onDate: (date: string) => void;
 }
 
-export interface SessionInstance { plan: Plan | null; basecamp: Basecamp | null; store: SessionStore; now: string; kids: El[] }
+export interface SessionInstance { plan: Plan | null; basecamp: Basecamp | null; store: SessionStore; routes: RouteStore; now: string; kids: El[] }
 // S13: a render that comes from another read asks again with the same records and store and gets the same nodes.
 export function showSession(prev: SessionInstance | null, o: SessionOptions): SessionInstance {
-  if (prev && prev.plan === o.plan && prev.basecamp === o.basecamp && prev.store === o.store && prev.now === o.now) return prev;
-  return { plan: o.plan, basecamp: o.basecamp, store: o.store, now: o.now, kids: renderSession(o) };
+  if (prev && prev.plan === o.plan && prev.basecamp === o.basecamp && prev.store === o.store && prev.routes === o.routes && prev.now === o.now) return prev;
+  return { plan: o.plan, basecamp: o.basecamp, store: o.store, routes: o.routes, now: o.now, kids: renderSession(o) };
 }
 
 const READ_FAILED = "The session of this day did not load. Try again later.";
@@ -51,7 +55,33 @@ export function renderSession(o: SessionOptions): El[] {
   const alertBox = el("div", { class: "alert s-alert", role: "alert" });
   const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
   const body = el("div", { class: "s-body" });
-  const setAlert = (text: string, forDate: string | null) => { alertBox.textContent = text; alertDate = text ? forDate : null; };
+  // A failed read of the session or of the routes stands in the alert at the top, one message for each; an empty alert shows them
+  // again, so that a save does not hide a failed read (R16).
+  const readFails = { session: false, routes: false };
+  const readText = () => [readFails.session ? READ_FAILED : "", readFails.routes ? ROUTES_READ_FAILED : ""].filter(Boolean).join(" ");
+  const setAlert = (text: string, forDate: string | null) => {
+    const t = text || readText();
+    alertBox.textContent = t; alertDate = t ? forDate ?? date : null;
+  };
+  // R1: the routes of the date stand below the form. They follow the gym that the form shows and never touch the session record.
+  const routesPart = renderRoutes({ store: o.routes, gyms: o.gyms, now: o.now, drafts: o.routeDrafts, alert: setAlert, readFailed: (f) => { readFails.routes = f; setAlert("", null); } });
+  // R21: the visited gyms (the gyms of the stored sessions and routes) are read once for each run of the app. The form does not
+  // wait for them: the groups of the select fill when they arrive.
+  let visitedNow: string[] | null = null;
+  let visitedLoad: Promise<void> | null = null;
+  let fillVisited: ((v: string[]) => void) | null = null;
+  const ensureVisited = () => {
+    if (visitedNow || visitedLoad) return;
+    visitedLoad = Promise.allSettled([o.store.visited(), o.routes.gyms()]).then((rs) => {
+      const lists = rs.filter((r): r is PromiseFulfilledResult<string[]> => r.status === "fulfilled").map((r) => r.value);
+      for (const r of rs) if (r.status === "rejected") console.error("Reading the visited gyms failed:", r.reason);
+      visitedLoad = null;
+      if (lists.length === 0) return;
+      const all = [...new Set(lists.flat())];
+      if (rs.every((r) => r.status === "fulfilled")) visitedNow = all;
+      fillVisited?.(all);
+    });
+  };
   const locations = climbingLocations(o.basecamp);
   const baseLocation = o.basecamp && locations.some((l) => l.id === o.basecamp!.setup.base_location_id) ? o.basecamp.setup.base_location_id : null;
 
@@ -73,6 +103,7 @@ export function renderSession(o: SessionOptions): El[] {
       if (enabled) { if (dirty) o.drafts.set(forDate, structuredClone(cur)); else o.drafts.delete(forDate); }
       unsaved.textContent = dirty ? UNSAVED : "";
       status.textContent = "";
+      if (enabled) routesPart.setGym(cur.gym); // R2: the routes follow the location that the form shows, also before its Save
     };
     // The select shows the gym when no Location chip is pressed (also for a stored location that Basecamp lacks).
     const onChip = () => locations.some((l) => l.id === cur.location);
@@ -118,11 +149,19 @@ export function renderSession(o: SessionOptions): El[] {
     // Location: the chips are the Basecamp locations with climbing; the select is the other gym.
     const gymSel = el("select", { id: "s-gym" }) as HTMLSelectElement;
     const sel = gymSel;
-    const parts = gymGroups(o.gyms, visited);
     const optgroup = (label: string, gs: Gym[]) => el("optgroup", { label }, gs.map((g) => el("option", { value: g.slug }, [g.name])));
     // S15: a stored gym that the gym list lacks shows as one extra option with the slug as its text.
     const unknownGym = start.gym !== null && !o.gyms.some((g) => g.slug === start.gym) ? [el("option", { value: start.gym }, [start.gym])] : [];
-    gymSel.append(el("option", { value: "" }, [""]), ...unknownGym, ...(parts.visited.length ? [optgroup("Visited gyms", parts.visited)] : []), ...(parts.more.length ? [optgroup("More gyms", parts.more)] : []));
+    gymSel.append(el("option", { value: "" }, [""]), ...unknownGym);
+    // The groups fill now, and again when the visited gyms arrive. The select stays, so the choice and the focus stay.
+    const fillGroups = (v: string[]) => {
+      const parts = gymGroups(o.gyms, v);
+      for (const g of [...gymSel.querySelectorAll("optgroup")]) g.remove();
+      gymSel.append(...(parts.visited.length ? [optgroup("Visited gyms", parts.visited)] : []), ...(parts.more.length ? [optgroup("More gyms", parts.more)] : []));
+      sel.value = onChip() ? "" : cur.gym ?? "";
+    };
+    if (enabled) fillVisited = fillGroups;
+    fillGroups(visited);
     gymSel.addEventListener("change", press(() => {
       const slug = gymSel.value;
       const mapped = slug === "" ? null : locationOfGym(o.basecamp, slug);
@@ -205,15 +244,20 @@ export function renderSession(o: SessionOptions): El[] {
     ]);
     (form as HTMLFieldSetElement).disabled = !enabled;
     sync();
+    if (enabled) routesPart.setGym(cur.gym);
     unsaved.textContent = enabled && !sameForm(cur, saved) ? UNSAVED : "";
     return form;
   }
 
   function show(d: string): void {
     date = d;
+    readFails.session = false; readFails.routes = false;
     const mine = ++shown;
     showDate(d);
     setAlert("", null);
+    fillVisited = null;
+    routesPart.setGym(undefined);
+    routesPart.show(d);
     const set = (s: "none" | "loading" | "failed" | "ready") => { bar.dataset.log = s; };
     if (d > o.now) { // S12: a later date has no form, no read and no save
       set("none");
@@ -223,18 +267,20 @@ export function renderSession(o: SessionOptions): El[] {
     // S11: the form shows at once, disabled, with the unsaved input or the defaults; the session comes from the server.
     set("loading");
     const defaults = defaultForm(d, o.plan, o.basecamp);
-    body.replaceChildren(buildForm(d, mine, defaults, o.drafts.get(d) ?? defaults, [], false));
-    Promise.all([o.store.read(d), o.store.visited().catch((e) => { console.error("Reading the visited gyms failed:", e); return [] as string[]; })]).then(([raw, visited]) => {
+    body.replaceChildren(buildForm(d, mine, defaults, o.drafts.get(d) ?? defaults, visitedNow ?? [], false));
+    ensureVisited();
+    o.store.read(d).then((raw) => {
       if (mine !== shown) return;
       const base = readSession(raw, d) ?? defaults;
       set("ready");
-      body.replaceChildren(buildForm(d, mine, base, o.drafts.get(d) ?? base, visited, true));
+      body.replaceChildren(buildForm(d, mine, base, o.drafts.get(d) ?? base, visitedNow ?? [], true));
     }, (e) => {
       if (mine !== shown) return;
       console.error("Reading the session failed:", e);
       set("failed");
-      setAlert(READ_FAILED, d);
+      readFails.session = true; setAlert("", null);
       body.replaceChildren();
+      routesPart.setGym(defaults.gym); // R16: the routes work without the session; the gym is the one of the default location
     });
   }
   show(date);
@@ -248,5 +294,5 @@ export function renderSession(o: SessionOptions): El[] {
       return true;
     });
   });
-  return [bar, alertBox, live, body];
+  return [bar, alertBox, live, body, routesPart.node];
 }

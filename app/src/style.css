@@ -630,3 +630,10 @@ table.gyms th { vertical-align: middle; }
 .ticks .t-item { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; padding: 10px 12px; overflow-wrap: anywhere; }
 .ticks .t-note { color: var(--muted); font-size: 0.9em; }
 .ticks .t-dose { flex: 0 1 auto; margin-left: 12px; padding: 10px 0; font: 500 14px var(--mono); }
+/* Session › Routes (concept/04-track/routes.md): the section below the session form; a message in the line of a route. */
+.routes { margin-top: 24px; }
+.routes h2 { margin-bottom: 12px; }
+#r-list .routeli { flex-wrap: wrap; }
+#r-list .routeli > button.rsel { flex: 1 1 8em; }
+#r-list .routeli .rmsg { flex: 1 1 100%; margin: 0 0 4px 12px; }
+.r-form .field .err:empty { display: none; }

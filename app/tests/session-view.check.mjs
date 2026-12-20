@@ -32,6 +32,7 @@ const viewJs = await bundle("session-view.ts", "SessionView", "sv");
 const keepJs = await bundle("keep-focus.ts", "KeepFocus", "kf");
 const routesJs = await bundle("routes.ts", "Routes", "rt");
 const sessionJs = await bundle("session.ts", "Session", "se");
+const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 
 const browser = await chromium.launch();
 // A page as the app has it. The fake store keeps the sessions in `__db`, records every call in `__calls`, and settles a
@@ -43,7 +44,7 @@ const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = nul
   p.on("console", (m) => { if (m.type() === "error") p.errors.push(m.text()); });
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
-  for (const f of [viewJs, keepJs, routesJs, sessionJs]) await p.addScriptTag({ path: f });
+  for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
   await p.evaluate(([pl, b, g, n, d, v, dt]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     const track = window.Routes.GROUPS.find((x) => x.id === "track");
@@ -72,13 +73,16 @@ const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = nul
       if (!window.__hold[type]) { c.done = true; settle(c); }
     });
     window.__store = window.Session.orderedSessionStore({ read: (date) => call("read", date), save: (date, s) => call("save", date, s), visited: () => Promise.resolve(window.__visited) });
+    // The routes have their own check (route-log-view.check.mjs): here the store holds no route.
+    window.__routes = window.RouteLog.orderedRouteStore({ read: () => Promise.resolve([]), add: () => Promise.reject(new Error("no")), change: () => Promise.reject(new Error("no")), remove: () => Promise.reject(new Error("no")), walls: () => Promise.resolve([]), gyms: () => Promise.resolve([]) });
+    window.__routeDrafts = new Map();
     window.__now = n;
     window.__state = { date: dt };
     window.__drafts = new Map();
     window.__inst = null;
     window.__show = () => {
       const h = mk("h1", { className: "view-title", textContent: "Session" });
-      window.__inst = window.SessionView.showSession(window.__inst, { plan: pl, basecamp: b, gyms: g, date: window.__state.date ?? window.__now, now: window.__now, store: window.__store, drafts: window.__drafts, onDate: (x) => { window.__state.date = x; } });
+      window.__inst = window.SessionView.showSession(window.__inst, { plan: pl, basecamp: b, gyms: g, date: window.__state.date ?? window.__now, now: window.__now, store: window.__store, drafts: window.__drafts, routes: window.__routes, routeDrafts: window.__routeDrafts, onDate: (x) => { window.__state.date = x; } });
       window.KeepFocus.replaceKeepingFocus(document.getElementById("app"), [h, ...window.__inst.kids]);
     };
     window.__leave = () => { window.__inst = null; document.getElementById("app").replaceChildren(); };
@@ -105,18 +109,18 @@ const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: tru
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 const rec = (date, over = {}) => ({ date, location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM, knee: "mild" }, note: "Stored note.", ...over });
 
-await check("S1", "the page has the heading, the date bar and the form with the legend, the fields in order and the button Save; no routes", async () => {
+await check("S1", "the page has the heading, the date bar and the form with the legend, the fields in order and the button Save; no import", async () => {
   const { p, context } = await view();
   await ready(p);
   eq(await p.locator("h1").innerText(), "Session", "heading");
   eq(await dateText(p), "Tue 22 Dec 2026", "date");
-  eq(await p.locator("legend").innerText(), "Climbing session", "legend");
+  eq(await p.locator("#app .s-form legend").innerText(), "Climbing session", "legend");
   const labels = await p.locator("#app .s-form .field > .lab, #app .s-form .field > label").allInnerTexts();
   eq(labels, ["Location", "Focus", "Intensity", "Additions", "Feel", "Lead confidence", "Symptoms", "Note (optional)"], "field order");
   await save(p).waitFor(T);
   eq(await p.locator("nav .row.sub a[aria-current=page]").innerText(), "Session", "nav");
   const text = await p.locator("#app").innerText();
-  for (const w of ["Routes", "Add route", "Import"]) if (text.includes(w)) throw new Error(`"${w}" shows`);
+  for (const w of ["Import"]) if (text.includes(w)) throw new Error(`"${w}" shows`);
   await shot(p, "empty-fixture");
   await context.close();
 });
