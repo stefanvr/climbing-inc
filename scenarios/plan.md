@@ -1,13 +1,14 @@
 # Scenarios: plan
 
 The Plan group shows the views of `concept/03-plan.md`, read-only. So far
-Strategy, Schedule and Program have moved in. The data of a climber is one record in Cloud Firestore,
+Strategy, Schedule, Program and Planning have moved in. The data of a climber is one record in Cloud Firestore,
 from `data/plan/plan.json`. Plan is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
-system asks for dark) hold for Strategy, Schedule and Program. The checks use the Firestore emulator.
+system asks for dark) hold for Strategy, Schedule, Program and Planning. The checks use the Firestore emulator.
 The checks are `app/tests/plan.check.mjs` (views),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32), `app/tests/plan-rules.check.mjs`
+`app/tests/planning-view.check.mjs` (P33 to P38 on a fixture page, without sign-in),
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P42), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
@@ -34,9 +35,8 @@ The checks are `app/tests/plan.check.mjs` (views),
 - **P6** Given a signed-in user and a plan record that the seed script wrote.
   When Strategy shows, then it shows that record, and the page has no control
   that changes it.
-- **P7** Given a signed-in user on the Plan view Planning. When the view shows, then it shows the placeholder
-  "Planning comes in a later version." (`app-shell.md`, A10). (Program has its
-  view: P15 to P19. Schedule has its view: P23 to P29.)
+- **P7** Given a signed-in user on the Plan view Planning. When the view shows,
+  then it shows the plan record (P33 to P38). It shows no placeholder.
 
 ## Program
 
@@ -117,6 +117,64 @@ is the field `schedule` of the plan record. Each table shows no dose.
   When Schedule shows, then it shows that record, and the page has no control
   that changes it.
 
+## Planning
+
+Planning says when the work of the program starts, changes and stops
+(`concept/03-plan.md` › Planning). It reads Program (the habits of the side
+quests) and the Catalog (titles, units, sides). The data of Planning is the
+field `planning` of the plan record. The check sets the current date with the
+test hook `?today=YYYY-MM-DD`. Week letters follow the rhythm rule of
+`concept/03-plan.md` › Schedule: week A is an odd ISO week, week B an even one.
+The example data is `data/plan/plan.json` › `planning`. The checks of
+P33 to P38 also run on a fixture page without sign-in
+(`app/tests/planning-view.check.mjs`).
+
+- **P33** Given the activations, notes and events. When Planning shows, then
+  the view has the heading "Planning", then one card per week that has at
+  least one item, in date order. A week without an item has no card. An item
+  belongs to the week of its date (of its "from" date for a note or an
+  event). A card starts with the heading "Week of <Mon d Mon> (<A or B>)" and
+  holds a table with the columns Day and Change. The table has one row per
+  item of the week, in date order. On one date the activations come first,
+  then the notes, then the events, each in data order. Example: the week of
+  Mon 14 Dec (A) has the rows Mon | "Start Dead hang in Pull-up, 3 reps", Mon |
+  "Baseline test.", Tue | "Start One leg while brushing teeth (habit)", Tue |
+  "Start Plank (habit), 1 × 30 s" and Fri | "Start Weighted fingerboard in
+  Grip strength, 3 reps". The week of Mon 18 Jan has no card. With the
+  example data the view has 6 cards.
+- **P34** Given the current date. When Planning shows, then the card of the
+  week of the current date has `aria-current="date"` and the tag "this week"
+  in its heading. No other card has the tag. A current date in a week without
+  a card marks no card. Example: with the current date 2026-12-20, the week of
+  Mon 14 Dec.
+- **P35** Given the items of a week. When Planning shows the rows, then the
+  Day cell shows the weekday only (Mon to Sun). The Change cell shows, for an
+  activation, "Start <exercise title>", "Stop <exercise title>" or
+  "<exercise title>: <dose>" (a dose change). A micro exercise adds " in <set
+  title>" after the title; a habit adds " (habit)". A start with a dose adds
+  ", <dose>"; a start without a dose adds nothing. A note shows its text with
+  a final period, and ", until <day>." when it has an "until" date. The
+  <day> is the weekday when it falls in the same week, else the weekday with
+  the day number and the month. An event shows its text with a final period.
+  The Day cell of an event that spans days shows the span ("Sat–Sun"), or
+  "<weekday> – <weekday> <d Mon>" when it ends in another week. The text is not
+  doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
+  1 × 60 s"; Mon | "Holiday minimum: 2 climbing sessions a week, until Sun 3
+  Jan."; Sat–Sun | "Monthly review, no re-test. It makes January final."
+  Titles come from the Catalog.
+- **P36** Given a dose. When Planning shows it, then it shows "<reps> reps"
+  ("1 rep" for one), or "<reps> × <target> <unit>" with the unit short form
+  s, reps or kg when the dose has a target. An edge adds ", <n> mm edge". A
+  weight adds ", <n> kg" and, when the exercise has a side, " per hand" or
+  " per leg". Examples: "3 reps"; "1 × 30 s"; "3 reps, 20 mm edge, 10 kg per
+  hand". The dose never shows seconds that the climber logs.
+- **P37** Given a signed-in user who has no plan record, or a record without
+  Planning data. When Planning shows, then the page shows "No Planning data
+  yet." and no card.
+- **P38** Given a signed-in user and a plan record that the seed script wrote.
+  When Planning shows, then it shows that record, and the page has no control
+  that changes it.
+
 ## Data
 
 - **P8** Given `data/plan/plan.json`. When the data check reads it, then the
@@ -177,9 +235,41 @@ is the field `schedule` of the plan record. Each table shows no dose.
   every 4 weeks. The numbers show progress, not targets."
 - **P14** Given `data/plan/plan.json` and the email of an account that signed
   in once. When the seed script runs with that email, then it writes the record
-  under the uid of that account in `plans`, and no other record. It exits 1
+  (with its field `planning`) under the uid of that account in `plans`, and no other record. It exits 1
   and writes nothing when the data check fails, when the email has no account,
   or when the email is missing.
+- **P39** Given `data/plan/plan.json`, the program and the Catalog. When the
+  data check reads them, then `planning` is required, and `activations` and `entries` are lists (an empty list passes). The check fails when
+  either is missing or is not a list, and when an
+  activation or a note or event has no id, or an id repeats within `planning`.
+  It fails when an activation has a change other than start, dose or stop,
+  when its date is not a date (`YYYY-MM-DD`), when it names both a habit and an
+  exercise or neither, when its side quest is not a side quest of the program,
+  when its habit is not a habit of that side quest, when its exercise is not a
+  step of the set of that side quest, or when the program gives that side quest
+  no set. It fails when a start names an item that is active on its date, and
+  when a dose change or a stop names an item that is not active on its date. A
+  dose change without a dose fails, and so does a stop with a dose. An item is
+  active from its start up to the day before its stop, so a start on the date
+  of a stop passes. The check fails when `planning` holds `week_picks`.
+- **P40** Given the dose of an activation. When the data check reads it, then
+  it fails when the dose is not an object, when it names an exercise without a
+  unit, when `reps` is not a positive whole number, or when `target`, `edge_mm`
+  or `kg` is not a positive number. It fails when an exercise with several
+  units has a `target`. It fails when `edge_mm` is set and the exercise has no
+  unit mm-edge, when `kg` is set and it has no unit kg, and when the dose holds
+  another key, such as `seconds` (the climber logs seconds; Planning never plans
+  them). `reps` defaults to 1 when absent. Example: `{ "reps": 3 }` for the
+  weighted fingerboard passes, and so does `{ "reps": 3, "edge_mm": 20, "kg": 10 }`.
+- **P41** Given the notes and events. When the data check reads them, then it
+  fails when a kind is not note or event (a `drills` entry fails), when `from`
+  is not a date, when `until` is not a date or is before `from`, or when the
+  text is empty.
+- **P42** Given `data/plan/plan.json`. When the data check reads it, then
+  `planning` holds the 8 starts of the example data (the weighted fingerboard
+  start with the dose `{ "reps": 3 }`), 1 note and 5 events, and no week picks and no
+  drill entries. The re-test is the event "Re-test, in place of the weighted
+  fingerboard" on Friday 2027-01-29, and Schedule keeps the rule (every 4 weeks, on Friday).
 
 ## Access
 

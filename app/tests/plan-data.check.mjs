@@ -1,4 +1,4 @@
-// P8 to P10, P20 to P22 and P30 to P32 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
+// P8 to P10, P20 to P22, P30 to P32 and P39 to P42 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -167,6 +167,147 @@ test("P32", "the rule bouldering-optional has the decided text", () => {
 });
 test("P32", "the rule retest-every-4-weeks is unchanged", () => {
   if (rule(real(), "retest-every-4-weeks") !== "Test and review every 4 weeks. The numbers show progress, not targets.") throw new Error(rule(real(), "retest-every-4-weeks"));
+});
+
+// P39: the activations (the planning field)
+const pl = (d) => d.planning;
+const ent = (d, id) => pl(d).entries.find((e) => e.id === id);
+const act = (d, id) => pl(d).activations.find((a) => a.id === id);
+const A_DEAD = "2026-12-14-start-dead-hang";
+const A_FINGER = "2026-12-18-start-fingerboard";
+const A_PLANK = "2026-12-15-start-core-plank";
+const A_TEETH = "2026-12-15-start-balance-one-leg-while-brushing-teeth";
+expectProblem("P39", (d) => { delete d.planning; }, "planning is required");
+expectProblem("P39", (d) => { delete act(d, A_DEAD).id; }, "id is required");
+expectProblem("P39", (d) => { pl(d).activations[1].id = pl(d).activations[0].id; }, "repeated id");
+expectProblem("P39", (d) => { pl(d).entries[0].id = pl(d).activations[0].id; }, "repeated id");
+expectProblem("P39", (d) => { act(d, A_DEAD).change = "begin"; }, "change must be start, dose or stop");
+expectProblem("P39", (d) => { delete act(d, A_DEAD).change; }, "change must be start, dose or stop");
+expectProblem("P39", (d) => { act(d, A_DEAD).date = "2026-02-30"; }, "date is required");
+expectProblem("P39", (d) => { act(d, A_DEAD).date = "2026-13-45"; }, "date is required");
+expectProblem("P41", (d) => { pl(d).entries[0].from = "2026-13-45"; }, "from is required");
+expectProblem("P41", (d) => { ent(d, "2026-12-21-holiday-minimum").until = "2026-13-45"; }, "until must be a date");
+expectProblem("P39", (d) => { delete pl(d).activations; }, "activations must be a list");
+expectProblem("P39", (d) => { pl(d).activations = "none"; }, "activations must be a list");
+expectProblem("P41", (d) => { delete pl(d).entries; }, "entries must be a list");
+expectProblem("P41", (d) => { pl(d).entries = {}; }, "entries must be a list");
+test("P39", "empty lists of activations and entries pass", () => {
+  const d = real();
+  pl(d).activations = [];
+  pl(d).entries = [];
+  const problems = validatePlan(d, catalog());
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
+expectProblem("P39", (d) => { delete act(d, A_DEAD).date; }, "date is required");
+expectProblem("P39", (d) => { act(d, A_DEAD).habit = "core-plank"; }, "names both a habit and an exercise");
+expectProblem("P39", (d) => { delete act(d, A_DEAD).exercise; }, "names neither a habit nor an exercise");
+expectProblem("P39", (d) => { act(d, A_DEAD).side_quest = "nope"; }, "side quest \"nope\" is not a side quest of the program");
+expectProblem("P39", (d) => { act(d, A_PLANK).habit = "nope"; }, "habit \"nope\" is not a habit of side quest \"core\"");
+expectProblem("P39", (d) => { act(d, A_PLANK).habit = "balance-one-leg-while-brushing-teeth"; }, "is not a habit of side quest \"core\"");
+expectProblem("P39", (d) => { act(d, A_DEAD).exercise = "fingerboard"; }, "exercise \"fingerboard\" is not a step of the set of side quest \"pull-up\"");
+expectProblem("P39", (d) => { act(d, A_DEAD).side_quest = "core"; delete act(d, A_DEAD).dose; }, "the program gives side quest \"core\" no set");
+expectProblem("P39", (d) => { pl(d).activations.push({ id: "again", date: "2026-12-16", change: "start", side_quest: "pull-up", exercise: "dead-hang" }); }, "which is active on 2026-12-16");
+expectProblem("P39", (d) => { pl(d).activations.push({ id: "again-same-day", date: "2026-12-14", change: "start", side_quest: "pull-up", exercise: "dead-hang" }); }, "which is active on 2026-12-14");
+expectProblem("P39", (d) => { pl(d).activations.push({ id: "stop-early", date: "2026-12-10", change: "stop", side_quest: "pull-up", exercise: "dead-hang" }); }, "a stop of \"dead-hang\" is not active on 2026-12-10");
+expectProblem("P39", (d) => { pl(d).activations.push({ id: "dose-never", date: "2026-12-20", change: "dose", side_quest: "pull-up", exercise: "scapular-pulls", dose: { reps: 2 } }); }, "a dose change of \"scapular-pulls\" is not active on 2026-12-20");
+expectProblem("P39", (d) => { pl(d).activations.push({ id: "stop-habit-never", date: "2026-12-20", change: "stop", side_quest: "mobility", habit: "mobility-deep-squat" }); }, "a stop of \"deep-squat\" is not active on 2026-12-20");
+expectProblem("P39", (d) => { pl(d).activations.push({ id: "dose-no-dose", date: "2026-12-20", change: "dose", side_quest: "pull-up", exercise: "dead-hang" }); }, "a dose change has no dose");
+expectProblem("P39", (d) => { pl(d).activations.push({ id: "stop-dose", date: "2026-12-20", change: "stop", side_quest: "pull-up", exercise: "dead-hang", dose: { reps: 3 } }); }, "a stop has a dose");
+// A dose change, a stop and a new start after the stop pass; the stop date itself is off, so a start on the stop date passes.
+test("P39", "a dose change, a stop, and a new start on the stop date pass", () => {
+  const d = real();
+  pl(d).activations.push(
+    { id: "dead-hang-dose", date: "2026-12-20", change: "dose", side_quest: "pull-up", exercise: "dead-hang", dose: { reps: 2, target: 20 } },
+    { id: "dead-hang-stop", date: "2026-12-24", change: "stop", side_quest: "pull-up", exercise: "dead-hang" },
+    { id: "dead-hang-again", date: "2026-12-24", change: "start", side_quest: "pull-up", exercise: "dead-hang" },
+  );
+  const problems = validatePlan(d, catalog());
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
+expectProblem("P39", (d) => { pl(d).week_picks = []; }, "week_picks");
+
+// P40: the dose
+expectProblem("P40", (d) => { act(d, A_DEAD).dose = 3; }, "dose must be an object");
+expectProblem("P40", (d) => { act(d, A_TEETH).dose = { reps: 1 }; }, "exercise \"one-leg-while-brushing-teeth\" without a unit");
+expectProblem("P40", (d) => { act(d, A_DEAD).dose.reps = 0; }, "reps must be a positive whole number");
+expectProblem("P40", (d) => { act(d, A_DEAD).dose.reps = 2.5; }, "reps must be a positive whole number");
+expectProblem("P40", (d) => { act(d, A_DEAD).dose.reps = "3"; }, "reps must be a positive whole number");
+expectProblem("P40", (d) => { act(d, A_DEAD).dose.target = 0; }, "target must be a positive number");
+expectProblem("P40", (d) => { act(d, A_PLANK).dose.target = -5; }, "target must be a positive number");
+expectProblem("P40", (d) => { act(d, A_PLANK).dose.edge_mm = 20; }, "edge_mm needs the unit mm-edge");
+expectProblem("P40", (d) => { act(d, A_PLANK).dose.kg = 5; }, "kg needs the unit kg");
+expectProblem("P40", (d) => { act(d, A_FINGER).dose.target = 10; }, "an exercise with several units takes no target");
+expectProblem("P40", (d) => { act(d, A_FINGER).dose.seconds = 10; }, "dose holds \"seconds\"");
+expectProblem("P40", (d) => { act(d, A_FINGER).dose.edge_mm = 0; }, "edge_mm must be a positive number");
+expectProblem("P40", (d) => { act(d, A_FINGER).dose.kg = -1; }, "kg must be a positive number");
+expectProblem("P40", (d) => { act(d, A_FINGER).dose.kg = "ten"; }, "kg must be a positive number");
+test("P40", "a fingerboard dose with reps, an edge and a weight passes; a dose with reps and a target of a one-unit exercise passes", () => {
+  const d = real();
+  act(d, A_FINGER).dose = { reps: 3, edge_mm: 20, kg: 10 };
+  act(d, A_PLANK).dose = { reps: 2, target: 45.5 };
+  const problems = validatePlan(d, catalog());
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
+test("P40", "a fingerboard dose with only an edge, or only a weight, passes", () => {
+  for (const dose of [{ reps: 3, edge_mm: 20 }, { reps: 3, kg: 10 }]) {
+    const d = real();
+    act(d, A_FINGER).dose = dose;
+    const problems = validatePlan(d, catalog());
+    if (problems.length) throw new Error(JSON.stringify(problems));
+  }
+});
+
+// P41: notes and events
+expectProblem("P41", (d) => { delete pl(d).entries[0].id; }, "id is required");
+expectProblem("P41", (d) => { pl(d).entries[1].id = pl(d).entries[0].id; }, "repeated id");
+expectProblem("P41", (d) => { pl(d).entries[0].kind = "drills"; }, "kind must be note or event");
+expectProblem("P41", (d) => { delete pl(d).entries[0].kind; }, "kind must be note or event");
+expectProblem("P41", (d) => { pl(d).entries.push({ id: "d", kind: "drills", week: "2026-12-14", items: [], from: "2026-12-14", text: "x" }); }, "kind must be note or event");
+expectProblem("P41", (d) => { delete pl(d).entries[0].from; }, "from is required");
+expectProblem("P41", (d) => { pl(d).entries[0].from = "14 Dec"; }, "from is required");
+expectProblem("P41", (d) => { pl(d).entries[0].text = " "; }, "text is required");
+expectProblem("P41", (d) => { delete pl(d).entries[0].text; }, "text is required");
+expectProblem("P41", (d) => { ent(d, "2026-12-21-holiday-minimum").until = "2026-12-20"; }, "until is before from");
+expectProblem("P41", (d) => { ent(d, "2026-12-21-holiday-minimum").until = "soon"; }, "until must be a date");
+test("P41", "an event or note with until equal to from passes", () => {
+  const d = real();
+  ent(d, "2026-12-21-holiday-minimum").until = "2026-12-21";
+  const problems = validatePlan(d, catalog());
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
+
+// P42: the real data
+test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps: 3}, 1 note and 5 events, no week picks, no drills", () => {
+  const p = pl(real());
+  const starts = p.activations.map((a) => [a.id, a.date, a.change, a.side_quest, a.habit ?? a.exercise, a.dose ? JSON.stringify(a.dose) : "-"].join("|"));
+  const want = [
+    "2026-12-14-start-dead-hang|2026-12-14|start|pull-up|dead-hang|{\"reps\":3}",
+    "2026-12-15-start-balance-one-leg-while-brushing-teeth|2026-12-15|start|balance|balance-one-leg-while-brushing-teeth|-",
+    "2026-12-15-start-core-plank|2026-12-15|start|core|core-plank|{\"reps\":1,\"target\":30}",
+    "2026-12-18-start-fingerboard|2026-12-18|start|grip-strength|fingerboard|{\"reps\":3}",
+    "2026-12-22-start-mobility-deep-squat|2026-12-22|start|mobility|mobility-deep-squat|{\"reps\":1,\"target\":60}",
+    "2026-12-29-start-slackline-board-standing|2026-12-29|start|balance|slackline-board-standing|-",
+    "2027-01-05-start-balance-board-squat|2027-01-05|start|balance|balance-board-squat|-",
+    "2027-01-13-start-knee-push-ups|2027-01-13|start|push-up|knee-push-ups|-",
+  ];
+  if (JSON.stringify(starts) !== JSON.stringify(want)) throw new Error(JSON.stringify(starts));
+  const entries = p.entries.map((e) => [e.id, e.kind, e.from, e.until ?? "-", e.text].join("|"));
+  const wantE = [
+    "2026-12-14-baseline-test|event|2026-12-14|-|Baseline test",
+    "2026-12-21-holiday-minimum|note|2026-12-21|2027-01-03|Holiday minimum: 2 climbing sessions a week",
+    "2027-01-01-full-logging|event|2027-01-01|-|Full logging starts",
+    "2027-01-02-monthly-review|event|2027-01-02|2027-01-03|Monthly review, no re-test. It makes January final.",
+    "2027-01-29-re-test|event|2027-01-29|-|Re-test, in place of the weighted fingerboard",
+    "2027-01-30-monthly-review|event|2027-01-30|2027-01-31|Monthly review",
+  ];
+  if (JSON.stringify(entries) !== JSON.stringify(wantE)) throw new Error(JSON.stringify(entries));
+  if (JSON.stringify(Object.keys(p).sort()) !== JSON.stringify(["activations", "entries"])) throw new Error(`keys: ${Object.keys(p)}`);
+});
+test("P42", "the re-test is a dated event in Planning and a rule in Schedule: Friday 2027-01-29, every 4 weeks on Friday", () => {
+  const d = real();
+  const e = ent(d, "2027-01-29-re-test");
+  if (new Date(e.from + "T00:00:00Z").getUTCDay() !== 5) throw new Error("not a Friday");
+  if (sc(d).cycle.retest_every_weeks !== 4 || sc(d).cycle.retest_day !== "friday") throw new Error("cycle");
 });
 
 // P10: the check step exits 1 on bad data

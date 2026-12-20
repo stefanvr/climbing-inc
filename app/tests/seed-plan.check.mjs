@@ -44,6 +44,11 @@ await test("P14", "the seeded record holds the schedule of plan.json: weekly rou
   if (!real.schedule || !sched) throw new Error("no schedule");
   for (const k of ["weekly_routine", "rhythms", "side_quests", "cycle"]) if (JSON.stringify(sched[k]) !== JSON.stringify(real.schedule[k]) || sched[k] === undefined) throw new Error(`${k} differs`);
 });
+await test("P14", "the seeded record holds the planning of plan.json: the activations and the entries", async () => {
+  const planning = (await db.doc(`plans/${user.uid}`).get()).data().planning;
+  if (!real.planning || !planning) throw new Error("no planning");
+  for (const k of ["activations", "entries"]) if (JSON.stringify(planning[k]) !== JSON.stringify(real.planning[k]) || planning[k] === undefined) throw new Error(`${k} differs`);
+});
 await test("P14", "the seed script writes no record for another climber", async () => {
   if ((await db.doc(`plans/${other.uid}`).get()).exists) throw new Error("record exists");
 });

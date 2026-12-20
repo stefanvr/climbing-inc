@@ -1,0 +1,187 @@
+// Drives P33 to P38 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
+// bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
+// The signed-in run of the same view is in plan.check.mjs. Set PLANNING_SHOTS to a folder to write screenshots.
+import { createRequire } from "node:module";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { REAL } from "./fixtures/planning-real.mjs";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const SRC = new URL("../src/", import.meta.url).pathname;
+const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+const SHOTS = process.env.PLANNING_SHOTS;
+
+let failed = 0;
+const check = async (id, msg, fn) => {
+  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+};
+
+const { build } = await import("vite");
+const out = mkdtempSync(join(tmpdir(), "plan-view-"));
+await build({ configFile: false, logLevel: "silent", build: { outDir: out, emptyOutDir: true, minify: false, lib: { entry: SRC + "plan-view.ts", name: "PlanView", formats: ["iife"], fileName: "pv" } } });
+const bundle = join(out, "pv.iife.js");
+
+const browser = await chromium.launch();
+const view = async (planning, now, opts = {}) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, ...opts });
+  const p = await context.newPage();
+  await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="app"></main>');
+  await p.addStyleTag({ path: SRC + "style.css" });
+  await p.addScriptTag({ path: bundle });
+  await p.evaluate(([pl, prog, c, d]) => {
+    const h = document.createElement("h1");
+    h.className = "view-title";
+    h.textContent = "Planning";
+    document.getElementById("app").replaceChildren(h, ...window.PlanView.renderPlanning(pl, prog, c, d));
+  }, [planning, real.program, cat, now]);
+  return { p, context };
+};
+const cards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => ({
+  heading: c.querySelector("h3").firstChild.textContent.trim(),
+  mark: c.querySelector("h3 .mark")?.textContent ?? null,
+  current: c.getAttribute("aria-current"),
+  head: [...c.querySelectorAll("thead th")].map((h) => h.textContent),
+  rows: [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)),
+  tags: [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.tagName).join()),
+})));
+
+// The fixture: every kind of change, a dose with an edge and a weight, notes that end in the same and in another week,
+// an event that spans days, an event that ends in another week, and a week without an item (Mon 8 Mar).
+const fx = {
+  activations: [
+    { id: "a1", date: "2027-03-01", change: "start", side_quest: "pull-up", exercise: "dead-hang", dose: { reps: 3 } },
+    { id: "a2", date: "2027-03-02", change: "start", side_quest: "core", habit: "core-plank", dose: { reps: 1, target: 30 } },
+    { id: "a3", date: "2027-03-03", change: "start", side_quest: "grip-strength", exercise: "fingerboard", dose: { reps: 3, edge_mm: 20, kg: 10 } },
+    { id: "a4", date: "2027-03-04", change: "dose", side_quest: "core", habit: "core-plank", dose: { reps: 2, target: 45 } },
+    { id: "a5", date: "2027-03-05", change: "dose", side_quest: "grip-strength", exercise: "fingerboard", dose: { reps: 4, kg: 12 } },
+    { id: "a6", date: "2027-03-06", change: "stop", side_quest: "pull-up", exercise: "dead-hang" },
+    { id: "a7", date: "2027-03-15", change: "start", side_quest: "balance", habit: "balance-one-leg-while-brushing-teeth" },
+    { id: "a8", date: "2027-03-16", change: "start", side_quest: "push-up", exercise: "knee-push-ups", dose: { reps: 1 } },
+  ],
+  entries: [
+    { id: "n1", kind: "note", from: "2027-03-03", until: "2027-03-04", text: "Short note" },
+    { id: "n2", kind: "note", from: "2027-03-05", until: "2027-03-10", text: "Long note" },
+    { id: "n3", kind: "note", from: "2027-03-07", text: "Open note." },
+    { id: "e1", kind: "event", from: "2027-03-06", until: "2027-03-07", text: "Weekend event" },
+    { id: "e2", kind: "event", from: "2027-03-05", until: "2027-03-09", text: "Long event" },
+  ],
+};
+const FX_WEEK1 = [
+  ["Mon", "Start Dead hang in Pull-up, 3 reps"],
+  ["Tue", "Start Plank (habit), 1 × 30 s"],
+  ["Wed", "Start Weighted fingerboard in Grip strength, 3 reps, 20 mm edge, 10 kg per hand"],
+  ["Wed", "Short note, until Thu."],
+  ["Thu", "Plank (habit): 2 × 45 s"],
+  ["Fri", "Weighted fingerboard in Grip strength: 4 reps, 12 kg per hand"],
+  ["Fri", "Long note, until Wed 10 Mar."],
+  ["Fri", "Long event."],
+  ["Sat", "Stop Dead hang in Pull-up"],
+  ["Sat–Sun", "Weekend event."],
+  ["Sun", "Open note."],
+];
+// Fri 5 Mar to Tue 9 Mar: the end is in another week, so it keeps its date.
+FX_WEEK1[7][0] = "Fri – Tue 9 Mar";
+
+
+await check("P33", "Planning shows one card per week with an item, in date order: heading with the week label, table Day and Change; a week without an item has no card", async () => {
+  const { p, context } = await view(fx, "2027-02-01");
+  const heads = (await cards(p)).map((c) => c.heading);
+  if (JSON.stringify(heads) !== JSON.stringify(["Week of Mon 1 Mar (A)", "Week of Mon 15 Mar (A)"])) throw new Error(`cards: ${JSON.stringify(heads)}`);
+  const c = (await cards(p))[0];
+  if (JSON.stringify(c.head) !== JSON.stringify(["Day", "Change"])) throw new Error(`head: ${c.head}`);
+  if (!(await p.locator("#app > div.week.ex > div.scroll > table").count())) throw new Error("table not in the scroll box");
+  if (c.tags.some((t) => t !== "TD,TD")) throw new Error(`cells: ${c.tags}`);
+  const h1 = await p.locator("#app > h1").allTextContents();
+  if (JSON.stringify(h1) !== JSON.stringify(["Planning"])) throw new Error(`h1: ${h1}`);
+  await context.close();
+  const r = await view(real.planning, "2026-12-20");
+  const got = (await cards(r.p)).map((x) => [x.heading, x.rows]);
+  if (JSON.stringify(got) !== JSON.stringify(REAL)) throw new Error(`real: ${JSON.stringify(got)}`);
+  await r.context.close();
+});
+
+await check("P34", "the card of this week has aria-current=date and the tag \"this week\"; no other card has it", async () => {
+  for (const [now, want] of [["2027-03-03", [0]], ["2027-03-07", [0]], ["2027-03-08", []], ["2027-03-10", []], ["2027-03-15", [1]], ["2027-04-05", []]]) {
+    const { p, context } = await view(fx, now);
+    const cs = await cards(p);
+    cs.forEach((c, i) => {
+      const on = want.includes(i);
+      if ((c.current === "date") !== on || (c.mark === "this week") !== on) throw new Error(`${now}: card ${i}: ${c.current} ${c.mark}`);
+      if (!on && (c.current !== null || c.mark !== null)) throw new Error(`${now}: card ${i} marked`);
+    });
+    await context.close();
+  }
+  const r = await view(real.planning, "2026-12-20");
+  const cs = await cards(r.p);
+  if (cs[0].current !== "date" || cs[0].mark !== "this week" || cs.slice(1).some((c) => c.current || c.mark)) throw new Error("real data: the week of Mon 14 Dec only");
+  await r.context.close();
+});
+
+await check("P35", "lines: start, dose change, stop, a note that ends in the same or another week, an event that spans days, and an event that ends in another week", async () => {
+  const { p, context } = await view(fx, "2027-03-03");
+  const rows = (await cards(p))[0].rows;
+  if (JSON.stringify(rows) !== JSON.stringify(FX_WEEK1)) throw new Error(`rows: ${JSON.stringify(rows)}`);
+  const second = (await cards(p))[1].rows;
+  const want = [["Mon", "Start One leg while brushing teeth (habit)"], ["Tue", "Start Knee push-ups in Push-up, 1 rep"]];
+  if (JSON.stringify(second) !== JSON.stringify(want)) throw new Error(`second: ${JSON.stringify(second)}`);
+  await context.close();
+});
+
+await check("P36", "dose text: \"3 reps\", \"1 × 30 s\", with an edge and a weight \"3 reps, 20 mm edge, 10 kg per hand\"; a start without a dose shows no dose", async () => {
+  const { p, context } = await view(fx, "2027-03-03");
+  const text = await p.locator("#app").innerText();
+  for (const t of ["Dead hang in Pull-up, 3 reps", "Plank (habit), 1 × 30 s", "3 reps, 20 mm edge, 10 kg per hand", "4 reps, 12 kg per hand"]) if (!text.includes(t)) throw new Error(`missing "${t}"`);
+  if (/Start One leg while brushing teeth \(habit\),/.test(text)) throw new Error("a dose on a start without a dose");
+  await context.close();
+  const edge = { activations: [{ id: "x", date: "2027-03-01", change: "start", side_quest: "grip-strength", exercise: "fingerboard", dose: { reps: 2, edge_mm: 15 } }], entries: [] };
+  const r = await view(edge, "2027-03-01");
+  if ((await cards(r.p))[0].rows[0][1] !== "Start Weighted fingerboard in Grip strength, 2 reps, 15 mm edge") throw new Error("edge only");
+  await r.context.close();
+});
+
+await check("P37", 'without Planning data the page shows "No Planning data yet." and no card', async () => {
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  await p.setContent('<main id="app"></main>');
+  await p.addScriptTag({ path: bundle });
+  await p.evaluate(() => document.getElementById("app").append(window.PlanView.renderNoPlanning()));
+  if ((await p.locator("#app").innerText()) !== "No Planning data yet.") throw new Error(await p.locator("#app").innerText());
+  await context.close();
+});
+
+await check("P38", "the view has no control that changes the plan", async () => {
+  const { p, context } = await view(real.planning, "2026-12-20");
+  if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable], #app a").count()) throw new Error("a control on Planning");
+  await context.close();
+});
+
+await check("V5", "Planning has no horizontal scroll at 375 px", async () => {
+  for (const planning of [real.planning, fx]) {
+    const { p, context } = await view(planning, "2026-12-20");
+    const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (o > 0) throw new Error(`overflows by ${o}px`);
+    if (planning === real.planning && SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-light.png"), fullPage: true }); }
+    await context.close();
+  }
+});
+
+await check("V6", "with a dark system, Planning uses the dark tokens", async () => {
+  const { p, context } = await view(real.planning, "2026-12-20", { colorScheme: "dark" });
+  const r = await p.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    card: getComputedStyle(document.querySelector("#app .week")).backgroundColor,
+    scroll: getComputedStyle(document.querySelector("#app .week .scroll")).backgroundColor,
+  }));
+  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
+  if (r.card === "rgb(255, 255, 255)" || r.scroll === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  if (SHOTS) await p.screenshot({ path: join(SHOTS, "planning-dark.png"), fullPage: true });
+  const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (o > 0) throw new Error(`overflows by ${o}px`);
+  await context.close();
+});
+
+await browser.close();
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);

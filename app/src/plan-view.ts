@@ -1,5 +1,5 @@
-// The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18) and the Schedule view (P23 to P29). Pure DOM functions: the record comes in as an argument.
-import type { FitnessCatalog } from "./catalog-view";
+// The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
+import type { Exercise, FitnessCatalog } from "./catalog-view";
 
 export interface Goal { id: string; text: string }
 export interface QuarterGoals { id: string; quarter: string; goals: Goal[] }
@@ -27,7 +27,11 @@ export interface Schedule {
   side_quests: ScheduleSideQuest[];
   cycle: Cycle;
 }
-export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule }
+export interface Dose { reps?: number; target?: number; edge_mm?: number; kg?: number }
+export interface Activation { id: string; date: string; change: "start" | "dose" | "stop"; side_quest: string; habit?: string; exercise?: string; dose?: Dose }
+export interface PlanningEntry { id: string; kind: "note" | "event"; from: string; until?: string; text: string }
+export interface Planning { activations: Activation[]; entries: PlanningEntry[] }
+export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule; planning?: Planning }
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -67,6 +71,11 @@ export function renderNoProgram(): El {
 // P28: a climber without a plan record, or with a record without a schedule.
 export function renderNoSchedule(): El {
   return el("p", { class: "empty" }, ["No Schedule data yet."]);
+}
+
+// P37: a climber without a plan record, or with a record without Planning data.
+export function renderNoPlanning(): El {
+  return el("p", { class: "empty" }, ["No Planning data yet."]);
 }
 
 const DASH = "–";
@@ -168,4 +177,73 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
       ["Review", c.review],
     ]),
   ];
+}
+
+// P33 to P36: the timeline of Planning. One card per week that has an item: a table of Day and Change in date order.
+// Planning reads the habits of Program and the titles, the units and the sides of the Catalog. `now` is the current date (YYYY-MM-DD).
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const UNIT_SHORT: Record<string, string> = { seconds: "s", reps: "reps", kg: "kg" };
+const utc = (d: string) => new Date(`${d}T00:00:00Z`);
+const addDays = (d: string, n: number) => { const x = utc(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const weekdayOf = (d: string): Weekday => WEEKDAYS[(utc(d).getUTCDay() + 6) % 7];
+const mondayOf = (d: string) => addDays(d, -WEEKDAYS.indexOf(weekdayOf(d)));
+const dayLabel = (d: string) => `${shortDay(weekdayOf(d))} ${parseInt(d.slice(8), 10)} ${MONTHS[parseInt(d.slice(5, 7), 10) - 1]}`;
+// ISO 8601 week number: week A is an odd week, week B an even one.
+function isoWeek(d: string): number {
+  const x = utc(d);
+  x.setUTCDate(x.getUTCDate() + 3 - ((x.getUTCDay() + 6) % 7));
+  const jan4 = new Date(Date.UTC(x.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((x.getTime() - jan4.getTime()) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+}
+const sentence = (t: string) => (/\.$/.test(t) ? t : `${t}.`);
+// A day in the week of the card shows the weekday only; a day in another week keeps its date.
+const dayIn = (monday: string, d: string) => (mondayOf(d) === monday ? shortDay(weekdayOf(d)) : dayLabel(d));
+
+// "3 reps", "1 × 30 s". An edge and a weight follow: "3 reps, 20 mm edge, 10 kg per hand".
+function doseText(dose: Dose, ex: Exercise): string {
+  const reps = dose.reps ?? 1;
+  const unit = UNIT_SHORT[([] as string[]).concat(ex.unit ?? [])[0]] ?? "";
+  let t = dose.target !== undefined ? `${reps} × ${dose.target} ${unit}` : `${reps} ${reps === 1 ? "rep" : "reps"}`;
+  if (dose.edge_mm !== undefined) t += `, ${dose.edge_mm} mm edge`;
+  if (dose.kg !== undefined) t += `, ${dose.kg} kg${ex.per_side ? ` per ${ex.per_side}` : ""}`;
+  return t;
+}
+
+export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatalog, now: string): El[] {
+  const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
+  const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
+  const habitExercise = Object.fromEntries(program.side_quests.flatMap((q) => q.habits.map((h) => [h.id, h.exercise])));
+  type Row = { date: string; day: (monday: string) => string; text: string };
+  const rows: Row[] = [];
+  pl.activations.forEach((a) => {
+    const e = ex[a.habit ? habitExercise[a.habit] : a.exercise!];
+    const name = e.title + (a.habit ? " (habit)" : ` in ${sets[a.side_quest].title}`);
+    const text = a.change === "start" ? `Start ${name}${a.dose ? `, ${doseText(a.dose, e)}` : ""}` : a.change === "stop" ? `Stop ${name}` : `${name}: ${doseText(a.dose!, e)}`;
+    rows.push({ date: a.date, day: (m) => dayIn(m, a.date), text });
+  });
+  pl.entries.filter((e) => e.kind === "note").forEach((e) => rows.push({
+    date: e.from, day: (m) => dayIn(m, e.from),
+    text: e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text),
+  }));
+  pl.entries.filter((e) => e.kind === "event").forEach((e) => rows.push({
+    date: e.from,
+    day: (m) => (!e.until || e.until === e.from ? dayIn(m, e.from) : mondayOf(e.until) === m ? `${shortDay(weekdayOf(e.from))}–${shortDay(weekdayOf(e.until))}` : `${shortDay(weekdayOf(e.from))} – ${dayLabel(e.until)}`),
+    text: sentence(e.text),
+  }));
+  // Date order; on one date the starts, changes and stops come first, then the notes, then the events (the order of the list above).
+  const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
+  const mondays = [...new Set(ordered.map((r) => mondayOf(r.date)))];
+  const thisWeek = mondayOf(now);
+  return mondays.map((m) => {
+    const head: (El | string)[] = [`Week of ${dayLabel(m)} (${isoWeek(m) % 2 === 1 ? "A" : "B"})`];
+    if (m === thisWeek) head.push(" ", el("span", { class: "mark" }, ["this week"]));
+    const inWeek = ordered.filter((r) => mondayOf(r.date) === m);
+    return el("div", { class: "week ex", ...(m === thisWeek ? { "aria-current": "date" } : {}) }, [
+      el("h3", {}, head),
+      el("div", { class: "scroll" }, [el("table", {}, [
+        el("thead", {}, [el("tr", {}, ["Day", "Change"].map((h) => el("th", {}, [h])))]),
+        el("tbody", {}, inWeek.map((r) => el("tr", {}, [el("td", { class: "when" }, [r.day(m)]), el("td", {}, [r.text])]))),
+      ])]),
+    ]);
+  });
 }
