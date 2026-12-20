@@ -36,7 +36,9 @@ Program says what: it picks the side quests in use, their habits and their
 set, and it holds the test values and the warm-up routine. Schedule
 says when. Planning says how: it picks the step on the ladder of a
 set, with start, stop and dose. Dependencies go one way: Program never reads Schedule, Planning or
-Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
+Track. One exception: the Program view reads the warm-up doses of Planning
+(see the warm-up routine below). Program may read the Catalog
+(`data/catalog/fitness-catalog.json`).
 
 - Program is the field `program` of the plan record. It is read-only in the
   app, like the rest of the plan. The security rules stay as they are.
@@ -59,8 +61,15 @@ Track. Program may read the Catalog (`data/catalog/fitness-catalog.json`).
     measure. Grip strength (a grip meter, kg per hand) and weight (kg, no
     side quest) are own measures.
 - The warm-up routine has a title and a list of items. Each item names an
-  exercise of the Catalog. The view shows the suggested dose of that
-  exercise. Program holds no warm-up dose.
+  exercise of the Catalog. Program data holds no warm-up dose.
+- The Program view shows, for each warm-up item, the dose that applies on the
+  current date: the latest warm-up dose change of Planning on or before that
+  date (see Warm-up dose in Planning). Without such a change it shows the
+  suggested dose of the exercise from the Catalog, followed by " (suggested)",
+  such as "3 reps (suggested)". `PROVISIONAL: the mark " (suggested)" is a
+  default of the builder.` This is the only read of Planning by Program, and
+  only by the view. The data stays one-way: Planning reads Program, and the
+  Program record holds nothing of Planning.
 - Program holds no dose for a habit, and no `rep_schemes`. Doses come with
   Planning.
 - The data keeps the order of the test values, the side quests, the habits
@@ -116,7 +125,7 @@ Planning may read Program, Schedule and the Catalog
 (`data/catalog/fitness-catalog.json`). Program and Schedule never read Planning.
 
 - Planning is the field `planning` of the plan record, with the lists
-  `activations` and `entries`. It is read-only in the app, like the rest of
+  `activations`, `entries` and `warmup_doses`. It is read-only in the app, like the rest of
   the plan. The security rules stay as they are.
 - Planning picks the micro exercises: an activation names a step of the set of
   its side quest. Program picks the habits; an activation names a habit of
@@ -142,9 +151,30 @@ Planning may read Program, Schedule and the Catalog
   its side quest. A side quest can have more than one active micro exercise.
 - A habit activation names a habit of its side quest in Program.
 
+### Warm-up dose
+
+- Planning holds the actual dose of a warm-up item. The Catalog's suggested
+  dose shows only when Planning sets no dose.
+- A warm-up dose change is dated, like a dose change of an activation. It is
+  an entry of the list `warmup_doses` with a `date`, an `item` and a `dose`.
+  `PROVISIONAL: the list name warmup_doses and the field names are defaults of
+  the director.`
+- `item` is the id of a warm-up item of a warm-up routine of Program. `dose`
+  has the shape of the dose of an activation (see Dose); its exercise is the
+  exercise of the item. A warm-up exercise has no unit in the Catalog, so the
+  rule that an exercise without a unit has no dose does not apply to a warm-up
+  dose. `PROVISIONAL: the exception for the unit rule is a default of the
+  builder; the dose text of "reps" holds, and a target shows without a unit.`
+- A warm-up dose change gives the item a new dose from its date. On one date
+  the changes apply in data order. The dose of an item on a date is the dose
+  of its latest change on or before that date.
+- The list may be absent or empty. `PROVISIONAL: an absent list passes the data
+  check, so that existing plan data stays valid.`
+
 ### Dose
 
-- A dose belongs to one activation of one exercise. It names an exercise with
+- A dose belongs to one activation of one exercise, or to one warm-up dose
+  change. It names an exercise with
   a unit. An exercise without a unit has no dose. A dose has:
   - `reps`: how many values the log holds for the exercise, each with its
     own value. A positive whole number; default 1.
@@ -188,13 +218,13 @@ Planning may read Program, Schedule and the Catalog
 
 - Planning shows a timeline: one card per week that has an item. A week
   without an item has no card. The cards run in date order.
-- An item belongs to the week of its date: the date of an activation, the
-  "from" date of a note or an event. The week starts on Monday.
+- An item belongs to the week of its date: the date of an activation or of a
+  warm-up dose change, the "from" date of a note or an event. The week starts on Monday.
 - The heading of a card is "Week of <Mon d Mon> (<A or B>)". Week A is an odd
   ISO week and week B is an even ISO week.
 - A card holds a table with the columns Day and Change. It has one row per
-  item, in date order. On one date the activations come first, then the notes,
-  then the events, each in data order.
+  item, in date order. On one date the activations come first, then the warm-up
+  dose changes, then the notes, then the events, each in data order.
 - A row shows the weekday of its date, not the day number or the month, because
   the heading gives the week. An event that spans days shows its span of
   weekdays. A date in another week keeps its day number and month.
@@ -203,6 +233,9 @@ Planning may read Program, Schedule and the Catalog
   and a habit adds " (habit)". A start with a dose adds ", <dose>". A note shows
   its text, and ", until <day>" when it has an "until" date. An event shows its
   text. Each text ends with a period. Titles come from the Catalog.
+- A warm-up dose change shows as "<exercise title>: <dose> (warm-up)." The
+  title is the title of the exercise of the item. `PROVISIONAL: this row text
+  is a default of the director.`
 - The card of the week of the current date carries a small "this week" tag
   and `aria-current="date"`.
 - Without Planning data the view shows "No Planning data yet."

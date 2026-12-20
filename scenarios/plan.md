@@ -7,8 +7,8 @@ screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
 system asks for dark) hold for Strategy, Program, Schedule and Planning. The checks use the Firestore emulator.
 The checks are `app/tests/plan.check.mjs` (views),
-`app/tests/planning-view.check.mjs` (P33 to P38 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P43), `app/tests/plan-rules.check.mjs`
+`app/tests/planning-view.check.mjs` (P33 to P38, P44, P45 on a fixture page, without sign-in),
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
@@ -62,8 +62,22 @@ doses. The data of Program is the field `program` of the plan record.
 - **P17** Given the warm-up routine. When Program shows, then it has a
   sub-heading with the title of the routine from the data, and a table with
   the columns Exercise and Dose. It has one row per item, in data order. The
-  Exercise cell shows the title of the exercise. The Dose cell shows the
-  suggested dose of that exercise from the Catalog.
+  Exercise cell shows the title of the exercise. The Dose cell shows the dose
+  that applies on the current date (P44). Without a warm-up dose change of
+  Planning it shows the suggested dose of that exercise from the Catalog,
+  followed by " (suggested)", such as "10 per side (suggested)". `PROVISIONAL:
+  the mark " (suggested)" is a default.`
+- **P44** Given warm-up dose changes in Planning and the current date. When
+  Program shows a warm-up item, then its Dose cell shows the dose of the latest
+  change of that item on or before the current date, as dose text (P36), with
+  no mark. A change after the current date does not apply. On one date the
+  latest in data order applies. An item without a change on or before the
+  current date shows its suggested dose with " (suggested)". A record without
+  Planning data, or without the list `warmup_doses`, shows the suggested dose
+  for every item. Example: a change of "ankle-circles" on 2026-12-14 to 3 reps
+  and one on 2027-01-04 to 5 reps. On 2026-12-20 the Dose cell shows "3 reps"; on 2027-01-04 it
+  shows "5 reps"; on 2026-12-13 it shows the suggested dose with " (suggested)".
+  The Program data holds no dose; only the view reads Planning.
 - **P18** Given a signed-in user who has no plan record, or a record without
   a program. When Program shows, then the page shows "No Program data yet."
   and no table.
@@ -174,6 +188,13 @@ P33 to P38 also run on a fixture page without sign-in
 - **P38** Given a signed-in user and a plan record that the seed script wrote.
   When Planning shows, then it shows that record, and the page has no control
   that changes it.
+- **P45** Given a warm-up dose change in Planning. When Planning shows the
+  rows, then the change is a row in the week of its date, with the Day cell as
+  for any item and the Change cell "<exercise title>: <dose> (warm-up).", the
+  title being the title of the exercise of the item. On one date the activations
+  come first, then the warm-up dose changes, then the notes, then the events.
+  Example: Wed | "Ankle circles: 3 reps (warm-up)." `PROVISIONAL: this row text
+  is a default.`
 
 ## Data
 
@@ -261,6 +282,15 @@ P33 to P38 also run on a fixture page without sign-in
   another key, such as `seconds` (the climber logs seconds; Planning never plans
   them). `reps` defaults to 1 when absent. Example: `{ "reps": 3 }` for the
   weighted fingerboard passes, and so does `{ "reps": 3, "edge_mm": 20, "kg": 10 }`.
+- **P46** Given the list `warmup_doses` of `planning`. When the data check
+  reads it, then it is optional; when present it must be a list (an empty list
+  passes). It fails when an entry has no date or a date that is not a date
+  (`YYYY-MM-DD`), when its item is not the id of a warm-up item of a warm-up
+  routine of the program, or when it has no dose. The dose follows P40 for the
+  exercise of the item, except that a warm-up exercise has no unit and still
+  takes a dose (`{ "reps": 3 }` passes). `PROVISIONAL: this exception is a
+  default of the builder.`
+  `PROVISIONAL: an absent list passes.`
 - **P41** Given the notes and events. When the data check reads them, then it
   fails when a kind is not note or event (a `drills` entry fails), when `from`
   is not a date, when `until` is not a date or is before `from`, or when the
