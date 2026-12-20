@@ -211,26 +211,29 @@ await check("P45", "Planning shows a warm-up dose change in its week, after the 
   await r.context.close();
 });
 
-// P48: the group "Drills". Entries: two in the week of Mon 1 Mar (one with a date, one without), one in a week that has no other item.
+// P48: the group "Drills". Entries: two in the week of Mon 1 Mar (three entries, data order), one in a week that has no other item.
 const drillFx = {
   activations: [{ id: "a1", date: "2027-03-01", change: "start", side_quest: "pull-up", exercise: "dead-hang", dose: { reps: 3 } }],
   entries: [
-    { id: "d2", kind: "drills", week: "2027-03-01", date: "2027-03-04", items: [{ id: "BODY-001" }, { id: "MOV-003" }], text: "later entry" },
+    { id: "d2", kind: "drills", week: "2027-03-01", items: [{ id: "BODY-001" }, { id: "MOV-003" }], text: "later entry" },
     { id: "d1", kind: "drills", week: "2027-03-01", items: [{ id: "FOOT-005" }], text: "First entry." },
     { id: "d3", kind: "drills", week: "2027-03-08", items: [{ id: "FOOT-001" }, { id: "DRILL-001" }] },
-    { id: "d4", kind: "drills", week: "2027-03-01", date: "2027-03-02", items: [{ id: "MOV-002" }] },
+    { id: "d5", kind: "drills", week: "2027-03-08", items: [], text: "text only entry" },
+    { id: "d6", kind: "drills", week: "2027-03-15", text: "Week with no items list" },
+    { id: "d4", kind: "drills", week: "2027-03-01", items: [{ id: "MOV-002" }] },
   ],
 };
 await check("P48", "a week with a drill entry shows the group Drills after the table: items in date order, then the texts once each; a week with only drill entries has a card without a table", async () => {
   const { p, context } = await view(drillFx, "2027-03-03");
   const cs = await cards(p);
-  if (cs.length !== 2) throw new Error(`cards: ${cs.map((c) => c.heading)}`);
-  const want = ["Edging (inside and outside edge) (FOOT-005)", "Weight transfer and balance (MOV-002)", "Three-point balance (BODY-001)", "Relaxed arms / long arms (MOV-003)", "First entry.", "Later entry."];
+  if (cs.length !== 3) throw new Error(`cards: ${cs.map((c) => c.heading)}`);
+  const want = ["Three-point balance (BODY-001)", "Relaxed arms / long arms (MOV-003)", "Edging (inside and outside edge) (FOOT-005)", "Weight transfer and balance (MOV-002)", "Later entry.", "First entry."];
   // Each entry shows its text once: a capital first letter and a final period.
   if (JSON.stringify(cs[0].drills) !== JSON.stringify(want)) throw new Error(`week 1: ${JSON.stringify(cs[0].drills)}`);
   if (cs[0].drillsHeading !== "Drills" || cs[0].tables !== 1) throw new Error(`week 1: ${cs[0].drillsHeading} ${cs[0].tables}`);
   if (!(await p.locator("#app > div.week").first().evaluate((c) => c.querySelector("table").compareDocumentPosition(c.querySelector(".drills")) & Node.DOCUMENT_POSITION_FOLLOWING))) throw new Error("the group is not after the table");
-  if (JSON.stringify(cs[1].drills) !== JSON.stringify(["Silent feet (FOOT-001)", "Warm-up silent feet (DRILL-001)"]) || cs[1].tables !== 0 || cs[1].rows.length) throw new Error(`week 2: ${JSON.stringify(cs[1])}`);
+  if (JSON.stringify(cs[1].drills) !== JSON.stringify(["Silent feet (FOOT-001)", "Warm-up silent feet (DRILL-001)", "Text only entry."]) || cs[1].tables !== 0 || cs[1].rows.length) throw new Error(`week 2: ${JSON.stringify(cs[1])}`);
+  if (JSON.stringify(cs[2].drills) !== JSON.stringify(["Week with no items list."]) || cs[2].tables !== 0) throw new Error(`week 3: ${JSON.stringify(cs[2])}`);
   await context.close();
   const none = await view(fx, "2027-03-03");
   if ((await cards(none.p)).some((c) => c.drillsHeading !== null)) throw new Error("a group without a drill entry");

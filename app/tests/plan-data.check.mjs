@@ -303,10 +303,10 @@ test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps
   if (JSON.stringify(entries) !== JSON.stringify(wantE)) throw new Error(JSON.stringify(entries));
   if (JSON.stringify(Object.keys(p).sort()) !== JSON.stringify(["activations", "entries"])) throw new Error(`keys: ${Object.keys(p)}`);
 });
-test("P42", "the real drill entries: the 3 entries of the earlier version whose items are in the Training catalog, with their ids, weeks, dates and texts", () => {
+test("P42", "the real drill entries: the 3 entries of the earlier version whose items are in the Training catalog, with their ids, weeks and texts, and no field date", () => {
   const got = pl(real()).entries.filter((e) => e.kind === "drills").map((e) => JSON.stringify([e.id, e.week, e.date ?? null, e.items, e.text ?? null]));
   const want = [
-    ["2026-12-13-before-plan", "2026-12-07", "2026-12-13", [{ id: "FOOT-001" }, { id: "FOOT-002" }], "Done before the plan"],
+    ["2026-12-13-before-plan", "2026-12-07", null, [{ id: "FOOT-001" }, { id: "FOOT-002" }], "Done before the plan"],
     ["2026-12-15-drills", "2026-12-14", null, [{ id: "FOOT-005" }, { id: "MOV-002" }], null],
     ["2026-12-17-drills", "2026-12-14", null, [{ id: "BODY-001" }, { id: "MOV-003" }], null],
   ].map((x) => JSON.stringify(x));
@@ -364,10 +364,11 @@ const D1 = "2026-12-15-drills";
 expectProblem("P47", (d) => { delete drill(d, D1).week; }, "week is required");
 expectProblem("P47", (d) => { drill(d, D1).week = "2026-12-15"; }, "is not a Monday");
 expectProblem("P47", (d) => { drill(d, D1).week = "soon"; }, "week is required");
-expectProblem("P47", (d) => { drill(d, D1).date = "2026-12-21"; }, "is not inside the week");
-expectProblem("P47", (d) => { drill(d, D1).date = "tomorrow"; }, "date must be a date");
-expectProblem("P47", (d) => { drill(d, D1).items = []; }, "needs at least one item");
-expectProblem("P47", (d) => { delete drill(d, D1).items; }, "needs at least one item");
+expectProblem("P47", (d) => { drill(d, D1).date = "2026-12-15"; }, "holds \"date\"");
+expectProblem("P47", (d) => { drill(d, "2026-12-13-before-plan").date = "2026-12-13"; }, "holds \"date\"");
+expectProblem("P47", (d) => { drill(d, D1).items = "FOOT-005"; }, "items must be a list");
+expectProblem("P47", (d) => { drill(d, D1).items = []; }, "no items and no text");
+expectProblem("P47", (d) => { delete drill(d, D1).items; }, "no items and no text");
 expectProblem("P47", (d) => { drill(d, D1).items = [{}]; }, "item id is required");
 expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "NOPE-001" }]; }, "\"NOPE-001\" is not a skill or a drill of the Training catalog");
 expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "MOV-001" }]; }, "\"MOV-001\" is not a skill or a drill of the Training catalog");
@@ -375,12 +376,19 @@ expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "FOOT-005", title: "Ed
 expectProblem("P47", (d) => { drill(d, D1).text = " "; }, "text must not be empty");
 expectProblem("P47", (d) => { drill(d, D1).id = "2026-12-17-drills"; }, "repeated id");
 expectProblem("P47", (d) => { drill(d, D1).from = "2026-12-14"; }, "holds \"from\"");
-test("P47", "a drill entry with a skill, a drill of the Training catalog, a date in its week and no text passes", () => {
+// Once: one week holds an item id at most once, across its drill entries (also inside one entry).
+expectProblem("P47", (d) => { drill(d, "2026-12-17-drills").items.push({ id: "FOOT-005" }); }, "\"FOOT-005\" is more than once in the week of 2026-12-14");
+expectProblem("P47", (d) => { drill(d, D1).items.push({ id: "FOOT-005" }); }, "\"FOOT-005\" is more than once in the week of 2026-12-14");
+const ok = (name, mut) => test("P47", name, () => {
   const d = real();
-  pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-07", date: "2026-12-07", items: [{ id: "FOOT-001" }, { id: "DRILL-001" }] });
+  mut(d);
   const p = validatePlan(d, catalog(), training());
   if (p.length) throw new Error(JSON.stringify(p));
 });
+ok("a drill entry with a skill, a drill of the Training catalog and no text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-28", items: [{ id: "FOOT-001" }, { id: "DRILL-001" }] }));
+ok("an entry with an empty items list and a text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-07", items: [], text: "Rest week" }));
+ok("an entry with no items list and a text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-07", text: "Rest week" }));
+ok("the same item id in two different weeks passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-21", items: [{ id: "FOOT-005" }] }));
 
 // P10: the check step exits 1 on bad data
 const runStep = (file) => spawnSync("node", ["scripts/check-plan.mjs", ...(file ? [file] : [])], { cwd: APP, encoding: "utf8" });
