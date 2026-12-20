@@ -1,4 +1,4 @@
-// The log of Today (scenarios/track.md, T17 to T28): item keys, the fields of an exercise, number parsing, the
+// The log of Today (scenarios/track/, T17 to T28): item keys, the fields of an exercise, number parsing, the
 // merge of the planned work and the stored day, and the error text of a failed save. Pure functions, no DOM and no
 // Firebase: the view (today-view.ts) and the store (today-store.ts) use them.
 import type { Exercise, FitnessCatalog } from "./catalog-view";
@@ -62,7 +62,7 @@ const UNITS: Unit[] = ["seconds", "reps", "kg", "mm-edge"];
 const isUnit = (u: string): u is Unit => (UNITS as string[]).includes(u);
 export const UNIT_NAME: Record<Unit, string> = { seconds: "seconds", reps: "reps", kg: "kg", "mm-edge": "mm edge" };
 export const UNIT_SHORT: Record<Unit, string> = { seconds: "s", reps: "reps", kg: "kg", "mm-edge": "mm" };
-// The limits of a value, for each unit (the rules cannot check them: concept/04-track.md, Day record).
+// The limits of a value, for each unit (the rules cannot check them: concept/04-track/today.md, Day record).
 export const LIMIT: Record<Unit, number> = { seconds: 3600, reps: 1000, kg: 500, "mm-edge": 100 };
 
 export interface FieldSpec {

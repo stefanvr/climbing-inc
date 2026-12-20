@@ -1,11 +1,11 @@
-// The planned work of one date (scenarios/track.md, T2 to T8): the activity, the habits and the micro exercises.
+// The planned work of one date (scenarios/track/, T2 to T8): the activity, the habits and the micro exercises.
 // Track reads the plan record (Schedule, Program, Planning) and the Catalog; the Plan never reads Track. No DOM here.
 import type { Exercise, FitnessCatalog } from "./catalog-view";
 import type { Dose, Plan, Rhythm } from "./plan-view";
 import { KIND_LABEL, activeItems, cap, doseText, exerciseKey, habitKey, weekLabel, weekdayOf } from "./plan-logic";
 import { activityKey } from "./today-log";
 
-// key: the item key of the day record (concept/04-track.md, Day record); exercise: the Catalog id of its exercise;
+// key: the item key of the day record (concept/04-track/today.md, Day record); exercise: the Catalog id of its exercise;
 // doseRaw: the dose of the date, as the plan holds it; dose: the same, as text.
 export interface TodayRow { title: string; dose: string | null; sideQuest: string | null; key: string; exercise: string; doseRaw: Dose | null }
 export interface TodayModel {

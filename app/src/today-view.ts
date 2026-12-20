@@ -1,4 +1,4 @@
-// The Today view (scenarios/track.md, T1 to T29): the planned work of one date, and its log. Pure DOM functions: the plan
+// The Today view (scenarios/track/, T1 to T29): the planned work of one date, and its log. Pure DOM functions: the plan
 // record, the Catalog and the day store come in as arguments. The date bar changes the date in place, so the pressed
 // button keeps the keyboard focus. `onDate` tells the caller which date the climber browsed to.
 // A render that comes from another read gives the same nodes back (showToday), so that the browsed date, the focus

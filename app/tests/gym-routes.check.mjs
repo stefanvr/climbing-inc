@@ -1,4 +1,4 @@
-// Drives G1, G3 to G6, G8, G19 and G26 (scenarios/track.md) in Chromium against `vite preview` of the production
+// Drives G1, G3 to G6, G8, G19 and G26 (scenarios/track/) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The import is the first
 // client write of the app: the check reads the stored document with the Admin SDK. The view itself is checked on a
 // fixture page in gym-routes-view.check.mjs. The fixture list is made up; a real list holds the names of setters.

@@ -7,7 +7,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
 
-      // G20 to G23 (scenarios/track.md): the gym route list of one gym, climbers/{uid}/gymRouteLists/{gym}.
+      // G20 to G23 (scenarios/track/): the gym route list of one gym, climbers/{uid}/gymRouteLists/{gym}.
       // Only the signed-in owner reads and writes it; the key is the slug of the Catalog gym. A write must
       // have exactly the four keys of the list, and 1 to 400 gym routes (176 gym routes are about 43 kB, far
       // below the 1 MiB of a document). The rules cannot loop over the rows: the app checks each row, and the
@@ -30,7 +30,7 @@ service cloud.firestore {
         allow delete: if false;
       }
 
-      // T30 and T31 (scenarios/track.md): the day record of one date, climbers/{uid}/days/{date}.
+      // T30 and T31 (scenarios/track/): the day record of one date, climbers/{uid}/days/{date}.
       // Only the signed-in owner reads, creates and updates it. The key is a date that exists, `date` equals the key,
       // and no date is later than tomorrow in the time zone UTC+14 (a midnight of that date, in UTC, is at most 38 hours
       // after the time of the write). timestamp.date() refuses 30 February and a month 13. The keys are `date` and

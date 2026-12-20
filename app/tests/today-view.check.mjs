@@ -1,4 +1,4 @@
-// Drives T1, T2, T9 to T13 and T16 (scenarios/track.md) on a fixture page: the Today view function from
+// Drives T1, T2, T9 to T13 and T16 (scenarios/track/) on a fixture page: the Today view function from
 // src/today-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // Every date is fixed: no check reads the real clock. The planned work itself is checked in today-data.check.mjs.
 // The signed-in run is in today.check.mjs. Set TODAY_SHOTS to a folder to write screenshots (375 px, light and dark).

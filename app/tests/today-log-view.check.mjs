@@ -1,4 +1,4 @@
-// Drives T9 (announcement), T10 (half-typed value), T16 and T17 to T26 and T29 (scenarios/track.md) on a fixture page:
+// Drives T9 (announcement), T10 (half-typed value), T16 and T17 to T26 and T29 (scenarios/track/) on a fixture page:
 // the Today view function of src/today-view.ts with a fake day store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of
 // the page, and no check reads the real clock. Set TODAY_SHOTS to a folder to write screenshots (375 px).

@@ -359,8 +359,8 @@ await check("A10", "hash routes open their views", async () => {
     if (group === "Catalog") await page.locator("article").first().waitFor(T); // the catalog (catalog.md)
     else if (hash === "#strategy" || hash === "#plan") await page.getByText("No Strategy data yet.", { exact: true }).waitFor(T); // Strategy shows the plan record (plan.md)
     else if (hash === "#planning") await page.getByText("No Planning data yet.", { exact: true }).waitFor(T); // Planning shows the plan record (plan.md)
-    else if (hash === "#today") await page.getByText("No Plan data yet.", { exact: true }).waitFor(T); // Today shows the plan record; this user has none (track.md, T11)
-    else if (hash === "#menu") await page.getByText("No gym route list yet.", { exact: true }).waitFor(T); // Menu shows the fold Gym routes (track.md)
+    else if (hash === "#today") await page.getByText("No Plan data yet.", { exact: true }).waitFor(T); // Today shows the plan record; this user has none (track/today.md, T11)
+    else if (hash === "#menu") await page.getByText("No gym route list yet.", { exact: true }).waitFor(T); // Menu shows the fold Gym routes (track/menu.md)
     else if (hash !== "#profile" && hash !== "#nonsense") {
       await page.getByText(`${label} comes in a later version.`).waitFor(T);
     }

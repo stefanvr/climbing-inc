@@ -604,7 +604,7 @@ table.gyms th { vertical-align: middle; }
 .update-bar p { margin: 0; }
 .has-update-bar .wrap { padding-bottom: calc(48px + var(--update-bar-h, 0px) + 8px + env(safe-area-inset-bottom, 0px)); }
 
-/* Menu › Gym routes (scenarios/track.md): the rows are details.dr cards; the swatch is the chip swatch. */
+/* Menu › Gym routes (scenarios/track/): the rows are details.dr cards; the swatch is the chip swatch. */
 .gr .chips { margin: 0 0 12px; }
 .gr .chips + .chips { margin-top: 0; }
 .gr-sum { margin: 12px 0; }
@@ -624,7 +624,7 @@ table.gyms th { vertical-align: middle; }
 .gr dl.facts dd .swatch { vertical-align: -1px; }
 .gr-import .dr-desc .hint { margin: 0 0 12px; }
 
-/* Today (scenarios/track.md, T1 to T16): a row is a list item that wraps; a tick and value fields join it later. */
+/* Today (scenarios/track/, T1 to T16): a row is a list item that wraps; a tick and value fields join it later. */
 .daynav.t-nav { flex-wrap: wrap; }
 .daynav.t-nav .datepick { flex: 1 1 120px; }
 .ticks .t-item { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; padding: 10px 12px; overflow-wrap: anywhere; }

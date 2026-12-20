@@ -1,4 +1,4 @@
-// Drives T1, T2, T6, T9 to T11 and T13 (scenarios/track.md) in Chromium against `vite preview` of the production
+// Drives T1, T2, T6, T9 to T11 and T13 (scenarios/track/) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The seed script writes the real
 // plan record. Every date is fixed with the ?today= hook of the app: no check reads the real clock. The view itself
 // is checked on a fixture page in today-view.check.mjs.

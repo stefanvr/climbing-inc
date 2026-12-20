@@ -1,4 +1,4 @@
-// Gym route lists (scenarios/track.md, G4 to G7, G10, G16 to G18). Pure functions, no DOM: the text of the
+// Gym route lists (scenarios/track/, G4 to G7, G10, G16 to G18). Pure functions, no DOM: the text of the
 // bookmarklet comes in, a list for the climber's data goes out. The text is untrusted: every value is checked,
 // only the stored keys are copied, and nothing else (a setter, a flag) is kept.
 export type Kind = "rope" | "boulder";
