@@ -127,6 +127,10 @@ await check("P35", "lines: start, dose change, stop, a note that ends in the sam
   const { p, context } = await view(fx, "2027-03-03");
   const rows = (await cards(p))[0].rows;
   if (JSON.stringify(rows) !== JSON.stringify(FX_WEEK1)) throw new Error(`rows: ${JSON.stringify(rows)}`);
+  // An activation row is an action, not a sentence: no final period. Notes and events end with one.
+  const acts = rows.filter((r) => /^(Start|Stop) /.test(r[1]) || /^(Plank \(habit\)|Weighted fingerboard in Grip strength): /.test(r[1]));
+  if (acts.length !== 6 || acts.some((r) => r[1].endsWith("."))) throw new Error(`a period on an action row: ${JSON.stringify(acts)}`);
+  if (rows.filter((r) => /note|event/i.test(r[1])).some((r) => !r[1].endsWith("."))) throw new Error("a note or an event without a period");
   const second = (await cards(p))[1].rows;
   const want = [["Mon", "Start One leg while brushing teeth (habit)"], ["Tue", "Start Knee push-ups in Push-up, 1 rep"]];
   if (JSON.stringify(second) !== JSON.stringify(want)) throw new Error(`second: ${JSON.stringify(second)}`);
@@ -186,17 +190,17 @@ await check("P44", "Program shows the latest Planning warm-up dose on or before 
   if (JSON.stringify(real.program).includes("dose")) throw new Error("Program data holds a dose");
 });
 
-await check("P45", "Planning shows a warm-up dose change in its week, after the activations and before the notes, as \"<title>: <dose> (warm-up).\"", async () => {
+await check("P45", "Planning shows a warm-up dose change in its week, after the activations and before the notes, as \"<title>: <dose> (warm-up)\"", async () => {
   const { p, context } = await view(warmup, "2027-03-03");
   const cs = await cards(p);
   const rows = cs[0].rows;
-  const i = rows.findIndex((r) => r[1] === "Ankle circles: 3 reps (warm-up).");
+  const i = rows.findIndex((r) => r[1] === "Ankle circles: 3 reps (warm-up)");
   if (i < 0) throw new Error(`no row: ${JSON.stringify(rows)}`);
   if (rows[i][0] !== "Wed") throw new Error(`day: ${rows[i][0]}`);
   // Wed holds the start of the fingerboard, the warm-up change, then the short note.
   if (rows[i - 1][1] !== FX_WEEK1[2][1] || rows[i + 1][1] !== "Short note, until Thu.") throw new Error(`order: ${JSON.stringify(rows.slice(i - 1, i + 2))}`);
   const second = cs[1].rows.map((r) => r[1]);
-  if (!second.includes("Ankle circles: 5 reps (warm-up).") || !second.includes("Ankle circles: 1 rep (warm-up).")) throw new Error(`second: ${JSON.stringify(second)}`);
+  if (!second.includes("Ankle circles: 5 reps (warm-up)") || !second.includes("Ankle circles: 1 rep (warm-up)")) throw new Error(`second: ${JSON.stringify(second)}`);
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-warmup.png"), fullPage: true }); }
   await context.close();
   const only = await view({ activations: [], entries: [], warmup_doses: [wd[0]] }, "2027-03-03");
