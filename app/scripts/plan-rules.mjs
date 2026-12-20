@@ -1,4 +1,4 @@
-// P8, P9, P20 to P22, P30 to P32 and P39 to P42 (scenarios/plan.md): the rules for data/plan/plan.json.
+// P8, P9, P20 to P22, P30 to P32 and P39 to P43 (scenarios/plan.md): the rules for data/plan/plan.json.
 // `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program and schedule rules read it.
 // Returns the list of problems; an empty list means the data is valid.
 const isText = (v) => typeof v === "string" && v.trim() !== "";
@@ -25,7 +25,7 @@ export function validatePlan(plan, fitness) {
     ...validateStrategy(plan?.strategy),
     ...validateProgram(plan?.program, fitness),
     ...validateSchedule(plan?.schedule, plan?.program, fitness),
-    ...validatePlanning(plan?.planning, plan?.program, fitness),
+    ...validatePlanning(plan?.planning, plan?.program, fitness, plan?.schedule),
   ];
 }
 
@@ -41,7 +41,7 @@ const ENTRY_KINDS = ["note", "event"];
 const DOSE_KEYS = { reps: null, target: null, edge_mm: "mm-edge", kg: "kg" };
 
 // P39 to P41: Planning reads the program (habits, sets) and the Catalog (steps, units). It holds activations and notes and events.
-function validatePlanning(pl, program, fitness) {
+function validatePlanning(pl, program, fitness, schedule) {
   if (!pl || typeof pl !== "object") return ["planning is required"];
   const problems = [];
   const exercises = new Map(list(fitness?.exercises).map((e) => [e.id, e]));
@@ -103,6 +103,14 @@ function validatePlanning(pl, program, fitness) {
       else if (isDate(e.from) && e.until < e.from) problems.push(`${at}: until is before from`);
     }
     if (!isText(e?.text)) problems.push(`${at}: text is required`);
+    // P43: the marker retest says that the event is the re-test. Only an event on one date, on the retest day of the cycle.
+    if (e?.retest !== undefined) {
+      if (e.kind !== "event") problems.push(`${at}: retest is set, but only an event can be the re-test`);
+      if (e.retest !== true) problems.push(`${at}: retest must be true`);
+      if (e.until !== undefined) problems.push(`${at}: the re-test has an until date; a re-test is one date`);
+      const day = schedule?.cycle?.retest_day;
+      if (isDate(e.from) && WEEKDAYS.includes(day) && WEEKDAYS[(new Date(`${e.from}T00:00:00Z`).getUTCDay() + 6) % 7] !== day) problems.push(`${at}: ${e.from} is not the retest day of the cycle (${day})`);
+    }
   });
   return problems;
 }

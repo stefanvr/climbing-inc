@@ -64,3 +64,5 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Menu | The Track view that shows what the climber can do in a session, in folds (`concept/04-track.md`). | locked |
 | Gym route | One route or boulder that is on the wall of a gym now. It is not a logged climb. | locked |
 | Gym route list | All gym routes of one gym, from one import. | locked |
+| Today | The Track view that shows the planned work of one date: the activity, the habits and the micro exercises. Read-only so far (`concept/04-track.md`). | proposed |
+| Re-test date | A date with an event of Planning that carries the marker `retest`. Today shows the re-test as the activity of that date. | proposed |

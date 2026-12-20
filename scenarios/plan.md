@@ -8,7 +8,7 @@ rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
 system asks for dark) hold for Strategy, Schedule, Program and Planning. The checks use the Firestore emulator.
 The checks are `app/tests/plan.check.mjs` (views),
 `app/tests/planning-view.check.mjs` (P33 to P38 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P42), `app/tests/plan-rules.check.mjs`
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P43), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
@@ -270,6 +270,13 @@ P33 to P38 also run on a fixture page without sign-in
   start with the dose `{ "reps": 3 }`), 1 note and 5 events, and no week picks and no
   drill entries. The re-test is the event "Re-test, in place of the weighted
   fingerboard" on Friday 2027-01-29, and Schedule keeps the rule (every 4 weeks, on Friday).
+  That event carries the marker `retest: true` (P43).
+- **P43** Given the marker `retest` on an entry of Planning. When the data check
+  reads it, then it fails when the entry is a note, when the value is not
+  `true`, when the entry has an `until` date, or when `from` is not the
+  weekday `retest_day` of the cycle of Schedule. A plan without any marker
+  passes. The real data has the marker on the event of 2027-01-29 only: the
+  baseline test of Monday 2026-12-14 has none.
 
 ## Access
 

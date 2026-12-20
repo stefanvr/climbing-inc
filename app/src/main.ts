@@ -8,6 +8,9 @@ import { renderGyms, type Gym } from "./gym-view";
 import { renderNoRecord, renderProfile, renderSetup, today, type Basecamp } from "./basecamp-view";
 import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, type Plan } from "./plan-view";
 import { renderMenu, renderMenuFailed } from "./gym-routes-view";
+import { hasTodayData } from "./today";
+import { renderNoToday, renderToday } from "./today-view";
+import { replaceKeepingFocus } from "./keep-focus";
 import { STORED_NEWER, type GymRouteList } from "./gym-routes";
 import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
@@ -47,6 +50,8 @@ const state = {
   plan: undefined as Plan | null | "failed" | undefined,
   // The climber's gym route lists (G3, G8): undefined while they load, "failed" when the read failed.
   gymLists: undefined as GymRouteList[] | "failed" | undefined,
+  // The date that the climber browsed to on Today (T10): null shows the current date. Leaving Today resets it.
+  todayDate: null as string | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
@@ -110,6 +115,15 @@ function planningView(): El[] {
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.planning || !p.program) return [renderNoPlanning()];
   return renderPlanning(p.planning, p.program, fitnessCatalog as FitnessCatalog, today());
+}
+
+// The record part of Today: nothing while the plan loads or after a failed read. Today reads the plan record and the Catalog.
+function todayView(): El[] {
+  const p = state.plan;
+  if (p === undefined || p === "failed") return [];
+  if (!hasTodayData(p)) return [renderNoToday()];
+  const now = today();
+  return renderToday({ plan: p, cat: fitnessCatalog as FitnessCatalog, date: state.todayDate ?? now, now, onDate: (d) => { state.todayDate = d; } });
 }
 
 // The record part of Menu: nothing while the lists load. The import is the one client write of the app (G4).
@@ -251,6 +265,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "program") return [el("h1", { class: "view-title" }, ["Program"]), ...programView()];
   if (route === "schedule") return [el("h1", { class: "view-title" }, ["Schedule"]), ...scheduleView()];
   if (route === "planning") return [el("h1", { class: "view-title" }, ["Planning"]), ...planningView()];
+  if (route === "today") return [el("h1", { class: "view-title" }, ["Today"]), ...todayView()];
   if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
   if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
@@ -259,10 +274,10 @@ function viewFor(route: string, user: User | null = null): El[] {
 function renderSignedIn(user: User): void {
   const route = routeFromHash(location.hash);
   renderNav(route);
-  const active = document.activeElement;
-  app.replaceChildren(...(route === "profile" ? viewProfile(user) : viewFor(route, user)));
-  // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus.
-  if (active instanceof HTMLElement && active !== document.body && app.contains(active)) active.focus();
+  if (route !== "today") state.todayDate = null; // leaving Today: it starts on the current date again
+  // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus. Today builds new
+  // nodes: the date control with the same data-keep takes the focus.
+  replaceKeepingFocus(app, route === "profile" ? viewProfile(user) : viewFor(route, user));
   document.title = `${viewLabel(route)} · ${APP_NAME}`;
 }
 

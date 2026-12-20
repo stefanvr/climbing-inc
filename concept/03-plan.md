@@ -176,6 +176,13 @@ Planning may read Program, Schedule and the Catalog
   spans days. An event does not change the schedule.
 - The re-test is a dated event in Planning. Schedule keeps the rule of the
   cycle (every 4 weeks, on Friday).
+- An event may carry the optional marker `retest: true`. The marker says that
+  the event is the re-test, so that Track can tell a re-test date from the
+  text. Only an event carries it, not a note. The event is on one date, with no
+  "until" date, and that date is the weekday of the cycle of Schedule
+  (`retest_day`). The baseline test is not a re-test and has no marker. The
+  interval of the cycle stays a rule of Schedule; the data check does not count
+  weeks.
 
 ### View
 

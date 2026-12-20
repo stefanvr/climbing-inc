@@ -1,8 +1,76 @@
 # Track
 
-Track holds what the climber does and uses in a session. So far one view has
-moved in: Menu, with one fold, Gym routes. Measure, Today, Session and
-Training stay empty.
+Track holds what the climber does and uses in a session. So far two views have
+moved in: Today, read-only, and Menu, with one fold, Gym routes. Measure,
+Session and Training stay empty.
+
+## Today
+
+Today answers one question: what does the plan ask on this date? It shows the
+planned work of one date, read-only. It has no tick, no value field and no
+control that logs. The log comes in a later version; the rows leave room for a
+tick and value fields. Track opens on Today.
+
+- Today is the view `#today` in the group Track. It opens on the current date.
+- Today reads the plan record: Schedule, Program and Planning, and the Catalog.
+  Plan never reads Today.
+
+### Date
+
+- The date bar shows the date as "Sun 20 Dec 2026", with a button "Previous
+  day", a button "Next day" and a button "Today". "Today" returns to the
+  current date. A button keeps the keyboard focus after it is used.
+- The date bar has no date picker. The climber can go to any date, past or
+  future.
+- The browsed date survives a render that comes from another read (the plan or
+  the record ends after Today shows). Leaving Today and coming back starts on
+  the current date.
+
+### Parts
+
+Today shows three parts for a date, in this order: Activity, Habits and Micro
+exercises. Each part has a heading.
+
+- Activity: one row. The kind comes from the weekly routine of the weekday: the
+  row says "Climbing" or "Fitness", and the focus of the rhythm follows. The
+  rhythm of the activity type gives the focus: week A on an odd ISO week, week B
+  on an even one, and the one week of a rhythm that has only week A. A date
+  before the `from` date of the rhythm has no focus. Climbing shows its focus
+  with a capital, as Schedule does; fitness shows its focus text as it is.
+- A weekday without activity says "No activity". A Friday that holds the kind
+  test says "No activity" too, unless the date is a re-test date. A re-test
+  date says "Re-test" as its activity.
+- A re-test date is a date with an event of Planning that carries the marker
+  `retest` (`03-plan.md`, Notes and events).
+- Habits: one row for each habit that is active on the date, in the order of
+  Program. A habit runs every day. A habit row shows the title of the habit's
+  exercise and its dose of that date, when it has one.
+- Micro exercises: one row for each micro exercise that is active on the date
+  and whose side quest has the weekday among its micro exercise days. A row
+  shows the title of the exercise, the name of its side quest and its dose of
+  that date. Two active micro exercises of one side quest are two rows. The
+  order is the order of Program for the side quests and the order of the set
+  for the steps. There is no pick list and no preselection.
+- On a re-test date the exercise that the cycle of Schedule replaces has no
+  micro exercise row, because the re-test replaces it.
+- The dose is the dose of the newest start or dose change on or before the
+  date, shown as Planning shows it: "3 reps", "1 × 30 s", and for the
+  weighted fingerboard "3 reps, 20 mm edge, 10 kg per hand" when the plan
+  fills the edge and the weight. An item without a dose shows none.
+- A part without a row says "No habits." or "No micro exercises.".
+- Planning notes and events do not show on Today. The re-test shows only as the
+  activity.
+- Today shows no rope, no additions, no intensity and no week pick.
+
+### States
+
+- Without a plan record, or with a record that lacks Schedule, Program or
+  Planning, Today says "No Plan data yet." and shows no date bar. While the
+  plan loads, and after a failed read, Today shows its heading only, as the
+  Plan views do.
+- When the plan names an item that the Catalog lacks, Today shows the id of the
+  item in place of its title and writes a console error. It does not break.
+- Today has no horizontal scroll at 375 px and at 320 px, in light and in dark.
 
 ## Menu
 
