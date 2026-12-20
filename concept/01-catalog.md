@@ -56,7 +56,10 @@ the Gym list for climbing gyms.
 - Fitness view: Fitness shows sections in this order: Side quests, Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is its own section, apart from
   the exercise types. Each section folds open and closed. All sections start
-  closed.
+  closed. Inside a section, the exercise cards follow the side quest
+  ladders: the sets in data order, and in each set the exercises in the
+  order of its steps. An exercise on no ladder comes after them, in data
+  order.
 
 ## Gym list
 

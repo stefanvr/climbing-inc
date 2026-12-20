@@ -93,11 +93,21 @@ function fold(title: string, body: El[]): El {
   return el("details", { class: "fold" }, [el("summary", {}, [el("h2", {}, [title])]), ...body]);
 }
 
+// Cards follow the side quest ladders: the sets in data order, each set's steps in order. An exercise on
+// no ladder (a levels set has no steps) comes after them, in data order (C25).
+function ladderOrder(catalog: FitnessCatalog): Exercise[] {
+  const rank = new Map<string, number>();
+  for (const sq of catalog.side_quest_sets) for (const id of sq.steps ?? []) if (!rank.has(id)) rank.set(id, rank.size);
+  const key = (e: Exercise): number => rank.get(e.id) ?? rank.size;
+  return catalog.exercises.map((e, i) => ({ e, i })).sort((a, b) => key(a.e) - key(b.e) || a.i - b.i).map((x) => x.e);
+}
+
 export function renderFitness(catalog: FitnessCatalog): El[] {
   const exercises = byId(catalog.exercises);
+  const ordered = ladderOrder(catalog);
   const out: El[] = [fold("Side quests", [el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises)))])];
   for (const t of EXERCISE_TYPE_ORDER) {
-    const list = catalog.exercises.filter((e) => e.type === t);
+    const list = ordered.filter((e) => e.type === t);
     if (list.length) out.push(fold(EXERCISE_TYPE[t], list.map(exerciseCard)));
   }
   return out;

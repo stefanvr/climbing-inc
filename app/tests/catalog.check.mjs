@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C23, C24 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C23-C25 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -160,8 +160,9 @@ await check("C6", "Fitness shows the sections Side quests, Warm-up, Core, Mobili
   await openAll();
   const secs = await page.locator("#app > details.fold").evaluateAll((ds) => ds.map((d) => ({ title: d.querySelector(":scope > summary > h2").textContent, ids: [...d.querySelectorAll("article.ex")].map((a) => a.id), sets: d.querySelectorAll("li.lcard").length })));
   if (JSON.stringify(secs.map((x) => x.title)) !== JSON.stringify(SECTIONS)) throw new Error(`sections: ${secs.map((x) => x.title)}`);
-  const wantIds = (label) => fitness.exercises.filter((e) => TYPE_LABEL[e.type] === label).map((e) => "ex-" + e.id);
-  for (const x of secs.slice(1)) if (JSON.stringify(x.ids) !== JSON.stringify(wantIds(x.title))) throw new Error(`${x.title}: ${x.ids.length} cards`);
+  // C6 compares the card sets; the order is C25.
+  const wantIds = (label) => fitness.exercises.filter((e) => TYPE_LABEL[e.type] === label).map((e) => "ex-" + e.id).sort();
+  for (const x of secs.slice(1)) if (JSON.stringify([...x.ids].sort()) !== JSON.stringify(wantIds(x.title))) throw new Error(`${x.title}: ${x.ids.length} cards`);
   if (secs[0].sets !== fitness.side_quest_sets.length || secs[0].ids.length) throw new Error(`Side quests: ${secs[0].sets} sets, ${secs[0].ids.length} exercise cards`);
   if (await page.locator("article.ex").count() !== fitness.exercises.length) throw new Error("exercise cards do not match the data");
 });
@@ -279,6 +280,31 @@ await check("C24", "exactly the three slackline exercises show the muted tag Dra
     if (e.draft) { if (c.meta !== TYPE_LABEL[e.type] + " · Draft" || c.tag[0] !== "Draft") throw new Error(`${c.id}: meta "${c.meta}"`); }
     else if (c.meta !== TYPE_LABEL[e.type]) throw new Error(`${c.id}: meta "${c.meta}"`);
   }
+});
+
+// Order of the cards (C25): the literal order of today's data, from the side quest ladders.
+await check("C25", "cards follow the side quest ladders, then the exercises on no ladder in data order; Warm-up keeps the data order", async () => {
+  const WANT = {
+    Core: ["dead-bug", "hollow-hold", "plank"],
+    Mobility: ["deep-squat"],
+    Strength: ["knee-push-ups", "incline-push-ups", "lower-incline-push-ups", "floor-push-ups", "dead-hang", "scapular-pulls", "band-assisted-pull-up", "slow-lowering", "one-pull-up", "fingerboard"],
+    Balance: ["balance-board", "balance-board-squat", "slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping", "one-leg-while-brushing-teeth"],
+  };
+  await open("#fitness");
+  await openAll();
+  const secs = await page.locator("#app > details.fold").evaluateAll((ds) => Object.fromEntries(ds.map((d) => [d.querySelector(":scope > summary > h2").textContent, [...d.querySelectorAll("article.ex")].map((a) => a.id.replace("ex-", ""))])));
+  for (const [k, want] of Object.entries(WANT)) if (JSON.stringify(secs[k]) !== JSON.stringify(want)) throw new Error(`${k}: ${secs[k]}`);
+  const warm = fitness.exercises.filter((e) => e.type === "warmup").map((e) => e.id);
+  if (!warm.length || JSON.stringify(secs["Warm-up"]) !== JSON.stringify(warm)) throw new Error(`Warm-up: ${secs["Warm-up"]}`);
+  // A set with form levels has no steps: it must not crash; its exercises count as on no ladder.
+  const p = await bundlePage();
+  const ids = await p.evaluate(() => {
+    const ex = (id) => ({ id, title: id, type: "core" });
+    const out = window.CatalogView.renderFitness({ exercises: [ex("a"), ex("b"), ex("c")], side_quest_sets: [{ id: "l", title: "L", form: "levels", levels: { beginner: ["b"], intermediate: [], advanced: [] } }, { id: "s", title: "S", form: "ladder", steps: ["c", "a"] }] });
+    return [...out[1].querySelectorAll("article.ex")].map((a) => a.id);
+  });
+  if (JSON.stringify(ids) !== JSON.stringify(["ex-c", "ex-a", "ex-b"])) throw new Error(`fixture order: ${ids}`);
+  await p.close();
 });
 
 // Gyms (C14-C21). The expected order uses the same name rule as the view: case-insensitive.
