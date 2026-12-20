@@ -107,7 +107,7 @@ is the field `schedule` of the plan record. Each table shows no dose.
   Push-up "Wed, Fri, Sun", Pull-up "Wed, Sun" and Grip strength "Fri".
 - **P27** Given the cycle. When Schedule shows, then the sub-heading "Cycle"
   has a table with four rows, label and value: "Every" and "4 weeks";
-  "Day" and "Friday"; "Note" and "Replaces Fingerboard" (the title of the
+  "Day" and "Friday"; "Note" and "Replaces Weighted fingerboard" (the title of the
   Catalog exercise the cycle names); "Review" and "The weekend after the
   re-test". The table has no column heads.
 - **P28** Given a signed-in user who has no plan record, or a record without

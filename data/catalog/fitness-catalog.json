@@ -87,7 +87,7 @@
     },
     {
       "id": "slackline-board-standing",
-      "title": "Slackline board — standing",
+      "title": "Slackline — standing",
       "type": "balance",
       "unit": "seconds",
       "per_side": "leg",
@@ -110,7 +110,7 @@
     },
     {
       "id": "slackline-board-weight-transfer",
-      "title": "Slackline board — weight transfer",
+      "title": "Slackline — weight transfer",
       "type": "balance",
       "unit": "reps",
       "how": "Draft: From a stable stance, shift your weight a little, on purpose, and stay able to recover. Do not go on to stepping until the shifts repeat.",
@@ -130,7 +130,7 @@
     },
     {
       "id": "slackline-board-stepping",
-      "title": "Slackline board — stepping",
+      "title": "Slackline — stepping",
       "type": "balance",
       "unit": "reps",
       "how": "Draft: One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
@@ -172,11 +172,11 @@
     },
     {
       "id": "fingerboard",
-      "title": "Fingerboard",
+      "title": "Weighted fingerboard",
       "type": "strength",
-      "unit": ["seconds", "mm-edge" , "kg"],
+      "unit": ["seconds", "mm-edge", "kg"],
       "per_side": "hand",
-      "how": "Lift weigth with fingerboard. Start clearly below your maximum.",
+      "how": "Lift a weight with the fingerboard. Start clearly below your maximum.",
       "look_at": [
         "Half-crimp grip on an edge of about 20 mm.",
         "A load clearly below your maximum."

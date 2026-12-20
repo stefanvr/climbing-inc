@@ -428,7 +428,7 @@ await check("P27", "Cycle: four rows, Every, Day, Note and Review, no column hea
     if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).cycle)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
   }
   const t = await tableAfter(realUser.page, "Cycle");
-  const want = [["Every", "4 weeks"], ["Day", "Friday"], ["Note", "Replaces Fingerboard"], ["Review", "The weekend after the re-test"]];
+  const want = [["Every", "4 weeks"], ["Day", "Friday"], ["Note", "Replaces Weighted fingerboard"], ["Review", "The weekend after the re-test"]];
   if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`real rows: ${JSON.stringify(t.rows)}`);
 });
 
