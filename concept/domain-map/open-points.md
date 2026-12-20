@@ -14,12 +14,6 @@ it.
 - **Planning is the how.** The map: Program says what, Schedule says when,
   Planning says how (the dose of the warm-up, of the habits and of the micro
   exercises, and the skills and drills to work on). In the implementation:
-  - The warm-up routine has no dose in Planning. A warm-up item shows the
-    suggested dose of its exercise from the Catalog (`03-plan.md`). The map
-    shows the box "Warm-up dose". Program holds no warm-up dose.
-  - A dose change is an activation with a date. The map shows the box "Side
-    quest dose, activations", and the data matches it. The Planning view
-    groups the activations by week (`03-plan.md`).
   - The map shows the box "Skills and drills, entries". Planning entries hold
     the kinds `note` and `event` only. The decision log defers the drill
     entries until the Catalog holds the missing skills.
