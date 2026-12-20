@@ -22,8 +22,16 @@ The checks of Today are:
 - `app/tests/today-log-view.check.mjs`: T17 to T26, T29 and T32 to T35 on a fixture page
   with a fake store, without sign-in, with fixed dates;
 - `app/tests/today-log-rules.check.mjs`: T27 (a key with a dot or a bracket
-  in a field path), T30 and T31, the security rules, on the Firestore
+  in a field path), T30, T31 and T46, the security rules, on the Firestore
   emulator;
+- `app/tests/today-added-data.check.mjs`: T38, T39 and T44, the choices and the
+  merge of added items, without a browser;
+- `app/tests/today-added-view.check.mjs`: T36 to T43, T45 and T47 on a fixture page
+  with a fake store, without sign-in, with fixed dates;
+- `app/tests/today-added.check.mjs`: T37, T42 and T43 on the signed-in page, with
+  both emulators;
+- `app/tests/seed-days.check.mjs`: T48, the seed script of the days, on both
+  emulators;
 - `app/tests/today.check.mjs`: T1, T9 to T11 and T13 on the signed-in page,
   with both emulators, with the `?today=` hook of the app;
 - `app/tests/today-log.check.mjs`: T17, T18, T21, T23, T25 and T26 on the

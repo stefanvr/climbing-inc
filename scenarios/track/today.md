@@ -179,6 +179,82 @@ the Firestore emulator (on the signed-in page). A "day record" is
   can be read, a save keeps the entries that are values (also one with an unknown
   unit), and the console shows an error. No text and no name says "undefined".
 
+## Added items
+
+The added items follow `concept/04-track/today.md` › Added items. The checks use
+the plan data and a current date that the check sets.
+
+- **T36** Given a date up to the current date, with the day loaded. Then Activity
+  ends with "Add activity", Habits with "Add habit" and Micro exercises with "Add
+  micro exercise", also on a date that plans none of their items. While the day
+  loads, the three buttons are disabled. After a failed read, and on a later
+  date, there are none.
+- **T37** Given a date. When the climber presses "Add activity", then a choice lists
+  "Climbing" and "Fitness", except the type that the date plans: Tue 2026-12-22
+  plans Climbing and offers Fitness only; Mon 2026-12-21 and a re-test date offer
+  both. When the climber picks one, then the choice closes and the focus stays
+  on the button. Then the date shows an added activity of that type, ticked,
+  with the mark "Added" and a button "Remove <type>", after the planned row. The
+  page saves at once. An added Climbing has the link "Session".
+- **T38** Given Mon 2026-12-14, which plans no habit. When the climber presses
+  "Add habit", then the choice lists "One leg while brushing teeth", "Plank" and
+  "Deep squat", in the order of Program. When the climber picks "Plank", then
+  Habits show an added "Plank", unticked, with the mark, the button "Remove
+  Plank", the field "Plank (seconds)" and no dose.
+- **T39** Given Mon 2026-12-21. When the climber presses "Add micro exercise", then
+  the choice lists groups in the order of Program: "Balance" with its five
+  steps in the order of the set, "Push-up", "Pull-up" and "Grip strength". The
+  weekday and the activation do not limit it. When the climber picks "Balance
+  board squat", then Micro exercises show an added "Balance board squat" with
+  the note "Balance", unticked, with the mark, a remove button and the field
+  "Balance board squat (reps)". The row has no select and no pick list. An
+  added item of a planned exercise shows the dose of the date, "3 reps" for
+  "Dead hang" on Sun 2026-12-20.
+- **T40** Given Tue 2026-12-22, which plans "Plank". When the climber adds
+  "Plank", then Habits show the planned "Plank", then an added "Plank", after
+  all planned habits. Each has its own tick and its own field: a value in one
+  does not change the other. In the choice the item "Plank" is then disabled, so
+  each item is added once per date. A planned micro exercise added again is a
+  second round in the same way.
+- **T41** Given an added habit or micro exercise. Then it starts unticked. A value
+  ticks it. When the climber unticks it, then the row stays, unticked, with its
+  values. An added activity starts ticked. The tick of an added item saves as
+  that of a planned row, with the same rules of T18.
+- **T42** Given an added item. When the climber presses its remove button, then the
+  item leaves the date with its tick and its values, the page saves at once, and
+  the item is enabled in the choice again. A planned row has no remove button.
+  The remove keeps the other items. The focus goes to the add button of the part.
+  `PROVISIONAL: the focus goes to the add button of the part.`
+- **T43** Given added items with ticks and values. When the page opens again and
+  shows that date, then each added item shows after the planned rows of its part,
+  in the order of adding, with its tick and its values. Another date shows none
+  of them. An added item without a tick and without a value still shows.
+- **T44** Given the model. Then the item key of an added item is
+  `added:activity:{kind}`, `added:habit:{habit}` or
+  `added:exercise:{side quest}:{exercise}`, and the item holds `done`,
+  `exercise`, `values` and `added`. A day record without added items shows as
+  before. A stored item with an `added:` key of an unknown kind is not shown and
+  stays stored.
+- **T45** Given a save of an add or a remove that fails. Then the alert says "Not
+  saved. Check the connection and try again." or "Not saved. Try again later."
+  A failed add shows no row. A failed remove keeps the row. A read of the date waits for the saves of
+  that date. A second press during a save changes nothing.
+- **T46** Given the security rules. Then a day record with added items passes, as
+  the rules check only the keys of the day, the date and the size of `items`.
+  An update that removes one item from `items` passes. The delete of the day
+  record is refused.
+- **T47** Given Today at 375 px and at 320 px, light and dark, with added items in each
+  part and an open choice. Then the page has no horizontal scroll, no title is
+  cut off, and each add button, each option and each remove button is at least
+  44 px high.
+- **T48** Given the seed script for the days and the five days of the old app (13, 15,
+  16, 17 and 18 Dec 2026). When it runs with an email, then the day records of
+  that climber hold the days: an old tick of an item that the plan holds on that
+  date is the tick of its planned item; an old added item that the plan does not
+  hold, or an old tick of an activity type that the plan does not hold, is an
+  added item; an old pick of a slot is the exercise of the added micro exercise.
+  The script writes no day of another climber and refuses an existing day.
+
 ## Day record and rules
 
 - **T30** Given the security rules. Then the signed-in owner reads the days of the
