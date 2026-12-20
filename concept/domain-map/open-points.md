@@ -11,11 +11,6 @@ it.
 
 ### Plan
 
-- **Week picks.** The map leaves week picks out. The decision log defers them
-  until Track moves in (`decisions.md`). Track has moved in: Today, Session,
-  Routes, Training and Menu exist. `data/plan/plan.json` holds no
-  `week_picks`. The Plan scenarios (`scenarios/plan.md`) fail when Planning
-  holds them. Today shows no week pick. Does the deferral stay?
 - **Planning is the how.** The map: Program says what, Schedule says when,
   Planning says how (the dose of the warm-up, of the habits and of the micro
   exercises, and the skills and drills to work on). In the implementation:
