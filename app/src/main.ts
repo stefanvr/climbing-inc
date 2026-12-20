@@ -14,6 +14,8 @@ import { dayStore } from "./today-store";
 import type { DayStore } from "./today-log";
 import { showSession, type SessionInstance } from "./session-view";
 import { sessionStore } from "./session-store";
+import { routeStore } from "./route-log-store";
+import type { RouteDraft, RouteStore } from "./route-log";
 import type { SessionForm, SessionStore } from "./session";
 import { replaceKeepingFocus } from "./keep-focus";
 import { STORED_NEWER, type GymRouteList } from "./gym-routes";
@@ -64,7 +66,8 @@ const state = {
   // The same for Session: its nodes, the session store of the signed-in user, and the unsaved input by date (S13), which lives
   // as long as the app and is not kept for another account.
   session: null as SessionInstance | null,
-  sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm> } | null,
+  // The routes below the session form: their store and their unsaved input by date, with the same life.
+  sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm>; routes: RouteStore; routeDrafts: Map<string, RouteDraft> } | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
@@ -146,11 +149,12 @@ function todayView(user: User): El[] {
 function sessionView(user: User): El[] {
   const p = state.plan, b = state.record;
   if (p === undefined || b === undefined) return [];
-  if (state.sessionStore?.uid !== user.uid) state.sessionStore = { uid: user.uid, store: sessionStore(db, user.uid), drafts: new Map() };
+  if (state.sessionStore?.uid !== user.uid) state.sessionStore = { uid: user.uid, store: sessionStore(db, user.uid), drafts: new Map(), routes: routeStore(db, user.uid), routeDrafts: new Map() };
   const now = today();
   state.session = showSession(state.session, {
     plan: p === "failed" ? null : p, basecamp: b === "failed" ? null : b, gyms: gymList as Gym[], date: state.trackDate ?? now, now,
-    store: state.sessionStore.store, drafts: state.sessionStore.drafts, onDate: (d) => { state.trackDate = d; },
+    store: state.sessionStore.store, drafts: state.sessionStore.drafts,
+    routes: state.sessionStore.routes, routeDrafts: state.sessionStore.routeDrafts, onDate: (d) => { state.trackDate = d; },
   });
   return state.session.kids;
 }
