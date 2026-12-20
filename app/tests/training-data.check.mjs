@@ -133,6 +133,11 @@ await test("N17", "a deleted route leaves a note; a note with no route and no te
   eq(N.unlinkRoute(stored({ routes: "r" }), R1, R1), { kind: "keep" }, "routes that is no list");
   eq(N.unlinkRoute(stored({ routes: [R1, R2], text: "a".repeat(5001) }), R1, R1), { kind: "keep" }, "a text over the limit cannot be written back");
   eq(N.unlinkRoute({ ...stored({ routes: [R1, R2] }), junk: 1 }, R1, R1).rec.junk, undefined, "an unknown key is dropped");
+  const lacking = stored({ routes: [R1, R2] }); delete lacking.created;
+  eq(N.unlinkRoute(lacking, R1, R1), { kind: "keep" }, "a document without created cannot be written back: the rules keep created");
+  eq(N.unlinkRoute(stored({ routes: [R1, R2], created: "yesterday" }), R1, R1), { kind: "keep" }, "a created that is no time");
+  eq(N.unlinkRoute(stored({ routes: [R1, R2], date: "2026-12-21" }), R1, R1), { kind: "keep" }, "a date that is not the date of the id");
+  eq(N.unlinkRoute(stored({ routes: [R1, R2], skill: "s".repeat(101) }), R1, R1), { kind: "keep" }, "a skill over the limit");
 });
 await test("N9", "the messages: a lost connection, another cause, a note that is gone, a failed delete", () => {
   eq(N.describeNoteError("save", { code: "unavailable" }), "Not saved. Check the connection and try again.", "lost");

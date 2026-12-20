@@ -148,10 +148,12 @@ export function applyChanges(stored: unknown, c: NoteChanges, id: string, date: 
 
 // Whether the rules accept the record (the checks that a rule can make; the ids of the catalog are the app's).
 export function storable(rec: Record<string, unknown>): boolean {
-  return typeof rec.id === "string" && typeof rec.date === "string" && typeof rec.text === "string" && rec.text.length <= TEXT_LIMIT
+  return typeof rec.id === "string" && typeof rec.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rec.date) && rec.id.startsWith(`${rec.date}-`)
+    && typeof rec.text === "string" && rec.text.length <= TEXT_LIMIT
     && isTexts(rec.tags) && rec.tags.length <= TAGS_MAX && rec.tags.every((t) => t.length >= 1 && t.length <= TAG_ID_MAX)
-    && isTexts(rec.routes) && rec.routes.length <= ROUTES_MAX && isTexts(rec.chips) && rec.chips.every((c) => (CHIPS as readonly string[]).includes(c))
-    && typeof rec.created === "string" && (rec.skill === null || typeof rec.skill === "string") && (rec.origin === "app" || rec.origin === "auto");
+    && isTexts(rec.routes) && rec.routes.length <= ROUTES_MAX && isTexts(rec.chips) && rec.chips.length <= 2 && rec.chips.every((c) => (CHIPS as readonly string[]).includes(c))
+    && typeof rec.created === "string" && /^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/.test(rec.created) && rec.created.length <= 40
+    && (rec.skill === null || (typeof rec.skill === "string" && rec.skill.length <= 100)) && (rec.origin === "app" || rec.origin === "auto");
 }
 // N17: what a deleted route does to a note of its date: the note keeps its place, loses the route, or goes (no route and no text, as v1).
 // A note that the app cannot write back stays as it is, with the dead route id.
@@ -160,6 +162,8 @@ export function unlinkRoute(stored: unknown, routeId: string, id: string): Unlin
   if (!isObject(stored) || !Array.isArray(stored.routes) || !stored.routes.includes(routeId)) return { kind: "keep" };
   const routes = stored.routes.filter((x) => x !== routeId);
   if (routes.length === 0 && (absent(stored.text) || stored.text === "")) return { kind: "delete" };
+  // The rules keep date, origin, skill and created of the stored document: a document that lacks one of them cannot be written back.
+  if (NOTE_KEYS.some((k) => stored[k] === undefined || (k !== "skill" && stored[k] === null))) return { kind: "keep" };
   const rec = normalised(stored, id, typeof stored.date === "string" ? stored.date : "");
   rec.routes = routes;
   return storable(rec) ? { kind: "set", rec: rec as unknown as StoredNote } : { kind: "keep" };

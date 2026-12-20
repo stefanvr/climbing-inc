@@ -5,6 +5,7 @@
 // later (a plain delete would wait in a queue and land later).
 import { collection, doc, getDocFromServer, getDocsFromServer, query, runTransaction, where, type Firestore } from "firebase/firestore";
 import { orderedRouteStore, type RouteStore, type StoredRoute } from "./route-log";
+import { unlinkRoute } from "./training-notes";
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
@@ -46,10 +47,26 @@ export function routeStore(db: Firestore, uid: string): RouteStore {
         return r;
       }, { maxAttempts: 3 });
     },
-    async remove(_date, id) {
+    // N17: the delete of a route takes the route out of each training note of its date that links it, in the same transaction; a
+    // note with no route and no text goes. A transaction cannot run a query, so the notes of the date come from a read before it,
+    // and the transaction reads each of them again. A note that another device added in between keeps the dead route id, and the
+    // next change of that note drops it.
+    async remove(date, id) {
+      const notes = collection(db, "climbers", uid, "notes");
+      const linked = (await getDocsFromServer(query(notes, where("date", "==", date)))).docs
+        .filter((d) => { const r = (d.data() as { routes?: unknown }).routes; return Array.isArray(r) && r.includes(id); }).map((d) => d.id);
       await runTransaction(db, async (tx) => {
         await tx.get(ref(id)); // the read makes the transaction need a server
+        const writes: (() => void)[] = [];
+        for (const nid of linked) {
+          const snap = await tx.get(doc(notes, nid));
+          if (!snap.exists()) continue;
+          const u = unlinkRoute(snap.data(), id, nid);
+          if (u.kind === "delete") writes.push(() => tx.delete(doc(notes, nid)));
+          else if (u.kind === "set") writes.push(() => tx.set(doc(notes, nid), u.rec));
+        }
         tx.delete(ref(id));
+        for (const w of writes) w();
       }, { maxAttempts: 3 });
     },
     // R4: the walls of the gym route list of the gym: each once, trimmed, in name order.
