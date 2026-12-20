@@ -588,7 +588,12 @@ table.gyms th { vertical-align: middle; }
 .gr .chips { margin: 0 0 12px; }
 .gr .chips + .chips { margin-top: 0; }
 .gr-sum { margin: 12px 0; }
-.gr-grade-pick { max-width: 220px; margin: 0 0 16px; }
+.gr-sum:focus { outline: none; }
+/* The wall and the maximum grade side by side, the wall twice as wide for "Instructiewand" and "Bouldering Wall". */
+.gr-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin: 0 0 16px; }
+.gr-filters select { font-size: 14px; }
+.gr-status { scroll-margin-top: 72px; } /* with the 64px of scroll-padding-top of html: below the sticky bar, 125 px high */
+.gr-import .alert:not(:empty), .gr-import .status-line:not(:empty) { margin: 12px 0 0; }
 .gr .swatch { display: inline-block; flex: none; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
 .gr .swatch.none { background: transparent; border-style: dashed; }
 .gr-l1 { display: flex; align-items: center; gap: 10px; min-width: 0; }

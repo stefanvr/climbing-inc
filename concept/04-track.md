@@ -56,8 +56,10 @@ alone is not a gym route: in v1 it means a logged climb.
   lost connection says "Check the connection and try again." A newer stored
   list says that a newer list is stored. Any other failure says that the list
   was not saved and names no cause. A good import shows the new counts in the
-  status line, closes the import control so that the list is in view, and
-  keeps the keyboard focus in the page (on the import control's heading).
+  status line above the list, closes the import control, brings the status
+  line and the list into view, and puts the keyboard focus on the summary line
+  of the list. A refused import and a failed write show their alert in the
+  import control, where the climber pressed, and keep it in view.
 - The write fails without a server, and then writes nothing: it never waits
   in a queue that lands later. A read that cannot reach the server is a failed
   read, not an empty list.
@@ -86,6 +88,14 @@ alone is not a gym route: in v1 it means a logged climb.
 
 - The fold shows the gym name, the date of the list, and the number of shown
   ropes and boulders. With more than one list, a choice by gym comes first.
+- The top of the fold is short, because a real list has more than a hundred
+  gym routes and a phone shows few: the filters take two lines, and the first
+  gym routes show on the first screen. The kind (Ropes, Boulders) is two
+  chips. The wall and the maximum grade are two select fields side by side,
+  the wall first. The wall has the choice "All". Every wall name of IVY fits
+  at 375 px and at 320 px.
+- Without a list the import control stands on top and open. With a list it
+  stands below the list and starts closed.
 - A render that comes from another read (the record or the plan ends after
   Menu shows) keeps what the climber sees: the pasted text, the filters, the
   state of the import control and the result of an import that ended. Leaving
@@ -95,7 +105,7 @@ alone is not a gym route: in v1 it means a logged climb.
   stays in the stored data.
 - Filters: the kind (ropes or boulders), the wall, and the maximum grade. The
   walls and grades are those of the shown gym routes of the kind. A switch of
-  the kind sets the wall and the grade back to "all" and "any". Ropes use
+  the kind sets the wall and the grade back to "All" and "Any". Ropes use
   French grades and boulders use Font grades; both sort by the grade order
   (4a < 4b < 4c < 5a < 5a+; 5 < 5+ < 6A < 6A+). The rows keep the order of the
   import. A choice of a filter keeps the keyboard focus on that control. When

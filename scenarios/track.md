@@ -36,9 +36,10 @@ real list holds the names of setters.
   fold, "Gym routes". The page shows no fold or placeholder for Warm-up or for
   Skills and drills, and not "comes in a later version".
 - **G3** Given a signed-in climber without a stored list. When Menu shows, then
-  the fold says "No gym route list yet." and shows the import control: a short
-  help text ("Run the bookmarklet on 8a.nu, then paste its text here."), a text
-  area and the button "Import".
+  the fold says "No gym route list yet." and shows the import control, on top
+  and open: a short help text ("Run the bookmarklet on 8a.nu, then paste its
+  text here."), a text area and the button "Import". Given a stored list, then
+  the import control stands below the list and starts closed.
 
 ## Import
 
@@ -48,9 +49,11 @@ real list holds the names of setters.
   <gym name>: <n> ropes and <m> boulders."), and the list shows. After a reload
   the list shows again. A double click on "Import" saves once. A render that
   comes from another read (the plan or the record ends) keeps the pasted text,
-  the filters, the open import control, and the result of an import. After a good import the import control is closed, the
-  status line stays visible, and the focus is on the heading of the import
-  control, not lost.
+  the filters, the open import control, and the result of an import. After a
+  good import the import control is closed, the status line and the list are in
+  view (also when the climber pressed "Import" far down the page), and the
+  focus is on the summary line of the list, not lost. After a refused import
+  the alert is in the import control and in view.
 - **G5** Given a stored list. When the climber imports a text for the same gym,
   then the new list replaces the whole list: a gym route that the new text
   lacks is gone, and one that it holds shows. A list of another gym stays.
@@ -87,10 +90,15 @@ real list holds the names of setters.
 - **G10** Given a gym route with an end date before today. When Menu shows, then
   the row is hidden from the day after its end date, and shown on its end date.
   The stored list still holds it.
-- **G11** Given filters. When the climber chooses Ropes or Boulders, a wall, or
-  a maximum grade, then the list shows the gym routes that fit all three. The
-  walls and the grades are those of the shown gym routes of the kind. The
-  grades are in grade order: 4a < 4b < 4c < 5a < 5a+ and 5 < 5+ < 6A < 6A+. A
+- **G11** Given filters. The kind is two chips, Ropes and Boulders. The wall
+  and the maximum grade are two select fields side by side, "Wall" with "All"
+  first and "Max grade" with "Any" first. At 375 px and at 320 px the fields do
+  not overflow and the longest wall name of IVY ("Instructiewand", "Bouldering
+  Wall") fits. With the real list at 375 x 740 px, below the bar, at least
+  three gym routes show without a scroll. When the climber chooses Ropes or
+  Boulders, a wall, or a maximum grade, then the list shows the gym routes
+  that fit all three. The walls and the grades are those of the shown gym
+  routes of the kind. The grades are in grade order: 4a < 4b < 4c < 5a < 5a+ and 5 < 5+ < 6A < 6A+. A
   switch of the kind sets the wall and the grade back to "All" and "Any". The
   control that the climber used keeps the focus (kind, wall, maximum grade,
   gym). When the filters match nothing, the list says "No gym routes match the

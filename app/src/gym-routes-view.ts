@@ -63,7 +63,9 @@ export interface MenuOptions {
   clock?: () => Date; // the time of now, for the check of the import date; the real time when absent
 }
 
-// The fold Gym routes: the import control, the choice of gym, the filters and the rows.
+// The fold Gym routes: the choice of gym, the filters, the rows and the import control. Without a list the import
+// control stands on top and open; with a list it stands below the list, so that the filters and the first rows
+// come first on a phone.
 function gymRoutesBody(o: MenuOptions): El[] {
   let lists = [...o.lists];
   let gym: string | null = lists[0]?.gym ?? null;
@@ -78,10 +80,14 @@ function gymRoutesBody(o: MenuOptions): El[] {
   const empty = el("p", { class: "empty gr-empty" }, ["No gym route list yet."]);
   const pick = el("div", { class: "field gr-pick" });
   const body = el("div", { class: "gr-body" });
+  const slotTop = el("div", {}), slotBottom = el("div", {}); // the import control moves between them
 
-  // The import control. The alert and the status line stay in the page, so a screen reader announces their text.
+  // The import control. The alert and the status lines stay in the page, so a screen reader announces their text.
+  // The alert and the line "Saving the list…" are in the control, where the climber pressed. The result of a good
+  // import is the status line above the list, where the list shows.
   const alertEl = el("div", { class: "alert gr-alert", role: "alert" });
   const statusEl = el("p", { class: "status-line gr-status", role: "status" });
+  const savingEl = el("p", { class: "status-line gr-saving", role: "status" });
   const text = el("textarea", { id: "gr-text", rows: "4", spellcheck: "false", autocomplete: "off" }) as HTMLTextAreaElement;
   const button = el("button", { type: "button" }, ["Import"]) as HTMLButtonElement;
   const panel = el("details", { class: "dr gr-import" }, [
@@ -90,8 +96,11 @@ function gymRoutesBody(o: MenuOptions): El[] {
       el("p", { class: "hint" }, [`Run the bookmarklet on 8a.nu, then paste its text here. An import replaces the whole list of that gym. A list holds up to ${MAX_GYM_ROUTES} gym routes.`]),
       el("div", { class: "field" }, [el("label", { for: "gr-text" }, ["Pasted gym route list"]), text]),
       el("div", { class: "actions" }, [button]),
+      savingEl,
+      alertEl,
     ]),
   ]) as HTMLDetailsElement;
+  const placePanel = (): void => { (lists.length ? slotBottom : slotTop).append(panel); };
 
   // `focus` names the control that the climber used; its new copy takes the focus, so the focus never falls back to the page.
   function renderBody(focus?: () => HTMLElement | null): void {
@@ -114,17 +123,19 @@ function gymRoutesBody(o: MenuOptions): El[] {
       return b;
     };
     const kindRow = el("div", { class: "chips gr-kind", role: "group", "aria-label": "Kind" }, (["rope", "boulder"] as Kind[]).map((k) => chip(KIND_LABEL[k], k === kind, () => { kind = k; wall = null; maxGrade = null; renderBody(() => body.querySelector('.gr-kind [aria-pressed="true"]')); })));
-    const wallRow = el("div", { class: "chips gr-walls", role: "group", "aria-label": "Wall" }, [
-      chip("All", wall === null, () => { wall = null; renderBody(() => body.querySelector('.gr-walls [aria-pressed="true"]')); }),
-      ...walls.map((w) => chip(w, wall === w, () => { wall = w; renderBody(() => body.querySelector('.gr-walls [aria-pressed="true"]')); })),
-    ]);
+    const wallSelect = el("select", { id: "gr-wall" }, [el("option", { value: "" }, ["All"]), ...walls.map((w) => el("option", { value: w }, [w]))]) as HTMLSelectElement;
+    wallSelect.value = wall ?? "";
+    wallSelect.onchange = () => { wall = wallSelect.value || null; renderBody(() => body.querySelector("#gr-wall")); };
     const select = el("select", { id: "gr-grade" }, [el("option", { value: "" }, ["Any"]), ...grades.map((g) => el("option", { value: g }, [g]))]) as HTMLSelectElement;
     select.value = maxGrade ?? "";
     select.onchange = () => { maxGrade = select.value || null; renderBody(() => body.querySelector('#gr-grade')); };
     body.replaceChildren(
-      el("p", { class: "meta gr-sum" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]),
-      kindRow, wallRow,
-      el("div", { class: "field gr-grade-pick" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
+      el("p", { class: "meta gr-sum", tabindex: "-1" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]),
+      kindRow,
+      el("div", { class: "gr-filters" }, [
+        el("div", { class: "field" }, [el("label", { for: "gr-wall" }, ["Wall"]), wallSelect]),
+        el("div", { class: "field" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
+      ]),
       visible.length ? el("div", { class: "gr-rows" }, visible.map(row)) : el("p", { class: "empty gr-none" }, ["No gym routes match the filters."]),
     );
     focus?.()?.focus();
@@ -142,17 +153,18 @@ function gymRoutesBody(o: MenuOptions): El[] {
     alertEl.replaceChildren();
     statusEl.textContent = "";
     const r = parseImport(text.value, o.gyms, lists, (o.clock ?? (() => new Date()))());
-    if (!r.ok) { alertEl.append(el("p", {}, [r.reason])); return; }
+    if (!r.ok) { alertEl.append(el("p", {}, [r.reason])); alertEl.scrollIntoView?.({ block: "nearest" }); return; }
     button.disabled = true;
-    statusEl.textContent = "Saving the list…";
+    savingEl.textContent = "Saving the list…";
     try {
       await o.save(r.list);
     } catch (e) {
       console.error("Saving the gym route list failed:", e);
-      statusEl.textContent = "";
       alertEl.append(el("p", {}, [describeSaveError(e)]));
+      alertEl.scrollIntoView?.({ block: "nearest" });
       return;
     } finally {
+      savingEl.textContent = "";
       button.disabled = false;
     }
     lists = lists.some((l) => l.gym === r.list.gym) ? lists.map((l) => (l.gym === r.list.gym ? r.list : l)) : [...lists, r.list];
@@ -164,16 +176,21 @@ function gymRoutesBody(o: MenuOptions): El[] {
     const hidden = r.list.gym_routes.length - shown.length;
     statusEl.textContent = `Imported ${gymName(o.gyms, r.list.gym)}: ${plural(ropes, "rope", "ropes")} and ${plural(shown.length - ropes, "boulder", "boulders")}${hidden ? ` (${hidden} hidden after their end date)` : ""}.`;
     renderPick();
+    placePanel(); // a list exists now: the control stands below it
     renderBody();
-    panel.open = false; // the list is in view; the status line stays
-    panel.querySelector("summary")?.focus(); // the button is hidden now: the focus goes to the panel summary
+    panel.open = false;
+    // The button is hidden now. The climber may have pressed it far down the page: the status line and the list come
+    // into view, and the focus goes to the summary line of the list (not to the control below it).
+    body.querySelector<HTMLElement>(".gr-sum")?.focus({ preventScroll: true });
+    statusEl.scrollIntoView?.({ block: "start" });
   };
 
   if (lists.length) { kind = defaultKind(lists[0]); }
   panel.open = lists.length === 0;
+  placePanel();
   renderPick();
   renderBody();
-  return [empty, panel, alertEl, statusEl, pick, body];
+  return [empty, slotTop, statusEl, pick, body, slotBottom];
 }
 
 function fold(title: string, body: El[]): El {

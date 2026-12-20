@@ -146,18 +146,19 @@ await check("G10", "a gym route hides from the day after its end date, shows on 
 await check("G11", "filters: kind, wall and maximum grade, in grade order; a switch of the kind resets the others", async () => {
   const { p, context } = await view([IVY]);
   eq(await p.locator("#gr-grade option").allTextContents(), ["Any", "3", "4c", "5a", "5a+", "6a", "6b+"], "rope grades");
-  eq(await p.locator(".gr-walls button").allTextContents(), ["All", "Sharmawand", "20m Wand", "Dak"], "rope walls");
-  await p.locator(".gr-walls button", { hasText: "20m Wand" }).click();
+  eq(await p.locator("#gr-wall option").allTextContents(), ["All", "Sharmawand", "20m Wand", "Dak"], "rope walls");
+  eq(await p.locator("#gr-wall").inputValue(), "", "wall starts on All");
+  await p.locator("#gr-wall").selectOption({ label: "20m Wand" });
   eq(await rows(p), ["Test Charlie", "Test Delta"], "wall");
   await p.locator("#gr-grade").selectOption({ label: "5a" });
   eq(await rows(p), ["Test Delta"], "wall and grade");
-  eq(await pressed(p, ".gr-walls"), ["20m Wand"], "wall pressed");
-  await p.locator(".gr-walls button", { hasText: "All" }).click();
+  eq(await p.locator("#gr-wall").inputValue(), "20m Wand", "wall chosen");
+  await p.locator("#gr-wall").selectOption({ label: "All" });
   eq(await rows(p), ["Test Alpha", "Test Delta", "Test Golf"], "grade only, up to 5a");
   eq(await p.locator("#gr-grade").inputValue(), "5a", "grade stays on a wall switch");
   await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
   eq(await pressed(p, ".gr-kind"), ["Boulders"], "kind");
-  eq(await pressed(p, ".gr-walls"), ["All"], "wall reset");
+  eq(await p.locator("#gr-wall").inputValue(), "", "wall reset");
   eq(await p.locator("#gr-grade").inputValue(), "", "grade reset");
   eq(await p.locator("#gr-grade option").allTextContents(), ["Any", "5", "5+", "6A", "6B"], "boulder grades");
   eq(await rows(p), ["Test Hotel", "Test India", "Test Juliet", "<b>Test</b> & <img src=x onerror=alert(1)>"], "boulders in import order");
@@ -170,9 +171,9 @@ const active = (p) => p.evaluate(() => { const a = document.activeElement; retur
 
 await check("G11", "the focus stays on the control that the climber used: kind, wall, maximum grade and gym", async () => {
   const { p, context } = await view([IVY, OTHER]);
-  await p.locator(".gr-walls button", { hasText: "Dak" }).focus();
-  await p.keyboard.press("Enter");
-  eq(await active(p), "BUTTON:Dak", "wall chip");
+  await p.locator("#gr-wall").focus();
+  await p.locator("#gr-wall").selectOption({ label: "Dak" });
+  eq((await active(p)).split(":")[0], "SELECT#gr-wall", "wall select");
   await p.locator("#gr-grade").focus();
   await p.locator("#gr-grade").selectOption({ label: "6a" });
   eq((await active(p)).split(":")[0], "SELECT#gr-grade", "grade select");
@@ -187,7 +188,7 @@ await check("G11", "the focus stays on the control that the climber used: kind, 
 
 await check("G11", "a filter that matches nothing shows \"No gym routes match the filters.\" and no rows", async () => {
   const { p, context } = await view([IVY]);
-  await p.locator(".gr-walls button", { hasText: "Sharmawand" }).click();
+  await p.locator("#gr-wall").selectOption({ label: "Sharmawand" });
   await p.locator("#gr-grade").selectOption({ label: "3" });
   eq(await rows(p), [], "rows");
   if (!(await text(p)).includes("No gym routes match the filters.")) throw new Error(await text(p));
@@ -196,7 +197,7 @@ await check("G11", "a filter that matches nothing shows \"No gym routes match th
   await context.close();
 });
 
-await check("G4", "after a good import the import panel closes, the status stays visible, and the focus is on the panel summary", async () => {
+await check("G4", "after a good import the import panel closes, the status stays visible, and the focus is on the summary line of the list", async () => {
   const { p, context } = await view([IVY]);
   await p.locator("details.gr-import > summary").click();
   await p.locator("#gr-text").fill(fixtureText);
@@ -205,7 +206,8 @@ await check("G4", "after a good import the import panel closes, the status stays
   await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
   eq(await p.locator("details.gr-import").evaluate((d) => d.open), false, "panel open");
   if (!(await p.locator(".gr-status").isVisible())) throw new Error("status hidden");
-  eq((await active(p)).split(":")[0], "SUMMARY", "focus");
+  eq((await active(p)).split(":")[0], "P", "focus");
+  eq(await p.evaluate(() => document.activeElement.classList.contains("gr-sum")), true, "focus is on the summary line");
   await context.close();
 });
 
@@ -369,6 +371,111 @@ await check("G19", "Menu has no horizontal scroll at 375 px and 320 px, with the
   }
 });
 
+// ---- The top of the fold (point 2: only two gym routes showed on a phone), the import card, and what must stay in view.
+const WALLS = ["Sharmawand", "20m Wand", "1450 Wand", "Dak", "Instructiewand"]; // the real wall names of IVY
+const BOULDER_WALL = "Bouldering Wall";
+// A made-up list with the shape of the real one: n ropes on the five real walls and 10 boulders on one wall.
+const bigData = (n) => {
+  const d = structuredClone(fixture);
+  d.routes = [
+    ...Array.from({ length: n }, (_, i) => ({ ...fixture.routes[0], id: 5000 + i, name: `Rope ${i + 1}`, wall: WALLS[i % 5], expires_at: "2027-02-24T09:37:12Z", grade: ["4a", "5a", "6a", "6b+"][i % 4] })),
+    ...Array.from({ length: 10 }, (_, i) => ({ ...fixture.routes[7], id: 6000 + i, name: `Boulder ${i + 1}`, wall: BOULDER_WALL, expires_at: "2027-02-24T09:37:12Z" })),
+  ];
+  return d;
+};
+const BIG = listOf(bigData(113));
+const BAR = 125; // the height of the sticky bar of the app at 375 px (measured on the real bar); the fixture page has none
+const spacer = (p) => p.evaluate((h) => { const d = document.createElement("div"); d.style.height = h + "px"; document.body.prepend(d); }, BAR);
+const box = (p, sel) => p.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+// The page scrolls smoothly: wait until the scroll position stays the same for a few frames.
+const settle = (p) => p.evaluate(() => new Promise((done) => { let last = -1, n = 0; const tick = () => { if (scrollY === last) { if (++n >= 6) return done(); } else { n = 0; last = scrollY; } requestAnimationFrame(tick); }; tick(); }));
+const inView = async (p, sel) => { const r = await box(p, sel); const h = await p.evaluate(() => window.innerHeight); return r.top >= 0 && r.bottom <= h; };
+
+await check("G11", "the kind stays two chips; the wall and the maximum grade are two select fields side by side, with the real wall names, at 375 and 320 px", async () => {
+  for (const width of [375, 320]) {
+    const { p, context } = await view([BIG], "2026-12-20", { viewport: { width, height: 740 } });
+    eq(await p.locator(".gr-kind button").allTextContents(), ["Ropes", "Boulders"], "kind chips");
+    eq(await p.locator("#gr-wall option").allTextContents(), ["All", ...WALLS], "wall options");
+    eq(await p.locator("#gr-wall").evaluate((e) => e.tagName), "SELECT", "wall control");
+    eq([await p.getByLabel("Wall", { exact: true }).count(), await p.getByLabel("Max grade", { exact: true }).count()], [1, 1], "labels");
+    const w = await box(p, "#gr-wall"), g = await box(p, "#gr-grade");
+    if (Math.abs(w.top - g.top) > 1 || w.right > g.left) throw new Error(`not side by side at ${width}: ${JSON.stringify([w, g])}`);
+    if (w.bottom - w.top < 44 || g.bottom - g.top < 44) throw new Error("a select is smaller than 44 px");
+    const fit = (sel) => p.locator(sel).evaluate((s) => { const cs = getComputedStyle(s); const c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const widest = Math.max(...[...s.options].map((o) => c.measureText(o.textContent).width)); return { widest: Math.round(widest), room: Math.round(s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24) }; });
+    for (const [kind, sel] of [["Ropes", "#gr-wall"], ["Boulders", "#gr-wall"], ["Boulders", "#gr-grade"], ["Ropes", "#gr-grade"]]) {
+      await p.locator(".gr-kind button", { hasText: kind }).click();
+      const f = await fit(sel);
+      if (f.widest > f.room) throw new Error(`${kind} ${sel} at ${width}: the longest option (${f.widest}px) does not fit (${f.room}px)`);
+    }
+    eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, `overflow at ${width}`);
+    await context.close();
+  }
+});
+
+await check("G11", "with the real shape of the list at 375 x 740 and the bar above, the first row starts above the fold and at least three rows show", async () => {
+  const { p, context } = await view([BIG]);
+  await spacer(p);
+  const r = await p.evaluate(() => { const h = window.innerHeight; const rs = [...document.querySelectorAll(".gr-rows > details")].map((d) => d.getBoundingClientRect()); return { first: Math.round(rs[0].top), full: rs.filter((x) => x.bottom <= h).length }; });
+  if (r.first >= 740 - 70 || r.full < 3) throw new Error(`first row at ${r.first}px, ${r.full} rows show`);
+  await context.close();
+});
+
+await check("G3", "without a list the import card stands on top and open; with a list it stands below the list and closed", async () => {
+  const none = await view([]);
+  eq(await none.p.locator("details.gr-import").evaluate((d) => d.open), true, "open without list");
+  eq(await none.p.evaluate(() => { const a = document.querySelector("details.gr-import"), b = document.querySelector(".gr-empty"); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) || !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "both in the page");
+  await none.context.close();
+  const { p, context } = await view([IVY]);
+  eq(await p.locator("details.gr-import").evaluate((d) => d.open), false, "closed with a list");
+  const order = await p.evaluate(() => { const card = document.querySelector("details.gr-import"); const rows = document.querySelector(".gr-rows"); const sum = document.querySelector(".gr-sum"); return { afterRows: !!(rows.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING), afterSum: !!(sum.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+  eq(order, { afterRows: true, afterSum: true }, "the card follows the list");
+  await context.close();
+  // A first import moves the card from the top to below the list.
+  const first = await view([]);
+  await paste(first.p, fixtureText);
+  await first.p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
+  eq(await first.p.evaluate(() => { const card = document.querySelector("details.gr-import"); return !!(document.querySelector(".gr-rows").compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "below after the first import");
+  await first.context.close();
+});
+
+await check("G4", "pressed at the bottom of a long list, a good import leaves the status, the summary line and the first rows in view, with the focus on the summary line", async () => {
+  const { p, context } = await view([BIG]);
+  await spacer(p);
+  const d = structuredClone(fixture);
+  d.extracted_at = "2026-12-20T09:00:00Z";
+  await p.locator("details.gr-import > summary").click();
+  await p.locator("#gr-text").fill(JSON.stringify(d));
+  await p.locator("details.gr-import").scrollIntoViewIfNeeded();
+  await p.getByRole("button", { name: "Import", exact: true }).scrollIntoViewIfNeeded();
+  if ((await p.evaluate(() => window.scrollY)) < 1000) throw new Error("the page did not scroll down to the card");
+  await p.getByRole("button", { name: "Import", exact: true }).click();
+  await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
+  await p.waitForFunction(() => document.activeElement?.classList.contains("gr-sum"));
+  await settle(p);
+  for (const sel of [".gr-status", ".gr-sum"]) {
+    const r = await box(p, sel);
+    if (r.top < BAR || r.bottom > 740) throw new Error(`${sel} is out of view or under the bar: ${JSON.stringify(r)}`);
+  }
+  const first = await box(p, ".gr-rows > details");
+  if (first.top > 740) throw new Error("the list is not in view");
+  await context.close();
+});
+
+await check("G6", "pressed at the bottom of a long list, a refused import shows its alert at the card, in view", async () => {
+  const { p, context } = await view([BIG]);
+  await spacer(p);
+  await p.locator("details.gr-import > summary").click();
+  await p.locator("#gr-text").fill("not json");
+  await p.getByRole("button", { name: "Import", exact: true }).scrollIntoViewIfNeeded();
+  await p.getByRole("button", { name: "Import", exact: true }).click();
+  await p.locator(".gr-alert", { hasText: "not JSON" }).waitFor({ timeout: 5000 });
+  await settle(p);
+  const r = await box(p, ".gr-alert");
+  if (r.top < BAR || r.bottom > 741) throw new Error(`the alert is out of view: ${JSON.stringify(r)}`);
+  eq(await p.locator("details.gr-import .gr-alert").count(), 1, "the alert is in the import card");
+  await context.close();
+});
+
 await check("G6", "an import date more than a day after the clock is refused with a plain message; the clock is the one the page gets", async () => {
   const { p, context } = await view([]);
   await paste(p, JSON.stringify({ ...fixture, extracted_at: "2026-12-22T00:00:00Z" }));
@@ -382,7 +489,7 @@ await check("G8", "a failed write names its cause: the connection, a newer store
   const text = async (fail) => {
     await p.evaluate((f) => { window.__fail = f; document.querySelector(".gr-alert").replaceChildren(); }, fail);
     await paste(p, fixtureText);
-    await p.waitForFunction(() => document.querySelector(".gr-alert")?.textContent && !document.querySelector(".gr-status")?.textContent.startsWith("Saving"));
+    await p.waitForFunction(() => document.querySelector(".gr-alert")?.textContent && !document.querySelector(".gr-saving")?.textContent);
     return (await p.locator(".gr-alert").innerText()).trim();
   };
   const conn = await text({ code: "unavailable" });
@@ -399,17 +506,17 @@ await check("G8", "a failed write names its cause: the connection, a newer store
 
 // F3: another read ends and main.ts renders the page again. The Menu view called again with the same lists keeps its state.
 await check("G4", "a render that comes from another read keeps the pasted text, the filters, the open card and the result of an import", async () => {
-  const { p, context } = await view([IVY]);
+  const { p, context } = await view([BIG]);
   const again = (fresh) => p.evaluate((f) => { window.__o.lists = f ? [...window.__o.lists] : window.__o.lists; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); return null; }, fresh);
   await p.evaluate(() => { const a = document.getElementById("app"); window.__h = a.firstChild; });
   // The helper `view` does not keep its options: rebuild them as main.ts would, with the same array every time.
-  await p.evaluate(([l, g]) => { window.__o = { lists: l, gyms: g, now: "2026-12-20", clock: () => new Date("2026-12-20T12:00:00Z"), save: async (x) => { await new Promise((r) => setTimeout(r, window.__delay)); window.__saves.push(x); } }; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); }, [[IVY], gyms]);
-  await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+  await p.evaluate(([l, g]) => { window.__o = { lists: l, gyms: g, now: "2026-12-20", clock: () => new Date("2026-12-20T12:00:00Z"), save: async (x) => { await new Promise((r) => setTimeout(r, window.__delay)); window.__saves.push(x); } }; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); }, [[BIG], gyms]);
+  await p.locator("#gr-wall").selectOption({ label: "Dak" });
   await p.locator("details.gr-import > summary").click();
   await p.locator("#gr-text").fill("half pasted text");
   await again(false);
   eq(await p.locator("#gr-text").inputValue(), "half pasted text", "pasted text after a render");
-  eq(await pressed(p, ".gr-kind"), ["Boulders"], "kind after a render");
+  eq(await p.locator("#gr-wall").inputValue(), "Dak", "wall after a render");
   eq(await p.locator("details.gr-import").evaluate((d) => d.open), true, "card stays open");
   // A render while a save runs, and after it ends: the result is in the page that shows.
   await p.evaluate(() => { window.__delay = 400; });
