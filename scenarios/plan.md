@@ -192,15 +192,16 @@ P33 to P38 also run on a fixture page without sign-in
   that changes it.
 - **P48** Given drill entries. When Planning shows a week with a drill entry,
   then the card holds, after the table, the group "Drills": one item line per
-  item of the drill entries of the week, in date order (an entry without a
-  date counts as its week; the same date keeps data order), each as "<Training
-  catalog title> (<id>)", then the text of the entries, once each, with a
-  capital first letter and a final period. A week with only drill entries has a
-  card with the group and no table. A week without a drill entry has no group.
+  item of the drill entries of the week, in data order, entry by entry, each as
+  "<Training catalog title> (<id>)", then the text of the entries, once each,
+  with a capital first letter and a final period. An entry with no items shows
+  only its text. A week with only drill entries has a card with the group and no
+  table. A week without a drill entry has no group.
   Example: the week of Mon 7 Dec shows "Silent feet (FOOT-001)", "Watch your feet
   (FOOT-002)", then "Done before the plan."; the week of Mon 14 Dec shows its
   table, then the four items of its two entries, from "Edging (inside and outside edge) (FOOT-005)".
-  `PROVISIONAL: the group name "Drills".`
+  `PROVISIONAL: the group name "Drills"; two entries with equal texts each show
+  their own text.`
 - **P45** Given a warm-up dose change in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
@@ -296,13 +297,17 @@ P33 to P38 also run on a fixture page without sign-in
   them). `reps` defaults to 1 when absent. Example: `{ "reps": 3 }` for the
   weighted fingerboard passes, and so does `{ "reps": 3, "edge_mm": 20, "kg": 10 }`.
 - **P47** Given the drill entries of `planning.entries` and the Training catalog.
-  When the data check reads them, then it fails when `week` is not a date or
-  is not a Monday, when `date` is set and is not a date inside that week, when
-  `items` is not a list or is empty, when an item has no id, when an item id is
-  not a skill or a drill of the Training catalog, when an item holds a field
-  other than `id` (such as `title`), and when `text` is set and is empty. The
-  ids are unique with the other entries. `PROVISIONAL: the empty items list
-  fails; no check for a repeated item id.`
+  When the data check reads them, then it fails when `week` is missing, is not
+  a date or is not a Monday, when `items` is present and is not a list, when an
+  item has no id, when an item id is not a skill or a drill of the Training
+  catalog, when an item holds a field other than `id` (such as `title`), when
+  `text` is set and is empty, when the entry has no items and no text, and when
+  an entry holds a field other than `id`, `kind`, `week`, `items` and `text`
+  (such as `date`). An empty or absent `items` list passes when `text` is set.
+  The ids are unique with the other entries. The check fails when one week
+  holds the same item id more than once, across all the drill entries of the
+  week. `PROVISIONAL: the date field is removed; the week alone places the
+  entry.`
 - **P46** Given the list `warmup_doses` of `planning`. When the data check
   reads it, then it is optional; when present it must be a list (an empty list
   passes). It fails when an entry has no date or a date that is not a date
@@ -318,8 +323,8 @@ P33 to P38 also run on a fixture page without sign-in
 - **P42** Given `data/plan/plan.json`. When the data check reads it, then
   `planning` holds the 8 starts of the example data (the weighted fingerboard
   start with the dose `{ "reps": 3 }`), 1 note, 5 events and 3 drill entries, and no week picks.
-  The drill entries are `2026-12-13-before-plan` (week 2026-12-07, date
-  2026-12-13, FOOT-001, FOOT-002, text "Done before the plan"),
+  The drill entries are `2026-12-13-before-plan` (week 2026-12-07,
+  FOOT-001, FOOT-002, text "Done before the plan"),
   `2026-12-15-drills` (week 2026-12-14, FOOT-005, MOV-002) and
   `2026-12-17-drills` (week 2026-12-14, BODY-001, MOV-003). The re-test is the event "Re-test, in place of the weighted
   fingerboard" on Friday 2027-01-29, and Schedule keeps the rule (every 4 weeks, on Friday).

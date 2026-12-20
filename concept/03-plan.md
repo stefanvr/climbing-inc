@@ -217,16 +217,20 @@ Planning may read Program, Schedule, the Catalog
 ### Drill entries
 
 - A drill entry plans the skills and drills of a week. It is an entry of the
-  list `entries` with an id, the kind `drills`, a `week`, an optional `date`,
+  list `entries` with an id, the kind `drills`, a required `week`, optional
   `items` and an optional `text`. `PROVISIONAL: this data shape is a default of
   the director.`
-- `week` is the Monday of its week. `date`, when set, is a date inside that
-  week. The week places the entry; the date only orders it.
+- `week` is the Monday of its week. The week alone places the entry. The data
+  has no field `date`. `PROVISIONAL: the date field is removed; the week alone
+  places the entry.`
 - `items` is a list of items, each with the `id` of a skill or a drill of the
-  Training catalog, and nothing else. Titles come from the Training catalog.
-  An id that the Training catalog lacks is invalid, like an unknown exercise in
-  an activation.
-- `text` is a short remark, such as "Done before the plan".
+  Training catalog, and nothing else. The list may be empty or absent. Titles
+  come from the Training catalog. An id that the Training catalog lacks is
+  invalid, like an unknown exercise in an activation.
+- `text` is a short remark, such as "Done before the plan". An entry with no
+  items needs a text, because an entry with neither says nothing.
+- A drill is added once: in one week, an item id appears at most once across
+  all the drill entries of the week.
 - A skill or a drill that is not in the Training catalog yet gets no entry. It
   moves in when its skill reaches the Training catalog. The weekly "Up next" part
   stays deferred.
@@ -258,12 +262,13 @@ Planning may read Program, Schedule, the Catalog
   (warm-up)" with no final period. The title is the title of the exercise of the
   item. `PROVISIONAL: the warm-up row ends with no period, as an action.`
 - After the table, a card shows the group "Drills" when its week has a drill
-  entry. The group lists the items of the drill entries of the week, in date
-  order (an entry without a date counts as its week), each as "<Training
-  catalog title> (<id>)", then the text of the entries, once each. A text starts
-  with a capital letter and ends with a period. A week that has only drill
-  entries gets a card with the group and no table. `PROVISIONAL: the group
-  name "Drills" is a default of the director.`
+  entry. The group lists the items of the drill entries of the week, in data
+  order, entry by entry, each as "<Training catalog title> (<id>)", then the
+  text of the entries, once each. An entry with no items shows only its text. A
+  text starts with a capital letter and ends with a period. A week that has only
+  drill entries gets a card with the group and no table. `PROVISIONAL: the group
+  name "Drills" is a default of the director; two entries with equal texts each
+  show their own text.`
 - The card of the week of the current date carries a small "this week" tag
   and `aria-current="date"`.
 - Without Planning data the view shows "No Planning data yet."
