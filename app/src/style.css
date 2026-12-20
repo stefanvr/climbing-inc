@@ -603,3 +603,10 @@ table.gyms th { vertical-align: middle; }
 .gr-rows details.dr > summary > .dr-short { padding-left: 24px; }
 .gr dl.facts dd .swatch { vertical-align: -1px; }
 .gr-import .dr-desc .hint { margin: 0 0 12px; }
+
+/* Today (scenarios/track.md, T1 to T16): a row is a list item that wraps; a tick and value fields join it later. */
+.daynav.t-nav { flex-wrap: wrap; }
+.daynav.t-nav .datepick { flex: 1 1 120px; }
+.ticks .t-item { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; padding: 10px 12px; overflow-wrap: anywhere; }
+.ticks .t-note { color: var(--muted); font-size: 0.9em; }
+.ticks .t-dose { flex: 0 1 auto; margin-left: 12px; padding: 10px 0; font: 500 14px var(--mono); }
