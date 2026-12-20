@@ -11,12 +11,7 @@ it.
 
 ### Plan
 
-- **Planning is the how.** The map: Program says what, Schedule says when,
-  Planning says how (the dose of the warm-up, of the habits and of the micro
-  exercises, and the skills and drills to work on). In the implementation:
-  - The map shows the box "Skills and drills, entries". Planning entries hold
-    the kinds `note` and `event` only. The decision log defers the drill
-    entries until the Catalog holds the missing skills.
+No open points.
 
 ### Track
 

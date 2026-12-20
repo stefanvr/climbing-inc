@@ -121,8 +121,9 @@ Program never reads Schedule. Schedule never reads Planning.
 Planning says how the program is carried out, with the dated starts, dose
 changes and stops and their doses. It shows the dated items of the plan as a
 timeline, read-only. Dependencies go one way:
-Planning may read Program, Schedule and the Catalog
-(`data/catalog/fitness-catalog.json`). Program and Schedule never read Planning.
+Planning may read Program, Schedule, the Catalog
+(`data/catalog/fitness-catalog.json`) and the Training catalog
+(`data/catalog/training-catalog.json`). Program and Schedule never read Planning.
 
 - Planning is the field `planning` of the plan record, with the lists
   `activations`, `entries` and `warmup_doses`. It is read-only in the app, like the rest of
@@ -195,7 +196,8 @@ Planning may read Program, Schedule and the Catalog
 
 ### Notes and events
 
-- The list `entries` holds planning notes and events, each with an id, a kind
+- The list `entries` holds planning notes, events and drill entries (see Drill
+  entries). A note or an event has an id, a kind
   (`note` or `event`), a "from" date, an optional "until" date, and a text.
   "Until" is not before "from".
 - A planning note explains a deviation, such as "Holiday minimum: 2 climbing
@@ -214,12 +216,30 @@ Planning may read Program, Schedule and the Catalog
   interval of the cycle stays a rule of Schedule; the data check does not count
   weeks.
 
+### Drill entries
+
+- A drill entry plans the skills and drills of a week. It is an entry of the
+  list `entries` with an id, the kind `drills`, a `week`, an optional `date`,
+  `items` and an optional `text`. `PROVISIONAL: this data shape is a default of
+  the director.`
+- `week` is the Monday of its week. `date`, when set, is a date inside that
+  week. The week places the entry; the date only orders it.
+- `items` is a list of items, each with the `id` of a skill or a drill of the
+  Training catalog, and nothing else. Titles come from the Training catalog.
+  An id that the Training catalog lacks is invalid, like an unknown exercise in
+  an activation.
+- `text` is a short remark, such as "Done before the plan".
+- A skill or a drill that is not in the Training catalog yet gets no entry. It
+  moves in when its skill reaches the Training catalog. The weekly "Up next" part
+  stays deferred.
+
 ### View
 
 - Planning shows a timeline: one card per week that has an item. A week
   without an item has no card. The cards run in date order.
 - An item belongs to the week of its date: the date of an activation or of a
-  warm-up dose change, the "from" date of a note or an event. The week starts on Monday.
+  warm-up dose change, the "from" date of a note or an event. A drill entry
+  belongs to its `week`. The week starts on Monday.
 - The heading of a card is "Week of <Mon d Mon> (<A or B>)". Week A is an odd
   ISO week and week B is an even ISO week.
 - A card holds a table with the columns Day and Change. It has one row per
@@ -236,6 +256,13 @@ Planning may read Program, Schedule and the Catalog
 - A warm-up dose change shows as "<exercise title>: <dose> (warm-up)." The
   title is the title of the exercise of the item. `PROVISIONAL: this row text
   is a default of the director.`
+- After the table, a card shows the group "Drills" when its week has a drill
+  entry. The group lists the items of the drill entries of the week, in date
+  order (an entry without a date counts as its week), each as "<Training
+  catalog title> (<id>)", then the text of the entries, once each. A text starts
+  with a capital letter and ends with a period. A week that has only drill
+  entries gets a card with the group and no table. `PROVISIONAL: the group
+  name "Drills" and the item line are defaults of the director.`
 - The card of the week of the current date carries a small "this week" tag
   and `aria-current="date"`.
 - Without Planning data the view shows "No Planning data yet."
