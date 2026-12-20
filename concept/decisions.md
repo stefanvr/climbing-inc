@@ -25,7 +25,7 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-19 | Rope, title or dose in the weekly routine (v1 "Climbing (top-rope)", "PT program") | rejected | The weekly routine shows the activity kind only. The fitness rhythm holds the focus of each session. Dose belongs to Planning. |
 | 2026-12-19 | The label "Recovery day" for a weekday without activity | rejected | The weekly routine shows "No activity". |
 | 2026-12-20 | The weekly skills and an "Up next" part in Planning (v1 drill entries) | deferred | Revisit when the missing skills are in the Catalog. 18 of the 24 v1 skills are not there yet. |
-| 2026-12-20 | Week picks in Planning | deferred | Revisit when Track moves in. The domain map leaves them out. |
+| 2026-12-20 | Week picks in Planning | rejected | Track moved in without week picks, and nothing needs them. The domain map leaves them out. |
 | 2026-12-20 | The re-test only as a rule in Schedule, with no event in Planning | rejected | Planning holds the dated event. Schedule keeps the rule (every 4 weeks, on Friday). |
 | 2026-12-20 | Week A and week B that always alternate, counted from a start week | rejected | An odd ISO week is week A and an even one is week B, so any calendar with week numbers shows the week. After a year with 53 weeks, week A runs twice in a row (28 Dec 2026 and 4 Jan 2027). |
 | 2026-12-20 | A stopwatch on Today | deferred | Today logs typed values only. Revisit with Track › Measure (`direction.md`). |
