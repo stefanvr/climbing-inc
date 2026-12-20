@@ -181,13 +181,13 @@ const expectSchedule = (sc, pg) => ({
 });
 const cases = [[() => realUser.page, real.schedule, real.program], [() => fix.page, fixture.schedule, fixture.program]];
 
-await check("P1", "Plan shows Strategy, Schedule, Program and Planning; Strategy is first and current; #plan opens Strategy", async () => {
+await check("P1", "Plan shows Strategy, Program, Schedule and Planning; Strategy is first and current; #plan opens Strategy", async () => {
   const p = realUser.page;
   await show(p, "#plan");
   await p.getByRole("heading", { name: "Strategy", level: 1 }).waitFor(T);
   const nav = p.getByRole("navigation");
   const links = await nav.locator(".row.sub a").allInnerTexts();
-  if (JSON.stringify(links) !== JSON.stringify(["Strategy", "Schedule", "Program", "Planning"])) throw new Error(`second row: ${links}`);
+  if (JSON.stringify(links) !== JSON.stringify(["Strategy", "Program", "Schedule", "Planning"])) throw new Error(`second row: ${links}`);
   if (await nav.locator('a[aria-current="page"]').innerText() !== "Strategy") throw new Error("Strategy not current");
   await nav.getByRole("link", { name: "Plan", exact: true }).click();
   await p.waitForFunction(() => location.hash === "#strategy", null, T);

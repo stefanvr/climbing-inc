@@ -2,7 +2,7 @@
 
 The plan says how the climber trains. The app shows the plan read-only. This
 file holds the parts that the app has moved in so far: the data of the plan,
-Strategy, Schedule, Program and Planning.
+Strategy, Program, Schedule and Planning.
 
 ## Data
 
