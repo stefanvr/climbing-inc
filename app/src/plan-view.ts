@@ -1,5 +1,6 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
-import type { Exercise, FitnessCatalog } from "./catalog-view";
+import type { FitnessCatalog } from "./catalog-view";
+import { KIND_LABEL, WEEKDAYS, cap, dayLabel, doseText, mondayOf, shortDay, weekLabel, weekdayOf } from "./plan-logic";
 
 export interface Goal { id: string; text: string }
 export interface QuarterGoals { id: string; quarter: string; goals: Goal[] }
@@ -113,10 +114,6 @@ export function renderProgram(g: Program, cat: FitnessCatalog): El[] {
   ];
 }
 
-const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const shortDay = (d: Weekday) => cap(d).slice(0, 3);
-const KIND_LABEL: Record<ActivityKind, string> = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
 // P26: a run of 3 or more consecutive days is a range ("Tue–Fri"); other days are a comma list ("Wed, Fri, Sun").
 function dayList(days: Weekday[]): string {
   const idx = days.map((d) => WEEKDAYS.indexOf(d)).sort((a, b) => a - b);
@@ -181,33 +178,9 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
 
 // P33 to P36: the timeline of Planning. One card per week that has an item: a table of Day and Change in date order.
 // Planning reads the habits of Program and the titles, the units and the sides of the Catalog. `now` is the current date (YYYY-MM-DD).
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const UNIT_SHORT: Record<string, string> = { seconds: "s", reps: "reps", kg: "kg" };
-const utc = (d: string) => new Date(`${d}T00:00:00Z`);
-const addDays = (d: string, n: number) => { const x = utc(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const weekdayOf = (d: string): Weekday => WEEKDAYS[(utc(d).getUTCDay() + 6) % 7];
-const mondayOf = (d: string) => addDays(d, -WEEKDAYS.indexOf(weekdayOf(d)));
-const dayLabel = (d: string) => `${shortDay(weekdayOf(d))} ${parseInt(d.slice(8), 10)} ${MONTHS[parseInt(d.slice(5, 7), 10) - 1]}`;
-// ISO 8601 week number: week A is an odd week, week B an even one.
-function isoWeek(d: string): number {
-  const x = utc(d);
-  x.setUTCDate(x.getUTCDate() + 3 - ((x.getUTCDay() + 6) % 7));
-  const jan4 = new Date(Date.UTC(x.getUTCFullYear(), 0, 4));
-  return 1 + Math.round(((x.getTime() - jan4.getTime()) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
-}
 const sentence = (t: string) => (/\.$/.test(t) ? t : `${t}.`);
 // A day in the week of the card shows the weekday only; a day in another week keeps its date.
 const dayIn = (monday: string, d: string) => (mondayOf(d) === monday ? shortDay(weekdayOf(d)) : dayLabel(d));
-
-// "3 reps", "1 × 30 s". An edge and a weight follow: "3 reps, 20 mm edge, 10 kg per hand".
-function doseText(dose: Dose, ex: Exercise): string {
-  const reps = dose.reps ?? 1;
-  const unit = UNIT_SHORT[([] as string[]).concat(ex.unit ?? [])[0]] ?? "";
-  let t = dose.target !== undefined ? `${reps} × ${dose.target} ${unit}` : `${reps} ${reps === 1 ? "rep" : "reps"}`;
-  if (dose.edge_mm !== undefined) t += `, ${dose.edge_mm} mm edge`;
-  if (dose.kg !== undefined) t += `, ${dose.kg} kg${ex.per_side ? ` per ${ex.per_side}` : ""}`;
-  return t;
-}
 
 export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatalog, now: string): El[] {
   const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
@@ -235,7 +208,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
   const mondays = [...new Set(ordered.map((r) => mondayOf(r.date)))];
   const thisWeek = mondayOf(now);
   return mondays.map((m) => {
-    const head: (El | string)[] = [`Week of ${dayLabel(m)} (${isoWeek(m) % 2 === 1 ? "A" : "B"})`];
+    const head: (El | string)[] = [`Week of ${dayLabel(m)} (${weekLabel(m)})`];
     if (m === thisWeek) head.push(" ", el("span", { class: "mark" }, ["this week"]));
     const inWeek = ordered.filter((r) => mondayOf(r.date) === m);
     return el("div", { class: "week ex", ...(m === thisWeek ? { "aria-current": "date" } : {}) }, [

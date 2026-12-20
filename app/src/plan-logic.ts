@@ -1,0 +1,62 @@
+// Logic that the Plan views and Track share: dates and weeks, the dose text and the active state of an item.
+// Plan reads no Track. Track (today.ts) reads this file.
+import type { Exercise } from "./catalog-view";
+import type { ActivityKind, Activation, Dose, Weekday } from "./plan-view";
+
+export const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+export const shortDay = (d: Weekday) => cap(d).slice(0, 3);
+export const KIND_LABEL: Record<ActivityKind, string> = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const UNIT_SHORT: Record<string, string> = { seconds: "s", reps: "reps", kg: "kg" };
+const utc = (d: string) => new Date(`${d}T00:00:00Z`);
+export const addDays = (d: string, n: number) => { const x = utc(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+export const weekdayOf = (d: string): Weekday => WEEKDAYS[(utc(d).getUTCDay() + 6) % 7];
+export const mondayOf = (d: string) => addDays(d, -WEEKDAYS.indexOf(weekdayOf(d)));
+// "Mon 14 Dec"
+export const dayLabel = (d: string) => `${shortDay(weekdayOf(d))} ${parseInt(d.slice(8), 10)} ${MONTHS[parseInt(d.slice(5, 7), 10) - 1]}`;
+// "Mon 14 Dec 2026"
+export const fullDayLabel = (d: string) => `${dayLabel(d)} ${d.slice(0, 4)}`;
+
+// ISO 8601 week number: week A is an odd week, week B an even one.
+export function isoWeek(d: string): number {
+  const x = utc(d);
+  x.setUTCDate(x.getUTCDate() + 3 - ((x.getUTCDay() + 6) % 7));
+  const jan4 = new Date(Date.UTC(x.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((x.getTime() - jan4.getTime()) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+}
+export const weekLabel = (d: string): "A" | "B" => (isoWeek(d) % 2 === 1 ? "A" : "B");
+
+// "3 reps", "1 × 30 s". An edge and a weight follow: "3 reps, 20 mm edge, 10 kg per hand".
+// `ex` is the Catalog exercise; without it (an id that the Catalog lacks) the dose has no unit and no side.
+export function doseText(dose: Dose, ex?: Exercise): string {
+  const reps = dose.reps ?? 1;
+  const unit = UNIT_SHORT[([] as string[]).concat(ex?.unit ?? [])[0]] ?? "";
+  let t = dose.target !== undefined ? `${reps} × ${dose.target} ${unit}`.trimEnd() : `${reps} ${reps === 1 ? "rep" : "reps"}`;
+  if (dose.edge_mm !== undefined) t += `, ${dose.edge_mm} mm edge`;
+  if (dose.kg !== undefined) t += `, ${dose.kg} kg${ex?.per_side ? ` per ${ex.per_side}` : ""}`;
+  return t;
+}
+
+// The key of the item of an activation: one habit, or one micro exercise of one side quest.
+export const habitKey = (habit: string) => `habit:${habit}`;
+export const exerciseKey = (sideQuest: string, exercise: string) => `exercise:${sideQuest}:${exercise}`;
+
+// The items that are active on a date, with the dose of the newest start or dose change. A start turns an item on from its
+// date, a stop turns it off from its date (the stop date is off). On one date the activations apply in data order.
+// The map keeps the order in which the items first became active.
+export function activeItems(activations: Activation[], date: string): Map<string, { dose?: Dose }> {
+  const state = new Map<string, { on: boolean; dose?: Dose }>();
+  activations
+    .map((a, i) => ({ a, i }))
+    .filter((x) => x.a.date <= date)
+    .sort((x, y) => (x.a.date < y.a.date ? -1 : x.a.date > y.a.date ? 1 : x.i - y.i))
+    .forEach(({ a }) => {
+      const key = a.habit !== undefined ? habitKey(a.habit) : exerciseKey(a.side_quest, a.exercise!);
+      const cur = state.get(key) ?? { on: false };
+      if (a.change === "start") state.set(key, { on: true, dose: a.dose });
+      else if (a.change === "dose") state.set(key, { ...cur, dose: a.dose });
+      else state.set(key, { ...cur, on: false });
+    });
+  return new Map([...state].filter(([, v]) => v.on).map(([k, v]) => [k, { dose: v.dose }]));
+}
