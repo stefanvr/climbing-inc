@@ -152,6 +152,21 @@ export interface LogRow {
 }
 export interface LogParts { activity: LogRow[]; habits: LogRow[]; micro: LogRow[] }
 
+// The row of an added item, with the part that shows it. An added key of an unknown kind has no row.
+export function addedRow(model: TodayModel, cat: FitnessCatalog, key: string, item: StoredItem): { part: keyof LogParts; row: LogRow } | null {
+  const exTitle = (id: string) => cat.exercises.find((e) => e.id === id)?.title ?? id;
+  const setTitle = (id: string) => cat.side_quest_sets.find((s) => s.id === id)?.title ?? id;
+  const [, kind, first, second] = key.split(":");
+  const base = { key, doseRaw: null, planned: false, added: true, item };
+  // The dose is the dose that the plan gives to the planned item of the same key on the date.
+  const planDose = model.doses[key.slice(ADDED_PREFIX.length)];
+  const dose = { dose: planDose?.dose ?? null, doseRaw: planDose?.doseRaw ?? null };
+  if (kind === "activity" && (first === "climbing" || first === "fitness")) return { part: "activity", row: { ...base, title: ACTIVITY_LABEL[first], note: null, dose: null, exercise: null } };
+  if (kind === "habit" && first) { const id = item.exercise ?? first; return { part: "habits", row: { ...base, ...dose, title: exTitle(id), note: null, exercise: id } }; }
+  if (kind === "exercise" && first && second) { const id = item.exercise ?? second; return { part: "micro", row: { ...base, ...dose, title: exTitle(id), note: setTitle(first), exercise: id } }; }
+  return null;
+}
+
 export function mergeLog(model: TodayModel, day: StoredDay | null, cat: FitnessCatalog): LogParts {
   const raw = day?.items && typeof day.items === "object" && !Array.isArray(day.items) ? day.items : {};
   const items: Record<string, StoredItem> = {};
@@ -171,15 +186,8 @@ export function mergeLog(model: TodayModel, day: StoredDay | null, cat: FitnessC
   for (const key of Object.keys(items).sort()) {
     const item = items[key];
     if (key.startsWith(ADDED_PREFIX)) {
-      const [, kind, first, second] = key.split(":");
-      const base = { key, doseRaw: null, planned: false, added: true, item };
-      const planDose = model.doses[key.slice(ADDED_PREFIX.length)];
-      const dose = { dose: planDose?.dose ?? null, doseRaw: planDose?.doseRaw ?? null };
-      let part: LogRow[] | null = null, row: LogRow | null = null;
-      if (kind === "activity" && (first === "climbing" || first === "fitness")) { part = parts.activity; row = { ...base, title: ACTIVITY_LABEL[first], note: null, dose: null, exercise: null }; }
-      else if (kind === "habit" && first) { const id = item.exercise ?? first; part = parts.habits; row = { ...base, ...dose, title: exTitle(id), note: null, exercise: id }; }
-      else if (kind === "exercise" && first && second) { const id = item.exercise ?? second; part = parts.micro; row = { ...base, ...dose, title: exTitle(id), note: setTitle(first), exercise: id }; }
-      if (part && row) addedRows.push({ part, row, at: item.added ?? 0 });
+      const made = addedRow(model, cat, key, item);
+      if (made) addedRows.push({ part: parts[made.part], row: made.row, at: item.added ?? 0 });
       continue;
     }
     if (known.has(key) || !hasLog(item)) continue;

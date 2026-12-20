@@ -7,9 +7,9 @@ import type { FitnessCatalog } from "./catalog-view";
 import { dateBar } from "./date-bar";
 import { fullDayLabel } from "./plan-logic";
 import type { Plan } from "./plan-view";
-import { plannedWork, type TodayPlan } from "./today";
+import { addChoices, plannedWork, type AddChoice, type AddChoices, type TodayPlan } from "./today";
 import {
-  UNIT_NAME, UNIT_SHORT, activityKey, describeSaveError, emptyItem, fieldsFor, mergeLog, parseValue, plannedValue, setTick, setValue,
+  UNIT_NAME, UNIT_SHORT, activityKey, addedKey, addedRow, describeSaveError, emptyItem, fieldsFor, mergeLog, newAddedItem, parseValue, plannedValue, setTick, setValue,
   type DayStore, type FieldSpec, type ItemChange, type LogRow, type StoredDay, type StoredItem,
 } from "./today-log";
 
@@ -45,6 +45,7 @@ export function showToday(prev: TodayInstance | null, o: TodayOptions): TodayIns
 }
 
 const NOT_PLANNED = "Not in the plan on this date.";
+const ADDED_MARK = "Added";
 const READ_FAILED = "The log of this day did not load. Try again later.";
 type LogState = "none" | "loading" | "failed" | "ready"; // none: a later date, or no store
 
@@ -56,23 +57,42 @@ export function renderToday(o: TodayOptions): El[] {
   let alertDate: string | null = null;
   const alertBox = el("div", { class: "alert t-alert", role: "alert" });
   const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
-  const part = (title: string, none: string | null) => {
+  const part = (title: string, none: string | null, addLabel: string) => {
     const list = el("ul", { class: "ticks" });
     const empty = el("p", { class: "empty" }, [none ?? ""]);
-    return { h: el("h2", {}, [title]), list, empty };
+    // The add button and its choice (concept/04-track/today.md, Added items). The panel is filled again when the date shows.
+    const button = el("button", { type: "button", class: "ghost", "aria-expanded": "false" }, [addLabel]) as HTMLButtonElement;
+    const panel = el("div", { class: "add-panel", hidden: "" });
+    panel.id = `t-add-${++counter}`;
+    button.setAttribute("aria-controls", panel.id);
+    const add = el("div", { class: "addbox", hidden: "" }, [button, panel]);
+    return { h: el("h2", {}, [title]), list, empty, add, button, panel };
   };
-  const activity = part("Activity", null), habits = part("Habits", "No habits."), micro = part("Micro exercises", "No micro exercises.");
-  const fill = (p: ReturnType<typeof part>, rows: El[]) => { p.list.replaceChildren(...rows); p.list.hidden = rows.length === 0; p.empty.hidden = rows.length > 0; };
+  type Part = ReturnType<typeof part>;
+  const activity = part("Activity", null, "Add activity"), habits = part("Habits", "No habits.", "Add habit"), micro = part("Micro exercises", "No micro exercises.", "Add micro exercise");
+  const partOf = (key: string): Part => (key.startsWith("added:activity:") ? activity : key.startsWith("added:habit:") ? habits : micro);
+  const fill = (p: Part, rows: El[]) => { p.list.replaceChildren(...rows); p.list.hidden = rows.length === 0; p.empty.hidden = rows.length > 0; };
   const setAlert = (text: string, forDate: string | null) => { alertBox.textContent = text; alertDate = text ? forDate : null; };
 
+  // T34: when the view is gone, the store keeps the failure for the next view. Returns whether this view showed it.
+  function saveFailed(e: unknown, forDate: string, mine: number): boolean {
+    if (!alertBox.isConnected) { o.store!.reportFailure?.(forDate, e); return false; }
+    setAlert((forDate === date && mine === shown ? "" : `${fullDayLabel(forDate)}: `) + describeSaveError(e), forDate);
+    return true;
+  }
+
+  // The added items of the shown date, by key, and the keys with an add that has not ended.
+  const addedKeys = new Set<string>(), adding = new Set<string>();
+  let choices: AddChoices | null = null, addMode: "plain" | "loading" | "live" = "plain";
+  let shownModel: ReturnType<typeof plannedWork> | null = null;
   // A row. `mode` "live" has a tick and fields that save; "loading" has them disabled; "plain" has neither.
   function row(r: LogRow, mode: "plain" | "loading" | "live", forDate: string, mine: number): El {
     const name = el("span", { class: "t-name" }, [r.title]);
-    const item = el("span", { class: "t-item" }, [name, ...(r.note ? [el("span", { class: "t-note" }, [r.note])] : []), ...(r.planned ? [] : [el("span", { class: "t-note" }, [NOT_PLANNED])])]);
+    const item = el("span", { class: "t-item" }, [name, ...(r.note ? [el("span", { class: "t-note" }, [r.note])] : []), ...(r.added ? [el("span", { class: "tag added" }, [ADDED_MARK])] : r.planned ? [] : [el("span", { class: "t-note" }, [NOT_PLANNED])])]);
     const dose = r.dose ? [el("span", { class: "t-dose" }, [r.dose])] : [];
     const li = el("li", r.key ? { "data-key": r.key } : {});
     // S19: the row of a climbing activity links to Session on the same date. The link is no part of the tick label.
-    const link = r.key === activityKey("climbing") ? [el("a", { href: "#session", class: "session-link" }, ["Session"])] : [];
+    const link = r.key === activityKey("climbing") || r.key === addedKey(activityKey("climbing")) ? [el("a", { href: "#session", class: "session-link" }, ["Session"])] : [];
     if (mode === "plain" || !r.key) { li.append(item, ...dose, ...link); return li; }
     const key = r.key;
     const enabled = mode === "live";
@@ -80,6 +100,24 @@ export function renderToday(o: TodayOptions): El[] {
     box.disabled = !enabled;
     const label = el("label", { class: "t-check" }, [box, item, ...dose]); // the dose is in the label: it wraps under the title, never left of it
     li.append(label, ...link);
+    // An added row has a remove button, outside the tick label. The row leaves the date when the remove has saved.
+    if (r.added && enabled) {
+      const rm = el("button", { type: "button", class: "rm t-rm", "aria-label": `Remove ${r.title}` }, ["✕"]) as HTMLButtonElement;
+      rm.addEventListener("click", () => {
+        if (rm.disabled) return;
+        rm.disabled = true;
+        o.store!.remove(forDate, key).then(() => {
+          if (mine !== shown) return;
+          addedKeys.delete(key);
+          const p = partOf(key);
+          li.remove();
+          fill(p, [...p.list.children] as El[]);
+          showChoices();
+          p.button.focus();
+        }, (e) => { rm.disabled = false; saveFailed(e, forDate, mine); });
+      });
+      li.append(rm);
+    }
 
     // The state of the item. `item` is what the climber means; `confirmed` is what the server holds.
     const ex = o.cat.exercises.find((e) => e.id === r.exercise);
@@ -162,9 +200,7 @@ export function renderToday(o: TodayOptions): El[] {
       }, (e) => {
         pending--;
         console.error("Saving the day failed:", e);
-        // T34: when the view is gone, the store keeps the failure for the next view.
-        if (!alertBox.isConnected) { o.store!.reportFailure?.(forDate, e); return; }
-        setAlert((forDate === date && mine === shown ? "" : `${fullDayLabel(forDate)}: `) + describeSaveError(e), forDate);
+        if (!saveFailed(e, forDate, mine)) return;
         if (mine !== shown || pending > 0) return; // a later save of this item decides the state
         want = structuredClone(confirmed);
         box.checked = want.done;
@@ -212,6 +248,65 @@ export function renderToday(o: TodayOptions): El[] {
     fill(activity, rows(parts.activity));
     fill(habits, rows(parts.habits));
     fill(micro, rows(parts.micro));
+    addedKeys.clear();
+    for (const r of [...parts.activity, ...parts.habits, ...parts.micro]) if (r.added && r.key) addedKeys.add(r.key);
+    shownModel = model; choices = addChoices(o.plan, o.cat, model); addMode = mode;
+    showChoices();
+  }
+
+  // The add buttons and their choices (concept/04-track/today.md, Added items). A choice shows an item that the date holds, or
+  // that is being added, as disabled.
+  function showChoices(): void {
+    const option = (c: AddChoice, p: Part) => {
+      const b = el("button", { type: "button", class: "ghost choice", "data-key": c.key }, [c.title]) as HTMLButtonElement;
+      b.disabled = addedKeys.has(c.key) || adding.has(c.key);
+      b.addEventListener("click", () => addItem(c, p));
+      return b;
+    };
+    const fillPanel = (p: Part, kids: El[]) => {
+      p.panel.replaceChildren(...kids);
+      p.add.hidden = addMode === "plain" || !choices;
+      p.button.disabled = addMode !== "live";
+      if (p.button.disabled) closeChoice(p);
+    };
+    if (!choices) return;
+    fillPanel(activity, choices.activity.map((c) => option(c, activity)));
+    fillPanel(habits, choices.habits.map((c) => option(c, habits)));
+    fillPanel(micro, choices.micro.map((g) => el("div", { class: "add-group", role: "group", "aria-label": g.name }, [el("p", { class: "add-name" }, [g.name]), ...g.items.map((c) => option(c, micro))])));
+  }
+  function closeChoice(p: Part): void { p.panel.hidden = true; p.button.setAttribute("aria-expanded", "false"); }
+  for (const p of [activity, habits, micro]) {
+    p.button.addEventListener("click", () => {
+      const open = p.panel.hidden;
+      p.panel.hidden = !open;
+      p.button.setAttribute("aria-expanded", String(open));
+    });
+    p.add.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Escape" && !p.panel.hidden) { closeChoice(p); p.button.focus(); } });
+  }
+  // The save of an add ends before its row shows (no row for a failed add). Each item is added once per date; the transaction
+  // keeps an item that another device added in the meantime.
+  function addItem(c: AddChoice, p: Part): void {
+    if (addMode !== "live" || !shownModel || addedKeys.has(c.key) || adding.has(c.key)) return;
+    closeChoice(p);
+    p.button.focus();
+    const forDate = date, mine = shown, model = shownModel;
+    const fresh = newAddedItem(c.kind, c.exercise, Date.now());
+    adding.add(c.key);
+    showChoices();
+    o.store!.save(forDate, c.key, (cur) => cur ?? fresh).then((item) => {
+      if (mine !== shown) return;
+      adding.delete(c.key);
+      const made = addedRow(model, o.cat, c.key, item);
+      if (!made) { showChoices(); return; }
+      addedKeys.add(c.key);
+      p.list.append(row(made.row, "live", forDate, mine));
+      fill(p, [...p.list.children] as El[]);
+      showChoices();
+    }, (e) => {
+      console.error("Adding to the day failed:", e);
+      if (mine === shown) { adding.delete(c.key); showChoices(); }
+      saveFailed(e, forDate, mine);
+    });
   }
   function show(d: string): void {
     date = d;
@@ -219,6 +314,7 @@ export function renderToday(o: TodayOptions): El[] {
     const model = plannedWork(o.plan, o.cat, d);
     showDate(d);
     setAlert("", null);
+    adding.clear();
     const set = (s: LogState) => { bar.dataset.log = s; };
     if (!o.store || d > o.now) { set("none"); draw(model, null, "plain"); return; }
     // T26: the planned rows show at once; the ticks and fields wait, disabled, and the day record comes from the server.
@@ -247,6 +343,6 @@ export function renderToday(o: TodayOptions): El[] {
       return true;
     });
   });
-  return [bar, alertBox, live, ...[activity, habits, micro].flatMap((p) => [p.h, p.list, p.empty])];
+  return [bar, alertBox, live, ...[activity, habits, micro].flatMap((p) => [p.h, p.list, p.empty, p.add])];
 }
 let counter = 0;
