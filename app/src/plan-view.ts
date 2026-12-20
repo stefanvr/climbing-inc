@@ -31,7 +31,8 @@ export interface Schedule {
 export interface Dose { reps?: number; target?: number; edge_mm?: number; kg?: number }
 export interface Activation { id: string; date: string; change: "start" | "dose" | "stop"; side_quest: string; habit?: string; exercise?: string; dose?: Dose }
 export interface PlanningEntry { id: string; kind: "note" | "event"; from: string; until?: string; text: string; retest?: boolean }
-export interface Planning { activations: Activation[]; entries: PlanningEntry[] }
+export interface WarmupDose { date: string; item: string; dose: Dose }
+export interface Planning { activations: Activation[]; entries: PlanningEntry[]; warmup_doses?: WarmupDose[] }
 export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule; planning?: Planning }
 
 type El = HTMLElement;
@@ -80,6 +81,14 @@ export function renderNoPlanning(): El {
 }
 
 const DASH = "–";
+const SUGGESTED = " (suggested)";
+// The dose of the latest warm-up dose change of an item on or before `now`; on one date the later in data order wins.
+function warmupDoseOn(planning: Planning | undefined, item: string, now?: string): Dose | undefined {
+  if (!now) return undefined;
+  let best: WarmupDose | undefined;
+  for (const c of planning?.warmup_doses ?? []) if (c.item === item && c.date <= now && (!best || c.date >= best.date)) best = c;
+  return best?.dose;
+}
 const testLabel = (id: string) => { const t = id.replace(/-/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
 const table = (head: string[], rows: (El | string)[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
@@ -88,10 +97,18 @@ const table = (head: string[], rows: (El | string)[][]): El =>
   ])]);
 const lines = (titles: string[]): El | string => (titles.length ? el("ul", { class: "items" }, titles.map((t) => el("li", {}, [t]))) : DASH);
 
-// P15 to P17: the test values, the side quests in use and the warm-up routines. Titles, set forms and suggested doses come from the Catalog.
-export function renderProgram(g: Program, cat: FitnessCatalog): El[] {
+// P15 to P17, P44: the test values, the side quests in use and the warm-up routines. Titles, set forms and suggested doses come from the Catalog.
+// The warm-up dose is the one exception to "Program reads no Planning": the view reads the latest warm-up dose change of Planning on or before `now`.
+// Without one, the Catalog's suggested dose shows, marked " (suggested)".
+export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planning, now?: string): El[] {
   const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
-  const dose = Object.fromEntries(cat.exercises.map((e) => [e.id, e.suggested_dose ?? DASH]));
+  const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
+  const dose = (item: { id: string; exercise: string }) => {
+    const latest = warmupDoseOn(planning, item.id, now);
+    if (latest) return doseText(latest, ex[item.exercise]);
+    const suggested = ex[item.exercise].suggested_dose;
+    return suggested ? `${suggested}${SUGGESTED}` : DASH;
+  };
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
   const inUse = g.side_quests.filter((q) => q.habits.length || q.set);
   return [
@@ -109,7 +126,7 @@ export function renderProgram(g: Program, cat: FitnessCatalog): El[] {
     ])),
     ...g.warmup_routines.flatMap((r) => [
       el("h2", {}, [r.title]),
-      table(["Exercise", "Dose"], r.items.map((i) => [title[i.exercise], dose[i.exercise]])),
+      table(["Exercise", "Dose"], r.items.map((i) => [title[i.exercise], dose(i)])),
     ]),
   ];
 }
@@ -185,6 +202,7 @@ const dayIn = (monday: string, d: string) => (mondayOf(d) === monday ? shortDay(
 export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatalog, now: string): El[] {
   const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
+  const warmupExercise = Object.fromEntries(program.warmup_routines.flatMap((r) => r.items.map((i) => [i.id, i.exercise])));
   const habitExercise = Object.fromEntries(program.side_quests.flatMap((q) => q.habits.map((h) => [h.id, h.exercise])));
   type Row = { date: string; day: (monday: string) => string; text: string };
   const rows: Row[] = [];
@@ -193,6 +211,11 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
     const name = e.title + (a.habit ? " (habit)" : ` in ${sets[a.side_quest].title}`);
     const text = a.change === "start" ? `Start ${name}${a.dose ? `, ${doseText(a.dose, e)}` : ""}` : a.change === "stop" ? `Stop ${name}` : `${name}: ${doseText(a.dose!, e)}`;
     rows.push({ date: a.date, day: (m) => dayIn(m, a.date), text });
+  });
+  // A warm-up dose change: "<exercise title>: <dose> (warm-up)."
+  (pl.warmup_doses ?? []).forEach((c) => {
+    const e = ex[warmupExercise[c.item]];
+    rows.push({ date: c.date, day: (m) => dayIn(m, c.date), text: `${e.title}: ${doseText(c.dose, e)} (warm-up).` });
   });
   pl.entries.filter((e) => e.kind === "note").forEach((e) => rows.push({
     date: e.from, day: (m) => dayIn(m, e.from),
@@ -203,7 +226,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
     day: (m) => (!e.until || e.until === e.from ? dayIn(m, e.from) : mondayOf(e.until) === m ? `${shortDay(weekdayOf(e.from))}–${shortDay(weekdayOf(e.until))}` : `${shortDay(weekdayOf(e.from))} – ${dayLabel(e.until)}`),
     text: sentence(e.text),
   }));
-  // Date order; on one date the starts, changes and stops come first, then the notes, then the events (the order of the list above).
+  // Date order; on one date the starts, changes and stops come first, then the warm-up dose changes, then the notes, then the events (the order of the list above).
   const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
   const mondays = [...new Set(ordered.map((r) => mondayOf(r.date)))];
   const thisWeek = mondayOf(now);

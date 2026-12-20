@@ -46,15 +46,6 @@ const fixture = {
     ],
     warmup_routines: [{ id: "fixture-warm-up", title: "Fixture warm-up", items: [{ id: "hip-circles", exercise: "hip-circles" }, { id: "ankle-circles", exercise: "ankle-circles" }] }],
   },
-  // Planning with warm-up dose changes (P17, P44): ankle circles change on 2026-12-14 and again on 2027-01-04; hip circles have none.
-  planning: {
-    activations: [],
-    entries: [],
-    warmup_doses: [
-      { date: "2026-12-14", item: "ankle-circles", dose: { reps: 3 } },
-      { date: "2027-01-04", item: "ankle-circles", dose: { reps: 5 } },
-    ],
-  },
   // A schedule that differs from the real data: other kinds, one week, a range with a gap, a day alone, another cycle.
   schedule: {
     weekly_routine: { monday: "fitness", tuesday: null, wednesday: "climbing", thursday: null, friday: "climbing", saturday: "test", sunday: null },
@@ -73,6 +64,17 @@ const fixture = {
     ],
     cycle: { retest_every_weeks: 6, retest_day: "saturday", retest_replaces: "finger-warm-up", review: "Fixture review." },
   },
+};
+
+// A record with Planning that holds warm-up dose changes (P17, P44): ankle circles change on 2026-12-14 and again on 2027-01-04; hip circles have none.
+// A separate account holds it, because the fixture record has no Planning data (P37).
+const fixtureWarmup = {
+  activations: [],
+  entries: [],
+  warmup_doses: [
+    { date: "2026-12-14", item: "ankle-circles", dose: { reps: 3 } },
+    { date: "2027-01-04", item: "ankle-circles", dose: { reps: 5 } },
+  ],
 };
 
 let failed = 0;
@@ -130,6 +132,8 @@ const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "plan-real@example.co
 if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
 const fix = await session("Fixture Climber", "plan-fixture@example.com");
 await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-fixture@example.com")).uid}`).set(fixture);
+const fixWarm = await session("Warm-up Climber", "plan-warmup@example.com");
+await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-warmup@example.com")).uid}`).set({ ...fixture, planning: fixtureWarmup });
 
 const s = real.strategy;
 const waitStrategy = (p) => p.locator("#app h2").first().waitFor(T);
@@ -370,7 +374,7 @@ await check("P16", "Side quests in use: one row per side quest in use, habits by
 });
 
 await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (the Planning dose, else the suggested dose marked as suggested)", async () => {
-  for (const [p, d, pl] of [[realUser.page, real.program, real.planning], [fix.page, fixture.program, fixture.planning]]) {
+  for (const [p, d, pl] of [[realUser.page, real.program, real.planning], [fixWarm.page, fixture.program, fixtureWarmup]]) {
     for (const now of ["2026-12-13", "2026-12-20", "2027-01-04"]) {
       await show(p, `&today=${now}#program`);
       await waitProgram(p);
@@ -381,7 +385,7 @@ await check("P17", "the warm-up routine has the title from the data and the colu
       }
     }
   }
-  const t = await tableAfter(fix.page, "Fixture warm-up");
+  const t = await tableAfter(fixWarm.page, "Fixture warm-up");
   if (JSON.stringify(t.rows.map((r) => r[1])) !== JSON.stringify(["slow (suggested)", "5 reps"])) throw new Error(`fixture 2027-01-04: ${JSON.stringify(t.rows)}`);
   if ((await tableAfter(realUser.page, "Warm-up routine")).rows.length !== 13) throw new Error("real routine has not 13 rows");
 });

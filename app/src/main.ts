@@ -120,7 +120,7 @@ function programView(): El[] {
   const p = state.plan;
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.program) return [renderNoProgram()];
-  return renderProgram(p.program, fitnessCatalog as FitnessCatalog);
+  return renderProgram(p.program, fitnessCatalog as FitnessCatalog, p.planning, today());
 }
 
 // The record part of Schedule: nothing while loading or after a failed read.
