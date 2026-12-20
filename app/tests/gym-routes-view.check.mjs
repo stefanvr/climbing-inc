@@ -1,4 +1,4 @@
-// Drives G2, G3, G5 to G15 and G19 (scenarios/track.md) on a fixture page: the Menu view function from
+// Drives G2, G3, G5 to G15 and G19 (scenarios/track/) on a fixture page: the Menu view function from
 // src/gym-routes-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the
 // emulators. The fixture is a made-up list (tests/fixtures/gym-routes-fixture.json). The signed-in run is in
 // gym-routes.check.mjs. Set GYM_SHOTS to a folder to write screenshots (375 px, light and dark).

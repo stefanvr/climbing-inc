@@ -74,7 +74,7 @@ the Gym list for climbing gyms.
   disciplines, an outdoor wall flag and a website. The fields are `name`,
   `city`, `country`, `lat`, `lon`, `discipline`, `hasOutdoorWall` and
   `website`. A gym may also have `slug8a`, the slug of the gym on 8a.nu, which
-  links the gym route list of 8a.nu to the gym (`04-track.md`). A gym has no
+  links the gym route list of 8a.nu to the gym (`04-track/menu.md`). A gym has no
   other field.
 - Slug, name and country are required. The slug is unique. The other fields
   are optional, and the build checks each one that is present: a text that

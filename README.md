@@ -29,7 +29,7 @@ Tools come from the nix devshells. Run each command from `app/`
   through the app shell, catalog and style scenarios):
   `nix develop /etc/nixos#firebase -c npm test`
   The check starts the browser devshell itself. The scenarios are in
-  `scenarios/app-shell.md`, `scenarios/catalog.md`, `scenarios/track.md` and `scenarios/style.md`. The catalog data
+  `scenarios/app-shell.md`, `scenarios/catalog.md`, `scenarios/track/` and `scenarios/style.md`. The catalog data
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 

@@ -1,4 +1,4 @@
-// G6, G7, G10, G16 to G18 (scenarios/track.md): the pure parser of a gym route list and its rules, without a browser.
+// G6, G7, G10, G16 to G18 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
 // src/gym-routes.ts is bundled with Vite and imported here. Set GYM_ROUTES_REAL=<snapshot.json> to also run the
 // parser on a real snapshot (it holds the names of setters: never commit it); the counts print and nothing is stored.
 import { mkdtempSync, readFileSync } from "node:fs";

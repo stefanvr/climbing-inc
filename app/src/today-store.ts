@@ -1,4 +1,4 @@
-// The day record in Cloud Firestore (concept/04-track.md, Day record): climbers/{uid}/days/{date}.
+// The day record in Cloud Firestore (concept/04-track/today.md, Day record): climbers/{uid}/days/{date}.
 // The order of saves and reads of one date is orderedStore (today-log.ts). A read asks the server: without a network a cached read would answer "no record", and the view would then
 // show an empty day that a save could overwrite. A save is a transaction, as the gym route import is: without a
 // server it rejects and writes nothing later. It writes only the item that the climber touched.

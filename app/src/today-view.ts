@@ -1,14 +1,15 @@
-// The Today view (scenarios/track.md, T1 to T29): the planned work of one date, and its log. Pure DOM functions: the plan
+// The Today view (scenarios/track/, T1 to T29): the planned work of one date, and its log. Pure DOM functions: the plan
 // record, the Catalog and the day store come in as arguments. The date bar changes the date in place, so the pressed
 // button keeps the keyboard focus. `onDate` tells the caller which date the climber browsed to.
 // A render that comes from another read gives the same nodes back (showToday), so that the browsed date, the focus
 // and a half-typed value stay (T10).
 import type { FitnessCatalog } from "./catalog-view";
-import { addDays, fullDayLabel } from "./plan-logic";
+import { dateBar } from "./date-bar";
+import { fullDayLabel } from "./plan-logic";
 import type { Plan } from "./plan-view";
 import { plannedWork, type TodayPlan } from "./today";
 import {
-  UNIT_NAME, UNIT_SHORT, describeSaveError, emptyItem, fieldsFor, mergeLog, parseValue, plannedValue, setTick, setValue,
+  UNIT_NAME, UNIT_SHORT, activityKey, describeSaveError, emptyItem, fieldsFor, mergeLog, parseValue, plannedValue, setTick, setValue,
   type DayStore, type FieldSpec, type ItemChange, type LogRow, type StoredDay, type StoredItem,
 } from "./today-log";
 
@@ -53,21 +54,8 @@ export function renderToday(o: TodayOptions): El[] {
   let date = o.date;
   let shown = 0; // counts the dates that showed: a read, a save or a message that ends for an older one is dropped
   let alertDate: string | null = null;
-  const dateText = el("span", { class: "datetext" });
-  const datepick = el("div", { class: "datepick" }, [dateText]);
   const alertBox = el("div", { class: "alert t-alert", role: "alert" });
-  const live = el("p", { class: "sr-only", role: "status" }); // T9: announces the new date, empty at the start
-  const button = (keep: string, text: string, label: string | null, cls: string, to: () => string): El => {
-    const b = el("button", { type: "button", class: cls, "data-keep": keep, ...(label ? { "aria-label": label } : {}) }, [text]);
-    b.addEventListener("click", () => { show(to()); live.textContent = fullDayLabel(date); o.onDate(date); });
-    return b;
-  };
-  const bar = el("div", { class: "daynav t-nav" }, [
-    button("prev", "‹", "Previous day", "arrow ghost", () => addDays(date, -1)),
-    datepick,
-    button("next", "›", "Next day", "arrow ghost", () => addDays(date, 1)),
-    Object.assign(button("today", "Today", null, "ghost", () => o.now), { id: "t-today" }),
-  ]);
+  const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
   const part = (title: string, none: string | null) => {
     const list = el("ul", { class: "ticks" });
     const empty = el("p", { class: "empty" }, [none ?? ""]);
@@ -83,13 +71,15 @@ export function renderToday(o: TodayOptions): El[] {
     const item = el("span", { class: "t-item" }, [name, ...(r.note ? [el("span", { class: "t-note" }, [r.note])] : []), ...(r.planned ? [] : [el("span", { class: "t-note" }, [NOT_PLANNED])])]);
     const dose = r.dose ? [el("span", { class: "t-dose" }, [r.dose])] : [];
     const li = el("li", r.key ? { "data-key": r.key } : {});
-    if (mode === "plain" || !r.key) { li.append(item, ...dose); return li; }
+    // S19: the row of a climbing activity links to Session on the same date. The link is no part of the tick label.
+    const link = r.key === activityKey("climbing") ? [el("a", { href: "#session", class: "session-link" }, ["Session"])] : [];
+    if (mode === "plain" || !r.key) { li.append(item, ...dose, ...link); return li; }
     const key = r.key;
     const enabled = mode === "live";
     const box = el("input", { type: "checkbox" }) as HTMLInputElement;
     box.disabled = !enabled;
     const label = el("label", { class: "t-check" }, [box, item, ...dose]); // the dose is in the label: it wraps under the title, never left of it
-    li.append(label);
+    li.append(label, ...link);
 
     // The state of the item. `item` is what the climber means; `confirmed` is what the server holds.
     const ex = o.cat.exercises.find((e) => e.id === r.exercise);
@@ -227,8 +217,7 @@ export function renderToday(o: TodayOptions): El[] {
     date = d;
     const mine = ++shown;
     const model = plannedWork(o.plan, o.cat, d);
-    dateText.textContent = fullDayLabel(d);
-    if (d === o.now) datepick.setAttribute("aria-current", "date"); else datepick.removeAttribute("aria-current");
+    showDate(d);
     setAlert("", null);
     const set = (s: LogState) => { bar.dataset.log = s; };
     if (!o.store || d > o.now) { set("none"); draw(model, null, "plain"); return; }

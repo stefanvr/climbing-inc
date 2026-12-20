@@ -1,4 +1,4 @@
-// Drives T2 to T8, T14 and T15 (scenarios/track.md): the planned work of a date, from the plan data and the Catalog,
+// Drives T2 to T8, T14 and T15 (scenarios/track/): the planned work of a date, from the plan data and the Catalog,
 // without a browser. The pure function `plannedWork` of src/today.ts is bundled with vite. Every date is fixed: no
 // check reads the real clock.
 import { mkdtempSync, readFileSync } from "node:fs";

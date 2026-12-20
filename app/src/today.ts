@@ -1,11 +1,11 @@
-// The planned work of one date (scenarios/track.md, T2 to T8): the activity, the habits and the micro exercises.
+// The planned work of one date (scenarios/track/, T2 to T8): the activity, the habits and the micro exercises.
 // Track reads the plan record (Schedule, Program, Planning) and the Catalog; the Plan never reads Track. No DOM here.
 import type { Exercise, FitnessCatalog } from "./catalog-view";
 import type { Dose, Plan, Rhythm } from "./plan-view";
 import { KIND_LABEL, activeItems, cap, doseText, exerciseKey, habitKey, weekLabel, weekdayOf } from "./plan-logic";
 import { activityKey } from "./today-log";
 
-// key: the item key of the day record (concept/04-track.md, Day record); exercise: the Catalog id of its exercise;
+// key: the item key of the day record (concept/04-track/today.md, Day record); exercise: the Catalog id of its exercise;
 // doseRaw: the dose of the date, as the plan holds it; dose: the same, as text.
 export interface TodayRow { title: string; dose: string | null; sideQuest: string | null; key: string; exercise: string; doseRaw: Dose | null }
 export interface TodayModel {
@@ -21,12 +21,25 @@ export type TodayPlan = Required<Pick<Plan, "program" | "schedule" | "planning">
 
 export const hasTodayData = (p: Plan | null | undefined): p is Plan & TodayPlan => !!p && !!p.program && !!p.schedule && !!p.planning;
 
-// The focus of a rhythm on a date. A date before the `from` date of the rhythm has none. A rhythm with only one week runs every week.
-function focusOf(r: Rhythm | undefined, date: string): string | null {
+// The focus text of a rhythm on a date, as the plan holds it. A date before the `from` date of the rhythm has none. A rhythm with
+// only one week runs every week.
+function rhythmFocus(r: Rhythm | undefined, date: string): string | null {
   if (!r || date < r.from) return null;
   const week = r.weeks.length === 1 ? r.weeks[0] : r.weeks.find((w) => w.week === weekLabel(date));
-  const focus = week?.sessions[weekdayOf(date)]?.focus;
-  return focus === undefined ? null : r.activity_type === "climbing" ? cap(focus) : focus;
+  return week?.sessions[weekdayOf(date)]?.focus ?? null;
+}
+// The focus that Today shows: climbing with a capital, as Schedule does; fitness as it is.
+function focusOf(r: Rhythm | undefined, date: string): string | null {
+  const focus = rhythmFocus(r, date);
+  return focus === null ? null : r?.activity_type === "climbing" ? cap(focus) : focus;
+}
+
+// S4: the focus that the climbing rhythm gives to a date, as the plan holds it ("technique"). A date whose weekday is not a climbing
+// activity, a date before the rhythm and a plan without Schedule give none.
+export function plannedClimbingFocus(plan: Plan | null | undefined, date: string): string | null {
+  const s = plan?.schedule;
+  if (!s || s.weekly_routine[weekdayOf(date)] !== "climbing") return null;
+  return rhythmFocus(s.rhythms.find((r) => r.activity_type === "climbing"), date);
 }
 
 export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string): TodayModel {

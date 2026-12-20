@@ -1,4 +1,4 @@
-// G20 to G24 (scenarios/track.md): the Firestore security rules for the gym route lists,
+// G20 to G24 (scenarios/track/): the Firestore security rules for the gym route lists,
 // climbers/{uid}/gymRouteLists/{gym}. Runs against the Firestore emulator:
 // firebase emulators:exec --only auth,firestore ... (FIRESTORE_EMULATOR_HOST is set).
 import { readFileSync } from "node:fs";

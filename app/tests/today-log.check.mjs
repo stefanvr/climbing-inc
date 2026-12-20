@@ -1,4 +1,4 @@
-// Drives T17, T18, T21, T23, T25 and T26 (scenarios/track.md) in Chromium against `vite preview` of the production
+// Drives T17, T18, T21, T23, T25 and T26 (scenarios/track/) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The ?today= hook fixes the
 // current date of the page. The rules use the real clock, so every logged date is in the past of any later day
 // (2026-12-17 and 2026-12-18); no assertion reads the clock. The view itself is checked in today-log-view.check.mjs.

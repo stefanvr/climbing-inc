@@ -7,7 +7,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
 
-      // G20 to G23 (scenarios/track.md): the gym route list of one gym, climbers/{uid}/gymRouteLists/{gym}.
+      // G20 to G23 (scenarios/track/): the gym route list of one gym, climbers/{uid}/gymRouteLists/{gym}.
       // Only the signed-in owner reads and writes it; the key is the slug of the Catalog gym. A write must
       // have exactly the four keys of the list, and 1 to 400 gym routes (176 gym routes are about 43 kB, far
       // below the 1 MiB of a document). The rules cannot loop over the rows: the app checks each row, and the
@@ -30,7 +30,7 @@ service cloud.firestore {
         allow delete: if false;
       }
 
-      // T30 and T31 (scenarios/track.md): the day record of one date, climbers/{uid}/days/{date}.
+      // T30 and T31 (scenarios/track/): the day record of one date, climbers/{uid}/days/{date}.
       // Only the signed-in owner reads, creates and updates it. The key is a date that exists, `date` equals the key,
       // and no date is later than tomorrow in the time zone UTC+14 (a midnight of that date, in UTC, is at most 38 hours
       // after the time of the write). timestamp.date() refuses 30 February and a month 13. The keys are `date` and
@@ -47,6 +47,38 @@ service cloud.firestore {
         }
         allow read: if request.auth != null && request.auth.uid == uid;
         allow create, update: if request.auth != null && request.auth.uid == uid && validDay();
+        allow delete: if false;
+      }
+      // S17 and S18 (scenarios/track/session.md): the session record of one date, climbers/{uid}/sessions/{date}.
+      // Only the signed-in owner reads, creates and updates it. The key is a date that exists, `date` equals the key, and no date
+      // is later than tomorrow in the time zone UTC+14, as for the days. The keys are exactly the ten of the record. The rules
+      // check the values that a rule can check: focus and intensity from their lists or null, feel and lead confidence a whole
+      // number from 1 to 5 or null, additions a list of at most 10, symptoms a map of the four keys with known values, location
+      // and gym slug a text of at most 100 characters or null, and the note a text of at most 5000 characters or null. The app
+      // keeps the same limits and shows a message (NOTE_LIMIT in session.ts). Nothing is deleted.
+      match /sessions/{day} {
+        function scale(v) { return v == null || (v is int && v >= 1 && v <= 5); }
+        function level(v) { return v in ["none", "mild", "strong"]; }
+        function validSession() {
+          let d = request.resource.data;
+          let keys = ["date", "location", "gym_slug", "focus", "intensity", "additions", "feel", "lead_confidence", "symptoms", "note"];
+          let sym = ["fingers", "ankle", "knee", "fatigue"];
+          return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+            && day.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+            && d.date is string && d.date == day
+            && timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) <= request.time + duration.value(38, "h")
+            && (d.location == null || (d.location is string && d.location.size() <= 100))
+            && (d.gym_slug == null || (d.gym_slug is string && d.gym_slug.size() <= 100))
+            && (d.focus == null || d.focus in ["endurance", "projecting", "strength", "technique"])
+            && (d.intensity == null || d.intensity in ["easy", "moderate", "hard"])
+            && d.additions is list && d.additions.size() <= 10
+            && scale(d.feel) && scale(d.lead_confidence)
+            && d.symptoms is map && d.symptoms.keys().hasOnly(sym) && d.symptoms.keys().hasAll(sym)
+            && level(d.symptoms.fingers) && level(d.symptoms.ankle) && level(d.symptoms.knee) && level(d.symptoms.fatigue)
+            && (d.note == null || (d.note is string && d.note.size() <= 5000));
+        }
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid && validSession();
         allow delete: if false;
       }
     }

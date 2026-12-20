@@ -12,6 +12,9 @@ import { hasTodayData } from "./today";
 import { renderNoToday, showToday, type TodayInstance } from "./today-view";
 import { dayStore } from "./today-store";
 import type { DayStore } from "./today-log";
+import { showSession, type SessionInstance } from "./session-view";
+import { sessionStore } from "./session-store";
+import type { SessionForm, SessionStore } from "./session";
 import { replaceKeepingFocus } from "./keep-focus";
 import { STORED_NEWER, type GymRouteList } from "./gym-routes";
 import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "firebase/firestore";
@@ -52,16 +55,21 @@ const state = {
   plan: undefined as Plan | null | "failed" | undefined,
   // The climber's gym route lists (G3, G8): undefined while they load, "failed" when the read failed.
   gymLists: undefined as GymRouteList[] | "failed" | undefined,
-  // The date that the climber browsed to on Today (T10): null shows the current date. Leaving Today resets it.
-  todayDate: null as string | null,
+  // The Track date (concept/04-track/index.md): the date that the climber browsed to on Today or Session. null shows the current
+  // date. It stays inside the group Track; leaving the group resets it.
+  trackDate: null as string | null,
   // The nodes of Today and the day store of the signed-in user. A render that comes from another read gets the same nodes (T10).
   today: null as TodayInstance | null,
   dayStore: null as { uid: string; store: DayStore } | null,
+  // The same for Session: its nodes, the session store of the signed-in user, and the unsaved input by date (S13), which lives
+  // as long as the app and is not kept for another account.
+  session: null as SessionInstance | null,
+  sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm> } | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; state.today = null; state.dayStore = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -129,8 +137,22 @@ function todayView(user: User): El[] {
   if (!hasTodayData(p)) return [renderNoToday()];
   const now = today();
   if (state.dayStore?.uid !== user.uid) state.dayStore = { uid: user.uid, store: dayStore(db, user.uid) };
-  state.today = showToday(state.today, { plan: p, cat: fitnessCatalog as FitnessCatalog, date: state.todayDate ?? now, now, store: state.dayStore.store, onDate: (d) => { state.todayDate = d; } });
+  state.today = showToday(state.today, { plan: p, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: state.dayStore.store, onDate: (d) => { state.trackDate = d; } });
   return state.today.kids;
+}
+
+// The record part of Session: nothing while the plan record or the Basecamp record loads. A failed or missing record gives no
+// default focus, or no Location chip: the form still works (concept/04-track/session.md, States).
+function sessionView(user: User): El[] {
+  const p = state.plan, b = state.record;
+  if (p === undefined || b === undefined) return [];
+  if (state.sessionStore?.uid !== user.uid) state.sessionStore = { uid: user.uid, store: sessionStore(db, user.uid), drafts: new Map() };
+  const now = today();
+  state.session = showSession(state.session, {
+    plan: p === "failed" ? null : p, basecamp: b === "failed" ? null : b, gyms: gymList as Gym[], date: state.trackDate ?? now, now,
+    store: state.sessionStore.store, drafts: state.sessionStore.drafts, onDate: (d) => { state.trackDate = d; },
+  });
+  return state.session.kids;
 }
 
 // The record part of Menu: nothing while the lists load. The import is the one client write of the app (G4).
@@ -273,6 +295,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "schedule") return [el("h1", { class: "view-title" }, ["Schedule"]), ...scheduleView()];
   if (route === "planning") return [el("h1", { class: "view-title" }, ["Planning"]), ...planningView()];
   if (route === "today" && user) return [el("h1", { class: "view-title" }, ["Today"]), ...todayView(user)];
+  if (route === "session" && user) return [el("h1", { class: "view-title" }, ["Session"]), ...sessionView(user)];
   if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
   if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
@@ -281,7 +304,10 @@ function viewFor(route: string, user: User | null = null): El[] {
 function renderSignedIn(user: User): void {
   const route = routeFromHash(location.hash);
   renderNav(route);
-  if (route !== "today") { state.todayDate = null; state.today = null; } // leaving Today: it starts on the current date again
+  // Leaving Today or Session drops its nodes: the view reads again when it shows. Leaving the group Track resets the Track date.
+  if (route !== "today") state.today = null;
+  if (route !== "session") state.session = null;
+  if (groupOf(route).id !== "track") state.trackDate = null;
   // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus. Today builds new
   // nodes: the date control with the same data-keep takes the focus.
   replaceKeepingFocus(app, route === "profile" ? viewProfile(user) : viewFor(route, user));

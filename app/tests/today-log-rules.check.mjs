@@ -1,4 +1,4 @@
-// T27, T30 and T31 (scenarios/track.md): the Firestore security rules for the day records,
+// T27, T30 and T31 (scenarios/track/): the Firestore security rules for the day records,
 // climbers/{uid}/days/{date}. Runs against the Firestore emulator (emulators:exec sets FIRESTORE_EMULATOR_HOST).
 // The rules use the real clock for the future-date rule, so every date that must pass is in the past, and every date
 // that must fail is far in the future. No assertion reads the clock.

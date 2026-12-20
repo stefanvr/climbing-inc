@@ -1,4 +1,4 @@
-// Drives T1, T2, T6, T9 to T11 and T13 (scenarios/track.md) in Chromium against `vite preview` of the production
+// Drives T1, T2, T6, T9 to T11 and T13 (scenarios/track/) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The seed script writes the real
 // plan record. Every date is fixed with the ?today= hook of the app: no check reads the real clock. The view itself
 // is checked on a fixture page in today-view.check.mjs.
@@ -122,7 +122,7 @@ await check("T9", "Next day, Previous day and Today change the date and keep the
   eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "today", "focus on Today");
 });
 
-await check("T10", "a render of the real page keeps the browsed date; leaving Today and coming back shows the current date (the focus after a render from another read: today-view.check.mjs T10)", async () => {
+await check("T10", "a render of the real page keeps the browsed date; moving to another view of Track keeps the date and leaving the group Track shows the current date (the focus after a render from another read: today-view.check.mjs T10)", async () => {
   await show(p, "2026-12-20");
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
   await p.getByRole("button", { name: "Next day" }).click();
@@ -140,7 +140,12 @@ await check("T10", "a render of the real page keeps the browsed date; leaving To
   await nav.getByRole("link", { name: "Today", exact: true }).click();
   await marked(p, "Today").waitFor(T);
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
-  eq(await dateText(p), "Sun 20 Dec 2026", "after leaving");
+  eq(await dateText(p), "Tue 22 Dec 2026", "after Menu: the Track date stays");
+  await nav.getByRole("link", { name: "Plan", exact: true }).click();
+  await nav.getByRole("link", { name: "Track", exact: true }).click();
+  await marked(p, "Today").waitFor(T);
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  eq(await dateText(p), "Sun 20 Dec 2026", "after leaving Track");
 });
 
 await check("T11", 'a climber without a plan record, or with a record without Schedule, Program and Planning, sees "No Plan data yet." and no date bar', async () => {

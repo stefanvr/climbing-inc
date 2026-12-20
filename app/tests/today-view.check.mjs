@@ -1,4 +1,4 @@
-// Drives T1, T2, T9 to T13 and T16 (scenarios/track.md) on a fixture page: the Today view function from
+// Drives T1, T2, T9 to T13, T16 and S19 (scenarios/track/) on a fixture page: the Today view function from
 // src/today-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // Every date is fixed: no check reads the real clock. The planned work itself is checked in today-data.check.mjs.
 // The signed-in run is in today.check.mjs. Set TODAY_SHOTS to a folder to write screenshots (375 px, light and dark).
@@ -137,7 +137,7 @@ await check("T10", "a render from another read keeps the browsed date and the fo
   eq(await dateText(p), "Tue 22 Dec 2026", "after the render");
   eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "next", "focus after the render");
   eq((await parts(p))[0][1], [["Climbing", "Technique", null]], "parts after the render");
-  await p.evaluate(() => { window.__state.date = null; window.__show(); }); // leaving Today resets the date
+  await p.evaluate(() => { window.__state.date = null; window.__show(); }); // the Track date resets in main.ts when the group Track is left
   eq(await dateText(p), "Sun 20 Dec 2026", "after leaving");
   await context.close();
 });
@@ -204,6 +204,15 @@ if (SHOTS) {
     }
   }
 }
+
+await check("S19", 'only the row of a climbing activity has the link "Session" to #session, outside the label of the tick, and the link shows on a later date too', async () => {
+  for (const [d, link] of [["2026-12-22", true], ["2026-12-20", false], ["2026-12-21", false], ["2027-01-29", false], ["2027-01-05", true]]) {
+    const { p, context } = await view(real, d);
+    const found = await p.locator("#app > h2", { hasText: "Activity" }).evaluate((h) => [...h.nextElementSibling.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href"), !!a.closest("label")]));
+    eq(found, link ? [["Session", "#session", false]] : [], d);
+    await context.close();
+  }
+});
 
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");

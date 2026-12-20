@@ -1,4 +1,4 @@
-// Drives T18 to T20, T22, T24, T27 and T28 (scenarios/track.md): the pure model of the Today log (item keys, fields
+// Drives T18 to T20, T22, T24, T27 and T28 (scenarios/track/): the pure model of the Today log (item keys, fields
 // for a dose and a unit, number parsing, the merge of the planned work and the stored day), without a browser.
 // The modules src/today.ts and src/today-log.ts are bundled with vite. Every date is fixed: no check reads the clock.
 import { mkdtempSync, readFileSync } from "node:fs";
