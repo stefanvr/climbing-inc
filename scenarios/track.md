@@ -1,13 +1,23 @@
 # Scenarios: track
 
-The Track group shows the views of `concept/04-track.md`. So far Menu has moved
-in, with one fold: Gym routes. Track is private: signed out, it shows the
-sign-in screen (`app-shell.md`, A25). The data of the climber is in Cloud
-Firestore: `climbers/{uid}/gymRouteLists/{gym}`. The scenarios are numbered G1
-and up. The shell rules V5 (no horizontal scroll at 375 px) and V6 (the dark
-tokens when the system asks for dark) hold for Menu.
+The Track group shows the views of `concept/04-track.md`. So far Today and Menu
+have moved in. Menu has one fold: Gym routes. Track is private: signed out, it
+shows the sign-in screen (`app-shell.md`, A25). The data of the climber is in
+Cloud Firestore: `climbers/{uid}/gymRouteLists/{gym}`. The scenarios of Menu
+are numbered G1 and up, the scenarios of Today T1 and up. The shell rules V5
+(no horizontal scroll at 375 px) and V6 (the dark tokens when the system asks
+for dark) hold for Today and Menu.
 
-The checks are:
+The checks of Today are:
+
+- `app/tests/today-data.check.mjs`: T2 to T8, T14 and T15, the planned work of
+  a date from the plan data and the Catalog, without a browser;
+- `app/tests/today-view.check.mjs`: T1, T2, T9 to T13 and T16 on a fixture
+  page, without sign-in, with fixed dates;
+- `app/tests/today.check.mjs`: T1, T9 to T11 and T13 on the signed-in page,
+  with both emulators, with the `?today=` hook of the app.
+
+The checks of Menu are:
 
 - `app/tests/gym-routes-data.check.mjs`: G6 to G7 (the refusals and the
   colour), G16 to G18 and G25, the pure parser and the data rules, without a
@@ -147,3 +157,75 @@ real list holds the names of setters.
   (`catalog.md`, C22 holds the rule of the field).
 - **G26** Given a signed-in climber who imports a list. Then the stored document
   holds the fields of G16 and no setter.
+
+## Today
+
+Today shows the planned work of one date, read-only (`concept/04-track.md`,
+Today). The dates below are fixed, and no check depends on the real date. The
+expected rows use the data of `data/plan/plan.json`.
+
+- **T1** Given a signed-in climber. When the climber opens Track, then the group
+  opens on Today, and Today shows the heading "Today", the date bar and the
+  three parts, on the current date. With `?today=2026-12-20` the date bar says
+  "Sun 20 Dec 2026". Today has no heading or text for Measure, Session or
+  Training and no placeholder "comes in a later version".
+- **T2** Given Sunday 2026-12-20 (week A). Then Activity shows "Fitness" with the
+  focus "Spinning". Habits show "One leg while brushing teeth" and "Plank" with
+  "1 × 30 s", and no "Deep squat". Micro exercises show one row: "Dead hang" in
+  "Pull-up", "3 reps".
+- **T3** Given Tuesday 2026-12-22 (week B). Then Activity shows "Climbing" with
+  the focus "Technique". Habits show the same two habits and "Deep squat" with
+  "1 × 60 s". Micro exercises say "No micro exercises.".
+- **T4** Given Friday 2026-12-25. Then Activity says "No activity", although
+  the weekly routine holds the kind test. Habits show the three habits. Micro
+  exercises show one row: "Weighted fingerboard" in "Grip strength", "3 reps".
+- **T5** Given Wednesday 2027-01-06 (week A). Then Activity shows "Fitness" with
+  the focus "PT program". Habits show the three habits. Micro exercises show
+  three rows, in this order: "Balance board squat" in "Balance", "Slackline —
+  standing" in "Balance", "Dead hang" in "Pull-up" with "3 reps". Two active
+  micro exercises of one side quest are two rows. The view has no pick list and
+  no preselection.
+- **T6** Given the re-test date Friday 2027-01-29. Then Activity says "Re-test".
+  Habits show the three habits. Micro exercises show "Balance board squat" and
+  "Slackline — standing" in "Balance" and "Knee push-ups" in "Push-up", and no
+  "Weighted fingerboard", because the re-test replaces it. Planning notes and
+  events do not show on Today: not the holiday minimum, not "Full logging
+  starts", not the text of the re-test event.
+- **T7** Given a dose with an edge and a weight, a dose change and a stop. Then a
+  row shows the dose of the date, as Planning shows it: "3 reps, 20 mm edge, 10
+  kg per hand" for the weighted fingerboard, the new dose from the date of a
+  dose change, and no row from the date of a stop. A habit or a micro exercise
+  without a dose shows no dose.
+- **T8** Given a date before the start of an item. Then the item has no row. The
+  date of its start has the row. A date before the `from` date of the rhythm
+  shows the activity without a focus. A rhythm with only week A gives its focus
+  on every week.
+- **T9** Given Today. Then the date bar has the buttons "Previous day", "Next
+  day" and "Today". "Next day" shows the next date, "Previous day" the date
+  before, "Today" the current date. After each press the same button keeps the
+  keyboard focus, and the parts show the planned work of the new date. Today has
+  no date picker, no checkbox, no text field and no select.
+- **T10** Given a browsed date. When a render comes from another read (the plan or
+  the record ends), then Today keeps the browsed date and the focus on the
+  date control. When the climber leaves Today and comes back, then Today shows
+  the current date.
+- **T11** Given a signed-in climber without a plan record, or with a record that
+  lacks Schedule, Program or Planning. Then Today shows "No Plan data yet." and
+  no date bar. Given a plan that names an item that the Catalog lacks, then the
+  row shows the id of the item, the page writes a console error, and the other
+  rows show.
+- **T12** Given a date with no habit and no micro exercise. Then Habits say "No
+  habits." and Micro exercises say "No micro exercises.". Each part keeps its
+  heading.
+- **T13** Given Today at 375 px and at 320 px. Then the page has no horizontal
+  scroll (V5), also with the longest titles, and with a dark system the dark
+  tokens show (V6).
+- **T14** Given any date. Then Today shows no rope, no additions, no intensity,
+  no week pick and no label "Recovery day".
+- **T15** Given the plan data. Then exactly one event carries the marker
+  `retest` (2027-01-29), and the baseline test (2026-12-14, a Monday) and the
+  other events do not. Given a plan whose Planning has no marker, then Today
+  still works, and a Friday shows "No activity".
+- **T16** Given a row. Then a row is a list item with room for a tick and value
+  fields: the name and the dose stand in their own elements, and the item can
+  wrap to a second line at 320 px.
