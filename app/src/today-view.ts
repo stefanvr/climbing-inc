@@ -9,7 +9,7 @@ import { fullDayLabel } from "./plan-logic";
 import type { Plan } from "./plan-view";
 import { plannedWork, type TodayPlan } from "./today";
 import {
-  UNIT_NAME, UNIT_SHORT, describeSaveError, emptyItem, fieldsFor, mergeLog, parseValue, plannedValue, setTick, setValue,
+  UNIT_NAME, UNIT_SHORT, activityKey, describeSaveError, emptyItem, fieldsFor, mergeLog, parseValue, plannedValue, setTick, setValue,
   type DayStore, type FieldSpec, type ItemChange, type LogRow, type StoredDay, type StoredItem,
 } from "./today-log";
 
@@ -71,13 +71,15 @@ export function renderToday(o: TodayOptions): El[] {
     const item = el("span", { class: "t-item" }, [name, ...(r.note ? [el("span", { class: "t-note" }, [r.note])] : []), ...(r.planned ? [] : [el("span", { class: "t-note" }, [NOT_PLANNED])])]);
     const dose = r.dose ? [el("span", { class: "t-dose" }, [r.dose])] : [];
     const li = el("li", r.key ? { "data-key": r.key } : {});
-    if (mode === "plain" || !r.key) { li.append(item, ...dose); return li; }
+    // S19: the row of a climbing activity links to Session on the same date. The link is no part of the tick label.
+    const link = r.key === activityKey("climbing") ? [el("a", { href: "#session", class: "session-link" }, ["Session"])] : [];
+    if (mode === "plain" || !r.key) { li.append(item, ...dose, ...link); return li; }
     const key = r.key;
     const enabled = mode === "live";
     const box = el("input", { type: "checkbox" }) as HTMLInputElement;
     box.disabled = !enabled;
     const label = el("label", { class: "t-check" }, [box, item, ...dose]); // the dose is in the label: it wraps under the title, never left of it
-    li.append(label);
+    li.append(label, ...link);
 
     // The state of the item. `item` is what the climber means; `confirmed` is what the server holds.
     const ex = o.cat.exercises.find((e) => e.id === r.exercise);
