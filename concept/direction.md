@@ -1,6 +1,6 @@
 # Direction
 
-The app grows past the v1 tabs in four directions. Each tab that moves in
+The app grows past the v1 tabs in five directions. Each tab that moves in
 leaves room for them.
 
 - Stopwatch: the stopwatch comes back, for Track › Measure and Today, and for
@@ -11,5 +11,8 @@ leaves room for them.
   app, no longer in chat. The app holds the programs of several climbers.
 - Gyms map: the Gyms view may grow a map of the gyms, like the user's gym
   project (`~/projects/gym`).
+- Gym routes: the gym route lists of the climber's gyms, imported from 8a.nu
+  (Track › Menu). Later the climber's log marks the gym routes that the
+  climber sent.
 
-Nothing goes past these four. Example: coaches do not share routines.
+Nothing goes past these five. Example: coaches do not share routines.

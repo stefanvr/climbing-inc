@@ -73,13 +73,16 @@ the Gym list for climbing gyms.
 - A gym has a name, a city, a country, a position (lat, lon), its
   disciplines, an outdoor wall flag and a website. The fields are `name`,
   `city`, `country`, `lat`, `lon`, `discipline`, `hasOutdoorWall` and
-  `website`. A gym has no other field.
+  `website`. A gym may also have `slug8a`, the slug of the gym on 8a.nu, which
+  links the gym route list of 8a.nu to the gym (`04-track.md`). A gym has no
+  other field.
 - Slug, name and country are required. The slug is unique. The other fields
   are optional, and the build checks each one that is present: a text that
   is not empty (`name`, `city`), two capital letters (`country`), a number
   (`lat`, `lon`), a list of texts that are not empty (`discipline`), true or
   false (`hasOutdoorWall`) and an address that starts with `https://`
-  (`website`).
+  (`website`), and a text of lower-case letters, digits and hyphens that no
+  other gym uses (`slug8a`).
 - A gym has no personal field (visited, bucket list, rating, last visit,
   notes). The visited list holds the personal part
   (Track › Climbing session).

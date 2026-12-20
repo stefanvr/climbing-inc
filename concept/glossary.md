@@ -57,3 +57,10 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Draft | An optional property of an exercise that the climber still tests. The exercise card shows it (`concept/01-catalog.md`). | locked |
 | Gym list | All known climbing gyms, each with a stable id: its slug (`concept/01-catalog.md`). | locked |
 | Slug | The stable id of a gym in the gym list. | locked |
+
+## Track
+| term | meaning | status |
+|---|---|---|
+| Menu | The Track view that shows what the climber can do in a session, in folds (`concept/04-track.md`). | proposed |
+| Gym route | One route or boulder that is on the wall of a gym now. It is not a logged climb. | locked |
+| Gym route list | All gym routes of one gym, from one import. | locked |
