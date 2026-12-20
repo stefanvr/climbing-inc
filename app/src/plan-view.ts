@@ -213,10 +213,10 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
     const text = a.change === "start" ? `Start ${name}${a.dose ? `, ${doseText(a.dose, e)}` : ""}` : a.change === "stop" ? `Stop ${name}` : `${name}: ${doseText(a.dose!, e)}`;
     rows.push({ date: a.date, day: (m) => dayIn(m, a.date), text });
   });
-  // A warm-up dose change: "<exercise title>: <dose> (warm-up)."
+  // A warm-up dose change is an action, so it ends with no period: "<exercise title>: <dose> (warm-up)"
   (pl.warmup_doses ?? []).forEach((c) => {
     const e = ex[warmupExercise[c.item]];
-    rows.push({ date: c.date, day: (m) => dayIn(m, c.date), text: `${e.title}: ${doseText(c.dose, e)} (warm-up).` });
+    rows.push({ date: c.date, day: (m) => dayIn(m, c.date), text: `${e.title}: ${doseText(c.dose, e)} (warm-up)` });
   });
   const notes = pl.entries.filter((e): e is PlanningEntry => e.kind === "note");
   const events = pl.entries.filter((e): e is PlanningEntry => e.kind === "event");
