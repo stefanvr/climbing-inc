@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C14-C21 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C23 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -71,8 +71,12 @@ const bundlePage = async () => {
 const LEVELS = ["beginner", "intermediate", "advanced"];
 const BAND = { beginner: "Beginner · up to 5b", intermediate: "Intermediate · 5c–6b", advanced: "Advanced · 6b+" };
 const TYPE_ORDER = ["warmup", "core", "mobility", "strength", "balance"];
-const TYPE_LABEL = { warmup: "Warmup", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
-const UNIT = { seconds: "Seconds", reps: "Reps", kg: "Kg" };
+const TYPE_LABEL = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
+const UNIT = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
+const unitsOf = (e) => (Array.isArray(e.unit) ? e.unit : [e.unit]).map((u) => UNIT[u]).join(", ");
+// Sections of Fitness (C6, C23): they start closed; the check opens them all to read the cards.
+const SECTIONS = ["Side quests", ...TYPE_ORDER.filter((t) => fitness.exercises.some((e) => e.type === t)).map((t) => TYPE_LABEL[t])];
+const openAll = () => page.evaluate(() => document.querySelectorAll("#app details.fold").forEach((d) => { d.open = true; }));
 const SIDE = { leg: "per leg", hand: "per hand" };
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 
@@ -151,24 +155,21 @@ await check("C5", "a drill shows title and short description; opened, it shows t
   await dr.locator(".dr-desc").waitFor({ state: "hidden", ...T });
 });
 
-await check("C6", "Fitness lists one card per exercise, grouped by type in the concept order", async () => {
+await check("C6", "Fitness shows the sections Side quests, Warm-up, Core, Mobility, Strength, Balance in order, with one card per set or exercise", async () => {
   await open("#fitness");
-  const groups = await page.locator("div.group").evaluateAll((gs) => gs.map((g) => ({ title: g.querySelector("h2").textContent, ids: [...g.querySelectorAll("article.ex")].map((a) => a.id) })));
-  const want = TYPE_ORDER.filter((t) => fitness.exercises.some((e) => e.type === t)).map((t) => ({ title: TYPE_LABEL[t], ids: fitness.exercises.filter((e) => e.type === t).map((e) => "ex-" + e.id) }));
-  if (JSON.stringify(groups) !== JSON.stringify(want)) throw new Error(`groups: ${JSON.stringify(groups.map((g) => [g.title, g.ids.length]))}`);
-  // The Side quests section shows before the type groups, with one card per side quest set.
-  const sec = await page.evaluate(() => {
-    const h = [...document.querySelectorAll("#app h2")].find((x) => x.textContent === "Side quests");
-    const grid = h?.nextElementSibling;
-    return { found: !!h, first: document.querySelector("#app h2") === h, cards: grid ? grid.querySelectorAll(":scope > li.lcard").length : -1, beforeGroups: !!h && !!(h.compareDocumentPosition(document.querySelector("div.group")) & Node.DOCUMENT_POSITION_FOLLOWING) };
-  });
-  if (!sec.found || !sec.first || !sec.beforeGroups) throw new Error(`Side quests section: ${JSON.stringify(sec)}`);
-  if (sec.cards !== fitness.side_quest_sets.length) throw new Error(`side quest cards: ${sec.cards}`);
+  await openAll();
+  const secs = await page.locator("#app > details.fold").evaluateAll((ds) => ds.map((d) => ({ title: d.querySelector(":scope > summary > h2").textContent, ids: [...d.querySelectorAll("article.ex")].map((a) => a.id), sets: d.querySelectorAll("li.lcard").length })));
+  if (JSON.stringify(secs.map((x) => x.title)) !== JSON.stringify(SECTIONS)) throw new Error(`sections: ${secs.map((x) => x.title)}`);
+  const wantIds = (label) => fitness.exercises.filter((e) => TYPE_LABEL[e.type] === label).map((e) => "ex-" + e.id);
+  for (const x of secs.slice(1)) if (JSON.stringify(x.ids) !== JSON.stringify(wantIds(x.title))) throw new Error(`${x.title}: ${x.ids.length} cards`);
+  if (secs[0].sets !== fitness.side_quest_sets.length || secs[0].ids.length) throw new Error(`Side quests: ${secs[0].sets} sets, ${secs[0].ids.length} exercise cards`);
+  if (await page.locator("article.ex").count() !== fitness.exercises.length) throw new Error("exercise cards do not match the data");
 });
 
 await check("C7", "an exercise card shows title, type, How, Look at, Common errors, Stop, the Log unit line and, for warm-up, the dose", async () => {
   await open("#fitness");
-  let units = 0, none = 0, sides = 0, doses = 0;
+  await openAll();
+  let units = 0, none = 0, sides = 0, doses = 0, several = 0;
   for (const e of fitness.exercises) {
     const card = page.locator("#ex-" + e.id);
     const text = norm(await card.innerText());
@@ -178,17 +179,19 @@ await check("C7", "an exercise card shows title, type, How, Look at, Common erro
     if (e.common_errors?.length) need.push("Common errors", ...e.common_errors);
     if (e.stop) need.push("Stop: " + e.stop);
     for (const n of need) if (!text.includes(norm(n))) throw new Error(`${e.id}: missing "${n}"`);
-    const unitLine = e.unit ? `Log unit: ${UNIT[e.unit]}${e.per_side ? " " + SIDE[e.per_side] : ""}` : null;
-    if (unitLine) { units++; if (e.per_side) sides++; if (!text.includes(unitLine)) throw new Error(`${e.id}: missing "${unitLine}"`); }
+    const unitLine = e.unit ? `Log unit: ${unitsOf(e)}${e.per_side ? " " + SIDE[e.per_side] : ""}` : null;
+    if (unitLine) { units++; if (Array.isArray(e.unit) && e.unit.length > 1) several++; if (e.per_side) sides++; if (!text.includes(unitLine)) throw new Error(`${e.id}: missing "${unitLine}"`); }
     else { none++; if (text.includes("Log unit")) throw new Error(`${e.id}: unit line without a unit`); }
     if (e.suggested_dose) { doses++; if (!text.includes("Suggested dose: " + e.suggested_dose)) throw new Error(`${e.id}: dose`); }
     else if (text.includes("Suggested dose")) throw new Error(`${e.id}: dose line without a dose`);
+    if (e.id === "fingerboard" && !text.includes("Log unit: Seconds, Edge mm, Kg per hand")) throw new Error("fingerboard unit line");
   }
-  if (!units || !none || !sides || !doses) throw new Error(`data does not cover every case: ${units} ${none} ${sides} ${doses}`);
+  if (!units || !none || !sides || !doses || !several) throw new Error(`data does not cover every case: ${units} ${none} ${sides} ${doses}`);
 });
 
 await check("C9", "a ladder card shows the set title and its exercises in order, on a line of points, with no done or current step", async () => {
   await open("#fitness");
+  await openAll();
   const ladders = fitness.side_quest_sets.filter((s) => s.form === "ladder");
   if (!ladders.length) throw new Error("no ladder in the data");
   const cards = await page.locator("li.lcard").evaluateAll((cs) => cs.map((c) => ({
@@ -228,14 +231,36 @@ await check("C10", "a levels set shows its exercises in the groups beginner, int
   await p.close();
 });
 
-await check("C13", "Fitness section headings are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
+await check("C13", "Fitness fold headings are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
   await open("#fitness");
   const muted = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--muted)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
-  const st = await page.evaluate(() => [...document.querySelectorAll("#app > h2, #app div.group > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));
-  if (st.length !== 1 + TYPE_ORDER.filter((t) => fitness.exercises.some((e) => e.type === t)).length) throw new Error(`headings: ${st.length}`);
+  const st = await page.evaluate(() => [...document.querySelectorAll("#app > details.fold > summary > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));
+  if (st.length !== SECTIONS.length) throw new Error(`headings: ${st.length}`);
   for (const h of st) if (h.fs !== "16px" || h.tt !== "uppercase" || h.color !== muted || h.bt !== "0px") throw new Error(JSON.stringify(h));
   const t = await page.evaluate(() => { const c = getComputedStyle(document.querySelector("h1.view-title")); return [c.borderTopWidth, c.paddingTop]; });
   if (t.join() !== "0px,0px") throw new Error(`view title border and padding above: ${t}`);
+});
+
+await check("C23", "every Fitness section starts closed; a tap on its heading opens it and shows its cards, another tap closes it; several may be open; the state is not saved", async () => {
+  await open("#fitness");
+  const sums = page.locator("#app > details.fold > summary");
+  const n = await sums.count();
+  if (n !== SECTIONS.length) throw new Error(`sections: ${n}`);
+  const states = () => page.locator("#app > details.fold").evaluateAll((ds) => ds.map((d) => d.open));
+  if ((await states()).some(Boolean)) throw new Error("a section is open at the start");
+  const body = (i) => page.locator("#app > details.fold").nth(i).locator("article.ex, li.lcard").first();
+  for (let i = 0; i < n; i++) if (await body(i).isVisible()) throw new Error(`${SECTIONS[i]}: cards visible while closed`);
+  await sums.nth(0).click();
+  await body(0).waitFor({ state: "visible", ...T });
+  await sums.nth(2).click();
+  await body(2).waitFor({ state: "visible", ...T });
+  if (JSON.stringify(await states()) !== JSON.stringify(SECTIONS.map((_, i) => i === 0 || i === 2))) throw new Error(`two sections open: ${await states()}`);
+  await sums.nth(0).click();
+  await body(0).waitFor({ state: "hidden", ...T });
+  if (JSON.stringify(await states()) !== JSON.stringify(SECTIONS.map((_, i) => i === 2))) throw new Error(`after close: ${await states()}`);
+  await page.reload();
+  await page.getByRole("heading", { level: 1 }).first().waitFor(T);
+  if ((await states()).some(Boolean)) throw new Error("the open state was kept after a reload");
 });
 
 // Gyms (C14-C21). The expected order uses the same name rule as the view: case-insensitive.
@@ -372,7 +397,7 @@ await check("V6", "with a dark system, Training, Fitness and Gyms use the dark t
     await p.goto(URL_ + h);
     await p.reload();
     await p.getByRole("heading", { level: 1 }).first().waitFor(T);
-    await p.locator("article").first().waitFor(T);
+    await p.locator("article").first().waitFor({ state: "attached", ...T });
     const r = await p.evaluate(() => {
       const root = getComputedStyle(document.documentElement);
       return { bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector("article")).backgroundColor, tint: root.getPropertyValue("--tint").trim(), holiday: root.getPropertyValue("--holiday").trim() };

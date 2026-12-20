@@ -37,19 +37,23 @@ the Gym list for climbing gyms.
 ### Exercise
 
 - Title.
-- Type: Warmup, Core, Mobility, Strength or Balance.
+- Type: Warm-up, Core, Mobility, Strength or Balance.
 - How.
 - Look at.
 - Common errors.
 - Stop.
 - Suggested dose: a warm-up exercise has one; other exercises have none.
-- Unit: what a value of the exercise counts: reps, seconds or kg. It has
-  the shape of the unit of a test value. An exercise without a unit has no
-  value; that is the default.
+- Unit: what a value of the exercise counts: reps, seconds, kg or edge mm.
+  An exercise may log several units. An exercise without a unit has no
+  value; that is the default. A test value keeps one unit.
 - Per side: a one-sided exercise has one value for each side. The side is
   a leg or a hand. An exercise per side has a unit.
 - The catalog holds no dose except the suggested dose of a warm-up exercise.
   The dose of a habit or a micro exercise comes with Planning.
+- Fitness view: Fitness shows sections in this order: Side quests, Warm-up,
+  Core, Mobility, Strength, Balance. Warm-up is its own section, apart from
+  the exercise types. Each section folds open and closed. All sections start
+  closed.
 
 ## Gym list
 
