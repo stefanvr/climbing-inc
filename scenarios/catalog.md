@@ -33,8 +33,8 @@ asks for dark) hold for all three views. The check is
 - **C6** Given exercises. When Fitness shows, then it shows the sections Side
   quests, Warm-up, Core, Mobility, Strength and Balance, in that order. Side
   quests holds one card per side quest set. Each other section holds one
-  card per exercise of its type. Warm-up is its own section, labelled
-  "Warm-up".
+  card per exercise of its type, in the order of C25. Warm-up is its own
+  section, labelled "Warm-up".
 - **C7** Given an exercise. When Fitness shows, then its card shows the title,
   the type, How, Look at, Common errors, Stop and the units. The unit line
   has the label "Log unit" and shows Reps, Seconds, Kg or Edge mm. An
@@ -59,6 +59,18 @@ asks for dark) hold for all three views. The check is
   opens and shows its cards. When the climber taps it again, then the
   section closes. Several sections may be open at once. The state is not
   saved: a new visit shows every section closed.
+
+- **C24** Given an exercise with the property draft. When Fitness shows, then
+  the type line of its card reads the type, " · " and the muted tag "Draft",
+  such as "Balance · Draft". An exercise without draft shows no tag. The three
+  slackline exercises are drafts, and no How text starts with "Draft".
+
+- **C25** Given Fitness. When a section shows its exercise cards, then they
+  follow the side quest ladders: the sets in data order, and in each set the
+  exercises in the order of its steps. An exercise on no ladder comes after
+  them, in data order. A set with the form levels has no steps, so its
+  exercises count as on no ladder. Warm-up exercises are on no ladder, so
+  Warm-up keeps the data order.
 
 ## Data
 

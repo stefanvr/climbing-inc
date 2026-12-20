@@ -48,12 +48,18 @@ the Gym list for climbing gyms.
   value; that is the default. A test value keeps one unit.
 - Per side: a one-sided exercise has one value for each side. The side is
   a leg or a hand. An exercise per side has a unit.
+- Draft: an optional property. A draft exercise is one that the climber
+  still tests. Its card shows the tag "Draft" beside the type. All other
+  catalog data carries no review status.
 - The catalog holds no dose except the suggested dose of a warm-up exercise.
   The dose of a habit or a micro exercise comes with Planning.
 - Fitness view: Fitness shows sections in this order: Side quests, Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is its own section, apart from
   the exercise types. Each section folds open and closed. All sections start
-  closed.
+  closed. Inside a section, the exercise cards follow the side quest
+  ladders: the sets in data order, and in each set the exercises in the
+  order of its steps. An exercise on no ladder comes after them, in data
+  order.
 
 ## Gym list
 

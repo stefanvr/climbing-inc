@@ -4,7 +4,7 @@ export interface Source { title: string; url?: string }
 export interface Skill { id: string; title: string; type: string; level: string; description: string; look_at: string[]; common_errors: string[]; sources: Source[]; drills: string[] }
 export interface Drill { id: string; title: string; short_description: string; complete_description: string[]; check: string }
 export interface TrainingCatalog { skills: Skill[]; drills: Drill[] }
-export interface Exercise { id: string; title: string; type: string; unit?: string | string[]; per_side?: string; how?: string; look_at?: string[]; common_errors?: string[]; stop?: string; suggested_dose?: string }
+export interface Exercise { id: string; title: string; type: string; unit?: string | string[]; per_side?: string; draft?: boolean; how?: string; look_at?: string[]; common_errors?: string[]; stop?: string; suggested_dose?: string }
 export interface SideQuestSet { id: string; title: string; form: string; steps?: string[]; levels?: Record<string, string[]> }
 export interface FitnessCatalog { exercises: Exercise[]; side_quest_sets: SideQuestSet[] }
 
@@ -62,7 +62,9 @@ export function renderTraining(catalog: TrainingCatalog): El[] {
 }
 
 function exerciseCard(e: Exercise): El {
-  const kids: (El | string)[] = [el("h3", {}, [e.title]), el("p", { class: "meta" }, [EXERCISE_TYPE[e.type]])];
+  const meta: (El | string)[] = [EXERCISE_TYPE[e.type]];
+  if (e.draft) meta.push(" · ", el("span", { class: "draft" }, ["Draft"]));
+  const kids: (El | string)[] = [el("h3", {}, [e.title]), el("p", { class: "meta" }, meta)];
   if (e.how) kids.push(line("How", e.how));
   if (e.look_at?.length) kids.push(el("h4", {}, ["Look at"]), items(e.look_at));
   if (e.common_errors?.length) kids.push(el("h4", {}, ["Common errors"]), items(e.common_errors));
@@ -91,11 +93,21 @@ function fold(title: string, body: El[]): El {
   return el("details", { class: "fold" }, [el("summary", {}, [el("h2", {}, [title])]), ...body]);
 }
 
+// Cards follow the side quest ladders: the sets in data order, each set's steps in order. An exercise on
+// no ladder (a levels set has no steps) comes after them, in data order (C25).
+function ladderOrder(catalog: FitnessCatalog): Exercise[] {
+  const rank = new Map<string, number>();
+  for (const sq of catalog.side_quest_sets) for (const id of sq.steps ?? []) if (!rank.has(id)) rank.set(id, rank.size);
+  const key = (e: Exercise): number => rank.get(e.id) ?? rank.size;
+  return catalog.exercises.map((e, i) => ({ e, i })).sort((a, b) => key(a.e) - key(b.e) || a.i - b.i).map((x) => x.e);
+}
+
 export function renderFitness(catalog: FitnessCatalog): El[] {
   const exercises = byId(catalog.exercises);
+  const ordered = ladderOrder(catalog);
   const out: El[] = [fold("Side quests", [el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises)))])];
   for (const t of EXERCISE_TYPE_ORDER) {
-    const list = catalog.exercises.filter((e) => e.type === t);
+    const list = ordered.filter((e) => e.type === t);
     if (list.length) out.push(fold(EXERCISE_TYPE[t], list.map(exerciseCard)));
   }
   return out;
