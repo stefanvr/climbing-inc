@@ -4,7 +4,7 @@ export interface Source { title: string; url?: string }
 export interface Skill { id: string; title: string; type: string; level: string; description: string; look_at: string[]; common_errors: string[]; sources: Source[]; drills: string[] }
 export interface Drill { id: string; title: string; short_description: string; complete_description: string[]; check: string }
 export interface TrainingCatalog { skills: Skill[]; drills: Drill[] }
-export interface Exercise { id: string; title: string; type: string; unit?: string | string[]; per_side?: string; how?: string; look_at?: string[]; common_errors?: string[]; stop?: string; suggested_dose?: string }
+export interface Exercise { id: string; title: string; type: string; unit?: string | string[]; per_side?: string; draft?: boolean; how?: string; look_at?: string[]; common_errors?: string[]; stop?: string; suggested_dose?: string }
 export interface SideQuestSet { id: string; title: string; form: string; steps?: string[]; levels?: Record<string, string[]> }
 export interface FitnessCatalog { exercises: Exercise[]; side_quest_sets: SideQuestSet[] }
 
@@ -62,7 +62,9 @@ export function renderTraining(catalog: TrainingCatalog): El[] {
 }
 
 function exerciseCard(e: Exercise): El {
-  const kids: (El | string)[] = [el("h3", {}, [e.title]), el("p", { class: "meta" }, [EXERCISE_TYPE[e.type]])];
+  const meta: (El | string)[] = [EXERCISE_TYPE[e.type]];
+  if (e.draft) meta.push(" · ", el("span", { class: "draft" }, ["Draft"]));
+  const kids: (El | string)[] = [el("h3", {}, [e.title]), el("p", { class: "meta" }, meta)];
   if (e.how) kids.push(line("How", e.how));
   if (e.look_at?.length) kids.push(el("h4", {}, ["Look at"]), items(e.look_at));
   if (e.common_errors?.length) kids.push(el("h4", {}, ["Common errors"]), items(e.common_errors));

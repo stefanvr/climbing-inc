@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C23 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C23, C24 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -261,6 +261,24 @@ await check("C23", "every Fitness section starts closed; a tap on its heading op
   await page.reload();
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
   if ((await states()).some(Boolean)) throw new Error("the open state was kept after a reload");
+});
+
+// Draft tag (C24).
+await check("C24", "exactly the three slackline exercises show the muted tag Draft beside the type; no How text starts with Draft", async () => {
+  const DRAFTS = ["slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping"];
+  const flagged = fitness.exercises.filter((e) => e.draft === true).map((e) => e.id);
+  if (JSON.stringify(flagged) !== JSON.stringify(DRAFTS)) throw new Error(`data draft flags: ${flagged}`);
+  for (const e of fitness.exercises) if (e.how?.startsWith("Draft")) throw new Error(`${e.id}: How starts with Draft`);
+  await open("#fitness");
+  await openAll();
+  const cards = await page.locator("article.ex").evaluateAll((as) => as.map((a) => ({ id: a.id, meta: a.querySelector(".meta").textContent, tag: [...a.querySelectorAll(".meta .draft")].map((t) => t.textContent), color: a.querySelector(".meta .draft") ? getComputedStyle(a.querySelector(".meta .draft")).color : null, base: getComputedStyle(a.querySelector(".meta")).color })));
+  const tagged = cards.filter((c) => c.tag.length).map((c) => c.id.replace("ex-", ""));
+  if (JSON.stringify(tagged) !== JSON.stringify(DRAFTS)) throw new Error(`tagged cards: ${tagged}`);
+  for (const c of cards) {
+    const e = exById[c.id.replace("ex-", "")];
+    if (e.draft) { if (c.meta !== TYPE_LABEL[e.type] + " · Draft" || c.tag[0] !== "Draft") throw new Error(`${c.id}: meta "${c.meta}"`); }
+    else if (c.meta !== TYPE_LABEL[e.type]) throw new Error(`${c.id}: meta "${c.meta}"`);
+  }
 });
 
 // Gyms (C14-C21). The expected order uses the same name rule as the view: case-insensitive.

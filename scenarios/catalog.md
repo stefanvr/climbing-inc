@@ -60,6 +60,11 @@ asks for dark) hold for all three views. The check is
   section closes. Several sections may be open at once. The state is not
   saved: a new visit shows every section closed.
 
+- **C24** Given an exercise with the property draft. When Fitness shows, then
+  the type line of its card reads the type, " · " and the muted tag "Draft",
+  such as "Balance · Draft". An exercise without draft shows no tag. The three
+  slackline exercises are drafts, and no How text starts with "Draft".
+
 ## Data
 
 - **C11** Given `data/catalog/`. When the build step reads it, then it stops

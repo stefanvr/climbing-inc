@@ -10,8 +10,9 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 - The app grows concept by concept from the training-inc proof of concept
   (the final copy of the experiment). Then the needed material of climber-inc
   moves in. `given`
-- Content is decided when it moves into the app. App data carries no review
-  status such as `proposed` or `locked`. `given`
+- Content is decided when it moves into the app. An exercise may be a draft
+  while the climber tests it. All other app data carries no review status.
+  `given`
 - More purpose: `open`
 
 ## Roles

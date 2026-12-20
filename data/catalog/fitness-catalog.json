@@ -87,11 +87,12 @@
     },
     {
       "id": "slackline-board-standing",
+      "draft": true,
       "title": "Slackline — standing",
       "type": "balance",
       "unit": "seconds",
       "per_side": "leg",
-      "how": "Draft: start with supported practice on the board. Follow the maker's setup and safety rules. Practise only at a level where you can get off with control.",
+      "how": "Start with supported practice on the board. Follow the maker's setup and safety rules. Practise only at a level where you can get off with control.",
       "look_at": [
         "A clear area and a stable support within reach.",
         "Get on and off on purpose.",
@@ -110,10 +111,11 @@
     },
     {
       "id": "slackline-board-weight-transfer",
+      "draft": true,
       "title": "Slackline — weight transfer",
       "type": "balance",
       "unit": "reps",
-      "how": "Draft: From a stable stance, shift your weight a little, on purpose, and stay able to recover. Do not go on to stepping until the shifts repeat.",
+      "how": "From a stable stance, shift your weight a little, on purpose, and stay able to recover. Do not go on to stepping until the shifts repeat.",
       "look_at": [
         "Shift slowly, not in sudden corrections.",
         "Trunk steady.",
@@ -130,10 +132,11 @@
     },
     {
       "id": "slackline-board-stepping",
+      "draft": true,
       "title": "Slackline — stepping",
       "type": "balance",
       "unit": "reps",
-      "how": "Draft: One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
+      "how": "One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
       "look_at": [
         "Shift the weight before you move the foot.",
         "A small, deliberate step.",
