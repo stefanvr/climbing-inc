@@ -29,6 +29,26 @@ service cloud.firestore {
           && request.resource.data.extracted_at >= resource.data.extracted_at;
         allow delete: if false;
       }
+
+      // T30 and T31 (scenarios/track.md): the day record of one date, climbers/{uid}/days/{date}.
+      // Only the signed-in owner reads, creates and updates it. The key is a date that exists, `date` equals the key,
+      // and no date is later than tomorrow in the time zone UTC+14 (a midnight of that date, in UTC, is at most 38 hours
+      // after the time of the write). timestamp.date() refuses 30 February and a month 13. The keys are `date` and
+      // `items`, and `items` is a map of at most 100 items. The rules cannot loop over a map: they do not check the keys
+      // and the values of the items. The app does, and the day is the owner's own data. Nothing is deleted.
+      match /days/{day} {
+        function validDay() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(["date", "items"]) && d.keys().hasAll(["date", "items"])
+            && day.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+            && d.date is string && d.date == day
+            && d.items is map && d.items.size() <= 100
+            && timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) <= request.time + duration.value(38, "h");
+        }
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid && validDay();
+        allow delete: if false;
+      }
     }
     // P11 to P13 (scenarios/plan.md): the plan of a climber, plans/{uid}, with the same rule.
     match /plans/{uid} {
