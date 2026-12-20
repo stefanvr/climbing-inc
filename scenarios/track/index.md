@@ -1,14 +1,14 @@
 # Scenarios: track
 
-The Track group shows the views of `concept/04-track/`. So far Today, Menu and
-Session have moved in. Session holds the routes of its date. Today shows the planned work of a date and holds its log. Menu
+The Track group shows the views of `concept/04-track/`. So far Today, Menu,
+Session and Training have moved in. Session holds the routes of its date, Training the notes of its date. Today shows the planned work of a date and holds its log. Menu
 has one fold: Gym routes. Track is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The data of the climber is in Cloud Firestore:
 `climbers/{uid}/gymRouteLists/{gym}`, `climbers/{uid}/days/{date}` and
 `climbers/{uid}/sessions/{date}`. The scenarios of Menu are numbered G1 and up,
-the scenarios of Today T1 and up, the scenarios of Session S1 and up, the scenarios of Routes R1 and up. The shell
+the scenarios of Today T1 and up, the scenarios of Session S1 and up, the scenarios of Routes R1 and up, the scenarios of Training N1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
-asks for dark) hold for Today, Menu and Session.
+asks for dark) hold for Today, Menu, Session and Training.
 
 The checks of Today are:
 
@@ -54,6 +54,17 @@ The checks of Routes (`routes.md`) are:
   Firestore emulator;
 - `app/tests/route-log.check.mjs`: R6, R12, R14 and R23 on the signed-in page, with
   both emulators.
+
+The checks of Training (`training.md`) are:
+
+- `app/tests/training-data.check.mjs`: N3, N6, N8, N14 and N15, the pure model (the record, the limits, the
+  order, the change of a record, the reading of a malformed record), without a browser;
+- `app/tests/training-view.check.mjs`: N1 to N14 and N18 on a fixture page with fake stores, without
+  sign-in, with fixed dates;
+- `app/tests/training-rules.check.mjs`: N16, the security rules, on the Firestore emulator;
+- `app/tests/training-store.check.mjs`: N15 (two devices, the read by date) and N17 (the route delete), on the
+  Firestore emulator;
+- `app/tests/training.check.mjs`: N19 on the signed-in page, with both emulators.
 
 The checks of Menu are:
 

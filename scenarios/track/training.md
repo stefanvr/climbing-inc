@@ -1,0 +1,118 @@
+# Scenarios: track, Training
+
+Training shows the training notes of one date (`concept/04-track/training.md`). The
+scenarios are numbered N1 and up. The dates are fixed, and no check depends on the real
+date. A "note record" is `climbers/{uid}/notes/{id}`. The skills and drills are those of
+`data/catalog/training-catalog.json`: 6 skills and 10 drills. The first skill is "Silent feet"
+(FOOT-001). The first drill is "Warm-up silent feet" (DRILL-001).
+
+## Cards and form
+
+- **N1** Given Training on a date without a note and without a route. Then the date
+  bar, the heading "Training notes", the line "No training notes on this date." and a
+  form with the legend "Add training note" show. The form has, in this order, the groups
+  Skills, Drills, Routes, Drill chip and Text, and the button "Add". Skills has 6 chips in
+  catalog order and Drills has 10, none pressed. Routes shows "No routes on this date."
+  Drill chip has Warmup, Ex and None, with None pressed.
+- **N2** Given a date later than the current date. Then Training shows the date bar and
+  the line "Training notes can be logged on the current date or an earlier date." It shows
+  no form and no card, reads nothing and stores nothing.
+- **N3** Given the form on a date with two routes, with FOOT-001 and DRILL-004 pressed, the
+  first route checked, the chip Ex pressed and the text " Heel hook ". When the climber
+  presses "Add", then one note record is stored with the fields and the example of
+  `training.md`: id `{date}-app-1`, text "Heel hook", tags ["FOOT-001", "DRILL-004"],
+  routes with the id of that route, `skill` null, `origin` "app" and chips ["ex"]. `created`
+  is an ISO time. The status line says "Added.", the card shows last in the list,
+  collapsed, and the form returns to its start. The focus stays on the button "Add". A
+  second note gets the number 2.
+- **N4** Given a stored note with tags, a route, the chip Warmup and a text. Then its card
+  is collapsed and shows the title "Training note", the titles of its tags, the mark
+  "Warmup", the route line and the text. It has no text box, no checkbox and no Save. Its
+  button "Edit" is at least 44 px high and wide and covers no title, tag, mark or route line,
+  at 375 px and at 1200 px. A note without text shows no text. A tag that the catalog lacks
+  shows its id. Notes show in the order of `created`.
+- **N5** Given the card of N4. When the climber presses "Edit", then the card shows the
+  editor with the stored values, plus "Save", "Cancel" and "Delete", and the focus is on
+  the Text box. Another card can be open at the same time. When the climber changes the text
+  and presses "Cancel", then the card is collapsed, the stored note is unchanged and the
+  focus is on "Edit". When the climber removes a tag, adds another, unchecks the route,
+  presses Warmup and None in turn, changes the text and presses "Save", then the record keeps
+  `id`, `created`, `date`, `origin` and `skill`, stores the new values, the card is
+  collapsed and shows them, and the focus is on "Edit".
+- **N6** Given a stored note with a text "Keep  " (trailing space), a tag that the catalog lacks,
+  a route that no longer exists and the chips ["warmup", "ex"]. When the climber changes only the
+  text of the editor and saves, then the tags and the chips stay as stored and the route that
+  no longer exists is dropped. When the climber presses a drill chip, the tag that the catalog
+  lacks shows as one extra chip, pressed, and a save keeps it. When the climber changes only the
+  tags and saves, then the text with its trailing space stays.
+- **N7** Given a stored note. When the climber presses "Delete", then the note leaves the list
+  and the store after the server confirms, without a question. The focus goes to the "Edit" button
+  of the next card, else of the previous card, else the first control of the add form. Given a
+  failed delete. Then the card stays and "Not deleted. Try again later." shows in the card.
+- **N8** Given a form without text, tag and route. When the climber presses "Add", then nothing
+  is stored and the status line says "Add text, a tag or a route first." Given a text of 5001
+  characters. Then a message names the length ("The text is too long: 5001 of 5000
+  characters.") at the field and nothing is stored; 5000 stores. Given 17 tags or 51 routes, as the
+  pure model checks them, the model gives a message and stores nothing.
+- **N9** Given a failed add (no connection, or another cause). Then the status line at the button
+  says "Not saved. Check the connection and try again." or "Not saved. Try again later." in the
+  error style, the alert at the top stays empty, the input stays, nothing is stored later and
+  the message is inside the view at 375 px after the press. The next press works. A failed
+  save in an open card shows its message in that card, in the same way.
+- **N10** Given two presses on "Add" in a row, before the server answers. Then one note is stored
+  and the button keeps the focus. A press on "Edit", "Save", "Cancel" or "Delete" while an add
+  runs does nothing. A text typed or set directly before the press, with no input event, is
+  stored by "Add" and by "Save". A step to another date during a save does not end the guard.
+- **N11** Given a failed read of the notes, or of the routes. Then the alert at the top shows "The
+  training notes of this day did not load. Try again later."; the same line stands in place of the
+  cards and the form without the alert role. A late read of an older date writes no alert and
+  shows nothing. A read waits for a save of the same date. The read is a query on the date from the
+  server.
+- **N12** Given input in the add form and in an open card. When the climber steps to another
+  date and back, leaves the view and comes back, or the page renders after another read, then the
+  input is still there and the form and the card show "Not saved yet." A good add or save clears
+  the input that it stored. A restored change compares against the note that it started from:
+  a field that another device changed meanwhile, and that the climber did not touch, stays as the
+  server holds it. A note that another device deleted drops its input, and a save of a change of
+  it stores nothing and says "Not saved. This note no longer exists."
+- **N13** Given a save that fails after the climber stepped to another date or left the view. Then the
+  alert at the top shows the failure with the date and the words "training note" ("Fri 25 Dec 2026,
+  training note: Not saved. Try again later."), also in the next view, and the input stays.
+- **N14** Given a stored note with data that the app never writes (a text that is a number, a chip
+  "kayak", a tag that is a number, a missing key) and a stored value that is no object. Then the
+  date shows what can be read, the rest as empty, never "undefined", one console error for the note,
+  and the other notes and the form work. A change that does not touch the field keeps the stored value.
+
+## Record and rules
+
+- **N15** The note record has exactly the nine keys id, date, text, tags, routes, created, skill,
+  origin and chips. Three devices that add a note to the same date at the same time get three ids and
+  three notes. A deleted number below the highest is not reused. The read by date gives the notes of
+  that date only. A change keeps `created`; a change of a deleted note rejects with the code
+  "note-gone" and writes nothing.
+- **N16** The security rules let the owner read, create, update and delete a note of the climber and
+  nobody else. They refuse a date that is no date, a date that differs from the id prefix, a date far
+  in the future, an extra key, a missing key, an origin out of its list, a text of 5001 characters, 17 tags,
+  a tag that is no text or has 21 characters, 51 routes, a chip out of its list, a text that is no text, and a `created` that is no ISO time. They pass the
+  limits (5000, 16, 50). An update that changes the date, the origin, the skill or `created` is refused.
+
+## Deleted routes
+
+- **N17** Given two notes on a date that link the route A and the route B, a third note that links only A
+  and has no text, and a note on another date that links the id of A. When the climber deletes the route A in
+  Session, then in the same transaction the route A leaves the two first notes, the third note goes, and the
+  note of the other date stays. When the climber then deletes the route B, then the first note stays with no
+  routes when it has text, and the second note goes when it has no text. Given a failed delete. Then the route
+  and the notes stay as they were. A note that the app cannot write back (a text of 5001 characters) keeps the dead
+  route id and the route is still deleted.
+
+## Layout and the signed-in page
+
+- **N18** At 375, 360 and 320 px, in light and in dark, the page has no horizontal scroll, every control of
+  the form and of an open card is inside its card, and every button, chip and checkbox is at least 44 px high.
+  A chip group has a group name and a state, and works by keyboard. Every failure message of N9 is in the view
+  at 375 px.
+- **N19** Given a signed-in climber with both emulators. When the climber adds, changes and deletes a note, then
+  each stored document matches, and the note is still there after a reload of the page. When the climber deletes a
+  route in Session, then the note that linked it no longer links it. A failed add without a connection stores
+  nothing and shows its message.
