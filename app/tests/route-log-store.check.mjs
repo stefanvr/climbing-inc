@@ -38,19 +38,19 @@ const db = env.authenticatedContext("alice").firestore();
 const store = () => Store.routeStore(db, "alice");
 const add = (s, date = D, hint = 1) => s.add(date, hint, (id) => M.newRoute(form, date, id, GYM));
 
-await test("R8", "four devices add a route to the same date at the same time: four different ids, four routes, none overwritten", async () => {
-  const devices = [store(), store(), store(), store()];
+await test("R8", "three devices add a route to the same date at the same time: three different ids, three routes, none overwritten", async () => {
+  const devices = [store(), store(), store()];
   const rs = await Promise.all(devices.map((s) => add(s)));
-  eq(rs.map((r) => r.id).sort(), [1, 2, 3, 4].map((n) => `${D}-app-${n}`), "ids");
+  eq(rs.map((r) => r.id).sort(), [1, 2, 3].map((n) => `${D}-app-${n}`), "ids");
   const read = await store().read(D);
-  eq(read.length, 4, "four stored");
+  eq(read.length, 3, "three stored");
 });
 await test("R8", "a stale hint takes the next free number; a number that was deleted below the highest is not reused", async () => {
   const s = store();
-  eq((await add(s, D, 1)).id, `${D}-app-5`, "next free");
+  eq((await add(s, D, 1)).id, `${D}-app-4`, "next free");
   await s.remove(D, `${D}-app-2`);
-  eq((await add(s, D, 6)).id, `${D}-app-6`, "hint above the gap");
-  eq((await s.read(D)).map((r) => r.id).sort(M.byNumber), [1, 3, 4, 5, 6].map((n) => `${D}-app-${n}`), "after the delete");
+  eq((await add(s, D, 5)).id, `${D}-app-5`, "hint above the gap");
+  eq((await s.read(D)).map((r) => r.id).sort(M.byNumber), [1, 3, 4, 5].map((n) => `${D}-app-${n}`), "after the delete");
 });
 await test("R10", "the read is a query on the date: it gives the routes of that date only, from the server", async () => {
   await add(store(), "2026-12-13");

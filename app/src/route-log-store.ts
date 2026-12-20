@@ -31,7 +31,7 @@ export function routeStore(db: Firestore, uid: string): RouteStore {
           return r;
         }
         throw new Error("No free route number.");
-      }, { maxAttempts: 10 });
+      }, { maxAttempts: 3 });
       const slug = rec.gym_slug;
       if (gyms && slug) gyms = gyms.then((l) => (l.includes(slug) ? l : [...l, slug]), () => [slug]);
       return rec;
