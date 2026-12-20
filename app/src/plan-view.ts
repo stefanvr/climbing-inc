@@ -29,7 +29,7 @@ export interface Schedule {
 }
 export interface Dose { reps?: number; target?: number; edge_mm?: number; kg?: number }
 export interface Activation { id: string; date: string; change: "start" | "dose" | "stop"; side_quest: string; habit?: string; exercise?: string; dose?: Dose }
-export interface PlanningEntry { id: string; kind: "note" | "event"; from: string; until?: string; text: string }
+export interface PlanningEntry { id: string; kind: "note" | "event"; from: string; until?: string; text: string; retest?: boolean }
 export interface Planning { activations: Activation[]; entries: PlanningEntry[] }
 export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule; planning?: Planning }
 

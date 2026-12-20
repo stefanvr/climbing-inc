@@ -427,7 +427,8 @@
         "id": "2027-01-29-re-test",
         "kind": "event",
         "from": "2027-01-29",
-        "text": "Re-test, in place of the weighted fingerboard"
+        "text": "Re-test, in place of the weighted fingerboard",
+        "retest": true
       },
       {
         "id": "2027-01-30-monthly-review",
