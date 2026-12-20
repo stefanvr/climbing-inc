@@ -322,5 +322,120 @@
       "retest_replaces": "fingerboard",
       "review": "The weekend after the re-test"
     }
+  },
+  "planning": {
+    "activations": [
+      {
+        "id": "2026-12-14-start-dead-hang",
+        "date": "2026-12-14",
+        "change": "start",
+        "side_quest": "pull-up",
+        "exercise": "dead-hang",
+        "dose": {
+          "reps": 3
+        }
+      },
+      {
+        "id": "2026-12-15-start-balance-one-leg-while-brushing-teeth",
+        "date": "2026-12-15",
+        "change": "start",
+        "side_quest": "balance",
+        "habit": "balance-one-leg-while-brushing-teeth"
+      },
+      {
+        "id": "2026-12-15-start-core-plank",
+        "date": "2026-12-15",
+        "change": "start",
+        "side_quest": "core",
+        "habit": "core-plank",
+        "dose": {
+          "reps": 1,
+          "target": 30
+        }
+      },
+      {
+        "id": "2026-12-18-start-fingerboard",
+        "date": "2026-12-18",
+        "change": "start",
+        "side_quest": "grip-strength",
+        "exercise": "fingerboard",
+        "dose": {
+          "reps": 3
+        }
+      },
+      {
+        "id": "2026-12-22-start-mobility-deep-squat",
+        "date": "2026-12-22",
+        "change": "start",
+        "side_quest": "mobility",
+        "habit": "mobility-deep-squat",
+        "dose": {
+          "reps": 1,
+          "target": 60
+        }
+      },
+      {
+        "id": "2026-12-29-start-slackline-board-standing",
+        "date": "2026-12-29",
+        "change": "start",
+        "side_quest": "balance",
+        "exercise": "slackline-board-standing"
+      },
+      {
+        "id": "2027-01-05-start-balance-board-squat",
+        "date": "2027-01-05",
+        "change": "start",
+        "side_quest": "balance",
+        "exercise": "balance-board-squat"
+      },
+      {
+        "id": "2027-01-13-start-knee-push-ups",
+        "date": "2027-01-13",
+        "change": "start",
+        "side_quest": "push-up",
+        "exercise": "knee-push-ups"
+      }
+    ],
+    "entries": [
+      {
+        "id": "2026-12-14-baseline-test",
+        "kind": "event",
+        "from": "2026-12-14",
+        "text": "Baseline test"
+      },
+      {
+        "id": "2026-12-21-holiday-minimum",
+        "kind": "note",
+        "from": "2026-12-21",
+        "until": "2027-01-03",
+        "text": "Holiday minimum: 2 climbing sessions a week"
+      },
+      {
+        "id": "2027-01-01-full-logging",
+        "kind": "event",
+        "from": "2027-01-01",
+        "text": "Full logging starts"
+      },
+      {
+        "id": "2027-01-02-monthly-review",
+        "kind": "event",
+        "from": "2027-01-02",
+        "until": "2027-01-03",
+        "text": "Monthly review, no re-test. It makes January final."
+      },
+      {
+        "id": "2027-01-29-re-test",
+        "kind": "event",
+        "from": "2027-01-29",
+        "text": "Re-test, in place of the weighted fingerboard"
+      },
+      {
+        "id": "2027-01-30-monthly-review",
+        "kind": "event",
+        "from": "2027-01-30",
+        "until": "2027-01-31",
+        "text": "Monthly review"
+      }
+    ]
   }
 }

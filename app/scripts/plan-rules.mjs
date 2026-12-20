@@ -1,4 +1,4 @@
-// P8, P9, P20 to P22 and P30 to P32 (scenarios/plan.md): the rules for data/plan/plan.json.
+// P8, P9, P20 to P22, P30 to P32 and P39 to P42 (scenarios/plan.md): the rules for data/plan/plan.json.
 // `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program and schedule rules read it.
 // Returns the list of problems; an empty list means the data is valid.
 const isText = (v) => typeof v === "string" && v.trim() !== "";
@@ -25,7 +25,104 @@ export function validatePlan(plan, fitness) {
     ...validateStrategy(plan?.strategy),
     ...validateProgram(plan?.program, fitness),
     ...validateSchedule(plan?.schedule, plan?.program, fitness),
+    ...validatePlanning(plan?.planning, plan?.program, fitness),
   ];
+}
+
+const isDate = (v) => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const t = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === v;
+};
+const isNumber = (v) => typeof v === "number" && Number.isFinite(v) && v > 0;
+const CHANGES = ["start", "dose", "stop"];
+const ENTRY_KINDS = ["note", "event"];
+// The dose keys, each with the Catalog unit that it needs. `reps` needs none; `target` needs an exercise with one unit.
+const DOSE_KEYS = { reps: null, target: null, edge_mm: "mm-edge", kg: "kg" };
+
+// P39 to P41: Planning reads the program (habits, sets) and the Catalog (steps, units). It holds activations and notes and events.
+function validatePlanning(pl, program, fitness) {
+  if (!pl || typeof pl !== "object") return ["planning is required"];
+  const problems = [];
+  const exercises = new Map(list(fitness?.exercises).map((e) => [e.id, e]));
+  const sets = new Map(list(fitness?.side_quest_sets).map((x) => [x.id, x]));
+  const quests = new Map(list(program?.side_quests).map((q) => [q.side_quest, q]));
+  if (pl.week_picks !== undefined) problems.push("planning: week_picks are not allowed (week picks come with Track)");
+
+  if (!Array.isArray(pl.activations)) problems.push("planning: activations must be a list");
+  if (!Array.isArray(pl.entries)) problems.push("planning: entries must be a list");
+  const acts = list(pl.activations);
+  const entries = list(pl.entries);
+  checkIds(problems, "activation", acts);
+  checkIds(problems, "planning entry", entries);
+  const ids = new Set(acts.map((a) => a?.id));
+  entries.forEach((e) => { if (isText(e?.id) && ids.has(e.id)) problems.push(`planning: repeated id "${e.id}"`); });
+
+  // The item of an activation: a key for the replay and the exercise, or null when the item is wrong.
+  const parsed = [];
+  acts.forEach((a, i) => {
+    const at = `activation ${a?.id ?? `#${i + 1}`}`;
+    let ok = true;
+    if (!CHANGES.includes(a?.change)) { problems.push(`${at}: change must be start, dose or stop`); ok = false; }
+    if (!isDate(a?.date)) { problems.push(`${at}: date is required, a date as YYYY-MM-DD`); ok = false; }
+    const q = quests.get(a?.side_quest);
+    let key = null, exerciseId = null;
+    if (a?.habit !== undefined && a?.exercise !== undefined) problems.push(`${at}: names both a habit and an exercise`);
+    else if (a?.habit === undefined && a?.exercise === undefined) problems.push(`${at}: names neither a habit nor an exercise`);
+    else if (!q) problems.push(`${at}: side quest "${a?.side_quest}" is not a side quest of the program`);
+    else if (a.habit !== undefined) {
+      const h = list(q.habits).find((x) => x.id === a.habit);
+      if (!h) problems.push(`${at}: habit "${a.habit}" is not a habit of side quest "${a.side_quest}"`);
+      else { key = `habit:${a.habit}`; exerciseId = h.exercise; }
+    } else if (!q.set) problems.push(`${at}: the program gives side quest "${a.side_quest}" no set`);
+    else if (!list(sets.get(q.set)?.steps).includes(a.exercise)) problems.push(`${at}: exercise "${a.exercise}" is not a step of the set of side quest "${a.side_quest}"`);
+    else { key = `exercise:${a.side_quest}:${a.exercise}`; exerciseId = a.exercise; }
+    if (a?.change === "dose" && a.dose === undefined) problems.push(`${at}: a dose change has no dose`);
+    if (a?.change === "stop" && a.dose !== undefined) problems.push(`${at}: a stop has a dose`);
+    if (a?.dose !== undefined) checkDose(problems, at, a.dose, exercises.get(exerciseId), exerciseId);
+    if (ok && key) parsed.push({ i, id: a.id, date: a.date, change: a.change, key, exercise: exerciseId });
+  });
+  // Replay in date order, data order on the same date: a start turns an item on, a stop turns it off from its date.
+  const on = new Map();
+  [...parsed].sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.i - y.i)).forEach((a) => {
+    const active = on.get(a.key) === true;
+    const at = `activation ${a.id}`;
+    if (a.change === "start") {
+      if (active) problems.push(`${at}: starts "${a.exercise}", which is active on ${a.date}`);
+      on.set(a.key, true);
+    } else if (!active) problems.push(`${at}: a ${a.change === "dose" ? "dose change" : "stop"} of "${a.exercise}" is not active on ${a.date}`);
+    else if (a.change === "stop") on.set(a.key, false);
+  });
+
+  entries.forEach((e, i) => {
+    const at = `planning entry ${e?.id ?? `#${i + 1}`}`;
+    if (!ENTRY_KINDS.includes(e?.kind)) problems.push(`${at}: kind must be note or event`);
+    if (!isDate(e?.from)) problems.push(`${at}: from is required, a date as YYYY-MM-DD`);
+    if (e?.until !== undefined) {
+      if (!isDate(e.until)) problems.push(`${at}: until must be a date as YYYY-MM-DD`);
+      else if (isDate(e.from) && e.until < e.from) problems.push(`${at}: until is before from`);
+    }
+    if (!isText(e?.text)) problems.push(`${at}: text is required`);
+  });
+  return problems;
+}
+
+// P40: the dose of an activation. `exercise` is the Catalog exercise; an exercise with several units takes no target.
+function checkDose(problems, at, dose, exercise, exerciseId) {
+  if (!dose || typeof dose !== "object" || Array.isArray(dose)) { problems.push(`${at}: dose must be an object`); return; }
+  const units = exercise ? [].concat(exercise.unit ?? []) : [];
+  if (exercise && units.length === 0) problems.push(`${at}: a dose names exercise "${exerciseId}" without a unit`);
+  Object.keys(dose).forEach((k) => { if (!(k in DOSE_KEYS)) problems.push(`${at}: dose holds "${k}" (a dose has reps, target, edge_mm and kg)`); });
+  if (dose.reps !== undefined && !(Number.isInteger(dose.reps) && dose.reps > 0)) problems.push(`${at}: reps must be a positive whole number`);
+  if (dose.target !== undefined) {
+    if (!isNumber(dose.target)) problems.push(`${at}: target must be a positive number`);
+    if (units.length > 1) problems.push(`${at}: an exercise with several units takes no target`);
+  }
+  ["edge_mm", "kg"].forEach((k) => {
+    if (dose[k] === undefined) return;
+    if (!isNumber(dose[k])) problems.push(`${at}: ${k} must be a positive number`);
+    if (exercise && !units.includes(DOSE_KEYS[k])) problems.push(`${at}: ${k} needs the unit ${DOSE_KEYS[k]}`);
+  });
 }
 
 // P30 and P31: the schedule. Schedule reads the program (side quests) and the Catalog (exercises).
