@@ -77,5 +77,6 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Logged route | One route or boulder that the climber climbed on a date, with its result. It is a record of its own, `climbers/{uid}/routes/{id}` (`concept/04-track/routes.md`). It is not a Gym route. | locked |
 | Training note | A dated text of the climber with tags (skills and drills of the training catalog), linked logged routes and drill chips. It is a record of its own, `climbers/{uid}/notes/{id}` (`concept/04-track/training.md`). A manual note has origin "app"; an automatic note comes with the import. | locked |
 | Visited gyms | The gyms of the climbing sessions and of the logged routes that the app stores for the climber. Session lists them as the group "Visited gyms" of its gym select (`concept/04-track/session.md`, `concept/04-track/routes.md`). | locked |
-| Track date | The date that Today and Session share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | locked |
+| Track date | The date that Today, Session, Training and Measure share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | locked |
+| Measure | One test day in Track: the results of the test values of Program on one date, at most one measure for each date (`concept/04-track/measure.md`). | locked |
 | Re-test date | A date with a `test` entry of Planning. Today shows the re-test as the activity of that date. | locked |
