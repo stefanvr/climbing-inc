@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 // Chromium or a vite preview; `npm run test:fast` leaves those out.
 const chain = [
   ["test-reuse", false],
+  ["emulator-ports", false],
   ["app-shell", true],
   ["catalog", true],
   ["catalog-data", false],
