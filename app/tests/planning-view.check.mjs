@@ -223,7 +223,7 @@ const drillFx = {
     { id: "d4", kind: "drills", week: "2027-03-01", items: [{ id: "MOV-002" }] },
   ],
 };
-await check("P48", "a week with a drill entry shows the group Drills after the table: items in date order, then the texts once each; a week with only drill entries has a card without a table", async () => {
+await check("P48", "a week with a drill entry shows the group Drills after the table: items in data order, entry by entry, then the texts once each; an entry with no items shows only its text; a week with only drill entries has a card without a table", async () => {
   const { p, context } = await view(drillFx, "2027-03-03");
   const cs = await cards(p);
   if (cs.length !== 3) throw new Error(`cards: ${cs.map((c) => c.heading)}`);
