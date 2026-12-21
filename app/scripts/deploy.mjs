@@ -25,7 +25,7 @@ if (!projectId) fail("VITE_FIREBASE_PROJECT_ID is missing (the build would use t
 if (projectId !== project) fail(`VITE_FIREBASE_PROJECT_ID is "${projectId}", not "${project}"`);
 
 // An empty value overrides the caller's value and any value of .env.local.
-const env = { ...process.env, VITE_AUTH_EMULATOR_HOST: "", VITE_FIRESTORE_EMULATOR_HOST: "" };
+const env = { ...process.env, VITE_AUTH_EMULATOR_HOST: "", VITE_FIRESTORE_EMULATOR_HOST: "", VITE_TEST_SIGNIN: "" }; // A36: the deploy build never holds the test sign-in hook
 
 if (run("node", ["scripts/check-catalog.mjs"], env) !== 0) process.exit(1);
 if (run("node", ["scripts/check-basecamp.mjs"], env) !== 0) process.exit(1);

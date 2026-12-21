@@ -15,4 +15,8 @@ for (const [key, demo] of [
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"} the test build inlines ${key}=${demo} (found: ${JSON.stringify(values)})`);
 }
+// A36: the hook exists in the test build only; tests/deploy.check.mjs proves the deploy build holds none.
+const hook = js.includes("__testSignIn");
+if (!hook) failed++;
+console.log(`${hook ? "PASS" : "FAIL"} the test build holds the test sign-in hook (A36)`);
 process.exit(failed ? 1 : 0);

@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectAuthEmulator, getAuth, signInWithCustomToken } from "firebase/auth";
 import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 
 // The web config of a real Firebase project replaces these demo defaults
@@ -19,6 +19,13 @@ export const auth = getAuth(app);
 const emulatorHost: string | undefined =
   env.VITE_AUTH_EMULATOR_HOST ?? (env.DEV ? "127.0.0.1:9099" : undefined);
 if (emulatorHost) connectAuthEmulator(auth, `http://${emulatorHost}`, { disableWarnings: true });
+
+// A36: the build that `npm test` makes (scripts/demo-env.mjs sets the flag) holds one test sign-in hook. The checks
+// pass it a custom token of the Auth emulator. Vite removes this block from every other build.
+if (import.meta.env.VITE_TEST_SIGNIN === "1") {
+  (window as unknown as { __testSignIn: (token: string) => Promise<unknown> }).__testSignIn = (token) =>
+    signInWithCustomToken(auth, token);
+}
 
 // Cloud Firestore holds the record of the climber. The dev server and the
 // check use the Firestore emulator, as with Auth.

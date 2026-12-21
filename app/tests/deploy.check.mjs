@@ -72,6 +72,7 @@ const ok = deploy({
   VITE_FIREBASE_APP_ID: "test-app",
   VITE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
   VITE_FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
+  VITE_TEST_SIGNIN: "1", // A36: the deploy build ignores the flag of the caller
 });
 check("D3 deploy exits 0", ok.status === 0, `status=${ok.status}\n${ok.stdout}${ok.stderr}`);
 check("D3 firebase called once with deploy --only hosting and the project",
@@ -98,6 +99,7 @@ writeFileSync(planFile, JSON.stringify({ strategy: { ...JSON.parse(planGood).str
 const badPlan = deploy(goodEnv);
 check("D5 refuses when the plan data check fails", badPlan.status !== 0 && badPlan.calls === "", `status=${badPlan.status} calls=${badPlan.calls}`);
 writeFileSync(planFile, planGood);
+check("A36 the deploy bundle holds no test sign-in hook", !bundle.includes("__testSignIn"));
 check("D3 bundle holds the real web config", bundle.includes("VITE_FIREBASE_PROJECT_ID:`climbing-inc`") && bundle.includes("VITE_FIREBASE_API_KEY:`test-key`"));
 
 rmSync(dir, { recursive: true, force: true });
