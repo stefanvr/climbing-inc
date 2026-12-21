@@ -133,8 +133,8 @@ await test("I15", "on a date in both logs the seed data holds the TopLogger rows
   const day = base.routes.filter((x) => x.date === "2026-12-11");
   eq(day.map((x) => x.source), ["toplogger", "toplogger"], "sources of 2026-12-11");
 });
-await test("I16", "the 3 old-app sessions are session records with the key date and the old-app values", () => {
-  eq(base.sessions.map((s) => s.date), ["2026-12-13", "2026-12-14", "2026-12-17"], "dates");
+await test("I16", "the 4 old-app sessions are session records with the key date and the old-app values", () => {
+  eq(base.sessions.map((s) => s.date), ["2026-12-13", "2026-12-14", "2026-12-17", "2026-12-19"], "dates");
   for (const s of base.sessions) eq(Object.keys(s), SESSION_KEYS, `keys of ${s.date}`);
   const a = base.sessions[0], b = base.sessions[1], c = base.sessions[2];
   eq([a.intensity, a.additions, a.feel, a.lead_confidence, a.symptoms, a.note], ["hard", [], 3, null, { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" }, null], "13 Dec");
@@ -143,7 +143,7 @@ await test("I16", "the 3 old-app sessions are session records with the key date 
 });
 await test("I17", "location is the base location, gym_slug its gym, focus is lower case, and the planned and updated values are dropped", () => {
   for (const s of base.sessions) eq([s.location, s.gym_slug], ["ivy-climbing", "nl-ivy-climbing-sittard"], `location of ${s.date}`);
-  eq(base.sessions.map((s) => s.focus), ["projecting", "endurance", "technique"], "focus");
+  eq(base.sessions.map((s) => s.focus), ["projecting", "endurance", "technique", "technique"], "focus");
   for (const s of base.sessions) for (const k of ["planned_focus", "planned_intensity", "planned_additions", "updated"]) if (k in s) throw new Error(`${s.date} has ${k}`);
   const real = run(() => {});
   const basecamp = json(join(repo, "data/basecamp/basecamp.json"));
@@ -173,7 +173,7 @@ await test("I2", "the committed seed data equals a fresh run on data/import/v1 (
   const tl = routes.filter((x) => x.source === "toplogger").length;
   const tlDates = new Set(routes.filter((x) => x.source === "toplogger").map((x) => x.date));
   const a8 = json(join(repo, "data/import/v1/8a.json")).rows.filter((x) => !tlDates.has(x.date)).length;
-  eq([tl, routes.filter((x) => x.source === "8a.nu").length, json(join(out, "sessions.json")).length], [29, a8, 3], "counts");
+  eq([tl, routes.filter((x) => x.source === "8a.nu").length, json(join(out, "sessions.json")).length], [29, a8, 4], "counts");
 });
 
 for (const d of scratch) rmSync(d, { recursive: true, force: true });

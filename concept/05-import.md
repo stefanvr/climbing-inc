@@ -14,7 +14,7 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
   `locked`
 - `data/seed` holds all data that is seeded until the live release. It also serves local testing
   (`README.md`, seeds; `decisions.md`). `locked`
-- The old-app sessions (3 records) load as seed data too. `locked`
+- The old-app sessions (4 records) load as seed data too. `locked`
 - The old-app days (5 records) are already in `data/seed/track/track_daily.json`. Import adds nothing for the days. `locked`
 - The 7 old-app routes and the old-app training note stay deferred (`decisions.md`). `locked`
 - The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy).
@@ -25,9 +25,9 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 - The 8a.nu ascents: the normalized log of v1 (`8a.json`, 724 rows) and the classify file
   (`8a-classify.csv`, 529 top-rope rows with the pick of the climber). `given`
 - The TopLogger climbs: the normalized log of v1 (`toplogger.json`, 29 rows). `given`
-- The old-app sessions: the 3 session files of the old-app capture (13, 14 and 17 Dec 2026). `given`
+- The old-app sessions: the 4 session files of the old-app capture (13, 14, 17 and 19 Dec 2026). `given`
 - The v1 inputs are copied once into the repo, under `data/import/v1/`: `8a.json`, `8a-classify.csv`,
-  `toplogger.json`, the 3 old-app session files, and the v1 mapping files that the script needs. The
+  `toplogger.json`, the 4 old-app session files, and the v1 mapping files that the script needs. The
   checks use small fixture files. `locked`
 - On a date that both sources hold, the TopLogger rows win and the 8a.nu rows of that date are
   dropped, as in v1. `locked`

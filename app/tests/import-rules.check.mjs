@@ -25,7 +25,7 @@ await test("I9", "every seed route passes the security rules of routes", async (
 });
 await test("I16", "every seed session passes the security rules of sessions", async () => {
   const sessions = seed("sessions.json");
-  if (sessions.length !== 3) throw new Error(`${sessions.length} sessions`);
+  if (sessions.length !== 4) throw new Error(`${sessions.length} sessions`);
   for (const s of sessions) {
     try { await assertSucceeds(setDoc(doc(alice, `climbers/alice/sessions/${s.date}`), s)); } catch (e) { throw new Error(`${s.date}: ${e.message.split("\n")[0]}`); }
   }
