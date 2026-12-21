@@ -14,8 +14,8 @@ const auth = getAuth(initializeApp({ projectId: "demo-climbing-inc" }));
 await auth.getUserByEmail(EMAIL).catch(() => auth.createUser({ email: EMAIL, displayName: "Dev Climber", emailVerified: true }));
 
 const cwd = new URL("..", import.meta.url).pathname;
-// The days and the measures use --overwrite so that a run repeats without refusing; the emulators start empty at each `npm run dev`.
-for (const [script, ...extra] of [["seed-basecamp"], ["seed-plan"], ["seed-days", "--overwrite"], ["seed-measures", "--overwrite"]]) {
+// The days, measures, routes and sessions use --overwrite so that a run repeats without refusing; the emulators start empty at each `npm run dev`.
+for (const [script, ...extra] of [["seed-basecamp"], ["seed-plan"], ["seed-days", "--overwrite"], ["seed-measures", "--overwrite"], ["seed-routes", "--overwrite"], ["seed-sessions", "--overwrite"]]) {
   const r = spawnSync("node", [`scripts/${script}.mjs`, EMAIL, ...extra], { cwd, stdio: "inherit" });
   if (r.status !== 0) fail(`${script} failed`);
 }
