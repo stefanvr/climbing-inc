@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "deploy": "node scripts/deploy.mjs",
     "test": "node scripts/test.mjs",
+    "test:fast": "node scripts/test.mjs fast",
     "smoke": "node scripts/smoke.mjs",
     "live-data": "node scripts/live-data.mjs"
   },
