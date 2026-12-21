@@ -7,6 +7,7 @@
 // Every step prints its time; the summary at the end lists them, slowest first.
 import { spawnSync } from "node:child_process";
 import { demoBuildEnv } from "./demo-env.mjs";
+import { runInEmulators } from "./ports.mjs";
 import { snapshot } from "./test-reuse.mjs";
 import { Timer } from "./test-lib.mjs";
 
@@ -37,9 +38,4 @@ const hasBrowser = spawnSync("node", ["-e", 'require.resolve("playwright")'], { 
 const inner = `node scripts/test-checks.mjs ${mode}`;
 const wrapped = mode === "fast" || hasBrowser ? inner : `nix develop /etc/nixos#browser -c ${inner}`;
 const env = { TEST_TIMINGS: JSON.stringify(timer.rows), TEST_T0: String(t0), TEST_EMU_T0: String(Date.now()), TEST_START_TREE: start.tree, TEST_START_CLEAN: start.clean ? "1" : "0" };
-process.exit(
-  spawnSync("firebase", ["emulators:exec", "--config", "firebase.test.json", "--only", "auth,firestore", "--project", "demo-climbing-inc", wrapped], {
-    stdio: "inherit",
-    env: { ...process.env, ...env },
-  }).status ?? 1,
-);
+process.exit(runInEmulators("test", wrapped, env));

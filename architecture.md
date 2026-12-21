@@ -47,7 +47,7 @@ runs when; this document does not repeat it.
 - Every check that starts a browser runs only in `npm test`. `proposed`
 - A browser check starts Chromium through `app/tests/lib/offline.mjs`. It answers external hosts with a stub and fails on an unstubbed external request. `locked`
 - A browser check other than `app-shell` signs in through the test hook (`app/tests/lib/signin.mjs`). `app-shell` proves the Google sign-in screen. The hook exists only in the build that `npm test` makes (A36). `locked`
-- A check run uses its own ports: the emulator ports of `app/firebase.test.json` (one source, read by `scripts/test-ports.mjs`) and `vite preview` on 4173 to 4179. `npm run dev` and the preview keep 5173, 9099 and 8080, so both run side by side. `locked`
+- A check run uses its own ports: the emulator ports of `app/firebase.test.json` and `vite preview` on 4173 to 4179. `npm run dev` and the preview keep 5173 and the ports of `app/firebase.json`, so both run side by side. The variable `CLIMBING_INC_PORT_OFFSET` of a machine shifts every one of these ports by the same number; `app/scripts/ports.mjs` is the only reader, and no script or check holds a port of its own. `locked`
 - `scripts/check-*.mjs` and `scripts/*-rules.mjs` hold the data rules of the
   JSON files in `data/`. They run before the build. `proposed`
 - `smoke.check.mjs` and `scripts/live-data.mjs` prove the live site. They are

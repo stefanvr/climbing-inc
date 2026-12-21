@@ -5,6 +5,7 @@
 // the clock. The form itself is checked in session-view.check.mjs. Set SESSION_SHOTS to a folder to write screenshots
 // (375 px, light and dark).
 import { spawn, spawnSync } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
@@ -14,7 +15,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
 
-const URL_ = "http://127.0.0.1:4175/";
+const PORT = previewPort(4175);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = process.env.SESSION_SHOTS;
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
@@ -32,7 +34,7 @@ const T = { timeout: 8000 };
 const DAY = "2026-12-17", EARLIER = "2026-12-15"; // a Thursday and a Tuesday of week A: technique and endurance
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {

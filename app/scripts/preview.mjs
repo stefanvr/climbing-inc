@@ -1,14 +1,15 @@
 // The live preview and the branch review preview: `npm run preview:branch [slug]`, `npm run preview:branch -- --stop`.
-// Runs `npm run dev` of the main checkout or of the worktree of `work/<slug>`, detached, always at http://localhost:5173.
+// Runs `npm run dev` of the main checkout or of the worktree of `work/<slug>`, detached, at http://localhost:5173 plus the machine offset.
 // One preview at a time: the state file in the main checkout's app/ names the process group this command started.
 import { execFileSync, spawn } from "node:child_process";
 import { closeSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { devPorts, devUrl, viteDevPort } from "./ports.mjs";
 
-export const PORTS = [5173, 9099, 8080];
-export const URL_PREVIEW = "http://localhost:5173";
+export const PORTS = [viteDevPort, devPorts.auth.port, devPorts.firestore.port, devPorts.hub.port, devPorts.logging.port];
+export const URL_PREVIEW = devUrl;
 
 // Parse `git worktree list --porcelain` into [{ path, branch|null }].
 export const parseWorktrees = (text) =>
@@ -112,7 +113,7 @@ async function main() {
   for (let t = 0; t < 10000 && (await busyPorts()).length; t += 500) await sleep(500);
   const busy = await busyPorts();
   if (busy.length) return fail(`Port ${busy.join(", ")} is busy, and this command did not start the process that holds it. Stop that process first.`);
-  if (stop) return console.log("Preview stopped. Ports 5173, 9099 and 8080 are free.");
+  if (stop) return console.log(`Preview stopped. Ports ${PORTS.join(", ")} are free.`);
 
   const out = openSync(logFile, "w");
   const child = spawn("npm", ["run", "dev"], { cwd: join(target.path, "app"), detached: true, stdio: ["ignore", out, out] });

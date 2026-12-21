@@ -1,6 +1,7 @@
 // Drives C1-C7, C9, C10, C13, C14-C21, C24-C34 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { existsSync, mkdtempSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +9,8 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
-const URL_ = "http://127.0.0.1:4174/";
+const PORT = previewPort(4174);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const DATA = new URL("../../data/catalog/", import.meta.url).pathname;
 const training = JSON.parse(readFileSync(DATA + "training-catalog.json", "utf8"));
 const fitness = JSON.parse(readFileSync(DATA + "fitness-catalog.json", "utf8"));
@@ -21,7 +23,7 @@ const check = async (id, msg, fn) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4174", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {

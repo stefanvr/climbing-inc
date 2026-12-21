@@ -59,7 +59,7 @@ Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details
 
 - The live preview and the branch review preview is `npm run preview:branch [slug]`, run from `app/`. Without a slug it shows `main`; with a slug it shows the worktree of `work/<slug>`. `locked`
 - The director starts the preview and gives the user the URL. `locked`
-- One preview runs at a time, at `http://localhost:5173`. A new preview stops the one before it. `locked`
+- One preview runs at a time on each machine, at `http://localhost:5173` plus the machine's `CLIMBING_INC_PORT_OFFSET` (offset 0: 5173). A new preview stops the one before it on that machine. `locked`
 - The user looks at the preview in the Windows browser only. `locked`
 
 ## Desk

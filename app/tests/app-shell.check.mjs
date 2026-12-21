@@ -1,10 +1,12 @@
 // Drives A1-A16 (scenarios/app-shell.md) in Chromium against `vite preview` of the production build and the Auth emulator.
 import { spawn } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
-const URL_ = "http://127.0.0.1:4173/";
+const PORT = previewPort(4173);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const AUTH_PORT = process.env.FIREBASE_AUTH_EMULATOR_HOST.split(":")[1]; // the check port of firebase.test.json
 const AUTH_HANDLER = new RegExp(`${process.env.FIREBASE_AUTH_EMULATOR_HOST.replace(/\./g, "\\.")}/emulator/auth/handler`);
 let failed = 0;
@@ -13,7 +15,7 @@ const bad = (id, msg, e) => { failed++; console.log(`FAIL ${id} ${msg}: ${e?.mes
 const check = async (id, msg, fn) => { try { await fn(); ok(id, msg); } catch (e) { bad(id, msg, e); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {

@@ -6,11 +6,12 @@ import { mkdtempSync, readFileSync, existsSync, statSync, readdirSync } from "no
 import { tmpdir } from "node:os";
 import { join, extname, resolve } from "node:path";
 import { createRequire } from "node:module";
+import { previewPort } from "../scripts/ports.mjs";
 import { demoBuildEnv } from "../scripts/demo-env.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
-const PORT = 4174;
+const PORT = previewPort(4174);
 const URL_ = `http://127.0.0.1:${PORT}/`;
 const T = { timeout: 8000 };
 let failed = 0;
