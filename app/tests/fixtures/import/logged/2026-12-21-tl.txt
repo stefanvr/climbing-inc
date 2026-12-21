@@ -1,0 +1,52 @@
+{
+ "source": "toplogger",
+ "date": "2026-12-21",
+ "rows": [
+  {
+   "date": "2026-12-21",
+   "source": "toplogger",
+   "source_id": "zz1abc",
+   "kind": "route",
+   "grade": "5c",
+   "rope": "top_rope",
+   "result": "onsight",
+   "repeat": false,
+   "tries": 1,
+   "name": "Series Z",
+   "wall": "Regio",
+   "colour": "#00FFFF",
+   "colour2": null,
+   "comment": null,
+   "gym": "Neoliet Heerlen",
+   "gym_id": "31xcxtshxmhjvigewfuc3",
+   "extra": {
+    "grade_value": 567,
+    "tick_type": 2,
+    "foreknowledge": false
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "source": "toplogger",
+   "source_id": "zz2abc",
+   "kind": "route",
+   "grade": "5c",
+   "rope": "top_rope",
+   "result": "attempt",
+   "repeat": false,
+   "tries": 1,
+   "name": "Series Z",
+   "wall": "Regio",
+   "colour": "#00FFFF",
+   "colour2": null,
+   "comment": null,
+   "gym": "Neoliet Heerlen",
+   "gym_id": "31xcxtshxmhjvigewfuc3",
+   "extra": {
+    "grade_value": 567,
+    "tick_type": 2,
+    "foreknowledge": false
+   }
+  }
+ ]
+}

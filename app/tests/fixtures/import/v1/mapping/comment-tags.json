@@ -1,0 +1,14 @@
+{
+ "CL": {
+  "field": "lead_confidence",
+  "min": 1,
+  "max": 5,
+  "note": "confidence while lead climbing the route"
+ },
+ "FFL": {
+  "field": "fall_fear",
+  "min": 1,
+  "max": 5,
+  "note": "fear of the fall while executing a fall"
+ }
+}

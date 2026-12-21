@@ -1,0 +1,15 @@
+{
+  "added": [
+    "habit:one-leg"
+  ],
+  "date": "2026-12-17",
+  "done": {
+    "climbing": true,
+    "habit:one-leg": true,
+    "habit:plank": true
+  },
+  "updated": "2026-12-18T11:38:56.109Z",
+  "values": {
+    "habit:plank": 30
+  }
+}

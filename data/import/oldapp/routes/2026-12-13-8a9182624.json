@@ -1,0 +1,23 @@
+{
+  "ascentId": 9182624,
+  "colour": "red",
+  "colour2_raw": null,
+  "colour_raw": "#ff0000",
+  "comment": "Op volume bij punt van frietzak",
+  "date": "2026-12-13",
+  "drills": [],
+  "exercise": null,
+  "grade": "6c+",
+  "kind": null,
+  "name": "Roodkapje",
+  "project": false,
+  "repeat": false,
+  "result": "attempt",
+  "rope": "TR",
+  "single_try": false,
+  "source": "8a.nu",
+  "tries": 1,
+  "updated": "2026-12-13T17:13:29.216Z",
+  "wall": "20m",
+  "wall_raw": "20m Wand"
+}
