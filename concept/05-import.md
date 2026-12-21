@@ -124,7 +124,16 @@ data/import/
 - `data/import/v1/` keeps its files and meaning (Sources). `proposed`
 - `data/import/logged/` holds the day files. The script reads every file of the folder and takes the
   source and the date from the content, not from the file name. `proposed`
-  `PROVISIONAL: the file name`. The inputs use `<date>.txt` and `<date>-toplogger.txt`.
+  `PROVISIONAL: the file name is not read`
+- A file in `logged/` may hold more than one day document, one after the other. The script reads
+  each document. Two equal documents of the same source and date count once. Two different documents
+  of the same source and date stop the script. `proposed`
+  `PROVISIONAL: more than one document in a file; the stop on two different documents`
+- `data/import/given-results.json` holds the results that the climber gives for routes that no log
+  holds a result for. It maps a route id to a result (onsight, flash, redpoint or attempt). `proposed`
+  `PROVISIONAL: the file name and the layout`. The climber gives these results: `2026-12-15-8a9187933`
+  onsight, `2026-12-15-8a9187931` onsight and `2026-12-19-8a9193678` attempt. `given`
+  (the values)
 - `data/import/oldapp/` holds the folders `days`, `routes`, `sessions`, `tests` and `training`, as the
   old-app export `db/` holds them. A refresh replaces the whole folder content. `proposed`
 - The two CSV files of the export (`logs.csv`, `sessions.csv`) are not inputs. `proposed`
@@ -145,18 +154,18 @@ data/import/
   their last date; the day files add the later days and the days of the bookmarklets. `proposed`
 - A day file row has no classify pick. A day file row without a result (null) takes the result from an
   earlier log of the same date and route: an old-app route of `oldapp/routes/` with the same ascent id.
-  `given` (the rule); `proposed` (the details below)
+  Where no log holds it, the climber gives the result (`given-results.json`). `given` (the rules);
+  `proposed` (the details below)
 - Result code of an old-app route: "OS" becomes onsight, "FL" flash, "RP" redpoint, "attempt" attempt,
   compared without case. A code that is not in this list stops the script. `proposed`
   `PROVISIONAL: the codes OS and FL are not in the files (only RP and attempt appear); the code of an attempt`
 - Precedence of the result of a day file row: first the result of the row, when it is not null; then the
-  result of the earlier log; then the repeat rule of the first slice; then null. `proposed`
+  result of the old-app route; then the result of `given-results.json`; then the repeat rule of the first
+  slice; then null. `proposed`
   `PROVISIONAL: the order; the classify pick of the first slice does not apply to day files`
-- A day file row without a result, and without an earlier log, keeps null until the climber sets it.
-  `proposed` `PROVISIONAL: see Q1`
+- A day file row with no result from any of these keeps null. `proposed`
 - Precedence on one route: the same id (`<date>-8a<source_id>` or `<date>-tl<source_id>`) in the v1
-  log and in a day file gives one route. The day file row wins. `proposed`
-  `PROVISIONAL: the day file wins over the v1 log; see Open questions (grades of 2026-12-11)`
+  log and in a day file gives one route. The day file row wins. `given`
 - Precedence on one date: the TopLogger rows win and the 8a.nu rows of that date are dropped, whether
   the rows come from a log or from a day file. This keeps the rule of the first slice. `given`
   (the rule); `proposed` (the extension to day files)
@@ -173,17 +182,25 @@ data/import/
 
 An old-app route file has the fields `ascentId`, `colour`, `colour_raw`, `colour2_raw`, `comment`,
 `date`, `drills`, `exercise`, `grade`, `kind`, `name`, `project`, `repeat`, `result`, `rope`,
-`single_try`, `source`, `tries`, `updated`, `wall` and `wall_raw`. Mapping to the route record:
+`single_try`, `source`, `tries`, `updated`, `wall` and `wall_raw`. The day file row is the route in
+the new format (`given`). The old-app route adds only what the day file row lacks:
 
-- `drills` of the old-app route fills `drills` of the route record. `proposed`
-  `PROVISIONAL: the ids keep their form (DRILL-001); the route record holds ids of the training catalog`
-- `result` "RP" becomes redpoint, "attempt" stays attempt. `rope` "TR" becomes top_rope. `proposed`
-  `PROVISIONAL: the value mapping; one file shows RP and attempt only`
-- `comment`, `wall`, `colour` and `tries` follow the first slice. `proposed`
-- `kind` "warmup", `exercise`, `project` and `single_try` have no field in the route record. `open`
-  (see Open questions)
-- When the old-app route and the day file hold different values, the day file wins, except for a null
-  result (Sources of slice 2). `proposed` `PROVISIONAL: the comment of the 2 warm-ups; Q1`
+- The old-app route gives the result for a day file row with a null result (Sources of slice 2). `given`
+- `single_try` is not carried. The route record has no `single_try`: v1 stops on it
+  (`inbox/training-inc-v1/scenarios/v1-track.md`, T62 and T66; `tools/import_routes.py` writes none). `given`
+- `kind` "warmup", `exercise` and `project` are not carried. The route record has `kind` route or boulder only
+  (`04-track/routes.md`, Route record); the day file row holds the kind, and `extra.project`. `given` (the user:
+  "this is the correct new format")
+- When the old-app route and the day file row hold different values, the day file row wins. This covers the
+  comment of the 2 warm-ups: the day file holds "Warmup: silent feet, watch feet" where the old-app route holds
+  "Warmup: silent and watch feet". `given`
+- `drills` and `tags` of the route record come from the `comment` of the day file row, by the v1 rules
+  (`tools/README.md` of v1, route rules: a comment that starts with `Warmup:`, `Warm-up:` or `Ex:`; the drills of
+  `mapping/exercises.json`; the comment tags of `mapping/comment-tags.json`). The old-app `drills` are not read.
+  `proposed` `PROVISIONAL: the mapping files move into data/import/v1/mapping; Q3`.
+  Evidence: for the 3 warm-ups of 2026-12-13, the v1 exercise mapping gives DRILL-001 and DRILL-004, DRILL-001 and
+  DRILL-004, and none; the old-app `drills` hold the same lists.
+- The result code "RP" and the rope code "TR" map as in the code mapping of Sources of slice 2. `proposed`
 
 ## Days
 
@@ -208,8 +225,9 @@ An old-app route file has the fields `ascentId`, `colour`, `colour_raw`, `colour
   `dead_hang_s` becomes dead-hang in seconds; `slackline_left_s` and `slackline_right_s` become
   slackline-stand, side left and right, in seconds on slackline-board-standing. The unit and the step
   id come from the exercise of the Catalog. A null field gives no result. `proposed`
-- The weight comes from the `note` of the test file ("91.6kg"), and the note of the measure is empty.
-  `open` (see Open questions)
+- The measure of 2026-12-14 keeps its results in the new measure format, and the text of the test `note`
+  ("91.6kg") is dropped: the measure `note` is empty. `given` (the user: "keep the new, drop note, keep
+  measure"). Whether the weight is a result: `open` (Q4)
 
 ## Training note
 
@@ -219,8 +237,7 @@ An old-app route file has the fields `ascentId`, `colour`, `colour_raw`, `colour
 - An old-app note file has `created`, `date`, `routes` (route ids), `tags` (ids), `text` and `updated`.
   The note record has the nine fields of `04-track/training.md`, Note record, and takes `date`,
   `text`, `tags`, `routes` and `created` from the file. `proposed`
-- `skill` is null, `origin` is "app" and `chips` is empty. `proposed`
-  `PROVISIONAL: origin "app" and empty chips; the glossary says an automatic note "comes with the import"`
+- The old-app note is a manual note: `skill` is null, `origin` is "app" and `chips` is empty. `given`
 - The id is `<date>-app-<n>` with n counted from 1 in the order of `created`, so the id of the app form
   holds. `proposed` `PROVISIONAL: the old id (2026-12-13-mxm8d5tvp8r) is dropped`
 - The `text` keeps its language. `proposed`
@@ -249,27 +266,19 @@ The sessions follow the first slice (Session record of an import), read from
 
 ## Open questions of slice 2
 
-- **Q1 Results with no earlier log.** `open` The day files hold 7 rows with the result null: 4 on
-  2026-12-13 (9182624 and 9182621, Roodkapje 6c+; 9182612 and 9182610, Neoplasme 6a), 2 on 2026-12-15
-  (9187933, 9187931) and 1 on 2026-12-19 (9193678). The 4 of 13 Dec have the result "attempt" in the old-app routes. No earlier
-  log for the 3 others is in `data/import/` or in the export (`logs.csv`, `oldapp/`). Which source gives their results? Also:
-  2 of 7 routes of 13 Dec differ in the comment (the 2 warm-ups carry "Warmup: ..." in the old-app route); which comment wins?
-- **Q2 Grades of the TopLogger day of 2026-12-11.** `open` The day file
-  `2026-12-11-toplogger.txt` and `data/import/v1/toplogger.json` give a different grade for 2 of 5
-  routes: Series L is 5c in the day file and 5b in the log; Series k is 5c in the day file and 6a in
-  the log. The user says the log has the fixed format. Which grade is right, and does the day file
-  replace the log rows?
-- **Q3 Old-app route values with no field.** `open` `kind` is "warmup" in 3 of 7 old-app routes,
-  `exercise` is set in 3 of 7 (the texts "silent and watch feet", "silent and look at feet", "free"),
-  and `project` and `single_try` are false in 7 of 7. The route record has no field for them. Are they
-  dropped, or does the route record change?
-- **Q4 Weight in the test note.** `open` The only test file (2026-12-14) holds the weight as the note
-  text "91.6kg"; no field holds it. Does the script parse the weight from the note, or does a field of
-  a later test file carry it?
-- **Q5 Training note in the new app.** `open` The record fits (Note record). The open point is the
-  origin and the chips: the one old-app note has 2 route ids and 2 tags (DRILL-001, FOOT-001) and no
-  origin, no chips. Is the note a manual note (origin "app"), and does it show chips for its warm-up
-  routes (the 2 routes have kind "warmup")?
+The questions Q1, Q2 and Q5 of the first draft are settled (`decisions.md`, 2026-12-21). The numbers stay.
+
+- **Q3 Drills and tags of an imported route.** `open` The route record has `drills` and `tags`, and v1 fills
+  them from the comment of the row. The script of the first slice stops on such a comment
+  (`app/scripts/import-history.mjs`, the PROVISIONAL line before `out.drills`). 3 of the 7 comments of
+  2026-12-13 start with "Warmup:" (9182040, 9182041, 9182043). The user said that single try and the
+  pre-processing of notes have moved into the app. Does the import derive `drills` and `tags` from the comment (the
+  proposal above), or does the app derive them at read time, so the seed keeps `[]` and `{}`? The route record
+  needs no change either way.
+- **Q4 Weight of 2026-12-14.** `open` The v1 rule gives a note that holds only a weight the `weight` result and an
+  empty note (`inbox/training-inc-v1/tools/README.md`, Measure note). The current `measures.json` holds the
+  result weight 91.6 kg, and `decisions.md` (2026-12-21, "The v1 baseline of 2026-12-14 loads as seed data") lists it.
+  The answer "keep the new, drop note, keep measure" drops the note. Does the measure keep the weight result 91.6 kg?
 - **Q6 Old-app sessions: 3 or 4.** `open` `oldapp/sessions/` of the export holds 3 files (13, 14 and 17
   Dec). `data/import/v1/sessions/` holds 4 (13, 14, 17 and 19 Dec), and the commit `bb5abfc` added the
   19 Dec file. The first slice names 4 in Scope and 3 in I16. Does the refreshed export hold the 4 files,
