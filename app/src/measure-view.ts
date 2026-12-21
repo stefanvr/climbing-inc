@@ -6,7 +6,7 @@ import type { FitnessCatalog } from "./catalog";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Program } from "./plan";
 import {
-  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sideKey, sidesFor,
+  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sameForm, sideKey, sidesFor,
   testRows, unitFor, valueKey, type MeasureForm, type MeasureStore, type Side, type StoredMeasure, type TestRow,
 } from "./measure";
 import { describeSaveError } from "./today-log";
@@ -25,6 +25,7 @@ export interface MeasureOptions {
   date: string; // the date to show
   now: string; // the current date (YYYY-MM-DD)
   store: MeasureStore;
+  drafts: Map<string, MeasureForm>; // the unsaved input by date: it lives as long as the app (M20)
   onDate: (date: string) => void;
 }
 export interface MeasureInstance { program: Program; store: MeasureStore; now: string; kids: El[] }
@@ -72,7 +73,10 @@ export function renderMeasure(o: MeasureOptions): El[] {
 
   // The form and the history of one date. `forDate` and `mine` tell which date showed when they were built.
   function build(forDate: string, mine: number, stored: StoredMeasure | null, hist: StoredMeasure[]): El[] {
-    const f: MeasureForm = formOf(stored, rows, o.cat);
+    let base = formOf(stored, rows, o.cat); // the form that the stored measure gives; `f` is what the climber means
+    const f: MeasureForm = structuredClone(o.drafts.get(forDate) ?? base);
+    // M20: input that differs from the stored measure stays in memory by date.
+    const changed = () => { if (sameForm(f, base)) o.drafts.delete(forDate); else o.drafts.set(forDate, structuredClone(f)); };
     let saving = false;
     const status = el("p", { id: "m-status", role: "status" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; };
@@ -81,7 +85,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
     const clear = (key: string) => { const m = msgs.get(key); if (m) m.textContent = ""; say(""); };
 
     const rowNodes = rows.map((row) => {
-      const rf = f.rows[row.id];
+      const rf = (f.rows[row.id] ??= structuredClone(base.rows[row.id])); // a draft from before a change of Program may lack the row
       const values = el("div", { class: "m-values" });
       const drawValues = () => {
         values.replaceChildren(...sidesFor(row, rf.step, o.cat).map((side: Side | null) => {
@@ -90,7 +94,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
           const name = [row.label, side, unit].filter(Boolean).join(", ");
           const input = el("input", { type: "text", inputmode: "decimal", autocomplete: "off", "data-id": row.id, "data-side": side ?? "", "aria-label": name, "aria-describedby": msg(key).id }) as HTMLInputElement;
           input.value = rf.values[sideKey(side)];
-          input.addEventListener("input", () => { rf.values[sideKey(side)] = input.value; clear(key); });
+          input.addEventListener("input", () => { rf.values[sideKey(side)] = input.value; clear(key); changed(); });
           return el("div", { class: "m-val" }, [
             el("div", { class: "m-valrow" }, [...(side ? [el("span", { class: "m-side" }, [side])] : []), input, ...(unit ? [el("span", { class: "m-unit" }, [unit])] : [])]),
             msg(key),
@@ -104,7 +108,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
         // A stored step that the set lacks (the set changed) shows as one extra option with its id.
         if (rf.step !== null && !row.steps.some((s) => s.id === rf.step)) select.append(el("option", { value: rf.step }, [rf.step]));
         select.value = rf.step ?? "";
-        select.addEventListener("change", () => { rf.step = select.value === "" ? null : select.value; clear(`step:${row.id}`); drawValues(); });
+        select.addEventListener("change", () => { rf.step = select.value === "" ? null : select.value; clear(`step:${row.id}`); drawValues(); changed(); });
         kids.push(select, msg(`step:${row.id}`));
       }
       drawValues();
@@ -114,7 +118,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
 
     const note = el("textarea", { id: "m-note", rows: "2", "aria-describedby": msg("note").id }) as HTMLTextAreaElement;
     note.value = f.note;
-    note.addEventListener("input", () => { f.note = note.value; msg("note").textContent = noteProblem(f.note) ?? ""; say(""); });
+    note.addEventListener("input", () => { f.note = note.value; msg("note").textContent = noteProblem(f.note) ?? ""; say(""); changed(); });
     const save = el("button", { type: "button", id: "m-save" }, ["Save"]);
 
     const history = el("div", { class: "m-historybox" }, [historyList(hist)]);
@@ -141,8 +145,12 @@ export function renderMeasure(o: MeasureOptions): El[] {
       saving = true;
       save.setAttribute("aria-disabled", "true");
       setAlert(""); say("");
+      const snapshot = structuredClone(f);
       o.store.save(forDate, (old) => mergeMeasure(old, p.entries, p.note, forDate, order)).then(() => {
         saving = false; save.removeAttribute("aria-disabled");
+        const d = o.drafts.get(forDate);
+        if (d && sameForm(d, snapshot)) o.drafts.delete(forDate); // input that the climber changed during the save stays
+        base = snapshot;
         if (mine !== shown) return;
         say(SAVED);
         refreshHistory();

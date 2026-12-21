@@ -99,6 +99,12 @@ export function formOf(stored: StoredMeasure | null, rows: TestRow[], _cat?: Fit
   return f;
 }
 
+// M20: two forms are the same when their values are the same. White space around a value or the note is no difference.
+export function sameForm(a: MeasureForm, b: MeasureForm): boolean {
+  const n = (f: MeasureForm) => JSON.stringify({ note: f.note.trim(), rows: Object.fromEntries(Object.entries(f.rows).map(([id, r]) => [id, { step: r.step, values: { single: r.values.single.trim(), left: r.values.left.trim(), right: r.values.right.trim() } }])) });
+  return n(a) === n(b);
+}
+
 // M5: "12", "12.5" and "12,5" are numbers. Anything else is refused. An empty text is no value.
 const parse = (text: string): number | null | "bad" => {
   const t = text.trim();

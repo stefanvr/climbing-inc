@@ -74,11 +74,11 @@ const view = async ({ measures = [], now = NOW, date = null, width = 375, height
       if (!window.__hold[type]) { c.done = true; settle(c); }
     });
     window.__store = window.Measure.orderedMeasureStore({ read: (date) => call("read", { date }), list: () => call("list", {}), save: (date, apply) => call("save", { date, apply }) });
-    window.__now = n; window.__state = { date: dt }; window.__inst = null;
+    window.__now = n; window.__state = { date: dt }; window.__inst = null; window.__drafts = new Map();
     window.__show = () => {
       const h = mk("h1", { className: "view-title", textContent: "Measure" });
       window.__inst = window.MeasureView.showMeasure(window.__inst, {
-        program: program, cat: catalog, date: window.__state.date ?? window.__now, now: window.__now, store: window.__store,
+        program: program, cat: catalog, date: window.__state.date ?? window.__now, now: window.__now, store: window.__store, drafts: window.__drafts,
         onDate: (x) => { window.__state.date = x; window.__dates.push(x); },
       });
       window.KeepFocus.replaceKeepingFocus(document.getElementById("app"), [h, ...window.__inst.kids]);
@@ -306,6 +306,41 @@ await check("M15", "a step of the date bar shows the form of the new date, reads
   eq(await p.evaluate(() => window.__dates), ["2026-12-22", "2026-12-21", "2026-12-22"], "the Track date follows each press");
   eq(await p.evaluate(() => document.activeElement?.textContent), "Today", "the focus stays on the pressed button");
   eq(await p.evaluate(() => window.__calls.filter((c) => c.type === "read").map((c) => c.date)), ["2026-12-21", "2026-12-22", "2026-12-21", "2026-12-22"], "each date reads again");
+  await context.close();
+});
+await check("M20", "unsaved input of a date stays when the climber steps to another date and back, leaves the view and comes back, or a render comes from another read; a good save drops it", async () => {
+  const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-20" }] });
+  await ready(p);
+  await select(p, "dead-hang").selectOption("scapular-pulls");
+  await inputs(p, "dead-hang").fill("17");
+  await inputs(p, "weight").fill("88");
+  await p.locator("#m-note").fill("kept note");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq([await inputs(p, "weight").inputValue(), await p.locator("#m-note").inputValue()], ["", ""], "the other date has its own form");
+  await inputs(p, "weight").fill("77");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await ready(p);
+  eq([await select(p, "dead-hang").inputValue(), await inputs(p, "dead-hang").inputValue(), await inputs(p, "weight").inputValue(), await p.locator("#m-note").inputValue()], ["scapular-pulls", "17", "88", "kept note"], "back on the date: the input");
+  await p.evaluate(() => { window.__leave(); window.__show(); });
+  await ready(p);
+  eq(await inputs(p, "weight").inputValue(), "88", "after the view left and came back");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq(await inputs(p, "weight").inputValue(), "77", "the draft of the other date");
+  await save(p).click();
+  await p.getByText("Saved.", { exact: true }).waitFor(T);
+  eq(await p.evaluate(() => [...window.__drafts.keys()]), ["2026-12-22"], "a good save drops the draft of its date");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await ready(p);
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  await inputs(p, "weight").fill("90");
+  eq(await p.evaluate(() => [...window.__drafts.keys()].sort()), ["2026-12-20", "2026-12-22"], "input that differs from the stored measure is a draft");
+  await inputs(p, "weight").fill("91.6"); // the stored value: the form equals the stored measure again
+  eq(await p.evaluate(() => [...window.__drafts.keys()]), ["2026-12-22"], "input equal to the stored measure is no draft");
   await context.close();
 });
 await check("M18", "a ladder value without a step shows Pick a step. at the step select and stores nothing; the other rows are not stored either", async () => {

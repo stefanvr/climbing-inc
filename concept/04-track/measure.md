@@ -45,6 +45,14 @@ the first slice. The stopwatch, the current step and the progression log come la
   when the date has none. A good save says "Saved." in the status line next to the button. A save with every field empty and no
   note stores nothing and says "Nothing to save." there, in the good style. A failed save keeps the input and shows its message there, in the error style. `locked`
 
+## Unsaved input
+
+- The input of a date is kept in memory until the climber saves it or the app closes, as in Session. A step to another date, another
+  view or a render from another read does not lose it. A form with input that equals the stored measure (or the empty form) keeps
+  nothing. A failed save keeps the input. Measure shows no "Not saved yet." line. `locked`
+- When the stored measure of the date is not the one that the form started from (another device saved), the form shows the input of
+  the climber, and the next save merges it into the stored measure.
+
 ## History
 
 - The heading "History" stands below the form. The history lists the measures, newest

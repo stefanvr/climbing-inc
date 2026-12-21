@@ -165,6 +165,15 @@ await test("M21", "when the sides of a test value change, the save replaces ever
   eq(same.results.filter((r) => r.id === "slackline-stand").map((r) => [r.side, r.value]), [["left", 5], ["right", 12]], "the same sides: replace per side, as M9");
   eq(M.mergeMeasure({ ...BASE, results: [res("weight", null, 1, null, "kg")] }, [res("push-ups", null, 3, "knee-push-ups", "reps")], "", D, ORDER).results.length, 2, "a new test value adds");
 });
+await test("M20", "two forms are the same when their values are the same: white space around a value or the note is no difference", () => {
+  const a = filled({ weight: [null, { single: "90" }], "push-ups": ["knee-push-ups", { single: "13" }] }, "note");
+  eq(M.sameForm(a, structuredClone(a)), true, "equal");
+  eq(M.sameForm(a, filled({ weight: [null, { single: " 90 " }], "push-ups": ["knee-push-ups", { single: "13" }] }, " note ")), true, "white space");
+  eq(M.sameForm(a, filled({ weight: [null, { single: "91" }], "push-ups": ["knee-push-ups", { single: "13" }] }, "note")), false, "another value");
+  eq(M.sameForm(a, filled({ weight: [null, { single: "90" }], "push-ups": ["incline-push-ups", { single: "13" }] }, "note")), false, "another step");
+  eq(M.sameForm(blank(), M.formOf(null, ROWS, cat)), true, "the empty form is the form of a date without a measure");
+  eq(M.sameForm(M.formOf(BASE, ROWS, cat), blank()), false, "a stored form differs from the empty one");
+});
 await test("M8", "the merge orders the results by the plan and the side, and drops a stored result that cannot be read", () => {
   errors.length = 0;
   const messy = { date: D, note: 5, results: [res("weight", null, 91.6, null, "kg"), { id: "push-ups", value: "x" }, res("push-ups", null, 13, "knee-push-ups", "reps"), res("push-ups", null, 14, "knee-push-ups", "reps"), "junk", res("slackline-stand", "right", 1, "slackline-board-standing", "seconds")] };

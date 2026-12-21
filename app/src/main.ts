@@ -21,7 +21,7 @@ import { sessionStore } from "./session-store";
 import { routeStore } from "./route-log-store";
 import { showMeasure, type MeasureInstance } from "./measure-view";
 import { measureStore } from "./measure-store";
-import type { MeasureStore } from "./measure";
+import type { MeasureForm, MeasureStore } from "./measure";
 import { showNotes, type NotesInstance } from "./training-view";
 import { noteStore } from "./training-store";
 import type { DateDraft, NoteStore } from "./training-notes";
@@ -79,7 +79,7 @@ const state = {
   // The routes below the session form: their store and their unsaved input by date, with the same life.
   // The training notes (Track › Training) share the route store (the notes read the routes of the date, and a route delete unlinks them)
   // and have their store and unsaved input with the same life.
-  sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm>; routes: RouteStore; routeDrafts: Map<string, RouteDraft>; notes: NoteStore; noteDrafts: Map<string, DateDraft>; measures: MeasureStore } | null,
+  sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm>; routes: RouteStore; routeDrafts: Map<string, RouteDraft>; notes: NoteStore; noteDrafts: Map<string, DateDraft>; measures: MeasureStore; measureDrafts: Map<string, MeasureForm> } | null,
   training: null as NotesInstance | null,
   measure: null as MeasureInstance | null,
 };
@@ -173,12 +173,12 @@ function sessionView(user: User): El[] {
   return state.session.kids;
 }
 
-// The stores of the signed-in user for Session, Routes and Training: they live as long as the sign-in.
+// The stores of the signed-in user for Session, Routes, Training and Measure: they live as long as the sign-in.
 function userStores(user: User): NonNullable<typeof state.sessionStore> {
   if (state.sessionStore?.uid !== user.uid) {
     state.sessionStore = {
       uid: user.uid, store: sessionStore(db, user.uid), drafts: new Map(), routes: routeStore(db, user.uid), routeDrafts: new Map(),
-      notes: noteStore(db, user.uid), noteDrafts: new Map(), measures: measureStore(db, user.uid),
+      notes: noteStore(db, user.uid), noteDrafts: new Map(), measures: measureStore(db, user.uid), measureDrafts: new Map(),
     };
   }
   return state.sessionStore;
@@ -202,7 +202,7 @@ function measureView(user: User): El[] {
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.program) return [renderNoProgram()];
   const now = today();
-  state.measure = showMeasure(state.measure, { program: p.program, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: userStores(user).measures, onDate: (d) => { state.trackDate = d; } });
+  state.measure = showMeasure(state.measure, { program: p.program, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: userStores(user).measures, drafts: userStores(user).measureDrafts, onDate: (d) => { state.trackDate = d; } });
   return state.measure.kids;
 }
 
