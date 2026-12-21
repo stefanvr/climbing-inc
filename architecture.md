@@ -15,8 +15,8 @@ Each area of `app/src/` has up to three modules. `<area>` is the area name.
 | `<area>-store.ts` | adapter | reads and writes Cloud Firestore for the area. Holds no display rule. |
 | `<area>-view.ts` | view | renders DOM from a model and wires the events. Calls the domain and the store. |
 
-- A domain module imports no store module and no view module for code. It
-  imports types from view modules only as departure 1 lists. `proposed`
+- A domain module imports no store module and no view module. Record types
+  live in domain modules. `layers-data.check.mjs` proves the view rule. `proposed`
 - A view calls the domain for every decision that a scenario states: order,
   selection, filter, default, message. `proposed`
 - Shared modules: `routes.ts` (hash routes, public views), `keep-focus.ts`
@@ -72,16 +72,7 @@ Known places where the code departs from the guide. The user picks a code
 slice later. Each item is `open`. Lines are from the working tree at commit
 `9909430`.
 
-1. Domain types in view modules. Guide rule: the domain owns its types. A
-   check on the domain must bundle a view module.
-   - `plan-view.ts:5-37` holds the Plan types. `plan-logic.ts:4`, `today.ts`
-     and `today-log.ts` import them.
-   - `catalog-view.ts:3-9` holds the catalog types. `plan-logic.ts:3` imports
-     them.
-   - `basecamp-view.ts:3-6` holds `Basecamp` and `Location`. `session.ts:5`
-     imports them.
-   - `gym-view.ts:3` holds `Gym`. `session.ts:6` imports it.
-2. Domain decisions in render code. Guide rule: a decision lives in a pure
+1. Domain decisions in render code. Guide rule: a decision lives in a pure
    function. No check can call these without a browser.
    - `gym-routes-view.ts:78` default kind; `:114-118` wall list, grade
      order and filter.
@@ -92,12 +83,9 @@ slice later. Each item is `open`. Lines are from the working tree at commit
    - `catalog-view.ts:57-60` level sort; `:98` `ladderOrder` (private);
      `:105` grouping in `renderFitness`.
    - `today-view.ts:95` Session link for climbing only.
-3. The later-date rule is copied in four views: `session-view.ts:262`,
-   `route-log-view.ts:392`, `training-view.ts:326`, `today-view.ts:323`.
+2. `app/scripts/days-map.mjs:13` copies `activeItems` of `plan-logic.ts:48`.
    Guide rule: one rule, one place.
-4. `app/scripts/days-map.mjs:13` copies `activeItems` of `plan-logic.ts:48`.
-   Guide rule: one rule, one place.
-5. Scenario IDs proven at two layers (the same assertion in a `-data` check
+3. Scenario IDs proven at two layers (the same assertion in a `-data` check
    and in a view or full check). Guide rule: the lowest truthful layer.
    - G6, G10, G26
    - R6, R7, R8, R12, R13, R19
