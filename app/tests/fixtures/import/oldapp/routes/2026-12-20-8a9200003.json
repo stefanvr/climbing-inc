@@ -1,0 +1,25 @@
+{
+ "ascentId": 9200003,
+ "colour": "yellow",
+ "colour2_raw": null,
+ "colour_raw": "#ffff00",
+ "comment": "Warmup: something else",
+ "date": "2026-12-20",
+ "drills": [
+  "DRILL-004"
+ ],
+ "exercise": "free",
+ "grade": "6a",
+ "kind": "warmup",
+ "name": "Day route",
+ "project": false,
+ "repeat": false,
+ "result": "attempt",
+ "rope": "TR",
+ "single_try": false,
+ "source": "8a.nu",
+ "tries": 1,
+ "updated": "2026-12-20T17:13:29.215Z",
+ "wall": "sharma",
+ "wall_raw": "Sharmawand"
+}
