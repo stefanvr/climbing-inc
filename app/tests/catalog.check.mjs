@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C24-C33 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -421,6 +421,13 @@ await check("C32", "a card with a picture loads the file with the card, gives it
   await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
   const focus = await page.evaluate(() => document.activeElement?.className);
   if (focus !== "pic") throw new Error(`focus after closing: ${focus}`);
+});
+
+await check("C34", "the build precaches the WebP file of every picture, so the pictures show offline", async () => {
+  const sw = await (await page.request.get(new URL("sw.js", URL_).href)).text();
+  for (const e of fitness.exercises.filter((x) => x.picture)) {
+    if (!new RegExp(`assets/${e.id}-[\\w-]+\\.webp`).test(sw)) throw new Error(`${e.id}: not in the precache list of sw.js`);
+  }
 });
 
 await check("C33", "Fitness shows no tracking notes and no items to resolve, and the data holds neither", async () => {

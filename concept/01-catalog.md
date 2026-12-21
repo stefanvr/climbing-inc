@@ -96,7 +96,7 @@ the Gym list for climbing gyms.
   ladder comes after them, in data order. One chip is always
   pressed, and Warm-up is pressed first; there is no chip for all types.
   `locked`
-- Picture on a card: the card loads the picture with it, and a click on the
+- Picture on a card: the app caches the picture files at install, so they show offline. The card loads the picture with it, and a click on the
   picture opens it at full size. The picture is wide, under
   the text, up to the card width. A click on the full size picture or the key
   Escape closes it. `locked`
