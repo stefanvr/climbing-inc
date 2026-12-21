@@ -13,9 +13,9 @@ the first slice. The stopwatch, the current step and the progression log come la
   value and side. `locked`
 - The climber logs a measure on the current date and on an earlier date. On a later date
   Measure shows no form, no history, no read and no save, and one line: "A measure can be
-  logged on its date or later." `locked` `PROVISIONAL: the wording of this line.`
+  logged on its date or later." `locked`
 - The plan's cycle sets the re-test day. Measure does not enforce it: the climber can
-  measure on any earlier date. `PROVISIONAL: confirm the v1 rule.`
+  measure on any earlier date. `locked`
 - Measure needs a network (`index.md`, Common log rules). A failed save shows the same
   messages as Today, Session, Routes and Training, and writes nothing later.
 
@@ -27,23 +27,22 @@ the first slice. The stopwatch, the current step and the progression log come la
   field. The select offers the steps of the set of its side quest, in set order, with the
   empty choice "Step". `locked`
 - A ladder value without a chosen step is refused on "Save": the row shows "Pick a step." at
-  the step select and nothing is stored. `locked` `PROVISIONAL: the wording "Pick a step."`
+  the step select and nothing is stored. `locked`
 - The unit and the side of a ladder result come from the exercise of the chosen step in
   the Catalog. The row shows that unit. A step whose exercise has a side shows one value
   field for each side: left and right. `locked`
 - An own measure (grip-strength, weight) has no step. It shows its own unit. Grip strength
   has one value field for each hand, left and right (kg). Weight has one field (kg). `locked`
 - A value is a number. A value that is no number shows "Enter numbers only, such as 12 or
-  91.6." at the field and stores nothing. `PROVISIONAL: the wording of this message is the v1 wording.`
+  91.6." at the field and stores nothing. `locked`
 - A result may be empty: the climber skips that test value on that day. An empty field
   keeps the earlier result of its test value and side. An empty note keeps the earlier
-  note. `PROVISIONAL: empty results and the empty note keep the earlier value, as in v1.`
+  note. `locked`
 - The form has one optional note. `locked`
 - Opening a date that holds a measure shows its stored results in the form.
 - "Save" writes the entered results into the measure of the date, and creates the measure
   when the date has none. A good save says "Saved." in the status line next to the button.
-  A failed save keeps the input and shows its message there, in the error style.
-  `PROVISIONAL: the wording "Saved."; v1 wording not checked.`
+  A failed save keeps the input and shows its message there, in the error style. `locked`
 
 ## History
 
@@ -52,7 +51,7 @@ the first slice. The stopwatch, the current step and the progression log come la
   side, step and unit as stored. `locked`
 - A row of the history is a button. A press sets the Track date to the date of that row: the
   form shows that measure, and Today, Session and Training follow the same date. `locked`
-- Without a measure, the history shows "No measures yet." `PROVISIONAL: the v1 wording.`
+- Without a measure, the history shows "No measures yet." `locked`
 - The seed baseline shows in the history like any other measure.
 
 ## Reads
@@ -60,14 +59,14 @@ the first slice. The stopwatch, the current step and the progression log come la
 - The measure of a date comes from the server each time a date shows. The history comes
   from the server by a query on `date`, newest first.
 - A failed read shows "The measures did not load. Try again later." in the alert at the
-  top, and as a plain line in place of the form and the history. `PROVISIONAL: the wording of this line.`
+  top, and as a plain line in place of the form and the history. `locked`
 
 ## Measure record
 
 - One measure is one document: `climbers/{uid}/measures/{date}`. The date is the key, so a
   date holds one measure.
 - The fields: `date` and `results`; `note` (a text, "" when empty). `results` is a list of
-  results, each with exactly the fields `id`, `side`, `value`, `step` and `unit`. `PROVISIONAL: the keys of the document beyond date and results.`
+  results, each with exactly the fields `id`, `side`, `value`, `step` and `unit`. `locked`
   - `id`: the id of the test value, such as "push-ups".
   - `side`: "left", "right", or null for a value without a side.
   - `value`: a number.
@@ -77,7 +76,7 @@ the first slice. The stopwatch, the current step and the progression log come la
 - The list holds at most one result for each pair of `id` and `side`. A save replaces the
   result of the same pair and keeps every other result.
 - The security rules let only the signed-in owner read, create, update and delete a measure.
-  `PROVISIONAL: the limits of the rules (the keys, the length of the list, the length of the note) wait for the builder.`
+  `PROVISIONAL: the builder sets the limits of the rules`
 
 Example:
 

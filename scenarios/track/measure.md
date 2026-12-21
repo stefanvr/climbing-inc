@@ -11,7 +11,7 @@ tests), and grip-strength and weight (own measures). The steps come from
 
 - **M1** Given Measure on a date without a measure. Then the date bar, the form and the history
   show. The form has one row for each test value of Program, in plan order. The history shows
-  "No measures yet." `PROVISIONAL: the wording of the empty history.`
+  "No measures yet." `locked`
 - **M2** Given the row of a ladder test. Then it has a step select with the empty choice "Step"
   and the steps of the set of its side quest, in set order. The select of push-ups offers
   knee-push-ups, incline-push-ups, lower-incline-push-ups and floor-push-ups.
@@ -22,7 +22,7 @@ tests), and grip-strength and weight (own measures). The steps come from
 - **M4** Given the rows of grip-strength and weight. Then neither has a step select. Grip-strength shows a
   field for each hand, left and right, in kg. Weight shows one field in kg.
 - **M5** Given a value that is no number. When the climber presses "Save", then "Enter numbers only,
-  such as 12 or 91.6." shows at the field and nothing is stored. `PROVISIONAL: the wording is the v1 wording.`
+  such as 12 or 91.6." shows at the field and nothing is stored. `locked`
 
 ## Save
 
@@ -31,7 +31,7 @@ tests), and grip-strength and weight (own measures). The steps come from
   results, each with exactly `id`, `side`, `value`, `step` and `unit`. The push-ups result is
   `{id: "push-ups", side: null, value: 13, step: "knee-push-ups", unit: "reps"}`. The weight result is
   `{id: "weight", side: null, value: 91.6, step: null, unit: "kg"}`. The status line says "Saved." and
-  the history shows the date first. `PROVISIONAL: the wording "Saved."`
+  the history shows the date first. `locked`
 - **M7** Given a stored ladder result with step knee-push-ups and unit "reps". When the Catalog later
   gives that exercise another unit, then the stored result keeps its step and its unit.
 - **M8** Given a stored measure with push-ups 13. When the climber enters push-ups 15 on the same
@@ -41,7 +41,7 @@ tests), and grip-strength and weight (own measures). The steps come from
   only and presses "Save", then left is 7, right stays 10, and the list holds one result for each side.
 - **M10** Given a stored measure. When the climber leaves a field empty and presses "Save", then the
   stored result of that test value and side stays. An empty note keeps the earlier note. A save with
-  every field empty stores nothing new. `PROVISIONAL: an empty result keeps the earlier result, as in v1.`
+  every field empty stores nothing new. `locked`
 - **M11** Given a date that holds a measure. When the date shows, then the form shows the stored steps and
   values.
 - **M12** Given a failed save (no connection, or another cause). Then the status line says "Not saved.
@@ -54,15 +54,15 @@ tests), and grip-strength and weight (own measures). The steps come from
   each result with its value, side, step and unit as stored.
 - **M14** Given an earlier date. Then Measure shows the form. Given a date later than the current date. Then
   Measure shows the date bar and the line "A measure can be logged on its date or later.", no form and
-  no history, and reads and stores nothing. `PROVISIONAL: the wording of this line.` Measure does not
-  enforce the re-test day of the cycle. `PROVISIONAL: confirm the v1 rule.`
+  no history, and reads and stores nothing. `locked` Measure does not
+  enforce the re-test day of the cycle. `locked`
 - **M15** Given the Track date changed in another view. Then Measure shows the form and the measure of the same
   date, and a step of the date bar in Measure shows the same date in Today, Session and Training.
 
 ## Record and rules
 
 - **M16** The measure record has the key `{date}`, so a date holds one measure. The rules let the owner read,
-  create, update and delete a measure and nobody else. `PROVISIONAL: the refusals (keys, list length, text length) wait for the builder.`
+  create, update and delete a measure and nobody else. `PROVISIONAL: the builder sets the limits of the rules`
 
 ## Seed baseline
 
@@ -74,7 +74,7 @@ tests), and grip-strength and weight (own measures). The steps come from
 ## Step and history row
 
 - **M18** Given a ladder row with a value and no step chosen. When the climber presses "Save", then "Pick a
-  step." shows at the step select and nothing is stored. `PROVISIONAL: the wording "Pick a step."`
+  step." shows at the step select and nothing is stored. `locked`
 - **M19** Given a history row of an earlier date. Then the row is a button that the keyboard reaches. When the
   climber presses it, then the Track date is the date of that row, the form shows that measure, and Today,
   Session and Training show the same date.
