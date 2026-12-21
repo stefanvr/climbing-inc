@@ -436,6 +436,46 @@
         "from": "2027-01-30",
         "until": "2027-01-31",
         "text": "Monthly review"
+      },
+      {
+        "id": "2026-12-13-before-plan",
+        "kind": "drills",
+        "week": "2026-12-07",
+        "items": [
+          {
+            "id": "FOOT-001"
+          },
+          {
+            "id": "FOOT-002"
+          }
+        ],
+        "text": "Done before the plan"
+      },
+      {
+        "id": "2026-12-15-drills",
+        "kind": "drills",
+        "week": "2026-12-14",
+        "items": [
+          {
+            "id": "FOOT-005"
+          },
+          {
+            "id": "MOV-002"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-17-drills",
+        "kind": "drills",
+        "week": "2026-12-14",
+        "items": [
+          {
+            "id": "BODY-001"
+          },
+          {
+            "id": "MOV-003"
+          }
+        ]
       }
     ]
   }

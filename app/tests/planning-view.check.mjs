@@ -1,4 +1,4 @@
-// Drives P33 to P38 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
+// Drives P33 to P38, P44, P45 and P48 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
 // bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // The signed-in run of the same view is in plan.check.mjs. Set PLANNING_SHOTS to a folder to write screenshots.
 import { createRequire } from "node:module";
@@ -11,6 +11,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const SRC = new URL("../src/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
 const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+const training = JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
 const SHOTS = process.env.PLANNING_SHOTS;
 
 let failed = 0;
@@ -30,12 +31,12 @@ const view = async (planning, now, opts = {}) => {
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="app"></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   await p.addScriptTag({ path: bundle });
-  await p.evaluate(([pl, prog, c, d]) => {
+  await p.evaluate(([pl, prog, c, d, t]) => {
     const h = document.createElement("h1");
     h.className = "view-title";
     h.textContent = "Planning";
-    document.getElementById("app").replaceChildren(h, ...window.PlanView.renderPlanning(pl, prog, c, d));
-  }, [planning, real.program, cat, now]);
+    document.getElementById("app").replaceChildren(h, ...window.PlanView.renderPlanning(pl, prog, c, d, t));
+  }, [planning, real.program, cat, now, training]);
   return { p, context };
 };
 const cards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => ({
@@ -45,6 +46,9 @@ const cards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c)
   head: [...c.querySelectorAll("thead th")].map((h) => h.textContent),
   rows: [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)),
   tags: [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.tagName).join()),
+  drills: [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent),
+  drillsHeading: c.querySelector(".drills h4")?.textContent ?? null,
+  tables: c.querySelectorAll("table").length,
 })));
 
 // The fixture: every kind of change, a dose with an edge and a weight, notes that end in the same and in another week,
@@ -97,7 +101,7 @@ await check("P33", "Planning shows one card per week with an item, in date order
   if (JSON.stringify(h1) !== JSON.stringify(["Planning"])) throw new Error(`h1: ${h1}`);
   await context.close();
   const r = await view(real.planning, "2026-12-20");
-  const got = (await cards(r.p)).map((x) => [x.heading, x.rows]);
+  const got = (await cards(r.p)).map((x) => [x.heading, x.rows, x.drills]);
   if (JSON.stringify(got) !== JSON.stringify(REAL)) throw new Error(`real: ${JSON.stringify(got)}`);
   await r.context.close();
 });
@@ -115,7 +119,7 @@ await check("P34", "the card of this week has aria-current=date and the tag \"th
   }
   const r = await view(real.planning, "2026-12-20");
   const cs = await cards(r.p);
-  if (cs[0].current !== "date" || cs[0].mark !== "this week" || cs.slice(1).some((c) => c.current || c.mark)) throw new Error("real data: the week of Mon 14 Dec only");
+  if (cs[1].current !== "date" || cs[1].mark !== "this week" || cs.some((c, i) => i !== 1 && (c.current || c.mark))) throw new Error("real data: the week of Mon 14 Dec only");
   await r.context.close();
 });
 
@@ -123,6 +127,10 @@ await check("P35", "lines: start, dose change, stop, a note that ends in the sam
   const { p, context } = await view(fx, "2027-03-03");
   const rows = (await cards(p))[0].rows;
   if (JSON.stringify(rows) !== JSON.stringify(FX_WEEK1)) throw new Error(`rows: ${JSON.stringify(rows)}`);
+  // An activation row is an action, not a sentence: no final period. Notes and events end with one.
+  const acts = rows.filter((r) => /^(Start|Stop) /.test(r[1]) || /^(Plank \(habit\)|Weighted fingerboard in Grip strength): /.test(r[1]));
+  if (acts.length !== 6 || acts.some((r) => r[1].endsWith("."))) throw new Error(`a period on an action row: ${JSON.stringify(acts)}`);
+  if (rows.filter((r) => /note|event/i.test(r[1])).some((r) => !r[1].endsWith("."))) throw new Error("a note or an event without a period");
   const second = (await cards(p))[1].rows;
   const want = [["Mon", "Start One leg while brushing teeth (habit)"], ["Tue", "Start Knee push-ups in Push-up, 1 rep"]];
   if (JSON.stringify(second) !== JSON.stringify(want)) throw new Error(`second: ${JSON.stringify(second)}`);
@@ -139,6 +147,100 @@ await check("P36", "dose text: \"3 reps\", \"1 × 30 s\", with an edge and a wei
   const r = await view(edge, "2027-03-01");
   if ((await cards(r.p))[0].rows[0][1] !== "Start Weighted fingerboard in Grip strength, 2 reps, 15 mm edge") throw new Error("edge only");
   await r.context.close();
+});
+
+// P44 and P45: the warm-up dose changes. Ankle circles change on Wed 2027-03-03 (week 1) and on Mon 2027-03-15; hip circles have none.
+const wd = [
+  { date: "2027-03-03", item: "ankle-circles", dose: { reps: 3 } },
+  { date: "2027-03-15", item: "ankle-circles", dose: { reps: 5 } },
+  { date: "2027-03-15", item: "ankle-circles", dose: { reps: 1 } },
+];
+const warmup = { activations: fx.activations, entries: fx.entries, warmup_doses: wd };
+const WARM = { id: "w", title: "Warm-up", items: [{ id: "hip-circles", exercise: "hip-circles" }, { id: "ankle-circles", exercise: "ankle-circles" }] };
+const program = async (planning, now) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 } });
+  const p = await context.newPage();
+  await p.setContent('<!doctype html><main id="app"></main>');
+  await p.addStyleTag({ path: SRC + "style.css" });
+  await p.addScriptTag({ path: bundle });
+  await p.evaluate(([pr, c, pl, d]) => {
+    document.getElementById("app").replaceChildren(...window.PlanView.renderProgram(pr, c, pl, d));
+  }, [{ ...real.program, warmup_routines: [WARM] }, cat, planning, now]);
+  const rows = await p.locator("#app h2", { hasText: "Warm-up" }).locator("xpath=following-sibling::div[1]/table/tbody/tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent)));
+  return { p, context, rows };
+};
+
+await check("P44", "Program shows the latest Planning warm-up dose on or before the current date, else the suggested dose with \" (suggested)\"", async () => {
+  const want = {
+    "2027-03-02": [["Hip circles", "slow (suggested)"], ["Ankle circles", "10 per side (suggested)"]],
+    "2027-03-03": [["Hip circles", "slow (suggested)"], ["Ankle circles", "3 reps"]],
+    "2027-03-14": [["Hip circles", "slow (suggested)"], ["Ankle circles", "3 reps"]],
+    "2027-03-15": [["Hip circles", "slow (suggested)"], ["Ankle circles", "1 rep"]],
+  };
+  for (const [now, rows] of Object.entries(want)) {
+    const r = await program(warmup, now);
+    if (JSON.stringify(r.rows) !== JSON.stringify(rows)) throw new Error(`${now}: ${JSON.stringify(r.rows)}`);
+    await r.context.close();
+  }
+  for (const pl of [undefined, { activations: [], entries: [] }]) {
+    const r = await program(pl, "2027-03-15");
+    if (JSON.stringify(r.rows.map((x) => x[1])) !== JSON.stringify(["slow (suggested)", "10 per side (suggested)"])) throw new Error(`no data: ${JSON.stringify(r.rows)}`);
+    await r.context.close();
+  }
+  if (JSON.stringify(real.program).includes("dose")) throw new Error("Program data holds a dose");
+});
+
+await check("P45", "Planning shows a warm-up dose change in its week, after the activations and before the notes, as \"<title>: <dose> (warm-up)\"", async () => {
+  const { p, context } = await view(warmup, "2027-03-03");
+  const cs = await cards(p);
+  const rows = cs[0].rows;
+  const i = rows.findIndex((r) => r[1] === "Ankle circles: 3 reps (warm-up)");
+  if (i < 0) throw new Error(`no row: ${JSON.stringify(rows)}`);
+  if (rows[i][0] !== "Wed") throw new Error(`day: ${rows[i][0]}`);
+  // Wed holds the start of the fingerboard, the warm-up change, then the short note.
+  if (rows[i - 1][1] !== FX_WEEK1[2][1] || rows[i + 1][1] !== "Short note, until Thu.") throw new Error(`order: ${JSON.stringify(rows.slice(i - 1, i + 2))}`);
+  const second = cs[1].rows.map((r) => r[1]);
+  if (!second.includes("Ankle circles: 5 reps (warm-up)") || !second.includes("Ankle circles: 1 rep (warm-up)")) throw new Error(`second: ${JSON.stringify(second)}`);
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-warmup.png"), fullPage: true }); }
+  await context.close();
+  const only = await view({ activations: [], entries: [], warmup_doses: [wd[0]] }, "2027-03-03");
+  if ((await cards(only.p)).length !== 1) throw new Error("a warm-up dose change alone makes no card");
+  await only.context.close();
+  const r = await program(warmup, "2027-03-03");
+  if (SHOTS) await r.p.screenshot({ path: join(SHOTS, "program-warmup.png"), fullPage: true });
+  await r.context.close();
+});
+
+// P48: the group "Drills". Entries: two in the week of Mon 1 Mar (three entries, data order), one in a week that has no other item.
+const drillFx = {
+  activations: [{ id: "a1", date: "2027-03-01", change: "start", side_quest: "pull-up", exercise: "dead-hang", dose: { reps: 3 } }],
+  entries: [
+    { id: "d2", kind: "drills", week: "2027-03-01", items: [{ id: "BODY-001" }, { id: "MOV-003" }], text: "later entry" },
+    { id: "d1", kind: "drills", week: "2027-03-01", items: [{ id: "FOOT-005" }], text: "First entry." },
+    { id: "d3", kind: "drills", week: "2027-03-08", items: [{ id: "FOOT-001" }, { id: "DRILL-001" }] },
+    { id: "d5", kind: "drills", week: "2027-03-08", items: [], text: "text only entry" },
+    { id: "d6", kind: "drills", week: "2027-03-15", text: "Week with no items list" },
+    { id: "d4", kind: "drills", week: "2027-03-01", items: [{ id: "MOV-002" }] },
+  ],
+};
+await check("P48", "a week with a drill entry shows the group Drills after the table: items in data order, entry by entry, then the texts once each; an entry with no items shows only its text; a week with only drill entries has a card without a table", async () => {
+  const { p, context } = await view(drillFx, "2027-03-03");
+  const cs = await cards(p);
+  if (cs.length !== 3) throw new Error(`cards: ${cs.map((c) => c.heading)}`);
+  const want = ["Three-point balance (BODY-001)", "Relaxed arms / long arms (MOV-003)", "Edging (inside and outside edge) (FOOT-005)", "Weight transfer and balance (MOV-002)", "Later entry.", "First entry."];
+  // Each entry shows its text once: a capital first letter and a final period.
+  if (JSON.stringify(cs[0].drills) !== JSON.stringify(want)) throw new Error(`week 1: ${JSON.stringify(cs[0].drills)}`);
+  if (cs[0].drillsHeading !== "Drills" || cs[0].tables !== 1) throw new Error(`week 1: ${cs[0].drillsHeading} ${cs[0].tables}`);
+  if (!(await p.locator("#app > div.week").first().evaluate((c) => c.querySelector("table").compareDocumentPosition(c.querySelector(".drills")) & Node.DOCUMENT_POSITION_FOLLOWING))) throw new Error("the group is not after the table");
+  if (JSON.stringify(cs[1].drills) !== JSON.stringify(["Silent feet (FOOT-001)", "Warm-up silent feet (DRILL-001)", "Text only entry."]) || cs[1].tables !== 0 || cs[1].rows.length) throw new Error(`week 2: ${JSON.stringify(cs[1])}`);
+  if (JSON.stringify(cs[2].drills) !== JSON.stringify(["Week with no items list."]) || cs[2].tables !== 0) throw new Error(`week 3: ${JSON.stringify(cs[2])}`);
+  await context.close();
+  const none = await view(fx, "2027-03-03");
+  if ((await cards(none.p)).some((c) => c.drillsHeading !== null)) throw new Error("a group without a drill entry");
+  await none.context.close();
+  const real7 = await view(real.planning, "2026-12-20");
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await real7.p.screenshot({ path: join(SHOTS, "planning-drills.png"), fullPage: true }); }
+  await real7.context.close();
 });
 
 await check("P37", 'without Planning data the page shows "No Planning data yet." and no card', async () => {

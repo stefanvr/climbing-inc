@@ -1,4 +1,4 @@
-// P8 to P10, P20 to P22, P30 to P32 and P39 to P43 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
+// P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46 and P47 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -6,6 +6,7 @@ import { validatePlan } from "../scripts/plan-rules.mjs";
 
 const APP = new URL("..", import.meta.url).pathname;
 const real = () => JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const training = () => JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
 const catalog = () => JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
 
 let failed = 0;
@@ -15,7 +16,7 @@ const test = (id, msg, fn) => {
 const expectProblem = (id, mutate, word) => test(id, `fails on: ${word}`, () => {
   const d = real();
   mutate(d);
-  const problems = validatePlan(d, catalog());
+  const problems = validatePlan(d, catalog(), training());
   if (!problems.length) throw new Error("no problem reported");
   if (!problems.some((p) => p.includes(word))) throw new Error(`no message with "${word}": ${JSON.stringify(problems)}`);
 });
@@ -25,7 +26,7 @@ const sc = (d) => d.schedule;
 const sq = (d, name) => pr(d).side_quests.find((q) => q.side_quest === name);
 
 test("P8", "the real data passes", () => {
-  const problems = validatePlan(real(), catalog());
+  const problems = validatePlan(real(), catalog(), training());
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 
@@ -195,7 +196,7 @@ test("P39", "empty lists of activations and entries pass", () => {
   const d = real();
   pl(d).activations = [];
   pl(d).entries = [];
-  const problems = validatePlan(d, catalog());
+  const problems = validatePlan(d, catalog(), training());
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 expectProblem("P39", (d) => { delete act(d, A_DEAD).date; }, "date is required");
@@ -221,7 +222,7 @@ test("P39", "a dose change, a stop, and a new start on the stop date pass", () =
     { id: "dead-hang-stop", date: "2026-12-24", change: "stop", side_quest: "pull-up", exercise: "dead-hang" },
     { id: "dead-hang-again", date: "2026-12-24", change: "start", side_quest: "pull-up", exercise: "dead-hang" },
   );
-  const problems = validatePlan(d, catalog());
+  const problems = validatePlan(d, catalog(), training());
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 expectProblem("P39", (d) => { pl(d).week_picks = []; }, "week_picks");
@@ -245,14 +246,14 @@ test("P40", "a fingerboard dose with reps, an edge and a weight passes; a dose w
   const d = real();
   act(d, A_FINGER).dose = { reps: 3, edge_mm: 20, kg: 10 };
   act(d, A_PLANK).dose = { reps: 2, target: 45.5 };
-  const problems = validatePlan(d, catalog());
+  const problems = validatePlan(d, catalog(), training());
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 test("P40", "a fingerboard dose with only an edge, or only a weight, passes", () => {
   for (const dose of [{ reps: 3, edge_mm: 20 }, { reps: 3, kg: 10 }]) {
     const d = real();
     act(d, A_FINGER).dose = dose;
-    const problems = validatePlan(d, catalog());
+    const problems = validatePlan(d, catalog(), training());
     if (problems.length) throw new Error(JSON.stringify(problems));
   }
 });
@@ -260,9 +261,8 @@ test("P40", "a fingerboard dose with only an edge, or only a weight, passes", ()
 // P41: notes and events
 expectProblem("P41", (d) => { delete pl(d).entries[0].id; }, "id is required");
 expectProblem("P41", (d) => { pl(d).entries[1].id = pl(d).entries[0].id; }, "repeated id");
-expectProblem("P41", (d) => { pl(d).entries[0].kind = "drills"; }, "kind must be note or event");
-expectProblem("P41", (d) => { delete pl(d).entries[0].kind; }, "kind must be note or event");
-expectProblem("P41", (d) => { pl(d).entries.push({ id: "d", kind: "drills", week: "2026-12-14", items: [], from: "2026-12-14", text: "x" }); }, "kind must be note or event");
+expectProblem("P41", (d) => { pl(d).entries[0].kind = "task"; }, "kind must be note, event or drills");
+expectProblem("P41", (d) => { delete pl(d).entries[0].kind; }, "kind must be note, event or drills");
 expectProblem("P41", (d) => { delete pl(d).entries[0].from; }, "from is required");
 expectProblem("P41", (d) => { pl(d).entries[0].from = "14 Dec"; }, "from is required");
 expectProblem("P41", (d) => { pl(d).entries[0].text = " "; }, "text is required");
@@ -272,12 +272,12 @@ expectProblem("P41", (d) => { ent(d, "2026-12-21-holiday-minimum").until = "soon
 test("P41", "an event or note with until equal to from passes", () => {
   const d = real();
   ent(d, "2026-12-21-holiday-minimum").until = "2026-12-21";
-  const problems = validatePlan(d, catalog());
+  const problems = validatePlan(d, catalog(), training());
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 
 // P42: the real data
-test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps: 3}, 1 note and 5 events, no week picks, no drills", () => {
+test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps: 3}, 1 note and 5 events, no week picks, the 3 drill entries", () => {
   const p = pl(real());
   const starts = p.activations.map((a) => [a.id, a.date, a.change, a.side_quest, a.habit ?? a.exercise, a.dose ? JSON.stringify(a.dose) : "-"].join("|"));
   const want = [
@@ -291,7 +291,7 @@ test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps
     "2027-01-13-start-knee-push-ups|2027-01-13|start|push-up|knee-push-ups|-",
   ];
   if (JSON.stringify(starts) !== JSON.stringify(want)) throw new Error(JSON.stringify(starts));
-  const entries = p.entries.map((e) => [e.id, e.kind, e.from, e.until ?? "-", e.text].join("|"));
+  const entries = p.entries.filter((e) => e.kind !== "drills").map((e) => [e.id, e.kind, e.from, e.until ?? "-", e.text].join("|"));
   const wantE = [
     "2026-12-14-baseline-test|event|2026-12-14|-|Baseline test",
     "2026-12-21-holiday-minimum|note|2026-12-21|2027-01-03|Holiday minimum: 2 climbing sessions a week",
@@ -302,6 +302,15 @@ test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps
   ];
   if (JSON.stringify(entries) !== JSON.stringify(wantE)) throw new Error(JSON.stringify(entries));
   if (JSON.stringify(Object.keys(p).sort()) !== JSON.stringify(["activations", "entries"])) throw new Error(`keys: ${Object.keys(p)}`);
+});
+test("P42", "the real drill entries: the 3 entries of the earlier version whose items are in the Training catalog, with their ids, weeks and texts, and no field date", () => {
+  const got = pl(real()).entries.filter((e) => e.kind === "drills").map((e) => JSON.stringify([e.id, e.week, e.date ?? null, e.items, e.text ?? null]));
+  const want = [
+    ["2026-12-13-before-plan", "2026-12-07", null, [{ id: "FOOT-001" }, { id: "FOOT-002" }], "Done before the plan"],
+    ["2026-12-15-drills", "2026-12-14", null, [{ id: "FOOT-005" }, { id: "MOV-002" }], null],
+    ["2026-12-17-drills", "2026-12-14", null, [{ id: "BODY-001" }, { id: "MOV-003" }], null],
+  ].map((x) => JSON.stringify(x));
+  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(JSON.stringify(got));
 });
 test("P42", "the re-test is a dated event in Planning and a rule in Schedule: Friday 2027-01-29, every 4 weeks on Friday", () => {
   const d = real();
@@ -320,7 +329,7 @@ expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").from = "2027-01-28"; 
 test("P43", "a plan without any marker passes", () => {
   const d = real();
   pl(d).entries.forEach((e) => { delete e.retest; });
-  const problems = validatePlan(d, catalog());
+  const problems = validatePlan(d, catalog(), training());
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 test("P43", "the real data marks the event of 2027-01-29 only; the baseline test of Monday 2026-12-14 has no marker", () => {
@@ -329,6 +338,57 @@ test("P43", "the real data marks the event of 2027-01-29 only; the baseline test
   if (JSON.stringify(marked) !== JSON.stringify(["2027-01-29-re-test"])) throw new Error(JSON.stringify(marked));
   if (ent(d, "2026-12-14-baseline-test").retest !== undefined) throw new Error("the baseline test is marked");
 });
+
+// P46: the warm-up dose changes (planning.warmup_doses)
+const WD = { date: "2026-12-14", item: "ankle-circles", dose: { reps: 3 } };
+const withWd = (d, ...entries) => { pl(d).warmup_doses = entries; };
+test("P46", "a plan without the list warmup_doses passes; an empty list and a valid change pass", () => {
+  const a = real(); delete pl(a).warmup_doses;
+  const b = real(); withWd(b);
+  const c = real(); withWd(c, WD, { date: "2027-01-04", item: "ankle-circles", dose: { reps: 5 } });
+  for (const d of [a, b, c]) { const p = validatePlan(d, catalog(), training()); if (p.length) throw new Error(JSON.stringify(p)); }
+});
+expectProblem("P46", (d) => { pl(d).warmup_doses = "none"; }, "warmup_doses must be a list");
+expectProblem("P46", (d) => { withWd(d, { item: "ankle-circles", dose: { reps: 3 } }); }, "date is required");
+expectProblem("P46", (d) => { withWd(d, { ...WD, date: "2026-02-30" }); }, "date is required");
+expectProblem("P46", (d) => { withWd(d, { ...WD, item: "nope" }); }, "is not a warm-up item of the program");
+expectProblem("P46", (d) => { withWd(d, { date: WD.date, dose: { reps: 3 } }); }, "is not a warm-up item of the program");
+expectProblem("P46", (d) => { withWd(d, { date: WD.date, item: "ankle-circles" }); }, "dose is required");
+expectProblem("P46", (d) => { withWd(d, { ...WD, dose: 3 }); }, "dose must be an object");
+expectProblem("P46", (d) => { withWd(d, { ...WD, dose: { reps: 0 } }); }, "reps must be a positive whole number");
+expectProblem("P46", (d) => { withWd(d, { ...WD, dose: { seconds: 10 } }); }, "dose holds \"seconds\"");
+
+// P47: the drill entries
+const drill = (d, id) => pl(d).entries.find((e) => e.id === id);
+const D1 = "2026-12-15-drills";
+expectProblem("P47", (d) => { delete drill(d, D1).week; }, "week is required");
+expectProblem("P47", (d) => { drill(d, D1).week = "2026-12-15"; }, "is not a Monday");
+expectProblem("P47", (d) => { drill(d, D1).week = "soon"; }, "week is required");
+expectProblem("P47", (d) => { drill(d, D1).date = "2026-12-15"; }, "holds \"date\"");
+expectProblem("P47", (d) => { drill(d, "2026-12-13-before-plan").date = "2026-12-13"; }, "holds \"date\"");
+expectProblem("P47", (d) => { drill(d, D1).items = "FOOT-005"; }, "items must be a list");
+expectProblem("P47", (d) => { drill(d, D1).items = []; }, "no items and no text");
+expectProblem("P47", (d) => { delete drill(d, D1).items; }, "no items and no text");
+expectProblem("P47", (d) => { drill(d, D1).items = [{}]; }, "item id is required");
+expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "NOPE-001" }]; }, "\"NOPE-001\" is not a skill or a drill of the Training catalog");
+expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "MOV-001" }]; }, "\"MOV-001\" is not a skill or a drill of the Training catalog");
+expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "FOOT-005", title: "Edging" }]; }, "holds \"title\"");
+expectProblem("P47", (d) => { drill(d, D1).text = " "; }, "text must not be empty");
+expectProblem("P47", (d) => { drill(d, D1).id = "2026-12-17-drills"; }, "repeated id");
+expectProblem("P47", (d) => { drill(d, D1).from = "2026-12-14"; }, "holds \"from\"");
+// Once: one week holds an item id at most once, across its drill entries (also inside one entry).
+expectProblem("P47", (d) => { drill(d, "2026-12-17-drills").items.push({ id: "FOOT-005" }); }, "\"FOOT-005\" is more than once in the week of 2026-12-14");
+expectProblem("P47", (d) => { drill(d, D1).items.push({ id: "FOOT-005" }); }, "\"FOOT-005\" is more than once in the week of 2026-12-14");
+const ok = (name, mut) => test("P47", name, () => {
+  const d = real();
+  mut(d);
+  const p = validatePlan(d, catalog(), training());
+  if (p.length) throw new Error(JSON.stringify(p));
+});
+ok("a drill entry with a skill, a drill of the Training catalog and no text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-28", items: [{ id: "FOOT-001" }, { id: "DRILL-001" }] }));
+ok("an entry with an empty items list and a text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-07", items: [], text: "Rest week" }));
+ok("an entry with no items list and a text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-07", text: "Rest week" }));
+ok("the same item id in two different weeks passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-21", items: [{ id: "FOOT-005" }] }));
 
 // P10: the check step exits 1 on bad data
 const runStep = (file) => spawnSync("node", ["scripts/check-plan.mjs", ...(file ? [file] : [])], { cwd: APP, encoding: "utf8" });

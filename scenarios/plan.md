@@ -7,8 +7,8 @@ screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
 system asks for dark) hold for Strategy, Program, Schedule and Planning. The checks use the Firestore emulator.
 The checks are `app/tests/plan.check.mjs` (views),
-`app/tests/planning-view.check.mjs` (P33 to P38 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P43), `app/tests/plan-rules.check.mjs`
+`app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48 on a fixture page, without sign-in),
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46, P47), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
@@ -62,8 +62,22 @@ doses. The data of Program is the field `program` of the plan record.
 - **P17** Given the warm-up routine. When Program shows, then it has a
   sub-heading with the title of the routine from the data, and a table with
   the columns Exercise and Dose. It has one row per item, in data order. The
-  Exercise cell shows the title of the exercise. The Dose cell shows the
-  suggested dose of that exercise from the Catalog.
+  Exercise cell shows the title of the exercise. The Dose cell shows the dose
+  that applies on the current date (P44). Without a warm-up dose change of
+  Planning it shows the suggested dose of that exercise from the Catalog,
+  followed by " (suggested)", such as "10 per side (suggested)". `PROVISIONAL:
+  the mark " (suggested)" is a default.`
+- **P44** Given warm-up dose changes in Planning and the current date. When
+  Program shows a warm-up item, then its Dose cell shows the dose of the latest
+  change of that item on or before the current date, as dose text (P36), with
+  no mark. A change after the current date does not apply. On one date the
+  latest in data order applies. An item without a change on or before the
+  current date shows its suggested dose with " (suggested)". A record without
+  Planning data, or without the list `warmup_doses`, shows the suggested dose
+  for every item. Example: a change of "ankle-circles" on 2026-12-14 to 3 reps
+  and one on 2027-01-04 to 5 reps. On 2026-12-20 the Dose cell shows "3 reps"; on 2027-01-04 it
+  shows "5 reps"; on 2026-12-13 it shows the suggested dose with " (suggested)".
+  The Program data holds no dose; only the view reads Planning.
 - **P18** Given a signed-in user who has no plan record, or a record without
   a program. When Program shows, then the page shows "No Program data yet."
   and no table.
@@ -141,7 +155,8 @@ P33 to P38 also run on a fixture page without sign-in
   "Baseline test.", Tue | "Start One leg while brushing teeth (habit)", Tue |
   "Start Plank (habit), 1 × 30 s" and Fri | "Start Weighted fingerboard in
   Grip strength, 3 reps". The week of Mon 18 Jan has no card. With the
-  example data the view has 6 cards.
+  example data the view has 7 cards; the first, the week of Mon 7 Dec, has
+  the group "Drills" only (P48).
 - **P34** Given the current date. When Planning shows, then the card of the
   week of the current date has `aria-current="date"` and the tag "this week"
   in its heading. No other card has the tag. A current date in a week without
@@ -150,15 +165,16 @@ P33 to P38 also run on a fixture page without sign-in
 - **P35** Given the items of a week. When Planning shows the rows, then the
   Day cell shows the weekday only (Mon to Sun). The Change cell shows, for an
   activation, "Start <exercise title>", "Stop <exercise title>" or
-  "<exercise title>: <dose>" (a dose change). A micro exercise adds " in <set
+  "<exercise title>: <dose>" (a dose change), each with no final period (an
+  action, not a sentence). A micro exercise adds " in <set
   title>" after the title; a habit adds " (habit)". A start with a dose adds
   ", <dose>"; a start without a dose adds nothing. A note shows its text with
   a final period, and ", until <day>." when it has an "until" date. The
   <day> is the weekday when it falls in the same week, else the weekday with
   the day number and the month. An event shows its text with a final period.
   The Day cell of an event that spans days shows the span ("Sat–Sun"), or
-  "<weekday> – <weekday> <d Mon>" when it ends in another week. The text is not
-  doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
+  "<weekday> – <weekday> <d Mon>" when it ends in another week. The text of a note, an event or
+  a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
   1 × 60 s"; Mon | "Holiday minimum: 2 climbing sessions a week, until Sun 3
   Jan."; Sat–Sun | "Monthly review, no re-test. It makes January final."
   Titles come from the Catalog.
@@ -174,6 +190,23 @@ P33 to P38 also run on a fixture page without sign-in
 - **P38** Given a signed-in user and a plan record that the seed script wrote.
   When Planning shows, then it shows that record, and the page has no control
   that changes it.
+- **P48** Given drill entries. When Planning shows a week with a drill entry,
+  then the card holds, after the table, the group "Drills": one item line per
+  item of the drill entries of the week, in data order, entry by entry, each as
+  "<Training catalog title> (<id>)", then the text of the entries, once each,
+  with a capital first letter and a final period. An entry with no items shows
+  only its text. A week with only drill entries has a card with the group and no
+  table. A week without a drill entry has no group.
+  Example: the week of Mon 7 Dec shows "Silent feet (FOOT-001)", "Watch your feet
+  (FOOT-002)", then "Done before the plan."; the week of Mon 14 Dec shows its
+  table, then the four items of its two entries, from "Edging (inside and outside edge) (FOOT-005)".
+- **P45** Given a warm-up dose change in Planning. When Planning shows the
+  rows, then the change is a row in the week of its date, with the Day cell as
+  for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
+  title being the title of the exercise of the item. On one date the activations
+  come first, then the warm-up dose changes, then the notes, then the events.
+  Example: Wed | "Ankle circles: 3 reps (warm-up)". `PROVISIONAL: the row ends
+  with no period, as an action.`
 
 ## Data
 
@@ -261,14 +294,37 @@ P33 to P38 also run on a fixture page without sign-in
   another key, such as `seconds` (the climber logs seconds; Planning never plans
   them). `reps` defaults to 1 when absent. Example: `{ "reps": 3 }` for the
   weighted fingerboard passes, and so does `{ "reps": 3, "edge_mm": 20, "kg": 10 }`.
+- **P47** Given the drill entries of `planning.entries` and the Training catalog.
+  When the data check reads them, then it fails when `week` is missing, is not
+  a date or is not a Monday, when `items` is present and is not a list, when an
+  item has no id, when an item id is not a skill or a drill of the Training
+  catalog, when an item holds a field other than `id` (such as `title`), when
+  `text` is set and is empty, when the entry has no items and no text, and when
+  an entry holds a field other than `id`, `kind`, `week`, `items` and `text`
+  (such as `date`). An empty or absent `items` list passes when `text` is set.
+  The ids are unique with the other entries. The check fails when one week
+  holds the same item id more than once, across all the drill entries of the
+  week. `PROVISIONAL: the date field is removed; the week alone places the
+  entry.`
+- **P46** Given the list `warmup_doses` of `planning`. When the data check
+  reads it, then it is optional; when present it must be a list (an empty list
+  passes). It fails when an entry has no date or a date that is not a date
+  (`YYYY-MM-DD`), when its item is not the id of a warm-up item of a warm-up
+  routine of the program, or when it has no dose. The dose follows P40 for the
+  exercise of the item, except that a warm-up exercise has no unit and still
+  takes a dose (`{ "reps": 3 }` passes). An absent list passes.
 - **P41** Given the notes and events. When the data check reads them, then it
-  fails when a kind is not note or event (a `drills` entry fails), when `from`
+  fails when a kind is not note, event or drills, when a note or an event has no
+  date in `from` (a `drills` entry follows P47), when `from`
   is not a date, when `until` is not a date or is before `from`, or when the
   text is empty.
 - **P42** Given `data/plan/plan.json`. When the data check reads it, then
   `planning` holds the 8 starts of the example data (the weighted fingerboard
-  start with the dose `{ "reps": 3 }`), 1 note and 5 events, and no week picks and no
-  drill entries. The re-test is the event "Re-test, in place of the weighted
+  start with the dose `{ "reps": 3 }`), 1 note, 5 events and 3 drill entries, and no week picks.
+  The drill entries are `2026-12-13-before-plan` (week 2026-12-07,
+  FOOT-001, FOOT-002, text "Done before the plan"),
+  `2026-12-15-drills` (week 2026-12-14, FOOT-005, MOV-002) and
+  `2026-12-17-drills` (week 2026-12-14, BODY-001, MOV-003). The re-test is the event "Re-test, in place of the weighted
   fingerboard" on Friday 2027-01-29, and Schedule keeps the rule (every 4 weeks, on Friday).
   That event carries the marker `retest: true` (P43).
 - **P43** Given the marker `retest` on an entry of Planning. When the data check

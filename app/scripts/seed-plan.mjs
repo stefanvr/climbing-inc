@@ -15,14 +15,15 @@ if (!email) fail("usage: node scripts/seed-plan.mjs <email> [plan.json]");
 
 const data = new URL("../../data/", import.meta.url).pathname;
 const file = process.argv[3] ?? `${data}plan/plan.json`;
-let record, fitness;
+let record, fitness, training;
 try {
   record = JSON.parse(readFileSync(file, "utf8"));
   fitness = JSON.parse(readFileSync(`${data}catalog/fitness-catalog.json`, "utf8"));
+  training = JSON.parse(readFileSync(`${data}catalog/training-catalog.json`, "utf8"));
 } catch (e) {
   fail(`cannot read the data: ${e.message}`);
 }
-const problems = validatePlan(record, fitness);
+const problems = validatePlan(record, fitness, training);
 if (problems.length) fail(`the plan data is invalid, nothing written:\n- ${problems.join("\n- ")}`);
 
 // Both emulator hosts or neither: one alone would look up the account in one place and write in another.

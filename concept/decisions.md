@@ -1,7 +1,7 @@
 # Decision log
 
-Options for the project that the user rejected or deferred. Read this log
-before you propose a change. A deferred row names the condition to revisit it.
+Options for the project that the user rejected, deferred or accepted. Read this
+log before you propose a change. A deferred row names the condition to revisit it.
 
 | date | option | status | reason, or condition to revisit |
 |---|---|---|---|
@@ -24,7 +24,7 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-19 | Additions and intensity in the rhythm (v1 "lead", "easy") | rejected | The climbing rhythm holds the focus only. |
 | 2026-12-19 | Rope, title or dose in the weekly routine (v1 "Climbing (top-rope)", "PT program") | rejected | The weekly routine shows the activity kind only. The fitness rhythm holds the focus of each session. Dose belongs to Planning. |
 | 2026-12-19 | The label "Recovery day" for a weekday without activity | rejected | The weekly routine shows "No activity". |
-| 2026-12-20 | The weekly skills and an "Up next" part in Planning (v1 drill entries) | deferred | Revisit when the missing skills are in the Catalog. 18 of the 24 v1 skills are not there yet. |
+| 2026-12-20 | An "Up next" part in Planning (v1 cards for this week and next week) | deferred | Not built. The user decides when it comes. The drill entries are accepted separately. |
 | 2026-12-20 | Week picks in Planning | rejected | Track moved in without week picks, and nothing needs them. The domain map leaves them out. |
 | 2026-12-20 | The re-test only as a rule in Schedule, with no event in Planning | rejected | Planning holds the dated event. Schedule keeps the rule (every 4 weeks, on Friday). |
 | 2026-12-20 | Week A and week B that always alternate, counted from a start week | rejected | An odd ISO week is week A and an even one is week B, so any calendar with week numbers shows the week. After a year with 53 weeks, week A runs twice in a row (28 Dec 2026 and 4 Jan 2027). |
@@ -47,3 +47,7 @@ before you propose a change. A deferred row names the condition to revisit it.
 | 2026-12-20 | Routes on a date later than the current date | rejected | A later date shows no routes. |
 | 2026-12-20 | The old-app routes with the mark "old app", the route import, Add and Import tabs, and Stats | deferred | Later steps. The route record has the shape that an import can fill. |
 | 2026-12-20 | Automatic training notes, the route import, comment tags, skill status and the old v1 notes in Training | deferred | Revisit with the import job. Training holds manual notes only; its record has the shape that an import fills (`concept/04-track/training.md`, Note record). |
+| 2026-12-20 | The warm-up dose lives in Planning as dated changes (`planning.warmup_doses`); the Catalog's suggested dose shows only when Planning sets none | accepted | The domain map puts the warm-up dose in Planning. A change is dated like an activation and shows on the Planning timeline (`concept/03-plan.md` › Warm-up dose). |
+| 2026-12-20 | The Program view reads the warm-up dose of Planning (the dose of the latest change on or before the current date) | accepted | The one exception to "Program never reads Planning". The data stays one-way: Program data holds no warm-up dose; only the view reads Planning (`concept/03-plan.md` › Program). |
+| 2026-12-20 | The open point "dose change as activation, grouped by week" in Planning | accepted | Closed: the week grouping is a view choice, not a model difference. |
+| 2026-12-20 | Drill entries in Planning, each with a week (no field `date`), optional items from the Training catalog only (id only; titles from the Catalog; each drill once a week), shown as the group "Drills" in the week card | accepted | The deferral of the skills and drills entries ended: the skills and drills that the Training catalog holds are planned, so Planning needs no complete Catalog. The 3 earlier-version entries whose items are all in the Training catalog moved in; the other 8 move in when their skills reach the Catalog. |

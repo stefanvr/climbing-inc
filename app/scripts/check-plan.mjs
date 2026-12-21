@@ -7,7 +7,8 @@ const file = process.argv[2] ?? new URL("../../data/plan/plan.json", import.meta
 let problems;
 try {
   const fitness = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
-  problems = validatePlan(JSON.parse(readFileSync(file, "utf8")), fitness);
+  const training = JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
+  problems = validatePlan(JSON.parse(readFileSync(file, "utf8")), fitness, training);
 } catch (e) {
   problems = [`cannot read the plan data: ${e.message}`];
 }

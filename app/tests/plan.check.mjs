@@ -66,6 +66,17 @@ const fixture = {
   },
 };
 
+// A record with Planning that holds warm-up dose changes (P17, P44): ankle circles change on 2026-12-14 and again on 2027-01-04; hip circles have none.
+// A separate account holds it, because the fixture record has no Planning data (P37).
+const fixtureWarmup = {
+  activations: [],
+  entries: [],
+  warmup_doses: [
+    { date: "2026-12-14", item: "ankle-circles", dose: { reps: 3 } },
+    { date: "2027-01-04", item: "ankle-circles", dose: { reps: 5 } },
+  ],
+};
+
 let failed = 0;
 const check = async (id, msg, fn) => {
   try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
@@ -121,6 +132,8 @@ const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "plan-real@example.co
 if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
 const fix = await session("Fixture Climber", "plan-fixture@example.com");
 await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-fixture@example.com")).uid}`).set(fixture);
+const fixWarm = await session("Warm-up Climber", "plan-warmup@example.com");
+await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-warmup@example.com")).uid}`).set({ ...fixture, planning: fixtureWarmup });
 
 const s = real.strategy;
 const waitStrategy = (p) => p.locator("#app h2").first().waitFor(T);
@@ -130,14 +143,19 @@ const waitProgram = (p) => p.locator("#app table").first().waitFor(T);
 const exTitle = (id) => cat.exercises.find((e) => e.id === id).title;
 const setOf = (id) => cat.side_quest_sets.find((x) => x.id === id);
 const label = (id) => { const t = id.replace(/-/g, " "); return t[0].toUpperCase() + t.slice(1); };
-const expectProgram = (pg) => ({
+const expectProgram = (pg, planning, now) => ({
   tests: pg.test_values.map((t) => [label(t.id), t.side_quest ? setOf(t.side_quest).title : "–", t.kind === "ladder" ? "Per step" : t.unit + (t.per_side ? ` per ${t.per_side}` : "")]),
   quests: pg.side_quests.filter((q) => q.habits.length || q.set).map((q) => [
     setOf(q.side_quest).title,
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
     q.set ? `${setOf(q.set).title} (${setOf(q.set).form})` : "–",
   ]),
-  routines: pg.warmup_routines.map((r) => ({ title: r.title, rows: r.items.map((i) => [exTitle(i.exercise), cat.exercises.find((e) => e.id === i.exercise).suggested_dose]) })),
+  // The dose of an item: the latest Planning change on or before `now`, as "<n> reps"; else the suggested dose of the Catalog with " (suggested)".
+  routines: pg.warmup_routines.map((r) => ({ title: r.title, rows: r.items.map((i) => {
+    const ch = (planning?.warmup_doses ?? []).filter((c) => c.item === i.id && c.date <= now).sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
+    const dose = ch ? `${ch.dose.reps} ${ch.dose.reps === 1 ? "rep" : "reps"}` : `${cat.exercises.find((e) => e.id === i.exercise).suggested_dose} (suggested)`;
+    return [exTitle(i.exercise), dose];
+  }) })),
 });
 // The rows of the table that follows the sub-heading with the given text: each row is its cell texts.
 const tableAfter = async (p, heading) => {
@@ -249,7 +267,7 @@ await check("P6", "Strategy shows the seeded record read-only: no control that c
 // Planning: the date of the check is set with ?today= (the test hook of the Basecamp view).
 const TODAY = "&today=2026-12-20";
 const waitPlanning = (p) => p.locator("#app div.week").first().waitFor(T);
-const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent))]));
+const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent)]));
 
 await check("P33", 'Planning shows the heading "Planning" and one card per week with an item (seeded record, 2026-12-20): heading, Day and Change rows; P35 and P36: the lines and the doses', async () => {
   const p = realUser.page;
@@ -257,7 +275,7 @@ await check("P33", 'Planning shows the heading "Planning" and one card per week 
   await waitPlanning(p);
   await p.getByRole("heading", { name: "Planning", level: 1 }).waitFor(T);
   if (JSON.stringify(await planningCards(p)) !== JSON.stringify(REAL)) throw new Error(`cards: ${JSON.stringify(await planningCards(p))}`);
-  const head = await p.locator("#app > div.week").first().locator("thead th").allTextContents();
+  const head = await p.locator("#app > div.week").nth(1).locator("thead th").allTextContents();
   if (JSON.stringify(head) !== JSON.stringify(["Day", "Change"])) throw new Error(`head: ${head}`);
   if (await p.getByText("Planning comes in a later version.").count()) throw new Error("the placeholder shows");
 });
@@ -267,8 +285,8 @@ await check("P34", 'the card of this week (the week of Mon 14 Dec on 2026-12-20)
   await show(p, `${TODAY}#planning`);
   await waitPlanning(p);
   const cs = await p.locator("#app > div.week").evaluateAll((c) => c.map((x) => [x.getAttribute("aria-current"), x.querySelector("h3 .mark")?.textContent ?? null]));
-  if (JSON.stringify(cs[0]) !== JSON.stringify(["date", "this week"])) throw new Error(JSON.stringify(cs[0]));
-  if (cs.slice(1).some((x) => x[0] !== null || x[1] !== null)) throw new Error(JSON.stringify(cs));
+  if (JSON.stringify(cs[1]) !== JSON.stringify(["date", "this week"])) throw new Error(JSON.stringify(cs[1]));
+  if (cs.some((x, i) => i !== 1 && (x[0] !== null || x[1] !== null))) throw new Error(JSON.stringify(cs));
   await show(p, "&today=2027-01-26#planning");
   await waitPlanning(p);
   const heading = await p.locator('#app > div.week[aria-current="date"] h3').innerText();
@@ -355,16 +373,20 @@ await check("P16", "Side quests in use: one row per side quest in use, habits by
   if (r.some((x) => x.length !== 3)) throw new Error("a row has not three cells");
 });
 
-await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (suggested dose)", async () => {
-  for (const [p, d] of [[realUser.page, real.program], [fix.page, fixture.program]]) {
-    await show(p, "#program");
-    await waitProgram(p);
-    for (const r of expectProgram(d).routines) {
-      const t = await tableAfter(p, r.title);
-      if (JSON.stringify(t.head) !== JSON.stringify(["Exercise", "Dose"])) throw new Error(`head: ${t.head}`);
-      if (JSON.stringify(t.rows) !== JSON.stringify(r.rows)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (the Planning dose, else the suggested dose marked as suggested)", async () => {
+  for (const [p, d, pl] of [[realUser.page, real.program, real.planning], [fixWarm.page, fixture.program, fixtureWarmup]]) {
+    for (const now of ["2026-12-13", "2026-12-20", "2027-01-04"]) {
+      await show(p, `&today=${now}#program`);
+      await waitProgram(p);
+      for (const r of expectProgram(d, pl, now).routines) {
+        const t = await tableAfter(p, r.title);
+        if (JSON.stringify(t.head) !== JSON.stringify(["Exercise", "Dose"])) throw new Error(`head: ${t.head}`);
+        if (JSON.stringify(t.rows) !== JSON.stringify(r.rows)) throw new Error(`${now}: rows: ${JSON.stringify(t.rows)}`);
+      }
     }
   }
+  const t = await tableAfter(fixWarm.page, "Fixture warm-up");
+  if (JSON.stringify(t.rows.map((r) => r[1])) !== JSON.stringify(["slow (suggested)", "5 reps"])) throw new Error(`fixture 2027-01-04: ${JSON.stringify(t.rows)}`);
   if ((await tableAfter(realUser.page, "Warm-up routine")).rows.length !== 13) throw new Error("real routine has not 13 rows");
 });
 
