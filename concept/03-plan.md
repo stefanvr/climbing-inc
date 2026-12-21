@@ -266,8 +266,7 @@ Planning may read Program, Schedule, the Catalog
   order, entry by entry, each as "<Training catalog title> (<id>)", then the
   text of the entries, once each. An entry with no items shows only its text. A
   text starts with a capital letter and ends with a period. A week that has only
-  drill entries gets a card with the group and no table. `PROVISIONAL: the group
-  name "Drills" is a default of the director.`
+  drill entries gets a card with the group and no table.
 - The card of the week of the current date carries a small "this week" tag
   and `aria-current="date"`.
 - Without Planning data the view shows "No Planning data yet."
