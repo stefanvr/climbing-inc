@@ -41,7 +41,8 @@ writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 ## Worktrees
 
 - Claude Code makes the build worktrees, under `.claude/worktrees/` in the repository. `locked`
-- The user inspects a finished build in the worktree `~/projects/climber-inc-wt`. The director moves the work branch there and removes the build worktree. A later build on that branch starts in a new build worktree. The director fast-forwards the work branch in `climber-inc-wt` to the result. `locked`
+- The user inspects a finished build in its build worktree. The build worktree stays until the land removes it. A later build on that branch continues in the same build worktree. `locked`
+- Each build worktree gets `app/node_modules` as a link to `app/node_modules` of the main checkout. `locked`
 
 ## Desk
 
