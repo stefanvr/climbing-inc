@@ -9,3 +9,4 @@ dev-dist/
 *.local
 inbox/
 .vite/
+.claude/
