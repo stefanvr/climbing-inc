@@ -10,7 +10,8 @@ export type Unit = "seconds" | "reps" | "kg" | "mm-edge";
 export type Side = "left" | "right";
 // One value: `rep` is from 1, or null for a value of the whole exercise; `side` is null for an exercise without sides.
 export interface StoredValue { unit: Unit; rep: number | null; side: Side | null; value: number }
-export interface StoredItem { done: boolean; exercise: string | null; values: StoredValue[] }
+// `added` is the time of adding in milliseconds since 1970: only an added item holds it, and it sets the order of the added rows.
+export interface StoredItem { done: boolean; exercise: string | null; values: StoredValue[]; added?: number }
 export interface StoredDay { date: string; items: Record<string, StoredItem> }
 // A change of one item (a tick, or one value). The store applies it to the item that the server holds, so that two
 // devices that change different parts of one item do not overwrite each other. It is pure: a transaction may run it again.
@@ -20,6 +21,11 @@ export type ItemChange = (current: StoredItem | null) => StoredItem;
 export interface DayStore {
   read(date: string): Promise<StoredDay | null>;
   save(date: string, key: string, change: ItemChange): Promise<StoredItem>;
+  // The add of an item that the climber adds: it creates the item when the server holds none, and keeps the stored item otherwise. It is the
+  // only way to create an `added:` key: a save of an added key that the server does not hold rejects with the code "not-found".
+  add(date: string, key: string, item: StoredItem): Promise<StoredItem>;
+  // The remove of an added item: the key leaves `items`. It rejects without a server, as a save does.
+  remove(date: string, key: string): Promise<void>;
   // T34: a save whose view is gone reports its failure here. A view that is on the page listens: its function returns
   // true when it showed the failure. A failure that no view showed waits for the next view.
   reportFailure?(date: string, error: unknown): void;
@@ -34,6 +40,8 @@ export function orderedStore(inner: DayStore): DayStore {
   return {
     read: (date) => (runs.busy(date) ? runs.after(date, () => inner.read(date)) : inner.read(date)),
     save: (date, key, change) => runs.after(date, () => inner.save(date, key, change)),
+    add: (date, key, item) => runs.after(date, () => inner.add(date, key, item)),
+    remove: (date, key) => runs.after(date, () => inner.remove(date, key)),
     reportFailure: runs.reportFailure,
     onFailure: runs.onFailure,
   };
@@ -41,6 +49,9 @@ export function orderedStore(inner: DayStore): DayStore {
 
 export type ActivityKind = "climbing" | "fitness" | "retest";
 export const activityKey = (kind: ActivityKind): string => `activity:${kind}`;
+// An item that the climber adds has the key of its planned kind with the prefix "added:" (concept/04-track/today.md, Day record).
+export const ADDED_PREFIX = "added:";
+export const addedKey = (key: string): string => `${ADDED_PREFIX}${key}`;
 const ACTIVITY_LABEL: Record<string, string> = { climbing: "Climbing", fitness: "Fitness", retest: "Re-test" };
 
 const UNITS: Unit[] = ["seconds", "reps", "kg", "mm-edge"];
@@ -107,6 +118,8 @@ export function parseValue(text: string, unit: Unit): Parsed {
 
 // T18: the item changes without a change of its input. A value ticks the item; an empty value drops the value and keeps the tick.
 export const emptyItem = (exercise: string | null): StoredItem => ({ done: false, exercise, values: [] });
+// An added activity starts ticked; an added habit and an added micro exercise start unticked. `now` is the time of adding.
+export const newAddedItem = (kind: "activity" | "habit" | "exercise", exercise: string | null, now: number): StoredItem => ({ done: kind === "activity", exercise, values: [], added: now });
 // T35: a stored item may hold what the app never writes (the rules do not check items). `values` that is no list, or an
 // entry that is no value, is not read; a value with a unit that the app does not know is kept, and has no field.
 const wellFormed = (v: unknown): v is StoredValue => {
@@ -120,7 +133,8 @@ export function sanitizeItem(key: string, raw: unknown): StoredItem | null {
   const r = raw as { done?: unknown; exercise?: unknown; values?: unknown };
   const values = valuesOf(r);
   if (!Array.isArray(r.values) || values.length !== r.values.length || typeof r.done !== "boolean") console.error(`Today: the stored item "${key}" holds data that the app does not read.`);
-  return { done: r.done === true, exercise: typeof r.exercise === "string" ? r.exercise : null, values };
+  const added = (raw as { added?: unknown }).added;
+  return { done: r.done === true, exercise: typeof r.exercise === "string" ? r.exercise : null, values, ...(typeof added === "number" && Number.isFinite(added) ? { added } : {}) };
 }
 export const setTick = (item: StoredItem, done: boolean): StoredItem => ({ ...item, done, values: valuesOf(item) });
 export function setValue(item: StoredItem, f: { unit: Unit; rep: number | null; side: Side | null }, value: number | null): StoredItem {
@@ -138,32 +152,57 @@ export const hasLog = (item: StoredItem | null | undefined): boolean => !!item &
 export interface LogRow {
   key: string | null; title: string; note: string | null; dose: string | null; exercise: string | null; doseRaw: Dose | null;
   planned: boolean; item: StoredItem | null;
+  added: boolean; // an item that the climber added: it has the mark and the remove button
 }
 export interface LogParts { activity: LogRow[]; habits: LogRow[]; micro: LogRow[] }
+
+// The row of an added item, with the part that shows it. An added key of an unknown kind has no row.
+export function addedRow(model: TodayModel, cat: FitnessCatalog, key: string, item: StoredItem): { part: keyof LogParts; row: LogRow } | null {
+  const exTitle = (id: string) => cat.exercises.find((e) => e.id === id)?.title ?? id;
+  const setTitle = (id: string) => cat.side_quest_sets.find((s) => s.id === id)?.title ?? id;
+  const [, kind, first, second] = key.split(":");
+  const base = { key, doseRaw: null, planned: false, added: true, item };
+  // The dose is the dose that the plan gives to the planned item of the same key on the date.
+  const planDose = model.doses[key.slice(ADDED_PREFIX.length)];
+  const dose = { dose: planDose?.dose ?? null, doseRaw: planDose?.doseRaw ?? null };
+  if (kind === "activity" && (first === "climbing" || first === "fitness")) return { part: "activity", row: { ...base, title: ACTIVITY_LABEL[first], note: null, dose: null, exercise: null } };
+  if (kind === "habit" && first) { const id = item.exercise ?? first; return { part: "habits", row: { ...base, ...dose, title: exTitle(id), note: null, exercise: id } }; }
+  if (kind === "exercise" && first && second) { const id = item.exercise ?? second; return { part: "micro", row: { ...base, ...dose, title: exTitle(id), note: setTitle(first), exercise: id } }; }
+  return null;
+}
 
 export function mergeLog(model: TodayModel, day: StoredDay | null, cat: FitnessCatalog): LogParts {
   const raw = day?.items && typeof day.items === "object" && !Array.isArray(day.items) ? day.items : {};
   const items: Record<string, StoredItem> = {};
   for (const [k, v] of Object.entries(raw)) { const it = sanitizeItem(k, v); if (it) items[k] = it; }
-  const planned = (r: TodayRow): LogRow => ({ key: r.key, title: r.title, note: r.sideQuest, dose: r.dose, exercise: r.exercise, doseRaw: r.doseRaw, planned: true, item: items[r.key] ?? null });
+  const planned = (r: TodayRow): LogRow => ({ key: r.key, title: r.title, note: r.sideQuest, dose: r.dose, exercise: r.exercise, doseRaw: r.doseRaw, planned: true, added: false, item: items[r.key] ?? null });
   const a = model.activity;
   const parts: LogParts = {
-    activity: [{ key: a.key, title: a.label, note: a.focus, dose: null, exercise: null, doseRaw: null, planned: true, item: a.key ? items[a.key] ?? null : null }],
+    activity: [{ key: a.key, title: a.label, note: a.focus, dose: null, exercise: null, doseRaw: null, planned: true, added: false, item: a.key ? items[a.key] ?? null : null }],
     habits: model.habits.map(planned),
     micro: model.micro.map(planned),
   };
   const known = new Set([...parts.activity, ...parts.habits, ...parts.micro].map((r) => r.key));
   const exTitle = (id: string) => cat.exercises.find((e) => e.id === id)?.title ?? id;
   const setTitle = (id: string) => cat.side_quest_sets.find((s) => s.id === id)?.title ?? id;
+  // An added item shows after the planned rows of its part, in the order of adding, also without a tick and without a value.
+  const addedRows: { part: LogRow[]; row: LogRow; at: number }[] = [];
   for (const key of Object.keys(items).sort()) {
     const item = items[key];
+    if (key.startsWith(ADDED_PREFIX)) {
+      const made = addedRow(model, cat, key, item);
+      if (made) addedRows.push({ part: parts[made.part], row: made.row, at: item.added ?? 0 });
+      continue;
+    }
     if (known.has(key) || !hasLog(item)) continue;
     const [kind, first, second] = key.split(":");
-    const base = { key, dose: null, doseRaw: null, planned: false, item };
+    const base = { key, dose: null, doseRaw: null, planned: false, added: false, item };
     if (kind === "activity") parts.activity.push({ ...base, title: ACTIVITY_LABEL[first] ?? first, note: null, exercise: null });
     else if (kind === "habit") { const id = item.exercise ?? first; parts.habits.push({ ...base, title: exTitle(id), note: null, exercise: id }); }
     else if (kind === "exercise") { const id = item.exercise ?? second; parts.micro.push({ ...base, title: exTitle(id), note: setTitle(first), exercise: id }); }
   }
+  addedRows.sort((a, b) => a.at - b.at); // the sort is stable: items of one time keep the order of their keys
+  for (const x of addedRows) x.part.push(x.row);
   return parts;
 }
 

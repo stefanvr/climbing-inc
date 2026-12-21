@@ -1,0 +1,123 @@
+{
+ "captured": "2026-12-18",
+ "today": [
+  {
+   "date": "2026-12-13",
+   "ticks": [
+    "climbing"
+   ],
+   "added": [],
+   "values": {},
+   "notes": {},
+   "picks": {}
+  },
+  {
+   "date": "2026-12-15",
+   "ticks": [
+    "climbing",
+    "mobility-deep-squat",
+    "balance-one-leg-while-brushing-teeth",
+    "core-plank",
+    "balance"
+   ],
+   "added": [
+    "balance-one-leg-while-brushing-teeth",
+    "balance"
+   ],
+   "values": {
+    "mobility-deep-squat": {
+     "exercise": "deep-squat",
+     "values": [
+      {
+       "rep": 1,
+       "side": null,
+       "value": 10
+      }
+     ]
+    },
+    "core-plank": {
+     "exercise": "plank",
+     "values": [
+      {
+       "rep": 1,
+       "side": null,
+       "value": 30
+      }
+     ]
+    }
+   },
+   "notes": {},
+   "picks": {
+    "balance": "balance-board-squat"
+   }
+  },
+  {
+   "date": "2026-12-16",
+   "ticks": [
+    "core-plank",
+    "fitness"
+   ],
+   "added": [],
+   "values": {
+    "core-plank": {
+     "exercise": "plank",
+     "values": [
+      {
+       "rep": 1,
+       "side": null,
+       "value": 30
+      }
+     ]
+    }
+   },
+   "notes": {},
+   "picks": {}
+  },
+  {
+   "date": "2026-12-17",
+   "ticks": [
+    "climbing",
+    "balance-one-leg-while-brushing-teeth",
+    "core-plank"
+   ],
+   "added": [
+    "balance-one-leg-while-brushing-teeth"
+   ],
+   "values": {
+    "core-plank": {
+     "exercise": "plank",
+     "values": [
+      {
+       "rep": 1,
+       "side": null,
+       "value": 30
+      }
+     ]
+    }
+   },
+   "notes": {},
+   "picks": {}
+  },
+  {
+   "date": "2026-12-18",
+   "ticks": [
+    "core-plank"
+   ],
+   "added": [],
+   "values": {
+    "core-plank": {
+     "exercise": "plank",
+     "values": [
+      {
+       "rep": 1,
+       "side": null,
+       "value": 30
+      }
+     ]
+    }
+   },
+   "notes": {},
+   "picks": {}
+  }
+ ]
+}

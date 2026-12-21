@@ -1,10 +1,10 @@
-// T27, T30 and T31 (scenarios/track/): the Firestore security rules for the day records,
+// T27, T30, T31 and T46 (scenarios/track/): the Firestore security rules for the day records,
 // climbers/{uid}/days/{date}. Runs against the Firestore emulator (emulators:exec sets FIRESTORE_EMULATOR_HOST).
 // The rules use the real clock for the future-date rule, so every date that must pass is in the past, and every date
 // that must fail is far in the future. No assertion reads the clock.
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { FieldPath, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { FieldPath, collection, deleteDoc, deleteField, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080").split(":");
 const env = await initializeTestEnvironment({
@@ -98,6 +98,20 @@ await test("T31", "the records climbers/{uid} and plans/{uid} stay read-only; an
   await assertFails(setDoc(doc(alice, "climbers/alice/other/x"), { a: 1 }));
   await assertFails(setDoc(doc(alice, "climbers/alice/days/2026-12-10/sub/x"), { a: 1 }));
   await assertSucceeds(getDoc(doc(alice, "climbers/alice")));
+});
+
+await test("T46", "a day with added items passes: the add is one item with the key added:, the remove deletes the key by an update", async () => {
+  await assertSucceeds(setDoc(mine("2026-12-16"), day("2026-12-16", { "added:habit:core-plank": { ...item(false), added: 1766059200000 }, "habit:core-plank": item() })));
+  await assertSucceeds(updateDoc(mine("2026-12-16"), new FieldPath("items", "added:exercise:balance:balance-board-squat"), { ...item(false), exercise: "balance-board-squat", added: 1766059200001 }));
+  await assertSucceeds(updateDoc(mine("2026-12-16"), new FieldPath("items", "added:habit:core-plank"), deleteField()));
+  const items = (await getDoc(mine("2026-12-16"))).data().items;
+  if (Object.keys(items).sort().join() !== "added:exercise:balance:balance-board-squat,habit:core-plank") throw new Error(`items: ${Object.keys(items)}`);
+});
+await test("T46", "a remove from a day with one item leaves an empty map, and the delete of the day stays refused", async () => {
+  await assertSucceeds(setDoc(mine("2026-12-17"), day("2026-12-17", { "added:activity:climbing": { done: true, exercise: null, values: [], added: 1 } })));
+  await assertSucceeds(updateDoc(mine("2026-12-17"), new FieldPath("items", "added:activity:climbing"), deleteField()));
+  if (Object.keys((await getDoc(mine("2026-12-17"))).data().items).length !== 0) throw new Error("not empty");
+  await assertFails(deleteDoc(mine("2026-12-17")));
 });
 
 await env.cleanup();
