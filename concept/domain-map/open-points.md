@@ -137,6 +137,3 @@ No open points.
 - **Analyse** (gap). The concept has no `analyse.md`. Stats appears only as
   deferred in `decisions.md`. The map shows Analyse as a zone with Stats and
   Progress.
-- **Enum casing** (wording). The Catalog concept writes FEET, BODY, MOVE,
-  Beginner, Intermediate and Advanced, and the type Warm-up
-  (`01-catalog.md`). The values are not checked against `data/catalog/*.json`.
