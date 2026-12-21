@@ -1,8 +1,8 @@
 # Import
 
-Import moves the history of the old apps into the data of the climber. This part holds the
-first slice, "history as seed". The map shows Import as a processing step
-(`domain-map/open-points.md`, Import). The first slice builds no screen.
+Import moves the history of the old apps into the data of the climber. This part holds two
+slices: "history as seed" and "full import from a refreshed export". The map shows Import as a
+processing step (`domain-map/open-points.md`, Import). Neither slice builds a screen.
 
 Each item has a status: `given`, `proposed`, `open` or `locked`.
 
@@ -15,8 +15,9 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 - `data/seed` holds all data that is seeded until the live release. It also serves local testing
   (`README.md`, seeds; `decisions.md`). `locked`
 - The old-app sessions (4 records) load as seed data too. `locked`
-- The old-app days (5 records) are already in `data/seed/track/track_daily.json`. Import adds nothing for the days. `locked`
-- The 7 old-app routes and the old-app training note stay deferred (`decisions.md`). `locked`
+- The old-app days, measures, routes and training note load through the second slice ("Full import
+  from a refreshed export"). `decisions.md`, 2026-12-21, reverses the deferral of the old-app routes and
+  of the training note. `given`
 - The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy).
   `locked`
 
@@ -83,9 +84,183 @@ An imported session has the fields of the session record (`04-track/session.md`,
 
 ## Later
 
-The day import in the app, the old-app routes, the old-app training note and the automatic training
-notes come later (`decisions.md`).
+The day import in the app and the automatic training notes come later (`decisions.md`).
 
-## Open questions
+## Open questions of the first slice
 
 None. The questions of the first draft are settled (`decisions.md`, 2026-12-21).
+
+# Slice 2: full import from a refreshed export
+
+The climber refreshes the inputs on another machine and commits them. A refresh means: replace the
+input files, run one command, and the seed data is complete. After the live seed run, the climber
+switches from the old app to this app. Each rule below has the status `proposed` unless it says
+otherwise. A `PROVISIONAL` mark names what is open.
+
+## Scope of slice 2
+
+- The import is the missing function for the switch to this app. It comes before the Fitness
+  tuning. `given`
+- The climber refreshes the inputs. The script never fetches data. `given`
+- Day files are a route source (see Sources of slice 2). `given`
+- The old-app days, the measures (the old-app tests), the old-app routes and the training note get
+  an import path. None of them stays a hand-written seed or a deferral. `given`
+- The TopLogger fix lies between the live page and v1. The repo copy `data/import/v1/toplogger.json`
+  already has the fixed format. Slice 2 changes nothing in TopLogger. `given`
+- The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy). `given`
+
+## Input folders
+
+A refresh replaces files in these folders and edits no script.
+
+```
+data/import/
+  v1/                 history of v1: 8a.json, 8a-classify.csv, toplogger.json, mapping/
+  logged/             day files of the bookmarklets (one file for each date and source)
+  oldapp/
+    days/  routes/  sessions/  tests/  training/     the old-app export, one JSON file for each record
+```
+
+- `data/import/v1/` keeps its files and meaning (Sources). `proposed`
+- `data/import/logged/` holds the day files. The script reads every file of the folder and takes the
+  source and the date from the content, not from the file name. `proposed`
+  `PROVISIONAL: the file name`. The inputs use `<date>.txt` and `<date>-toplogger.txt`.
+- `data/import/oldapp/` holds the folders `days`, `routes`, `sessions`, `tests` and `training`, as the
+  old-app export `db/` holds them. A refresh replaces the whole folder content. `proposed`
+- The two CSV files of the export (`logs.csv`, `sessions.csv`) are not inputs. `proposed`
+  `PROVISIONAL: the CSV files are copies`. Evidence: `logs.csv` holds 658 rows, and the log of v1 holds
+  724 8a.nu rows; the old-app JSON files hold the records.
+- The 4 session files of the first slice move from `data/import/v1/sessions/` to
+  `data/import/oldapp/sessions/`, so that one refresh covers every old-app record. `proposed`
+  `PROVISIONAL: the move; see Open questions`.
+
+## Sources of slice 2
+
+- A day file is the output of a bookmarklet that logs one day of 8a.nu or of TopLogger. It has the
+  shape `{source, date, rows}`. Each row has the fields of a row of `8a.json` (`source`, `source_id`,
+  `kind`, `grade`, `rope`, `result`, `repeat`, `tries`, `name`, `wall`, `colour`, `colour2`, `comment`,
+  `gym`, `gym_id`, `extra`). The rows follow the normalized rows of the first slice, so the route
+  rules of the first slice apply to them. `given` (shape); `proposed` (use of the rules)
+- The route source is the union of the v1 logs and the day files. The v1 logs stay the history up to
+  their last date; the day files add the later days and the days of the bookmarklets. `proposed`
+- A day file row has no classify pick. Its `result` is taken as it is. A result null stays null, and
+  the repeat rule of the first slice fills a null result of a top-rope row after an earlier send.
+  `proposed` `PROVISIONAL: the day file result is final, as the pick of the classify file is`
+- Precedence on one route: the same id (`<date>-8a<source_id>` or `<date>-tl<source_id>`) in the v1
+  log and in a day file gives one route. The day file row wins. `proposed`
+  `PROVISIONAL: the day file wins over the v1 log; see Open questions (grades of 2026-12-11)`
+- Precedence on one date: the TopLogger rows win and the 8a.nu rows of that date are dropped, whether
+  the rows come from a log or from a day file. This keeps the rule of the first slice. `given`
+  (the rule); `proposed` (the extension to day files)
+- A day file of a date that a log also holds replaces the log rows of the same source and date.
+  `proposed` `PROVISIONAL: replace, or merge by id`. The two give the same result when the ids match.
+- An old-app route (`oldapp/routes/`) adds to the route with the same id. It never creates a route
+  that no day file or log holds. `proposed`
+  `PROVISIONAL: the 7 old-app routes all equal the 7 rows of the day file of 2026-12-13`.
+  Evidence: the 7 ascent ids of `oldapp/routes/` equal the 7 `source_id` values of the day file of 2026-12-13.
+- A source row whose gym is not in the v1 mapping stops the script (first slice, I11). The rule
+  holds for day files. `proposed`
+
+## Old-app route fields
+
+An old-app route file has the fields `ascentId`, `colour`, `colour_raw`, `colour2_raw`, `comment`,
+`date`, `drills`, `exercise`, `grade`, `kind`, `name`, `project`, `repeat`, `result`, `rope`,
+`single_try`, `source`, `tries`, `updated`, `wall` and `wall_raw`. Mapping to the route record:
+
+- `drills` of the old-app route fills `drills` of the route record. `proposed`
+  `PROVISIONAL: the ids keep their form (DRILL-001); the route record holds ids of the training catalog`
+- `result` "RP" becomes redpoint, "attempt" stays attempt. `rope` "TR" becomes top_rope. `proposed`
+  `PROVISIONAL: the value mapping; one file shows RP and attempt only`
+- `comment`, `wall`, `colour` and `tries` follow the first slice. `proposed`
+- `kind` "warmup", `exercise`, `project` and `single_try` have no field in the route record. `open`
+  (see Open questions)
+- Which value wins when the old-app route and the day file differ: `open` (see Open questions).
+
+## Days
+
+- The seed data `data/seed/track/track_daily.json` is generated from `data/import/oldapp/days/`. It
+  is no longer written by hand. `given` (no hand-written seed); `proposed` (the generation)
+- An old-app day file has `date`, `done` (a map of item to true), optional `added`, `picks` and `values`,
+  and `updated`. The seed day has `date`, `ticks`, `added`, `values`, `notes` and `picks`
+  (`app/scripts/days-map.mjs` reads it). `ticks` are the keys of `done` with the value true, in
+  the order of the file; the other keys copy; `notes` is empty. `proposed`
+  `PROVISIONAL: the order of ticks, and that the field updated is dropped`
+- The Days seed (`seed-days.mjs`) loads the generated file unchanged. `proposed`
+
+## Measures
+
+- The seed data `data/seed/track/measures.json` is generated from `data/import/oldapp/tests/`, one
+  measure for each test file. `given` (no hand-written seed); `proposed` (the generation)
+- A test file has `date`, `pushups_knee`, `pushups_step`, `dead_hang_s`, `slackline_left_s`,
+  `slackline_right_s`, `grip_left_kg`, `grip_right_kg`, `plank_s`, `note` and `updated`. `proposed`
+  `PROVISIONAL: the mapping below is derived from the one test file and the current seed`
+- Each field with a value becomes one result of the measure record (`04-track/measure.md`, Measure
+  record): `pushups_knee` with the step "knees" becomes push-ups on knee-push-ups in reps;
+  `dead_hang_s` becomes dead-hang in seconds; `slackline_left_s` and `slackline_right_s` become
+  slackline-stand, side left and right, in seconds on slackline-board-standing. The unit and the step
+  id come from the exercise of the Catalog. A null field gives no result. `proposed`
+- The weight comes from the `note` of the test file ("91.6kg"), and the note of the measure is empty.
+  `open` (see Open questions)
+
+## Training note
+
+- The seed data `data/seed/track/notes.json` is generated from `data/import/oldapp/training/`, and a new
+  seed script loads it as `climbers/{uid}/notes/{id}`, as the Routes seed does for routes.
+  `proposed` `PROVISIONAL: the file name notes.json and the script name seed-notes.mjs`
+- An old-app note file has `created`, `date`, `routes` (route ids), `tags` (ids), `text` and `updated`.
+  The note record has the nine fields of `04-track/training.md`, Note record, and takes `date`,
+  `text`, `tags`, `routes` and `created` from the file. `proposed`
+- `skill` is null, `origin` is "app" and `chips` is empty. `proposed`
+  `PROVISIONAL: origin "app" and empty chips; the glossary says an automatic note "comes with the import"`
+- The id is `<date>-app-<n>` with n counted from 1 in the order of `created`, so the id of the app form
+  holds. `proposed` `PROVISIONAL: the old id (2026-12-13-mxm8d5tvp8r) is dropped`
+- The `text` keeps its language. `proposed`
+- Each id in `tags` is a skill or a drill of the training catalog, and each id in `routes` is a route of the
+  same date in the seed data. The script stops and writes nothing when one is not. `proposed`
+  `PROVISIONAL: stop, or drop the tag with a printed line`. Evidence: the one note has the tags DRILL-001 and
+  FOOT-001, both in `data/catalog/training-catalog.json`, and the 2 route ids of 2026-12-13.
+
+## Sessions
+
+The sessions follow the first slice (Session record of an import), read from
+`data/import/oldapp/sessions/`.
+
+## The command
+
+- `node scripts/import-history.mjs` is the one command. It reads `data/import/` and writes
+  `routes.json`, `sessions.json`, `track_daily.json`, `measures.json` and `notes.json` to
+  `data/seed/track`. `proposed`
+  `PROVISIONAL: the script keeps its name`
+- The script writes nothing when any step fails. A second run on the same inputs gives the same bytes.
+  `proposed`
+- `npm test` fails when a seed file differs from the output of the script on the committed inputs. `proposed`
+  (the first slice holds this rule for routes and sessions; see `README.md`, Import history)
+- A refresh is: replace the files in `data/import/`, run the command, commit the inputs and the seed
+  data. `proposed`
+
+## Open questions of slice 2
+
+- **Q1 Result of the same route in two sources.** `open` On 2026-12-13, 4 of 7 routes have the result
+  "attempt" in the old-app route and null in the day file; 3 of 7 have the same result (RP and
+  redpoint). 2 of 7 differ in the comment (the 2 warm-ups carry the text "Warmup: ..." in the old-app
+  route). Which source wins for result and comment?
+- **Q2 Grades of the TopLogger day of 2026-12-11.** `open` The day file
+  `2026-12-11-toplogger.txt` and `data/import/v1/toplogger.json` give a different grade for 2 of 5
+  routes: Series L is 5c in the day file and 5b in the log; Series k is 5c in the day file and 6a in
+  the log. The user says the log has the fixed format. Which grade is right, and does the day file
+  replace the log rows?
+- **Q3 Old-app route values with no field.** `open` `kind` is "warmup" in 3 of 7 old-app routes,
+  `exercise` is set in 3 of 7 (the texts "silent and watch feet", "silent and look at feet", "free"),
+  and `project` and `single_try` are false in 7 of 7. The route record has no field for them. Are they
+  dropped, or does the route record change?
+- **Q4 Weight in the test note.** `open` The only test file (2026-12-14) holds the weight as the note
+  text "91.6kg"; no field holds it. Does the script parse the weight from the note, or does a field of
+  a later test file carry it?
+- **Q5 Training note in the new app.** `open` The record fits (Note record). The open point is the
+  origin and the chips: the one old-app note has 2 route ids and 2 tags (DRILL-001, FOOT-001) and no
+  origin, no chips. Is the note a manual note (origin "app"), and does it show chips for its warm-up
+  routes (the 2 routes have kind "warmup")?
+- **Q6 Old-app sessions: 3 or 4.** `open` `oldapp/sessions/` of the export holds 3 files (13, 14 and 17
+  Dec). `data/import/v1/sessions/` holds 4 (13, 14, 17 and 19 Dec), and the commit `bb5abfc` added the
+  19 Dec file. The first slice names 4 in Scope and 3 in I16. Does the refreshed export hold the 4 files,
+  and is I16 stale?
