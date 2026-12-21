@@ -52,6 +52,7 @@ const chain = [
   ["session", true],
   ["route-log", true],
   ["training", true],
+  ["measure", true],
   ["style", true],
   ["app-update", true],
 ];
