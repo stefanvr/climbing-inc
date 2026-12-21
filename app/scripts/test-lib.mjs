@@ -44,6 +44,7 @@ const chain = [
   ["session-view", true],
   ["route-log-view", true],
   ["training-view", true],
+  ["measure-view", true],
   ["gym-routes", true],
   ["today", true],
   ["today-log", true],
