@@ -36,7 +36,7 @@ Program says what: it picks the side quests in use, their habits and their
 set, and it holds the test values and the warm-up routine. Schedule
 says when. Planning says how: it picks the step on the ladder of a
 set, with start, stop and dose. Dependencies go one way: Program never reads Schedule, Planning or
-Track. One exception: the Program view reads the warm-up doses of Planning
+Track. One exception: the Program view reads the warm-up assignments of Planning
 (see the warm-up routine below). Program may read the Catalog
 (`data/catalog/fitness-catalog.json`).
 
@@ -63,8 +63,8 @@ Track. One exception: the Program view reads the warm-up doses of Planning
 - The warm-up routine has a title and a list of items. Each item names an
   exercise of the Catalog. Program data holds no warm-up dose.
 - The Program view shows, for each warm-up item, the dose that applies on the
-  current date: the latest warm-up dose change of Planning on or before that
-  date (see Warm-up dose in Planning). Without such a change it shows the
+  current date: the latest warm-up assignment of Planning on or before that
+  date (see Warm-up assignment in Planning). Without such a change it shows the
   suggested dose of the exercise from the Catalog, followed by " (suggested)",
   such as "3 reps (suggested)". `PROVISIONAL: the mark " (suggested)" is a
   default of the builder.` This is the only read of Planning by Program, and
@@ -131,6 +131,7 @@ Planning may read Program, Schedule, the Catalog
 - Planning picks the micro exercises: an activation names a step of the set of
   its side quest. Program picks the habits; an activation names a habit of
   the program.
+- The activations of a habit or a micro exercise form its side quest assignment.
 
 ### Activation
 
@@ -152,11 +153,11 @@ Planning may read Program, Schedule, the Catalog
   its side quest. A side quest can have more than one active micro exercise.
 - A habit activation names a habit of its side quest in Program.
 
-### Warm-up dose
+### Warm-up assignment
 
 - Planning holds the actual dose of a warm-up item. The Catalog's suggested
   dose shows only when Planning sets no dose.
-- A warm-up dose change is dated, like a dose change of an activation. It is
+- A warm-up assignment is dated, like a dose change of an activation. It is
   an entry of the list `warmup_doses` with a `date`, an `item` and a `dose`.
   `PROVISIONAL: the list name warmup_doses and the field names are defaults of
   the director.`
@@ -165,16 +166,15 @@ Planning may read Program, Schedule, the Catalog
   exercise of the item. A warm-up exercise has no unit in the Catalog, so the
   rule that an exercise without a unit has no dose does not apply to a warm-up
   dose. The dose text of "reps" holds, and a target shows without a unit.
-- A warm-up dose change gives the item a new dose from its date. On one date
+- A warm-up assignment gives the item a new dose from its date. On one date
   the changes apply in data order. The dose of an item on a date is the dose
   of its latest change on or before that date.
 - The list may be absent or empty. An absent list passes the data check.
 
 ### Dose
 
-- A dose belongs to one activation of one exercise, or to one warm-up dose
-  change. It names an exercise with
-  a unit. An exercise without a unit has no dose. A dose has:
+- A dose belongs to one activation of one exercise, or to one warm-up assignment.
+  It names an exercise with a unit. An exercise without a unit has no dose. A dose has:
   - `reps`: how many values the log holds for the exercise, each with its
     own value. A positive whole number; default 1.
   - `target`: an optional amount per rep in the unit of the exercise: reps,
@@ -240,7 +240,7 @@ Planning may read Program, Schedule, the Catalog
 - Planning shows a timeline: one card per week that has an item. A week
   without an item has no card. The cards run in date order.
 - An item belongs to the week of its date: the date of an activation or of a
-  warm-up dose change, the "from" date of a note or an event. A drill entry
+  warm-up assignment, the "from" date of a note or an event. A drill entry
   belongs to its `week`. The week starts on Monday.
 - The heading of a card is "Week of <Mon d Mon> (<A or B>)". Week A is an odd
   ISO week and week B is an even ISO week.
@@ -258,7 +258,7 @@ Planning may read Program, Schedule, the Catalog
 - A row for an activation is an action, not a sentence: "Start …", "Stop …" and
   a dose change end with no period. The text of a note, an event and a drill
   entry ends with a period.
-- A warm-up dose change is an action too. It shows as "<exercise title>: <dose>
+- A warm-up assignment is an action too. It shows as "<exercise title>: <dose>
   (warm-up)" with no final period. The title is the title of the exercise of the
   item. `PROVISIONAL: the warm-up row ends with no period, as an action.`
 - After the table, a card shows the group "Drills" when its week has a drill

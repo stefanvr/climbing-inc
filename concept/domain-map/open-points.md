@@ -41,13 +41,7 @@ No open points.
   to the Climbing session and to the Side quest. In the spec, Today ticks
   the climbing activity and links to Session on the same date. Today,
   Session and Training share one Track date (`04-track/index.md`). The map
-  does not show the Track date. The glossary status of Track date is
-  `proposed`.
-- **Side quest results.** The map shows the Side quest results as an own box
-  with the arrow "record" from Today. In the spec, the results are values in
-  the day record of the date, per item key (`04-track/today.md`). They have
-  no record of their own. The point waits for the user to accept the day
-  record. The glossary status of Day record is `proposed`.
+  does not show the Track date.
 - **Import makes the training notes.** The map: the import of a day file
   creates the training notes of the matched skills and drills. Training holds
   manual notes only (`04-track/training.md`). The record field `origin` with
@@ -100,24 +94,23 @@ No open points.
 ### Terms
 
 - **Map terms outside the glossary.** The map and this file use these terms.
-  The glossary lacks them or defines them differently:
-  - "Training session": the glossary has Climbing session and Training note.
-  - "Route": the glossary has Logged route and Gym route. The word "route"
-    alone is not a gym route (`04-track/menu.md`).
-  - "Side quest dose": the glossary has Dose, Activation, Start, Dose change
-    and Stop. "Warm-up dose" is not a term.
-  - "Notes and events": the glossary has Planning note and Event.
-  - "Skills and drills" as Planning entries: the glossary has no entry.
-  - "Side quest days": the glossary defines Schedule by the days of the micro
-    exercises of each side quest.
-  - "Measure", "Progression", "Visited gyms", "Day file", "Cleaned log",
-    "Translation lists", "Processing", "Stats", "Analyse", "classify list" and
-    "classification": the glossary has no entry.
-  - "Chat maintained", "Curated", "Logged" and "Derived": labels of the map
-    only.
-- **Glossary status.** The map uses Day record, Climbing session, Logged
-  route, Training note and Track date as settled. Their glossary status is
-  `proposed`, not `locked`.
+  The glossary has no entry for "Measure", "Progression", "Day file", "Cleaned
+  log", "Translation lists", "Processing", "Stats", "Analyse", "classify list"
+  and "classification". Each term enters the glossary with its own spec:
+  Measure for Measure and Progression, the import job for the import terms,
+  the Analyse spec for Stats and Analyse.
+- **Map labels to update.** These decided changes wait for a deliberate map
+  update:
+  - The box "Route" becomes "Logged route".
+  - "Side quest dose" becomes "Side quest assignment".
+  - "Notes and events" becomes "Planning notes", because events move to the
+    measure and test cycle (a separate topic).
+  - The box "Warm-up dose" loses the sub-label "Catalog today" and the text
+    "today the suggested dose".
+  - A habit is an exercise too, so the map adds the habit link to the logged
+    exercises.
+  - Progression moves into the Measure zone (see Progression in Spec and
+    data).
 
 ## Spec and data
 

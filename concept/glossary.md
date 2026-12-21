@@ -34,12 +34,16 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Rhythm | What each day of the weekly routine holds in a week A and a week B, for each activity type: a focus. Week A is an odd ISO week; week B is an even ISO week. A rhythm with only week A runs every week. | locked |
 | Cycle | The re-test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | locked |
 | Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes and the events. It may read Program, Schedule and the Catalog. Program and Schedule never read it. Read-only in the app. | locked |
-| Activation | A dated change of a habit or a micro exercise in Planning: a start, a dose change or a stop. | locked |
+| Activation | A dated change of a habit or a micro exercise in Planning: a start, a dose change or a stop. A side quest assignment is made of activations. | locked |
 | Start | The activation that turns a habit or a micro exercise on, from its date, with an optional dose. | locked |
 | Dose change | The activation that gives an active habit or micro exercise a new dose, from its date. | locked |
 | Stop | The activation that turns a habit or a micro exercise off, from its date. | locked |
 | Active | A habit or a micro exercise is active from the date of its start up to the day before its stop. Without a stop, it stays active. | locked |
 | Dose | How much of an exercise the climber does. The dose of an activation has the number of reps that the log holds, each with its own value, and an optional target per rep in the unit of the exercise. An exercise with several units has an optional edge in millimetres and an optional weight in kg instead of a target. An exercise with several units plans no seconds; the climber logs them. | locked |
+| Assignment | Planning assigns a dose to an exercise. There are two kinds: a warm-up assignment and a side quest assignment. | locked |
+| Warm-up assignment | A dated dose that Planning assigns to a warm-up item. It is an entry of the list `warmup_doses` (`concept/03-plan.md`, Warm-up assignment). | locked |
+| Side quest assignment | The dated doses that Planning assigns to a habit or a micro exercise of a side quest, through its activations: start, dose change and stop. | locked |
+| Drill entry | A Planning entry that plans skills and drills of the Training catalog for one week (`concept/03-plan.md`, Drill entries). | locked |
 | Planning note | A dated text in Planning, such as a holiday minimum. It explains a deviation; it does not change the schedule. | locked |
 | Event | A dated point of the plan in Planning, such as the baseline test, a review, a re-test or the start of full logging. It can span days. | locked |
 
@@ -66,9 +70,11 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Gym route | One route or boulder that is on the wall of a gym now. It is not a logged climb. | locked |
 | Gym route list | All gym routes of one gym, from one import. | locked |
 | Today | The Track view that shows the planned work of one date: the activity, the habits and the micro exercises. It holds the log of the date (`concept/04-track/today.md`). | locked |
-| Day record | The document of one date in the data of the climber, `climbers/{uid}/days/{date}`: the ticks and values of that day, by item (`concept/04-track/today.md`, Day record). | proposed |
-| Climbing session | The climbing of one date: its location, focus, intensity, additions, feel, lead confidence, symptoms and note. A date has at most one (`concept/04-track/session.md`). | proposed |
-| Logged route | One route or boulder that the climber climbed on a date, with its result. It is a record of its own, `climbers/{uid}/routes/{id}` (`concept/04-track/routes.md`). It is not a Gym route. | proposed |
-| Training note | A dated text of the climber with tags (skills and drills of the training catalog), linked logged routes and drill chips. It is a record of its own, `climbers/{uid}/notes/{id}` (`concept/04-track/training.md`). A manual note has origin "app"; an automatic note comes with the import. | proposed |
-| Track date | The date that Today and Session share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | proposed |
+| Day record | The document of one date in the data of the climber, `climbers/{uid}/days/{date}`: the ticks and values of that day, by item (`concept/04-track/today.md`, Day record). | locked |
+| Training session | The training of one date, with its training notes. | locked |
+| Climbing session | The climbing of one date: its location, focus, intensity, additions, feel, lead confidence, symptoms and note. A date has at most one (`concept/04-track/session.md`). | locked |
+| Logged route | One route or boulder that the climber climbed on a date, with its result. It is a record of its own, `climbers/{uid}/routes/{id}` (`concept/04-track/routes.md`). It is not a Gym route. | locked |
+| Training note | A dated text of the climber with tags (skills and drills of the training catalog), linked logged routes and drill chips. It is a record of its own, `climbers/{uid}/notes/{id}` (`concept/04-track/training.md`). A manual note has origin "app"; an automatic note comes with the import. | locked |
+| Visited gyms | The gyms of the climbing sessions and of the logged routes that the app stores for the climber. Session lists them as the group "Visited gyms" of its gym select (`concept/04-track/session.md`, `concept/04-track/routes.md`). | locked |
+| Track date | The date that Today and Session share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | locked |
 | Re-test date | A date with an event of Planning that carries the marker `retest`. Today shows the re-test as the activity of that date. | locked |
