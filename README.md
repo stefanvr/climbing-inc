@@ -59,7 +59,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
 - Plan seed: writes `data/plan/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `node scripts/seed-plan.mjs <email>`
-- Days seed (T48): writes the five days of the old app (`data/track/track_daily.json`: 13, 15,
+- Days seed (T48): writes the five days of the old app (`data/seed/track/track_daily.json`: 13, 15,
   16, 17 and 18 Dec 2026) as the day records of one climber, `climbers/{uid}/days/{date}`, mapped
   onto the day record with its added items (`app/scripts/days-map.mjs`). It works like the
   Basecamp seed, prints a note for each value that does not map cleanly, and refuses a day that
@@ -81,6 +81,11 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   records `climbers/{uid}/sessions/{date}` of one climber. They work like the Measures seed. Run them against the emulators first; the run
   against the real project waits for the approval of the user.
   `node scripts/seed-routes.mjs <email> [--overwrite]` and `node scripts/seed-sessions.mjs <email> [--overwrite]`
+- Dev seed (`app/tests/seed-dev.check.mjs`): `data/seed/` holds all data that is seeded until the live release (`data/seed/track/`: the days
+  and the measures of the old app). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
+  starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator (sign in with it) and writes its basecamp, plan, days and measures
+  by the seed scripts above. It refuses to run unless both emulator hosts are set, so it never writes to live Firebase. The emulators keep
+  no data between starts (no import or export), so each start begins from the seed.
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
   `firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.

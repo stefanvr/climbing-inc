@@ -39,6 +39,7 @@ const chain = [
   ["seed-measures", false],
   ["seed-routes", false],
   ["seed-sessions", false],
+  ["seed-dev", false],
   ["basecamp", true],
   ["planning-view", true],
   ["plan", true],

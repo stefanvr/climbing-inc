@@ -58,5 +58,5 @@ loads on the Firestore emulator only; the live data changes only after an approv
 ## Days and deferred data
 
 - **I18** Given the 5 old-app days. Then Import writes nothing for them: they are in
-  `data/seed/track/track_daily.json` (after the parallel move) and the Days seed loads them. `locked`
+  `data/seed/track/track_daily.json` and the Days seed loads them. `locked`
 - **I19** Given the seed data after Import. Then it holds no old-app route and no training note. `locked`

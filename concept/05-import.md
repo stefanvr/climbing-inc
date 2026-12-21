@@ -15,8 +15,7 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 - `data/seed` holds all data that is seeded until the live release. It also serves local testing
   (`README.md`, seeds; `decisions.md`). `locked`
 - The old-app sessions (3 records) load as seed data too. `locked`
-- The old-app days (5 records) are already in `data/track/track_daily.json`. That file moves to
-  `data/seed/track` in a parallel build. Import adds nothing for the days. `locked`
+- The old-app days (5 records) are already in `data/seed/track/track_daily.json`. Import adds nothing for the days. `locked`
 - The 7 old-app routes and the old-app training note stay deferred (`decisions.md`). `locked`
 - The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy).
   `locked`

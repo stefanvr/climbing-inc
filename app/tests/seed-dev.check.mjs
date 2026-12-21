@@ -1,0 +1,57 @@
+// The dev seed (README.md › Dev seed): `npm run dev` fills the emulators from data/seed, basecamp and plan, and never touches live Firebase.
+// Runs against the Auth and Firestore emulators (emulators:exec sets the hosts).
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+
+const app = initializeApp({ projectId: "demo-climbing-inc" });
+const auth = getAuth(app);
+const db = getFirestore(app);
+const cwd = new URL("..", import.meta.url).pathname;
+const root = new URL("../../", import.meta.url).pathname;
+const BOTH = ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST"];
+if (!BOTH.every((k) => process.env[k])) {
+  console.error(`seed-dev check refused: set ${BOTH.join(" and ")} (run it through npm test).`);
+  process.exit(1);
+}
+let failed = 0;
+const test = async (msg, fn) => {
+  try { await fn(); console.log(`PASS ${msg}`); } catch (e) { failed++; console.log(`FAIL ${msg}: ${e.message}`); }
+};
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
+const json = (p) => JSON.parse(readFileSync(`${root}${p}`, "utf8"));
+
+await test("data/seed/track holds the days and the measures; data/track is gone", () => {
+  for (const f of ["track_daily.json", "measures.json"]) if (!existsSync(`${root}data/seed/track/${f}`)) throw new Error(`data/seed/track/${f} is missing`);
+  if (existsSync(`${root}data/track`)) throw new Error("data/track still exists");
+});
+await test("npm run dev seeds the emulators from data/seed, and nothing else seeds there", () => {
+  const dev = JSON.parse(readFileSync(`${cwd}package.json`, "utf8")).scripts.dev;
+  if (!dev.includes("emulators:exec") || !dev.includes("demo-climbing-inc") || !/seed-dev\.mjs.*vite/.test(dev)) throw new Error(dev);
+});
+await test("the dev seed writes basecamp, plan, the days and the measures of one dev climber", async () => {
+  const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stdout}${r.stderr}`);
+  const user = await auth.getUserByEmail("dev-climber@example.com");
+  eq((await db.doc(`climbers/${user.uid}`).get()).data(), json("data/basecamp/basecamp.json"), "basecamp");
+  eq((await db.doc(`plans/${user.uid}`).get()).data(), json("data/plan/plan.json"), "plan");
+  eq((await db.collection(`climbers/${user.uid}/days`).get()).size, 5, "days");
+  eq((await db.collection(`climbers/${user.uid}/measures`).get()).docs.map((d) => d.data()), json("data/seed/track/measures.json"), "measures");
+});
+await test("a second run changes nothing and succeeds", async () => {
+  const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stdout}${r.stderr}`);
+  eq((await auth.listUsers()).users.filter((u) => u.email === "dev-climber@example.com").length, 1, "one account");
+});
+for (const set of [[], ...BOTH.map((k) => BOTH.filter((o) => o !== k))]) {
+  await test(`the dev seed refuses when the emulator hosts set are [${set}] (it never reaches live Firebase)`, () => {
+    const env = { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: "/nonexistent", CLOUDSDK_CONFIG: "/nonexistent" };
+    for (const k of BOTH) if (!set.includes(k)) delete env[k];
+    const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8", env });
+    if (r.status !== 1 || !r.stderr.includes("emulator")) throw new Error(`exit ${r.status}: ${r.stderr}`);
+  });
+}
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);
