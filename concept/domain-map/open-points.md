@@ -99,18 +99,6 @@ No open points.
   and "classification". Each term enters the glossary with its own spec:
   Measure for Measure and Progression, the import job for the import terms,
   the Analyse spec for Stats and Analyse.
-- **Map labels to update.** These decided changes wait for a deliberate map
-  update:
-  - The box "Route" becomes "Logged route".
-  - "Side quest dose" becomes "Side quest assignment".
-  - "Notes and events" becomes "Planning notes", because events move to the
-    measure and test cycle (a separate topic).
-  - The box "Warm-up dose" loses the sub-label "Catalog today" and the text
-    "today the suggested dose".
-  - A habit is an exercise too, so the map adds the habit link to the logged
-    exercises.
-  - Progression moves into the Measure zone (see Progression in Spec and
-    data).
 
 ## Spec and data
 
@@ -118,10 +106,8 @@ No open points.
   measure and evaluation cycle. The coach sets the current step of a side
   quest in a chat session, based on the Measure results. The app shows that
   step read-only. Measure has no spec yet. Track › Measure and Analyse ›
-  Stats are empty views (`app/src/main.ts`). The Track diagram of the map
-  still shows Progression as an external box "chat" that feeds Side quest. A
-  deliberate map update moves it into the Measure zone later. The decision
-  log defers the skill status in Training.
+  Stats are empty views (`app/src/main.ts`). The decision log defers the skill
+  status in Training.
 - **Analyse** (gap). The concept has no `analyse.md`. Stats appears only as
   deferred in `decisions.md`. The map shows Analyse as a zone with Stats and
   Progress.
