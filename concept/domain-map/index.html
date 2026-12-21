@@ -164,7 +164,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
   <div class="cards">
     <div class="card"><b>Curated <span class="tag">catalog</span></b><p>Reference knowledge shared by every plan: skills, drills, exercises, side quest sets and the gym list. The coach curates it from sources.</p></div>
     <div class="card"><b>Chat maintained <span class="tag">training</span></b><p>This climber's Basecamp and plan. The coach maintains them in chat sessions; the app shows them read-only.</p></div>
-    <div class="card"><b>Logged <span class="tag">track</span></b><p>What the climber did, per date, written in the app only. Old-app history entered once as snapshots.</p></div>
+    <div class="card"><b>Logged <span class="tag">track</span></b><p>What the climber did, per date, written in the app only. Route history before 12 Dec seeded once; the data from 12 Dec on is a snapshot, seeded once at the switch.</p></div>
     <div class="card"><b>Derived <span class="tag">analyse</span></b><p>Numbers and progress computed from the log; nothing is stored.</p></div>
   </div>
 </section>
@@ -195,8 +195,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
 
 <section id="import">
   <h2>Import</h2>
-  <p>Climbs from 8a.nu and TopLogger reach the app in two ways: the cleaned log of the historical data, or a day file of one date, as an option. One processing step takes either, applies the translation lists and produces routes. A top-rope climb without a result gets one: automatically from a list for the history, or manually by the climber for a day file. A new gym, colour or drill text needs a list entry, not code.</p>
-  <figure><div class="scroll"><svg id="d-import" role="img" aria-label="Import: historical data is cleaned once into a cleaned log; a day file is an optional import of one date. Processing takes either, applies the translation lists and produces routes. Automatic classification sets the result of a top-rope climb from a list for the history; manual classification lets the climber pick it in the page for a day file."></svg></div></figure>
+  <p>Climbs from 8a.nu and TopLogger reach the app in two ways: the raw historical files, which a script cleans into a cleaned log and seeds, or a day file of one date, as an option. One processing step takes either, applies the translation lists and produces routes. Only the route history before 12 December is seeded this way. A top-rope climb without a result gets one: automatically from a list for the history, or manually by the climber for a day file. A new gym, colour or drill text needs a list entry, not code.</p>
+  <figure><div class="scroll"><svg id="d-import" role="img" aria-label="Import: raw historical files are normalized by a script into a cleaned log, then seeded; a day file is an optional import of one date. Processing takes either, applies the translation lists and produces routes. Automatic classification sets the result of a top-rope climb from a list for the history; manual classification lets the climber pick it in the page for a day file."></svg></div></figure>
 </section>
 
 </div>
