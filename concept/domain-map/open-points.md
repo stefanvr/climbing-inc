@@ -93,6 +93,9 @@ No open points.
   result in the import list, for a day file). The app and the concept have no
   classification. The route form has a Result field that the climber fills in
   (`04-track/routes.md`).
+- **TopLogger route key.** The route record has the fields `source` and
+  `source_id` (`04-track/routes.md`). No spec says which TopLogger value goes
+  into `source_id`. The import job decides it.
 
 ### Terms
 
@@ -118,21 +121,14 @@ No open points.
 
 ## Spec and data
 
-- **Hold colour.** The routes spec states the fields. `colour_chip` holds the
-  hold colour, as a name. The hex fields `colour` and `colour2` hold hex
-  values (`04-track/routes.md`). The code writes the name to `colour_chip`
-  and sets `colour` to null. Spec and code agree. The glossary has no entry
-  "Hold colour". Does the glossary state it?
-- **Progression** (gap). The concept has no section and no view for current
-  steps, working levels or skill evaluations. Track › Measure and Analyse ›
-  Stats are empty views (`app/src/main.ts`). The map shows Progression as an
-  external box "chat" that feeds Side quest. The decision log defers the
-  skill status in Training.
-- **Analyse** (gap). The concept has no `analyse.md`. Stats rules appear
-  only as the deferred Stats (`decisions.md`). The spec does not state the
-  TopLogger route key. It has only the fields `source` and `source_id`
-  (`04-track/routes.md`). The map shows Analyse as a zone with Stats and
+- **Progression** (gap). Progression is part of Measure. It belongs to the
+  measure and evaluation cycle. The coach sets the current step of a side
+  quest in a chat session, based on the Measure results. The app shows that
+  step read-only. Measure has no spec yet. Track › Measure and Analyse ›
+  Stats are empty views (`app/src/main.ts`). The Track diagram of the map
+  still shows Progression as an external box "chat" that feeds Side quest. A
+  deliberate map update moves it into the Measure zone later. The decision
+  log defers the skill status in Training.
+- **Analyse** (gap). The concept has no `analyse.md`. Stats appears only as
+  deferred in `decisions.md`. The map shows Analyse as a zone with Stats and
   Progress.
-- **Enum casing** (wording). The Catalog concept writes FEET, BODY, MOVE,
-  Beginner, Intermediate and Advanced, and the type Warm-up
-  (`01-catalog.md`). The values are not checked against `data/catalog/*.json`.
