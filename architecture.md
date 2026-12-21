@@ -46,6 +46,7 @@ runs when; this document does not repeat it.
   in `npm run test:fast` and in `npm test`. `proposed`
 - Every check that starts a browser runs only in `npm test`. `proposed`
 - A browser check starts Chromium through `app/tests/lib/offline.mjs`. It answers external hosts with a stub and fails on an unstubbed external request. `proposed`
+- A browser check other than `app-shell` signs in through the test hook (`app/tests/lib/signin.mjs`). `app-shell` proves the Google sign-in screen. The hook exists only in the build that `npm test` makes (A36). `proposed`
 - `scripts/check-*.mjs` and `scripts/*-rules.mjs` hold the data rules of the
   JSON files in `data/`. They run before the build. `proposed`
 - `smoke.check.mjs` and `scripts/live-data.mjs` prove the live site. They are
