@@ -88,10 +88,7 @@ No open points.
   picks and the repeat rule (`05-import.md`, Result of a route). The manual
   classification of a day file is a later slice. The route form has a Result
   field that the climber fills in (`04-track/routes.md`).
-- **Open questions of the first slice.** `05-import.md`, Open questions, lists
-  them: the place of the v1 files, `tries` null, the gym of each row, wall and
-  colour, the v1 fields without a record field, and the location, the focus
-  case and the `planned_*` fields of the sessions.
+- **First slice.** `05-import.md` settles it. The first slice has no open question.
 
 ### Terms
 

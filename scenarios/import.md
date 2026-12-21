@@ -1,7 +1,7 @@
 # Scenarios: Import
 
 Import turns the v1 history into seed data (`concept/05-import.md`). The scenarios are numbered I1
-and up. No scenario needs a screen. The checks run the script on fixed fixture files and the seed
+and up. No scenario needs a screen. The checks run the script on small fixture files (`data/import/v1/` holds the real inputs) and the seed
 loads on the Firestore emulator only; the live data changes only after an approved seed run. A
 "route record" is `climbers/{uid}/routes/{id}`; a "session record" is `climbers/{uid}/sessions/{date}`.
 
@@ -33,20 +33,31 @@ loads on the Firestore emulator only; the live data changes only after an approv
 - **I9** Given the seed data. Then every route has exactly the keys of the route record and passes
   the security rules of routes (`concept/04-track/routes.md`, Route record). The seed load of the
   routes on the emulator stores them, and a second load changes nothing.
-- **I10** Given a row with `tries` null, a row whose gym has no `slug8a` in the Catalog, or a row whose wall or
-  colour has no mapping. Then the expected result is `open` (`concept/05-import.md`, Open questions). No
-  check runs on it yet.
+- **I10** Given a row with `tries` null. Then the route has `tries` 1. `locked`
+- **I11** Given an 8a.nu row of the crag `ivy-nl` and a TopLogger row with a gym id of the v1 mapping. Then each
+  route has the `gym` and the `gym_slug` that the v1 mapping gives. A row whose gym id the mapping lacks stops the
+  script, and it writes nothing (v1 rule). `locked`
+- **I12** Given a row with a wall and a colour that the v1 mapping knows. Then the route has the `wall_chip` and the
+  `colour_chip` of the mapping. Given a wall or a colour that the mapping lacks. Then the field is null, and the script
+  prints a line for it (v1 rule). `locked`
+- **I13** Given a row with an `extra` that holds more keys than the record. Then the route `extra` holds `project` and
+  `zlaggable_id` only. `locked`
+- **I14** Given a normalized row with `repeat` true, and a classify row with a non-empty `repeat` cell. Then the route has
+  `repeat` true. `locked`
+- **I15** Given the same date in the 8a.nu log and in the TopLogger log. Then the seed data holds the TopLogger rows of that
+  date and no 8a.nu row of it. `locked`
 
 ## Sessions
 
-- **I11** Given the 3 old-app sessions of 2026-12-13, 2026-12-14 and 2026-12-17. Then the seed data holds 3
+- **I16** Given the 3 old-app sessions of 2026-12-13, 2026-12-14 and 2026-12-17. Then the seed data holds 3
   session records with the key `{date}`, and each passes the security rules of sessions. The `date`, `intensity`,
   `additions`, `feel`, `lead_confidence`, `symptoms` and `note` equal the old-app file. `locked`
-- **I12** Given the old-app sessions. Then the values of `location`, `gym_slug` and `focus` are `open` (see Open
-  questions of the spec). The `planned_*` fields and `updated` are `open`.
+- **I17** Given the old-app sessions. Then `location` is the id of the base location of `data/basecamp/basecamp.json`
+  and `gym_slug` is its gym slug. `focus` is lower case ("projecting", "endurance", "technique"). The record has none of
+  `planned_focus`, `planned_intensity`, `planned_additions` and `updated`. `locked`
 
 ## Days and deferred data
 
-- **I13** Given the 5 old-app days. Then Import writes nothing for them: they are in
+- **I18** Given the 5 old-app days. Then Import writes nothing for them: they are in
   `data/seed/track/track_daily.json` (after the parallel move) and the Days seed loads them. `locked`
-- **I14** Given the seed data after Import. Then it holds no old-app route and no training note. `locked`
+- **I19** Given the seed data after Import. Then it holds no old-app route and no training note. `locked`

@@ -72,3 +72,7 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-21 | The old-app days load as seed data | accepted | They are already in `data/track/track_daily.json`, which moves to `data/seed/track`. Import adds nothing for them. |
 | 2026-12-21 | The 7 old-app routes and the old-app training note | deferred | They stay deferred, as in the rows of 2026-12-20. |
 | 2026-12-21 | `data/seed` holds all data that is seeded until the live release, and serves local testing | accepted | One place for seed data (`concept/05-import.md`, Scope). |
+| 2026-12-21 | The v1 inputs are copied once into `data/import/v1/`; the checks use small fixture files | accepted | `inbox/` is outside git. The script and a fresh clone need the inputs in the repo (`concept/05-import.md`, Sources). |
+| 2026-12-21 | On a date that both sources hold, the TopLogger rows win and the 8a.nu rows are dropped | accepted | As in v1 (2026-12-11). |
+| 2026-12-21 | Route gaps follow the v1 `import_routes.py` rules and mapping files; `extra` keeps the record fields only; `tries` null becomes 1 | accepted | As v1 did for `tries` 0, gym, wall and colour. |
+| 2026-12-21 | Imported sessions as v1: base location, lower-case focus, `planned_*` and `updated` dropped | accepted | The session record has no field for the dropped values. |

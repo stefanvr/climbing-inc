@@ -27,8 +27,11 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
   (`8a-classify.csv`, 529 top-rope rows with the pick of the climber). `given`
 - The TopLogger climbs: the normalized log of v1 (`toplogger.json`, 29 rows). `given`
 - The old-app sessions: the 3 session files of the old-app capture (13, 14 and 17 Dec 2026). `given`
-- The v1 files are outside git (`inbox/`). `open`: where the script reads them from. See Open
-  questions.
+- The v1 inputs are copied once into the repo, under `data/import/v1/`: `8a.json`, `8a-classify.csv`,
+  `toplogger.json`, the 3 old-app session files, and the v1 mapping files that the script needs. The
+  checks use small fixture files. `locked`
+- On a date that both sources hold, the TopLogger rows win and the 8a.nu rows of that date are
+  dropped, as in v1. `locked`
 
 ## Result of a route
 
@@ -51,11 +54,13 @@ rules below name what differs from a route that the app writes.
   climb id text. `PROVISIONAL: the TopLogger source_id.`
 - The id is `<date>-8a<source_id>` for 8a.nu and `<date>-tl<source_id>` for TopLogger. The id starts
   with the date, so the security rules accept it. `PROVISIONAL: the route ids.`
-- `tries` 0 becomes 1. `PROVISIONAL: the tries of 0.`
-- The other fields come from the v1 row rules (`tools/README.md` of v1, import_routes.py).
-  `given`
-- `tries` null, the gym of each row, `wall`, `colour`, and the fields of the v1 row that
-  the record has no field for (`extra`, `drills`, `tags`) are `open`. See Open questions.
+- The other fields follow the v1 `import_routes.py` rules (`tools/README.md` of v1, row rules) and the v1
+  mapping files, also for the gym (`gym`, `gym_slug`), the wall and the colour. `locked`
+- `repeat` is the `repeat` of the normalized row. A non-empty `repeat` cell of the classify file sets it
+  to true. `locked` (the v1 rules decide it)
+- `extra` keeps the fields of the record only: `project` and `zlaggable_id`. The other v1 keys (sector,
+  set_at, rating, recommended, wall_id, grade_value, tick_type, foreknowledge) are dropped. `locked`
+- `tries` 0 becomes 1, and `tries` null becomes 1. `PROVISIONAL: the tries of 0.` The rule for null is `locked`.
 
 A second run changes nothing: the same input gives the same ids and the same data.
 `PROVISIONAL: idempotence is the rule of the other seeds; the record does not say it.`
@@ -66,10 +71,10 @@ An imported session has the fields of the session record (`04-track/session.md`,
 
 - `date`, `intensity`, `additions`, `feel`, `lead_confidence`, `symptoms` and `note` come from the
   old-app session file. `given`
-- `location`, `gym_slug` and the case of `focus` are `open`. The old-app file holds no location,
-  and holds `focus` in capitals. See Open questions.
-- The fields `planned_focus`, `planned_intensity`, `planned_additions` and `updated` have no field in
-  the session record. `open`: drop or keep them. See Open questions.
+- As in v1: `location` is the base location (IVY Climbing). The script takes the id and the `gym_slug`
+  from `data/basecamp/basecamp.json` (`setup.base_location_id` and the `gym` of that location).
+  `focus` is lower case. `planned_focus`, `planned_intensity`, `planned_additions` and `updated` are
+  dropped. `locked`
 
 ## Seed data
 
@@ -86,13 +91,4 @@ notes come later (`decisions.md`).
 
 ## Open questions
 
-The evidence leaves these gaps. The run file `agent-work/runs/import-spec.md` holds the evidence.
-
-- Where the script reads the v1 files from. `open`
-- `tries` null of 9 normalized 8a rows. `open`
-- The gym of each row: the 8a crag slugs and the gym catalog, which has `slug8a` on one gym only.
-  `open`
-- `wall`, `colour`, `wall_chip` and `colour_chip` of an imported row. `open`
-- The v1 fields without a field in the route record. `open`
-- `location`, `gym_slug` and the case of `focus` of the 3 sessions. `open`
-- The `planned_*` fields of the sessions. `open`
+None. The questions of the first draft are settled (`decisions.md`, 2026-12-21).
