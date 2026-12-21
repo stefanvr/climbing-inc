@@ -41,13 +41,12 @@ No open points.
   to the Climbing session and to the Side quest. In the spec, Today ticks
   the climbing activity and links to Session on the same date. Today,
   Session and Training share one Track date (`04-track/index.md`). The map
-  does not show the Track date. The glossary status of Track date is
-  `proposed`.
+  does not show the Track date.
 - **Side quest results.** The map shows the Side quest results as an own box
   with the arrow "record" from Today. In the spec, the results are values in
   the day record of the date, per item key (`04-track/today.md`). They have
   no record of their own. The point waits for the user to accept the day
-  record. The glossary status of Day record is `proposed`.
+  record.
 - **Import makes the training notes.** The map: the import of a day file
   creates the training notes of the matched skills and drills. Training holds
   manual notes only (`04-track/training.md`). The record field `origin` with
@@ -115,9 +114,6 @@ No open points.
     "classification": the glossary has no entry.
   - "Chat maintained", "Curated", "Logged" and "Derived": labels of the map
     only.
-- **Glossary status.** The map uses Day record, Climbing session, Logged
-  route, Training note and Track date as settled. Their glossary status is
-  `proposed`, not `locked`.
 
 ## Spec and data
 

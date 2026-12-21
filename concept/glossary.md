@@ -66,9 +66,9 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Gym route | One route or boulder that is on the wall of a gym now. It is not a logged climb. | locked |
 | Gym route list | All gym routes of one gym, from one import. | locked |
 | Today | The Track view that shows the planned work of one date: the activity, the habits and the micro exercises. It holds the log of the date (`concept/04-track/today.md`). | locked |
-| Day record | The document of one date in the data of the climber, `climbers/{uid}/days/{date}`: the ticks and values of that day, by item (`concept/04-track/today.md`, Day record). | proposed |
-| Climbing session | The climbing of one date: its location, focus, intensity, additions, feel, lead confidence, symptoms and note. A date has at most one (`concept/04-track/session.md`). | proposed |
-| Logged route | One route or boulder that the climber climbed on a date, with its result. It is a record of its own, `climbers/{uid}/routes/{id}` (`concept/04-track/routes.md`). It is not a Gym route. | proposed |
-| Training note | A dated text of the climber with tags (skills and drills of the training catalog), linked logged routes and drill chips. It is a record of its own, `climbers/{uid}/notes/{id}` (`concept/04-track/training.md`). A manual note has origin "app"; an automatic note comes with the import. | proposed |
-| Track date | The date that Today and Session share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | proposed |
+| Day record | The document of one date in the data of the climber, `climbers/{uid}/days/{date}`: the ticks and values of that day, by item (`concept/04-track/today.md`, Day record). | locked |
+| Climbing session | The climbing of one date: its location, focus, intensity, additions, feel, lead confidence, symptoms and note. A date has at most one (`concept/04-track/session.md`). | locked |
+| Logged route | One route or boulder that the climber climbed on a date, with its result. It is a record of its own, `climbers/{uid}/routes/{id}` (`concept/04-track/routes.md`). It is not a Gym route. | locked |
+| Training note | A dated text of the climber with tags (skills and drills of the training catalog), linked logged routes and drill chips. It is a record of its own, `climbers/{uid}/notes/{id}` (`concept/04-track/training.md`). A manual note has origin "app"; an automatic note comes with the import. | locked |
+| Track date | The date that Today and Session share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | locked |
 | Re-test date | A date with an event of Planning that carries the marker `retest`. Today shows the re-test as the activity of that date. | locked |

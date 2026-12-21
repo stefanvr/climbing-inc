@@ -55,3 +55,4 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-21 | Progression is part of Measure, and the coach sets the step in chat from the Measure results | accepted | The app shows the current step of a side quest read-only. Measure has no spec yet, and the map still shows Progression as an external box (`concept/domain-map/open-points.md`). |
 | 2026-12-21 | The open point "Hold colour" | accepted | Dropped: spec and code agree, and the glossary needs no entry. |
 | 2026-12-21 | The open point "Enum casing" | accepted | Dropped: stale. The data check rejects unknown values (C11). The concept states the labels the climber sees. The code maps value to label. |
+| 2026-12-21 | The five Track terms (Day record, Climbing session, Logged route, Training note, Track date) are locked in the glossary | accepted | The map and the specs already use them as settled. |
