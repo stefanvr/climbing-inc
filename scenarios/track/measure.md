@@ -62,7 +62,9 @@ tests), and grip-strength and weight (own measures). The steps come from
 ## Record and rules
 
 - **M16** The measure record has the key `{date}`, so a date holds one measure. The rules let the owner read,
-  create, update and delete a measure and nobody else. `PROVISIONAL: the builder sets the limits of the rules`
+  create, update and delete a measure and nobody else. The note has at most 2000 characters, the list at most 9 results,
+  and a value is a number from 0 to 100000 (the limits of `concept/04-track/measure.md`, Measure record).
+  `PROVISIONAL: the limits set by the builder`
 
 ## Seed baseline
 

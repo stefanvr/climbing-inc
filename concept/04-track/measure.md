@@ -75,8 +75,12 @@ the first slice. The stopwatch, the current step and the progression log come la
     the exercise of the step in the Catalog. An own measure takes it from the test value.
 - The list holds at most one result for each pair of `id` and `side`. A save replaces the
   result of the same pair and keeps every other result.
-- The security rules let only the signed-in owner read, create, update and delete a measure.
-  `PROVISIONAL: the builder sets the limits of the rules`
+- The security rules let only the signed-in owner read, create, update and delete a measure. The key is a date that exists and
+  `date` equals it. The keys are exactly `date`, `note` and `results`. The note is a text of at most 2000 characters. `results` is
+  a list of at most 9 results. A result has an `id` of 1 to 100 characters, a `side` that is null, "left" or "right", a `value`
+  that is a number from 0 to 100000, a `step` that is null or a text of at most 100 characters, and a `unit` from "reps",
+  "seconds" and "kg". The app refuses a note over the limit with "The note is too long: N of 2000 characters.".
+  `PROVISIONAL: the limits set by the builder`
 
 Example:
 
