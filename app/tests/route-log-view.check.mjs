@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
@@ -35,7 +36,7 @@ const routesJs = await bundle("routes.ts", "Routes", "rt");
 const sessionJs = await bundle("session.ts", "Session", "se");
 const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 const rec = (date, over = {}) => ({ date, location: "ivy-climbing", gym_slug: IVY, focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM }, note: "Stored note.", ...over });
 const route = (date, n, over = {}) => ({

@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const fixtureText = readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8");
@@ -34,7 +35,7 @@ const IVY = listOf(fixture);
 // A second list, for another gym: the first four ropes of the fixture, under the gym Alpamayo.
 const OTHER = { ...IVY, gym: "be-alpamayo-beringen", extracted_at: "2026-12-10T10:00:00Z", gym_routes: IVY.gym_routes.slice(0, 4).map((g, i) => ({ ...g, id: 800 + i, name: `Other ${i + 1}` })) };
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 // A page with the Menu view. `lists` is the stored lists; `now` the date of today; `fail` makes the write fail.
 const view = async (lists, now = "2026-12-20", opts = {}) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 740 }, ...opts });

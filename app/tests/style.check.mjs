@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const URL_ = "http://127.0.0.1:4175/";
 const DIST = new URL("../dist/assets/", import.meta.url).pathname;
@@ -22,7 +23,7 @@ for (let i = 0; i < 50; i++) {
   await sleep(200);
 }
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 
 for (const scheme of ["light", "dark"]) {
   const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 800 } });

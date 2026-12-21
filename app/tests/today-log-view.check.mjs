@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
@@ -32,7 +33,7 @@ const keepJs = await bundle("keep-focus.ts", "KeepFocus", "kf");
 const routesJs = await bundle("routes.ts", "Routes", "rt");
 const logJs = await bundle("today-log.ts", "TodayLog", "tl");
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 // A page as the app has it. The fake store keeps the days in `__db`, records every call in `__calls`, and settles a call
 // at once unless the check holds it (`__hold`) or makes it fail (`__fail`, an error code).
 const view = async ({ plan = real, db = {}, now = NOW, date = null, opts = {}, catalog = cat, width = 375, noStore = false } = {}) => {

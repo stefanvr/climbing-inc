@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
@@ -34,7 +35,7 @@ const routesJs = await bundle("routes.ts", "Routes", "rt");
 const sessionJs = await bundle("session.ts", "Session", "se");
 const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 // A page as the app has it. The fake store keeps the sessions in `__db`, records every call in `__calls`, and settles a
 // call at once unless the check holds it (`__hold`) or makes it fail (`__fail`, an error code).
 const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = null, visited = [], opts = {}, width = 375 } = {}) => {

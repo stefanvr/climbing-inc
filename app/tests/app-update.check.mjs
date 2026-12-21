@@ -8,6 +8,7 @@ import { join, extname, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { demoBuildEnv } from "../scripts/demo-env.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const PORT = 4174;
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -65,7 +66,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 const bar = (p) => p.locator("[data-update-bar]");
 const mark = (p) => p.evaluate(() => document.documentElement.dataset.build);
 const returnToFront = (p) => p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));

@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const catalog = JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
@@ -33,7 +34,7 @@ const keepJs = await bundle("keep-focus.ts", "KeepFocus", "kf");
 const notesJs = await bundle("training-notes.ts", "Notes", "nm");
 const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 const route = (date, n, over = {}) => ({
   id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
   colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: "nl-ivy-climbing-sittard", extra: { project: false, zlaggable_id: null }, wall_chip: null,

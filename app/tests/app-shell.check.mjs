@@ -2,6 +2,7 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const URL_ = "http://127.0.0.1:4173/";
 let failed = 0;
@@ -18,7 +19,7 @@ for (let i = 0; i < 50; i++) {
   await sleep(200);
 }
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 const T = { timeout: 8000 };
 const APP_NAME = "climbing-inc";
 const GROUPS = ["Basecamp", "Plan", "Track", "Analyse", "Catalog"];

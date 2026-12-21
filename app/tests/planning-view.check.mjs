@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { REAL } from "./fixtures/planning-real.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
@@ -24,7 +25,7 @@ const out = mkdtempSync(join(tmpdir(), "plan-view-"));
 await build({ configFile: false, logLevel: "silent", build: { outDir: out, emptyOutDir: true, minify: false, lib: { entry: SRC + "plan-view.ts", name: "PlanView", formats: ["iife"], fileName: "pv" } } });
 const bundle = join(out, "pv.iife.js");
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 const view = async (planning, now, opts = {}) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 740 }, ...opts });
   const p = await context.newPage();
