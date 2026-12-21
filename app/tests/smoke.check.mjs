@@ -1,5 +1,5 @@
 // Signed-out smoke check of the live site (W1 to W7, scenarios/live.md). Read-only.
-// Run: npm run smoke  (starts the browser devshell itself)
+// Run from app/: npm run smoke  (runs in the current shell when it resolves playwright, else in a nested browser devshell)
 // SMOKE_URL overrides the site, for a deliberate fail-first run.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
