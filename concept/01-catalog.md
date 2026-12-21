@@ -47,16 +47,14 @@ the Gym list for climbing gyms.
 - Look at.
 - Common errors.
 - Stop.
-- Coaching note: a short text on how to run the exercise. `PROVISIONAL: the
-  note shows on every card; the label "Coaching note" is a default of the
-  director.`
-- Safety note: a short text on the safety of the exercise. `PROVISIONAL: the
-  note shows on every card, in the style of Stop; the label "Safety note" is
-  a default of the director.`
+- Coaching note: a short text on how to run the exercise. The note shows on
+  every card, under the label "Coaching note". `locked`
+- Safety note: a short text on the safety of the exercise. The note shows on
+  every card, in the style of Stop, under the label "Safety note". `locked`
 - Picture: an optional picture of right and wrong form. It has an alt text
   and may have a caption. The picture is a WebP file in the repository.
-  A picture caption shows when the data has one. `locked` `PROVISIONAL: the
-  file is data/catalog/pictures/<exercise-id>.webp.`
+  A picture caption shows when the data has one. The file is
+  data/catalog/pictures/<exercise-id>.webp. `locked`
 - Content gaps: an optional list of texts that name what a warm-up exercise
   still lacks. Only a warm-up exercise has it. `locked`
 - Suggested dose: a warm-up exercise has one; other exercises have none.
@@ -70,8 +68,8 @@ the Gym list for climbing gyms.
   shows the tag "Draft" beside the type. The exercises balance-board,
   dead-bug, hollow-hold, incline-push-ups, lower-incline-push-ups and
   floor-push-ups take the text of Fitness catalog v2 and carry the tag
-  until the climber approves that text. `locked` `PROVISIONAL: the property
-  draft marks them; the v2 field list draft_fields is not kept.`
+  until the climber approves that text. The property
+  draft marks them; the v2 field list draft_fields is not kept. `locked`
 - Review status: only the property Draft and the content gaps of a warm-up
   exercise carry review status. All other catalog data carries none. The
   content gaps show on the Fitness view. `locked`
@@ -95,16 +93,16 @@ the Gym list for climbing gyms.
 
   The exercise cards follow the side quest ladders: the sets in data order,
   and in each set the exercises in the order of its steps. An exercise on no
-  ladder comes after them, in data order. `PROVISIONAL: one chip is always
-  pressed, and Warm-up is pressed first; there is no chip for all types.`
+  ladder comes after them, in data order. One chip is always
+  pressed, and Warm-up is pressed first; there is no chip for all types.
+  `locked`
 - Picture on a card: the card loads the picture with it, and a click on the
-  picture opens it at full size. `locked` `PROVISIONAL: default from the v2
-  page; the user tunes it: a wide picture under the text, up to the card
-  width; a click on the full size picture or the key Escape closes it.`
+  picture opens it at full size. The picture is wide, under
+  the text, up to the card width. A click on the full size picture or the key
+  Escape closes it. `locked`
 - Visual details: small muted headings above the ladders ("Progression
   ladders") and above the chips ("Exercise entries"), and the label "Content
-  gaps" of the gap list. `PROVISIONAL: default from the v2 page; the user
-  tunes it.`
+  gaps" of the gap list. `locked`
 
 ## Gym list
 

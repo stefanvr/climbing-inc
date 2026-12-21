@@ -80,29 +80,26 @@ asks for dark) hold for all three views. The check is
 - **C29** Given a warm-up exercise with content gaps. When its card shows, then
   the card lists each gap in the amber warn style, under the label "Content
   gaps". A card without gaps shows no list. No other card has gaps. The intro
-  shows no gaps. `PROVISIONAL: default from the v2 page; the user tunes the
-  label.`
+  shows no gaps. `locked`
 - **C30** Given Fitness. When it shows, then the exercise filter sits between
   the ladders and the cards, under a small muted heading, with one chip for each type in the order Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is pressed, and the cards of
   Warm-up show, all open. When the climber presses another chip, then that chip
   is pressed, the others are not, and only the cards of that type show. The
-  state is not saved. `PROVISIONAL: one chip is always pressed, Warm-up is
-  pressed first, and no chip shows all types.`
+  state is not saved. One chip is always pressed, Warm-up is
+  pressed first, and no chip shows all types. `locked`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
-  "Safety note". The safety note has the style of Stop. `PROVISIONAL: the
-  notes show on every card; the labels and the style are defaults of the
-  director.`
+  "Safety note". The safety note has the style of Stop. Every card shows both
+  notes. `locked`
 - **C32** Given an exercise with a picture. When its card shows, then the
   card loads the picture file with the card and gives it the alt text of the
   data. When the climber clicks the picture, then it opens at full size. When
   the climber clicks the full size picture or presses Escape, then it closes.
   A picture with a caption shows it, such as the hollow-hold caption "Shows
   the full version; start tucked, as the text says." An exercise without a
-  picture shows none. `PROVISIONAL: default from the v2 page; the user tunes
-  it: the picture is wide, under the text, up to the card width, and the
-  thumb size.`
+  picture shows none. The picture is wide, under the text, up to the card width.
+  `locked`
 - **C33** Given Fitness. When it shows, then it shows no tracking notes and no
   items to resolve, and the data holds neither.
 
