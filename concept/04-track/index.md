@@ -1,8 +1,7 @@
 # Track
 
-Track holds what the climber does and uses in a session. So far four views have
-moved in: Today, with its log, Menu, with one fold, Gym routes, Session, with the routes of its date, and Training, with the notes of its date.
-Measure stays empty.
+Track holds what the climber does and uses in a session. So far five views have
+moved in: Today, with its log, Menu, with one fold, Gym routes, Session, with the routes of its date, Training, with the notes of its date, and Measure, with the test values of its date.
 
 The parts of this document, one for each view:
 
@@ -11,10 +10,11 @@ The parts of this document, one for each view:
 - `routes.md`: Routes, the route list and the route form below the session form.
 - `menu.md`: Menu, with the fold Gym routes.
 - `training.md`: Training, the training notes of one date: the note cards and the form of a manual note.
+- `measure.md`: Measure, the test values of one date: the entry form, the history of the measures and the measure record.
 
 ## Track date
 
-Today, Session and Training each show one date. The three views share one browsed date, the
+Today, Session, Training and Measure each show one date. The four views share one browsed date, the
 Track date. The date bar sets it.
 
 - The date bar shows the date as "Sun 20 Dec 2026", with a button "Previous
@@ -29,12 +29,12 @@ Track date. The date bar sets it.
   date.
 - The browsed date, the focus, and a half-typed value with its cursor survive a
   render that comes from another read.
-- Today, Session and Training show the same date bar. A step on one shows the same date
+- Today, Session, Training and Measure show the same date bar. A step on one shows the same date
   on the others.
 
 ## Common log rules
 
-They hold for the log of Today, the form of Session, Routes and Training.
+They hold for the log of Today, the form of Session, Routes, Training and Measure.
 
 - The log needs a network. A save without a server fails, shows a message in
   plain words, and writes nothing later: it never waits in a queue. A lost

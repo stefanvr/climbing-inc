@@ -105,8 +105,9 @@ No open points.
 - **Progression** (gap). Progression is part of Measure. It belongs to the
   measure and evaluation cycle. The coach sets the current step of a side
   quest in a chat session, based on the Measure results. The app shows that
-  step read-only. Measure has no spec yet. Track › Measure and Analyse ›
-  Stats are empty views (`app/src/main.ts`). The decision log defers the skill
+  step read-only. Measure has a spec for its first slice (`04-track/measure.md`);
+  the current step and the progression log come later. Analyse ›
+  Stats is an empty view (`app/src/main.ts`). The decision log defers the skill
   status in Training.
 - **Analyse** (gap). The concept has no `analyse.md`. Stats appears only as
   deferred in `decisions.md`. The map shows Analyse as a zone with Stats and
