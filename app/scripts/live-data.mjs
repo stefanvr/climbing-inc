@@ -1,5 +1,5 @@
 // Read-only: compare the live Basecamp and plan records and the deployed Firestore rules with the repository.
-// Run: nix develop /etc/nixos#firebase -c npm run live-data -- <email>
+// Run from app/ in the firebase-web devshell (direnv loads it): npm run live-data -- <email>
 // Needs the application default credentials (gcloud auth application-default login). Never writes.
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";

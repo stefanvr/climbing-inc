@@ -1,5 +1,5 @@
 // One command to deploy: guard, catalog, Basecamp and plan data checks, type check, production build, Firebase Hosting.
-// Run inside the firebase devshell: nix develop /etc/nixos#firebase -c npm run deploy
+// Run from app/ in the firebase-web devshell (direnv loads it): npm run deploy
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 

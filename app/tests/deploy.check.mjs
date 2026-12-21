@@ -1,6 +1,6 @@
 // Check of `npm run deploy`: .firebaserc, the demo-config guard, and the
 // deploy call. A stub `firebase` on PATH records calls; nothing is deployed.
-// Run: nix develop /etc/nixos#firebase -c node tests/deploy.check.mjs
+// Run from app/ in the firebase-web devshell (direnv loads it): node tests/deploy.check.mjs
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

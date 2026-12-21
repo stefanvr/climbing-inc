@@ -1,5 +1,5 @@
 // One command for the whole check: type check, build, emulator, browser.
-// Run inside the firebase-pwa devshell: nix develop /etc/nixos#firebase-pwa -c npm test
+// Run from app/ in the firebase-web devshell (direnv loads it): npm test
 // `npm run test:fast` (argument "fast") runs the checks that start no browser and no build.
 // `npm run test:reuse` skips the run when the pass of this git tree is on record (scripts/test-reuse.mjs).
 // That shell resolves the playwright module, so the browser checks run in it.

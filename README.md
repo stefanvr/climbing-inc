@@ -18,73 +18,74 @@ Authentication. Stack: Vite and TypeScript, no UI framework.
 
 ## Commands
 
-Tools come from the nix devshells. Run each command from `app/`
-(`cd app`).
+Tools come from the nix devshells. On entering the folder, direnv loads the
+devshell `firebase-web` (`.envrc`: `use flake /etc/nixos#firebase-web`). Run each
+command from `app/` (`cd app`), plain, without a `nix develop` prefix.
 
 - Dev server with the Auth emulator:
-  `nix develop /etc/nixos#firebase -c npm run dev`
+  `npm run dev`
   Open the URL that Vite prints. The Auth emulator listens on
   `127.0.0.1:9099`, the Firestore emulator on `127.0.0.1:8080`.
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
-  `nix develop /etc/nixos#firebase -c npm test`
-  The check starts the browser devshell itself. The scenarios are in
+  `npm test`
+  The scenarios are in
   `scenarios/app-shell.md`, `scenarios/catalog.md`, `scenarios/track/` and `scenarios/style.md`. The catalog data
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
 - Quick check while building (no browser, no build; the data, rules, store and seed checks, with the emulators):
-  `nix develop /etc/nixos#firebase -c npm run test:fast`
+  `npm run test:fast`
   Both `npm test` and `test:fast` print the time of each step and a summary, slowest first.
   Browser checks other than `app-shell` sign in through a test hook that only the `npm test` build holds (`tests/lib/signin.mjs`, A36).
   Browser checks need no internet: `tests/lib/offline.mjs` stubs the external hosts (`architecture.md` › Checks and layers).
-- Reuse a pass: `nix develop /etc/nixos#firebase -c npm run test:reuse` prints `REUSED` when a full
+- Reuse a pass: `npm run test:reuse` prints `REUSED` when a full
   `npm test` passed on the same git tree, otherwise it runs `npm test`. A full pass on a clean tree writes
   the record (`scripts/test-reuse.mjs`). Which command runs when: `AGENTS.md` › Checks.
 
 - Basecamp data check (B13 to B17; also part of `npm run build` and `npm test`):
-  `nix develop /etc/nixos#firebase -c node scripts/check-basecamp.mjs`
+  `node scripts/check-basecamp.mjs`
 - Basecamp seed: writes `data/basecamp/basecamp.json` as the record of one
   climber, `climbers/{uid}` in Cloud Firestore. The climber is chosen by the
   email of the Google account; the account must have signed in once. The
   script refuses to run when the data check fails.
-  `nix develop /etc/nixos#firebase -c node scripts/seed-basecamp.mjs <email>`
+  `node scripts/seed-basecamp.mjs <email>`
   It writes to the real project of `.firebaserc` and needs the application
   default credentials: run `gcloud auth application-default login` once. When
   `FIRESTORE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` are set, it
   writes to the emulators instead (`npm test` checks this).
 - Plan data check (P8 and P9; also part of `npm run build`, `npm test` and `npm run deploy`):
-  `nix develop /etc/nixos#firebase -c node scripts/check-plan.mjs`
+  `node scripts/check-plan.mjs`
 - Plan seed: writes `data/plan/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
-  `nix develop /etc/nixos#firebase -c node scripts/seed-plan.mjs <email>`
+  `node scripts/seed-plan.mjs <email>`
 - Days seed (T48): writes the five days of the old app (`data/track/track_daily.json`: 13, 15,
   16, 17 and 18 Dec 2026) as the day records of one climber, `climbers/{uid}/days/{date}`, mapped
   onto the day record with its added items (`app/scripts/days-map.mjs`). It works like the
   Basecamp seed, prints a note for each value that does not map cleanly, and refuses a day that
   exists unless `--overwrite` is given. Run it against the emulators first; the run against the
   real project waits for the approval of the user.
-  `nix develop /etc/nixos#firebase -c node scripts/seed-days.mjs <email> [--overwrite]`
+  `node scripts/seed-days.mjs <email> [--overwrite]`
 - Measures seed (M17): writes the measures of `data/seed/track/measures.json` (the v1 baseline of 2026-12-14: push-ups 13 on knee-push-ups,
   dead-hang 22 s, slackline-stand left 5 s and right 10 s, weight 91.6 kg) as the measure records of one climber, `climbers/{uid}/measures/{date}`
   (`app/scripts/seed-measures.mjs`). It works like the Basecamp seed. A second run changes nothing, and a measure of a date that
   differs from the seed data is refused unless `--overwrite` is given. Run it against the emulators first; the run against the real
   project waits for the approval of the user.
-  `nix develop /etc/nixos#firebase -c node scripts/seed-measures.mjs <email> [--overwrite]`
+  `node scripts/seed-measures.mjs <email> [--overwrite]`
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
-  `nix develop /etc/nixos#firebase -c firebase deploy --only firestore:rules --project climbing-inc`.
+  `firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
 - Live smoke check (W1 to W7, `scenarios/live.md`): a signed-out, read-only
   check of `https://climbing-inc.web.app` in headless Chromium. It saves
   screenshots to `agent-work/runs/smoke/` (git-ignored). `npm test` does not
   run it, so `npm test` stays offline.
-  `nix develop /etc/nixos#firebase -c npm run smoke`
+  `npm run smoke`
 - Live data check (W8 to W12, `scenarios/live.md`): reads the Basecamp and plan records
   of one climber and the deployed Firestore rules, and compares them with
   `data/basecamp/basecamp.json`, `data/plan/plan.json` and `app/firestore.rules`. It exits 1 on a
   difference and never writes. It needs the application default credentials
   (`gcloud auth application-default login`).
-  `nix develop /etc/nixos#firebase -c npm run live-data -- <email>`
+  `npm run live-data -- <email>`
 - Deploy order after a land: `npm run test:reuse` on `main`, the rules deploy
   (`firebase deploy --only firestore:rules --project climbing-inc`),
   `npm run deploy`, then `npm run smoke`.
@@ -102,13 +103,13 @@ The real project id is `climbing-inc`. The app uses the demo project
    emulator connects only in the dev server, or when
    `VITE_AUTH_EMULATOR_HOST` is set.
 4. Deploy with one command (type check, production build, Firebase Hosting):
-   `nix develop /etc/nixos#firebase -c npm run deploy`
+   `npm run deploy`
    The command refuses when `VITE_FIREBASE_PROJECT_ID` (environment or
    `.env.local`) is missing or differs from the default project of
    `.firebaserc`. It ignores `VITE_AUTH_EMULATOR_HOST`. `firebase.json`
    serves `dist/` as a single-page app. Log in first with `firebase login`.
 5. Check the deploy command without a deploy (a stub replaces `firebase`):
-   `nix develop /etc/nixos#firebase -c node tests/deploy.check.mjs`
+   `node tests/deploy.check.mjs`
 
 ## Sign-in by redirect
 
