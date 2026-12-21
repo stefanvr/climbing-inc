@@ -1,6 +1,6 @@
 WORK.md
 agent-work/runs/
-node_modules/
+node_modules
 dist/
 dev-dist/
 *.log
