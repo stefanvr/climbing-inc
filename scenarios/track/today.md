@@ -254,6 +254,14 @@ the plan data and a current date that the check sets.
   hold, or an old tick of an activity type that the plan does not hold, is an
   added item; an old pick of a slot is the exercise of the added micro exercise.
   The script writes no day of another climber and refuses an existing day.
+- **T49** Given an added row. When the climber presses its remove button and the
+  remove still runs, then its tick and its fields are disabled, and no save starts
+  for the row. Given a save of an added key that the server does not hold (the
+  item was removed, also by another device), then the store rejects it with the
+  code "not-found" and writes nothing: the item is not created again, and a
+  reload does not show it. The alert says "Not saved. Try again later." A save of
+  a planned key that the server does not hold still creates it. An add keeps an
+  item that the server holds.
 
 ## Day record and rules
 

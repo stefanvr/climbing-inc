@@ -26,8 +26,10 @@ The checks of Today are:
   emulator;
 - `app/tests/today-added-data.check.mjs`: T38, T39 and T44, the choices and the
   merge of added items, without a browser;
-- `app/tests/today-added-view.check.mjs`: T36 to T43, T45 and T47 on a fixture page
+- `app/tests/today-added-view.check.mjs`: T36 to T43, T45, T47 and T49 on a fixture page
   with a fake store, without sign-in, with fixed dates;
+- `app/tests/today-store.check.mjs`: T49, the day store (the add, the save of an added key, the
+  remove), on the Firestore emulator;
 - `app/tests/today-added.check.mjs`: T37, T42 and T43 on the signed-in page, with
   both emulators;
 - `app/tests/seed-days.check.mjs`: T48, the seed script of the days, on both

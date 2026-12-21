@@ -167,6 +167,11 @@ that the climber adds again is a second round of it.
   the day loads, and no write after a failed read. A failed add shows no row. A
   failed remove keeps the row. `PROVISIONAL: the row of a new item shows when
   its save has ended.`
+- While the remove of an added item runs, its tick and its fields are disabled,
+  so that no save starts for it. A save of an added item that the server does not
+  hold writes nothing, because the item was removed. It shows the message "Not
+  saved. Try again later." and the tick goes back. Only an add creates an added
+  item. `PROVISIONAL: the message for a save of a removed item.`
 - An added item persists. After a reload the date shows it after the planned
   rows. Another date does not show it.
 
@@ -187,6 +192,9 @@ that the climber adds again is a second round of it.
   or null for a value of the whole exercise), `side` (`left`, `right` or null)
   and `value` (a number). The exercise id keeps the history readable when
   Program changes.
+  An added item also holds `added`, the time of adding in milliseconds since
+  1970. It sets the order of the added rows. A remove deletes the key from
+  `items`. A save of an `added:` key never creates it: only an add does.
 - A save changes only the item that the climber touched, in a transaction. The
   change (a tick, or one value) applies to the item that the server holds, so
   two devices that touch different items, or different values of one item, do
