@@ -33,6 +33,13 @@ Tools come from the nix devshells. Run each command from `app/`
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
+- Quick check while building (no browser, no build; the data, rules, store and seed checks, with the emulators):
+  `nix develop /etc/nixos#firebase -c npm run test:fast`
+  Both `npm test` and `test:fast` print the time of each step and a summary, slowest first.
+- Reuse a pass: `nix develop /etc/nixos#firebase -c npm run test:reuse` prints `REUSED` when a full
+  `npm test` passed on the same git tree, otherwise it runs `npm test`. A full pass on a clean tree writes
+  the record (`scripts/test-reuse.mjs`). Which command runs when: `AGENTS.md` › Checks.
+
 - Basecamp data check (B13 to B17; also part of `npm run build` and `npm test`):
   `nix develop /etc/nixos#firebase -c node scripts/check-basecamp.mjs`
 - Basecamp seed: writes `data/basecamp/basecamp.json` as the record of one
@@ -70,7 +77,7 @@ Tools come from the nix devshells. Run each command from `app/`
   difference and never writes. It needs the application default credentials
   (`gcloud auth application-default login`).
   `nix develop /etc/nixos#firebase -c npm run live-data -- <email>`
-- Deploy order after a land: `npm test` on `main`, the rules deploy
+- Deploy order after a land: `npm run test:reuse` on `main`, the rules deploy
   (`firebase deploy --only firestore:rules --project climbing-inc`),
   `npm run deploy`, then `npm run smoke`.
 
