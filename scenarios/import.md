@@ -58,7 +58,7 @@ loads on the Firestore emulator only; the live data changes only after an approv
 ## Days and deferred data
 
 - **I18** Superseded by I24 and I25 (slice 2). `retired`
-- **I19** Superseded by I27 to I30 (slice 2). `retired`
+- **I19** Superseded by I24 to I31 (slice 2). `retired`
 
 ## Slice 2: full import from a refreshed export
 
@@ -70,28 +70,41 @@ of `data/import/`. Each has the status `proposed`.
 - **I21** Given a day file of TopLogger with 2 rows. Then the seed routes hold 2 routes with the ids `<date>-tl<source_id>`,
   `source` "toplogger" and the gym of the v1 mapping. `proposed`
 - **I22** Given a day file and the v1 log that hold the same id, with a different grade. Then the seed holds one route with
-  that id, and it has the grade of the day file. `proposed` `PROVISIONAL: the day file wins; Q2`
+  that id, and it has the grade of the day file. `given`
 - **I23** Given an 8a.nu day file and a TopLogger day file of the same date. Then the seed holds the TopLogger routes of the
   date and no 8a.nu route of it. `proposed`
 - **I24** Given 3 old-app day files. Then `track_daily.json` holds 3 days; each `ticks` list holds the keys of `done` with the
   value true, and `added`, `values` and `picks` equal the file. Given the 5 old-app day files of the export (13, 15, 16, 17
   and 18 Dec). Then the generated `track_daily.json` equals the committed one. `proposed`
 - **I25** Given an old-app test file with push-ups 13 on the step "knees", dead-hang 22, slackline left 5 and right 10, and
-  null grip and plank values. Then the measure has 4 results with `{id, side, value, step, unit}` and none for grip and plank. `proposed`
+  null grip and plank values, and the note "91.6kg". Then the measure has 4 results with `{id, side, value, step, unit}`, none for grip
+  and plank, and an empty note. `proposed` `PROVISIONAL: the weight result; Q4`
 - **I26** Given a day file row with the result null and an old-app route of the same ascent id with the result "attempt".
   Then the route has the result attempt. Given the old-app result "RP". Then the route has the result redpoint. `proposed`
   `PROVISIONAL: the code mapping`
 - **I27** Given a day file row with the result "redpoint" and an old-app route of the same ascent id with the result
-  "attempt". Then the route has the result redpoint. `proposed` `PROVISIONAL: the order of precedence`
+  "attempt". Then the route has the result redpoint. Given an old-app route with the result "attempt" and a `given-results.json`
+  entry "onsight" for the same id. Then the result is attempt. `proposed` `PROVISIONAL: the order of precedence`
 - **I28** Given a day file row with the result null, a top-rope rope, no old-app route, and an earlier send of the route in the
-  seed. Then the result is redpoint (repeat rule). Given no earlier send. Then the result is null. `proposed`
-  `PROVISIONAL: the order of precedence; Q1`
-- **I29** Given an old-app route with `drills` ["DRILL-001"]. Then the route has `drills` ["DRILL-001"]. Given an old-app
-  route with an ascent id that no day file or log holds. Then the script stops and writes nothing. `proposed`
-  `PROVISIONAL: stop, or ignore with a printed line`
+  seed, and no `given-results.json` entry. Then the result is redpoint (repeat rule). Given no earlier send. Then the result is
+  null. `proposed` `PROVISIONAL: the order of precedence`
+- **I29** Given an old-app route with `exercise` "free", `kind` "warmup", `project` false and `single_try` false. Then the route
+  has none of these as a key, and `kind` is the kind of the day file row. Given an old-app route with a comment that differs
+  from the day file row. Then the route has the comment of the day file row. `given`
+- **I36** Given the entries of `given-results.json`: `2026-12-15-8a9187933` onsight, `2026-12-15-8a9187931` onsight and
+  `2026-12-19-8a9193678` attempt, and day file rows of these ids with the result null. Then the routes have these results.
+  `proposed` `PROVISIONAL: the file layout`
+- **I37** Given a file in `logged/` with two day documents, of two dates. Then the seed holds the routes of both. Given two
+  equal documents of one source and date. Then the routes count once. Given two different documents of one source and date.
+  Then the script stops and writes nothing. `proposed` `PROVISIONAL: more than one document in a file`
+- **I38** Given a day file row with the comment "Warmup: silent feet, watch feet". Then the route has `drills`
+  ["DRILL-001", "DRILL-004"]. Given the comment "Warmup: free". Then `drills` is []. Given an old-app route with other
+  `drills`. Then they are not read. `proposed` `PROVISIONAL: Q3`
+- **I39** Given an old-app route with an ascent id that no day file or log holds. Then the script stops and writes nothing.
+  `proposed` `PROVISIONAL: stop, or ignore with a printed line`
 - **I30** Given an old-app training note of 2026-12-13 with tags ["DRILL-001", "FOOT-001"] and 2 route ids of that date.
   Then `notes.json` holds one note with the id `2026-12-13-app-1`, the nine fields of the note record, the tags and the routes
-  of the file, and passes the security rules of notes. `proposed` `PROVISIONAL: origin "app" and chips empty; Q5`
+  of the file, and passes the security rules of notes. `origin` is "app", `skill` is null and `chips` is empty. `given`
 - **I31** Given a note with a tag that is not in the training catalog, or a route id that the seed lacks. Then the script
   stops and writes nothing. `proposed` `PROVISIONAL: stop, or drop the tag`
 - **I32** Given the inputs of `data/import/`. When the script runs twice, then both runs give the same bytes in the 5 seed
