@@ -12,7 +12,6 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
 const URL_ = "http://127.0.0.1:4176/";
 const ROOT = new URL("../", import.meta.url).pathname;
@@ -77,7 +76,7 @@ const open = async (page, date = DAY) => {
 const group = (name) => p.locator("#app").getByRole("group", { name, exact: true });
 const chip = (g, name) => group(g).getByRole("button", { name, exact: true });
 const pressed = (g) => group(g).locator('button[aria-pressed="true"]').allInnerTexts();
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const shot = async (name, schemes = ["light", "dark"], target = "#app .routes") => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });

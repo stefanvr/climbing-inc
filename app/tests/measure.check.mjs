@@ -12,7 +12,6 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
 const URL_ = "http://127.0.0.1:4179/";
 const ROOT = new URL("../", import.meta.url).pathname;
@@ -67,7 +66,7 @@ const open = async (page, hash = "measure", date = DAY) => {
 const dateText = () => p.locator(".daynav .datetext").innerText();
 const nav = p.getByRole("navigation");
 const marked = (name) => nav.locator('.row.sub a[aria-current="page"]', { hasText: name });
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const row = (id) => p.locator(`#m-form .m-row[data-id="${id}"]`);
 const shot = async (name) => {
   if (!SHOTS) return;

@@ -8,7 +8,6 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const { build } = await import("vite");
@@ -23,7 +22,7 @@ const Routes = await bundle("route-log-store.ts", "rs");
 const M = await bundle("training-notes.ts", "nm");
 const RM = await bundle("route-log.ts", "rm");
 
-const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? firestoreHost).split(":");
+const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(":");
 const env = await initializeTestEnvironment({ projectId: "demo-climbing-inc", firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") } });
 await env.clearFirestore();
 let failed = 0;

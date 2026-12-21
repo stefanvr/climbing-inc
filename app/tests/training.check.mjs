@@ -12,7 +12,6 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
 const URL_ = "http://127.0.0.1:4177/";
 const ROOT = new URL("../", import.meta.url).pathname;
@@ -74,7 +73,7 @@ const open = async (page, hash = "training-log", date = DAY) => {
 };
 const group = (scope, name) => scope.getByRole("group", { name, exact: true });
 const chip = (scope, g, name) => group(scope, g).getByRole("button", { name, exact: true });
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const form = p.locator("#n-form");
 const card = (id) => p.locator(`#n-list article[data-id="${id}"]`);
 const shot = async (name) => {

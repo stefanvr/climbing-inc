@@ -5,7 +5,6 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { authHost, firestoreHost } from "../scripts/emulator-ports.mjs";
 
 let failed = 0;
 const check = (name, ok, detail = "") => {
@@ -71,8 +70,8 @@ const ok = deploy({
   VITE_FIREBASE_API_KEY: "test-key",
   VITE_FIREBASE_AUTH_DOMAIN: "climbing-inc.firebaseapp.com",
   VITE_FIREBASE_APP_ID: "test-app",
-  VITE_AUTH_EMULATOR_HOST: authHost,
-  VITE_FIRESTORE_EMULATOR_HOST: firestoreHost,
+  VITE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
+  VITE_FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
   VITE_TEST_SIGNIN: "1", // A36: the deploy build ignores the flag of the caller
 });
 check("D3 deploy exits 0", ok.status === 0, `status=${ok.status}\n${ok.stdout}${ok.stderr}`);
@@ -82,8 +81,8 @@ const assets = existsSync(join(work, "dist/assets")) ? readdirSync(join(work, "d
 const bundle = assets.map((f) => readFileSync(join(work, "dist/assets", f), "utf8")).join("\n");
 check("D3 bundle exists", bundle.length > 0);
 // The build inlines the env object of the app; the emulator host must be empty.
-check("D3 bundle sets no emulator host", bundle.includes("VITE_AUTH_EMULATOR_HOST:``") && !bundle.includes(`${authHost}\`,V`));
-check("D3 bundle sets no Firestore emulator host", bundle.includes("VITE_FIRESTORE_EMULATOR_HOST:``") && !bundle.includes(`VITE_FIRESTORE_EMULATOR_HOST:\`${firestoreHost}\``));
+check("D3 bundle sets no emulator host", bundle.includes("VITE_AUTH_EMULATOR_HOST:``") && !bundle.includes("127.0.0.1:9099`,V"));
+check("D3 bundle sets no Firestore emulator host", bundle.includes("VITE_FIRESTORE_EMULATOR_HOST:``") && !bundle.includes("VITE_FIRESTORE_EMULATOR_HOST:`127.0.0.1:8080`"));
 
 // (4) the Basecamp data check stops the deploy
 const goodEnv = { VITE_FIREBASE_PROJECT_ID: "climbing-inc", VITE_FIREBASE_API_KEY: "test-key", VITE_FIREBASE_AUTH_DOMAIN: "climbing-inc.firebaseapp.com", VITE_FIREBASE_APP_ID: "test-app" };
