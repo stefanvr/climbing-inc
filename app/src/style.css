@@ -623,8 +623,9 @@ table.gyms th { vertical-align: middle; }
 .gr .chips + .chips { margin-top: 0; }
 .gr-sum { margin: 12px 0; }
 .gr-sum:focus { outline: none; }
-/* The wall and the maximum grade side by side, the wall twice as wide for "Instructiewand" and "Bouldering Wall". */
-.gr-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin: 0 0 16px; }
+/* The wall chips wrap to more lines; the maximum grade select stands below them. */
+.gr-filters { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; }
+.gr-wall .chip { min-width: 0; overflow-wrap: anywhere; }
 .gr-filters select { font-size: 14px; }
 .gr-status { scroll-margin-top: 72px; } /* with the 64px of scroll-padding-top of html: below the sticky bar, 125 px high */
 .gr-import .alert:not(:empty), .gr-import .status-line:not(:empty) { margin: 12px 0 0; }
