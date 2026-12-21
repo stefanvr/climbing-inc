@@ -1,0 +1,344 @@
+{
+ "walls": {
+  "805": {
+   "name": "18M Links",
+   "gym": "Alpamayo Klimcentrum",
+   "chip": null,
+   "status": "locked"
+  },
+  "806": {
+   "name": "Plexi  Rechts & Links",
+   "gym": "Alpamayo Klimcentrum",
+   "chip": null,
+   "status": "locked"
+  },
+  "811": {
+   "name": "13M Achter & Rechts",
+   "gym": "Alpamayo Klimcentrum",
+   "chip": null,
+   "status": "locked"
+  },
+  "2196": {
+   "name": "Sharmawand",
+   "gym": "IVY Climbing",
+   "chip": "sharma",
+   "status": "locked"
+  },
+  "2197": {
+   "name": "1450 Wand",
+   "gym": "IVY Climbing",
+   "chip": "1450",
+   "status": "locked"
+  },
+  "2224": {
+   "name": "20m Wand",
+   "gym": "IVY Climbing",
+   "chip": "20m",
+   "status": "locked"
+  },
+  "2226": {
+   "name": "Instructiewand",
+   "gym": "IVY Climbing",
+   "chip": "instructie wand",
+   "status": "locked"
+  },
+  "2227": {
+   "name": "Dak",
+   "gym": "IVY Climbing",
+   "chip": "dak",
+   "status": "locked"
+  },
+  "4256": {
+   "name": "Lead wall",
+   "gym": "Klimmuur Utrecht",
+   "chip": null,
+   "status": "locked"
+  },
+  "5440": {
+   "name": "Lead wall",
+   "gym": "Neoliet Heerlen",
+   "chip": null,
+   "status": "locked"
+  }
+ },
+ "colours": {
+  "#FFFF00": {
+   "chip": "yellow",
+   "status": "locked"
+  },
+  "#0000FF": {
+   "chip": "blue",
+   "status": "locked"
+  },
+  "#FFFFFF": {
+   "chip": "white",
+   "status": "locked"
+  },
+  "#FF0000": {
+   "chip": "red",
+   "status": "locked"
+  },
+  "#FF69B4": {
+   "chip": "pink",
+   "status": "locked"
+  },
+  "#9400D3": {
+   "chip": "purple",
+   "status": "locked"
+  },
+  "#32CD32": {
+   "chip": "green",
+   "status": "locked"
+  },
+  "#000000": {
+   "chip": "black",
+   "status": "locked"
+  },
+  "#FFA500": {
+   "chip": "orange",
+   "status": "locked"
+  },
+  "#008000": {
+   "chip": "green",
+   "status": "locked"
+  },
+  "#FFD700": {
+   "chip": "yellow",
+   "status": "locked",
+   "note": "gold"
+  },
+  "#808080": {
+   "chip": "grey",
+   "status": "locked"
+  },
+  "#0572FF": {
+   "chip": "blue",
+   "status": "locked"
+  },
+  "#007BFF": {
+   "chip": "blue",
+   "status": "locked"
+  },
+  "#3147E3": {
+   "chip": "blue",
+   "status": "locked"
+  },
+  "#FB7C05": {
+   "chip": "orange",
+   "status": "locked"
+  },
+  "#F53A98": {
+   "chip": "pink",
+   "status": "locked"
+  },
+  "#CD3B85": {
+   "chip": "pink",
+   "status": "locked"
+  },
+  "#F40968": {
+   "chip": "pink",
+   "status": "locked",
+   "note": "unsure, near red"
+  },
+  "#AA4378": {
+   "chip": "pink",
+   "status": "locked",
+   "note": "unsure, raspberry"
+  },
+  "#CF58BD": {
+   "chip": "purple",
+   "status": "locked",
+   "note": "unsure, orchid"
+  },
+  "#C92AB2": {
+   "chip": "purple",
+   "status": "locked",
+   "note": "unsure, magenta"
+  },
+  "#C100D3": {
+   "chip": "purple",
+   "status": "locked"
+  },
+  "#BF60F2": {
+   "chip": "purple",
+   "status": "locked"
+  },
+  "#76D2B6": {
+   "chip": "mint",
+   "status": "locked"
+  },
+  "#8CE7A0": {
+   "chip": "green",
+   "status": "locked",
+   "note": "unsure, light green"
+  },
+  "#CC8DEE": {
+   "chip": "purple",
+   "status": "locked",
+   "note": "light purple"
+  },
+  "#FFFFFF+#FFFF00": {
+   "chip": "white/yellow",
+   "status": "locked"
+  },
+  "#FFFF00+#FFFFFF": {
+   "chip": "white/yellow",
+   "status": "locked"
+  },
+  "#FF69B4+#FFFFFF": {
+   "chip": "pink/white",
+   "status": "locked"
+  },
+  "#FFFFFF+#FF69B4": {
+   "chip": "pink/white",
+   "status": "locked"
+  },
+  "#000000+#FFFFFF": {
+   "chip": "black/white",
+   "status": "locked"
+  },
+  "#FFFFFF+#000000": {
+   "chip": "black/white",
+   "status": "locked"
+  },
+  "#FFFFFF+#CC8DEE": {
+   "chip": null,
+   "status": "locked",
+   "note": "white/purple, no chip"
+  },
+  "#32CD32+#000000": {
+   "chip": null,
+   "status": "locked",
+   "note": "green/black, no chip"
+  },
+  "#FFFF00+#000000": {
+   "chip": null,
+   "status": "locked",
+   "note": "yellow/black, no chip"
+  }
+ },
+ "gyms": {
+  "194": {
+   "name": "IVY Climbing",
+   "slug": "nl-ivy-climbing-sittard",
+   "status": "locked"
+  },
+  "2169": {
+   "name": "Kletterkirche Mönchengladbach",
+   "slug": "de-kletterkirche-monchengladbach",
+   "status": "locked"
+  },
+  "2181": {
+   "name": "Kliff Kleve",
+   "slug": "de-kliff-boulderhalle",
+   "status": "locked"
+  },
+  "88": {
+   "name": "Alpamayo Klimcentrum",
+   "slug": "be-alpamayo-beringen",
+   "status": "locked"
+  },
+  "139": {
+   "name": "einstein Boulderhalle Duisburg",
+   "slug": "de-einstein-boulderhalle-duisburg",
+   "status": "locked"
+  },
+  "136": {
+   "name": "Tivoli Sports",
+   "slug": "de-tivoli-sports",
+   "status": "locked"
+  },
+  "2168": {
+   "name": "einstein Boulderhalle Düsseldorf",
+   "slug": "de-einstein-boulderhalle-dusseldorf",
+   "status": "locked"
+  },
+  "28": {
+   "name": "Kletter- und Boulderzentrum Bergstation Hilden",
+   "slug": "de-kletter-und-boulderzentrum-bergstation-hilden",
+   "status": "locked"
+  },
+  "254": {
+   "name": "Chimpanzodrome Kletter- und Boulderhalle GmbH",
+   "slug": "de-chimpanzodrome-kletter-und-boulderhalle-gmbh",
+   "status": "locked"
+  },
+  "2901": {
+   "name": "Prisma Wuppertal",
+   "slug": "de-prisma-wuppertal",
+   "status": "locked"
+  },
+  "2950": {
+   "name": "Einstein Boulderhalle Köln",
+   "slug": "de-einstein-boulderhalle-koln",
+   "status": "locked"
+  },
+  "2066": {
+   "name": "einstein Boulderhalle Recklinghausen",
+   "slug": "de-einstein-boulderhalle-recklinghausen",
+   "status": "locked"
+  },
+  "45": {
+   "name": "DAV Kletterzentrum Wupperwände",
+   "slug": "de-dav-kletterzentrum-wupperwande",
+   "status": "locked"
+  },
+  "51": {
+   "name": "Bronx Rock Kletterhalle",
+   "slug": "de-bronx-rock-kletterhalle",
+   "status": "locked"
+  },
+  "2170": {
+   "name": "Klim- en Outdoorcentrum Yosemite",
+   "slug": "nl-yosemite-zwolle",
+   "status": "locked"
+  },
+  "86": {
+   "name": "Kletterwelt Sauerland",
+   "slug": "de-kletterwelt-sauerland",
+   "status": "locked"
+  },
+  "2192": {
+   "name": "Monolith Münster",
+   "slug": "de-monolith-munster",
+   "status": "locked"
+  },
+  "38": {
+   "name": "DAV Kletterzentrum Siegerland",
+   "slug": "de-dav-kletterzentrum-siegerland",
+   "status": "locked"
+  },
+  "294": {
+   "name": "Schlüsselstelle",
+   "slug": "de-schlusselstelle",
+   "status": "locked"
+  },
+  "2217": {
+   "name": "Eifelblock Koblenz",
+   "slug": "de-eifelblock-koblenz",
+   "status": "locked"
+  }
+ },
+ "crag_slugs": {
+  "ivy-nl": {
+   "name": "IVY Climbing",
+   "slug": "nl-ivy-climbing-sittard",
+   "status": "locked"
+  },
+  "neoliet-heerlen": {
+   "name": "Neoliet Heerlen",
+   "slug": "nl-neoliet-heerlen",
+   "status": "locked"
+  },
+  "alpamayo-klimcentrum": {
+   "name": "Alpamayo Klimcentrum",
+   "slug": "be-alpamayo-beringen",
+   "status": "locked"
+  },
+  "klimmuur-utrecht-netherlands": {
+   "name": "Klimmuur Utrecht",
+   "slug": "nl-klimmuur-utrecht",
+   "status": "locked"
+  }
+ }
+}

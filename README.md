@@ -72,6 +72,15 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   differs from the seed data is refused unless `--overwrite` is given. Run it against the emulators first; the run against the real
   project waits for the approval of the user.
   `node scripts/seed-measures.mjs <email> [--overwrite]`
+- Import history (I1 to I19, `concept/05-import.md`): turns the v1 inputs of `data/import/v1/` into the seed data
+  `data/seed/track/routes.json` (the 8a.nu and TopLogger routes) and `data/seed/track/sessions.json` (the 3 old-app sessions).
+  It stops and writes nothing on a gym that the v1 mapping lacks, and prints a line for each wall or colour that it lacks. Run it again
+  after a change of the inputs; `npm test` fails when the committed seed data is stale.
+  `node scripts/import-history.mjs`
+- Routes seed and sessions seed (I9, I16): write those files as the route records `climbers/{uid}/routes/{id}` and the session
+  records `climbers/{uid}/sessions/{date}` of one climber. They work like the Measures seed. Run them against the emulators first; the run
+  against the real project waits for the approval of the user.
+  `node scripts/seed-routes.mjs <email> [--overwrite]` and `node scripts/seed-sessions.mjs <email> [--overwrite]`
 - Dev seed (`app/tests/seed-dev.check.mjs`): `data/seed/` holds all data that is seeded until the live release (`data/seed/track/`: the days
   and the measures of the old app). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
   starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator (sign in with it) and writes its basecamp, plan, days and measures

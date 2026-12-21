@@ -1,0 +1,701 @@
+{
+ "colours": {
+  "#9500E6": {
+   "chip": "purple",
+   "status": "locked"
+  },
+  "#008000": {
+   "chip": "green",
+   "status": "locked"
+  },
+  "#FAFAFA": {
+   "chip": "white",
+   "status": "locked"
+  },
+  "#000000": {
+   "chip": "black",
+   "status": "locked"
+  },
+  "#F5FF00": {
+   "chip": "yellow",
+   "status": "locked"
+  },
+  "#FFFFFF": {
+   "chip": "white",
+   "status": "locked"
+  },
+  "#00FFFF": {
+   "chip": "mint",
+   "status": "locked",
+   "note": "cyan"
+  },
+  "#FF9600": {
+   "chip": "orange",
+   "status": "locked"
+  },
+  "#00E6D4": {
+   "chip": "mint",
+   "status": "locked",
+   "note": "turquoise"
+  },
+  "#E60000": {
+   "chip": "red",
+   "status": "locked"
+  },
+  "#0000C8": {
+   "chip": "blue",
+   "status": "locked"
+  },
+  "#FA9A00": {
+   "chip": "orange",
+   "status": "locked"
+  },
+  "#FF00AC": {
+   "chip": "pink",
+   "status": "locked"
+  },
+  "#761BAD": {
+   "chip": "purple",
+   "status": "locked"
+  },
+  "#156A20": {
+   "chip": "green",
+   "status": "locked",
+   "note": "dark green"
+  },
+  "#0031E6": {
+   "chip": "blue",
+   "status": "locked"
+  },
+  "#E9B7E0": {
+   "chip": "pink",
+   "status": "locked",
+   "note": "light pink"
+  },
+  "#005DE6": {
+   "chip": "blue",
+   "status": "locked"
+  },
+  "#00E625": {
+   "chip": "green",
+   "status": "locked"
+  },
+  "#B7F7E5": {
+   "chip": "mint",
+   "status": "locked",
+   "note": "pale mint"
+  }
+ },
+ "gyms": {
+  "uidkcnrfueay1kk59iam3": {
+   "name": "Beest Boulders Antwerpen",
+   "slug": "be-beest-boulders-antwerpen",
+   "status": "locked"
+  },
+  "e7264526i3vdplnd66nfe": {
+   "name": "Boulder Mania",
+   "slug": "be-boulder-mania",
+   "status": "locked"
+  },
+  "nrgmi5s5a473bzeevdlrv": {
+   "name": "Citadel Boulder",
+   "slug": "be-citadel-boulder",
+   "status": "locked"
+  },
+  "b9i9x3bqtdd6um275gbje": {
+   "name": "Klimax",
+   "slug": "be-klimax",
+   "status": "locked"
+  },
+  "79gp58de4pias1imam62e": {
+   "name": "Klimzaal Arsenaal",
+   "slug": "be-klimzaal-arsenaal",
+   "status": "locked"
+  },
+  "cqoclr84grv2190jihuyz": {
+   "name": "Klimzaal Balance",
+   "slug": "be-klimzaal-balance",
+   "status": "locked"
+  },
+  "ry94vikz6xiefrf1u93ud": {
+   "name": "Klimzaal Bleau",
+   "slug": "be-klimzaal-bleau",
+   "status": "locked"
+  },
+  "270xsyf6pe0q23y8si0f1": {
+   "name": "Level Up",
+   "slug": "be-level-up",
+   "status": "locked"
+  },
+  "ofwkn4o59ek00xbcctavg": {
+   "name": "Manta Boulder Gym",
+   "slug": "be-manta-boulder-gym",
+   "status": "locked"
+  },
+  "feaa1rf6m7ekq5twv1765": {
+   "name": "Monk Hasselt",
+   "slug": "be-monk-hasselt",
+   "status": "locked"
+  },
+  "h6hym8cj2jhf8vmy9gymo": {
+   "name": "New Rock",
+   "slug": "be-new-rock",
+   "status": "locked"
+  },
+  "c4bvp4z8b6v9whflql8gb": {
+   "name": "Rhino",
+   "slug": "be-rhino",
+   "status": "locked"
+  },
+  "2tgna9c4u9mgi9o2elkt3": {
+   "name": "Rising You",
+   "slug": "be-rising-you",
+   "status": "locked"
+  },
+  "lawv7ucocngw6lkq1b136": {
+   "name": "The Island",
+   "slug": "be-the-island",
+   "status": "locked"
+  },
+  "ni6besonyhiudadrhb32t": {
+   "name": "Blockhaus",
+   "slug": "de-blockhaus",
+   "status": "locked"
+  },
+  "7dqqsa5e3v2e2uuwy8q3h": {
+   "name": "Boulder Hall - Burgoberbach",
+   "slug": "de-boulder-hall-burgoberbach",
+   "status": "locked"
+  },
+  "xr5pl0j1hk2z6azjh7tgb": {
+   "name": "Bouldercenter Grenzach-Wyhlen",
+   "slug": "de-bouldercenter-grenzach-wyhlen",
+   "status": "locked"
+  },
+  "mnbfa8pylqm52idcagh8c": {
+   "name": "Boulderhaus Darmstadt",
+   "slug": "de-boulderhaus-darmstadt",
+   "status": "locked"
+  },
+  "bk4wcdkdzztm4dasyk3j4": {
+   "name": "Boulderhaus Heidelberg",
+   "slug": "de-boulderhaus-heidelberg",
+   "status": "locked"
+  },
+  "jujz23z5pdcm27d00y5wl": {
+   "name": "Boulderhaus Mannheim",
+   "slug": "de-boulderhaus-mannheim",
+   "status": "locked"
+  },
+  "n2hcatduw7113jmq7e28i": {
+   "name": "Boulderlounge Chemnitz",
+   "slug": "de-boulderlounge-chemnitz",
+   "status": "locked"
+  },
+  "iqttmvyfp4d15jxa96jgt": {
+   "name": "Cogito",
+   "slug": "de-cogito",
+   "status": "locked"
+  },
+  "rm1vxjrslirc4g7zv71eh": {
+   "name": "Crimp Heidelberg",
+   "slug": "de-crimp-heidelberg",
+   "status": "locked"
+  },
+  "nga8ieqve2osn0k9yjoxv": {
+   "name": "DAV Coburg",
+   "slug": "de-dav-coburg",
+   "status": "locked"
+  },
+  "l3ulz11gacoss53ekz2uj": {
+   "name": "DAV Offenburg",
+   "slug": "de-dav-offenburg",
+   "status": "locked"
+  },
+  "siba0cxqj9r0oomgqq2cz": {
+   "name": "DAV Sparkassen Bergwelt",
+   "slug": "de-dav-sparkassen-bergwelt",
+   "status": "locked"
+  },
+  "efn0bffvdyafu09ertr4h": {
+   "name": "Dynochrom",
+   "slug": "de-dynochrom",
+   "status": "locked"
+  },
+  "8g4p7yk1cbvgk32u1wx7r": {
+   "name": "Einstein Boulderhalle Recklinghausen",
+   "slug": "de-einstein-boulderhalle-recklinghausen",
+   "status": "locked"
+  },
+  "nkhm5ven7yz2mundeqlk1": {
+   "name": "Element Boulders Berlin Moabit",
+   "slug": "de-element-boulders-berlin-moabit",
+   "status": "locked"
+  },
+  "2bx2npkwns9retwak00fh": {
+   "name": "Element Boulders Essen",
+   "slug": "de-element-boulders-essen",
+   "status": "locked"
+  },
+  "a12kdy5ug9k3gb2nd9wox": {
+   "name": "Element Boulders Kassel",
+   "slug": "de-element-boulders-kassel",
+   "status": "locked"
+  },
+  "ii9ft689zk3gk43rdxql9": {
+   "name": "Element Boulders Köln",
+   "slug": "de-element-boulders-koln",
+   "status": "locked"
+  },
+  "f9lqnhlwxbsgywlcjx8f4": {
+   "name": "Element Boulders Köln Deutz",
+   "slug": "de-element-boulders-koln-deutz",
+   "status": "locked"
+  },
+  "jmriuz8p3w26uup2aso4a": {
+   "name": "Element Boulders München",
+   "slug": "de-element-boulders-munchen",
+   "status": "locked"
+  },
+  "gxk62soq1zwr6jncoj4h1": {
+   "name": "ELYS Boulderloft",
+   "slug": "de-elys-boulderloft",
+   "status": "locked"
+  },
+  "wcktu97uxjbo9b6w4sukf": {
+   "name": "Felswerk",
+   "slug": "de-felswerk",
+   "status": "locked"
+  },
+  "497dn4oqd2u10pilqfh9f": {
+   "name": "Kliff Boulderhalle",
+   "slug": "de-kliff-boulderhalle",
+   "status": "locked"
+  },
+  "mjqjkhas223xxts7etit5": {
+   "name": "Level 8",
+   "slug": "de-level-8",
+   "status": "locked"
+  },
+  "dcdkwsawnknh3duohynxg": {
+   "name": "Neoliet Boulderbar Oberhausen",
+   "slug": "de-neoliet-boulderbar-oberhausen",
+   "status": "locked"
+  },
+  "ex17fsoqeg7m4t86sndb2": {
+   "name": "SG Huset",
+   "slug": "de-sg-huset",
+   "status": "locked"
+  },
+  "k2zfl90hvu5xkh9bj0vnz": {
+   "name": "Wiesbadener Nordwand",
+   "slug": "de-wiesbadener-nordwand",
+   "status": "locked"
+  },
+  "4ec70nij60cgo8po5pnru": {
+   "name": "Zenit Boulderhalle",
+   "slug": "de-zenit-boulderhalle",
+   "status": "locked"
+  },
+  "k9gv13vughg87xfnzgj51": {
+   "name": "Apex",
+   "slug": "nl-apex-boulders-groningen",
+   "status": "locked"
+  },
+  "mue9yzyen5cxznq48z1pg": {
+   "name": "BAZ Bouldergym",
+   "slug": "nl-baz-bouldergym-zaandam",
+   "status": "locked"
+  },
+  "ljnp3vksmn4av7mui7pyo": {
+   "name": "Beest Boulders Amsterdam",
+   "slug": "nl-beest-boulders-amsterdam",
+   "status": "locked"
+  },
+  "p3kmfexi3mcgvby7p4xyh": {
+   "name": "Beest Boulders Breda",
+   "slug": "nl-beest-boulders-breda",
+   "status": "locked"
+  },
+  "jpuomxzf6hq2cup2d9z3w": {
+   "name": "Beest Boulders Delft",
+   "slug": "nl-beest-boulders-delft",
+   "status": "locked"
+  },
+  "h9d57dm0ova8rjeys72ej": {
+   "name": "Beest Boulders Den Haag",
+   "slug": "nl-beest-boulders-den-haag-hs",
+   "status": "locked"
+  },
+  "3tv6lssg3pl0ucay78p0p": {
+   "name": "Beest Boulders Den Haag Centrum",
+   "slug": "nl-beest-boulders-den-haag-centrum",
+   "status": "locked"
+  },
+  "1av1e7wfpyi37052r4227": {
+   "name": "Beest Boulders het Lab Amsterdam",
+   "slug": "nl-beest-boulders-het-lab-amsterdam",
+   "status": "locked"
+  },
+  "07yz1pcku05fxxaypsjgk": {
+   "name": "Beest Boulders Rotterdam",
+   "slug": "nl-beest-boulders-rotterdam",
+   "status": "locked"
+  },
+  "ve0ptm0ym7obxlj6jiixz": {
+   "name": "Beta Boulders Amsterdam",
+   "slug": "nl-beta-boulders-amsterdam",
+   "status": "locked"
+  },
+  "jsi90gxqd6nqqkqj3cdan": {
+   "name": "Block013",
+   "slug": "nl-block013",
+   "status": "locked"
+  },
+  "opva35zskccu7uqsq7ue4": {
+   "name": "Bossche Boulders",
+   "slug": "nl-bossche-boulders-den-bosch",
+   "status": "locked"
+  },
+  "s2n3wzm245gs8w705niyz": {
+   "name": "Boulder Amsterdam",
+   "slug": "nl-neoliet-boulder-amsterdam",
+   "status": "locked"
+  },
+  "t6epor8fzmvpulxry8v0g": {
+   "name": "Boulder Apeldoorn",
+   "slug": "nl-neoliet-boulder-apeldoorn",
+   "status": "locked"
+  },
+  "7nq2av0p2qqr0gesns6oe": {
+   "name": "Boulder Eindhoven",
+   "slug": "nl-neoliet-eindhoven-zuid",
+   "status": "locked"
+  },
+  "41m6vzfkkulg1xm38pdw5": {
+   "name": "Boulder Rotterdam",
+   "slug": "nl-neoliet-boulder-rotterdam",
+   "status": "locked"
+  },
+  "7o0dqp6mqeq6apfhnxk6b": {
+   "name": "Boulder Tilburg",
+   "slug": "nl-neoliet-boulder-tilburg",
+   "status": "locked"
+  },
+  "zzwfirtb0v1qq6urmiyvi": {
+   "name": "Boulder Veldhoven",
+   "slug": "nl-neoliet-boulder-Veldhoven",
+   "status": "locked"
+  },
+  "f6irmq28r47m2lxvxxrj2": {
+   "name": "Boulderblok Lochem",
+   "slug": "nl-boulderblok-lochem",
+   "status": "locked"
+  },
+  "j477fghnzk4ho9kqu8ps0": {
+   "name": "Bouldergym Arnhem",
+   "slug": "nl-bouldergym-arnhem",
+   "status": "locked"
+  },
+  "jjyxjdmrv58zv2fwemdi4": {
+   "name": "Boulderkerk Venlo",
+   "slug": "nl-boulderkerk-venlo",
+   "status": "locked"
+  },
+  "ca4epae8js271bb0odk3c": {
+   "name": "Boulderstation",
+   "slug": "nl-boulderstation-enschede",
+   "status": "locked"
+  },
+  "gpox7oixemx5fv8r89jbp": {
+   "name": "Boulderwijk",
+   "slug": "nl-boulderwijk-beverwijk",
+   "status": "locked"
+  },
+  "rk4234ktane270wmulm52": {
+   "name": "Brunssum Public boulder block",
+   "slug": "nl-brunssum-public-boulder-block",
+   "status": "locked"
+  },
+  "8oqxbj9kdcnk06ypfcj5w": {
+   "name": "Bruut",
+   "slug": "nl-boulderhal-bruut-breda",
+   "status": "locked"
+  },
+  "o4q88r5pe53omceqhqi2t": {
+   "name": "Climbing Center Amsterdam",
+   "slug": "nl-climbing-network-amsterdam",
+   "status": "locked"
+  },
+  "ggg8em99cw8es6klx5n2j": {
+   "name": "Climbing Center Arnhem",
+   "slug": "nl-climbing-network-olympus-arnhem",
+   "status": "locked"
+  },
+  "65xbxao22ymdxwrg406c0": {
+   "name": "Climbing Center Dordrecht",
+   "slug": "nl-climbing-network-dordrecht",
+   "status": "locked"
+  },
+  "rsdcp68f0akictl5bd5zo": {
+   "name": "Climbing Center Heerenveen",
+   "slug": "nl-climbing-network-heerenveen",
+   "status": "locked"
+  },
+  "hwlwqhi4ctk9qacbbmn86": {
+   "name": "Climbing Center Leeuwarden",
+   "slug": "nl-climbing-network-leeuwarden",
+   "status": "locked"
+  },
+  "cr87kl835rtv10jul2vbz": {
+   "name": "Cube Bouldergym",
+   "slug": "nl-cube-bouldergym-enschede",
+   "status": "locked"
+  },
+  "dh144cotke3365iu7byqf": {
+   "name": "De Broekerberg",
+   "slug": "nl-de-broekerberg-broek-op-langedijk",
+   "status": "locked"
+  },
+  "s3rf6yre5vqkceaxgqgjg": {
+   "name": "De Campus",
+   "slug": "nl-boulderhal-de-campus-den-haag",
+   "status": "locked"
+  },
+  "ozhewfye9bxgaa8v1uum6": {
+   "name": "De Fabriek Haarlem",
+   "slug": "nl-boulderhal-de-fabriek-haarlem",
+   "status": "locked"
+  },
+  "5wytbax1kvmak47cid08f": {
+   "name": "De Fabriek Hoofddorp",
+   "slug": "nl-boulderhal-de-fabriek-hoofddorp",
+   "status": "locked"
+  },
+  "py4g5kl7qj8hahd9pnu92": {
+   "name": "Delfts Bleau",
+   "slug": "nl-bouldercentrum-delfts-bleau-delft",
+   "status": "locked"
+  },
+  "1fziuxztwe1lamyxegtd7": {
+   "name": "Energiehaven",
+   "slug": "nl-boulderhal-energiehaven-utrecht",
+   "status": "locked"
+  },
+  "20f21sk6xiomacj5316j8": {
+   "name": "Grip Boulderhal",
+   "slug": "nl-grip-boulderhal-nijmegen",
+   "status": "locked"
+  },
+  "3yg0oyta0dliiisyobmmj": {
+   "name": "Gropo",
+   "slug": "nl-gropo-bouldergym-groningen",
+   "status": "locked"
+  },
+  "jglmn57nkis8shqlwlykc": {
+   "name": "Huneboulder",
+   "slug": "nl-huneboulder",
+   "status": "locked"
+  },
+  "yfrex02qrps5zkllwvogq": {
+   "name": "Impact",
+   "slug": "nl-impact-boulderhal-almere",
+   "status": "locked"
+  },
+  "jtvkf2g3fbmc9g2mqyzwo": {
+   "name": "Kei Apeldoorn",
+   "slug": "nl-kei-boulderhal-apeldoorn",
+   "status": "locked"
+  },
+  "dfp8ew94mhuhb5m1fj805": {
+   "name": "Kei De Hoef",
+   "slug": "nl-kei-boulderhal-de-hoef-amersfoort",
+   "status": "locked"
+  },
+  "6jv9kvq47peviqzobx2iy": {
+   "name": "Kei Wagenwerkplaats",
+   "slug": "nl-kei-boulderhal-wagenwerkplaats-amersfoort",
+   "status": "locked"
+  },
+  "04i9oi9bchckumatgwuoi": {
+   "name": "Klimmuur Den Helder",
+   "slug": "nl-klimmuur-den-helder",
+   "status": "locked"
+  },
+  "i8prjjwyah35exulxauce": {
+   "name": "Klimmuur Haarlem",
+   "slug": "nl-de-klimmuur-haarlem",
+   "status": "locked"
+  },
+  "dbkjj2jpghjc8acik347y": {
+   "name": "Krachtstof",
+   "slug": "nl-boulderhal-krachtstof-leiden",
+   "status": "locked"
+  },
+  "5wo1ft776nt3nwmveu9if": {
+   "name": "Kunststof",
+   "slug": "nl-boulderhal-kunststof-leiden",
+   "status": "locked"
+  },
+  "jzwmphomj37cqj62db3df": {
+   "name": "Luchthaven",
+   "slug": "nl-boulderhal-luchthaven-amsterdam",
+   "status": "locked"
+  },
+  "c3bw3inoft9ikl7x59njt": {
+   "name": "Maastricht University",
+   "slug": "nl-maastricht-university",
+   "status": "locked"
+  },
+  "cqdr0rjbbxbr1hr1x4fa7": {
+   "name": "Monk Amsterdam",
+   "slug": "nl-monk-amsterdam",
+   "status": "locked"
+  },
+  "z9cuw1b8iu13jzbmftn31": {
+   "name": "Monk Eindhoven",
+   "slug": "nl-monk-eindhoven",
+   "status": "locked"
+  },
+  "c3lcpylgx5xugig6pfzv5": {
+   "name": "Monk Hilversum",
+   "slug": "nl-monk-hilversum",
+   "status": "locked"
+  },
+  "wbp04jl1359l5mf6bi1yz": {
+   "name": "Monk Rotterdam",
+   "slug": "nl-monk-rotterdam",
+   "status": "locked"
+  },
+  "b9kgro8q5xb18t216nxkh": {
+   "name": "Mono Boulder",
+   "slug": "nl-mono-boulder-ede",
+   "status": "locked"
+  },
+  "s1byteij6oxtvdvly84dz": {
+   "name": "Monte Cervino",
+   "slug": "nl-klimcentrum-monte-cervino-bergschenhoek",
+   "status": "locked"
+  },
+  "nqs8fwlc88pea61m3ry9h": {
+   "name": "National Climbing Center",
+   "slug": "nl-climbing-network-ncc-nieuwegein",
+   "status": "locked"
+  },
+  "0o995zk45oz3onvippauk": {
+   "name": "Neoliet Eindhoven Noord",
+   "slug": "nl-neoliet-eindhoven-noord",
+   "status": "locked"
+  },
+  "am7g5n8i4jfoza17ifqld": {
+   "name": "Neoliet Eindhoven Zuid",
+   "slug": "nl-neoliet-eindhoven-zuid",
+   "status": "locked"
+  },
+  "31xcxtshxmhjvigewfuc3": {
+   "name": "Neoliet Heerlen",
+   "slug": "nl-neoliet-heerlen",
+   "status": "locked"
+  },
+  "7nuw4dc5qm4asoggjic2o": {
+   "name": "Neoliet Tilburg",
+   "slug": "nl-neoliet-tilburg",
+   "status": "locked"
+  },
+  "r2kpxosfilvmnn3dq06hp": {
+   "name": "Neoliet Utrecht",
+   "slug": "nl-neoliet-utrecht",
+   "status": "locked"
+  },
+  "9iw8bwq93xpkxjop6gve8": {
+   "name": "Nirvana",
+   "slug": "nl-boulderhal-nirvana-den-haag",
+   "status": "locked"
+  },
+  "zqirjx8v8lic1nazeimdv": {
+   "name": "Radium Boulders",
+   "slug": "nl-radium-boulders-maastricht",
+   "status": "locked"
+  },
+  "w0v5tfy85v6esxtd8nht3": {
+   "name": "Revolt",
+   "slug": "nl-revolt-climbing-delft",
+   "status": "locked"
+  },
+  "lwrh4scv2f01jh2rvte5g": {
+   "name": "Rock Steady Bussum",
+   "slug": "nl-rock-steady-bussum",
+   "status": "locked"
+  },
+  "q0pb730so0qu60om9dy8t": {
+   "name": "Roest",
+   "slug": "nl-boulderhal-roest-zwolle",
+   "status": "locked"
+  },
+  "6o93q42wb1zd4esecl48c": {
+   "name": "Sendmast Alkmaar",
+   "slug": "nl-boulderhal-sendmast-alkmaar",
+   "status": "locked"
+  },
+  "qso0v4phbayyfmzqip2wd": {
+   "name": "Silk Bouldergym BV",
+   "slug": "nl-silk-bouldergym-ede",
+   "status": "locked"
+  },
+  "2y2b03a55zmik1rv8unsp": {
+   "name": "Stadsmuur Nijmegen",
+   "slug": "nl-klimhal-stadsmuur-nijmegen",
+   "status": "locked"
+  },
+  "ie40adbevqv7gluy0rzfr": {
+   "name": "Sterk",
+   "slug": "nl-boulderhal-sterk-utrecht",
+   "status": "locked"
+  },
+  "40nasnjiihpx9jmn3mfym": {
+   "name": "Sterk Spoor",
+   "slug": "nl-boulderhal-sterk-spoor-utrecht",
+   "status": "locked"
+  },
+  "pkmr0d9gcdwv5s68hhn0r": {
+   "name": "The Climbing Corner",
+   "slug": "nl-the-climbing-corner-heerlen",
+   "status": "locked"
+  },
+  "g9m7rhfqavsy02owkw6es": {
+   "name": "TSAC",
+   "slug": "nl-tsac",
+   "status": "locked"
+  },
+  "aq6wipax8kw4pnpbqyyvy": {
+   "name": "Tuin van Croese",
+   "slug": "nl-tuin-van-croese",
+   "status": "locked"
+  },
+  "ffagt20rd53xtrzjv8adk": {
+   "name": "USC Amsterdam",
+   "slug": "nl-usc-sportcentrum-universum-amsterdam",
+   "status": "locked"
+  },
+  "ygso3jqbzt1f7k748yjkt": {
+   "name": "Vrijhaven",
+   "slug": "nl-boulderhal-vrijhaven-deventer",
+   "status": "locked"
+  },
+  "msxo8spf171d12qopfga6": {
+   "name": "Walhalla",
+   "slug": "nl-boulderhal-walhalla-den-haag",
+   "status": "locked"
+  },
+  "72c6vlfa2oqlxwueeytnx": {
+   "name": "Younity Utrecht",
+   "slug": "nl-younity-utrecht",
+   "status": "locked"
+  },
+  "h8o5bak0aanibt5whajcg": {
+   "name": "Zuidhaven",
+   "slug": "nl-boulderhal-zuidhaven-utrecht",
+   "status": "locked"
+  }
+ }
+}
