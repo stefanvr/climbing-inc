@@ -23,31 +23,35 @@ const test = async (msg, fn) => {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const json = (p) => JSON.parse(readFileSync(`${root}${p}`, "utf8"));
 
-await test("data/seed/track holds the days and the measures; data/track is gone", () => {
-  for (const f of ["track_daily.json", "measures.json"]) if (!existsSync(`${root}data/seed/track/${f}`)) throw new Error(`data/seed/track/${f} is missing`);
+await test("data/seed/track holds the days, the measures and the notes; data/track is gone", () => {
+  for (const f of ["track_daily.json", "measures.json", "notes.json"]) if (!existsSync(`${root}data/seed/track/${f}`)) throw new Error(`data/seed/track/${f} is missing`);
   if (existsSync(`${root}data/track`)) throw new Error("data/track still exists");
 });
 await test("npm run dev seeds the emulators from data/seed, and nothing else seeds there", () => {
   const dev = JSON.parse(readFileSync(`${cwd}package.json`, "utf8")).scripts.dev;
   if (!dev.includes("emulator-ports.mjs exec") || !/seed-dev\.mjs.*vite/.test(dev)) throw new Error(dev);
 });
-await test("the dev seed writes basecamp, plan, the days, the measures, the routes and the sessions of one dev climber", async () => {
+await test("the dev seed writes basecamp, plan, the days, the measures, the routes, the sessions and the notes of one dev climber", async () => {
   const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stdout}${r.stderr}`);
   const user = await auth.getUserByEmail("dev-climber@example.com");
   eq((await db.doc(`climbers/${user.uid}`).get()).data(), json("data/basecamp/basecamp.json"), "basecamp");
   eq((await db.doc(`plans/${user.uid}`).get()).data(), json("data/plan/plan.json"), "plan");
-  eq((await db.collection(`climbers/${user.uid}/days`).get()).size, 5, "days");
+  eq((await db.collection(`climbers/${user.uid}/days`).get()).size, json("data/seed/track/track_daily.json").today.length, "days");
   eq((await db.collection(`climbers/${user.uid}/measures`).get()).docs.map((d) => d.data()), json("data/seed/track/measures.json"), "measures");
-  // Routes: the count, plus a full compare by id (748 small records).
+  // Routes: the count, plus a full compare by id.
   const routes = json("data/seed/track/routes.json");
   const got = new Map((await db.collection(`climbers/${user.uid}/routes`).get()).docs.map((d) => [d.id, d.data()]));
-  eq(got.size, 748, "routes");
+  eq(got.size, routes.length, "routes");
   for (const r of routes) eq(got.get(r.id), r, `route ${r.id}`);
   const sessions = json("data/seed/track/sessions.json");
   const gotS = new Map((await db.collection(`climbers/${user.uid}/sessions`).get()).docs.map((d) => [d.id, d.data()]));
   eq(gotS.size, 4, "sessions");
   for (const s of sessions) eq(gotS.get(s.date), s, `session ${s.date}`);
+  const notes = json("data/seed/track/notes.json");
+  const gotN = new Map((await db.collection(`climbers/${user.uid}/notes`).get()).docs.map((d) => [d.id, d.data()]));
+  eq(gotN.size, 1, "notes");
+  for (const n of notes) eq(gotN.get(n.id), n, `note ${n.id}`);
 });
 await test("a second run changes nothing and succeeds", async () => {
   const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });

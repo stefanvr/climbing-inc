@@ -1,0 +1,22 @@
+{
+  "added": [
+    "habit:one-leg",
+    "micro:balance"
+  ],
+  "date": "2026-12-15",
+  "done": {
+    "climbing": true,
+    "habit:deep-squat": true,
+    "habit:one-leg": true,
+    "habit:plank": true,
+    "micro:balance": true
+  },
+  "picks": {
+    "balance": "balance-board-squat"
+  },
+  "updated": "2026-12-16T08:46:32.784Z",
+  "values": {
+    "habit:deep-squat": 10,
+    "habit:plank": 30
+  }
+}
