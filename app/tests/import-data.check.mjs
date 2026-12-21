@@ -1,4 +1,4 @@
-// I1 to I8, I10 to I17 (slice 1) and I20 to I39 (slice 2) of scenarios/import.md: the import script turns the inputs of data/import into the
+// I1 to I8, I10 to I17 (slice 1) and I20 to I40 (slice 2) of scenarios/import.md: the import script turns the inputs of data/import into the
 // seed data of data/seed/track. Runs the script on the small fixture files of tests/fixtures/import (a copy per case, changed where a
 // case needs it) and on the real inputs. No emulator, no browser.
 import { spawnSync } from "node:child_process";
@@ -371,7 +371,7 @@ await test("I38", "the warm-ups of 2026-12-13 have the drills of the v1 mapping"
   eq(["2026-12-13-8a9182040", "2026-12-13-8a9182041", "2026-12-13-8a9182043"].map((id) => byId(realRoutes, id).drills), [["DRILL-001", "DRILL-004"], ["DRILL-001", "DRILL-004"], []], "drills");
   eq(byId(realRoutes, "2026-12-17-8a9191321").tags, { lead_confidence: 3, fall_fear: 4 }, "tags");
 });
-await test("I38", "the real inputs have no UNMAPPED exercise; the warm-ups and exercises of 15 to 19 Dec have their drills", () => {
+await test("I40", "the real inputs have no UNMAPPED exercise; the warm-ups and exercises of 15 to 19 Dec have their drills", () => {
   if (/UNMAPPED/.test(realRun.stdout)) throw new Error(`UNMAPPED line: ${realRun.stdout}`);
   eq(["2026-12-15-8a9187929", "2026-12-15-8a9187930", "2026-12-17-8a9191181", "2026-12-17-8a9191182", "2026-12-17-8a9191183", "2026-12-19-8a9193462", "2026-12-19-8a9193463", "2026-12-19-8a9193465"].map((id) => byId(realRoutes, id).drills),
     [[], ["DRILL-001"], ["DRILL-007"], ["DRILL-008"], [], ["DRILL-006"], ["DRILL-006"], ["DRILL-009"]], "drills");

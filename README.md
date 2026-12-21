@@ -83,7 +83,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   differs from the seed data is refused unless `--overwrite` is given. Run it against the emulators first; the run against the real
   project waits for the approval of the user.
   `node scripts/seed-measures.mjs <email> [--overwrite]`
-- Import history (I1 to I39, `concept/05-import.md`): turns the inputs of `data/import/` into the seed data of `data/seed/track`:
+- Import history (I1 to I40, `concept/05-import.md`): turns the inputs of `data/import/` into the seed data of `data/seed/track`:
   `routes.json` (the 8a.nu and TopLogger routes: the v1 logs plus the day files of the bookmarklets), `sessions.json`, `track_daily.json`
   (the old-app days), `measures.json` (the old-app tests) and `notes.json` (the old-app training note). The inputs: `data/import/v1/`
   (the v1 logs and mapping), `data/import/logged/` (one day document for each file), `data/import/oldapp/{days,routes,sessions,tests,training}/`

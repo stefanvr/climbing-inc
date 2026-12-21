@@ -101,6 +101,8 @@ of `data/import/`. Each has the status `locked`.
   `drills`. Then they are not read. `locked`
 - **I39** Given an old-app route with an ascent id that no day file or log holds. Then the script stops and writes nothing.
   `locked`
+- **I40** Given the real inputs of `data/import`. Then no exercise is UNMAPPED, and the exercise names map to their drills.
+  `locked`
 - **I30** Given an old-app training note of 2026-12-13 with tags ["DRILL-001", "FOOT-001"] and 2 route ids of that date.
   Then `notes.json` holds one note with the id `2026-12-13-app-1`, the nine fields of the note record, the tags and the routes
   of the file, and passes the security rules of notes. `origin` is "app", `skill` is null and `chips` is empty. `locked`
