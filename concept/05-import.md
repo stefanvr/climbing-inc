@@ -125,10 +125,9 @@ data/import/
 - `data/import/logged/` holds the day files. The script reads every file of the folder and takes the
   source and the date from the content, not from the file name. `proposed`
   `PROVISIONAL: the file name is not read`
-- A file in `logged/` may hold more than one day document, one after the other. The script reads
-  each document. Two equal documents of the same source and date count once. Two different documents
-  of the same source and date stop the script. `proposed`
-  `PROVISIONAL: more than one document in a file; the stop on two different documents`
+- A file in `logged/` holds exactly one day document. Any other content stops the script: a second
+  document, text after the document, or a document that is not `{source, date, rows}`. Two files of the
+  same source and date stop the script. `proposed` `PROVISIONAL: the stop on any other content; the stop on two files of one source and date`
 - `data/import/given-results.json` holds the results that the climber gives for routes that no log
   holds a result for. It maps a route id to a result (onsight, flash, redpoint or attempt). `proposed`
   `PROVISIONAL: the file name and the layout`. The climber gives these results: `2026-12-15-8a9187933`
@@ -139,9 +138,9 @@ data/import/
 - The two CSV files of the export (`logs.csv`, `sessions.csv`) are not inputs. `proposed`
   `PROVISIONAL: the CSV files are copies`. Evidence: `logs.csv` holds 658 rows, and the log of v1 holds
   724 8a.nu rows; the old-app JSON files hold the records.
-- The 4 session files of the first slice move from `data/import/v1/sessions/` to
-  `data/import/oldapp/sessions/`, so that one refresh covers every old-app record. `proposed`
-  `PROVISIONAL: the move; see Open questions`.
+- The 4 session files (13, 14, 17 and 19 Dec) move from `data/import/v1/sessions/` to
+  `data/import/oldapp/sessions/`, so that one refresh covers every old-app record. The refreshed export
+  holds the 4 files. `given`
 
 ## Sources of slice 2
 
@@ -190,14 +189,16 @@ the new format (`given`). The old-app route adds only what the day file row lack
   (`inbox/training-inc-v1/scenarios/v1-track.md`, T62 and T66; `tools/import_routes.py` writes none). `given`
 - `kind` "warmup", `exercise` and `project` are not carried. The route record has `kind` route or boulder only
   (`04-track/routes.md`, Route record); the day file row holds the kind, and `extra.project`. `given` (the user:
-  "this is the correct new format")
+  "Day file is the format")
 - When the old-app route and the day file row hold different values, the day file row wins. This covers the
   comment of the 2 warm-ups: the day file holds "Warmup: silent feet, watch feet" where the old-app route holds
   "Warmup: silent and watch feet". `given`
-- `drills` and `tags` of the route record come from the `comment` of the day file row, by the v1 rules
+- The import derives `drills` and `tags` of the route record from the `comment` of the day file row, by the v1 rules
   (`tools/README.md` of v1, route rules: a comment that starts with `Warmup:`, `Warm-up:` or `Ex:`; the drills of
-  `mapping/exercises.json`; the comment tags of `mapping/comment-tags.json`). The old-app `drills` are not read.
-  `proposed` `PROVISIONAL: the mapping files move into data/import/v1/mapping; Q3`.
+  `mapping/exercises.json`; the comment tags of `mapping/comment-tags.json`). The old-app `drills` are not read. `given`
+  (the user: "Import derives them"; the rules are those of v1)
+  The two v1 mapping files are copied into `data/import/v1/mapping/`. `proposed`
+  `PROVISIONAL: the place of the two mapping files`.
   Evidence: for the 3 warm-ups of 2026-12-13, the v1 exercise mapping gives DRILL-001 and DRILL-004, DRILL-001 and
   DRILL-004, and none; the old-app `drills` hold the same lists.
 - The result code "RP" and the rope code "TR" map as in the code mapping of Sources of slice 2. `proposed`
@@ -227,7 +228,9 @@ the new format (`given`). The old-app route adds only what the day file row lack
   id come from the exercise of the Catalog. A null field gives no result. `proposed`
 - The measure of 2026-12-14 keeps its results in the new measure format, and the text of the test `note`
   ("91.6kg") is dropped: the measure `note` is empty. `given` (the user: "keep the new, drop note, keep
-  measure"). Whether the weight is a result: `open` (Q4)
+  measure"). The weight stays a result: weight 91.6 kg, as `data/seed/track/measures.json` holds it now,
+  from the note "91.6kg" by the v1 rule (`tools/README.md` of v1, Measure note: a note that holds only a
+  weight gives the `weight` result and the note ""). `given` (the user: "Keep weight 91.6 kg")
 
 ## Training note
 
@@ -266,20 +269,4 @@ The sessions follow the first slice (Session record of an import), read from
 
 ## Open questions of slice 2
 
-The questions Q1, Q2 and Q5 of the first draft are settled (`decisions.md`, 2026-12-21). The numbers stay.
-
-- **Q3 Drills and tags of an imported route.** `open` The route record has `drills` and `tags`, and v1 fills
-  them from the comment of the row. The script of the first slice stops on such a comment
-  (`app/scripts/import-history.mjs`, the PROVISIONAL line before `out.drills`). 3 of the 7 comments of
-  2026-12-13 start with "Warmup:" (9182040, 9182041, 9182043). The user said that single try and the
-  pre-processing of notes have moved into the app. Does the import derive `drills` and `tags` from the comment (the
-  proposal above), or does the app derive them at read time, so the seed keeps `[]` and `{}`? The route record
-  needs no change either way.
-- **Q4 Weight of 2026-12-14.** `open` The v1 rule gives a note that holds only a weight the `weight` result and an
-  empty note (`inbox/training-inc-v1/tools/README.md`, Measure note). The current `measures.json` holds the
-  result weight 91.6 kg, and `decisions.md` (2026-12-21, "The v1 baseline of 2026-12-14 loads as seed data") lists it.
-  The answer "keep the new, drop note, keep measure" drops the note. Does the measure keep the weight result 91.6 kg?
-- **Q6 Old-app sessions: 3 or 4.** `open` `oldapp/sessions/` of the export holds 3 files (13, 14 and 17
-  Dec). `data/import/v1/sessions/` holds 4 (13, 14, 17 and 19 Dec), and the commit `bb5abfc` added the
-  19 Dec file. The first slice names 4 in Scope and 3 in I16. Does the refreshed export hold the 4 files,
-  and is I16 stale?
+None. The questions Q1 to Q6 are settled (`decisions.md`, 2026-12-21).

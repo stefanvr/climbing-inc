@@ -48,7 +48,7 @@ loads on the Firestore emulator only; the live data changes only after an approv
 
 ## Sessions
 
-- **I16** Given the 3 old-app sessions of 2026-12-13, 2026-12-14 and 2026-12-17. Then the seed data holds 3
+- **I16** Given the 4 old-app sessions of 2026-12-13, 2026-12-14, 2026-12-17 and 2026-12-19. Then the seed data holds 4
   session records with the key `{date}`, and each passes the security rules of sessions. The `date`, `intensity`,
   `additions`, `feel`, `lead_confidence`, `symptoms` and `note` equal the old-app file. `locked`
 - **I17** Given the old-app sessions. Then `location` is the id of the base location of `data/basecamp/basecamp.json`
@@ -77,8 +77,8 @@ of `data/import/`. Each has the status `proposed`.
   value true, and `added`, `values` and `picks` equal the file. Given the 5 old-app day files of the export (13, 15, 16, 17
   and 18 Dec). Then the generated `track_daily.json` equals the committed one. `proposed`
 - **I25** Given an old-app test file with push-ups 13 on the step "knees", dead-hang 22, slackline left 5 and right 10, and
-  null grip and plank values, and the note "91.6kg". Then the measure has 4 results with `{id, side, value, step, unit}`, none for grip
-  and plank, and an empty note. `proposed` `PROVISIONAL: the weight result; Q4`
+  null grip and plank values, and the note "91.6kg". Then the measure has 5 results with `{id, side, value, step, unit}`, the fifth is weight 91.6 kg, none for grip
+  and plank, and an empty note. `given`
 - **I26** Given a day file row with the result null and an old-app route of the same ascent id with the result "attempt".
   Then the route has the result attempt. Given the old-app result "RP". Then the route has the result redpoint. `proposed`
   `PROVISIONAL: the code mapping`
@@ -94,12 +94,12 @@ of `data/import/`. Each has the status `proposed`.
 - **I36** Given the entries of `given-results.json`: `2026-12-15-8a9187933` onsight, `2026-12-15-8a9187931` onsight and
   `2026-12-19-8a9193678` attempt, and day file rows of these ids with the result null. Then the routes have these results.
   `proposed` `PROVISIONAL: the file layout`
-- **I37** Given a file in `logged/` with two day documents, of two dates. Then the seed holds the routes of both. Given two
-  equal documents of one source and date. Then the routes count once. Given two different documents of one source and date.
-  Then the script stops and writes nothing. `proposed` `PROVISIONAL: more than one document in a file`
+- **I37** Given a file in `logged/` with one day document. Then the seed holds its routes. Given a file with two documents,
+  or text after the document. Then the script stops and writes nothing. Given two files of one source and date. Then the
+  script stops and writes nothing. `proposed` `PROVISIONAL: the stop on any other content`
 - **I38** Given a day file row with the comment "Warmup: silent feet, watch feet". Then the route has `drills`
   ["DRILL-001", "DRILL-004"]. Given the comment "Warmup: free". Then `drills` is []. Given an old-app route with other
-  `drills`. Then they are not read. `proposed` `PROVISIONAL: Q3`
+  `drills`. Then they are not read. `given`
 - **I39** Given an old-app route with an ascent id that no day file or log holds. Then the script stops and writes nothing.
   `proposed` `PROVISIONAL: stop, or ignore with a printed line`
 - **I30** Given an old-app training note of 2026-12-13 with tags ["DRILL-001", "FOOT-001"] and 2 route ids of that date.
@@ -114,5 +114,5 @@ of `data/import/`. Each has the status `proposed`.
   then it fails and names the file. `proposed`
 - **I34** Given the seed after the script. When the Dev seed runs on the emulators, then the days, measures, routes, sessions
   and notes of the seed are stored, and a second load changes nothing. `proposed`
-- **I35** Given the old-app sessions folder with 4 files. Then `sessions.json` holds 4 session records. `proposed`
-  `PROVISIONAL: 3 or 4; Q6, and I16 holds 3`
+- **I35** Given the old-app sessions folder `data/import/oldapp/sessions/` with 4 files. Then `sessions.json` holds 4 session
+  records. `given`
