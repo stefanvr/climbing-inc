@@ -105,7 +105,11 @@ export function renderToday(o: TodayOptions): El[] {
       const rm = el("button", { type: "button", class: "rm t-rm", "aria-label": `Remove ${r.title}` }, ["✕"]) as HTMLButtonElement;
       rm.addEventListener("click", () => {
         if (rm.disabled) return;
+        // While the remove runs, no save starts for the row: a save after the remove must not bring the item back.
+        const controls = [box, ...inputs.values()];
+        const was = controls.map((c) => c.disabled);
         rm.disabled = true;
+        controls.forEach((c) => { c.disabled = true; });
         o.store!.remove(forDate, key).then(() => {
           if (mine !== shown) return;
           addedKeys.delete(key);
@@ -114,7 +118,7 @@ export function renderToday(o: TodayOptions): El[] {
           fill(p, [...p.list.children] as El[]);
           showChoices();
           p.button.focus();
-        }, (e) => { rm.disabled = false; saveFailed(e, forDate, mine); });
+        }, (e) => { rm.disabled = false; controls.forEach((c, i) => { c.disabled = was[i]; }); saveFailed(e, forDate, mine); });
       });
       li.append(rm);
     }
@@ -293,7 +297,7 @@ export function renderToday(o: TodayOptions): El[] {
     const fresh = newAddedItem(c.kind, c.exercise, Date.now());
     adding.add(c.key);
     showChoices();
-    o.store!.save(forDate, c.key, (cur) => cur ?? fresh).then((item) => {
+    o.store!.add(forDate, c.key, fresh).then((item) => {
       if (mine !== shown) return;
       adding.delete(c.key);
       const made = addedRow(model, o.cat, c.key, item);

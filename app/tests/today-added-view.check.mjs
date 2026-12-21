@@ -67,19 +67,21 @@ const view = async ({ plan = real, db = {}, now = NOW, date = null, opts = {}, c
       if (c.type === "remove") { delete (window.__db[c.date]?.items ?? {})[c.key]; c.res(); return; }
       // As the real store does: the change applies to the item that the server holds now.
       const day = window.__db[c.date] ?? (window.__db[c.date] = { date: c.date, items: {} });
+      // As the real store does: a save of an added key that the server does not hold rejects and writes nothing.
+      if (c.guard && c.key.startsWith("added:") && !day.items[c.key]) { c.rej(Object.assign(new Error("not found"), { code: "not-found" })); return; }
       c.item = c.change(structuredClone(day.items[c.key] ?? null));
       day.items[c.key] = structuredClone(c.item);
       c.res(structuredClone(c.item));
     };
     window.__settle = (type) => { for (const c of window.__calls.filter((x) => (x.type === type || (type === "save" && x.type === "remove")) && !x.done)) { c.done = true; settle(c); } };
-    const call = (type, date, key, change) => new Promise((res, rej) => {
-      const c = { type, date, key, change, res, rej, done: false };
+    const call = (type, date, key, change, guard) => new Promise((res, rej) => {
+      const c = { type, date, key, change, guard, res, rej, done: false };
       if (change) c.item = change(structuredClone(window.__db[date]?.items[key] ?? null)); // a preview until the save settles
       window.__calls.push(c);
       if (!window.__hold[type === "remove" ? "save" : type]) { c.done = true; settle(c); }
     });
     // The order of saves and reads lives in the store, as in main.ts (orderedStore).
-    window.__store = store0 ? null : window.TodayLog.orderedStore({ read: (date) => call("read", date), save: (date, key, change) => call("save", date, key, change), remove: (date, key) => call("remove", date, key) });
+    window.__store = store0 ? null : window.TodayLog.orderedStore({ read: (date) => call("read", date), save: (date, key, change) => call("save", date, key, change, true), add: (date, key, item) => call("save", date, key, (cur) => cur ?? item), remove: (date, key) => call("remove", date, key) });
     window.__now = n;
     window.__state = { date: dt };
     window.__inst = null;
@@ -326,6 +328,23 @@ await check("T45", "a failed add shows the alert and no row; a failed remove kee
   await p.waitForFunction(() => /Try again later/.test(document.querySelector("#app .t-alert")?.textContent ?? ""), null, T);
   eq(await row(p, PLANK_ADD).count(), 1, "the row stays");
   eq(await row(p, PLANK_ADD).getByRole("button", { name: "Remove Plank" }).isEnabled(), true, "remove can be pressed again");
+  await context.close();
+});
+await check("T49", "while the remove of an added row runs its tick and fields are disabled, so no save starts for it; the item stays removed", async () => {
+  const { p, context } = await at("2026-12-22");
+  await ready(p);
+  await addVia(p, "Add habit", "Plank");
+  await row(p, PLANK_ADD).waitFor(T);
+  await p.evaluate(() => { window.__hold.save = true; });
+  await row(p, PLANK_ADD).getByRole("button", { name: "Remove Plank" }).click();
+  eq((await removed(p)).length, 1, "the remove runs");
+  eq(await row(p, PLANK_ADD).getByRole("checkbox").isDisabled(), true, "tick disabled");
+  eq(await row(p, PLANK_ADD).locator("input.val:not(:disabled)").count(), 0, "fields disabled");
+  await row(p, PLANK_ADD).getByRole("checkbox").click({ force: true, timeout: 500 }).catch(() => {});
+  eq((await saved(p)).length, 1, "no save besides the add");
+  await p.evaluate(() => { window.__hold.save = false; window.__settle("save"); });
+  await p.waitForFunction(() => !document.querySelector('li[data-key="added:habit:core-plank"]'), null, T);
+  eq(Object.keys((await stored(p, NOW))?.items ?? {}), [], "nothing stored after the remove");
   await context.close();
 });
 await check("T45", "a read of the date waits for the add that still runs", async () => {

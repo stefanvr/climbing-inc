@@ -21,6 +21,9 @@ export type ItemChange = (current: StoredItem | null) => StoredItem;
 export interface DayStore {
   read(date: string): Promise<StoredDay | null>;
   save(date: string, key: string, change: ItemChange): Promise<StoredItem>;
+  // The add of an item that the climber adds: it creates the item when the server holds none, and keeps the stored item otherwise. It is the
+  // only way to create an `added:` key: a save of an added key that the server does not hold rejects with the code "not-found".
+  add(date: string, key: string, item: StoredItem): Promise<StoredItem>;
   // The remove of an added item: the key leaves `items`. It rejects without a server, as a save does.
   remove(date: string, key: string): Promise<void>;
   // T34: a save whose view is gone reports its failure here. A view that is on the page listens: its function returns
@@ -37,6 +40,7 @@ export function orderedStore(inner: DayStore): DayStore {
   return {
     read: (date) => (runs.busy(date) ? runs.after(date, () => inner.read(date)) : inner.read(date)),
     save: (date, key, change) => runs.after(date, () => inner.save(date, key, change)),
+    add: (date, key, item) => runs.after(date, () => inner.add(date, key, item)),
     remove: (date, key) => runs.after(date, () => inner.remove(date, key)),
     reportFailure: runs.reportFailure,
     onFailure: runs.onFailure,
