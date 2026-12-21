@@ -143,9 +143,17 @@ data/import/
   rules of the first slice apply to them. `given` (shape); `proposed` (use of the rules)
 - The route source is the union of the v1 logs and the day files. The v1 logs stay the history up to
   their last date; the day files add the later days and the days of the bookmarklets. `proposed`
-- A day file row has no classify pick. Its `result` is taken as it is. A result null stays null, and
-  the repeat rule of the first slice fills a null result of a top-rope row after an earlier send.
-  `proposed` `PROVISIONAL: the day file result is final, as the pick of the classify file is`
+- A day file row has no classify pick. A day file row without a result (null) takes the result from an
+  earlier log of the same date and route: an old-app route of `oldapp/routes/` with the same ascent id.
+  `given` (the rule); `proposed` (the details below)
+- Result code of an old-app route: "OS" becomes onsight, "FL" flash, "RP" redpoint, "attempt" attempt,
+  compared without case. A code that is not in this list stops the script. `proposed`
+  `PROVISIONAL: the codes OS and FL are not in the files (only RP and attempt appear); the code of an attempt`
+- Precedence of the result of a day file row: first the result of the row, when it is not null; then the
+  result of the earlier log; then the repeat rule of the first slice; then null. `proposed`
+  `PROVISIONAL: the order; the classify pick of the first slice does not apply to day files`
+- A day file row without a result, and without an earlier log, keeps null until the climber sets it.
+  `proposed` `PROVISIONAL: see Q1`
 - Precedence on one route: the same id (`<date>-8a<source_id>` or `<date>-tl<source_id>`) in the v1
   log and in a day file gives one route. The day file row wins. `proposed`
   `PROVISIONAL: the day file wins over the v1 log; see Open questions (grades of 2026-12-11)`
@@ -174,7 +182,8 @@ An old-app route file has the fields `ascentId`, `colour`, `colour_raw`, `colour
 - `comment`, `wall`, `colour` and `tries` follow the first slice. `proposed`
 - `kind` "warmup", `exercise`, `project` and `single_try` have no field in the route record. `open`
   (see Open questions)
-- Which value wins when the old-app route and the day file differ: `open` (see Open questions).
+- When the old-app route and the day file hold different values, the day file wins, except for a null
+  result (Sources of slice 2). `proposed` `PROVISIONAL: the comment of the 2 warm-ups; Q1`
 
 ## Days
 
@@ -240,10 +249,11 @@ The sessions follow the first slice (Session record of an import), read from
 
 ## Open questions of slice 2
 
-- **Q1 Result of the same route in two sources.** `open` On 2026-12-13, 4 of 7 routes have the result
-  "attempt" in the old-app route and null in the day file; 3 of 7 have the same result (RP and
-  redpoint). 2 of 7 differ in the comment (the 2 warm-ups carry the text "Warmup: ..." in the old-app
-  route). Which source wins for result and comment?
+- **Q1 Results with no earlier log.** `open` The day files hold 7 rows with the result null: 4 on
+  2026-12-13 (9182624 and 9182621, Roodkapje 6c+; 9182612 and 9182610, Neoplasme 6a), 2 on 2026-12-15
+  (9187933, 9187931) and 1 on 2026-12-19 (9193678). The 4 of 13 Dec have the result "attempt" in the old-app routes. No earlier
+  log for the 3 others is in `data/import/` or in the export (`logs.csv`, `oldapp/`). Which source gives their results? Also:
+  2 of 7 routes of 13 Dec differ in the comment (the 2 warm-ups carry "Warmup: ..." in the old-app route); which comment wins?
 - **Q2 Grades of the TopLogger day of 2026-12-11.** `open` The day file
   `2026-12-11-toplogger.txt` and `data/import/v1/toplogger.json` give a different grade for 2 of 5
   routes: Series L is 5c in the day file and 5b in the log; Series k is 5c in the day file and 6a in
