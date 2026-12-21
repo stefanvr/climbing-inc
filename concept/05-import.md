@@ -24,8 +24,8 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 ```
 data/
   import/
-    raw/8a/            2026-12-16-ascents.har.json
-    raw/toplogger/     2026-12-13-all.json
+    raw/               2026-12-16-ascents.har.json
+    raw/               2026-12-13-all.json
     mapping/           8a.json, toplogger.json, 8a-classify.csv
   samples/logged/      day files of the bookmarklets: sample outputs
   seed/track/          seed files
