@@ -5,6 +5,7 @@
 // the clock. The form itself is checked in session-view.check.mjs. Set SESSION_SHOTS to a folder to write screenshots
 // (375 px, light and dark).
 import { spawn, spawnSync } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
@@ -13,9 +14,9 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
-const URL_ = "http://127.0.0.1:4175/";
+const PORT = previewPort(4175);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = process.env.SESSION_SHOTS;
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
@@ -33,7 +34,7 @@ const T = { timeout: 8000 };
 const DAY = "2026-12-17", EARLIER = "2026-12-15"; // a Thursday and a Tuesday of week A: technique and endurance
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
@@ -71,7 +72,7 @@ const pressed = (page, g) => group(page, g).locator('button[aria-pressed="true"]
 const until = async (fn, what) => { for (let i = 0; i < 40; i++) { if (await fn()) return; await sleep(150); } throw new Error(`timeout: ${what}`); };
 const dateText = (page) => page.locator(".daynav .datetext").innerText();
 const marked = (page, name) => page.getByRole("navigation").locator('.row.sub a[aria-current="page"]', { hasText: name });
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const shot = async (name) => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });

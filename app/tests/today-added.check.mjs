@@ -3,6 +3,7 @@
 // transaction) and the remove (deleteField). The ?today= hook fixes the current date of the page. The view itself is
 // checked in today-added-view.check.mjs.
 import { spawn, spawnSync } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -10,9 +11,9 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
-const URL_ = "http://127.0.0.1:4178/";
+const PORT = previewPort(4178);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const ROOT = new URL("../", import.meta.url).pathname;
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   console.error("today log check refused: run it through npm test (it needs both emulators).");
@@ -29,7 +30,7 @@ const T = { timeout: 8000 };
 const DAY = "2026-12-18", PREV = "2026-12-17"; // Friday with the weighted fingerboard, and the Thursday before
 const PLANK = "habit:core-plank", ONE = "habit:balance-one-leg-while-brushing-teeth", FB = "exercise:grip-strength:fingerboard";
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4178", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
@@ -63,7 +64,7 @@ const row = (page, key) => page.locator(`#app li[data-key="${key}"]`);
 const tick = (page, name) => page.getByRole("checkbox", { name });
 const field = (page, key, id) => row(page, key).locator(`input.val[data-field="${id}"]`);
 const until = async (fn, what) => { for (let i = 0; i < 40; i++) { if (await fn()) return; await sleep(150); } throw new Error(`timeout: ${what}`); };
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 
 const FIT = "added:activity:fitness", PLANK_A = "added:habit:core-plank", SQ = "added:exercise:balance:balance-board-squat";
 const addBtn = (name) => p.getByRole("button", { name, exact: true });

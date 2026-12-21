@@ -1,18 +1,21 @@
 // Drives A1-A16 (scenarios/app-shell.md) in Chromium against `vite preview` of the production build and the Auth emulator.
 import { spawn } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
-import { authHost, authPort } from "../scripts/emulator-ports.mjs";
 
-const URL_ = "http://127.0.0.1:4173/";
+const PORT = previewPort(4173);
+const URL_ = `http://127.0.0.1:${PORT}/`;
+const AUTH_PORT = process.env.FIREBASE_AUTH_EMULATOR_HOST.split(":")[1]; // the check port of firebase.test.json
+const AUTH_HANDLER = new RegExp(`${process.env.FIREBASE_AUTH_EMULATOR_HOST.replace(/\./g, "\\.")}/emulator/auth/handler`);
 let failed = 0;
 const ok = (id, msg) => console.log(`PASS ${id} ${msg}`);
 const bad = (id, msg, e) => { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); };
 const check = async (id, msg, fn) => { try { await fn(); ok(id, msg); } catch (e) { bad(id, msg, e); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
@@ -26,7 +29,7 @@ const APP_NAME = "climbing-inc";
 const GROUPS = ["Basecamp", "Plan", "Track", "Analyse", "Catalog"];
 // The request that the return from Google makes to the Auth backend (getRedirectResult).
 const IDP = (u) => /accounts:signInWithIdp/.test(u.pathname);
-const HANDLER = (u) => u.port === String(authPort) && /\/emulator\/auth\/handler/.test(u.pathname);
+const HANDLER = (u) => u.port === AUTH_PORT && /\/emulator\/auth\/handler/.test(u.pathname);
 
 const signInBtn = (p) => p.getByRole("button", { name: "Sign in with Google" });
 const signOutBtn = (p) => p.getByRole("button", { name: "Sign out" });
@@ -59,7 +62,7 @@ const expectSignedOut = async (p) => {
 
 const signIn = async (p, name = "Test Climber", email = "test@example.com") => {
   await signInBtn(p).click();
-  await p.waitForURL(new RegExp(`${authHost}/emulator/auth/handler`), T);
+  await p.waitForURL(AUTH_HANDLER, T);
   await p.getByText("Add new account").click();
   await p.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
   await p.locator("#display-name-input").fill(name);
@@ -131,7 +134,7 @@ await check("A3", 'after a tap the button is disabled and reads "Opening Googleâ
   await context.addInitScript(recordStates);
   await page.goto(URL_);
   await signInBtn(page).click();
-  await page.waitForURL(new RegExp(`${authHost}/emulator/auth/handler`), T);
+  await page.waitForURL(AUTH_HANDLER, T);
   if (!opening) throw new Error("no disabled \"Opening Googleâ€¦\" button was shown");
   await context.close();
 });

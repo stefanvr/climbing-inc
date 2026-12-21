@@ -1,12 +1,14 @@
 // Drives L1-L15 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
 // built app (signed out, `vite preview` of dist/) and of a fixture page with the elements that no view renders yet.
 import { spawn } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
-const URL_ = "http://127.0.0.1:4175/";
+const PORT = previewPort(4175);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const DIST = new URL("../dist/assets/", import.meta.url).pathname;
 const css = readdirSync(DIST).filter((f) => f.endsWith(".css")).map((f) => readFileSync(DIST + f, "utf8")).join("\n");
 const fixture = readFileSync(new URL("./fixtures/style-fixture.html", import.meta.url), "utf8");
@@ -15,7 +17,7 @@ let failed = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {

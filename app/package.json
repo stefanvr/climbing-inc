@@ -4,13 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/emulator-ports.mjs exec \"node scripts/seed-dev.mjs && vite\"",
+    "dev": "node scripts/ports.mjs dev",
     "build": "node scripts/check-catalog.mjs && node scripts/check-basecamp.mjs && node scripts/check-plan.mjs && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "deploy": "node scripts/deploy.mjs",
     "test": "node scripts/test.mjs",
     "test:fast": "node scripts/test.mjs fast",
     "test:reuse": "node scripts/test-reuse.mjs",
+    "preview:branch": "node scripts/preview.mjs",
     "smoke": "node scripts/smoke.mjs",
     "live-data": "node scripts/live-data.mjs"
   },

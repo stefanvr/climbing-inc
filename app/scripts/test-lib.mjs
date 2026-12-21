@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 const chain = [
   ["test-reuse", false],
   ["emulator-ports", false],
+  ["preview", false],
   ["app-shell", true],
   ["catalog", true],
   ["catalog-data", false],

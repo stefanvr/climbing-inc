@@ -3,6 +3,7 @@
 // client write of the app: the check reads the stored document with the Admin SDK. The view itself is checked on a
 // fixture page in gym-routes-view.check.mjs. The fixture list is made up; a real list holds the names of setters.
 import { spawn } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
@@ -11,9 +12,9 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
-const URL_ = "http://127.0.0.1:4175/";
+const PORT = previewPort(4175);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const fixtureText = readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8");
 const fixture = JSON.parse(fixtureText);
 const TODAY = "2026-12-20"; // the test hook of B2: ?today=YYYY-MM-DD
@@ -31,7 +32,7 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
@@ -177,7 +178,7 @@ await check("G8", "a newer stored list shows \"The list was not saved. A newer l
 });
 
 // No network: the page cannot reach the Firestore emulator (its host is blocked), as with a browser that is offline.
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 await check("G8", "without a network a write shows the message within 15 seconds, the button works again, and nothing is written later", async () => {
   await listDoc(me.uid).set({ ...(await listDoc(me.uid).get()).data(), extracted_at: "2026-12-19T17:50:11Z" });
   await show(p, "#menu");

@@ -4,6 +4,7 @@
 // reads the clock. The form itself is checked in route-log-view.check.mjs. Set ROUTE_SHOTS to a folder to write screenshots
 // (375 px light and dark, and 320 px).
 import { spawn, spawnSync } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
@@ -12,9 +13,9 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
-const URL_ = "http://127.0.0.1:4176/";
+const PORT = previewPort(4176);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = process.env.ROUTE_SHOTS;
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
@@ -32,7 +33,7 @@ const T = { timeout: 8000 };
 const DAY = "2026-12-17", EARLIER = "2026-12-15";
 const GYM = "nl-ivy-climbing-sittard";
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4176", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
@@ -77,7 +78,7 @@ const open = async (page, date = DAY) => {
 const group = (name) => p.locator("#app").getByRole("group", { name, exact: true });
 const chip = (g, name) => group(g).getByRole("button", { name, exact: true });
 const pressed = (g) => group(g).locator('button[aria-pressed="true"]').allInnerTexts();
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const shot = async (name, schemes = ["light", "dark"], target = "#app .routes") => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });

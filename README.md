@@ -25,10 +25,18 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
 - Dev server with the Auth emulator:
   `npm run dev`
   Open the URL that Vite prints. The Auth emulator listens on
-  `127.0.0.1:9099`, the Firestore emulator on `127.0.0.1:8080`.
-  The ports are 9099 and 8080 unless a machine sets `CLIMBING_INC_AUTH_PORT` and
-  `CLIMBING_INC_FIRESTORE_PORT`. The scripts and checks read them through `app/scripts/emulator-ports.mjs`;
-  with a variable set, they start the emulators with a temporary config in `app/.emulators/`. `firebase.json` keeps the defaults.
+  `127.0.0.1:9099`, the Firestore emulator on `127.0.0.1:8080` (ports at offset 0, see Ports).
+- Preview (hot reload, emulators, dev seed) at `http://localhost:5173` plus the offset of the machine (see Ports):
+  `npm run preview:branch` shows the main checkout, `npm run preview:branch <slug>` shows the worktree of `work/<slug>`,
+  `npm run preview:branch -- --stop` stops it and frees its ports.
+  One preview runs at a time on each machine; a new one stops the one this command started on that machine. The output goes to `app/preview.log` of the main checkout.
+- Ports: `npm run dev` and the preview use 5173 (Vite), 9099 (Auth), 8080 (Firestore), 4400 (hub) and 4500 (logging) of `app/firebase.json`.
+  Every check run (`npm test`, `test:fast`, `test:reuse`) uses the emulator ports of `app/firebase.test.json` (Auth 9199, Firestore 8180,
+  hub 4410, logging 4510) and `vite preview` on 4173 to 4179. A preview and a check run side by side.
+  A second machine (another WSL instance on the same host) sets one variable, for example `export CLIMBING_INC_PORT_OFFSET=200`, and every
+  port above moves by that number: the preview of that machine is at `http://localhost:5373`. Unset, empty or 0 gives the ports above.
+  The value is a whole number from 0 up; the highest port may not pass 65535. Choose an offset that keeps the two machines' ports apart
+  (200 does): an offset must not overlap the base ports, and `app/scripts/ports.mjs` rejects one that does and names the port. `app/scripts/ports.mjs` is the only reader of the variable; with an offset it writes the emulator configs to `app/.emulators/` (ignored by git).
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
   `npm test`

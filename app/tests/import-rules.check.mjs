@@ -3,9 +3,8 @@
 import { readFileSync } from "node:fs";
 import { assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, setDoc } from "firebase/firestore";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
-const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? firestoreHost).split(":");
+const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(":");
 const env = await initializeTestEnvironment({
   projectId: "demo-climbing-inc",
   firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },

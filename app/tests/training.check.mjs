@@ -4,6 +4,7 @@
 // real clock, so every stored date is in the past of any later day. No assertion reads the clock. Set TRAINING_APP_SHOTS to a folder
 // for screenshots.
 import { spawn, spawnSync } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
@@ -12,9 +13,9 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
-const URL_ = "http://127.0.0.1:4177/";
+const PORT = previewPort(4177);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = process.env.TRAINING_APP_SHOTS;
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
@@ -32,7 +33,7 @@ const T = { timeout: 8000 };
 const DAY = "2026-12-17";
 const GYM = "nl-ivy-climbing-sittard";
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4177", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
@@ -74,7 +75,7 @@ const open = async (page, hash = "training-log", date = DAY) => {
 };
 const group = (scope, name) => scope.getByRole("group", { name, exact: true });
 const chip = (scope, g, name) => group(scope, g).getByRole("button", { name, exact: true });
-const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const form = p.locator("#n-form");
 const card = (id) => p.locator(`#n-list article[data-id="${id}"]`);
 const shot = async (name) => {

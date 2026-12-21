@@ -4,6 +4,7 @@
 // A fixture record (written by the Admin SDK) covers the cases that the real data lacks (B4-B6, B10).
 // The date is set with ?today=YYYY-MM-DD (the test hook of the age, B2).
 import { spawn, spawnSync } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
@@ -13,7 +14,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
 
-const URL_ = "http://127.0.0.1:4175/";
+const PORT = previewPort(4175);
+const URL_ = `http://127.0.0.1:${PORT}/`;
 const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = new URL("../../agent-work/runs/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/basecamp/basecamp.json", import.meta.url), "utf8"));
@@ -49,7 +51,7 @@ const check = async (id, msg, fn) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4175", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {

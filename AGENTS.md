@@ -35,7 +35,7 @@ writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 - Names: the project, the Firebase project and the GitHub repository are
   `climbing-inc`; only the local folder is `climber-inc`. `locked`
 - Sign-in: Google sign-in through Firebase Authentication. `locked`
-- Deploy: the director deploys Hosting (`npm run deploy`) and the Firestore rules of `climbing-inc` after a land, when `npm test` passed on the tree of `main`, and reports each deploy. A recorded pass counts for every commit with the same git tree. The director runs a seed that writes live data only after the user approves that run. `locked`
+- Deploy: the director deploys Hosting (`npm run deploy`) and the Firestore rules of `climbing-inc` after a land, when `npm test` passed on the tree of `main` (a tweak-only land: when `npm run test:fast` and `npm run build` passed on it), and reports each deploy. A recorded pass counts for every commit with the same git tree. The director runs a seed that writes live data only after the user approves that run. `locked`
 - Live data: the director may read the live Firestore records and the deployed rules, read-only, to compare them with the repository. `locked`
 - Design: `architecture.md` holds the design rules of this project; the general guide is `~/factory/harness/docs/software-design.md`. `locked`
 - Other constraints: `open`
@@ -47,12 +47,20 @@ Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details
 - A builder runs `npm run test:fast` while it works, and the full `npm test` before it reports. `locked`
 - The evaluator runs the full `npm test`. `locked`
 - Land step 3 and the run on `main` before a deploy run `npm run test:reuse`. It reuses a recorded pass of the same git tree, otherwise it runs the full `npm test`. `locked`
+- A land of a tweak-only change runs `npm run test:fast` and `npm run build` in place of `npm run test:reuse`. A tweak-only change holds CSS values or wording only: no logic, scripts or rules. `locked`
 
 ## Worktrees
 
 - Claude Code makes the build worktrees, under `.claude/worktrees/` in the repository. `locked`
 - The user inspects a finished build in its build worktree. The build worktree stays until the land removes it. A later build on that branch continues in the same build worktree. `locked`
 - Each build worktree links `app/node_modules` to `app/node_modules` of the main checkout; it does not install. A build that changes the dependencies in `app/package.json` stops and reports. `locked`
+
+## Preview
+
+- The live preview and the branch review preview is `npm run preview:branch [slug]`, run from `app/`. Without a slug it shows `main`; with a slug it shows the worktree of `work/<slug>`. `locked`
+- The director starts the preview and gives the user the URL. `locked`
+- One preview runs at a time on each machine, at `http://localhost:5173` plus the machine's `CLIMBING_INC_PORT_OFFSET` (offset 0: 5173). A new preview stops the one before it on that machine. `locked`
+- The user looks at the preview in the Windows browser only. `locked`
 
 ## Desk
 
