@@ -80,8 +80,8 @@ for (const scheme of ["light", "dark"]) {
     must(rule && rule.top.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-left") && rule.margin.includes("env(safe-area-inset-right"), `safe-area rule: ${JSON.stringify(rule)}`);
   });
 
-  await check("L3", "the view title is hidden from view: no space, still read by a screen reader", async () => {
-    for (const h of ["#training", "#fitness", "#location"]) {
+  await check("L3", "the view title is hidden from view: no space, still read by a screen reader (Fitness shows its hero title instead, C27)", async () => {
+    for (const h of ["#training", "#location"]) {
       await open(h);
       const s = await app.evaluate(() => {
         const e = document.querySelector("h1.view-title"); const c = getComputedStyle(e); const r = e.getBoundingClientRect();
@@ -204,6 +204,7 @@ for (const scheme of ["light", "dark"]) {
         const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
         let first = [...document.getElementById("app").children].find((e) => !e.matches("h1.view-title"));
         if (first.matches("details.fold")) first = first.querySelector("summary > h2") ?? first;
+        if (first.matches("header.intro")) first = first.querySelector(".eyebrow") ?? first;
         return { tag: first.tagName.toLowerCase() + (first.className ? "." + first.className : ""), gap: first.getBoundingClientRect().top - bar.bottom };
       });
       seen.push(`${h} ${g.tag}`);
