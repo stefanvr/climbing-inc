@@ -27,7 +27,8 @@ the Gym list for climbing gyms.
 
 ## Fitness catalog
 
-- Intro: the catalog holds a title, a tagline (together the hero), a list
+- Intro: the catalog holds an eyebrow, a title, a tagline (together the
+  hero), a list
   of how-to-use points and a footer text. `locked`
 - The catalog holds no tracking notes and no items to resolve. They are
   work notes about the catalog, not catalog content. `locked`
@@ -54,9 +55,8 @@ the Gym list for climbing gyms.
   a default of the director.`
 - Picture: an optional picture of right and wrong form. It has an alt text
   and may have a caption. The picture is a WebP file in the repository.
-  `locked` `PROVISIONAL: the file is
-  data/catalog/pictures/<exercise-id>.webp; whether the caption shows is
-  open.`
+  A picture caption shows when the data has one. `locked` `PROVISIONAL: the
+  file is data/catalog/pictures/<exercise-id>.webp.`
 - Content gaps: an optional list of texts that name what a warm-up exercise
   still lacks. Only a warm-up exercise has it. `locked`
 - Suggested dose: a warm-up exercise has one; other exercises have none.
@@ -80,9 +80,12 @@ the Gym list for climbing gyms.
   dose of Fitness catalog v2 on another exercise stays out of the catalog.
   `locked`
 - Fitness view: Fitness shows these parts in this order. `locked`
-  1. The intro: the title and the tagline, then the how-to-use list. The
-     warm-up content gaps show too. `PROVISIONAL: the content gaps show on
-     the card of the warm-up exercise; the hero eyebrow of v2 is open.`
+  1. The intro: the eyebrow "Personal training reference", then the hero
+     title "Climbing fitness catalogue" as the visible heading of the view,
+     then the tagline and the how-to-use list. The view title "Fitness"
+     stays in the browser tab only.
+     The content gaps of a warm-up exercise show on its card, in the amber
+     warn style, not in the intro.
   2. The side quest ladders, one card per set, in the current drawing: the
      steps as points on one line.
   3. The exercise filter: one chip for each type, in the order Warm-up,
@@ -95,9 +98,13 @@ the Gym list for climbing gyms.
   ladder comes after them, in data order. `PROVISIONAL: one chip is always
   pressed, and Warm-up is pressed first; there is no chip for all types.`
 - Picture on a card: the card loads the picture with it, and a click on the
-  picture opens it at full size. `locked` `PROVISIONAL: the place of the
-  picture on the card, the way to close the full size picture and the thumb
-  size are open.`
+  picture opens it at full size. `locked` `PROVISIONAL: default from the v2
+  page; the user tunes it: a wide picture under the text, up to the card
+  width; a click on the full size picture or the key Escape closes it.`
+- Visual details: small muted headings above the ladders ("Progression
+  ladders") and above the chips ("Exercise entries"), and the label "Content
+  gaps" of the gap list. `PROVISIONAL: default from the v2 page; the user
+  tunes it.`
 
 ## Gym list
 

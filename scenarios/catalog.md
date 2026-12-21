@@ -70,17 +70,20 @@ asks for dark) hold for all three views. The check is
   the Warm-up cards keep the data order.
 
 - **C27** Given Fitness. When it shows, then the first part is the intro: the
-  title and the tagline of the catalog, then the how-to-use list, one item for
+  eyebrow "Personal training reference", then the title "Climbing fitness
+  catalogue" as the visible heading of the view, then the tagline and the
+  how-to-use list, one item for
   each point of the data. It shows no tracking notes and no items to resolve
   (C33).
 - **C28** Given Fitness. When it shows, then the footer text of the catalog is
   the last part of the view, after the exercise cards.
 - **C29** Given a warm-up exercise with content gaps. When its card shows, then
-  the card lists each gap. A card without gaps shows no list. No other card
-  has gaps. `PROVISIONAL: the gaps show on the card of the warm-up exercise;
-  the label of the list is open.`
+  the card lists each gap in the amber warn style, under the label "Content
+  gaps". A card without gaps shows no list. No other card has gaps. The intro
+  shows no gaps. `PROVISIONAL: default from the v2 page; the user tunes the
+  label.`
 - **C30** Given Fitness. When it shows, then the exercise filter sits between
-  the ladders and the cards, with one chip for each type in the order Warm-up,
+  the ladders and the cards, under a small muted heading, with one chip for each type in the order Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is pressed, and the cards of
   Warm-up show, all open. When the climber presses another chip, then that chip
   is pressed, the others are not, and only the cards of that type show. The
@@ -93,10 +96,13 @@ asks for dark) hold for all three views. The check is
   director.`
 - **C32** Given an exercise with a picture. When its card shows, then the
   card loads the picture file with the card and gives it the alt text of the
-  data. When the climber clicks the picture, then it opens at full size. An
-  exercise without a picture shows none. `PROVISIONAL: the place of the
-  picture on the card, the caption and the way to close the full size picture
-  are open.`
+  data. When the climber clicks the picture, then it opens at full size. When
+  the climber clicks the full size picture or presses Escape, then it closes.
+  A picture with a caption shows it, such as the hollow-hold caption "Shows
+  the full version; start tucked, as the text says." An exercise without a
+  picture shows none. `PROVISIONAL: default from the v2 page; the user tunes
+  it: the picture is wide, under the text, up to the card width, and the
+  thumb size.`
 - **C33** Given Fitness. When it shows, then it shows no tracking notes and no
   items to resolve, and the data holds neither.
 
