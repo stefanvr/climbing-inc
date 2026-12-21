@@ -66,3 +66,9 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-21 | A ladder value without a chosen step is refused on Save with "Pick a step." | accepted | The unit and the side come from the step, so a result needs a step. |
 | 2026-12-21 | A measure keeps one optional note | accepted | v1 had a note. An empty note keeps the earlier note. |
 | 2026-12-21 | A press on a history row sets the Track date to the date of that row | accepted | As in v1. The row is a button. |
+| 2026-12-21 | Import, first slice "history as seed": a Node script in `app/scripts` turns the v1 8a.nu and TopLogger route history into seed data in `data/seed/track`; the app gets no import screen | accepted | The in-app day import is a later slice (`concept/05-import.md`). |
+| 2026-12-21 | Imported results reuse the v1 classify picks (os, fl, rp, att) and the v1 repeat rule; a row without a pick keeps an empty result | accepted | A top-rope ascent of a route that the climber sent earlier in the log is a redpoint (`concept/05-import.md`, Result of a route). |
+| 2026-12-21 | The 3 old-app sessions load as seed data | accepted | This reverses the deferral of old sessions in the row of 2026-12-20 ("The old v1 sessions, the import of sessions, and training notes in Session"). The training notes stay deferred. |
+| 2026-12-21 | The old-app days load as seed data | accepted | They are already in `data/track/track_daily.json`, which moves to `data/seed/track`. Import adds nothing for them. |
+| 2026-12-21 | The 7 old-app routes and the old-app training note | deferred | They stay deferred, as in the rows of 2026-12-20. |
+| 2026-12-21 | `data/seed` holds all data that is seeded until the live release, and serves local testing | accepted | One place for seed data (`concept/05-import.md`, Scope). |
