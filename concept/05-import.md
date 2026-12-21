@@ -37,9 +37,10 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 
 - The result of an imported route comes from the pick of the climber in the classify file:
   `os` gives onsight, `fl` gives flash, `rp` gives redpoint and `att` gives attempt. `locked`
-- A top-rope ascent of a route that the climber already sent earlier in the log is a redpoint
-  (the v1 repeat rule). `locked`
-- A row without a pick keeps an empty result (null). `locked`
+- The repeat rule applies only to a row without a pick: a top-rope ascent without a pick, of a route that
+  the climber already sent earlier in the log, is a redpoint. A row with a pick keeps its pick, also after
+  an earlier send. `locked`
+- A row without a pick, and without an earlier send of its route, keeps an empty result (null). `locked`
 - An ascent is a send when its pick is `os`, `fl` or `rp`, or, for a lead ascent, when its result is
   onsight, flash or redpoint. An attempt is never a send (`tools/README.md` of v1, classify_8a.py).
   `given`

@@ -57,9 +57,14 @@ await test("I2", "a second run on the same input writes the same bytes", () => {
 await test("I3", "the picks os, fl, rp and att give onsight, flash, redpoint and attempt", () => {
   eq(["2026-12-12-8a9181041", "2026-12-12-8a102", "2026-12-14-8a107", "2026-12-13-8a104"].map((id) => byId(base.routes, id).result), ["onsight", "flash", "redpoint", "attempt"], "results");
 });
-await test("I4", "a top-rope ascent of a route that the climber sent earlier is a redpoint; an earlier attempt does not change the later pick", () => {
-  eq(byId(base.routes, "2026-12-13-8a103").result, "redpoint", "sent earlier (lead onsight of the same route)");
-  eq(byId(base.routes, "2026-12-14-8a106").result, "onsight", "earlier ascent is an attempt only");
+await test("I4", "a pick wins after an earlier send; a row without a pick after an earlier send is a redpoint; an earlier attempt gives no redpoint", () => {
+  eq(byId(base.routes, "2026-12-13-8a103").result, "redpoint", "pick rp after an earlier send (lead onsight of the same route)");
+  eq(byId(base.routes, "2026-12-15-8a110").result, "redpoint", "no pick, earlier send of route 1");
+  const picked = run((d) => { d.csv = d.csv.replace("2026-12-14;6a;;;106;os;", "2026-12-14;6a;;;106;att;").replace("2026-12-13;6a;;;103;rp;repeat", "2026-12-13;6a;;;103;att;"); });
+  eq(byId(picked.routes, "2026-12-13-8a103").result, "attempt", "pick att keeps the pick after an earlier send");
+  eq(byId(base.routes, "2026-12-14-8a106").result, "onsight", "pick os after an earlier attempt only");
+  const attemptOnly = run((d) => { d.csv = d.csv.replace("2026-12-13;6a;;;103;rp;repeat", "2026-12-13;6a;;;103;att;"); d.a8.rows.find((x) => x.source_id === "103").result = null; d.a8.rows.find((x) => x.source_id === "100").result = "attempt"; });
+  eq(byId(attemptOnly.routes, "2026-12-15-8a110").result, null, "no pick, earlier ascents are attempts only");
 });
 await test("I5", "a row without a pick has the result null", () => {
   eq(byId(base.routes, "2026-12-13-8a105").result, null, "no pick");

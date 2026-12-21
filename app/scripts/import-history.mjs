@@ -44,11 +44,26 @@ function readClassify(file) {
   return table;
 }
 
-// A top-rope 8a.nu row takes its result and repeat mark from the classify file (v1: classify).
+// A top-rope 8a.nu row takes its result and repeat mark from the classify file (v1: classify). The pick wins; the repeat rule fills only a
+// row without a pick: a top-rope row without a pick and a result, after an earlier send of its route (same zlaggable_id), is a redpoint.
+// A send is a pick os, fl or rp (top rope) or a result onsight, flash or redpoint (lead). An attempt is never a send.
+const SEND_RESULTS = ["onsight", "flash", "redpoint"];
 function classify(rows, table) {
+  const order = (r) => [r.date, Number(r.source_id)];
+  const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+  const isSend = (r) => (r.rope === "top_rope" ? SEND_RESULTS.includes(table[r.source_id]?.result) : SEND_RESULTS.includes(r.result));
+  const sends = new Map();
+  for (const r of rows) {
+    const z = r.source === "8a.nu" ? r.extra?.zlaggable_id : null;
+    if (z != null && isSend(r)) sends.set(z, [...(sends.get(z) ?? []), order(r)]);
+  }
   return rows.map((r) => {
     const pick = r.source === "8a.nu" && r.rope === "top_rope" ? table[r.source_id] : undefined;
-    return pick ? { ...r, result: pick.result ?? r.result, repeat: r.repeat || pick.repeat } : r;
+    if (!pick) return r;
+    let result = pick.result ?? r.result;
+    const z = r.extra?.zlaggable_id;
+    if (!pick.result && result === null && z != null && (sends.get(z) ?? []).some((k) => before(k, order(r)))) result = "redpoint";
+    return { ...r, result, repeat: r.repeat || pick.repeat };
   });
 }
 

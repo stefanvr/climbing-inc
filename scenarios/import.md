@@ -16,9 +16,11 @@ loads on the Firestore emulator only; the live data changes only after an approv
 
 - **I3** Given classify picks `os`, `fl`, `rp` and `att`. Then the routes have the results onsight,
   flash, redpoint and attempt, in that order. `locked`
-- **I4** Given a top-rope ascent of a route that the climber sent earlier in the log. Then its result
-  is redpoint. Given an earlier ascent that is only an attempt. Then the later ascent keeps its pick. `locked`
-- **I5** Given a row without a pick. Then the route has the result null. `locked`
+- **I4** Given a top-rope ascent with a pick, of a route that the climber sent earlier in the log. Then it
+  keeps its pick. Given a top-rope ascent without a pick, of a route that the climber sent earlier. Then its
+  result is redpoint. Given an earlier ascent that is only an attempt. Then the later ascent without a pick has
+  the result null. `locked`
+- **I5** Given a row without a pick and without an earlier send of its route. Then the route has the result null. `locked`
 
 ## Route record
 

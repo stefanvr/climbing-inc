@@ -1,7 +1,7 @@
 {
  "source": "8a.nu",
  "captured": "2026-12-16",
- "count": 10,
+ "count": 11,
  "rows": [
   {
    "date": "2026-12-10",
@@ -271,6 +271,33 @@
     "project": false,
     "wall_id": 9999,
     "zlaggable_id": 8
+   }
+  },
+  {
+   "date": "2026-12-15",
+   "source": "8a.nu",
+   "source_id": "110",
+   "kind": "route",
+   "grade": "6a",
+   "rope": "top_rope",
+   "result": null,
+   "repeat": false,
+   "tries": 1,
+   "name": null,
+   "wall": "Wall 2196",
+   "colour": "#FFFF00",
+   "colour2": null,
+   "comment": null,
+   "gym": "IVY Climbing",
+   "gym_id": "ivy-nl",
+   "extra": {
+    "sector": "S",
+    "set_at": null,
+    "rating": 0,
+    "recommended": false,
+    "project": false,
+    "wall_id": 2196,
+    "zlaggable_id": 1
    }
   }
  ]
