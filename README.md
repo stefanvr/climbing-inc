@@ -26,6 +26,10 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `npm run dev`
   Open the URL that Vite prints. The Auth emulator listens on
   `127.0.0.1:9099`, the Firestore emulator on `127.0.0.1:8080`.
+- Preview (hot reload, emulators, dev seed) at `http://localhost:5173`:
+  `npm run preview:branch` shows the main checkout, `npm run preview:branch <slug>` shows the worktree of `work/<slug>`,
+  `npm run preview:branch -- --stop` stops it and frees the ports 5173, 9099 and 8080.
+  One preview runs at a time; a new one stops the one this command started. The output goes to `app/preview.log` of the main checkout.
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
   `npm test`

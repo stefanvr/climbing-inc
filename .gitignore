@@ -10,3 +10,4 @@ dev-dist/
 inbox/
 .vite/
 .claude/
+.preview-state.json
