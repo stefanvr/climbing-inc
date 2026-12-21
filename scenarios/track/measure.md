@@ -83,3 +83,11 @@ tests), and grip-strength and weight (own measures). The steps come from
 - **M19** Given a history row of an earlier date. Then the row is a button that the keyboard reaches. When the
   climber presses it, then the Track date is the date of that row, the form shows that measure, and Today,
   Session and Training show the same date.
+
+## Change of sides
+
+- **M21** Given a stored measure with slackline-stand without a side (a step whose exercise has no side). When the climber
+  chooses a step whose exercise has a side, enters left 7 only and presses "Save", then the stored measure holds slackline-stand
+  left 7 only, and the result without a side is gone. The reverse holds: a stored left and right are gone when a step without a
+  side is saved. The other test values stay. When the sides are the same as the stored sides, the save replaces per test value and
+  side (M8, M9). `locked`

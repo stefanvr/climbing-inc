@@ -154,6 +154,17 @@ await test("M18", "a ladder value without a step is refused at the step select, 
   eq(Object.keys(M.prepareSave(filled({ "push-ups": [null, {}] }), ROWS, cat).problems.steps), [], "a step without a value is no problem");
   eq(Object.keys(M.prepareSave(filled({ "push-ups": ["knee-push-ups", {}] }), ROWS, cat).problems.steps), [], "a step with no value is skipped");
 });
+await test("M21", "when the sides of a test value change, the save replaces every earlier result of that test value on the date; the other test values stay", () => {
+  const stored = { ...BASE, results: [...BASE.results.slice(0, 2), res("slackline-stand", null, 9, "balance-board-squat", "reps"), BASE.results[4]] };
+  const toSides = M.mergeMeasure(stored, M.prepareSave(filled({ "slackline-stand": ["slackline-board-standing", { left: "7" }] }), ROWS, cat).entries, "", D, ORDER);
+  eq(toSides.results.filter((r) => r.id === "slackline-stand"), [res("slackline-stand", "left", 7, "slackline-board-standing", "seconds")], "the sideless result goes");
+  eq(toSides.results.filter((r) => r.id !== "slackline-stand"), [BASE.results[0], BASE.results[1], BASE.results[4]], "the other test values stay");
+  const toNone = M.mergeMeasure(BASE, M.prepareSave(filled({ "slackline-stand": ["balance-board-squat", { single: "11" }] }), ROWS, cat).entries, "", D, ORDER);
+  eq(toNone.results.filter((r) => r.id === "slackline-stand"), [res("slackline-stand", null, 11, "balance-board-squat", "reps")], "both sides go");
+  const same = M.mergeMeasure(BASE, M.prepareSave(filled({ "slackline-stand": ["slackline-board-standing", { right: "12" }] }), ROWS, cat).entries, "", D, ORDER);
+  eq(same.results.filter((r) => r.id === "slackline-stand").map((r) => [r.side, r.value]), [["left", 5], ["right", 12]], "the same sides: replace per side, as M9");
+  eq(M.mergeMeasure({ ...BASE, results: [res("weight", null, 1, null, "kg")] }, [res("push-ups", null, 3, "knee-push-ups", "reps")], "", D, ORDER).results.length, 2, "a new test value adds");
+});
 await test("M8", "the merge orders the results by the plan and the side, and drops a stored result that cannot be read", () => {
   errors.length = 0;
   const messy = { date: D, note: 5, results: [res("weight", null, 91.6, null, "kg"), { id: "push-ups", value: "x" }, res("push-ups", null, 13, "knee-push-ups", "reps"), res("push-ups", null, 14, "knee-push-ups", "reps"), "junk", res("slackline-stand", "right", 1, "slackline-board-standing", "seconds")] };

@@ -77,6 +77,9 @@ the first slice. The stopwatch, the current step and the progression log come la
     the exercise of the step in the Catalog. An own measure takes it from the test value.
 - The list holds at most one result for each pair of `id` and `side`. A save replaces the
   result of the same pair and keeps every other result.
+  When the sides of a test value change (a stored result without a side and a saved result with
+  left or right, or the reverse), the save replaces every stored result of that test value on the
+  date and keeps the other test values. `locked`
 - The security rules let only the signed-in owner read, create, update and delete a measure. The key is a date that exists and
   `date` equals it. The keys are exactly `date`, `note` and `results`. The note is a text of at most 2000 characters. `results` is
   a list of at most 9 results. A result has an `id` of 1 to 100 characters, a `side` that is null, "left" or "right", a `value`

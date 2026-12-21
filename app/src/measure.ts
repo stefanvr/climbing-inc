@@ -142,11 +142,18 @@ const sortResults = (rs: MeasureResult[], order: string[]): MeasureResult[] => {
   return [...rs].sort((a, b) => rank(a.id) - rank(b.id) || sideRank(a.side) - sideRank(b.side));
 };
 
-// M6 to M10: the measure after a save. A result replaces the stored result of the same test value and side; every other result
-// stays. A note replaces the stored note; an empty note keeps it. `old` is the record that the transaction reads, as it is.
+// M6 to M10, M21: the measure after a save. A result replaces the stored result of the same test value and side; every other result
+// stays. When the entries of a test value have a kind of side that the stored results lack (a result without a side and a result with
+// left or right), the save replaces every stored result of that test value. A note replaces the stored note; an empty note keeps it.
+// `old` is the record that the transaction reads, as it is.
 export function mergeMeasure(old: unknown, entries: MeasureResult[], note: string, date: string, order: string[]): StoredMeasure {
   const prev = readMeasure(old, date) ?? { date, note: "", results: [] };
-  const replaced = (r: MeasureResult) => entries.some((e) => e.id === r.id && e.side === r.side);
+  const sided = (rs: MeasureResult[]) => rs.map((r) => r.side !== null);
+  const wholeTest = (id: string): boolean => {
+    const was = sided(prev.results.filter((r) => r.id === id)), now = sided(entries.filter((e) => e.id === id));
+    return (now.includes(true) && was.includes(false)) || (now.includes(false) && was.includes(true));
+  };
+  const replaced = (r: MeasureResult) => wholeTest(r.id) || entries.some((e) => e.id === r.id && e.side === r.side);
   const text = note.trim();
   return { date, note: text !== "" ? text : prev.note, results: sortResults([...prev.results.filter((r) => !replaced(r)), ...entries.map((e) => ({ ...e }))], order) };
 }
