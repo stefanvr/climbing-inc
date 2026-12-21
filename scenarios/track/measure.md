@@ -14,7 +14,8 @@ tests), and grip-strength and weight (own measures). The steps come from
   "No measures yet." `locked`
 - **M2** Given the row of a ladder test. Then it has a step select with the empty choice "Step"
   and the steps of the set of its side quest, in set order. The select of push-ups offers
-  knee-push-ups, incline-push-ups, lower-incline-push-ups and floor-push-ups.
+  "Knee push-ups", "Incline push-ups", "Lower incline push-ups" and "Floor push-ups", the Catalog titles of the steps; the option
+  value is the id of the exercise.
 - **M3** Given the row of push-ups with the step knee-push-ups chosen. Then the row shows one
   value field and the unit "reps", from the exercise of that step. Given the row of slackline-stand
   with the step slackline-board-standing chosen. Then the row shows the unit "seconds" and one value
@@ -41,7 +42,8 @@ tests), and grip-strength and weight (own measures). The steps come from
   only and presses "Save", then left is 7, right stays 10, and the list holds one result for each side.
 - **M10** Given a stored measure. When the climber leaves a field empty and presses "Save", then the
   stored result of that test value and side stays. An empty note keeps the earlier note. A save with
-  every field empty stores nothing new. `locked`
+  every field empty and no note calls no write and stores nothing, and the status line says "Nothing to save." in the good
+  style. `locked`
 - **M11** Given a date that holds a measure. When the date shows, then the form shows the stored steps and
   values.
 - **M12** Given a failed save (no connection, or another cause). Then the status line says "Not saved.
@@ -51,7 +53,8 @@ tests), and grip-strength and weight (own measures). The steps come from
 ## History
 
 - **M13** Given measures on three dates. Then the history lists them newest first. A row shows the date and
-  each result with its value, side, step and unit as stored.
+  each result with its value, side, step and unit as stored. The step shows as its Catalog title, for example
+  "Push ups: 13 reps (Knee push-ups)"; an exercise that the Catalog lacks shows as its stored id.
 - **M14** Given an earlier date. Then Measure shows the form. Given a date later than the current date. Then
   Measure shows the date bar and the line "A measure can be logged on its date or later.", no form and
   no history, and reads and stores nothing. `locked` Measure does not
@@ -62,7 +65,9 @@ tests), and grip-strength and weight (own measures). The steps come from
 ## Record and rules
 
 - **M16** The measure record has the key `{date}`, so a date holds one measure. The rules let the owner read,
-  create, update and delete a measure and nobody else. `PROVISIONAL: the builder sets the limits of the rules`
+  create, update and delete a measure and nobody else. The note has at most 2000 characters, the list at most 9 results,
+  and a value is a number from 0 to 100000 (the limits of `concept/04-track/measure.md`, Measure record).
+  `PROVISIONAL: the limits set by the builder`
 
 ## Seed baseline
 
@@ -78,3 +83,25 @@ tests), and grip-strength and weight (own measures). The steps come from
 - **M19** Given a history row of an earlier date. Then the row is a button that the keyboard reaches. When the
   climber presses it, then the Track date is the date of that row, the form shows that measure, and Today,
   Session and Training show the same date.
+
+## Unsaved input
+
+- **M20** Given input in the form (a step, a value, the note). When the climber steps to another date and back, goes to another
+  view and back, or a render comes from another read, then the input is still there and the form says "Not saved yet." below the
+  button, as Session does. A failed save keeps the input, the draft and the line. After a good save the draft of that date is gone
+  and the line is empty. A form that equals the stored measure keeps no draft and no line. Another date has its own form and its
+  own draft. Given a measure that another device stored while the form holds input. Then the form shows the input, and the next
+  save merges it into the stored measure: the results that the input does not name stay. `locked`
+
+## Change of sides
+
+- **M21** Given a stored measure with slackline-stand without a side (a step whose exercise has no side). When the climber
+  chooses a step whose exercise has a side, enters left 7 only and presses "Save", then the stored measure holds slackline-stand
+  left 7 only, and the result without a side is gone. The reverse holds: a stored left and right are gone when a step without a
+  side is saved. The other test values stay. When the sides are the same as the stored sides, the save replaces per test value and
+  side (M8, M9). `locked`
+
+## Layout
+
+- **M22** Given Measure on any date. Then the date bar starts 12 px below the top bar (L15) and the form, or the line of a
+  later date, starts 12 px below the date bar, as in Today and Session. `PROVISIONAL: the 12 px (L15).`

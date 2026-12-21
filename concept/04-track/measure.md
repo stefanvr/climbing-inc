@@ -24,8 +24,9 @@ the first slice. The stopwatch, the current step and the progression log come la
 - The form shows one row for each test value of Program, in the order of the plan data
   (`data/plan/plan.json` › `program.test_values`; `concept/03-plan.md`, Program). `locked`
 - A ladder test (push-ups, dead-hang, slackline-stand) has a step select and a value
-  field. The select offers the steps of the set of its side quest, in set order, with the
-  empty choice "Step". `locked`
+  field. The select offers the steps of the set of its side quest, in set order, each shown as the
+  title of its exercise in the Catalog ("Knee push-ups"), with the empty choice "Step". The record stores the id of the
+  exercise. `locked`
 - A ladder value without a chosen step is refused on "Save": the row shows "Pick a step." at
   the step select and nothing is stored. `locked`
 - The unit and the side of a ladder result come from the exercise of the chosen step in
@@ -41,14 +42,25 @@ the first slice. The stopwatch, the current step and the progression log come la
 - The form has one optional note. `locked`
 - Opening a date that holds a measure shows its stored results in the form.
 - "Save" writes the entered results into the measure of the date, and creates the measure
-  when the date has none. A good save says "Saved." in the status line next to the button.
-  A failed save keeps the input and shows its message there, in the error style. `locked`
+  when the date has none. A good save says "Saved." in the status line next to the button. A save with every field empty and no
+  note stores nothing and says "Nothing to save." there, in the good style. A failed save keeps the input and shows its message there, in the error style. `locked`
+
+## Unsaved input
+
+- The input of a date is kept in memory until the climber saves it or the app closes, as in Session. A step to another date, another
+  view or a render from another read does not lose it. A form with input that equals the stored measure (or the empty form) keeps
+  nothing. A failed save keeps the input. `locked`
+- A form with input that differs from the stored measure (or the empty form) says "Not saved yet." below the button, as Session does
+  (same wording, place and style). A good save, and input that equals the stored measure, clear it. `locked`
+- When the stored measure of the date is not the one that the form started from (another device saved), the form shows the input of
+  the climber, and the next save merges it into the stored measure. `locked`
 
 ## History
 
 - The heading "History" stands below the form. The history lists the measures, newest
   first, by date. A row shows the date and the results of its measure, each with its value,
-  side, step and unit as stored. `locked`
+  side, step and unit as stored. The step shows as the Catalog title of its exercise, and as the stored id when the Catalog
+  lacks the exercise. `locked`
 - A row of the history is a button. A press sets the Track date to the date of that row: the
   form shows that measure, and Today, Session and Training follow the same date. `locked`
 - Without a measure, the history shows "No measures yet." `locked`
@@ -75,8 +87,15 @@ the first slice. The stopwatch, the current step and the progression log come la
     the exercise of the step in the Catalog. An own measure takes it from the test value.
 - The list holds at most one result for each pair of `id` and `side`. A save replaces the
   result of the same pair and keeps every other result.
-- The security rules let only the signed-in owner read, create, update and delete a measure.
-  `PROVISIONAL: the builder sets the limits of the rules`
+  When the sides of a test value change (a stored result without a side and a saved result with
+  left or right, or the reverse), the save replaces every stored result of that test value on the
+  date and keeps the other test values. `locked`
+- The security rules let only the signed-in owner read, create, update and delete a measure. The key is a date that exists and
+  `date` equals it. The keys are exactly `date`, `note` and `results`. The note is a text of at most 2000 characters. `results` is
+  a list of at most 9 results. A result has an `id` of 1 to 100 characters, a `side` that is null, "left" or "right", a `value`
+  that is a number from 0 to 100000, a `step` that is null or a text of at most 100 characters, and a `unit` from "reps",
+  "seconds" and "kg". The app refuses a note over the limit with "The note is too long: N of 2000 characters.".
+  `PROVISIONAL: the limits set by the builder`
 
 Example:
 

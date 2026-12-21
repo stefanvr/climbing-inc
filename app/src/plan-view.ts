@@ -1,7 +1,7 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
 import type { Cycle, Dose, DrillEntry, Plan, Planning, PlanningEntry, Program, Rhythm, Schedule, Session, Strategy, TestEntry, WarmupDose, Weekday } from "./plan";
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import { KIND_LABEL, WEEKDAYS, cap, dayLabel, doseText, mondayOf, shortDay, weekLabel, weekdayOf } from "./plan-logic";
+import { KIND_LABEL, WEEKDAYS, cap, dayLabel, doseText, mondayOf, shortDay, testLabel, weekLabel, weekdayOf } from "./plan-logic";
 
 
 type El = HTMLElement;
@@ -58,7 +58,6 @@ function warmupDoseOn(planning: Planning | undefined, item: string, now?: string
   for (const c of planning?.warmup_doses ?? []) if (c.item === item && c.date <= now && (!best || c.date >= best.date)) best = c;
   return best?.dose;
 }
-const testLabel = (id: string) => { const t = id.replace(/-/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
 const table = (head: string[], rows: (El | string)[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
     el("thead", {}, [el("tr", {}, head.map((h) => el("th", {}, [h])))]),

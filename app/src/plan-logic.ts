@@ -17,6 +17,8 @@ export const mondayOf = (d: string) => addDays(d, -WEEKDAYS.indexOf(weekdayOf(d)
 export const dayLabel = (d: string) => `${shortDay(weekdayOf(d))} ${parseInt(d.slice(8), 10)} ${MONTHS[parseInt(d.slice(5, 7), 10) - 1]}`;
 // "Mon 14 Dec 2026"
 export const fullDayLabel = (d: string) => `${dayLabel(d)} ${d.slice(0, 4)}`;
+// "Push-ups", "Dead hang": the name of a test value from its id (Program and Measure show it).
+export const testLabel = (id: string) => { const t = id.replace(/-/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
 // A date after today (ISO dates compare as text). A later date has no form, no read and no save.
 export const isLaterDate = (d: string, now: string) => d > now;
 

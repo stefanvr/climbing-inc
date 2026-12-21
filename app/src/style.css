@@ -652,3 +652,15 @@ table.gyms th { vertical-align: middle; }
 #r-list .routeli > button.rsel { flex: 1 1 8em; }
 #r-list .routeli .rmsg { flex: 1 1 100%; margin: 0 0 4px 12px; }
 .r-form .field .err:empty, .n-form .field .err:empty, .ncard .field .err:empty { display: none; }
+/* Measure (concept/04-track/measure.md): one row for each test value, and the history of the measures. */
+.m-row .m-values { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.m-val { flex: 1 1 220px; min-width: 0; }
+.m-valrow { display: flex; align-items: center; gap: 8px; }
+.m-valrow input { flex: 1 1 auto; min-width: 0; width: auto; }
+.m-side, .m-unit { flex: none; color: var(--muted); }
+.m-side { min-width: 3em; }
+.m-row .err:empty, .m-form .field .err:empty { display: none; }
+.recent.m-history li > button.m-hrow { display: flex; flex-direction: column; gap: 2px; }
+.m-hdate { font-weight: 700; }
+.m-hline { color: var(--muted); font-size: 14px; }
+.m-form .actions p { flex: 1 1 120px; }

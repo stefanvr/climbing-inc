@@ -19,6 +19,9 @@ import type { DayStore } from "./today-log";
 import { showSession, type SessionInstance } from "./session-view";
 import { sessionStore } from "./session-store";
 import { routeStore } from "./route-log-store";
+import { showMeasure, type MeasureInstance } from "./measure-view";
+import { measureStore } from "./measure-store";
+import type { MeasureForm, MeasureStore } from "./measure";
 import { showNotes, type NotesInstance } from "./training-view";
 import { noteStore } from "./training-store";
 import type { DateDraft, NoteStore } from "./training-notes";
@@ -76,13 +79,14 @@ const state = {
   // The routes below the session form: their store and their unsaved input by date, with the same life.
   // The training notes (Track › Training) share the route store (the notes read the routes of the date, and a route delete unlinks them)
   // and have their store and unsaved input with the same life.
-  sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm>; routes: RouteStore; routeDrafts: Map<string, RouteDraft>; notes: NoteStore; noteDrafts: Map<string, DateDraft> } | null,
+  sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm>; routes: RouteStore; routeDrafts: Map<string, RouteDraft>; notes: NoteStore; noteDrafts: Map<string, DateDraft>; measures: MeasureStore; measureDrafts: Map<string, MeasureForm> } | null,
   training: null as NotesInstance | null,
+  measure: null as MeasureInstance | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.sessionStore = null; state.trackDate = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -169,12 +173,12 @@ function sessionView(user: User): El[] {
   return state.session.kids;
 }
 
-// The stores of the signed-in user for Session, Routes and Training: they live as long as the sign-in.
+// The stores of the signed-in user for Session, Routes, Training and Measure: they live as long as the sign-in.
 function userStores(user: User): NonNullable<typeof state.sessionStore> {
   if (state.sessionStore?.uid !== user.uid) {
     state.sessionStore = {
       uid: user.uid, store: sessionStore(db, user.uid), drafts: new Map(), routes: routeStore(db, user.uid), routeDrafts: new Map(),
-      notes: noteStore(db, user.uid), noteDrafts: new Map(),
+      notes: noteStore(db, user.uid), noteDrafts: new Map(), measures: measureStore(db, user.uid), measureDrafts: new Map(),
     };
   }
   return state.sessionStore;
@@ -189,6 +193,17 @@ function trainingNotesView(user: User): El[] {
     store: stores.notes, routes: stores.routes, drafts: stores.noteDrafts, onDate: (d) => { state.trackDate = d; },
   });
   return state.training.kids;
+}
+
+// Measure: the test values of the Track date. It reads the program of the plan record and the Catalog: nothing while the plan loads or
+// after a failed read; a plan without a Program shows the line of Program.
+function measureView(user: User): El[] {
+  const p = state.plan;
+  if (p === undefined || p === "failed") return [];
+  if (p === null || !p.program) return [renderNoProgram()];
+  const now = today();
+  state.measure = showMeasure(state.measure, { program: p.program, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: userStores(user).measures, drafts: userStores(user).measureDrafts, onDate: (d) => { state.trackDate = d; } });
+  return state.measure.kids;
 }
 
 // The record part of Menu: nothing while the lists load. The import is the one client write of the app (G4).
@@ -333,6 +348,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "today" && user) return [el("h1", { class: "view-title" }, ["Today"]), ...todayView(user)];
   if (route === "session" && user) return [el("h1", { class: "view-title" }, ["Session"]), ...sessionView(user)];
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
+  if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
   if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
   if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
@@ -341,10 +357,11 @@ function viewFor(route: string, user: User | null = null): El[] {
 function renderSignedIn(user: User): void {
   const route = routeFromHash(location.hash);
   renderNav(route);
-  // Leaving Today or Session drops its nodes: the view reads again when it shows. Leaving the group Track resets the Track date.
+  // Leaving Today, Session, Training or Measure drops its nodes: the view reads again when it shows. Leaving the group Track resets the Track date.
   if (route !== "today") state.today = null;
   if (route !== "session") state.session = null;
   if (route !== "training-log") state.training = null;
+  if (route !== "measure") state.measure = null;
   if (groupOf(route).id !== "track") state.trackDate = null;
   // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus. Today builds new
   // nodes: the date control with the same data-keep takes the focus.

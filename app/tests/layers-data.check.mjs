@@ -1,5 +1,5 @@
 // architecture.md › Layers of the code, without a browser: no domain module imports a view module, and the later-date
-// rule lives in one pure function of src/plan-logic.ts that the four date views call.
+// rule lives in one pure function of src/plan-logic.ts that the five date views call.
 import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,8 +38,8 @@ test("L2", "isLaterDate is true only for a date after today", () => {
   eq([P.isLaterDate("2027-01-01", "2026-12-31"), P.isLaterDate("2026-12-31", "2027-01-01")], [true, false], "year change");
 });
 
-test("L3", "the four date views call isLaterDate and keep no copy of the rule", () => {
-  for (const f of ["session-view.ts", "route-log-view.ts", "training-view.ts", "today-view.ts"]) {
+test("L3", "the date views call isLaterDate and keep no copy of the rule", () => {
+  for (const f of ["session-view.ts", "route-log-view.ts", "training-view.ts", "today-view.ts", "measure-view.ts"]) {
     const src = readFileSync(SRC + f, "utf8");
     if (!src.includes("isLaterDate(")) throw new Error(`${f} does not call isLaterDate`);
     if (/\bd > o\.now\b/.test(src)) throw new Error(`${f} still holds the comparison d > o.now`);

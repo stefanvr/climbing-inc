@@ -1,0 +1,13 @@
+[
+  {
+    "date": "2026-12-14",
+    "note": "",
+    "results": [
+      { "id": "push-ups", "side": null, "value": 13, "step": "knee-push-ups", "unit": "reps" },
+      { "id": "dead-hang", "side": null, "value": 22, "step": "dead-hang", "unit": "seconds" },
+      { "id": "slackline-stand", "side": "left", "value": 5, "step": "slackline-board-standing", "unit": "seconds" },
+      { "id": "slackline-stand", "side": "right", "value": 10, "step": "slackline-board-standing", "unit": "seconds" },
+      { "id": "weight", "side": null, "value": 91.6, "step": null, "unit": "kg" }
+    ]
+  }
+]
