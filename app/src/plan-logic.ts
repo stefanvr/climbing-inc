@@ -1,7 +1,7 @@
 // Logic that the Plan views and Track share: dates and weeks, the dose text and the active state of an item.
 // Plan reads no Track. Track (today.ts) reads this file.
-import type { Exercise } from "./catalog-view";
-import type { ActivityKind, Activation, Dose, Weekday } from "./plan-view";
+import type { Exercise } from "./catalog";
+import type { ActivityKind, Activation, Dose, Weekday } from "./plan";
 
 export const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

@@ -3,10 +3,10 @@
 // button keeps the keyboard focus. `onDate` tells the caller which date the climber browsed to.
 // A render that comes from another read gives the same nodes back (showToday), so that the browsed date, the focus
 // and a half-typed value stay (T10).
-import type { FitnessCatalog } from "./catalog-view";
+import type { FitnessCatalog } from "./catalog";
 import { dateBar } from "./date-bar";
 import { fullDayLabel } from "./plan-logic";
-import type { Plan } from "./plan-view";
+import type { Plan } from "./plan";
 import { addChoices, plannedWork, type AddChoice, type AddChoices, type TodayPlan } from "./today";
 import {
   UNIT_NAME, UNIT_SHORT, activityKey, addedKey, addedRow, describeSaveError, emptyItem, fieldsFor, mergeLog, newAddedItem, parseValue, plannedValue, setTick, setValue,

@@ -2,7 +2,7 @@
 // the gym list, the unsaved input and the alert of the Session view come in as arguments. The part shows a date, takes the gym of
 // the session form (`setGym`), and keeps its input by date. It never touches the session record.
 import { fullDayLabel } from "./plan-logic";
-import type { Gym } from "./gym-view";
+import type { Gym } from "./gym";
 import {
   COLOURS, LETTERS, MORE_COLOURS, NO_GYM, NUMBERS, READ_FAILED, RESULTS, ROPES, applyChanges, byNumber, changesOf, describeRouteError, emptyRouteForm,
   firstProblem, formOf, gradeOf, isStartForm, newRoute, nextNumber, readRoutes, routeProblems, sameRouteForm, type RouteFailure, type RouteDraft, type RouteForm, type RouteRow,

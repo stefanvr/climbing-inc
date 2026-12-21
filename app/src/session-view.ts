@@ -2,11 +2,11 @@
 // functions: the plan record, the Basecamp record, the gym list, the session store and the unsaved input come in as
 // arguments. The date bar is the one of Today (date-bar.ts). A render that comes from another read gives the same nodes back
 // (showSession), so that the form, the focus and the typed note stay.
-import type { Basecamp } from "./basecamp-view";
+import type { Basecamp } from "./basecamp";
 import { dateBar } from "./date-bar";
-import type { Gym } from "./gym-view";
+import type { Gym } from "./gym";
 import { fullDayLabel } from "./plan-logic";
-import type { Plan } from "./plan-view";
+import type { Plan } from "./plan";
 import {
   ADDITIONS, FOCI, INTENSITIES, LEVELS, SYMPTOMS, climbingLocations, defaultForm, gymGroups, locationOfGym, noteProblem, readSession, sameForm,
   toStored, type SessionForm, type SessionStore,

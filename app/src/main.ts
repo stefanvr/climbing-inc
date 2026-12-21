@@ -3,10 +3,14 @@ import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithRe
 import { auth, db } from "./firebase";
 import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLabel } from "./routes";
 import { describeSignInError, type SignInProblem } from "./signin-error";
-import { renderFitness, renderTraining, type FitnessCatalog, type TrainingCatalog } from "./catalog-view";
-import { renderGyms, type Gym } from "./gym-view";
-import { renderNoRecord, renderProfile, renderSetup, today, type Basecamp } from "./basecamp-view";
-import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, type Plan } from "./plan-view";
+import type { FitnessCatalog, TrainingCatalog } from "./catalog";
+import { renderFitness, renderTraining } from "./catalog-view";
+import type { Gym } from "./gym";
+import { renderGyms } from "./gym-view";
+import type { Basecamp } from "./basecamp";
+import { renderNoRecord, renderProfile, renderSetup, today } from "./basecamp-view";
+import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy } from "./plan-view";
+import type { Plan } from "./plan";
 import { renderMenu, renderMenuFailed } from "./gym-routes-view";
 import { hasTodayData } from "./today";
 import { renderNoToday, showToday, type TodayInstance } from "./today-view";

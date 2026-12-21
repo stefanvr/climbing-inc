@@ -1,8 +1,8 @@
 // The log of Today (scenarios/track/, T17 to T28): item keys, the fields of an exercise, number parsing, the
 // merge of the planned work and the stored day, and the error text of a failed save. Pure functions, no DOM and no
 // Firebase: the view (today-view.ts) and the store (today-store.ts) use them.
-import type { Exercise, FitnessCatalog } from "./catalog-view";
-import type { Dose } from "./plan-view";
+import type { Exercise, FitnessCatalog } from "./catalog";
+import type { Dose } from "./plan";
 import type { TodayModel, TodayRow } from "./today";
 import { orderedRuns } from "./ordered-store";
 

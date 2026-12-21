@@ -2,9 +2,9 @@
 // (concept/04-track/session.md, Session record), the reading of a stored record that may be malformed, the groups of the gym
 // select, and the order of saves and reads. Pure functions, no DOM and no Firebase: the view (session-view.ts) and the store
 // (session-store.ts) use them.
-import type { Basecamp, Location } from "./basecamp-view";
-import type { Gym } from "./gym-view";
-import type { Plan } from "./plan-view";
+import type { Basecamp, Location } from "./basecamp";
+import type { Gym } from "./gym";
+import type { Plan } from "./plan";
 import { plannedClimbingFocus } from "./today";
 import { orderedRuns } from "./ordered-store";
 
