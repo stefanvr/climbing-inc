@@ -11,7 +11,6 @@ loads on the Firestore emulator only; the live data changes only after an approv
   script runs, then it writes the seed data of the routes to `data/seed/track`, and the app shows no
   import screen. `locked`
 - **I2** Given the same input. When the script runs a second time, then the output has the same bytes. `locked`
-  `PROVISIONAL: idempotence is the rule of the other seeds.`
 
 ## Result
 
@@ -24,12 +23,10 @@ loads on the Firestore emulator only; the live data changes only after an approv
 ## Route record
 
 - **I6** Given an 8a.nu ascent with the ascent id 9181041 on 2026-12-11. Then the route has the id
-  `2026-12-11-8a9181041`, the `source` "8a.nu" and the `source_id` "9181041".
-  `PROVISIONAL: the source value, the source_id and the id form.`
+  `2026-12-11-8a9181041`, the `source` "8a.nu" and the `source_id` "9181041". `locked`
 - **I7** Given a TopLogger climb with the climb id `ds9wswe7vgetvzesia0xn` on 2026-12-11. Then the route has
-  the id `2026-12-11-tlds9wswe7vgetvzesia0xn`, the `source` "toplogger" and the `source_id` the climb id text.
-  `PROVISIONAL: the source value, the source_id and the id form.`
-- **I8** Given a row with `tries` 0. Then the route has `tries` 1. `PROVISIONAL: the tries of 0.`
+  the id `2026-12-11-tlds9wswe7vgetvzesia0xn`, the `source` "toplogger" and the `source_id` the climb id text. `locked`
+- **I8** Given a row with `tries` 0. Then the route has `tries` 1. `locked`
 - **I9** Given the seed data. Then every route has exactly the keys of the route record and passes
   the security rules of routes (`concept/04-track/routes.md`, Route record). The seed load of the
   routes on the emulator stores them, and a second load changes nothing.

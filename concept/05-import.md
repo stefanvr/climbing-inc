@@ -49,21 +49,20 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 An imported route has the fields of the route record (`04-track/routes.md`, Route record). The
 rules below name what differs from a route that the app writes.
 
-- `source` is "8a.nu" or "toplogger". `PROVISIONAL: the source values.`
+- `source` is "8a.nu" or "toplogger". `locked`
 - `source_id` of an 8a.nu route is the ascent id, as text. `source_id` of a TopLogger route is the
-  climb id text. `PROVISIONAL: the TopLogger source_id.`
+  climb id text. `locked`
 - The id is `<date>-8a<source_id>` for 8a.nu and `<date>-tl<source_id>` for TopLogger. The id starts
-  with the date, so the security rules accept it. `PROVISIONAL: the route ids.`
+  with the date, so the security rules accept it. `locked`
 - The other fields follow the v1 `import_routes.py` rules (`tools/README.md` of v1, row rules) and the v1
   mapping files, also for the gym (`gym`, `gym_slug`), the wall and the colour. `locked`
 - `repeat` is the `repeat` of the normalized row. A non-empty `repeat` cell of the classify file sets it
   to true. `locked` (the v1 rules decide it)
 - `extra` keeps the fields of the record only: `project` and `zlaggable_id`. The other v1 keys (sector,
   set_at, rating, recommended, wall_id, grade_value, tick_type, foreknowledge) are dropped. `locked`
-- `tries` 0 becomes 1, and `tries` null becomes 1. `PROVISIONAL: the tries of 0.` The rule for null is `locked`.
+- `tries` 0 becomes 1, and `tries` null becomes 1. `locked`
 
-A second run changes nothing: the same input gives the same ids and the same data.
-`PROVISIONAL: idempotence is the rule of the other seeds; the record does not say it.`
+A second run changes nothing: the same input gives the same ids and the same data. `locked`
 
 ## Session record of an import
 
@@ -78,11 +77,9 @@ An imported session has the fields of the session record (`04-track/session.md`,
 
 ## Seed data
 
-- The script writes the route seed data to `data/seed/track`. `PROVISIONAL: the file names
-  routes.json and sessions.json.`
+- The script writes the route seed data to `data/seed/track`. `locked`
 - The seed data is plain JSON in the shape of the records. Other seeds (`README.md`, Measures
-  seed) load such files into the emulators and, after approval, into the live project.
-  `PROVISIONAL: the load scripts of routes and sessions follow the Measures seed.`
+  seed) load such files into the emulators and, after approval, into the live project. `locked`
 
 ## Later
 
