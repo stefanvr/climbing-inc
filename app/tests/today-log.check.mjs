@@ -9,6 +9,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { signIn } from "./lib/signin.mjs";
 
 const URL_ = "http://127.0.0.1:4175/";
 const ROOT = new URL("../", import.meta.url).pathname;
@@ -40,16 +41,6 @@ const adminAuth = getAuth(admin);
 const adminDb = getFirestore(admin);
 const browser = await launchOffline(chromium);
 
-const signIn = async (p, name, email) => {
-  await p.getByRole("button", { name: "Sign in with Google" }).click();
-  await p.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
-  await p.getByText("Add new account").click();
-  await p.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
-  await p.locator("#display-name-input").fill(name);
-  await p.locator("#email-input").fill(email);
-  await p.getByRole("button", { name: /sign in with/i }).click();
-  await p.waitForURL(URL_ + "**", T);
-};
 const context = await browser.newContext({ viewport: { width: 375, height: 740 } });
 context.setDefaultTimeout(8000);
 const p = await context.newPage();
