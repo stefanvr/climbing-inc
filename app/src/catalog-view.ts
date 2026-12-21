@@ -1,5 +1,6 @@
 // The Catalog views (scenarios/catalog.md). Pure DOM functions: the data comes in as arguments.
 // Markup and labels follow the proof of concept (app/app.js, "catalog views").
+import { EXERCISE_TYPE_ORDER, exercisesOfType } from "./catalog";
 import type { Drill, Exercise, FitnessCatalog, SideQuestSet, Skill, TrainingCatalog } from "./catalog";
 
 type El = HTMLElement;
@@ -19,7 +20,6 @@ const SKILL_TYPE: Record<string, string> = { feet: "FEET", body: "BODY", move: "
 const LEVEL: Record<string, string> = { beginner: "Beginner · up to 5b", intermediate: "Intermediate · 5c–6b", advanced: "Advanced · 6b+" };
 const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];
 const EXERCISE_TYPE: Record<string, string> = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
-const EXERCISE_TYPE_ORDER = ["warmup", "core", "mobility", "strength", "balance"];
 const UNIT_CARD: Record<string, string> = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
 const SIDE_CARD: Record<string, string> = { leg: "per leg", hand: "per hand" };
 
@@ -55,7 +55,22 @@ export function renderTraining(catalog: TrainingCatalog): El[] {
   return sorted.map((s) => skillCard(s, drills));
 }
 
-function exerciseCard(e: Exercise): El {
+// The picture of a card: a wide button under the text. A click opens it at full size in a dialog; a click on it or Escape closes it (C32).
+function pictureBlock(e: Exercise, url: string): El {
+  const alt = e.picture!.alt;
+  const full = el("img", { alt, src: url });
+  const dialog = el("dialog", { class: "pic-full", "aria-label": alt }, [full]) as HTMLDialogElement;
+  const button = el("button", { type: "button", class: "pic", "aria-label": "Open picture full size: " + alt }, [el("img", { alt, src: url })]);
+  const close = (): void => dialog.close();
+  dialog.addEventListener("click", close);
+  dialog.addEventListener("close", () => { dialog.remove(); button.focus(); });
+  button.addEventListener("click", () => { document.body.append(dialog); dialog.showModal(); });
+  const kids: El[] = [button];
+  if (e.picture!.caption) kids.push(el("figcaption", {}, [e.picture!.caption]));
+  return el("figure", { class: "pic-fig" }, kids);
+}
+
+function exerciseCard(e: Exercise, pictureUrl: (id: string) => string): El {
   const meta: (El | string)[] = [EXERCISE_TYPE[e.type]];
   if (e.draft) meta.push(" · ", el("span", { class: "draft" }, ["Draft"]));
   const kids: (El | string)[] = [el("h3", {}, [e.title]), el("p", { class: "meta" }, meta)];
@@ -63,10 +78,15 @@ function exerciseCard(e: Exercise): El {
   if (e.look_at?.length) kids.push(el("h4", {}, ["Look at"]), items(e.look_at));
   if (e.common_errors?.length) kids.push(el("h4", {}, ["Common errors"]), items(e.common_errors));
   if (e.stop) kids.push(line("Stop", e.stop));
+  if (e.coaching_note) kids.push(line("Coaching note", e.coaching_note));
+  if (e.safety_note) kids.push(line("Safety note", e.safety_note));
   if (e.suggested_dose) kids.push(line("Suggested dose", e.suggested_dose));
   // No unit: no line (C7).
   const units = ([] as string[]).concat(e.unit ?? []);
   if (units.length) kids.push(line("Log unit", units.map((u) => UNIT_CARD[u]).join(", ") + (e.per_side ? " " + SIDE_CARD[e.per_side] : "")));
+  // Content gaps of a warm-up exercise (C29).
+  if (e.content_gaps?.length) kids.push(el("div", { class: "gaps" }, [el("span", { class: "label" }, ["Content gaps"]), items(e.content_gaps)]));
+  if (e.picture) kids.push(pictureBlock(e, pictureUrl(e.id)));
   return el("article", { class: "ex", id: "ex-" + e.id }, kids);
 }
 
@@ -82,27 +102,39 @@ function sideQuestCard(sq: SideQuestSet, exercises: Record<string, Exercise>): E
   return el("li", { class: "lcard" }, kids);
 }
 
-// A section of Fitness folds open and closed (C23). It starts closed; nothing saves its state.
-function fold(title: string, body: El[]): El {
-  return el("details", { class: "fold" }, [el("summary", {}, [el("h2", {}, [title])]), ...body]);
-}
+const defaultPictureUrl = (id: string): string => `pictures/${id}.webp`;
 
-// Cards follow the side quest ladders: the sets in data order, each set's steps in order. An exercise on
-// no ladder (a levels set has no steps) comes after them, in data order (C25).
-function ladderOrder(catalog: FitnessCatalog): Exercise[] {
-  const rank = new Map<string, number>();
-  for (const sq of catalog.side_quest_sets) for (const id of sq.steps ?? []) if (!rank.has(id)) rank.set(id, rank.size);
-  const key = (e: Exercise): number => rank.get(e.id) ?? rank.size;
-  return catalog.exercises.map((e, i) => ({ e, i })).sort((a, b) => key(a.e) - key(b.e) || a.i - b.i).map((x) => x.e);
-}
-
-export function renderFitness(catalog: FitnessCatalog): El[] {
+// The Fitness view (C6): intro, ladders, exercise filter, the cards of the chosen type, footer. The view brings its own h1,
+// the hero title (C27). Nothing is saved: the chip state lives in this view only (C30). `pictureUrl` gives the file of a picture.
+export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) => string = defaultPictureUrl): El[] {
   const exercises = byId(catalog.exercises);
-  const ordered = ladderOrder(catalog);
-  const out: El[] = [fold("Side quests", [el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises)))])];
+  const howto = items(catalog.how_to_use);
+  howto.className = "howto";
+  const intro = el("header", { class: "intro" }, [
+    el("p", { class: "eyebrow" }, [catalog.hero.eyebrow]),
+    el("h1", { class: "hero-title" }, [catalog.hero.title]),
+    el("p", { class: "tagline" }, [catalog.hero.tagline]),
+    howto,
+  ]);
+  const list = el("div", { class: "ex-list" });
+  const chips = el("div", { class: "chips types", role: "group", "aria-label": "Exercise type" });
+  const show = (type: string): void => {
+    for (const b of chips.children) b.setAttribute("aria-pressed", String(b.getAttribute("data-type") === type));
+    list.replaceChildren(...exercisesOfType(catalog, type).map((e) => exerciseCard(e, pictureUrl)));
+  };
   for (const t of EXERCISE_TYPE_ORDER) {
-    const list = ordered.filter((e) => e.type === t);
-    if (list.length) out.push(fold(EXERCISE_TYPE[t], list.map(exerciseCard)));
+    const b = el("button", { type: "button", class: "chip", "data-type": t, "aria-pressed": "false" }, [EXERCISE_TYPE[t]]);
+    b.addEventListener("click", () => show(t));
+    chips.append(b);
   }
-  return out;
+  show(EXERCISE_TYPE_ORDER[0]);
+  return [
+    intro,
+    el("h2", {}, ["Progression ladders"]),
+    el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises))),
+    el("h2", {}, ["Exercise entries"]),
+    chips,
+    list,
+    el("p", { class: "foot" }, [catalog.footer]),
+  ];
 }

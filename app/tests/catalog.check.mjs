@@ -1,8 +1,8 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C23-C26 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -75,9 +75,11 @@ const TYPE_ORDER = ["warmup", "core", "mobility", "strength", "balance"];
 const TYPE_LABEL = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
 const UNIT = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
 const unitsOf = (e) => (Array.isArray(e.unit) ? e.unit : [e.unit]).map((u) => UNIT[u]).join(", ");
-// Sections of Fitness (C6, C23): they start closed; the check opens them all to read the cards.
-const SECTIONS = ["Side quests", ...TYPE_ORDER.filter((t) => fitness.exercises.some((e) => e.type === t)).map((t) => TYPE_LABEL[t])];
-const openAll = () => page.evaluate(() => document.querySelectorAll("#app details.fold").forEach((d) => { d.open = true; }));
+// Parts of the Fitness view (C6): the intro, the ladders, the exercise filter, the cards of the chosen type, the footer.
+const chipOf = (label) => page.locator("#app .chips.types button.chip", { hasText: new RegExp("^" + label + "$") });
+const pressChip = async (label) => { await chipOf(label).click(); await page.locator(`#app .chips.types button.chip[aria-pressed="true"]`).filter({ hasText: label }).waitFor(T); };
+const shownIds = () => page.locator("#app article.ex").evaluateAll((as) => as.map((a) => a.id.replace("ex-", "")));
+const DRAFTS = ["balance-board", "dead-bug", "hollow-hold", "incline-push-ups", "lower-incline-push-ups", "floor-push-ups", "slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping"];
 const SIDE = { leg: "per leg", hand: "per hand" };
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 
@@ -156,23 +158,22 @@ await check("C5", "a drill shows title and short description; opened, it shows t
   await dr.locator(".dr-desc").waitFor({ state: "hidden", ...T });
 });
 
-await check("C6", "Fitness shows the sections Side quests, Warm-up, Core, Mobility, Strength, Balance in order, with one card per set or exercise", async () => {
+await check("C6", "Fitness shows the intro, the ladders, the exercise filter, the cards of one type and the footer, in this order, with no fold", async () => {
   await open("#fitness");
-  await openAll();
-  const secs = await page.locator("#app > details.fold").evaluateAll((ds) => ds.map((d) => ({ title: d.querySelector(":scope > summary > h2").textContent, ids: [...d.querySelectorAll("article.ex")].map((a) => a.id), sets: d.querySelectorAll("li.lcard").length })));
-  if (JSON.stringify(secs.map((x) => x.title)) !== JSON.stringify(SECTIONS)) throw new Error(`sections: ${secs.map((x) => x.title)}`);
-  // C6 compares the card sets; the order is C25.
-  const wantIds = (label) => fitness.exercises.filter((e) => TYPE_LABEL[e.type] === label).map((e) => "ex-" + e.id).sort();
-  for (const x of secs.slice(1)) if (JSON.stringify([...x.ids].sort()) !== JSON.stringify(wantIds(x.title))) throw new Error(`${x.title}: ${x.ids.length} cards`);
-  if (secs[0].sets !== fitness.side_quest_sets.length || secs[0].ids.length) throw new Error(`Side quests: ${secs[0].sets} sets, ${secs[0].ids.length} exercise cards`);
-  if (await page.locator("article.ex").count() !== fitness.exercises.length) throw new Error("exercise cards do not match the data");
+  const parts = await page.evaluate(() => [...document.getElementById("app").children].map((e) => e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/).join(".") : "")));
+  const want = ["header.intro", "h2", "ul.lgrid", "h2", "div.chips.types", "div.ex-list", "p.foot"];
+  if (JSON.stringify(parts) !== JSON.stringify(want)) throw new Error(`parts: ${parts}`);
+  if (await page.locator("#app details").count()) throw new Error("a fold exists");
+  if (await page.locator("li.lcard").count() !== fitness.side_quest_sets.length) throw new Error("ladder cards do not match the data");
+  const rank = await page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return [top("header.intro"), top("ul.lgrid"), top(".chips.types"), top("article.ex"), top("p.foot")]; });
+  if (rank.some((v, i) => i && v <= rank[i - 1])) throw new Error(`vertical order: ${rank}`);
 });
 
-await check("C7", "an exercise card shows title, type, How, Look at, Common errors, Stop, the Log unit line and, for warm-up, the dose", async () => {
+await check("C7", "an exercise card shows title, type, How, Look at, Common errors, Stop, the notes, the Log unit line and, for warm-up, the dose", async () => {
   await open("#fitness");
-  await openAll();
   let units = 0, none = 0, sides = 0, doses = 0, several = 0;
   for (const e of fitness.exercises) {
+    await pressChip(TYPE_LABEL[e.type]);
     const card = page.locator("#ex-" + e.id);
     const text = norm(await card.innerText());
     const need = [e.title, TYPE_LABEL[e.type]];
@@ -180,6 +181,7 @@ await check("C7", "an exercise card shows title, type, How, Look at, Common erro
     if (e.look_at?.length) need.push("Look at", ...e.look_at);
     if (e.common_errors?.length) need.push("Common errors", ...e.common_errors);
     if (e.stop) need.push("Stop: " + e.stop);
+    need.push("Coaching note: " + e.coaching_note, "Safety note: " + e.safety_note);
     for (const n of need) if (!text.includes(norm(n))) throw new Error(`${e.id}: missing "${n}"`);
     const unitLine = e.unit ? `Log unit: ${unitsOf(e)}${e.per_side ? " " + SIDE[e.per_side] : ""}` : null;
     if (unitLine) { units++; if (Array.isArray(e.unit) && e.unit.length > 1) several++; if (e.per_side) sides++; if (!text.includes(unitLine)) throw new Error(`${e.id}: missing "${unitLine}"`); }
@@ -193,7 +195,6 @@ await check("C7", "an exercise card shows title, type, How, Look at, Common erro
 
 await check("C9", "a ladder card shows the set title and its exercises in order, on a line of points, with no done or current step", async () => {
   await open("#fitness");
-  await openAll();
   const ladders = fitness.side_quest_sets.filter((s) => s.form === "ladder");
   if (!ladders.length) throw new Error("no ladder in the data");
   const cards = await page.locator("li.lcard").evaluateAll((cs) => cs.map((c) => ({
@@ -216,6 +217,7 @@ await check("C9", "a ladder card shows the set title and its exercises in order,
 await check("C10", "a levels set shows its exercises in the groups beginner, intermediate, advanced (fixture, the data has no such set)", async () => {
   const p = await bundlePage();
   const fx = {
+    hero: { eyebrow: "e", title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f",
     exercises: [
       { id: "a", title: "Alpha", type: "core", how: "x" },
       { id: "b", title: "Bravo", type: "core", how: "x" },
@@ -233,54 +235,33 @@ await check("C10", "a levels set shows its exercises in the groups beginner, int
   await p.close();
 });
 
-await check("C13", "Fitness fold headings are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
+await check("C13", "the Fitness headings (Progression ladders, Exercise entries) are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
   await open("#fitness");
   const muted = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--muted)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
-  const st = await page.evaluate(() => [...document.querySelectorAll("#app > details.fold > summary > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));
-  if (st.length !== SECTIONS.length) throw new Error(`headings: ${st.length}`);
+  const st = await page.evaluate(() => [...document.querySelectorAll("#app > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));
+  if (JSON.stringify(st.map((h) => h.t)) !== JSON.stringify(["Progression ladders", "Exercise entries"])) throw new Error(`headings: ${JSON.stringify(st)}`);
   for (const h of st) if (h.fs !== "16px" || h.tt !== "uppercase" || h.color !== muted || h.bt !== "0px") throw new Error(JSON.stringify(h));
-  const t = await page.evaluate(() => { const c = getComputedStyle(document.querySelector("h1.view-title")); return [c.borderTopWidth, c.paddingTop]; });
+  const t = await page.evaluate(() => { const c = getComputedStyle(document.querySelector("#app h1")); return [c.borderTopWidth, c.paddingTop]; });
   if (t.join() !== "0px,0px") throw new Error(`view title border and padding above: ${t}`);
 });
 
-await check("C23", "every Fitness section starts closed; a tap on its heading opens it and shows its cards, another tap closes it; several may be open; the state is not saved", async () => {
-  await open("#fitness");
-  const sums = page.locator("#app > details.fold > summary");
-  const n = await sums.count();
-  if (n !== SECTIONS.length) throw new Error(`sections: ${n}`);
-  const states = () => page.locator("#app > details.fold").evaluateAll((ds) => ds.map((d) => d.open));
-  if ((await states()).some(Boolean)) throw new Error("a section is open at the start");
-  const body = (i) => page.locator("#app > details.fold").nth(i).locator("article.ex, li.lcard").first();
-  for (let i = 0; i < n; i++) if (await body(i).isVisible()) throw new Error(`${SECTIONS[i]}: cards visible while closed`);
-  await sums.nth(0).click();
-  await body(0).waitFor({ state: "visible", ...T });
-  await sums.nth(2).click();
-  await body(2).waitFor({ state: "visible", ...T });
-  if (JSON.stringify(await states()) !== JSON.stringify(SECTIONS.map((_, i) => i === 0 || i === 2))) throw new Error(`two sections open: ${await states()}`);
-  await sums.nth(0).click();
-  await body(0).waitFor({ state: "hidden", ...T });
-  if (JSON.stringify(await states()) !== JSON.stringify(SECTIONS.map((_, i) => i === 2))) throw new Error(`after close: ${await states()}`);
-  await page.reload();
-  await page.getByRole("heading", { level: 1 }).first().waitFor(T);
-  if ((await states()).some(Boolean)) throw new Error("the open state was kept after a reload");
-});
-
 // Draft tag (C24).
-await check("C24", "exactly the three slackline exercises show the muted tag Draft beside the type; no How text starts with Draft", async () => {
-  const DRAFTS = ["slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping"];
-  const flagged = fitness.exercises.filter((e) => e.draft === true).map((e) => e.id);
-  if (JSON.stringify(flagged) !== JSON.stringify(DRAFTS)) throw new Error(`data draft flags: ${flagged}`);
+await check("C24", "the nine exercises with the property draft show the muted tag Draft beside the type; no How text starts with Draft", async () => {
+  const flagged = fitness.exercises.filter((e) => e.draft === true).map((e) => e.id).sort();
+  if (JSON.stringify(flagged) !== JSON.stringify([...DRAFTS].sort())) throw new Error(`data draft flags: ${flagged}`);
   for (const e of fitness.exercises) if (e.how?.startsWith("Draft")) throw new Error(`${e.id}: How starts with Draft`);
   await open("#fitness");
-  await openAll();
-  const cards = await page.locator("article.ex").evaluateAll((as) => as.map((a) => ({ id: a.id, meta: a.querySelector(".meta").textContent, tag: [...a.querySelectorAll(".meta .draft")].map((t) => t.textContent), color: a.querySelector(".meta .draft") ? getComputedStyle(a.querySelector(".meta .draft")).color : null, base: getComputedStyle(a.querySelector(".meta")).color })));
-  const tagged = cards.filter((c) => c.tag.length).map((c) => c.id.replace("ex-", ""));
-  if (JSON.stringify(tagged) !== JSON.stringify(DRAFTS)) throw new Error(`tagged cards: ${tagged}`);
-  for (const c of cards) {
-    const e = exById[c.id.replace("ex-", "")];
-    if (e.draft) { if (c.meta !== TYPE_LABEL[e.type] + " · Draft" || c.tag[0] !== "Draft") throw new Error(`${c.id}: meta "${c.meta}"`); }
-    else if (c.meta !== TYPE_LABEL[e.type]) throw new Error(`${c.id}: meta "${c.meta}"`);
+  const tagged = [];
+  for (const t of TYPE_ORDER) {
+    await pressChip(TYPE_LABEL[t]);
+    const cards = await page.locator("article.ex").evaluateAll((as) => as.map((a) => ({ id: a.id, meta: a.querySelector(".meta").textContent, tag: [...a.querySelectorAll(".meta .draft")].map((x) => x.textContent) })));
+    for (const c of cards) {
+      const e = exById[c.id.replace("ex-", "")];
+      if (e.draft) { tagged.push(e.id); if (c.meta !== TYPE_LABEL[e.type] + " · Draft" || c.tag[0] !== "Draft") throw new Error(`${c.id}: meta "${c.meta}"`); }
+      else if (c.meta !== TYPE_LABEL[e.type] || c.tag.length) throw new Error(`${c.id}: meta "${c.meta}"`);
+    }
   }
+  if (JSON.stringify(tagged.sort()) !== JSON.stringify([...DRAFTS].sort())) throw new Error(`tagged cards: ${tagged}`);
 });
 
 // Order of the cards (C25): the literal order of today's data, from the side quest ladders.
@@ -292,20 +273,168 @@ await check("C25", "cards follow the side quest ladders, then the exercises on n
     Balance: ["balance-board", "balance-board-squat", "slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping", "one-leg-while-brushing-teeth"],
   };
   await open("#fitness");
-  await openAll();
-  const secs = await page.locator("#app > details.fold").evaluateAll((ds) => Object.fromEntries(ds.map((d) => [d.querySelector(":scope > summary > h2").textContent, [...d.querySelectorAll("article.ex")].map((a) => a.id.replace("ex-", ""))])));
-  for (const [k, want] of Object.entries(WANT)) if (JSON.stringify(secs[k]) !== JSON.stringify(want)) throw new Error(`${k}: ${secs[k]}`);
+  for (const [k, want] of Object.entries(WANT)) { await pressChip(k); const got = await shownIds(); if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${k}: ${got}`); }
   const warm = fitness.exercises.filter((e) => e.type === "warmup").map((e) => e.id);
-  if (!warm.length || JSON.stringify(secs["Warm-up"]) !== JSON.stringify(warm)) throw new Error(`Warm-up: ${secs["Warm-up"]}`);
+  await pressChip("Warm-up");
+  const got = await shownIds();
+  if (!warm.length || JSON.stringify(got) !== JSON.stringify(warm)) throw new Error(`Warm-up: ${got}`);
   // A set with form levels has no steps: it must not crash; its exercises count as on no ladder.
   const p = await bundlePage();
   const ids = await p.evaluate(() => {
     const ex = (id) => ({ id, title: id, type: "core" });
-    const out = window.CatalogView.renderFitness({ exercises: [ex("a"), ex("b"), ex("c")], side_quest_sets: [{ id: "l", title: "L", form: "levels", levels: { beginner: ["b"], intermediate: [], advanced: [] } }, { id: "s", title: "S", form: "ladder", steps: ["c", "a"] }] });
-    return [...out[1].querySelectorAll("article.ex")].map((a) => a.id);
+    const out = window.CatalogView.renderFitness({ hero: { eyebrow: "e", title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex("a"), ex("b"), ex("c")], side_quest_sets: [{ id: "l", title: "L", form: "levels", levels: { beginner: ["b"], intermediate: [], advanced: [] } }, { id: "s", title: "S", form: "ladder", steps: ["c", "a"] }] });
+    document.getElementById("m").append(...out);
+    [...document.querySelectorAll(".chips.types button")].find((b) => b.textContent === "Core").click();
+    return [...document.querySelectorAll("article.ex")].map((a) => a.id);
   });
   if (JSON.stringify(ids) !== JSON.stringify(["ex-c", "ex-a", "ex-b"])) throw new Error(`fixture order: ${ids}`);
   await p.close();
+});
+
+// The v2 parts of Fitness (C27-C33).
+await check("C27", "the intro shows the eyebrow, the title as the visible heading of the view, the tagline and one list item per how-to-use point; no tracking notes, no items to resolve; the tab title stays Fitness", async () => {
+  await open("#fitness");
+  const r = await page.evaluate(() => {
+    const i = document.querySelector("#app > header.intro");
+    const h = i.querySelector("h1"); const b = h.getBoundingClientRect();
+    return { kids: [...i.children].map((e) => e.tagName + ":" + e.className), eyebrow: i.querySelector(".eyebrow").textContent, h1: h.textContent, w: b.width, hh: b.height, h1s: document.querySelectorAll("#app h1").length, tag: i.querySelector(".tagline").textContent, items: [...i.querySelectorAll("ul.howto > li")].map((l) => l.textContent), tab: document.title };
+  });
+  if (JSON.stringify(r.kids) !== JSON.stringify(["P:eyebrow", "H1:hero-title", "P:tagline", "UL:howto"])) throw new Error(`intro: ${r.kids}`);
+  if (r.eyebrow !== "Personal training reference" || r.h1 !== "Climbing fitness catalogue" || r.tag !== fitness.hero.tagline) throw new Error(JSON.stringify(r));
+  if (r.w < 100 || r.hh < 20 || r.h1s !== 1) throw new Error(`title not visible or not alone: ${r.w}x${r.hh}, ${r.h1s} h1`);
+  if (JSON.stringify(r.items) !== JSON.stringify(fitness.how_to_use)) throw new Error(`how-to-use: ${r.items}`);
+  if (!r.tab.startsWith("Fitness")) throw new Error(`tab title: ${r.tab}`);
+  const body = norm(await page.locator("#app").innerText());
+  for (const k of ["Log date, exercise variation", "Confirm the exact equipment"]) if (body.includes(k)) throw new Error(`work note shown: ${k}`);
+});
+
+await check("C28", "the footer text of the catalog is the last part of the view, after the cards", async () => {
+  await open("#fitness");
+  const r = await page.evaluate(() => { const a = document.getElementById("app"); const last = a.lastElementChild; const card = [...document.querySelectorAll("article.ex")].pop(); return { text: last.textContent, cls: last.className, after: !!(card.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+  if (r.text !== fitness.footer || r.cls !== "foot" || !r.after) throw new Error(JSON.stringify(r));
+});
+
+await check("C29", "a warm-up card lists its content gaps in the amber warn style under the label Content gaps; no other card has a list; the intro has none", async () => {
+  await open("#fitness");
+  const warnColor = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--warn)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
+  for (const e of fitness.exercises.filter((x) => x.type === "warmup")) {
+    const g = page.locator(`#ex-${e.id} .gaps`);
+    if (await g.count() !== 1) throw new Error(`${e.id}: gap blocks ${await g.count()}`);
+    const r = await g.evaluate((n) => ({ label: n.querySelector(".label").textContent, items: [...n.querySelectorAll("li")].map((l) => l.textContent), color: getComputedStyle(n.querySelector("li")).color, shadow: getComputedStyle(n).boxShadow }));
+    if (r.label !== "Content gaps:" && r.label !== "Content gaps") throw new Error(`${e.id}: label ${r.label}`);
+    if (JSON.stringify(r.items) !== JSON.stringify(e.content_gaps)) throw new Error(`${e.id}: items ${r.items}`);
+    if (r.color !== warnColor || !r.shadow.includes(warnColor)) throw new Error(`${e.id}: not amber: ${r.color} ${r.shadow}`);
+  }
+  for (const t of TYPE_ORDER.slice(1)) { await pressChip(TYPE_LABEL[t]); if (await page.locator("article.ex .gaps").count()) throw new Error(`${t}: a card has gaps`); }
+  if (await page.locator("header.intro .gaps").count()) throw new Error("gaps in the intro");
+  const p = await bundlePage();
+  const n = await p.evaluate(() => {
+    const ex = { id: "w", title: "W", type: "warmup", suggested_dose: "1" };
+    document.getElementById("m").append(...window.CatalogView.renderFitness({ hero: { eyebrow: "e", title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex], side_quest_sets: [] }));
+    return document.querySelectorAll(".gaps").length;
+  });
+  if (n !== 0) throw new Error("a card without gaps shows a list");
+  await p.close();
+});
+
+await check("C30", "the exercise filter sits between the ladders and the cards under a heading, has one chip per type, Warm-up is pressed first, one chip stays pressed, no all-types chip, the state is not saved", async () => {
+  await open("#fitness");
+  const chips = () => page.locator("#app .chips.types button.chip").evaluateAll((bs) => bs.map((b) => [b.textContent, b.getAttribute("aria-pressed")]));
+  const want = (on) => TYPE_ORDER.map((t) => [TYPE_LABEL[t], TYPE_LABEL[t] === on ? "true" : "false"]);
+  if (JSON.stringify(await chips()) !== JSON.stringify(want("Warm-up"))) throw new Error(`chips: ${JSON.stringify(await chips())}`);
+  const types = async () => [...new Set(await page.locator("article.ex .meta").evaluateAll((ms) => ms.map((m) => m.textContent.split(" · ")[0])))];
+  if (JSON.stringify(await types()) !== JSON.stringify(["Warm-up"])) throw new Error(`cards: ${await types()}`);
+  if (await page.locator("#app > details, article.ex details").count()) throw new Error("a card is folded");
+  await pressChip("Mobility");
+  if (JSON.stringify(await chips()) !== JSON.stringify(want("Mobility"))) throw new Error(`after press: ${JSON.stringify(await chips())}`);
+  if (JSON.stringify(await types()) !== JSON.stringify(["Mobility"])) throw new Error(`cards after press: ${await types()}`);
+  await chipOf("Mobility").click();
+  if (JSON.stringify(await chips()) !== JSON.stringify(want("Mobility"))) throw new Error("a second press on the pressed chip unpressed it");
+  await chipOf("Core").focus();
+  await page.keyboard.press("Enter");
+  await page.locator('#app .chips.types button.chip[aria-pressed="true"]').filter({ hasText: "Core" }).waitFor(T);
+  await page.reload();
+  await page.getByRole("heading", { level: 1 }).first().waitFor(T);
+  if (JSON.stringify(await chips()) !== JSON.stringify(want("Warm-up"))) throw new Error("the state was kept after a reload");
+});
+
+await check("C31", "every card shows the coaching note under Coaching note and the safety note under Safety note, in the style of Stop", async () => {
+  await open("#fitness");
+  for (const t of TYPE_ORDER) {
+    await pressChip(TYPE_LABEL[t]);
+    const cards = await page.locator("article.ex").evaluateAll((as) => as.map((a) => {
+      const lab = (txt) => [...a.querySelectorAll("p")].find((p) => p.querySelector(":scope > .label")?.textContent === txt + ":");
+      const st = lab("Stop"), sf = lab("Safety note"), co = lab("Coaching note");
+      const css = (p) => p ? { cls: p.className, color: getComputedStyle(p).color, fs: getComputedStyle(p).fontSize, lab: getComputedStyle(p.querySelector(".label")).color } : null;
+      return { id: a.id.replace("ex-", ""), co: co?.textContent, sf: sf?.textContent, st: css(st), sfc: css(sf) };
+    }));
+    for (const c of cards) {
+      const e = exById[c.id];
+      if (c.co !== "Coaching note: " + e.coaching_note) throw new Error(`${c.id}: coaching note "${c.co}"`);
+      if (c.sf !== "Safety note: " + e.safety_note) throw new Error(`${c.id}: safety note "${c.sf}"`);
+      if (c.st && JSON.stringify(c.st) !== JSON.stringify(c.sfc)) throw new Error(`${c.id}: safety note style ${JSON.stringify(c.sfc)} differs from Stop ${JSON.stringify(c.st)}`);
+    }
+  }
+});
+
+await check("C32", "a card with a picture loads the file with the card, gives it the alt text and the caption; a click opens it full size; a click on it or Escape closes it; no picture on other cards", async () => {
+  await open("#fitness");
+  const withPic = fitness.exercises.filter((e) => e.picture);
+  let seen = 0;
+  for (const t of TYPE_ORDER) {
+    await pressChip(TYPE_LABEL[t]);
+    for (const id of await shownIds()) {
+      const e = exById[id];
+      const imgs = page.locator(`#ex-${id} img`);
+      if (!e.picture) { if (await imgs.count()) throw new Error(`${id}: picture without data`); continue; }
+      seen++;
+      await imgs.evaluate((i) => i.complete ? null : new Promise((res) => { i.addEventListener("load", res); i.addEventListener("error", res); }));
+      const r = await imgs.evaluate((i) => ({ alt: i.alt, src: i.getAttribute("src"), loaded: i.complete && i.naturalWidth > 0, w: i.getBoundingClientRect().width, cw: i.closest("article").getBoundingClientRect().width, lazy: i.loading, nat: i.naturalWidth }));
+      if (r.alt !== e.picture.alt) throw new Error(`${id}: alt "${r.alt}"`);
+      if (!/\.webp(\?|$)/.test(r.src) || r.lazy === "lazy") throw new Error(`${id}: src ${r.src}, loading ${r.lazy}`);
+      if (!r.loaded) throw new Error(`${id}: picture not loaded`);
+      if (r.w > r.cw + 0.5) throw new Error(`${id}: picture wider than the card`);
+      const cap = await page.locator(`#ex-${id} figcaption`).allTextContents();
+      if (JSON.stringify(cap) !== JSON.stringify(e.picture.caption ? [e.picture.caption] : [])) throw new Error(`${id}: caption ${cap}`);
+    }
+  }
+  if (seen !== withPic.length) throw new Error(`cards with a picture: ${seen}`);
+  if (await page.locator("dialog[open]").count()) throw new Error("a full size picture is open at the start");
+  // The picture sits under the text: below the Stop line of the card.
+  await pressChip("Core");
+  const under = await page.evaluate(() => { const a = document.getElementById("ex-hollow-hold"); const last = [...a.querySelectorAll("p")].pop(); return a.querySelector("img").getBoundingClientRect().top >= last.getBoundingClientRect().bottom - 1; });
+  if (!under) throw new Error("the picture is not under the text");
+  const open1 = async () => { await page.locator("#ex-hollow-hold img").first().click(); await page.locator("dialog[open] img").waitFor({ state: "visible", ...T }); };
+  await open1();
+  const full = await page.evaluate(() => { const i = document.querySelector("dialog[open] img"); const t = document.querySelector("#ex-hollow-hold img"); return { alt: i.alt, w: i.getBoundingClientRect().width, tw: t.getBoundingClientRect().width }; });
+  if (!full.alt || full.w <= full.tw) throw new Error(`full size picture: ${JSON.stringify(full)}`);
+  await page.locator("dialog[open] img").click();
+  await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
+  await open1();
+  await page.keyboard.press("Escape");
+  await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
+  // Keyboard access: the picture is a button; Enter opens it.
+  await page.locator("#ex-hollow-hold button.pic").focus();
+  await page.keyboard.press("Enter");
+  await page.locator("dialog[open] img").waitFor({ state: "visible", ...T });
+  await page.keyboard.press("Escape");
+  await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
+  const focus = await page.evaluate(() => document.activeElement?.className);
+  if (focus !== "pic") throw new Error(`focus after closing: ${focus}`);
+});
+
+await check("C34", "the build precaches the WebP file of every picture, so the pictures show offline", async () => {
+  const sw = await (await page.request.get(new URL("sw.js", URL_).href)).text();
+  for (const e of fitness.exercises.filter((x) => x.picture)) {
+    if (!new RegExp(`assets/${e.id}-[\\w-]+\\.webp`).test(sw)) throw new Error(`${e.id}: not in the precache list of sw.js`);
+  }
+});
+
+await check("C33", "Fitness shows no tracking notes and no items to resolve, and the data holds neither", async () => {
+  for (const k of ["tracking_notes", "editorial_items"]) if (k in fitness) throw new Error(`data holds ${k}`);
+  await open("#fitness");
+  const t = norm(await page.locator("#app").innerText());
+  if (/tracking notes|items to resolve/i.test(t)) throw new Error("the view names them");
 });
 
 // Gyms (C14-C21). The expected order uses the same name rule as the view: case-insensitive.

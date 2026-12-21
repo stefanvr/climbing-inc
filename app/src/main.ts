@@ -33,6 +33,9 @@ import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "fire
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
 import gymList from "../../data/catalog/gyms.json";
+// The exercise pictures (data/catalog/pictures/<exercise-id>.webp) are served read-only as hashed files of the build (C32).
+const pictureUrls = import.meta.glob("../../data/catalog/pictures/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const pictureUrl = (id: string): string => pictureUrls[`../../data/catalog/pictures/${id}.webp`];
 import { startUpdates } from "./update";
 
 startUpdates();
@@ -339,7 +342,8 @@ function viewEmpty(label: string): El[] {
 // The catalog data is bundled into the build (scenarios/catalog.md). The Basecamp and Plan records come from Firestore. Other views are empty for now.
 function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
-  if (route === "fitness") return [el("h1", { class: "view-title" }, ["Fitness"]), ...renderFitness(fitnessCatalog as FitnessCatalog)];
+  // Fitness brings its own h1, the hero title (C27); the name Fitness stays in the tab title.
+  if (route === "fitness") return renderFitness(fitnessCatalog as FitnessCatalog, pictureUrl);
   if (route === "setup") return [el("h1", { class: "view-title" }, ["Setup"]), ...recordView("setup")];
   if (route === "strategy") return [el("h1", { class: "view-title" }, ["Strategy"]), ...planView()];
   if (route === "program") return [el("h1", { class: "view-title" }, ["Program"]), ...programView()];

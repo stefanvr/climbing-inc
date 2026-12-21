@@ -100,6 +100,9 @@ asks for dark) hold for all three views. The check is
   the full version; start tucked, as the text says." An exercise without a
   picture shows none. The picture is wide, under the text, up to the card width.
   `locked`
+- **C34** Given a production build. Then the service worker precaches the WebP
+  file of every exercise picture with the app, so the pictures show offline.
+  `locked`
 - **C33** Given Fitness. When it shows, then it shows no tracking notes and no
   items to resolve, and the data holds neither.
 

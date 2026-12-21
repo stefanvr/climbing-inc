@@ -80,8 +80,8 @@ for (const scheme of ["light", "dark"]) {
     must(rule && rule.top.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-left") && rule.margin.includes("env(safe-area-inset-right"), `safe-area rule: ${JSON.stringify(rule)}`);
   });
 
-  await check("L3", "the view title is hidden from view: no space, still read by a screen reader", async () => {
-    for (const h of ["#training", "#fitness", "#location"]) {
+  await check("L3", "the view title is hidden from view: no space, still read by a screen reader; Fitness is the exception and shows its hero title as a visible h1 (C27)", async () => {
+    for (const h of ["#training", "#location"]) {
       await open(h);
       const s = await app.evaluate(() => {
         const e = document.querySelector("h1.view-title"); const c = getComputedStyle(e); const r = e.getBoundingClientRect();
@@ -89,8 +89,11 @@ for (const scheme of ["light", "dark"]) {
       });
       must(s.display !== "none" && s.visibility === "visible" && s.position === "absolute" && s.w <= 1 && s.h <= 1 && s.text.length > 0, `${h}: ${JSON.stringify(s)}`);
     }
-    const f = await cs(fx, "h1.view-title", ["position"]);
-    must(f.position === "absolute", `fixture: ${JSON.stringify(f)}`);
+    await open("#fitness");
+    const f = await app.evaluate(() => { const hs = document.querySelectorAll("#app h1"); const e = hs[0]; const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { n: hs.length, cls: e.className, text: e.textContent, position: c.position, w: r.width, h: r.height }; });
+    must(f.n === 1 && f.cls === "hero-title" && f.text === "Climbing fitness catalogue" && f.position !== "absolute" && f.w > 100 && f.h > 20, `fitness h1: ${JSON.stringify(f)}`);
+    const fx1 = await cs(fx, "h1.view-title", ["position"]);
+    must(fx1.position === "absolute", `fixture: ${JSON.stringify(fx1)}`);
   });
 
   await check("L4", "inputs and unpressed chips have a 1px inset ring in --muted", async () => {
@@ -204,6 +207,7 @@ for (const scheme of ["light", "dark"]) {
         const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
         let first = [...document.getElementById("app").children].find((e) => !e.matches("h1.view-title"));
         if (first.matches("details.fold")) first = first.querySelector("summary > h2") ?? first;
+        if (first.matches("header.intro")) first = first.querySelector(".eyebrow") ?? first;
         return { tag: first.tagName.toLowerCase() + (first.className ? "." + first.className : ""), gap: first.getBoundingClientRect().top - bar.bottom };
       });
       seen.push(`${h} ${g.tag}`);

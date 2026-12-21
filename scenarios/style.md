@@ -20,7 +20,7 @@ renders yet.
   are at least the side insets), with a margin at its sides, no border, a radius of
   20px and a shadow. It stays at the top of the window when the page scrolls
   (A18).
-- **L3** Given a view title (`h1.view-title`) of any view. Then it is hidden from view: it takes no space, and a screen reader still reads it. Focus still moves to it when the view changes (A21).
+- **L3** Given a view title (`h1.view-title`) of any view. Then it is hidden from view: it takes no space, and a screen reader still reads it. Focus still moves to it when the view changes (A21). Exception: Fitness shows its hero title as a visible h1, with no `view-title` class (`catalog.md`, C27).
 - **L4** Given an input, a select or a textarea. Then it has no border, a
   radius of 12px, and a 1px inset ring in `--muted`. An unpressed chip and an
   unchecked feel cell have the same ring. The ring shows in both themes.

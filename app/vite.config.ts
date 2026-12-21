@@ -11,7 +11,8 @@ export default defineConfig({
       injectRegister: false,
       // Firebase Hosting serves the sign-in handler under /__/auth/. The
       // service worker must not answer those navigations with index.html.
-      workbox: { navigateFallbackDenylist: [/^\/__\//] },
+      // The exercise pictures (.webp) are precached with the app, so they show offline (C34).
+      workbox: { navigateFallbackDenylist: [/^\/__\//], globPatterns: ["**/*.{js,css,html,webp}"] },
       manifest: {
         name: "climbing-inc",
         short_name: "climbing-inc",
