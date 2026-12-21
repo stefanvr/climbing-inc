@@ -81,6 +81,6 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Measure | One test day in Track: the results of the test values of Program on one date, at most one measure for each date (`concept/04-track/measure.md`). | locked |
 | Seed data | Data in `data/seed` that a seed script writes into the data of the climber, until the live release. It also serves local testing (`concept/05-import.md`). | locked |
 | Classification | The result that the climber picks for an imported top-rope route: os, fl, rp or att (onsight, flash, redpoint, attempt) (`concept/05-import.md`, Result of a route). | locked |
-| Day file | The output of a bookmarklet that logs one day of 8a.nu or TopLogger: `{source, date, rows}`. It is a route source of Import (`concept/05-import.md`, Sources of slice 2). | proposed |
-| Old-app export | The folder `db/` of the old app, with one JSON file for each day, route, session, test and training note. Import reads it from `data/import/oldapp/` (`concept/05-import.md`, Input folders). | proposed |
+| Day file | The output of a bookmarklet that logs one day of 8a.nu or TopLogger: `{source, date, rows}`. It is a route source of Import (`concept/05-import.md`, Sources of slice 2). | locked |
+| Old-app export | The folder `db/` of the old app, with one JSON file for each day, route, session, test and training note. Import reads it from `data/import/oldapp/` (`concept/05-import.md`, Input folders). | locked |
 | Re-test date | A date with a `test` entry of Planning. Today shows the re-test as the activity of that date. | locked |
