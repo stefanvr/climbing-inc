@@ -1,0 +1,37 @@
+{
+ "walls": {
+  "2196": {
+   "name": "Sharmawand",
+   "gym": "IVY Climbing",
+   "chip": "sharma"
+  },
+  "2197": {
+   "name": "1450 Wand",
+   "gym": "IVY Climbing",
+   "chip": "1450"
+  },
+  "2224": {
+   "name": "20m Wand",
+   "gym": "IVY Climbing",
+   "chip": "20m"
+  }
+ },
+ "colours": {
+  "#FFFF00": {
+   "chip": "yellow"
+  },
+  "#FFFFFF": {
+   "chip": "white"
+  }
+ },
+ "crag_slugs": {
+  "ivy-nl": {
+   "name": "IVY Climbing",
+   "slug": "nl-ivy-climbing-sittard"
+  },
+  "neoliet-heerlen": {
+   "name": "Neoliet Heerlen",
+   "slug": "nl-neoliet-heerlen"
+  }
+ }
+}

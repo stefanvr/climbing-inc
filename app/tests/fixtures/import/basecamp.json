@@ -1,0 +1,22 @@
+{
+ "setup": {
+  "base_location_id": "ivy-climbing",
+  "locations": [
+   {
+    "id": "ivy-climbing",
+    "name": "IVY Climbing",
+    "activities": [
+     "climbing"
+    ],
+    "gym": "nl-ivy-climbing-sittard"
+   },
+   {
+    "id": "home",
+    "name": "Home",
+    "activities": [
+     "fitness"
+    ]
+   }
+  ]
+ }
+}

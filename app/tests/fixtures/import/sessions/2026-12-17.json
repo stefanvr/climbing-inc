@@ -1,0 +1,23 @@
+{
+ "additions": [
+  "lead"
+ ],
+ "date": "2026-12-17",
+ "feel": 3,
+ "focus": "Technique",
+ "intensity": "hard",
+ "lead_confidence": 3,
+ "note": null,
+ "planned_additions": [
+  "lead"
+ ],
+ "planned_focus": "Technique",
+ "planned_intensity": "easy",
+ "symptoms": {
+  "ankle": "none",
+  "fatigue": "none",
+  "fingers": "mild",
+  "knee": "none"
+ },
+ "updated": "2026-12-13T16:28:29.443Z"
+}
