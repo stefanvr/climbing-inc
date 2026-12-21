@@ -27,6 +27,11 @@ the Gym list for climbing gyms.
 
 ## Fitness catalog
 
+- Intro: the catalog holds an eyebrow, a title, a tagline (together the
+  hero), a list
+  of how-to-use points and a footer text. `locked`
+- The catalog holds no tracking notes and no items to resolve. They are
+  work notes about the catalog, not catalog content. `locked`
 - Side quest set: the exercises of one side quest. Each side quest has one
   set. Its form is a ladder or levels.
   - Ladder: the exercises in an ordered progression of difficulty.
@@ -42,6 +47,16 @@ the Gym list for climbing gyms.
 - Look at.
 - Common errors.
 - Stop.
+- Coaching note: a short text on how to run the exercise. The note shows on
+  every card, under the label "Coaching note". `locked`
+- Safety note: a short text on the safety of the exercise. The note shows on
+  every card, in the style of Stop, under the label "Safety note". `locked`
+- Picture: an optional picture of right and wrong form. It has an alt text
+  and may have a caption. The picture is a WebP file in the repository.
+  A picture caption shows when the data has one. The file is
+  data/catalog/pictures/<exercise-id>.webp. `locked`
+- Content gaps: an optional list of texts that name what a warm-up exercise
+  still lacks. Only a warm-up exercise has it. `locked`
 - Suggested dose: a warm-up exercise has one; other exercises have none.
 - Unit: what a value of the exercise counts: reps, seconds, kg or edge mm.
   An exercise may log several units. An exercise without a unit has no
@@ -49,17 +64,45 @@ the Gym list for climbing gyms.
 - Per side: a one-sided exercise has one value for each side. The side is
   a leg or a hand. An exercise per side has a unit.
 - Draft: an optional property. A draft exercise is one that the climber
-  still tests. Its card shows the tag "Draft" beside the type. All other
-  catalog data carries no review status.
+  still tests, or one whose text the climber has not yet approved. Its card
+  shows the tag "Draft" beside the type. The exercises balance-board,
+  dead-bug, hollow-hold, incline-push-ups, lower-incline-push-ups and
+  floor-push-ups take the text of Fitness catalog v2 and carry the tag
+  until the climber approves that text. The property
+  draft marks them; the v2 field list draft_fields is not kept. `locked`
+- Review status: only the property Draft and the content gaps of a warm-up
+  exercise carry review status. All other catalog data carries none. The
+  content gaps show on the Fitness view. `locked`
 - The catalog holds no dose except the suggested dose of a warm-up exercise.
-  The dose of a habit or a micro exercise comes with Planning.
-- Fitness view: Fitness shows sections in this order: Side quests, Warm-up,
-  Core, Mobility, Strength, Balance. Warm-up is its own section, apart from
-  the exercise types. Each section folds open and closed. All sections start
-  closed. Inside a section, the exercise cards follow the side quest
-  ladders: the sets in data order, and in each set the exercises in the
-  order of its steps. An exercise on no ladder comes after them, in data
-  order.
+  The dose of a habit or a micro exercise comes with Planning. A suggested
+  dose of Fitness catalog v2 on another exercise stays out of the catalog.
+  `locked`
+- Fitness view: Fitness shows these parts in this order. `locked`
+  1. The intro: the eyebrow "Personal training reference", then the hero
+     title "Climbing fitness catalogue" as the visible heading of the view,
+     then the tagline and the how-to-use list. The view title "Fitness"
+     stays in the browser tab only.
+     The content gaps of a warm-up exercise show on its card, in the amber
+     warn style, not in the intro.
+  2. The side quest ladders, one card per set, in the current drawing: the
+     steps as points on one line.
+  3. The exercise filter: one chip for each type, in the order Warm-up,
+     Core, Mobility, Strength, Balance.
+  4. The exercise cards of the chosen type, all open. Folds do not exist.
+  5. The footer text, at the end of the view.
+
+  The exercise cards follow the side quest ladders: the sets in data order,
+  and in each set the exercises in the order of its steps. An exercise on no
+  ladder comes after them, in data order. One chip is always
+  pressed, and Warm-up is pressed first; there is no chip for all types.
+  `locked`
+- Picture on a card: the card loads the picture with it, and a click on the
+  picture opens it at full size. The picture is wide, under
+  the text, up to the card width. A click on the full size picture or the key
+  Escape closes it. `locked`
+- Visual details: small muted headings above the ladders ("Progression
+  ladders") and above the chips ("Exercise entries"), and the label "Content
+  gaps" of the gap list. `locked`
 
 ## Gym list
 

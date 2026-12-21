@@ -59,7 +59,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Exercise | A fitness exercise with a type, how to do it and when to stop. | locked |
 | Unit | What a value counts: reps, seconds, kg or edge mm. An exercise may log several units. An exercise without a unit has no value. A test value keeps one unit. | locked |
 | Per side | A property of an exercise or a test value with one value for each side, left and right. The side is a leg or a hand. | locked |
-| Draft | An optional property of an exercise that the climber still tests. The exercise card shows it (`concept/01-catalog.md`). | locked |
+| Draft | An optional property of an exercise that the climber still tests, or whose text the climber has not approved. The exercise card shows it (`concept/01-catalog.md`). | locked |
 | Gym list | All known climbing gyms, each with a stable id: its slug (`concept/01-catalog.md`). | locked |
 | Slug | The stable id of a gym in the gym list. | locked |
 | Location (Catalog view) | The Catalog view of known places, with the sub section Gyms. A Basecamp location links to a gym of that view by its slug. | locked |

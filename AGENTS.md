@@ -11,7 +11,8 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
   (the final copy of the experiment). Then the needed material of climber-inc
   moves in. `given`
 - Content is decided when it moves into the app. An exercise may be a draft
-  while the climber tests it. All other app data carries no review status.
+  while the climber tests it. Only the content gaps of a warm-up exercise are a second
+  review mark, next to Draft; all other app data carries no review status.
   `given`
 - More purpose: `open`
 
