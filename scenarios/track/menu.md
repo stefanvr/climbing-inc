@@ -75,7 +75,8 @@
   three gym routes show without a scroll. When the climber chooses Ropes or
   Boulders, a wall, or a maximum grade, then the list shows the gym routes
   that fit all three. The walls and the grades are those of the shown gym
-  routes of the kind. The grades are in grade order: 4a < 4b < 4c < 5a < 5a+ and 5 < 5+ < 6A < 6A+. A
+  routes of the kind. The wall chips of the filter follow the order of the
+  route list. The grades are in grade order: 4a < 4b < 4c < 5a < 5a+ and 5 < 5+ < 6A < 6A+. A
   switch of the kind sets the wall and the grade back to "All" and "Any". The
   control that the climber used keeps the focus (kind, wall, maximum grade,
   gym). When the filters match nothing, the list says "No gym routes match the

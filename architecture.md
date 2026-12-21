@@ -1,0 +1,106 @@
+# Architecture
+
+The design rules of this project. The general guide is
+`~/factory/harness/docs/software-design.md`. A rule here wins over the guide
+for the same concern. Each item has a status: `given`, `proposed`, `open` or
+`locked`.
+
+## Layers of the code
+
+Each area of `app/src/` has up to three modules. `<area>` is the area name.
+
+| module | layer | holds |
+|---|---|---|
+| `<area>.ts` | domain | pure functions and the types of the area: rules, selection, order, error messages. No DOM, no Firebase. |
+| `<area>-store.ts` | adapter | reads and writes Cloud Firestore for the area. Holds no display rule. |
+| `<area>-view.ts` | view | renders DOM from a model and wires the events. Calls the domain and the store. |
+
+- A domain module imports no store module and no view module for code. It
+  imports types from view modules only as departure 1 lists. `proposed`
+- A view calls the domain for every decision that a scenario states: order,
+  selection, filter, default, message. `proposed`
+- Shared modules: `routes.ts` (hash routes, public views), `keep-focus.ts`
+  (focus after a redraw), `date-bar.ts` (shared date), `firebase.ts`
+  (initialisation), `ordered-store.ts` (queue of writes), `signin-error.ts`
+  (sign-in messages), `main.ts` (the shell that assembles the views). `proposed`
+- Not every area has all three modules. An area gets a module when it has
+  content for it. `proposed`
+
+## Checks and layers
+
+A check file is `app/tests/<name>.check.mjs`. The suffix of the name states
+the layer that the file proves. `app/scripts/test-lib.mjs` lists the files and
+marks the ones that start a browser. `AGENTS.md` › Checks says which command
+runs when; this document does not repeat it.
+
+| check | layer | runs in |
+|---|---|---|
+| `<area>-data` | domain: bundles the domain module and calls it | node, no browser |
+| `<area>-rules` | security rules of `app/firestore.rules` | Firestore emulator |
+| `<area>-store` | the store against the real emulator | Firestore emulator |
+| `seed-<name>` | a seed script against the emulator | Firestore emulator |
+| `<area>-view` | one view on a fixture page, with a fake store | Chromium on a bundled page |
+| `<area>`, `app-shell`, `app-update`, `style` | the whole app: `vite preview`, Auth and Firestore emulators | Chromium |
+
+- `-data`, `-rules`, `-store` and `seed-` checks start no browser. They run
+  in `npm run test:fast` and in `npm test`. `proposed`
+- Every check that starts a browser runs only in `npm test`. `proposed`
+- `scripts/check-*.mjs` and `scripts/*-rules.mjs` hold the data rules of the
+  JSON files in `data/`. They run before the build. `proposed`
+- `smoke.check.mjs` and `scripts/live-data.mjs` prove the live site. They are
+  outside `npm test`. `proposed`
+
+## Scenarios and layers
+
+The guide holds the general rule.
+
+- A check names the scenario ID that it proves. `locked`
+- A check runs at the lowest layer that proves the scenario truthfully. A
+  domain decision is checked in a `-data` check, not through the browser.
+  `locked`
+- When a scenario moves down, one wiring check per view stays at the browser
+  layer. It proves that the view calls the domain and shows the result.
+  `locked`
+- Layout, the keyboard, focus and the round trip through the store stay at the
+  browser layer. `proposed`
+
+## Departures
+
+Known places where the code departs from the guide. The user picks a code
+slice later. Each item is `open`. Lines are from the working tree at commit
+`9909430`.
+
+1. Domain types in view modules. Guide rule: the domain owns its types. A
+   check on the domain must bundle a view module.
+   - `plan-view.ts:5-37` holds the Plan types. `plan-logic.ts:4`, `today.ts`
+     and `today-log.ts` import them.
+   - `catalog-view.ts:3-9` holds the catalog types. `plan-logic.ts:3` imports
+     them.
+   - `basecamp-view.ts:3-6` holds `Basecamp` and `Location`. `session.ts:5`
+     imports them.
+   - `gym-view.ts:3` holds `Gym`. `session.ts:6` imports it.
+2. Domain decisions in render code. Guide rule: a decision lives in a pure
+   function. No check can call these without a browser.
+   - `gym-routes-view.ts:78` default kind; `:114-118` wall list, grade
+     order and filter.
+   - `plan-view.ts:87` `warmupDoseOn` (private); `:114` side quests in use;
+     `:136` `dayList` (private); `:228-262` event labels, date order, "this
+     week", drill group in `renderPlanning`.
+   - `basecamp-view.ts:53` newest-first sort; `:70` base-location mark.
+   - `catalog-view.ts:57-60` level sort; `:98` `ladderOrder` (private);
+     `:105` grouping in `renderFitness`.
+   - `today-view.ts:95` Session link for climbing only.
+3. The later-date rule is copied in four views: `session-view.ts:262`,
+   `route-log-view.ts:392`, `training-view.ts:326`, `today-view.ts:323`.
+   Guide rule: one rule, one place.
+4. `app/scripts/days-map.mjs:13` copies `activeItems` of `plan-logic.ts:48`.
+   Guide rule: one rule, one place.
+5. Scenario IDs proven at two layers (the same assertion in a `-data` check
+   and in a view or full check). Guide rule: the lowest truthful layer.
+   - G6, G10, G26
+   - R6, R7, R8, R12, R13, R19
+   - S4, S7, S14, S15, S16, S19
+   - T2, T6, T18, T19, T20, T22, T24, T35, T37, T38, T39, T41, T43
+   - N3, N6, N8, N14
+   - Scenario rules V5 (no horizontal scroll at 375 px) and V6 (dark tokens)
+     run in about 16 places, one per view check.

@@ -36,6 +36,7 @@ writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 - Sign-in: Google sign-in through Firebase Authentication. `locked`
 - Deploy: the director deploys Hosting (`npm run deploy`) and the Firestore rules of `climbing-inc` after a land, when `npm test` passed on the tree of `main`, and reports each deploy. A recorded pass counts for every commit with the same git tree. The director runs a seed that writes live data only after the user approves that run. `locked`
 - Live data: the director may read the live Firestore records and the deployed rules, read-only, to compare them with the repository. `locked`
+- Design: `architecture.md` holds the design rules of this project; the general guide is `~/factory/harness/docs/software-design.md`. `locked`
 - Other constraints: `open`
 
 ## Checks
