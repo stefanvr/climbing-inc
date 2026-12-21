@@ -51,5 +51,22 @@
    "fatigue": "none"
   },
   "note": null
+ },
+ {
+  "date": "2026-12-19",
+  "location": "ivy-climbing",
+  "gym_slug": "nl-ivy-climbing-sittard",
+  "focus": "technique",
+  "intensity": "moderate",
+  "additions": [],
+  "feel": 4,
+  "lead_confidence": null,
+  "symptoms": {
+   "fingers": "none",
+   "ankle": "none",
+   "knee": "none",
+   "fatigue": "none"
+  },
+  "note": null
  }
 ]

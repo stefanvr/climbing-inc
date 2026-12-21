@@ -73,7 +73,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   project waits for the approval of the user.
   `node scripts/seed-measures.mjs <email> [--overwrite]`
 - Import history (I1 to I19, `concept/05-import.md`): turns the v1 inputs of `data/import/v1/` into the seed data
-  `data/seed/track/routes.json` (the 8a.nu and TopLogger routes) and `data/seed/track/sessions.json` (the 3 old-app sessions).
+  `data/seed/track/routes.json` (the 8a.nu and TopLogger routes) and `data/seed/track/sessions.json` (the 4 old-app sessions).
   It stops and writes nothing on a gym that the v1 mapping lacks, and prints a line for each wall or colour that it lacks. Run it again
   after a change of the inputs; `npm test` fails when the committed seed data is stale.
   `node scripts/import-history.mjs`

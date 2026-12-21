@@ -46,7 +46,7 @@ await test("the dev seed writes basecamp, plan, the days, the measures, the rout
   for (const r of routes) eq(got.get(r.id), r, `route ${r.id}`);
   const sessions = json("data/seed/track/sessions.json");
   const gotS = new Map((await db.collection(`climbers/${user.uid}/sessions`).get()).docs.map((d) => [d.id, d.data()]));
-  eq(gotS.size, 3, "sessions");
+  eq(gotS.size, 4, "sessions");
   for (const s of sessions) eq(gotS.get(s.date), s, `session ${s.date}`);
 });
 await test("a second run changes nothing and succeeds", async () => {
