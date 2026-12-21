@@ -26,6 +26,7 @@ const chain = [
   ["session-rules", false],
   ["route-log-rules", false],
   ["training-rules", false],
+  ["measure-rules", false],
   ["today-store", false],
   ["route-log-store", false],
   ["training-store", false],

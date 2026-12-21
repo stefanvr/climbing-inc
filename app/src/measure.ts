@@ -14,7 +14,6 @@ export const NUMBER_PROBLEM = "Enter numbers only, such as 12 or 91.6.";
 export const STEP_PROBLEM = "Pick a step.";
 // PROVISIONAL: the limits set by the builder. The rules of firestore.rules keep the same limits (concept/04-track/measure.md).
 export const NOTE_LIMIT = 2000;
-export const RESULT_LIMIT = 20;
 export const VALUE_LIMIT = 100000;
 export const UNITS = ["reps", "seconds", "kg"];
 

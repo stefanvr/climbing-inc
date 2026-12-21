@@ -82,6 +82,41 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // M16 (scenarios/track/measure.md): the measure of one date, climbers/{uid}/measures/{date}. Only the signed-in owner reads,
+      // creates, updates and deletes it. The key is a date that exists, `date` equals the key, and no date is later than tomorrow in
+      // the time zone UTC+14, as for the days. The keys are exactly `date`, `note` and `results`. The note is a text of at most 2000
+      // characters. `results` is a list of at most 9 results; each has exactly `id`, `side`, `value`, `step` and `unit`: an id of 1 to
+      // 100 characters, a side that is null, "left" or "right", a value that is a number from 0 to 100000, a step that is null or a text
+      // of at most 100 characters, and a unit from "reps", "seconds" and "kg". A rule cannot loop over a list: it checks the first 9
+      // places. Nine is more than the five test values give (seven, with one result for each test value and side); a check of 10
+      // places passes the limit of 1000 expressions of the rules. The rules cannot see that a pair of id and side occurs once; the app
+      // keeps that (measure.ts). The app keeps the limits of the note and the value (NOTE_LIMIT and VALUE_LIMIT in measure.ts).
+      match /measures/{day} {
+        function okResult(r) {
+          return r is map && r.size() == 5 && r.keys().hasOnly(["id", "side", "value", "step", "unit"])
+            && r.id is string && r.id.matches("^.{1,100}$")
+            && (r.side == null || r.side in ["left", "right"])
+            && r.value is number && r.value >= 0 && r.value <= 100000
+            && (r.step == null || (r.step is string && r.step.matches("^.{0,100}$")))
+            && r.unit in ["reps", "seconds", "kg"];
+        }
+        function resultAt(l, i) { return l.size() <= i || okResult(l[i]); }
+        function validMeasure() {
+          let d = request.resource.data;
+          let l = d.results;
+          return d.keys().hasOnly(["date", "note", "results"]) && d.keys().hasAll(["date", "note", "results"])
+            && day.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+            && d.date is string && d.date == day
+            && timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) <= request.time + duration.value(38, "h")
+            && d.note is string && d.note.size() <= 2000
+            && l is list && l.size() <= 9
+            && resultAt(l, 0) && resultAt(l, 1) && resultAt(l, 2) && resultAt(l, 3) && resultAt(l, 4) && resultAt(l, 5) && resultAt(l, 6) && resultAt(l, 7) && resultAt(l, 8);
+        }
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid && validMeasure();
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
+
       // R20 (scenarios/track/routes.md): the logged route, climbers/{uid}/routes/{id}. Only the signed-in owner reads, creates,
       // updates and deletes it. The keys are exactly the 23 of the record (the keys of the old app). `date` is a date that
       // exists, not later than tomorrow in the time zone UTC+14 (as for the sessions), and the id of the document (and the
