@@ -10,6 +10,8 @@ import { orderedRuns } from "./ordered-store";
 export const LATER = "A measure can be logged on its date or later.";
 export const READ_FAILED = "The measures did not load. Try again later.";
 export const NO_MEASURES = "No measures yet.";
+export const SAVED = "Saved.";
+export const NOTHING_TO_SAVE = "Nothing to save."; // a save with every field empty and no note
 export const NUMBER_PROBLEM = "Enter numbers only, such as 12 or 91.6.";
 export const STEP_PROBLEM = "Pick a step.";
 // PROVISIONAL: the limits set by the builder. The rules of firestore.rules keep the same limits (concept/04-track/measure.md).

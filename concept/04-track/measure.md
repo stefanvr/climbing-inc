@@ -42,8 +42,8 @@ the first slice. The stopwatch, the current step and the progression log come la
 - The form has one optional note. `locked`
 - Opening a date that holds a measure shows its stored results in the form.
 - "Save" writes the entered results into the measure of the date, and creates the measure
-  when the date has none. A good save says "Saved." in the status line next to the button.
-  A failed save keeps the input and shows its message there, in the error style. `locked`
+  when the date has none. A good save says "Saved." in the status line next to the button. A save with every field empty and no
+  note stores nothing and says "Nothing to save." there, in the good style. A failed save keeps the input and shows its message there, in the error style. `locked`
 
 ## History
 

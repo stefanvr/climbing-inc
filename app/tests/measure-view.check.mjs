@@ -200,7 +200,8 @@ await check("M10", "a save with every field empty stores nothing and calls the s
   await row(p, "weight").locator("input").fill("");
   await p.locator("#m-note").fill("");
   await save(p).click();
-  await p.getByText("Saved.", { exact: true }).waitFor(T);
+  await p.getByText("Nothing to save.", { exact: true }).waitFor(T);
+  eq(await p.locator("#m-status").evaluate((s) => s.className), "good", "the status style");
   eq(await calls(p, "save"), [], "no save call");
   eq((await db(p))[NOW], { ...BASE, date: NOW, note: "kept" }, "the record is as it was");
   await context.close();

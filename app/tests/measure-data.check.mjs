@@ -119,6 +119,7 @@ await test("M10", "an empty field keeps its stored result; an empty note keeps t
   eq(M.mergeMeasure(stored, [], " new note ", D, ORDER).note, "new note", "a note replaces the note, trimmed");
   eq(M.prepareSave(filled({}, "only a note"), ROWS, cat).empty, false, "a note is something to save");
   eq(M.mergeMeasure(null, [], "only a note", D, ORDER), { date: D, note: "only a note", results: [] }, "a note creates the measure");
+  eq([M.SAVED, M.NOTHING_TO_SAVE], ["Saved.", "Nothing to save."], "the status texts");
   eq(M.noteProblem("a".repeat(M.NOTE_LIMIT)), null, "the limit passes");
   eq(M.noteProblem(`  ${"a".repeat(M.NOTE_LIMIT)}  `), null, "white space does not count");
   eq(M.noteProblem("a".repeat(M.NOTE_LIMIT + 1)), `The note is too long: ${M.NOTE_LIMIT + 1} of ${M.NOTE_LIMIT} characters.`, "over the limit");

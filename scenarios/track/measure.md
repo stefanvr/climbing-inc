@@ -42,7 +42,8 @@ tests), and grip-strength and weight (own measures). The steps come from
   only and presses "Save", then left is 7, right stays 10, and the list holds one result for each side.
 - **M10** Given a stored measure. When the climber leaves a field empty and presses "Save", then the
   stored result of that test value and side stays. An empty note keeps the earlier note. A save with
-  every field empty stores nothing new. `locked`
+  every field empty and no note calls no write and stores nothing, and the status line says "Nothing to save." in the good
+  style. `locked`
 - **M11** Given a date that holds a measure. When the date shows, then the form shows the stored steps and
   values.
 - **M12** Given a failed save (no connection, or another cause). Then the status line says "Not saved.

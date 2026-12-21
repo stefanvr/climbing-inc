@@ -6,7 +6,7 @@ import type { FitnessCatalog } from "./catalog";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Program } from "./plan";
 import {
-  LATER, NO_MEASURES, READ_FAILED, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sideKey, sidesFor,
+  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sideKey, sidesFor,
   testRows, unitFor, valueKey, type MeasureForm, type MeasureStore, type Side, type StoredMeasure, type TestRow,
 } from "./measure";
 import { describeSaveError } from "./today-log";
@@ -18,7 +18,6 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   n.append(...kids);
   return n;
 }
-const SAVED = "Saved."; // PROVISIONAL: a save with nothing entered stores nothing and says this too (concept/04-track/measure.md is silent)
 
 export interface MeasureOptions {
   program: Program; // the test values and the side quests of the plan
@@ -138,7 +137,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
         [...node.querySelectorAll<El>("select, input, textarea")].find((c) => c.getAttribute("aria-describedby") === bad.id)?.focus();
         return;
       }
-      if (p.empty) { say(SAVED); return; } // nothing entered: nothing to store
+      if (p.empty) { say(NOTHING_TO_SAVE); return; } // nothing entered: nothing to store
       saving = true;
       save.setAttribute("aria-disabled", "true");
       setAlert(""); say("");
