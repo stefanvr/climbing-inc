@@ -62,3 +62,7 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-21 | One measure for each date; a later result replaces the earlier result of the same test value and side | accepted | The date is the key of the record (`concept/04-track/measure.md`, Measure record). |
 | 2026-12-21 | A ladder result stores `{id, side, value, step, unit}`: the step and the unit at test time, taken from the exercise of the chosen step in the Catalog | accepted | The unit of a result stays true when the Catalog changes. v1 stored the step, not the unit. |
 | 2026-12-21 | The v1 baseline of 2026-12-14 loads as seed data | accepted | Push-ups 13 on knee-push-ups, dead-hang 22 s, slackline-stand left 5 s and right 10 s, weight 91.6 kg. The live data changes only after an approved seed run. |
+| 2026-12-21 | A date later than the current date in Measure shows one line and no form, as in Today, Session and Training | accepted | The shared later-date rule. The line is "A measure can be logged on its date or later." (`concept/04-track/measure.md`, Scope). |
+| 2026-12-21 | A ladder value without a chosen step is refused on Save with "Pick a step." | accepted | The unit and the side come from the step, so a result needs a step. |
+| 2026-12-21 | A measure keeps one optional note | accepted | v1 had a note. An empty note keeps the earlier note. |
+| 2026-12-21 | A press on a history row sets the Track date to the date of that row | accepted | As in v1. The row is a button. |

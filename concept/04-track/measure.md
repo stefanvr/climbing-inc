@@ -8,11 +8,14 @@ the first slice. The stopwatch, the current step and the progression log come la
 
 - Measure belongs to the Track date (`index.md`, Track date) and shows the same date bar
   as Today, Session and Training. A step on one shows the same date on the others. The
-  Track date is the only date of a measure. `PROVISIONAL: a history row does not set the Track date; v1 did.`
+  Track date is the only date of a measure.
 - A date holds one measure. A later result replaces the earlier result of the same test
   value and side. `locked`
+- The climber logs a measure on the current date and on an earlier date. On a later date
+  Measure shows no form, no history, no read and no save, and one line: "A measure can be
+  logged on its date or later." `locked` `PROVISIONAL: the wording of this line.`
 - The plan's cycle sets the re-test day. Measure does not enforce it: the climber can
-  measure on any date. `PROVISIONAL: confirm the v1 rule.`
+  measure on any earlier date. `PROVISIONAL: confirm the v1 rule.`
 - Measure needs a network (`index.md`, Common log rules). A failed save shows the same
   messages as Today, Session, Routes and Training, and writes nothing later.
 
@@ -23,6 +26,8 @@ the first slice. The stopwatch, the current step and the progression log come la
 - A ladder test (push-ups, dead-hang, slackline-stand) has a step select and a value
   field. The select offers the steps of the set of its side quest, in set order, with the
   empty choice "Step". `locked`
+- A ladder value without a chosen step is refused on "Save": the row shows "Pick a step." at
+  the step select and nothing is stored. `locked` `PROVISIONAL: the wording "Pick a step."`
 - The unit and the side of a ladder result come from the exercise of the chosen step in
   the Catalog. The row shows that unit. A step whose exercise has a side shows one value
   field for each side: left and right. `locked`
@@ -33,7 +38,7 @@ the first slice. The stopwatch, the current step and the progression log come la
 - A result may be empty: the climber skips that test value on that day. An empty field
   keeps the earlier result of its test value and side. An empty note keeps the earlier
   note. `PROVISIONAL: empty results and the empty note keep the earlier value, as in v1.`
-- The form has an optional note. `PROVISIONAL: the note is a v1 field; the decision of 2026-12-21 does not name a note.`
+- The form has one optional note. `locked`
 - Opening a date that holds a measure shows its stored results in the form.
 - "Save" writes the entered results into the measure of the date, and creates the measure
   when the date has none. A good save says "Saved." in the status line next to the button.
@@ -45,6 +50,8 @@ the first slice. The stopwatch, the current step and the progression log come la
 - The heading "History" stands below the form. The history lists the measures, newest
   first, by date. A row shows the date and the results of its measure, each with its value,
   side, step and unit as stored. `locked`
+- A row of the history is a button. A press sets the Track date to the date of that row: the
+  form shows that measure, and Today, Session and Training follow the same date. `locked`
 - Without a measure, the history shows "No measures yet." `PROVISIONAL: the v1 wording.`
 - The seed baseline shows in the history like any other measure.
 
@@ -90,7 +97,7 @@ climbers/{uid}/measures/2026-12-14
 The v1 baseline of 2026-12-14 loads as seed data: push-ups 13 on the step knee-push-ups,
 dead-hang 22 s, slackline-stand left 5 s and right 10 s, and weight 91.6 kg. `locked`
 The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy).
-`PROVISIONAL: the steps of dead-hang (dead-hang) and slackline-stand (slackline-board-standing) are the first step of their value in the Catalog; v1 may have stored another step.`
+The steps of dead-hang (dead-hang) and slackline-stand (slackline-board-standing) are the v1 progression steps of that date (`progression-fitness.json` of v1: pull-up = dead-hang, balance = slackline-board-standing).
 
 ## Later
 

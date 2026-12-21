@@ -52,8 +52,10 @@ tests), and grip-strength and weight (own measures). The steps come from
 
 - **M13** Given measures on three dates. Then the history lists them newest first. A row shows the date and
   each result with its value, side, step and unit as stored.
-- **M14** Given a date later than the current date, or any earlier date. Then Measure shows the form on that
-  date. Measure does not enforce the re-test day of the cycle. `PROVISIONAL: confirm the v1 rule; no date limit.`
+- **M14** Given an earlier date. Then Measure shows the form. Given a date later than the current date. Then
+  Measure shows the date bar and the line "A measure can be logged on its date or later.", no form and
+  no history, and reads and stores nothing. `PROVISIONAL: the wording of this line.` Measure does not
+  enforce the re-test day of the cycle. `PROVISIONAL: confirm the v1 rule.`
 - **M15** Given the Track date changed in another view. Then Measure shows the form and the measure of the same
   date, and a step of the date bar in Measure shows the same date in Today, Session and Training.
 
@@ -67,4 +69,12 @@ tests), and grip-strength and weight (own measures). The steps come from
 - **M17** Given the seed run of the v1 baseline. Then the record of 2026-12-14 holds push-ups 13 on knee-push-ups
   (reps), dead-hang 22 (seconds), slackline-stand left 5 and right 10 (seconds), and weight 91.6 (kg), and the history
   shows it. A second run changes nothing. The check runs the seed on the emulators only; the live data changes
-  only after an approved seed run. `PROVISIONAL: the steps of dead-hang and slackline-stand.`
+  only after an approved seed run. The steps of dead-hang and slackline-stand are the v1 progression steps of that date.
+
+## Step and history row
+
+- **M18** Given a ladder row with a value and no step chosen. When the climber presses "Save", then "Pick a
+  step." shows at the step select and nothing is stored. `PROVISIONAL: the wording "Pick a step."`
+- **M19** Given a history row of an earlier date. Then the row is a button that the keyboard reaches. When the
+  climber presses it, then the Track date is the date of that row, the form shows that measure, and Today,
+  Session and Training show the same date.
