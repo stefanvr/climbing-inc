@@ -31,7 +31,7 @@ export function mapDays(v1, plan, catalog) {
     const date = old.date;
     const weekday = weekdayOf(date);
     const active = activeOn(plan.planning.activations, date);
-    const retest = plan.planning.entries.some((e) => e.kind === "event" && e.retest === true && e.from === date);
+    const retest = plan.planning.entries.some((e) => e.kind === "test" && e.from === date);
     const planned = retest ? null : plan.schedule.weekly_routine[weekday];
     const microDays = (q) => plan.schedule.side_quests.find((s) => s.side_quest === q)?.micro_exercise_days ?? [];
     const items = {};

@@ -58,6 +58,7 @@ const view = async (lists, now = "2026-12-20", opts = {}) => {
   return { p, context };
 };
 const rows = (p) => p.locator(".gr-rows > details").evaluateAll((ds) => ds.map((d) => d.querySelector(".gr-name").textContent));
+const wallChip = (p, name) => p.locator(".gr-wall button").filter({ hasText: new RegExp(`^${name}$`) });
 const pressed = (p, sel) => p.locator(`${sel} button[aria-pressed="true"]`).allTextContents();
 const text = (p) => p.locator("#app").innerText();
 const paste = async (p, t) => { if (!(await p.locator("#gr-text").isVisible())) await p.locator("details.gr-import > summary").click(); await p.locator("#gr-text").fill(t); await p.getByRole("button", { name: "Import", exact: true }).click(); };
@@ -147,19 +148,23 @@ await check("G10", "a gym route hides from the day after its end date, shows on 
 await check("G11", "filters: kind, wall and maximum grade, in grade order; a switch of the kind resets the others", async () => {
   const { p, context } = await view([IVY]);
   eq(await p.locator("#gr-grade option").allTextContents(), ["Any", "3", "4c", "5a", "5a+", "6a", "6b+"], "rope grades");
-  eq(await p.locator("#gr-wall option").allTextContents(), ["All", "Sharmawand", "20m Wand", "Dak"], "rope walls");
-  eq(await p.locator("#gr-wall").inputValue(), "", "wall starts on All");
-  await p.locator("#gr-wall").selectOption({ label: "20m Wand" });
+  eq(await p.locator(".gr-wall button").allTextContents(), ["Sharmawand", "20m Wand", "Dak"], "rope walls");
+  eq(await pressed(p, ".gr-wall"), [], "no wall chip pressed at the start");
+  await wallChip(p, "20m Wand").click();
   eq(await rows(p), ["Test Charlie", "Test Delta"], "wall");
   await p.locator("#gr-grade").selectOption({ label: "5a" });
   eq(await rows(p), ["Test Delta"], "wall and grade");
-  eq(await p.locator("#gr-wall").inputValue(), "20m Wand", "wall chosen");
-  await p.locator("#gr-wall").selectOption({ label: "All" });
+  eq(await pressed(p, ".gr-wall"), ["20m Wand"], "wall chosen");
+  await wallChip(p, "Dak").click();
+  eq(await pressed(p, ".gr-wall"), ["Dak"], "one wall at a time");
+  await wallChip(p, "20m Wand").click();
+  await wallChip(p, "20m Wand").click();
+  eq(await pressed(p, ".gr-wall"), [], "a tap on the pressed chip releases it");
   eq(await rows(p), ["Test Alpha", "Test Delta", "Test Golf"], "grade only, up to 5a");
   eq(await p.locator("#gr-grade").inputValue(), "5a", "grade stays on a wall switch");
   await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
   eq(await pressed(p, ".gr-kind"), ["Boulders"], "kind");
-  eq(await p.locator("#gr-wall").inputValue(), "", "wall reset");
+  eq(await pressed(p, ".gr-wall"), [], "wall reset");
   eq(await p.locator("#gr-grade").inputValue(), "", "grade reset");
   eq(await p.locator("#gr-grade option").allTextContents(), ["Any", "5", "5+", "6A", "6B"], "boulder grades");
   eq(await rows(p), ["Test Hotel", "Test India", "Test Juliet", "<b>Test</b> & <img src=x onerror=alert(1)>"], "boulders in import order");
@@ -172,9 +177,9 @@ const active = (p) => p.evaluate(() => { const a = document.activeElement; retur
 
 await check("G11", "the focus stays on the control that the climber used: kind, wall, maximum grade and gym", async () => {
   const { p, context } = await view([IVY, OTHER]);
-  await p.locator("#gr-wall").focus();
-  await p.locator("#gr-wall").selectOption({ label: "Dak" });
-  eq((await active(p)).split(":")[0], "SELECT#gr-wall", "wall select");
+  await wallChip(p, "Dak").focus();
+  await p.keyboard.press("Enter");
+  eq(await active(p), "BUTTON:Dak", "wall chip");
   await p.locator("#gr-grade").focus();
   await p.locator("#gr-grade").selectOption({ label: "6a" });
   eq((await active(p)).split(":")[0], "SELECT#gr-grade", "grade select");
@@ -189,7 +194,7 @@ await check("G11", "the focus stays on the control that the climber used: kind, 
 
 await check("G11", "a filter that matches nothing shows \"No gym routes match the filters.\" and no rows", async () => {
   const { p, context } = await view([IVY]);
-  await p.locator("#gr-wall").selectOption({ label: "Sharmawand" });
+  await wallChip(p, "Sharmawand").click();
   await p.locator("#gr-grade").selectOption({ label: "3" });
   eq(await rows(p), [], "rows");
   if (!(await text(p)).includes("No gym routes match the filters.")) throw new Error(await text(p));
@@ -392,32 +397,35 @@ const box = (p, sel) => p.locator(sel).first().evaluate((e) => { const r = e.get
 const settle = (p) => p.evaluate(() => new Promise((done) => { let last = -1, n = 0; const tick = () => { if (scrollY === last) { if (++n >= 6) return done(); } else { n = 0; last = scrollY; } requestAnimationFrame(tick); }; tick(); }));
 const inView = async (p, sel) => { const r = await box(p, sel); const h = await p.evaluate(() => window.innerHeight); return r.top >= 0 && r.bottom <= h; };
 
-await check("G11", "the kind stays two chips; the wall and the maximum grade are two select fields side by side, with the real wall names, at 375 and 320 px", async () => {
+await check("G11", "the kind and the wall are chip groups, the maximum grade is a select field; the real wall names fit and wrap, at 375 and 320 px", async () => {
   for (const width of [375, 320]) {
     const { p, context } = await view([BIG], "2026-12-20", { viewport: { width, height: 740 } });
     eq(await p.locator(".gr-kind button").allTextContents(), ["Ropes", "Boulders"], "kind chips");
-    eq(await p.locator("#gr-wall option").allTextContents(), ["All", ...WALLS], "wall options");
-    eq(await p.locator("#gr-wall").evaluate((e) => e.tagName), "SELECT", "wall control");
-    eq([await p.getByLabel("Wall", { exact: true }).count(), await p.getByLabel("Max grade", { exact: true }).count()], [1, 1], "labels");
-    const w = await box(p, "#gr-wall"), g = await box(p, "#gr-grade");
-    if (Math.abs(w.top - g.top) > 1 || w.right > g.left) throw new Error(`not side by side at ${width}: ${JSON.stringify([w, g])}`);
-    if (w.bottom - w.top < 44 || g.bottom - g.top < 44) throw new Error("a select is smaller than 44 px");
-    const fit = (sel) => p.locator(sel).evaluate((s) => { const cs = getComputedStyle(s); const c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const widest = Math.max(...[...s.options].map((o) => c.measureText(o.textContent).width)); return { widest: Math.round(widest), room: Math.round(s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24) }; });
-    for (const [kind, sel] of [["Ropes", "#gr-wall"], ["Boulders", "#gr-wall"], ["Boulders", "#gr-grade"], ["Ropes", "#gr-grade"]]) {
-      await p.locator(".gr-kind button", { hasText: kind }).click();
-      const f = await fit(sel);
-      if (f.widest > f.room) throw new Error(`${kind} ${sel} at ${width}: the longest option (${f.widest}px) does not fit (${f.room}px)`);
-    }
+    for (const w of WALLS) if ((await wallChip(p, w).count()) !== 1) throw new Error(`no wall chip ${w}`);
+    eq(await p.locator("#gr-wall").count(), 0, "no wall select");
+    eq(await p.locator(".gr-wall").getAttribute("role"), "group", "wall group role");
+    eq(await p.locator(".gr-wall").getAttribute("aria-label"), "Wall", "wall group label");
+    eq(await p.locator(".gr-wall-label").textContent(), "Wall", "visible label");
+    eq(await p.locator("#gr-grade").evaluate((e) => e.tagName), "SELECT", "grade control");
+    eq(await p.getByLabel("Max grade", { exact: true }).count(), 1, "grade label");
+    const g = await box(p, "#gr-grade");
+    if (g.bottom - g.top < 44) throw new Error("the select is smaller than 44 px");
+    const tops = new Set();
+    for (const c of await p.locator(".gr-wall button").all()) { const r = await c.evaluate((e) => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top), left: b.left, right: b.right }; }); tops.add(r.top); if (r.left < 0 || r.right > width) throw new Error(`a wall chip leaves the screen at ${width}`); }
+    if (tops.size < 2) throw new Error(`the wall chips do not wrap at ${width}`);
+    await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+    eq(await p.locator(".gr-wall button").allTextContents(), [BOULDER_WALL], "boulder wall chip");
     eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, `overflow at ${width}`);
     await context.close();
   }
 });
 
-await check("G11", "with the real shape of the list at 375 x 740 and the bar above, the first row starts above the fold and at least three rows show", async () => {
+await check("G11", "with the real shape of the list at 375 x 740 and the bar above, the first row starts above the fold and at least two rows show", async () => {
   const { p, context } = await view([BIG]);
   await spacer(p);
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "gym-routes-filters-375.png") }); }
   const r = await p.evaluate(() => { const h = window.innerHeight; const rs = [...document.querySelectorAll(".gr-rows > details")].map((d) => d.getBoundingClientRect()); return { first: Math.round(rs[0].top), full: rs.filter((x) => x.bottom <= h).length }; });
-  if (r.first >= 740 - 70 || r.full < 3) throw new Error(`first row at ${r.first}px, ${r.full} rows show`);
+  if (r.first >= 740 - 70 || r.full < 2) throw new Error(`first row at ${r.first}px, ${r.full} rows show`);
   await context.close();
 });
 
@@ -512,12 +520,12 @@ await check("G4", "a render that comes from another read keeps the pasted text, 
   await p.evaluate(() => { const a = document.getElementById("app"); window.__h = a.firstChild; });
   // The helper `view` does not keep its options: rebuild them as main.ts would, with the same array every time.
   await p.evaluate(([l, g]) => { window.__o = { lists: l, gyms: g, now: "2026-12-20", clock: () => new Date("2026-12-20T12:00:00Z"), save: async (x) => { await new Promise((r) => setTimeout(r, window.__delay)); window.__saves.push(x); } }; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); }, [[BIG], gyms]);
-  await p.locator("#gr-wall").selectOption({ label: "Dak" });
+  await wallChip(p, "Dak").click();
   await p.locator("details.gr-import > summary").click();
   await p.locator("#gr-text").fill("half pasted text");
   await again(false);
   eq(await p.locator("#gr-text").inputValue(), "half pasted text", "pasted text after a render");
-  eq(await p.locator("#gr-wall").inputValue(), "Dak", "wall after a render");
+  eq(await pressed(p, ".gr-wall"), ["Dak"], "wall after a render");
   eq(await p.locator("details.gr-import").evaluate((d) => d.open), true, "card stays open");
   // A render while a save runs, and after it ends: the result is in the page that shows.
   await p.evaluate(() => { window.__delay = 400; });

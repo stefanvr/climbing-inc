@@ -68,19 +68,23 @@
   the row is hidden from the day after its end date, and shown on its end date.
   The stored list still holds it.
 - **G11** Given filters. The kind is two chips, Ropes and Boulders. The wall
-  and the maximum grade are two select fields side by side, "Wall" with "All"
-  first and "Max grade" with "Any" first. At 375 px and at 320 px the fields do
-  not overflow and the longest wall name of IVY ("Instructiewand", "Bouldering
-  Wall") fits. With the real list at 375 x 740 px, below the bar, at least
-  three gym routes show without a scroll. When the climber chooses Ropes or
-  Boulders, a wall, or a maximum grade, then the list shows the gym routes
-  that fit all three. The walls and the grades are those of the shown gym
-  routes of the kind. The wall chips of the filter follow the order of the
-  route list. The grades are in grade order: 4a < 4b < 4c < 5a < 5a+ and 5 < 5+ < 6A < 6A+. A
-  switch of the kind sets the wall and the grade back to "All" and "Any". The
-  control that the climber used keeps the focus (kind, wall, maximum grade,
-  gym). When the filters match nothing, the list says "No gym routes match the
-  filters."
+  is a group of chips with the visible label "Wall"; the maximum grade is a
+  select field "Max grade" with "Any" first. `PROVISIONAL: the wall chips have
+  no "All" chip; no pressed chip means all walls.` A tap on a wall chip presses
+  it, one wall at a time; a tap on the pressed chip releases it. `PROVISIONAL:
+  the wall chips behave like the Wall chips of the route log.` The wall chips
+  wrap to more lines. At 375 px and at 320 px the filters do not overflow and
+  the longest wall names of IVY ("Instructiewand", "Bouldering Wall") fit. With
+  the real list at 375 x 740 px, below the bar, at least two gym routes show
+  without a scroll. When the climber chooses Ropes or Boulders, a wall, or a
+  maximum grade, then the list shows the gym routes that fit all three. The
+  walls and the grades are those of the shown gym routes of the kind. The
+  wall chips of the filter follow the order of the route list. The grades are
+  in grade order: 4a < 4b < 4c < 5a < 5a+ and 5 < 5+ < 6A < 6A+. A
+  switch of the kind presses no wall chip and sets the grade back to "Any". The
+  control that the climber used keeps the focus (kind, wall chip, maximum
+  grade, gym). When the filters match nothing, the list says "No gym routes
+  match the filters."
 - **G12** Given a closed row. Then it shows the colour swatch, the card label,
   the name, the grade and the wall, and no other detail. The swatch has a text
   alternative that names the colour. The row is a native `details` element.

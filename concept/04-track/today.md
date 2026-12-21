@@ -33,8 +33,9 @@ exercises. Each part has a heading.
 - A weekday without activity says "No activity". A Friday that holds the kind
   test says "No activity" too, unless the date is a re-test date. A re-test
   date says "Re-test" as its activity.
-- A re-test date is a date with an event of Planning that carries the marker
-  `retest` (`../03-plan.md`, Notes and events).
+- A re-test date is a date with a `test` entry of Planning, the baseline
+  included (`../03-plan.md`, Notes, tests and skips). A skip date is no test
+  day.
 - Habits: one row for each habit that is active on the date, in the order of
   Program. A habit runs every day. A habit row shows the title of the habit's
   exercise and its dose of that date, when it has one.
@@ -51,7 +52,7 @@ exercises. Each part has a heading.
   weighted fingerboard "3 reps, 20 mm edge, 10 kg per hand" when the plan
   fills the edge and the weight. An item without a dose shows none.
 - A part without a row says "No habits." or "No micro exercises.".
-- Planning notes and events do not show on Today. The re-test shows only as the
+- Planning notes, tests and skips do not show on Today. The re-test shows only as the
   activity.
 - Today shows no rope, no session additions, no intensity and no week pick. It
   has no stopwatch and no notes.

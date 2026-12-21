@@ -192,27 +192,22 @@ Planning may read Program, Schedule, the Catalog
   leg" come from the side of the exercise.
 - An exercise per side gets the same dose for each side.
 
-### Notes and events
+### Notes, tests and skips
 
-- The list `entries` holds planning notes, events and drill entries (see Drill
-  entries). A note or an event has an id, a kind
-  (`note` or `event`), a "from" date, an optional "until" date, and a text.
-  "Until" is not before "from".
+- The list `entries` holds planning notes, tests, skips and drill entries (see
+  Drill entries). A note, a test or a skip has an id, a kind (`note`, `test` or
+  `skip`) and a "from" date. "Until" is not before "from".
 - A planning note explains a deviation, such as "Holiday minimum: 2 climbing
-  sessions a week". It has a "from" date and an optional "until" date. It does
-  not change the schedule.
-- An event is a dated point: the baseline test, a review, a re-test, the
-  start of full logging. It has a "from" date, and an "until" date when it
-  spans days. An event does not change the schedule.
-- The re-test is a dated event in Planning. Schedule keeps the rule of the
-  cycle (every 4 weeks, on Friday).
-- An event may carry the optional marker `retest: true`. The marker says that
-  the event is the re-test, so that Track can tell a re-test date from the
-  text. Only an event carries it, not a note. The event is on one date, with no
-  "until" date, and that date is the weekday of the cycle of Schedule
-  (`retest_day`). The baseline test is not a re-test and has no marker. The
-  interval of the cycle stays a rule of Schedule; the data check does not count
-  weeks.
+  sessions a week". It has a text and an optional "until" date. It does not
+  change the schedule.
+- A test is a test date: one date in "from", no "until". Its text is optional.
+  `PROVISIONAL: the text of a test is optional.`
+- A skip is a skipped test: one date in "from", no "until". Its text is the
+  reason and must not be empty.
+- The date of a test or a skip need not be the weekday of the cycle, and no
+  test date is computed from the cycle. `PROVISIONAL: the date need not be the
+  cycle weekday.` Schedule keeps the rule of the cycle (every 4 weeks, on
+  Friday). A test or a skip does not change the schedule.
 
 ### Drill entries
 
@@ -240,23 +235,22 @@ Planning may read Program, Schedule, the Catalog
 - Planning shows a timeline: one card per week that has an item. A week
   without an item has no card. The cards run in date order.
 - An item belongs to the week of its date: the date of an activation or of a
-  warm-up assignment, the "from" date of a note or an event. A drill entry
+  warm-up assignment, the "from" date of a note, a test or a skip. A drill entry
   belongs to its `week`. The week starts on Monday.
 - The heading of a card is "Week of <Mon d Mon> (<A or B>)". Week A is an odd
   ISO week and week B is an even ISO week.
 - A card holds a table with the columns Day and Change. It has one row per
   item, in date order. On one date the activations come first, then the warm-up
-  dose changes, then the notes, then the events, each in data order.
+  dose changes, then the notes, then the tests and skips, each in data order.
 - A row shows the weekday of its date, not the day number or the month, because
-  the heading gives the week. An event that spans days shows its span of
-  weekdays. A date in another week keeps its day number and month.
+  the heading gives the week. A date in another week keeps its day number and month.
 - An activation shows as the change: "Start <title>", "Stop <title>" or
   "<title>: <dose>" for a dose change. A micro exercise adds " in <set title>"
   and a habit adds " (habit)". A start with a dose adds ", <dose>". A note shows
-  its text, and ", until <day>" when it has an "until" date. An event shows its
-  text. Titles come from the Catalog.
+  its text, and ", until <day>" when it has an "until" date. A test or a skip shows its
+  text; a test with no text shows "Test". Titles come from the Catalog.
 - A row for an activation is an action, not a sentence: "Start …", "Stop …" and
-  a dose change end with no period. The text of a note, an event and a drill
+  a dose change end with no period. The text of a note, a test, a skip and a drill
   entry ends with a period.
 - A warm-up assignment is an action too. It shows as "<exercise title>: <dose>
   (warm-up)" with no final period. The title is the title of the exercise of the

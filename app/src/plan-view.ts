@@ -30,10 +30,11 @@ export interface Schedule {
 }
 export interface Dose { reps?: number; target?: number; edge_mm?: number; kg?: number }
 export interface Activation { id: string; date: string; change: "start" | "dose" | "stop"; side_quest: string; habit?: string; exercise?: string; dose?: Dose }
-export interface PlanningEntry { id: string; kind: "note" | "event"; from: string; until?: string; text: string; retest?: boolean }
+export interface PlanningEntry { id: string; kind: "note"; from: string; until?: string; text: string }
+export interface TestEntry { id: string; kind: "test" | "skip"; from: string; text?: string }
 export interface WarmupDose { date: string; item: string; dose: Dose }
 export interface DrillEntry { id: string; kind: "drills"; week: string; items?: { id: string }[]; text?: string }
-export interface Planning { activations: Activation[]; entries: (PlanningEntry | DrillEntry)[]; warmup_doses?: WarmupDose[] }
+export interface Planning { activations: Activation[]; entries: (PlanningEntry | TestEntry | DrillEntry)[]; warmup_doses?: WarmupDose[] }
 export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule; planning?: Planning }
 
 type El = HTMLElement;
@@ -219,18 +220,15 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
     rows.push({ date: c.date, day: (m) => dayIn(m, c.date), text: `${e.title}: ${doseText(c.dose, e)} (warm-up)` });
   });
   const notes = pl.entries.filter((e): e is PlanningEntry => e.kind === "note");
-  const events = pl.entries.filter((e): e is PlanningEntry => e.kind === "event");
+  const tests = pl.entries.filter((e): e is TestEntry => e.kind === "test" || e.kind === "skip");
   const drills = pl.entries.filter((e): e is DrillEntry => e.kind === "drills");
   notes.forEach((e) => rows.push({
     date: e.from, day: (m) => dayIn(m, e.from),
     text: e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text),
   }));
-  events.forEach((e) => rows.push({
-    date: e.from,
-    day: (m) => (!e.until || e.until === e.from ? dayIn(m, e.from) : mondayOf(e.until) === m ? `${shortDay(weekdayOf(e.from))}–${shortDay(weekdayOf(e.until))}` : `${shortDay(weekdayOf(e.from))} – ${dayLabel(e.until)}`),
-    text: sentence(e.text),
-  }));
-  // Date order; on one date the starts, changes and stops come first, then the warm-up dose changes, then the notes, then the events (the order of the list above).
+  // A test with no text shows "Test."
+  tests.forEach((e) => rows.push({ date: e.from, day: (m) => dayIn(m, e.from), text: sentence(e.text ?? "Test") }));
+  // Date order; on one date the starts, changes and stops come first, then the warm-up dose changes, then the notes, then the tests and skips (the order of the list above).
   const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
   const mondays = [...new Set([...ordered.map((r) => mondayOf(r.date)), ...drills.map((e) => e.week)])].sort();
   // P48: the group "Drills" of a week: the items of its drill entries in data order, entry by entry, then the texts. An entry with no items shows only its text.

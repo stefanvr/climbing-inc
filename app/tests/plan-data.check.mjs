@@ -258,18 +258,19 @@ test("P40", "a fingerboard dose with only an edge, or only a weight, passes", ()
   }
 });
 
-// P41: notes and events
+// P41: notes, tests and skips: kinds, dates and texts
 expectProblem("P41", (d) => { delete pl(d).entries[0].id; }, "id is required");
 expectProblem("P41", (d) => { pl(d).entries[1].id = pl(d).entries[0].id; }, "repeated id");
-expectProblem("P41", (d) => { pl(d).entries[0].kind = "task"; }, "kind must be note, event or drills");
-expectProblem("P41", (d) => { delete pl(d).entries[0].kind; }, "kind must be note, event or drills");
+expectProblem("P41", (d) => { pl(d).entries[0].kind = "task"; }, "kind must be note, test, skip or drills");
+expectProblem("P41", (d) => { delete pl(d).entries[0].kind; }, "kind must be note, test, skip or drills");
 expectProblem("P41", (d) => { delete pl(d).entries[0].from; }, "from is required");
 expectProblem("P41", (d) => { pl(d).entries[0].from = "14 Dec"; }, "from is required");
-expectProblem("P41", (d) => { pl(d).entries[0].text = " "; }, "text is required");
-expectProblem("P41", (d) => { delete pl(d).entries[0].text; }, "text is required");
+expectProblem("P41", (d) => { ent(d, "2026-12-21-holiday-minimum").text = " "; }, "text is required");
+expectProblem("P41", (d) => { delete ent(d, "2026-12-21-holiday-minimum").text; }, "text is required");
+expectProblem("P41", (d) => { ent(d, "2026-12-14-baseline-test").kind = "event"; }, "kind must be note, test, skip or drills");
 expectProblem("P41", (d) => { ent(d, "2026-12-21-holiday-minimum").until = "2026-12-20"; }, "until is before from");
 expectProblem("P41", (d) => { ent(d, "2026-12-21-holiday-minimum").until = "soon"; }, "until must be a date");
-test("P41", "an event or note with until equal to from passes", () => {
+test("P41", "a note with until equal to from passes", () => {
   const d = real();
   ent(d, "2026-12-21-holiday-minimum").until = "2026-12-21";
   const problems = validatePlan(d, catalog(), training());
@@ -277,7 +278,7 @@ test("P41", "an event or note with until equal to from passes", () => {
 });
 
 // P42: the real data
-test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps: 3}, 1 note and 5 events, no week picks, the 3 drill entries", () => {
+test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps: 3}, 2 notes, 2 tests and 1 skip, no week picks, the 3 drill entries", () => {
   const p = pl(real());
   const starts = p.activations.map((a) => [a.id, a.date, a.change, a.side_quest, a.habit ?? a.exercise, a.dose ? JSON.stringify(a.dose) : "-"].join("|"));
   const want = [
@@ -293,12 +294,11 @@ test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps
   if (JSON.stringify(starts) !== JSON.stringify(want)) throw new Error(JSON.stringify(starts));
   const entries = p.entries.filter((e) => e.kind !== "drills").map((e) => [e.id, e.kind, e.from, e.until ?? "-", e.text].join("|"));
   const wantE = [
-    "2026-12-14-baseline-test|event|2026-12-14|-|Baseline test",
+    "2026-12-14-baseline-test|test|2026-12-14|-|Baseline test",
     "2026-12-21-holiday-minimum|note|2026-12-21|2027-01-03|Holiday minimum: 2 climbing sessions a week",
-    "2027-01-01-full-logging|event|2027-01-01|-|Full logging starts",
-    "2027-01-02-monthly-review|event|2027-01-02|2027-01-03|Monthly review, no re-test. It makes January final.",
-    "2027-01-29-re-test|event|2027-01-29|-|Re-test, in place of the weighted fingerboard",
-    "2027-01-30-monthly-review|event|2027-01-30|2027-01-31|Monthly review",
+    "2027-01-01-full-logging|note|2027-01-01|-|Full logging starts",
+    "2027-01-01-skip|skip|2027-01-01|-|Monthly review, no re-test. It makes January final.",
+    "2027-01-29-test|test|2027-01-29|-|",
   ];
   if (JSON.stringify(entries) !== JSON.stringify(wantE)) throw new Error(JSON.stringify(entries));
   if (JSON.stringify(Object.keys(p).sort()) !== JSON.stringify(["activations", "entries"])) throw new Error(`keys: ${Object.keys(p)}`);
@@ -312,31 +312,27 @@ test("P42", "the real drill entries: the 3 entries of the earlier version whose 
   ].map((x) => JSON.stringify(x));
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(JSON.stringify(got));
 });
-test("P42", "the re-test is a dated event in Planning and a rule in Schedule: Friday 2027-01-29, every 4 weeks on Friday", () => {
+test("P42", "the tests and the skip are dated entries in Planning, the cycle stays in Schedule: every 4 weeks, on Friday", () => {
   const d = real();
-  const e = ent(d, "2027-01-29-re-test");
-  if (new Date(e.from + "T00:00:00Z").getUTCDay() !== 5) throw new Error("not a Friday");
+  if (new Date(ent(d, "2027-01-29-test").from + "T00:00:00Z").getUTCDay() !== 5) throw new Error("not a Friday");
   if (sc(d).cycle.retest_every_weeks !== 4 || sc(d).cycle.retest_day !== "friday") throw new Error("cycle");
+  if (pl(d).entries.some((e) => e.retest !== undefined || e.kind === "event")) throw new Error("a marker or an event is left");
 });
 
-// P43: the marker retest on an event
-expectProblem("P43", (d) => { ent(d, "2026-12-21-holiday-minimum").retest = true; }, "only an event can be the re-test");
-expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").retest = "yes"; }, "retest must be true");
-expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").retest = false; }, "retest must be true");
-expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").until = "2027-01-30"; }, "re-test has an until date");
-expectProblem("P43", (d) => { ent(d, "2026-12-14-baseline-test").retest = true; }, "is not the retest day of the cycle");
-expectProblem("P43", (d) => { ent(d, "2027-01-29-re-test").from = "2027-01-28"; }, "is not the retest day of the cycle");
-test("P43", "a plan without any marker passes", () => {
+// P43: tests and skips
+expectProblem("P43", (d) => { ent(d, "2027-01-29-test").until = "2027-01-30"; }, "a test is one date");
+expectProblem("P43", (d) => { ent(d, "2027-01-01-skip").until = "2027-01-02"; }, "a skip is one date");
+expectProblem("P43", (d) => { delete ent(d, "2027-01-01-skip").text; }, "text is required");
+expectProblem("P43", (d) => { ent(d, "2027-01-01-skip").text = " "; }, "text is required");
+expectProblem("P43", (d) => { ent(d, "2027-01-29-test").text = " "; }, "text must not be empty");
+expectProblem("P43", (d) => { delete ent(d, "2027-01-29-test").from; }, "from is required");
+test("P43", "a test without a text passes; a test or a skip on a day that is not the cycle weekday passes", () => {
   const d = real();
-  pl(d).entries.forEach((e) => { delete e.retest; });
+  delete ent(d, "2026-12-14-baseline-test").text;
+  ent(d, "2027-01-29-test").from = "2027-01-28";
+  ent(d, "2027-01-01-skip").from = "2027-01-04";
   const problems = validatePlan(d, catalog(), training());
   if (problems.length) throw new Error(JSON.stringify(problems));
-});
-test("P43", "the real data marks the event of 2027-01-29 only; the baseline test of Monday 2026-12-14 has no marker", () => {
-  const d = real();
-  const marked = pl(d).entries.filter((e) => e.retest !== undefined).map((e) => e.id);
-  if (JSON.stringify(marked) !== JSON.stringify(["2027-01-29-re-test"])) throw new Error(JSON.stringify(marked));
-  if (ent(d, "2026-12-14-baseline-test").retest !== undefined) throw new Error("the baseline test is marked");
 });
 
 // P46: the warm-up dose changes (planning.warmup_doses)

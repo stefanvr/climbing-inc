@@ -97,7 +97,7 @@ for (const [id, date] of [["T2", "2026-12-20"], ["T3", "2026-12-22"], ["T4", "20
     const { p, context } = await view(real, date);
     eq(await parts(p), WANT[date], "parts");
     const t = await p.locator("#app").innerText();
-    if (id === "T6") for (const w of ["Holiday minimum", "Full logging", "Re-test, in place of", "Monthly review"]) if (t.includes(w)) throw new Error(`a note or event shows: "${w}"`);
+    if (id === "T6") for (const w of ["Holiday minimum", "Full logging", "Monthly review"]) if (t.includes(w)) throw new Error(`a note, test or skip shows: "${w}"`);
     await context.close();
   });
 }
@@ -158,7 +158,7 @@ await check("T11", 'without a plan the page says "No Plan data yet." and has no 
 });
 
 await check("T12", "a date with no habit and no micro exercise says so under the headings", async () => {
-  const { p, context } = await view(real, "2026-12-14");
+  const { p, context } = await view(real, "2026-12-11");
   eq(await parts(p), [["Activity", [["No activity", null, null]], null], ["Habits", [], "No habits."], ["Micro exercises", [], "No micro exercises."]], "parts");
   await context.close();
 });

@@ -50,7 +50,7 @@ Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details
 ## Worktrees
 
 - Claude Code makes the build worktrees, under `.claude/worktrees/` in the repository. `locked`
-- The user inspects a finished build in the worktree `~/projects/climber-inc-wt`. The director moves the work branch there and removes the build worktree. A later build on that branch starts in a new build worktree. The director fast-forwards the work branch in `climber-inc-wt` to the result. `locked`
+- The user inspects a finished build in its build worktree. The build worktree stays until the land removes it. A later build on that branch continues in the same build worktree. `locked`
 - Each build worktree links `app/node_modules` to `app/node_modules` of the main checkout; it does not install. A build that changes the dependencies in `app/package.json` stops and reports. `locked`
 
 ## Desk
