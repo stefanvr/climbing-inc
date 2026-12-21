@@ -88,7 +88,13 @@ the Gym list for climbing gyms.
   (Track › Climbing session).
 - The import mapping of gym ids comes with Track › Import.
 - The climbing session uses the name. The other fields stay for later use.
-- The Catalog group shows the gym list as the Gyms view: a table with the
+- The Catalog group shows the gym list in the view Location. Location is the
+  Catalog view of known places. Its sub section Gyms holds the gym list. The
+  view hash is `#location`; `#gyms` stays as an alias. `PROVISIONAL: the hash
+  #location and the alias #gyms are defaults of the director.` The sub
+  heading "Gyms" sits above the discipline filter and the table, in the style
+  of the sub headings of other views. `PROVISIONAL: the heading position and
+  style are defaults of the director.` Gyms is a table with the
   columns Name, City, Country and Disciplines.
   - A gym with a website has its name as a link that opens in a new tab.
   - The Name and Country headers sort the table, ascending. Name sorts by

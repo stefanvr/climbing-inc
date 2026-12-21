@@ -7,6 +7,7 @@ log before you propose a change. A deferred row names the condition to revisit i
 |---|---|---|---|
 | 2026-12-18 | Drill lock state from climber-inc (`check_status`, `long_status`, `status`) in the catalog data or the Catalog view | rejected | Content is decided when it moves into the app (`AGENTS.md` › Purpose). |
 | 2026-12-19 | The Catalog group does not show the gym list (v1) | rejected | The user wants a Gyms view, which may grow a map later. |
+| 2026-12-21 | The Catalog tab "Location" holds the gym list as its sub section "Gyms" | accepted | The domain map names the Catalog zone "Location". The glossary term Location (the Basecamp place) stays; the Catalog view has its own entry. |
 | 2026-12-19 | Personal gym fields (visited, bucket list, rating, last visit, notes) in the gym list | rejected | The gym list holds facts only. The personal part belongs to Track (visited gyms). |
 | 2026-12-19 | Strategy in the Basecamp record, or bundled in the public build | rejected | The user chose an own plan record per climber in Cloud Firestore. Schedule, Program and Planning join it later. |
 | 2026-12-19 | A review field in Strategy | rejected | Strategy is only a description, so it needs no review. |

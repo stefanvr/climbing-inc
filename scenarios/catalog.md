@@ -1,7 +1,7 @@
 # Scenarios: catalog
 
 The Catalog group shows the three views of `concept/01-catalog.md`, from
-`data/catalog/`: Training, Fitness and Gyms. The data is bundled into the app
+`data/catalog/`: Training, Fitness and Location. The data is bundled into the app
 build. Catalog is public: signed out, its views open directly
 (`app-shell.md`, A24). The scenarios are numbered C1 and up. The shell rules
 V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
@@ -12,7 +12,7 @@ asks for dark) hold for all three views. The check is
 ## Shell
 
 - **C1** Given the Catalog group. When the page shows it, then the second row
-  shows Training, Fitness and Gyms. Training is the first view of the group.
+  shows Training, Fitness and Location. Training is the first view of the group.
 
 ## Training catalog
 
@@ -87,31 +87,43 @@ asks for dark) hold for all three views. The check is
   item names something that does not exist) are `plan.md`, P20 to P22.
   The checks of the unit and the side of an exercise come with Track.
 
-## Gyms
+## Location
 
-- **C14** Given the gym list. When Gyms shows, then it shows a table with the
+Location is the Catalog view of known places (`concept/01-catalog.md`). Its
+sub section Gyms holds the gym list; C14 to C21 describe Gyms. The view hash
+is `#location`; `#gyms` is an alias (like `#plan` and `#analyse`).
+`PROVISIONAL: the hash #location, the alias #gyms, and the sub heading "Gyms"
+above the filter and the table, styled like other sub headings, are defaults of
+the director.`
+
+- **C26** Given the Catalog group. When the climber opens `#location` or the
+  alias `#gyms`, then the page shows the view Location: the hidden page title
+  "Location", then the sub heading "Gyms", then the discipline filter and the
+  table. Both hashes mark Location as the current view.
+
+- **C14** Given the gym list. When Location shows, then it shows a table with the
   columns Name, City, Country and Disciplines, and one row per gym. Country
   shows the two-letter code. Disciplines show as text joined by ", ". A gym
   without a city or disciplines shows empty cells. There is no website column.
-- **C15** Given a gym with a website. When Gyms shows, then its name is a link
+- **C15** Given a gym with a website. When Location shows, then its name is a link
   to the website that opens in a new tab (`rel` has `noopener`). A gym without
   a website shows its name as plain text.
-- **C16** Given Gyms at the start. When it shows, then the rows are sorted by
+- **C16** Given Gyms (in Location) at the start. When it shows, then the rows are sorted by
   name, ascending, without regard to case. The Name header carries the mark
   ▴ and `aria-sort="ascending"`. The Name and Country headers are buttons.
-- **C17** Given Gyms. When the climber activates the Country header, then the
+- **C17** Given Gyms (in Location). When the climber activates the Country header, then the
   rows are sorted by country, then by name within a country, and the mark and
   `aria-sort` move to Country. When the climber activates Name, then the rows
   sort by name again.
-- **C18** Given Gyms at the start. When it shows, then above the table is a
+- **C18** Given Gyms (in Location) at the start. When it shows, then above the table is a
   check box for each discipline that the data holds, none is checked, and
   every gym shows.
-- **C19** Given Gyms. When the climber checks one or more disciplines, then a
+- **C19** Given Gyms (in Location). When the climber checks one or more disciplines, then a
   gym shows when it has at least one of them. The sort stays as it was.
 - **C20** Given a gym without disciplines. When one or more disciplines are
   checked, then the gym does not show. When none is checked, it shows again.
-- **C21** Given Gyms at 375 px. When it shows, then the page has no horizontal
-  scroll: a wide table scrolls inside its own container. Gyms is public like
+- **C21** Given Location at 375 px. When it shows, then the page has no horizontal
+  scroll: a wide table scrolls inside its own container. Location is public like
   the other Catalog views.
 - **C22** Given `data/catalog/gyms.json`. When the build step reads it, then it
   stops with a message when:

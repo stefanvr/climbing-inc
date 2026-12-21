@@ -16,14 +16,14 @@ and of the Basecamp sign-in screen to `agent-work/runs/smoke/` (git-ignored).
 - **W2** Given the live site, signed out. When the page shows, then the top
   bar shows the five groups: Basecamp, Plan, Track, Analyse and Catalog.
 - **W3** Given the live site, signed out. When Catalog shows Training,
-  Fitness and Gyms, then each view shows content: a skill card, an exercise
+  Fitness and Location, then each view shows content: a skill card, an exercise
   card and a gym row.
 - **W4** Given the live site, signed out. When the hash is `#profile`, then
   the page shows "Sign in to see Basecamp." and the button "Sign in with
   Google" (`app-shell.md`, A25).
 - **W5** Given the live site, signed out. When the hash is `#setup`, then the
   page shows the same sign-in screen as in W4.
-- **W6** Given the live site at 375 px. When Training, Fitness, Gyms and
+- **W6** Given the live site at 375 px. When Training, Fitness, Location and
   Profile show, then the page has no horizontal scroll.
 - **W7** Given no sign-in. When a client reads `climbers` of the live
   Firestore through the REST interface, then the answer is HTTP 403 with the
