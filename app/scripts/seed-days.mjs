@@ -1,4 +1,4 @@
-// Writes the days of the old app (data/track/track_daily.json) as the day records of one climber: climbers/{uid}/days/{date}.
+// Writes the days of the old app (data/seed/track/track_daily.json) as the day records of one climber: climbers/{uid}/days/{date}.
 // Usage: node scripts/seed-days.mjs <email> [track_daily.json] [--overwrite]
 // With FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST set it writes to the emulators. Otherwise it writes to the real
 // project of .firebaserc, with the application default credentials. A day that exists is refused, unless --overwrite is given.
@@ -18,7 +18,7 @@ if (!email) fail("usage: node scripts/seed-days.mjs <email> [track_daily.json] [
 const data = new URL("../../data/", import.meta.url).pathname;
 let v1, plan, catalog;
 try {
-  v1 = JSON.parse(readFileSync(fileArg ?? `${data}track/track_daily.json`, "utf8"));
+  v1 = JSON.parse(readFileSync(fileArg ?? `${data}seed/track/track_daily.json`, "utf8"));
   plan = JSON.parse(readFileSync(`${data}plan/plan.json`, "utf8"));
   catalog = JSON.parse(readFileSync(`${data}catalog/fitness-catalog.json`, "utf8"));
 } catch (e) {

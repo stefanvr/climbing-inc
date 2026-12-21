@@ -87,6 +87,7 @@ The checks of Measure (`measure.md`) are:
 - `app/tests/measure-store.check.mjs`: M6, M8 to M10, M12 and M13 (the transaction, two devices, the query by date), on the
   Firestore emulator;
 - `app/tests/seed-measures.check.mjs`: M17, the seed script of the baseline, on both emulators;
+- `app/tests/seed-dev.check.mjs`: the dev seed of `npm run dev` and the place of `data/seed`, on both emulators (`README.md` › Dev seed);
 - `app/tests/measure.check.mjs`: M1, M6, M8, M12, M14, M15, M17, M19 and M22 on the signed-in page, with both emulators.
 
 The checks of Menu are:

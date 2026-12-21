@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "firebase emulators:exec --only auth,firestore --project demo-climbing-inc \"vite\"",
+    "dev": "firebase emulators:exec --only auth,firestore --project demo-climbing-inc \"node scripts/seed-dev.mjs && vite\"",
     "build": "node scripts/check-catalog.mjs && node scripts/check-basecamp.mjs && node scripts/check-plan.mjs && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "deploy": "node scripts/deploy.mjs",
