@@ -1,0 +1,55 @@
+[
+ {
+  "date": "2026-12-13",
+  "location": "ivy-climbing",
+  "gym_slug": "nl-ivy-climbing-sittard",
+  "focus": "projecting",
+  "intensity": "hard",
+  "additions": [],
+  "feel": 3,
+  "lead_confidence": null,
+  "symptoms": {
+   "fingers": "none",
+   "ankle": "none",
+   "knee": "none",
+   "fatigue": "none"
+  },
+  "note": null
+ },
+ {
+  "date": "2026-12-14",
+  "location": "ivy-climbing",
+  "gym_slug": "nl-ivy-climbing-sittard",
+  "focus": "endurance",
+  "intensity": "moderate",
+  "additions": [],
+  "feel": 3,
+  "lead_confidence": null,
+  "symptoms": {
+   "fingers": "none",
+   "ankle": "none",
+   "knee": "none",
+   "fatigue": "none"
+  },
+  "note": null
+ },
+ {
+  "date": "2026-12-17",
+  "location": "ivy-climbing",
+  "gym_slug": "nl-ivy-climbing-sittard",
+  "focus": "technique",
+  "intensity": "moderate",
+  "additions": [
+   "lead"
+  ],
+  "feel": 3,
+  "lead_confidence": 3,
+  "symptoms": {
+   "fingers": "none",
+   "ankle": "none",
+   "knee": "none",
+   "fatigue": "none"
+  },
+  "note": null
+ }
+]
