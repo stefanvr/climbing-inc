@@ -117,8 +117,8 @@ await check("A35", "the bar sits at the bottom of the window with no horizontal 
   if (r.h - r.bottom > 40 || r.h - r.bottom < 0) throw new Error(`bar bottom ${r.bottom} of ${r.h}`);
   if (r.over) throw new Error("horizontal overflow");
   // The last row of a long page ends above the bar.
-  await page.evaluate(() => { location.hash = "#gyms"; });
-  await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Gyms", null, T);
+  await page.evaluate(() => { location.hash = "#location"; });
+  await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Location", null, T);
   const gap = await page.evaluate(() => {
     scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
     const last = document.querySelector("#app").lastElementChild.getBoundingClientRect();

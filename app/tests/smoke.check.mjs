@@ -47,14 +47,14 @@ await check("W2", "the top bar shows the five groups", async () => {
   if (groups.length !== 5 || !want.every((g) => groups.some((t) => t.trim() === g))) throw new Error(`groups: ${groups}`);
 });
 
-await check("W3", "Catalog Training, Fitness and Gyms show content", async () => {
+await check("W3", "Catalog Training, Fitness and Location show content", async () => {
   await open("#training");
   if (!(await page.locator("article.skill").count())) throw new Error("Training shows no skill card");
   await page.screenshot({ path: SHOTS + "catalog-signed-out.png", fullPage: true });
   await open("#fitness");
   if (!(await page.locator("article").count())) throw new Error("Fitness shows no card");
-  await open("#gyms");
-  if (!(await page.locator("table tbody tr").count())) throw new Error("Gyms shows no row");
+  await open("#location");
+  if (!(await page.locator("table tbody tr").count())) throw new Error("Location shows no row");
 });
 
 for (const [id, hash] of [["W4", "#profile"], ["W5", "#setup"]]) {
@@ -68,7 +68,7 @@ for (const [id, hash] of [["W4", "#profile"], ["W5", "#setup"]]) {
 }
 
 await check("W6", "no horizontal scroll at 375 px", async () => {
-  for (const hash of ["#training", "#fitness", "#gyms", "#profile"]) {
+  for (const hash of ["#training", "#fitness", "#location", "#profile"]) {
     await open(hash);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (over > 0) throw new Error(`${hash} overflows by ${over} px`);
