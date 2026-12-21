@@ -1,0 +1,26 @@
+{
+  "ascentId": 9182041,
+  "colour": "blue",
+  "colour2_raw": null,
+  "colour_raw": "#0000ff",
+  "comment": "Warmup: silent and look at feet",
+  "date": "2026-12-13",
+  "drills": [
+    "DRILL-001",
+    "DRILL-004"
+  ],
+  "exercise": "silent and look at feet",
+  "grade": "5a",
+  "kind": "warmup",
+  "name": "Backpocket",
+  "project": false,
+  "repeat": true,
+  "result": "RP",
+  "rope": "TR",
+  "single_try": false,
+  "source": "8a.nu",
+  "tries": 1,
+  "updated": "2026-12-13T17:13:29.211Z",
+  "wall": "1450",
+  "wall_raw": "1450 Wand"
+}

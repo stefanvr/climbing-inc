@@ -1,0 +1,25 @@
+{
+ "free": {
+  "drills": [],
+  "status": "locked",
+  "note": "no drill"
+ },
+ "silent": {
+  "drills": [
+   "DRILL-001"
+  ],
+  "status": "locked"
+ },
+ "silent feet": {
+  "drills": [
+   "DRILL-001"
+  ],
+  "status": "locked"
+ },
+ "watch feet": {
+  "drills": [
+   "DRILL-004"
+  ],
+  "status": "locked"
+ }
+}
