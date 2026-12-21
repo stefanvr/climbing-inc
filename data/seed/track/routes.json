@@ -80,7 +80,9 @@
   "wall_chip": "1450",
   "colour_chip": "white",
   "colour2_chip": null,
-  "drills": [],
+  "drills": [
+   "DRILL-009"
+  ],
   "tags": {}
  },
  {
@@ -108,7 +110,9 @@
   "wall_chip": "1450",
   "colour_chip": "mint",
   "colour2_chip": null,
-  "drills": [],
+  "drills": [
+   "DRILL-006"
+  ],
   "tags": {}
  },
  {
@@ -136,7 +140,9 @@
   "wall_chip": "1450",
   "colour_chip": "mint",
   "colour2_chip": null,
-  "drills": [],
+  "drills": [
+   "DRILL-006"
+  ],
   "tags": {}
  },
  {
@@ -255,7 +261,9 @@
   "wall_chip": "1450",
   "colour_chip": "grey",
   "colour2_chip": null,
-  "drills": [],
+  "drills": [
+   "DRILL-008"
+  ],
   "tags": {
    "lead_confidence": 5
   }
@@ -285,7 +293,9 @@
   "wall_chip": "1450",
   "colour_chip": "grey",
   "colour2_chip": null,
-  "drills": [],
+  "drills": [
+   "DRILL-007"
+  ],
   "tags": {
    "lead_confidence": 5
   }

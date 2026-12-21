@@ -1,8 +1,37 @@
 {
+ "3 point balance": {
+  "drills": [
+   "DRILL-008"
+  ],
+  "status": "locked"
+ },
+ "edge outside": {
+  "drills": [
+   "DRILL-006"
+  ],
+  "status": "locked"
+ },
+ "fast": {
+  "drills": [],
+  "status": "locked",
+  "note": "no drill"
+ },
  "free": {
   "drills": [],
   "status": "locked",
   "note": "no drill"
+ },
+ "heavy feet": {
+  "drills": [
+   "DRILL-007"
+  ],
+  "status": "locked"
+ },
+ "long arms": {
+  "drills": [
+   "DRILL-009"
+  ],
+  "status": "locked"
  },
  "silent": {
   "drills": [
