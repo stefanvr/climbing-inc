@@ -42,11 +42,6 @@ No open points.
   the climbing activity and links to Session on the same date. Today,
   Session and Training share one Track date (`04-track/index.md`). The map
   does not show the Track date.
-- **Side quest results.** The map shows the Side quest results as an own box
-  with the arrow "record" from Today. In the spec, the results are values in
-  the day record of the date, per item key (`04-track/today.md`). They have
-  no record of their own. The point waits for the user to accept the day
-  record.
 - **Import makes the training notes.** The map: the import of a day file
   creates the training notes of the matched skills and drills. Training holds
   manual notes only (`04-track/training.md`). The record field `origin` with

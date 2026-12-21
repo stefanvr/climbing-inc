@@ -56,3 +56,4 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-21 | The open point "Hold colour" | accepted | Dropped: spec and code agree, and the glossary needs no entry. |
 | 2026-12-21 | The open point "Enum casing" | accepted | Dropped: stale. The data check rejects unknown values (C11). The concept states the labels the climber sees. The code maps value to label. |
 | 2026-12-21 | The five Track terms (Day record, Climbing session, Logged route, Training note, Track date) are locked in the glossary | accepted | The map and the specs already use them as settled. |
+| 2026-12-21 | The open point "Side quest results" | accepted | Closed: the map is correct. Today records the logged exercises in the day record. The map later adds the habit link. |
