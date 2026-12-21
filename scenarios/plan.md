@@ -63,11 +63,11 @@ doses. The data of Program is the field `program` of the plan record.
   sub-heading with the title of the routine from the data, and a table with
   the columns Exercise and Dose. It has one row per item, in data order. The
   Exercise cell shows the title of the exercise. The Dose cell shows the dose
-  that applies on the current date (P44). Without a warm-up dose change of
+  that applies on the current date (P44). Without a warm-up assignment of
   Planning it shows the suggested dose of that exercise from the Catalog,
   followed by " (suggested)", such as "10 per side (suggested)". `PROVISIONAL:
   the mark " (suggested)" is a default.`
-- **P44** Given warm-up dose changes in Planning and the current date. When
+- **P44** Given warm-up assignments in Planning and the current date. When
   Program shows a warm-up item, then its Dose cell shows the dose of the latest
   change of that item on or before the current date, as dose text (P36), with
   no mark. A change after the current date does not apply. On one date the
@@ -200,11 +200,11 @@ P33 to P38 also run on a fixture page without sign-in
   Example: the week of Mon 7 Dec shows "Silent feet (FOOT-001)", "Watch your feet
   (FOOT-002)", then "Done before the plan."; the week of Mon 14 Dec shows its
   table, then the four items of its two entries, from "Edging (inside and outside edge) (FOOT-005)".
-- **P45** Given a warm-up dose change in Planning. When Planning shows the
+- **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
   title being the title of the exercise of the item. On one date the activations
-  come first, then the warm-up dose changes, then the notes, then the events.
+  come first, then the warm-up assignments, then the notes, then the events.
   Example: Wed | "Ankle circles: 3 reps (warm-up)". `PROVISIONAL: the row ends
   with no period, as an action.`
 
