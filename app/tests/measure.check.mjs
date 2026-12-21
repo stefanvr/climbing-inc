@@ -66,7 +66,7 @@ const open = async (page, hash = "measure", date = DAY) => {
 const dateText = () => p.locator(".daynav .datetext").innerText();
 const nav = p.getByRole("navigation");
 const marked = (name) => nav.locator('.row.sub a[aria-current="page"]', { hasText: name });
-const FIRESTORE = /^http:\/\/127\.0\.0\.1:8080\//; // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const row = (id) => p.locator(`#m-form .m-row[data-id="${id}"]`);
 const shot = async (name) => {
   if (!SHOTS) return;

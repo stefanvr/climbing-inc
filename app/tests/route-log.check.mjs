@@ -76,7 +76,7 @@ const open = async (page, date = DAY) => {
 const group = (name) => p.locator("#app").getByRole("group", { name, exact: true });
 const chip = (g, name) => group(g).getByRole("button", { name, exact: true });
 const pressed = (g) => group(g).locator('button[aria-pressed="true"]').allInnerTexts();
-const FIRESTORE = /^http:\/\/127\.0\.0\.1:8080\//; // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const shot = async (name, schemes = ["light", "dark"], target = "#app .routes") => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });

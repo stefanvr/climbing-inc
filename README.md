@@ -30,6 +30,9 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `npm run preview:branch` shows the main checkout, `npm run preview:branch <slug>` shows the worktree of `work/<slug>`,
   `npm run preview:branch -- --stop` stops it and frees the ports 5173, 9099 and 8080.
   One preview runs at a time; a new one stops the one this command started. The output goes to `app/preview.log` of the main checkout.
+- Ports: `npm run dev` and the preview use 5173, 9099 (Auth) and 8080 (Firestore) of `app/firebase.json`. Every check run (`npm test`, `test:fast`, `test:reuse`)
+  uses the emulator ports of `app/firebase.test.json` (Auth 9199, Firestore 8180, hub 4410, logging 4510; `scripts/test-ports.mjs` reads them)
+  and `vite preview` on 4173 to 4179. A preview and a check run side by side.
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
   `npm test`

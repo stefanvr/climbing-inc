@@ -62,7 +62,7 @@ const row = (page, key) => page.locator(`#app li[data-key="${key}"]`);
 const tick = (page, name) => page.getByRole("checkbox", { name });
 const field = (page, key, id) => row(page, key).locator(`input.val[data-field="${id}"]`);
 const until = async (fn, what) => { for (let i = 0; i < 40; i++) { if (await fn()) return; await sleep(150); } throw new Error(`timeout: ${what}`); };
-const FIRESTORE = /^http:\/\/127\.0\.0\.1:8080\//; // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 
 const FIT = "added:activity:fitness", PLANK_A = "added:habit:core-plank", SQ = "added:exercise:balance:balance-board-squat";
 const addBtn = (name) => p.getByRole("button", { name, exact: true });

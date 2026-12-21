@@ -38,7 +38,7 @@ const inner = `node scripts/test-checks.mjs ${mode}`;
 const wrapped = mode === "fast" || hasBrowser ? inner : `nix develop /etc/nixos#browser -c ${inner}`;
 const env = { TEST_TIMINGS: JSON.stringify(timer.rows), TEST_T0: String(t0), TEST_EMU_T0: String(Date.now()), TEST_START_TREE: start.tree, TEST_START_CLEAN: start.clean ? "1" : "0" };
 process.exit(
-  spawnSync("firebase", ["emulators:exec", "--only", "auth,firestore", "--project", "demo-climbing-inc", wrapped], {
+  spawnSync("firebase", ["emulators:exec", "--config", "firebase.test.json", "--only", "auth,firestore", "--project", "demo-climbing-inc", wrapped], {
     stdio: "inherit",
     env: { ...process.env, ...env },
   }).status ?? 1,
