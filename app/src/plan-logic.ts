@@ -17,6 +17,8 @@ export const mondayOf = (d: string) => addDays(d, -WEEKDAYS.indexOf(weekdayOf(d)
 export const dayLabel = (d: string) => `${shortDay(weekdayOf(d))} ${parseInt(d.slice(8), 10)} ${MONTHS[parseInt(d.slice(5, 7), 10) - 1]}`;
 // "Mon 14 Dec 2026"
 export const fullDayLabel = (d: string) => `${dayLabel(d)} ${d.slice(0, 4)}`;
+// A date after today (ISO dates compare as text). A later date has no form, no read and no save.
+export const isLaterDate = (d: string, now: string) => d > now;
 
 // ISO 8601 week number: week A is an odd week, week B an even one.
 export function isoWeek(d: string): number {

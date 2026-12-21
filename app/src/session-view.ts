@@ -5,7 +5,7 @@
 import type { Basecamp } from "./basecamp";
 import { dateBar } from "./date-bar";
 import type { Gym } from "./gym";
-import { fullDayLabel } from "./plan-logic";
+import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Plan } from "./plan";
 import {
   ADDITIONS, FOCI, INTENSITIES, LEVELS, SYMPTOMS, climbingLocations, defaultForm, gymGroups, locationOfGym, noteProblem, readSession, sameForm,
@@ -259,7 +259,7 @@ export function renderSession(o: SessionOptions): El[] {
     routesPart.setGym(undefined);
     routesPart.show(d);
     const set = (s: "none" | "loading" | "failed" | "ready") => { bar.dataset.log = s; };
-    if (d > o.now) { // S12: a later date has no form, no read and no save
+    if (isLaterDate(d, o.now)) { // S12: a later date has no form, no read and no save
       set("none");
       body.replaceChildren(el("p", { class: "empty s-later" }, [LATER]));
       return;
