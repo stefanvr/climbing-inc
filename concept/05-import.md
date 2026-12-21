@@ -24,16 +24,15 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 ```
 data/
   import/
-    raw/               2026-12-16-ascents.har.json
-    raw/               2026-12-13-all.json
-    mapping/           8a.json, toplogger.json, 8a-classify.csv
+    raw/               2026-12-16-ascents.har.json, 2026-12-13-all.json
+    mapping/           8a.json, toplogger.json, 8a-classify.csv, exercises.json, comment-tags.json
   samples/logged/      day files of the bookmarklets: sample outputs
   seed/track/          seed files
 ```
 
-- The folder names under `data/import/` are `proposed`.
+- The folders under `data/import/` are `raw/` and `mapping/`. `locked`
 - `data/import/mapping/` also holds the two v1 files that derive `drills` and `tags` from a comment:
-  `exercises.json` and `comment-tags.json`. `PROVISIONAL: place of the two comment mapping files`
+  `exercises.json` and `comment-tags.json`. `locked`
 - The script reads `data/import/` and writes one seed file. It reads nothing else for routes. `locked`
 - `data/samples/logged/` holds the day files of 2026-12-11 (TopLogger), 13, 15, 17 and 19 Dec. They are
   sample outputs of the 8a.nu and TopLogger bookmarklets. The script and the seed do not read them.
@@ -62,7 +61,7 @@ data/
 - On a date that both sources hold, the TopLogger rows win and the 8a.nu rows of that date are
   dropped, as in v1. `locked`
 - The history holds the rows dated before 2026-12-12. The snapshot holds the rows from 2026-12-12 on.
-  `proposed`
+  `locked`
 
 ## Result of a route
 
@@ -105,12 +104,11 @@ records.
 
 - `routes-history.json` holds the history routes. The script writes it. `locked`
 - The snapshot holds the routes, sessions, days, measures and training notes from 2026-12-12 on, with
-  the classification. The snapshot routes have their own file. `locked`
-  `PROVISIONAL: snapshot route file name` (`routes.json`, kept for the snapshot)
+  the classification. The snapshot routes are in `routes.json`. `locked`
 - The snapshot files are fixed files. No script regenerates them. The old-app export and
   `given-results.json` are not in `data/`. `locked`
-- The seed of routes loads `routes-history.json` and the snapshot routes together. A route id is in
-  one file only. `PROVISIONAL: the stop when an id is in both files`
+- The seed of routes loads `routes-history.json` and the snapshot routes together. When a route id is in
+  both files, the seed stops, writes nothing and names the id. `locked`
 - The Days seed (`seed-days.mjs`) loads `track_daily.json` unchanged. `locked`
 
 ## The command
@@ -128,4 +126,4 @@ The day import in the app and the automatic training notes come later (`decision
 
 ## Open questions
 
-None. The `PROVISIONAL` marks above and the `proposed` items wait for the user.
+None. The Node port of the normalize step is `proposed` and waits for the user.
