@@ -89,6 +89,15 @@ await check("M1", "Measure is the first item of the Track bar, shows the date ba
   eq(await p.locator("#m-empty").innerText(), "No measures yet.", "empty history");
   eq(await dateText(), "Thu 17 Dec 2026", "the current date");
 });
+await check("M22", "L15: the date bar starts 12 px below the top bar, and the form 12 px below the date bar", async () => {
+  await open(p);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  const g = await p.evaluate(() => {
+    const top = document.querySelector("nav.top").getBoundingClientRect(), bar = document.querySelector(".daynav").getBoundingClientRect();
+    return [bar.top - top.bottom, document.getElementById("m-form").getBoundingClientRect().top - bar.bottom];
+  });
+  eq(g.map((x) => Math.abs(x - 12) < 0.5), [true, true], `gaps ${g.join(", ")}`);
+});
 await check("M6", "Save stores the record of measure.md and the history shows it; the record is still there after a reload (M11); the step is stored with its unit", async () => {
   await row("push-ups").locator("select").selectOption("knee-push-ups");
   await row("push-ups").locator("input").fill("13");

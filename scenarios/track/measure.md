@@ -84,6 +84,12 @@ tests), and grip-strength and weight (own measures). The steps come from
   climber presses it, then the Track date is the date of that row, the form shows that measure, and Today,
   Session and Training show the same date.
 
+## Unsaved input
+
+- **M20** Given input in the form (a step, a value, the note). When the climber steps to another date and back, goes to another
+  view and back, or a render comes from another read, then the input is still there. After a good save the draft of that date is
+  gone. A form that equals the stored measure keeps no draft. Another date has its own form and its own draft. `locked`
+
 ## Change of sides
 
 - **M21** Given a stored measure with slackline-stand without a side (a step whose exercise has no side). When the climber
@@ -92,8 +98,7 @@ tests), and grip-strength and weight (own measures). The steps come from
   side is saved. The other test values stay. When the sides are the same as the stored sides, the save replaces per test value and
   side (M8, M9). `locked`
 
-## Unsaved input
+## Layout
 
-- **M20** Given input in the form (a step, a value, the note). When the climber steps to another date and back, goes to another
-  view and back, or a render comes from another read, then the input is still there. After a good save the draft of that date is
-  gone. A form that equals the stored measure keeps no draft. Another date has its own form and its own draft. `locked`
+- **M22** Given Measure on any date. Then the date bar starts 12 px below the top bar (L15) and the form, or the line of a
+  later date, starts 12 px below the date bar, as in Today and Session. `PROVISIONAL: the 12 px (L15).`

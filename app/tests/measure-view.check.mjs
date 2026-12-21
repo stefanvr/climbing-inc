@@ -343,6 +343,18 @@ await check("M20", "unsaved input of a date stays when the climber steps to anot
   eq(await p.evaluate(() => [...window.__drafts.keys()]), ["2026-12-22"], "input equal to the stored measure is no draft");
   await context.close();
 });
+await check("M22", "L15: the form starts 12 px below the date bar, as in Today and Session", async () => {
+  const { p, context } = await view();
+  await ready(p);
+  const gap = await p.evaluate(() => document.getElementById("m-form").getBoundingClientRect().top - document.querySelector(".daynav").getBoundingClientRect().bottom);
+  eq(Math.abs(gap - 12) < 0.5, true, `the gap between the date bar and the form is ${gap}px`);
+  const alone = await view({ date: "2026-12-23" });
+  await settled(alone.p, "none");
+  const gap2 = await alone.p.evaluate(() => document.querySelector(".m-later").getBoundingClientRect().top - document.querySelector(".daynav").getBoundingClientRect().bottom);
+  eq(Math.abs(gap2 - 12) < 0.5, true, `the gap between the date bar and the later-date line is ${gap2}px`);
+  await alone.context.close();
+  await context.close();
+});
 await check("M18", "a ladder value without a step shows Pick a step. at the step select and stores nothing; the other rows are not stored either", async () => {
   const { p, context } = await view();
   await ready(p);

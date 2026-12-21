@@ -47,7 +47,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
   const alertBox = el("div", { class: "alert m-alert", role: "alert" });
   const setAlert = (text: string) => { alertBox.textContent = text || (readFailed ? READ_FAILED : ""); };
   const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
-  const node = el("section", { class: "measure" });
+  const node = el("div", { class: "measure" }); // a div, not a section: `section` has a padding of 32 px above (L15)
   const paint = (state: typeof phase, kids: El[]) => {
     phase = state; node.dataset.state = state; bar.dataset.log = state;
     node.replaceChildren(...kids);

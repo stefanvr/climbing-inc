@@ -78,16 +78,16 @@ The checks of Training (`training.md`) are:
 
 The checks of Measure (`measure.md`) are:
 
-- `app/tests/measure-data.check.mjs`: M1 to M11, M13, M14 (the wording) and M18, the pure model (the rows, the steps and
+- `app/tests/measure-data.check.mjs`: M1 to M11, M13, M14 (the wording), M18, M20 (the same form) and M21, the pure model (the rows, the steps and
   units, the form, the refusals, the merge, the order, the reading of a malformed record, the order of saves and reads),
   without a browser;
-- `app/tests/measure-view.check.mjs`: M1 to M6, M8, M10 to M15, M18 and M19 on a fixture page with a fake store, without
+- `app/tests/measure-view.check.mjs`: M1 to M6, M8, M10 to M15, M18 to M20 and M22 on a fixture page with a fake store, without
   sign-in, with fixed dates;
 - `app/tests/measure-rules.check.mjs`: M16, the security rules, on the Firestore emulator;
 - `app/tests/measure-store.check.mjs`: M6, M8 to M10, M12 and M13 (the transaction, two devices, the query by date), on the
   Firestore emulator;
 - `app/tests/seed-measures.check.mjs`: M17, the seed script of the baseline, on both emulators;
-- `app/tests/measure.check.mjs`: M1, M6, M8, M12, M14, M15, M17 and M19 on the signed-in page, with both emulators.
+- `app/tests/measure.check.mjs`: M1, M6, M8, M12, M14, M15, M17, M19 and M22 on the signed-in page, with both emulators.
 
 The checks of Menu are:
 
