@@ -1,4 +1,4 @@
-// Maps the days of the old app (data/track/track_daily.json, `today` list) onto the day records of the app
+// Maps the days of the old app (data/seed/track/track_daily.json, `today` list) onto the day records of the app
 // (concept/04-track/today.md, Day record). Pure: no Firebase, no clock. The rules (scenarios/track/today.md, T48):
 // - an old tick of an activity type that the plan holds on the date is the item `activity:{type}`; another type is `added:activity:{type}`;
 // - an old tick of a habit is `habit:{habit}`; an old added habit that the plan does not hold on the date is `added:habit:{habit}`;
