@@ -80,8 +80,9 @@ slice later. Each item is `open`. Lines are from the working tree at commit
      `:136` `dayList` (private); `:228-262` event labels, date order, "this
      week", drill group in `renderPlanning`.
    - `basecamp-view.ts:53` newest-first sort; `:70` base-location mark.
-   - `catalog-view.ts:57-60` level sort; `:98` `ladderOrder` (private);
-     `:105` grouping in `renderFitness`.
+   - `catalog-view.ts:57-60` level sort. The Fitness card order and the type
+     filter are in the domain: `ladderOrder` and `exercisesOfType` in
+     `catalog.ts`.
    - `today-view.ts:95` Session link for climbing only.
 2. `app/scripts/days-map.mjs:13` copies `activeItems` of `plan-logic.ts:48`.
    Guide rule: one rule, one place.
