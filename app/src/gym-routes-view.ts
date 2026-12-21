@@ -123,9 +123,11 @@ function gymRoutesBody(o: MenuOptions): El[] {
       return b;
     };
     const kindRow = el("div", { class: "chips gr-kind", role: "group", "aria-label": "Kind" }, (["rope", "boulder"] as Kind[]).map((k) => chip(KIND_LABEL[k], k === kind, () => { kind = k; wall = null; maxGrade = null; renderBody(() => body.querySelector('.gr-kind [aria-pressed="true"]')); })));
-    const wallSelect = el("select", { id: "gr-wall" }, [el("option", { value: "" }, ["All"]), ...walls.map((w) => el("option", { value: w }, [w]))]) as HTMLSelectElement;
-    wallSelect.value = wall ?? "";
-    wallSelect.onchange = () => { wall = wallSelect.value || null; renderBody(() => body.querySelector("#gr-wall")); };
+    // The walls are chips like the Wall chips of the route log: no chip pressed means all walls; a tap on the pressed chip releases it.
+    const wallRow = el("div", { class: "chips gr-wall", role: "group", "aria-label": "Wall" }, walls.map((w) => {
+      const b = chip(w, w === wall, () => { wall = wall === w ? null : w; renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-wall .chip")].find((c) => c.textContent === w) ?? null); });
+      return b;
+    }));
     const select = el("select", { id: "gr-grade" }, [el("option", { value: "" }, ["Any"]), ...grades.map((g) => el("option", { value: g }, [g]))]) as HTMLSelectElement;
     select.value = maxGrade ?? "";
     select.onchange = () => { maxGrade = select.value || null; renderBody(() => body.querySelector('#gr-grade')); };
@@ -133,7 +135,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
       el("p", { class: "meta gr-sum", tabindex: "-1" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]),
       kindRow,
       el("div", { class: "gr-filters" }, [
-        el("div", { class: "field" }, [el("label", { for: "gr-wall" }, ["Wall"]), wallSelect]),
+        ...(walls.length ? [el("div", { class: "field" }, [el("span", { class: "lab gr-wall-label" }, ["Wall"]), wallRow])] : []),
         el("div", { class: "field" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
       ]),
       visible.length ? el("div", { class: "gr-rows" }, visible.map(row)) : el("p", { class: "empty gr-none" }, ["No gym routes match the filters."]),
