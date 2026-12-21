@@ -15,7 +15,7 @@ symlinkSync(new URL("../node_modules", import.meta.url).pathname, join(out, "nod
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "s"), emptyOutDir: true, minify: false, lib: { entry: SRC + "today-store.ts", formats: ["es"], fileName: "s" }, rollupOptions: { external: [/^firebase/] } } });
 const Store = await import(pathToFileURL(join(out, "s", "s.js")).href);
 
-const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080").split(":");
+const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(":");
 const env = await initializeTestEnvironment({ projectId: "demo-climbing-inc", firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") } });
 await env.clearFirestore();
 let failed = 0;

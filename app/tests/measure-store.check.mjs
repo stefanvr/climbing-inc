@@ -19,7 +19,7 @@ const bundle = async (entry, file) => {
 const Store = await bundle("measure-store.ts", "ms");
 const M = await bundle("measure.ts", "mm");
 
-const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080").split(":");
+const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(":");
 const env = await initializeTestEnvironment({ projectId: "demo-climbing-inc", firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") } });
 await env.clearFirestore();
 let failed = 0;

@@ -176,7 +176,7 @@ await check("G8", "a newer stored list shows \"The list was not saved. A newer l
 });
 
 // No network: the page cannot reach the Firestore emulator (its host is blocked), as with a browser that is offline.
-const FIRESTORE = /^http:\/\/127\.0\.0\.1:8080\//; // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 await check("G8", "without a network a write shows the message within 15 seconds, the button works again, and nothing is written later", async () => {
   await listDoc(me.uid).set({ ...(await listDoc(me.uid).get()).data(), extracted_at: "2026-12-19T17:50:11Z" });
   await show(p, "#menu");

@@ -5,6 +5,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
 const URL_ = "http://127.0.0.1:4173/";
+const AUTH_PORT = process.env.FIREBASE_AUTH_EMULATOR_HOST.split(":")[1]; // the check port of firebase.test.json
+const AUTH_HANDLER = new RegExp(`${process.env.FIREBASE_AUTH_EMULATOR_HOST.replace(/\./g, "\\.")}/emulator/auth/handler`);
 let failed = 0;
 const ok = (id, msg) => console.log(`PASS ${id} ${msg}`);
 const bad = (id, msg, e) => { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); };
@@ -25,7 +27,7 @@ const APP_NAME = "climbing-inc";
 const GROUPS = ["Basecamp", "Plan", "Track", "Analyse", "Catalog"];
 // The request that the return from Google makes to the Auth backend (getRedirectResult).
 const IDP = (u) => /accounts:signInWithIdp/.test(u.pathname);
-const HANDLER = (u) => u.port === "9099" && /\/emulator\/auth\/handler/.test(u.pathname);
+const HANDLER = (u) => u.port === AUTH_PORT && /\/emulator\/auth\/handler/.test(u.pathname);
 
 const signInBtn = (p) => p.getByRole("button", { name: "Sign in with Google" });
 const signOutBtn = (p) => p.getByRole("button", { name: "Sign out" });
@@ -58,7 +60,7 @@ const expectSignedOut = async (p) => {
 
 const signIn = async (p, name = "Test Climber", email = "test@example.com") => {
   await signInBtn(p).click();
-  await p.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
+  await p.waitForURL(AUTH_HANDLER, T);
   await p.getByText("Add new account").click();
   await p.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
   await p.locator("#display-name-input").fill(name);
@@ -130,7 +132,7 @@ await check("A3", 'after a tap the button is disabled and reads "Opening Googleâ
   await context.addInitScript(recordStates);
   await page.goto(URL_);
   await signInBtn(page).click();
-  await page.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
+  await page.waitForURL(AUTH_HANDLER, T);
   if (!opening) throw new Error("no disabled \"Opening Googleâ€¦\" button was shown");
   await context.close();
 });
