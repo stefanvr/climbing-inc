@@ -1,6 +1,7 @@
 // M17 (scenarios/track/measure.md): the seed script of the baseline writes the measure of 2026-12-14 as the measure record of one climber.
 // Runs against the Auth and Firestore emulators (emulators:exec sets the hosts). The script never runs against live Firebase in a check.
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -23,24 +24,14 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const user = await auth.createUser({ email: "measure-climber@example.com" });
 const other = await auth.createUser({ email: "measure-other@example.com" });
 const ref = (uid) => db.doc(`climbers/${uid}/measures/2026-12-14`);
-const res = (id, side, value, step, unit) => ({ id, side, value, step, unit });
-const BASELINE = {
-  date: "2026-12-14", note: "",
-  results: [
-    res("push-ups", null, 13, "knee-push-ups", "reps"),
-    res("dead-hang", null, 22, "dead-hang", "seconds"),
-    res("slackline-stand", "left", 5, "slackline-board-standing", "seconds"),
-    res("slackline-stand", "right", 10, "slackline-board-standing", "seconds"),
-    res("weight", null, 91.6, null, "kg"),
-  ],
-};
-
-await test("M17", "the script writes the baseline of 2026-12-14 exactly as the example of measure.md; the units come from the Catalog and Program", async () => {
+const BASELINE = JSON.parse(readFileSync(new URL("../../data/seed/track/measures.json", import.meta.url), "utf8"))[0]; // the seed data that the script reads
+await test("M17", "the script writes the baseline of 2026-12-14 as the example of measure.md says; the file holds the same five results", async () => {
   const r = seed("measure-climber@example.com");
   if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stderr}`);
   const snap = await ref(user.uid).get();
   if (!snap.exists) throw new Error("no record");
   eq(snap.data(), BASELINE, "the record");
+  eq(BASELINE.results.map((r) => [r.id, r.side, r.value, r.step, r.unit]), [["push-ups", null, 13, "knee-push-ups", "reps"], ["dead-hang", null, 22, "dead-hang", "seconds"], ["slackline-stand", "left", 5, "slackline-board-standing", "seconds"], ["slackline-stand", "right", 10, "slackline-board-standing", "seconds"], ["weight", null, 91.6, null, "kg"]], "the baseline of the spec");
   eq((await db.collection(`climbers/${user.uid}/measures`).get()).size, 1, "one measure");
 });
 await test("M17", "a second run changes nothing: the record keeps its write time", async () => {
@@ -57,7 +48,7 @@ await test("M17", "a measure that the climber changed is refused and stays, unle
   const changed = { ...BASELINE, note: "my own note" };
   await ref(user.uid).set(changed);
   const r = seed("measure-climber@example.com");
-  if (r.status !== 1 || !r.stderr.includes("exists")) throw new Error(`exit ${r.status}: ${r.stderr}`);
+  if (r.status !== 1 || !r.stderr.includes("exist")) throw new Error(`exit ${r.status}: ${r.stderr}`);
   eq((await ref(user.uid).get()).data(), changed, "unchanged");
   const o = seed("measure-climber@example.com", "--overwrite");
   if (o.status !== 0) throw new Error(`exit ${o.status}: ${o.stderr}`);

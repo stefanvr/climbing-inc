@@ -65,10 +65,10 @@ Tools come from the nix devshells. Run each command from `app/`
   exists unless `--overwrite` is given. Run it against the emulators first; the run against the
   real project waits for the approval of the user.
   `nix develop /etc/nixos#firebase -c node scripts/seed-days.mjs <email> [--overwrite]`
-- Measures seed (M17): writes the v1 baseline of 2026-12-14 (push-ups 13 on knee-push-ups, dead-hang 22 s, slackline-stand left 5 s and
-  right 10 s, weight 91.6 kg) as the measure record of one climber, `climbers/{uid}/measures/2026-12-14`
-  (`app/scripts/seed-measures.mjs`). It works like the Basecamp seed. A second run changes nothing, and a measure of that date that
-  differs from the baseline is refused unless `--overwrite` is given. Run it against the emulators first; the run against the real
+- Measures seed (M17): writes the measures of `data/seed/track/measures.json` (the v1 baseline of 2026-12-14: push-ups 13 on knee-push-ups,
+  dead-hang 22 s, slackline-stand left 5 s and right 10 s, weight 91.6 kg) as the measure records of one climber, `climbers/{uid}/measures/{date}`
+  (`app/scripts/seed-measures.mjs`). It works like the Basecamp seed. A second run changes nothing, and a measure of a date that
+  differs from the seed data is refused unless `--overwrite` is given. Run it against the emulators first; the run against the real
   project waits for the approval of the user.
   `nix develop /etc/nixos#firebase -c node scripts/seed-measures.mjs <email> [--overwrite]`
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
