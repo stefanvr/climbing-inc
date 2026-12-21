@@ -38,6 +38,14 @@ writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 - Live data: the director may read the live Firestore records and the deployed rules, read-only, to compare them with the repository. `locked`
 - Other constraints: `open`
 
+## Checks
+
+Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details.
+
+- A builder runs `npm run test:fast` while it works, and the full `npm test` before it reports. `locked`
+- The evaluator runs the full `npm test`. `locked`
+- Land step 3 and the run on `main` before a deploy run `npm run test:reuse`. It reuses a recorded pass of the same git tree, otherwise it runs the full `npm test`. `locked`
+
 ## Worktrees
 
 - Claude Code makes the build worktrees, under `.claude/worktrees/` in the repository. `locked`
