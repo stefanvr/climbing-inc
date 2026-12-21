@@ -1,5 +1,5 @@
 // Renders design/app-icon.svg (repo root) into the PNG icons in app/public/.
-// Run from app/: nix develop /etc/nixos#browser -c node scripts/render-icons.mjs
+// Run from app/ in the firebase-web devshell (direnv loads it): node scripts/render-icons.mjs
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
