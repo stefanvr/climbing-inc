@@ -18,6 +18,12 @@ check("PORT1 unset, empty and 0 give today's ports",
 check("PORT2 offset 200 shifts every port by 200", o200.length === base.length && o200.every((p, i) => p === base[i] + 200), JSON.stringify(o200));
 check("PORT3 offset 0 and offset 200 share no port, so two machines run side by side", new Set([...base, ...o200]).size === base.length * 2);
 const bads = ["abc", "-1", "1.5", "1e3", "0x10", "60000"];
+let overlap = "";
+try { portsFor("100"); } catch (e) { overlap = e.message; }
+check("PORT11 offset 100 overlaps offset 0: the message names the offset, the port and a safe value", /overlaps/.test(overlap) && overlap.includes("100") && overlap.includes("9199") && /for example \d+/.test(overlap), overlap);
+const safe = Number(/for example (\d+)/.exec(overlap)?.[1]);
+check("PORT12 the suggested value is valid", safe > 0 && portsFor(String(safe)).offset === safe, String(safe));
+check("PORT13 offset 200 passes", portsFor("200").offset === 200);
 for (const bad of bads) {
   let message = "";
   try { portsFor(bad); } catch (e) { message = e.message; }

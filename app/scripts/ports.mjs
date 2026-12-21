@@ -13,6 +13,14 @@ const MAX_PORT = 65535;
 const emulatorBase = (file) => JSON.parse(readFileSync(`${APP_DIR}${file}`, "utf8"));
 const kinds = { dev: "firebase.json", test: "firebase.test.json" };
 
+// Every base port: Vite, the emulators of both config files, and the whole range of `vite preview`.
+function baseSet() {
+  const set = new Set([VITE_BASE_PORT]);
+  for (let port = PREVIEW_BASE_PORTS[0]; port <= PREVIEW_BASE_PORTS[1]; port++) set.add(port);
+  for (const file of Object.values(kinds)) for (const value of Object.values(emulatorBase(file).emulators)) if (typeof value?.port === "number") set.add(value.port);
+  return set;
+}
+
 // The ports of one offset, as plain data. `raw` is the text of the variable; undefined or "" means 0.
 export function portsFor(raw) {
   const text = raw === undefined ? "" : String(raw).trim();
@@ -30,6 +38,14 @@ export function portsFor(raw) {
     }
   }
   if (highest + offset > MAX_PORT) throw new Error(`CLIMBING_INC_PORT_OFFSET ${offset} is too large: the highest port would be ${highest + offset}, above ${MAX_PORT}`);
+  // The shifted ports may not overlap the base ports (offset 0), or two machines would meet on one port.
+  const base = baseSet();
+  const hit = [...base].filter((port) => base.has(port + offset)).map((port) => port + offset).sort((a, b) => a - b);
+  if (offset > 0 && hit.length) {
+    let safe = offset + 1;
+    while (safe + highest <= MAX_PORT && [...base].some((port) => base.has(port + safe))) safe++;
+    throw new Error(`CLIMBING_INC_PORT_OFFSET ${offset} overlaps the ports of offset 0 on ${hit.join(", ")}. Choose another offset, for example ${safe}.`);
+  }
   return result;
 }
 

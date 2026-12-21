@@ -36,7 +36,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   A second machine (another WSL instance on the same host) sets one variable, for example `export CLIMBING_INC_PORT_OFFSET=200`, and every
   port above moves by that number: the preview of that machine is at `http://localhost:5373`. Unset, empty or 0 gives the ports above.
   The value is a whole number from 0 up; the highest port may not pass 65535. Choose an offset that keeps the two machines' ports apart
-  (200 does). `app/scripts/ports.mjs` is the only reader of the variable; with an offset it writes the emulator configs to `app/.emulators/` (ignored by git).
+  (200 does): an offset must not overlap the base ports, and `app/scripts/ports.mjs` rejects one that does and names the port. `app/scripts/ports.mjs` is the only reader of the variable; with an offset it writes the emulator configs to `app/.emulators/` (ignored by git).
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
   `npm test`
