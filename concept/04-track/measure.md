@@ -49,9 +49,11 @@ the first slice. The stopwatch, the current step and the progression log come la
 
 - The input of a date is kept in memory until the climber saves it or the app closes, as in Session. A step to another date, another
   view or a render from another read does not lose it. A form with input that equals the stored measure (or the empty form) keeps
-  nothing. A failed save keeps the input. Measure shows no "Not saved yet." line. `locked`
+  nothing. A failed save keeps the input. `locked`
+- A form with input that differs from the stored measure (or the empty form) says "Not saved yet." below the button, as Session does
+  (same wording, place and style). A good save, and input that equals the stored measure, clear it. `locked`
 - When the stored measure of the date is not the one that the form started from (another device saved), the form shows the input of
-  the climber, and the next save merges it into the stored measure.
+  the climber, and the next save merges it into the stored measure. `locked`
 
 ## History
 

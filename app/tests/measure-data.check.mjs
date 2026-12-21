@@ -167,6 +167,7 @@ await test("M21", "when the sides of a test value change, the save replaces ever
 });
 await test("M20", "two forms are the same when their values are the same: white space around a value or the note is no difference", () => {
   const a = filled({ weight: [null, { single: "90" }], "push-ups": ["knee-push-ups", { single: "13" }] }, "note");
+  eq(M.UNSAVED, "Not saved yet.", "the wording of the hint, as in Session");
   eq(M.sameForm(a, structuredClone(a)), true, "equal");
   eq(M.sameForm(a, filled({ weight: [null, { single: " 90 " }], "push-ups": ["knee-push-ups", { single: "13" }] }, " note ")), true, "white space");
   eq(M.sameForm(a, filled({ weight: [null, { single: "91" }], "push-ups": ["knee-push-ups", { single: "13" }] }, "note")), false, "another value");

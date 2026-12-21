@@ -12,6 +12,7 @@ export const READ_FAILED = "The measures did not load. Try again later.";
 export const NO_MEASURES = "No measures yet.";
 export const SAVED = "Saved.";
 export const NOTHING_TO_SAVE = "Nothing to save."; // a save with every field empty and no note
+export const UNSAVED = "Not saved yet."; // as in Session: the form holds input that differs from the stored measure
 export const NUMBER_PROBLEM = "Enter numbers only, such as 12 or 91.6.";
 export const STEP_PROBLEM = "Pick a step.";
 // PROVISIONAL: the limits set by the builder. The rules of firestore.rules keep the same limits (concept/04-track/measure.md).

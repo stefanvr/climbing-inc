@@ -6,7 +6,7 @@ import type { FitnessCatalog } from "./catalog";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Program } from "./plan";
 import {
-  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sameForm, sideKey, sidesFor,
+  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, UNSAVED, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sameForm, sideKey, sidesFor,
   testRows, unitFor, valueKey, type MeasureForm, type MeasureStore, type Side, type StoredMeasure, type TestRow,
 } from "./measure";
 import { describeSaveError } from "./today-log";
@@ -76,7 +76,12 @@ export function renderMeasure(o: MeasureOptions): El[] {
     let base = formOf(stored, rows, o.cat); // the form that the stored measure gives; `f` is what the climber means
     const f: MeasureForm = structuredClone(o.drafts.get(forDate) ?? base);
     // M20: input that differs from the stored measure stays in memory by date.
-    const changed = () => { if (sameForm(f, base)) o.drafts.delete(forDate); else o.drafts.set(forDate, structuredClone(f)); };
+    const unsaved = el("p", { class: "hint s-unsaved", id: "m-unsaved" });
+    const changed = () => {
+      const same = sameForm(f, base);
+      if (same) o.drafts.delete(forDate); else o.drafts.set(forDate, structuredClone(f));
+      unsaved.textContent = same ? "" : UNSAVED;
+    };
     let saving = false;
     const status = el("p", { id: "m-status", role: "status" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; };
@@ -151,6 +156,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
         const d = o.drafts.get(forDate);
         if (d && sameForm(d, snapshot)) o.drafts.delete(forDate); // input that the climber changed during the save stays
         base = snapshot;
+        unsaved.textContent = sameForm(f, base) ? "" : UNSAVED;
         if (mine !== shown) return;
         say(SAVED);
         refreshHistory();
@@ -173,7 +179,9 @@ export function renderMeasure(o: MeasureOptions): El[] {
         el("div", { class: "field wide" }, [el("label", { for: "m-note" }, ["Note (optional)"]), note, msg("note")]),
       ]),
       el("div", { class: "actions" }, [save, status]),
+      unsaved,
     ]);
+    unsaved.textContent = sameForm(f, base) ? "" : UNSAVED;
     return [form, el("h2", {}, ["History"]), history];
   }
 

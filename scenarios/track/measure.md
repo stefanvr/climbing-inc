@@ -87,8 +87,11 @@ tests), and grip-strength and weight (own measures). The steps come from
 ## Unsaved input
 
 - **M20** Given input in the form (a step, a value, the note). When the climber steps to another date and back, goes to another
-  view and back, or a render comes from another read, then the input is still there. After a good save the draft of that date is
-  gone. A form that equals the stored measure keeps no draft. Another date has its own form and its own draft. `locked`
+  view and back, or a render comes from another read, then the input is still there and the form says "Not saved yet." below the
+  button, as Session does. A failed save keeps the input, the draft and the line. After a good save the draft of that date is gone
+  and the line is empty. A form that equals the stored measure keeps no draft and no line. Another date has its own form and its
+  own draft. Given a measure that another device stored while the form holds input. Then the form shows the input, and the next
+  save merges it into the stored measure: the results that the input does not name stay. `locked`
 
 ## Change of sides
 
