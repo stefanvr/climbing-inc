@@ -8,4 +8,5 @@ export const demoBuildEnv = {
   VITE_FIREBASE_APP_ID: "demo-app-id",
   VITE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
   VITE_FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
+  VITE_TEST_SIGNIN: "1", // the test sign-in hook (A36); no other build sets it
 };
