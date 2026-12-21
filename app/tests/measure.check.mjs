@@ -153,6 +153,16 @@ await check("M19", "a press on a row of the history sets the Track date: the for
     eq(await dateText(), "Mon 14 Dec 2026", `on ${view}`);
   }
 });
+await check("M17", "after the seed run of the baseline the history shows it like any other measure, and the form of that date shows its steps and values", async () => {
+  const seeded = spawnSync("node", ["scripts/seed-measures.mjs", "measure@example.com", "--overwrite"], { cwd: ROOT, encoding: "utf8" });
+  if (seeded.status !== 0) throw new Error(`seed failed: ${seeded.stderr}`);
+  await open(p, "measure", "2026-12-14");
+  eq(await p.locator('#m-history .m-hrow[data-date="2026-12-14"] .m-hline').allInnerTexts(), [
+    "Push ups: 13 reps (Knee push-ups)", "Dead hang: 22 seconds (Dead hang)", "Slackline stand, left: 5 seconds (Slackline \u2014 standing)",
+    "Slackline stand, right: 10 seconds (Slackline \u2014 standing)", "Weight: 91.6 kg"], "the baseline in the history");
+  eq([await row("push-ups").locator("select").inputValue(), await row("push-ups").locator("input").inputValue(), await row("weight").locator("input").inputValue()], ["knee-push-ups", "13", "91.6"], "the form");
+  await shot("baseline");
+});
 await check("M12", "without a network Save shows its message at the button, stores nothing, also when the network is back; the input stays", async () => {
   await open(p);
   const before = await allMeasures();
