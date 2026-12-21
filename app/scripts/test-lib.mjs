@@ -30,6 +30,7 @@ const chain = [
   ["today-store", false],
   ["route-log-store", false],
   ["training-store", false],
+  ["measure-store", false],
   ["seed-basecamp", false],
   ["seed-plan", false],
   ["seed-days", false],
