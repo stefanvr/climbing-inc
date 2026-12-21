@@ -57,6 +57,49 @@ loads on the Firestore emulator only; the live data changes only after an approv
 
 ## Days and deferred data
 
-- **I18** Given the 5 old-app days. Then Import writes nothing for them: they are in
-  `data/seed/track/track_daily.json` and the Days seed loads them. `locked`
-- **I19** Given the seed data after Import. Then it holds no old-app route and no training note. `locked`
+- **I18** Superseded by I24 and I25 (slice 2). `retired`
+- **I19** Superseded by I27 to I30 (slice 2). `retired`
+
+## Slice 2: full import from a refreshed export
+
+The scenarios I20 and up check `concept/05-import.md`, Slice 2. They run on small fixture files in the layout
+of `data/import/`. Each has the status `proposed`.
+
+- **I20** Given a day file of 8a.nu with 3 rows, dated after the last date of the v1 log. When the script runs, then the
+  seed routes hold 3 more routes with the ids `<date>-8a<source_id>`, and the record rules of I6 to I14 hold for them. `proposed`
+- **I21** Given a day file of TopLogger with 2 rows. Then the seed routes hold 2 routes with the ids `<date>-tl<source_id>`,
+  `source` "toplogger" and the gym of the v1 mapping. `proposed`
+- **I22** Given a day file and the v1 log that hold the same id, with a different grade. Then the seed holds one route with
+  that id, and it has the grade of the day file. `proposed` `PROVISIONAL: the day file wins; Q2`
+- **I23** Given an 8a.nu day file and a TopLogger day file of the same date. Then the seed holds the TopLogger routes of the
+  date and no 8a.nu route of it. `proposed`
+- **I24** Given 3 old-app day files. Then `track_daily.json` holds 3 days; each `ticks` list holds the keys of `done` with the
+  value true, and `added`, `values` and `picks` equal the file. Given the 5 old-app day files of the export (13, 15, 16, 17
+  and 18 Dec). Then the generated `track_daily.json` equals the committed one. `proposed`
+- **I25** Given an old-app test file with push-ups 13 on the step "knees", dead-hang 22, slackline left 5 and right 10, and
+  null grip and plank values. Then the measure has 4 results with `{id, side, value, step, unit}` and none for grip and plank. `proposed`
+- **I26** Given a day file row with the result null and an old-app route of the same ascent id with the result "attempt".
+  Then the route has the result attempt. Given the old-app result "RP". Then the route has the result redpoint. `proposed`
+  `PROVISIONAL: the code mapping`
+- **I27** Given a day file row with the result "redpoint" and an old-app route of the same ascent id with the result
+  "attempt". Then the route has the result redpoint. `proposed` `PROVISIONAL: the order of precedence`
+- **I28** Given a day file row with the result null, a top-rope rope, no old-app route, and an earlier send of the route in the
+  seed. Then the result is redpoint (repeat rule). Given no earlier send. Then the result is null. `proposed`
+  `PROVISIONAL: the order of precedence; Q1`
+- **I29** Given an old-app route with `drills` ["DRILL-001"]. Then the route has `drills` ["DRILL-001"]. Given an old-app
+  route with an ascent id that no day file or log holds. Then the script stops and writes nothing. `proposed`
+  `PROVISIONAL: stop, or ignore with a printed line`
+- **I30** Given an old-app training note of 2026-12-13 with tags ["DRILL-001", "FOOT-001"] and 2 route ids of that date.
+  Then `notes.json` holds one note with the id `2026-12-13-app-1`, the nine fields of the note record, the tags and the routes
+  of the file, and passes the security rules of notes. `proposed` `PROVISIONAL: origin "app" and chips empty; Q5`
+- **I31** Given a note with a tag that is not in the training catalog, or a route id that the seed lacks. Then the script
+  stops and writes nothing. `proposed` `PROVISIONAL: stop, or drop the tag`
+- **I32** Given the inputs of `data/import/`. When the script runs twice, then both runs give the same bytes in the 5 seed
+  files (`routes.json`, `sessions.json`, `track_daily.json`, `measures.json`, `notes.json`). Given a failing step (a gym that
+  the mapping lacks). Then the script writes none of the 5 files. `proposed`
+- **I33** Given a committed seed file that differs from the script output on the committed inputs. When `npm test` runs,
+  then it fails and names the file. `proposed`
+- **I34** Given the seed after the script. When the Dev seed runs on the emulators, then the days, measures, routes, sessions
+  and notes of the seed are stored, and a second load changes nothing. `proposed`
+- **I35** Given the old-app sessions folder with 4 files. Then `sessions.json` holds 4 session records. `proposed`
+  `PROVISIONAL: 3 or 4; Q6, and I16 holds 3`
