@@ -27,12 +27,12 @@ the check sets; a date up to the current date has the log.
   standing" in "Balance", "Dead hang" in "Pull-up" with "3 reps". Two active
   micro exercises of one side quest are two rows. The view has no pick list and
   no preselection.
-- **T6** Given the re-test date Friday 2027-01-29. Then Activity says "Re-test".
+- **T6** Given the test date Friday 2027-01-29. Then Activity says "Re-test".
   Habits show the three habits. Micro exercises show "Balance board squat" and
   "Slackline — standing" in "Balance" and "Knee push-ups" in "Push-up", and no
-  "Weighted fingerboard", because the re-test replaces it. Planning notes and
-  events do not show on Today: not the holiday minimum, not "Full logging
-  starts", not the text of the re-test event.
+  "Weighted fingerboard", because the re-test replaces it. Planning notes, tests and
+  skips do not show on Today: not the holiday minimum, not "Full logging
+  starts", not the reason of the skip.
 - **T7** Given a dose with an edge and a weight, a dose change and a stop. Then a
   row shows the dose of the date, as Planning shows it: "3 reps, 20 mm edge, 10
   kg per hand" for the weighted fingerboard, the new dose from the date of a
@@ -67,10 +67,13 @@ the check sets; a date up to the current date has the log.
   tokens show (V6).
 - **T14** Given any date. Then Today shows no rope, no additions, no intensity,
   no week pick, no label "Recovery day", no stopwatch and no notes field.
-- **T15** Given the plan data. Then exactly one event carries the marker
-  `retest` (2027-01-29), and the baseline test (2026-12-14, a Monday) and the
-  other events do not. Given a plan whose Planning has no marker, then Today
-  still works, and a Friday shows "No activity".
+- **T15** Given the plan data. Then Today treats every `test` entry of Planning
+  as a re-test date: the baseline test (2026-12-14, a Monday) and the test of
+  2027-01-29 say "Re-test", and the exercise that the cycle replaces has no
+  row. A `skip` entry is no test day: Friday 2027-01-01 says "No activity". A
+  test date need not be the cycle weekday. Given a plan whose Planning has no
+  test entry, then Today still works, and a Friday shows "No activity".
+  `PROVISIONAL: every test date, the baseline included, is a re-test date.`
 - **T16** Given a row. Then a row is a list item that wraps: the tick with the
   name and the note stand in the first element, the dose in its own element, and
   the value fields in their own element below. At 320 px the item wraps to more

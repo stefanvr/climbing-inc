@@ -399,7 +399,7 @@
     "entries": [
       {
         "id": "2026-12-14-baseline-test",
-        "kind": "event",
+        "kind": "test",
         "from": "2026-12-14",
         "text": "Baseline test"
       },
@@ -412,30 +412,20 @@
       },
       {
         "id": "2027-01-01-full-logging",
-        "kind": "event",
+        "kind": "note",
         "from": "2027-01-01",
         "text": "Full logging starts"
       },
       {
-        "id": "2027-01-02-monthly-review",
-        "kind": "event",
-        "from": "2027-01-02",
-        "until": "2027-01-03",
+        "id": "2027-01-01-skip",
+        "kind": "skip",
+        "from": "2027-01-01",
         "text": "Monthly review, no re-test. It makes January final."
       },
       {
-        "id": "2027-01-29-re-test",
-        "kind": "event",
-        "from": "2027-01-29",
-        "text": "Re-test, in place of the weighted fingerboard",
-        "retest": true
-      },
-      {
-        "id": "2027-01-30-monthly-review",
-        "kind": "event",
-        "from": "2027-01-30",
-        "until": "2027-01-31",
-        "text": "Monthly review"
+        "id": "2027-01-29-test",
+        "kind": "test",
+        "from": "2027-01-29"
       },
       {
         "id": "2026-12-13-before-plan",
