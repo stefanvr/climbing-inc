@@ -226,7 +226,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
     date: e.from, day: (m) => dayIn(m, e.from),
     text: e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text),
   }));
-  // PROVISIONAL: a test with no text shows "Test."
+  // A test with no text shows "Test."
   tests.forEach((e) => rows.push({ date: e.from, day: (m) => dayIn(m, e.from), text: sentence(e.text ?? "Test") }));
   // Date order; on one date the starts, changes and stops come first, then the warm-up dose changes, then the notes, then the tests and skips (the order of the list above).
   const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);

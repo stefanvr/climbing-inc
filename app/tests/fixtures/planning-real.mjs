@@ -4,7 +4,7 @@ export const REAL = [
   ["Week of Mon 7 Dec (B)", [], ["Silent feet (FOOT-001)", "Watch your feet (FOOT-002)", "Done before the plan."]],
   ["Week of Mon 14 Dec (A)", [
     ["Mon", "Start Dead hang in Pull-up, 3 reps"],
-    ["Mon", "Baseline."],
+    ["Mon", "Baseline test."],
     ["Tue", "Start One leg while brushing teeth (habit)"],
     ["Tue", "Start Plank (habit), 1 × 30 s"],
     ["Fri", "Start Weighted fingerboard in Grip strength, 3 reps"],

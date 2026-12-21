@@ -294,7 +294,7 @@ test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps
   if (JSON.stringify(starts) !== JSON.stringify(want)) throw new Error(JSON.stringify(starts));
   const entries = p.entries.filter((e) => e.kind !== "drills").map((e) => [e.id, e.kind, e.from, e.until ?? "-", e.text].join("|"));
   const wantE = [
-    "2026-12-14-baseline-test|test|2026-12-14|-|Baseline",
+    "2026-12-14-baseline-test|test|2026-12-14|-|Baseline test",
     "2026-12-21-holiday-minimum|note|2026-12-21|2027-01-03|Holiday minimum: 2 climbing sessions a week",
     "2027-01-01-full-logging|note|2027-01-01|-|Full logging starts",
     "2027-01-01-skip|skip|2027-01-01|-|Monthly review, no re-test. It makes January final.",

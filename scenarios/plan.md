@@ -152,7 +152,7 @@ P33 to P38 also run on a fixture page without sign-in
   item of the week, in date order. On one date the activations come first,
   then the notes, then the tests and skips together, each in data order. Example: the week of
   Mon 14 Dec (A) has the rows Mon | "Start Dead hang in Pull-up, 3 reps", Mon |
-  "Baseline.", Tue | "Start One leg while brushing teeth (habit)", Tue |
+  "Baseline test.", Tue | "Start One leg while brushing teeth (habit)", Tue |
   "Start Plank (habit), 1 × 30 s" and Fri | "Start Weighted fingerboard in
   Grip strength, 3 reps". The week of Mon 18 Jan has no card. With the
   example data the view has 7 cards; the first, the week of Mon 7 Dec, has
@@ -172,7 +172,7 @@ P33 to P38 also run on a fixture page without sign-in
   a final period, and ", until <day>." when it has an "until" date. The
   <day> is the weekday when it falls in the same week, else the weekday with
   the day number and the month. A test or a skip shows its text with a final
-  period; a test with no text shows "Test.". `PROVISIONAL: the row text of a test with no text.`
+  period; a test with no text shows "Test.".
   A test and a skip have one date, so their Day cell is the weekday. The text of a note, a test, a skip or
   a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
   1 × 60 s"; Mon | "Holiday minimum: 2 climbing sessions a week, until Sun 3
@@ -321,7 +321,7 @@ P33 to P38 also run on a fixture page without sign-in
 - **P42** Given `data/plan/plan.json`. When the data check reads it, then
   `planning` holds the 8 starts of the example data (the weighted fingerboard
   start with the dose `{ "reps": 3 }`), 2 notes, 2 tests, 1 skip and 3 drill entries, and no week picks.
-  The tests are `2026-12-14-baseline-test` (2026-12-14, text "Baseline") and
+  The tests are `2026-12-14-baseline-test` (2026-12-14, text "Baseline test") and
   `2027-01-29-test` (2027-01-29, no text). The skip is `2027-01-01-skip`
   (2027-01-01, text "Monthly review, no re-test. It makes January final."). The
   notes are the holiday minimum and `2027-01-01-full-logging` ("Full logging

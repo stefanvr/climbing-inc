@@ -33,7 +33,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Focus | What an activity theme is, e.g. for climbing activity: endurance, technique, projecting or strength. | locked |
 | Rhythm | What each day of the weekly routine holds in a week A and a week B, for each activity type: a focus. Week A is an odd ISO week; week B is an even ISO week. A rhythm with only week A runs every week. | locked |
 | Cycle | The re-test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | locked |
-| Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes and the events. It may read Program, Schedule and the Catalog. Program and Schedule never read it. Read-only in the app. | locked |
+| Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes, the test entries and the skip entries. It may read Program, Schedule and the Catalog. Program and Schedule never read it. Read-only in the app. | locked |
 | Activation | A dated change of a habit or a micro exercise in Planning: a start, a dose change or a stop. A side quest assignment is made of activations. | locked |
 | Start | The activation that turns a habit or a micro exercise on, from its date, with an optional dose. | locked |
 | Dose change | The activation that gives an active habit or micro exercise a new dose, from its date. | locked |
@@ -45,7 +45,8 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Side quest assignment | The dated doses that Planning assigns to a habit or a micro exercise of a side quest, through its activations: start, dose change and stop. | locked |
 | Drill entry | A Planning entry that plans skills and drills of the Training catalog for one week (`concept/03-plan.md`, Drill entries). | locked |
 | Planning note | A dated text in Planning, such as a holiday minimum. It explains a deviation; it does not change the schedule. | locked |
-| Event | A dated point of the plan in Planning, such as the baseline test, a review, a re-test or the start of full logging. It can span days. | locked |
+| Test entry | A Planning entry of the kind `test`: a test date, one date, with an optional text (`concept/03-plan.md`, Notes, tests and skips). | locked |
+| Skip entry | A Planning entry of the kind `skip`: a skipped test, one date, with its reason as text (`concept/03-plan.md`, Notes, tests and skips). | locked |
 
 ## Catalog
 | term | meaning | status |
