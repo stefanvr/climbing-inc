@@ -29,7 +29,7 @@ await test("data/seed/track holds the days and the measures; data/track is gone"
 });
 await test("npm run dev seeds the emulators from data/seed, and nothing else seeds there", () => {
   const dev = JSON.parse(readFileSync(`${cwd}package.json`, "utf8")).scripts.dev;
-  if (!dev.includes("emulators:exec") || !dev.includes("demo-climbing-inc") || !/seed-dev\.mjs.*vite/.test(dev)) throw new Error(dev);
+  if (!dev.includes("emulator-ports.mjs exec") || !/seed-dev\.mjs.*vite/.test(dev)) throw new Error(dev);
 });
 await test("the dev seed writes basecamp, plan, the days, the measures, the routes and the sessions of one dev climber", async () => {
   const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
