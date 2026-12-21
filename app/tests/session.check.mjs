@@ -13,6 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
 const URL_ = "http://127.0.0.1:4175/";
 const ROOT = new URL("../", import.meta.url).pathname;
@@ -70,7 +71,7 @@ const pressed = (page, g) => group(page, g).locator('button[aria-pressed="true"]
 const until = async (fn, what) => { for (let i = 0; i < 40; i++) { if (await fn()) return; await sleep(150); } throw new Error(`timeout: ${what}`); };
 const dateText = (page) => page.locator(".daynav .datetext").innerText();
 const marked = (page, name) => page.getByRole("navigation").locator('.row.sub a[aria-current="page"]', { hasText: name });
-const FIRESTORE = /^http:\/\/127\.0\.0\.1:8080\//; // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
+const FIRESTORE = new RegExp(`^http://${firestoreHost}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const shot = async (name) => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });

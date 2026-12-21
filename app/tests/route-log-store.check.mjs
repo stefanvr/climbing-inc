@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+import { firestoreHost } from "../scripts/emulator-ports.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const { build } = await import("vite");
@@ -18,7 +19,7 @@ const Store = await import(pathToFileURL(join(out, "s", "s.js")).href);
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "m"), emptyOutDir: true, minify: false, lib: { entry: SRC + "route-log.ts", formats: ["es"], fileName: "m" } } });
 const M = await import(pathToFileURL(join(out, "m", "m.js")).href);
 
-const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080").split(":");
+const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? firestoreHost).split(":");
 const env = await initializeTestEnvironment({ projectId: "demo-climbing-inc", firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") } });
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async (ctx) => {

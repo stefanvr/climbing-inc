@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { authHost, authPort } from "../scripts/emulator-ports.mjs";
 
 const URL_ = "http://127.0.0.1:4173/";
 let failed = 0;
@@ -25,7 +26,7 @@ const APP_NAME = "climbing-inc";
 const GROUPS = ["Basecamp", "Plan", "Track", "Analyse", "Catalog"];
 // The request that the return from Google makes to the Auth backend (getRedirectResult).
 const IDP = (u) => /accounts:signInWithIdp/.test(u.pathname);
-const HANDLER = (u) => u.port === "9099" && /\/emulator\/auth\/handler/.test(u.pathname);
+const HANDLER = (u) => u.port === String(authPort) && /\/emulator\/auth\/handler/.test(u.pathname);
 
 const signInBtn = (p) => p.getByRole("button", { name: "Sign in with Google" });
 const signOutBtn = (p) => p.getByRole("button", { name: "Sign out" });
@@ -58,7 +59,7 @@ const expectSignedOut = async (p) => {
 
 const signIn = async (p, name = "Test Climber", email = "test@example.com") => {
   await signInBtn(p).click();
-  await p.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
+  await p.waitForURL(new RegExp(`${authHost}/emulator/auth/handler`), T);
   await p.getByText("Add new account").click();
   await p.getByRole("button", { name: /auto-generate/i }).click().catch(() => {});
   await p.locator("#display-name-input").fill(name);
@@ -130,7 +131,7 @@ await check("A3", 'after a tap the button is disabled and reads "Opening Googleâ
   await context.addInitScript(recordStates);
   await page.goto(URL_);
   await signInBtn(page).click();
-  await page.waitForURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/, T);
+  await page.waitForURL(new RegExp(`${authHost}/emulator/auth/handler`), T);
   if (!opening) throw new Error("no disabled \"Opening Googleâ€¦\" button was shown");
   await context.close();
 });

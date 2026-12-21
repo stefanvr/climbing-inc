@@ -26,6 +26,9 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `npm run dev`
   Open the URL that Vite prints. The Auth emulator listens on
   `127.0.0.1:9099`, the Firestore emulator on `127.0.0.1:8080`.
+  The ports are 9099 and 8080 unless a machine sets `CLIMBING_INC_AUTH_PORT` and
+  `CLIMBING_INC_FIRESTORE_PORT`. The scripts and checks read them through `app/scripts/emulator-ports.mjs`;
+  with a variable set, they start the emulators with a temporary config in `app/.emulators/`. `firebase.json` keeps the defaults.
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
   `npm test`
