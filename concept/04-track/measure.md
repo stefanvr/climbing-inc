@@ -24,8 +24,9 @@ the first slice. The stopwatch, the current step and the progression log come la
 - The form shows one row for each test value of Program, in the order of the plan data
   (`data/plan/plan.json` › `program.test_values`; `concept/03-plan.md`, Program). `locked`
 - A ladder test (push-ups, dead-hang, slackline-stand) has a step select and a value
-  field. The select offers the steps of the set of its side quest, in set order, with the
-  empty choice "Step". `locked`
+  field. The select offers the steps of the set of its side quest, in set order, each shown as the
+  title of its exercise in the Catalog ("Knee push-ups"), with the empty choice "Step". The record stores the id of the
+  exercise. `locked`
 - A ladder value without a chosen step is refused on "Save": the row shows "Pick a step." at
   the step select and nothing is stored. `locked`
 - The unit and the side of a ladder result come from the exercise of the chosen step in
@@ -48,7 +49,8 @@ the first slice. The stopwatch, the current step and the progression log come la
 
 - The heading "History" stands below the form. The history lists the measures, newest
   first, by date. A row shows the date and the results of its measure, each with its value,
-  side, step and unit as stored. `locked`
+  side, step and unit as stored. The step shows as the Catalog title of its exercise, and as the stored id when the Catalog
+  lacks the exercise. `locked`
 - A row of the history is a button. A press sets the Track date to the date of that row: the
   form shows that measure, and Today, Session and Training follow the same date. `locked`
 - Without a measure, the history shows "No measures yet." `locked`

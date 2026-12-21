@@ -14,7 +14,8 @@ tests), and grip-strength and weight (own measures). The steps come from
   "No measures yet." `locked`
 - **M2** Given the row of a ladder test. Then it has a step select with the empty choice "Step"
   and the steps of the set of its side quest, in set order. The select of push-ups offers
-  knee-push-ups, incline-push-ups, lower-incline-push-ups and floor-push-ups.
+  "Knee push-ups", "Incline push-ups", "Lower incline push-ups" and "Floor push-ups", the Catalog titles of the steps; the option
+  value is the id of the exercise.
 - **M3** Given the row of push-ups with the step knee-push-ups chosen. Then the row shows one
   value field and the unit "reps", from the exercise of that step. Given the row of slackline-stand
   with the step slackline-board-standing chosen. Then the row shows the unit "seconds" and one value
@@ -51,7 +52,8 @@ tests), and grip-strength and weight (own measures). The steps come from
 ## History
 
 - **M13** Given measures on three dates. Then the history lists them newest first. A row shows the date and
-  each result with its value, side, step and unit as stored.
+  each result with its value, side, step and unit as stored. The step shows as its Catalog title, for example
+  "Push ups: 13 reps (Knee push-ups)"; an exercise that the Catalog lacks shows as its stored id.
 - **M14** Given an earlier date. Then Measure shows the form. Given a date later than the current date. Then
   Measure shows the date bar and the line "A measure can be logged on its date or later.", no form and
   no history, and reads and stores nothing. `locked` Measure does not
