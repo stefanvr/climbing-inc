@@ -80,7 +80,7 @@ for (const scheme of ["light", "dark"]) {
     must(rule && rule.top.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-left") && rule.margin.includes("env(safe-area-inset-right"), `safe-area rule: ${JSON.stringify(rule)}`);
   });
 
-  await check("L3", "the view title is hidden from view: no space, still read by a screen reader (Fitness shows its hero title instead, C27)", async () => {
+  await check("L3", "the view title is hidden from view: no space, still read by a screen reader; Fitness is the exception and shows its hero title as a visible h1 (C27)", async () => {
     for (const h of ["#training", "#location"]) {
       await open(h);
       const s = await app.evaluate(() => {
@@ -89,8 +89,11 @@ for (const scheme of ["light", "dark"]) {
       });
       must(s.display !== "none" && s.visibility === "visible" && s.position === "absolute" && s.w <= 1 && s.h <= 1 && s.text.length > 0, `${h}: ${JSON.stringify(s)}`);
     }
-    const f = await cs(fx, "h1.view-title", ["position"]);
-    must(f.position === "absolute", `fixture: ${JSON.stringify(f)}`);
+    await open("#fitness");
+    const f = await app.evaluate(() => { const hs = document.querySelectorAll("#app h1"); const e = hs[0]; const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { n: hs.length, cls: e.className, text: e.textContent, position: c.position, w: r.width, h: r.height }; });
+    must(f.n === 1 && f.cls === "hero-title" && f.text === "Climbing fitness catalogue" && f.position !== "absolute" && f.w > 100 && f.h > 20, `fitness h1: ${JSON.stringify(f)}`);
+    const fx1 = await cs(fx, "h1.view-title", ["position"]);
+    must(fx1.position === "absolute", `fixture: ${JSON.stringify(fx1)}`);
   });
 
   await check("L4", "inputs and unpressed chips have a 1px inset ring in --muted", async () => {
