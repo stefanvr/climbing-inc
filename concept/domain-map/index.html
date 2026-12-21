@@ -184,13 +184,13 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
 <section id="plan">
   <h2>Plan</h2>
   <p>The plan in the order the coach makes it. Strategy sets the theme and the rules. Program says <b>what</b>: the exercises and habits of the side quests, the warm-up and what to test. Then side by side, Schedule says <b>when</b> and Planning says <b>how</b>: the dose of each exercise and the skills and drills to work on. All read-only in the page; chat sessions write them.</p>
-  <figure><div class="scroll"><svg id="d-plan" role="img" aria-label="Plan in four groups, in the order of making. 1 Strategy guides 2 Program, what: side quests with habits and a set, test values, warm-up routine. Then side by side, 3 Schedule, when: weekly routine, rhythm, side quest days, cycle; and 3 Planning, how: side quest dose for habits and micro exercises, warm-up dose, skills and drills, notes and events."></svg></div></figure>
+  <figure><div class="scroll"><svg id="d-plan" role="img" aria-label="Plan in four groups, in the order of making. 1 Strategy guides 2 Program, what: side quests with habits and a set, test values, warm-up routine. Then side by side, 3 Schedule, when: weekly routine, rhythm, side quest days, cycle; and 3 Planning, how: side quest assignment for habits and micro exercises, warm-up assignment, skills and drills, planning notes."></svg></div></figure>
 </section>
 
 <section id="track">
   <h2>Track</h2>
   <p>What the climber does, per date, in the order of the Track parts: Measure, Today, Climbing session, Training session. Today ticks the activities and the side quests: a climbing session holds its routes, a side quest the results of its habits and micro exercises. Routes come from the Add form or, optionally, from an import of a day file. The import also creates training notes for the skills and drills that its drill comments match. Track data is the only data the app stores.</p>
-  <figure><div class="scroll"><svg id="d-track" role="img" aria-label="Track in four groups: Measure, Today with side quest results, Climbing session with routes and visited gyms, Training session with training notes. Routes are added, or optionally imported from a day file. The import creates training notes for the matched skills and drills. Today reads the activations of the plan and the progression; the gym list and the skills and drills come from the Catalog."></svg></div></figure>
+  <figure><div class="scroll"><svg id="d-track" role="img" aria-label="Track in four groups: Measure with the progression, Today with side quest results, Climbing session with routes and visited gyms, Training session with training notes. Routes are added, or optionally imported from a day file. The import creates training notes for the matched skills and drills. Today reads the activations of the plan and the progression; the gym list and the skills and drills come from the Catalog."></svg></div></figure>
 </section>
 
 <section id="import">
@@ -238,7 +238,11 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
       var p1 = anchor(a, e.fs || 'r', e.fo), p2 = anchor(b, e.ts || 'l', e.to2);
       var d, lx, ly;
       var horiz = (e.fs || 'r') === 'r' || (e.fs || 'r') === 'l';
-      if (horiz && ((e.ts || 'l') === 'l' || (e.ts || 'l') === 'r')) {
+      if (e.pts) {
+        // An explicit route: absolute points, for an edge that goes around boxes.
+        d = 'M' + e.pts.map(function (q) { return q[0] + ',' + q[1]; }).join(' L');
+        lx = e.pts[0][0]; ly = e.pts[0][1];
+      } else if (horiz && ((e.ts || 'l') === 'l' || (e.ts || 'l') === 'r')) {
         var mx = e.mx != null ? e.mx : (p1[0] + p2[0]) / 2;
         d = 'M' + p1[0] + ',' + p1[1] + ' H' + mx + ' V' + p2[1] + ' H' + p2[0];
         lx = mx + 4; ly = (p1[1] + p2[1]) / 2 - 4;
@@ -338,10 +342,11 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { id: 'rhy', x: 610, y: 170, w: 310, prose: 1, title: 'Rhythm', sub: 'plan', fields: ['Week A and week B: the focus', 'of each session'] },
     { id: 'sqd', x: 610, y: 255, w: 310, prose: 1, title: 'Side quest days', sub: 'plan', fields: ['The micro exercise days; habits', 'run daily unless days are given'] },
     { id: 'cyc', x: 610, y: 340, w: 310, prose: 1, title: 'Cycle', sub: 'plan', fields: ['A re-test at a fixed interval,', 'then a review'] },
-    { id: 'act', x: 610, y: 495, w: 310, prose: 1, title: 'Side quest dose', sub: 'activations', fields: ['Start, change or stop the dose of', 'a habit or a micro exercise'] },
-    { id: 'wud', x: 610, y: 575, w: 310, prose: 1, title: 'Warm-up dose', sub: 'Catalog today', fields: ['The dose of each warm-up item;', 'today the suggested dose'] },
+    { id: 'act', x: 610, y: 495, w: 310, prose: 1, title: 'Side quest assignment', sub: 'activations', fields: ['Start, change or stop the dose of', 'a habit or a micro exercise'] },
+    <!-- PROVISIONAL: the box is relabelled "Warm-up assignment" to follow the glossary term; the user decided only the removal of the sub-label and the text -->
+    { id: 'wud', x: 610, y: 575, w: 310, prose: 1, title: 'Warm-up assignment', fields: ['The dose of each warm-up item'] },
     { id: 'sk', x: 610, y: 655, w: 310, prose: 1, title: 'Skills and drills', sub: 'entries', fields: ['What to work on in a week:', 'skills, drills or both'] },
-    { id: 'ne', x: 610, y: 735, w: 310, prose: 1, title: 'Notes and events', sub: 'entries', fields: ['A holiday minimum; the baseline', 'test, a review, a re-test'] },
+    { id: 'ne', x: 610, y: 735, w: 310, prose: 1, title: 'Planning notes', sub: 'entries', fields: ['A dated text that explains a', 'deviation, such as a holiday minimum'] },
     { id: 'set', x: 1000, y: 85, w: 165, ext: 1, prose: 1, title: 'Side quest set', sub: 'Catalog', fields: ['The exercises of', 'one side quest'] },
     { id: 'ex', x: 1000, y: 504, w: 165, ext: 1, prose: 1, title: 'Exercise', sub: 'Catalog', fields: ['A fitness exercise'] },
     { id: 'sd', x: 1000, y: 655, w: 165, ext: 1, prose: 1, title: 'Skill \u00b7 Drill', sub: 'Catalog', fields: ['Climbing techniques', 'and their drills'] }
@@ -353,7 +358,9 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { from: 'act', to: 'habit', fs: 'l', ts: 'r', mx: 580, label: 'dose for', lx: 574, ly: 303, la: 'end' },
     { from: 'wud', to: 'wu', fs: 'l', ts: 'r', label: 'dose for', lx: 578, ly: 604, la: 'end' },
     { from: 'act', to: 'ex', fs: 'r', ts: 'l', ref: 1, label: 'use', lx: 975 },
-    { from: 'sk', to: 'sd', fs: 'r', ts: 'l', ref: 1, label: 'use', lx: 975 }
+    { from: 'sk', to: 'sd', fs: 'r', ts: 'l', ref: 1, label: 'use', lx: 975 },
+    <!-- PROVISIONAL: the habit link is an edge from the Habit box to the Catalog box Exercise, labelled "use", like the edge from the side quest assignment; the route runs through the gap between the Schedule and Planning zones -->
+    { from: 'habit', to: 'ex', ref: 1, pts: [[560, 260], [602, 260], [602, 445], [1082, 445], [1082, 504]], label: 'use', lx: 1090, ly: 480, la: 'start' }
   ], [
     { x: 15, y: 45, w: 205, h: 780, fill: '--zone-training', title: '1 \u00b7 Strategy' },
     { x: 275, y: 45, w: 300, h: 780, fill: '--zone-training', title: '2 \u00b7 Program \u00b7 what' },
@@ -367,11 +374,12 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { id: 'day', x: 275, y: 85, w: 185, prose: 1, title: 'Today', fields: ['Planned work of a date:', 'activities and side quests,', 'each with a tick'] },
     { id: 'sq', x: 275, y: 235, w: 185, prose: 1, title: 'Side quest', fields: ['Results of its habits and', 'micro exercises, per rep'] },
     { id: 'ses', x: 520, y: 85, w: 185, prose: 1, title: 'Climbing session', fields: ['Location, focus, intensity,', 'feel, symptoms, a note'] },
-    { id: 'route', x: 775, y: 85, w: 185, prose: 1, title: 'Route', fields: ['One climb: grade, result,', 'wall, colour, comment'] },
+    { id: 'route', x: 775, y: 85, w: 185, prose: 1, title: 'Logged route', fields: ['One climb: grade, result,', 'wall, colour, comment'] },
     { id: 'vis', x: 520, y: 235, w: 185, prose: 1, title: 'Visited gyms', fields: ['Gyms before the app, plus', 'every gym logged since'] },
     { id: 'dayf', x: 775, y: 235, w: 185, ext: 1, prose: 1, title: 'Day file', sub: 'bookmarklet', fields: ['The routes of one date', 'from 8a.nu or TopLogger'] },
     { id: 'note', x: 1025, y: 85, w: 190, prose: 1, title: 'Training note', fields: ['Text, skills and drills,', 'linked routes, drill chips'] },
-    { id: 'prog', x: 30, y: 400, w: 200, ext: 1, prose: 1, title: 'Progression', sub: 'chat', fields: ['The current step of', 'each side quest'] },
+    <!-- PROVISIONAL: Progression sits inside the Measure zone, below Measure, as a box of Track; the sub-label says that the coach sets it in chat -->
+    { id: 'prog', x: 30, y: 235, w: 200, prose: 1, title: 'Progression', sub: 'set in chat', fields: ['The current step of', 'each side quest'] },
     { id: 'act', x: 275, y: 400, w: 185, ext: 1, prose: 1, title: 'Activation', sub: 'Plan', fields: ['The active items of a', 'date and their dose'] },
     { id: 'gym', x: 520, y: 400, w: 185, ext: 1, prose: 1, title: 'Gym list', sub: 'Catalog', fields: ['All known climbing gyms,', 'each with a stable id'] },
     { id: 'sd', x: 1025, y: 400, w: 190, ext: 1, prose: 1, title: 'Skill \u00b7 Drill', sub: 'Catalog', fields: ['Climbing techniques', 'and their drills'] }
@@ -384,7 +392,9 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { from: 'day', to: 'ses', fs: 'r', ts: 'l', fo: -8.5, label: 'record' },
     { from: 'day', to: 'sq', fs: 'b', ts: 't', label: 'record', la: 'start' },
     { from: 'act', to: 'sq', fs: 't', ts: 'b', ref: 1, label: 'active items, dose', la: 'start' },
-    { from: 'prog', to: 'sq', fs: 'r', ts: 'l', ref: 1, mx: 252, label: 'current step', lx: 246, ly: 340, la: 'end' },
+    <!-- PROVISIONAL: the edge from Measure to Progression is labelled "results" -->
+    { from: 'meas', to: 'prog', fs: 'b', ts: 't', label: 'results', la: 'start' },
+    { from: 'prog', to: 'sq', ref: 1, pts: [[130, 305], [130, 322], [317, 322], [317, 305]], label: 'current step', lx: 224, ly: 318, la: 'middle' },
     { from: 'gym', to: 'vis', fs: 't', ts: 'b', ref: 1, label: 'gyms', la: 'start' },
     { from: 'sd', to: 'note', fs: 't', ts: 'b', ref: 1, label: 'tags', la: 'start' }
   ], [
@@ -401,7 +411,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { id: 'dayf', x: 30, y: 345, w: 260, prose: 1, title: 'Day file', sub: 'bookmarklet', fields: ['The routes of one date, from', '8a.nu or TopLogger'] },
     { id: 'maps', x: 355, y: 85, w: 270, prose: 1, title: 'Translation lists', fields: ['Match gyms, colours, walls,', 'drills and tags to app terms'] },
     { id: 'proc', x: 355, y: 255, w: 270, proc: 1, title: 'Processing', sub: 'process', fields: ['Turns each climb into a route,', 'with the translation lists'] },
-    { id: 'route', x: 700, y: 264, w: 200, ext: 1, prose: 1, title: 'Route', sub: 'Track', fields: ['One climb on one date'] },
+    { id: 'route', x: 700, y: 264, w: 200, ext: 1, prose: 1, title: 'Logged route', sub: 'Track', fields: ['One climb on one date'] },
     { id: 'auto', x: 675, y: 150, w: 250, prose: 1, title: 'Automatic classification', fields: ['The result of a top-rope climb', 'from a list, for the history'] },
     { id: 'man', x: 675, y: 360, w: 250, prose: 1, title: 'Manual classification', fields: ['The climber picks the result in', 'the page, for a day file'] }
   ], [
