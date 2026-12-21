@@ -32,7 +32,7 @@ export interface Dose { reps?: number; target?: number; edge_mm?: number; kg?: n
 export interface Activation { id: string; date: string; change: "start" | "dose" | "stop"; side_quest: string; habit?: string; exercise?: string; dose?: Dose }
 export interface PlanningEntry { id: string; kind: "note" | "event"; from: string; until?: string; text: string; retest?: boolean }
 export interface WarmupDose { date: string; item: string; dose: Dose }
-export interface DrillEntry { id: string; kind: "drills"; week: string; date?: string; items: { id: string }[]; text?: string }
+export interface DrillEntry { id: string; kind: "drills"; week: string; items?: { id: string }[]; text?: string }
 export interface Planning { activations: Activation[]; entries: (PlanningEntry | DrillEntry)[]; warmup_doses?: WarmupDose[] }
 export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule; planning?: Planning }
 
@@ -233,16 +233,16 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
   // Date order; on one date the starts, changes and stops come first, then the warm-up dose changes, then the notes, then the events (the order of the list above).
   const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
   const mondays = [...new Set([...ordered.map((r) => mondayOf(r.date)), ...drills.map((e) => e.week)])].sort();
-  // P48: the group "Drills" of a week: the items of its drill entries in date order (an entry without a date counts as its week), then the texts.
+  // P48: the group "Drills" of a week: the items of its drill entries in data order, entry by entry, then the texts. An entry with no items shows only its text.
   const titleOf = Object.fromEntries([...training.skills, ...training.drills].map((x) => [x.id, x.title]));
   const drillGroup = (m: string): El | null => {
-    const es = drills.map((e, i) => ({ e, i })).filter((x) => x.e.week === m)
-      .sort((a, b) => { const da = a.e.date ?? a.e.week, db = b.e.date ?? b.e.week; return da < db ? -1 : da > db ? 1 : a.i - b.i; }).map((x) => x.e);
+    const es = drills.filter((e) => e.week === m);
     if (!es.length) return null;
     const texts = es.filter((e) => e.text).map((e) => { const t = sentence(e.text!); return t.charAt(0).toUpperCase() + t.slice(1); });
+    const lines = es.flatMap((e) => (e.items ?? []).map((it) => el("li", {}, [`${titleOf[it.id]} (${it.id})`])));
     return el("div", { class: "drills" }, [
       el("h4", {}, ["Drills"]),
-      el("ul", { class: "items" }, es.flatMap((e) => e.items.map((it) => el("li", {}, [`${titleOf[it.id]} (${it.id})`])))),
+      ...(lines.length ? [el("ul", { class: "items" }, lines)] : []),
       ...texts.map((t) => el("p", {}, [t])),
     ]);
   };

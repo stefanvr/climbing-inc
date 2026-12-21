@@ -115,28 +115,39 @@ function validatePlanning(pl, program, fitness, schedule, training) {
       if (isDate(e.from) && WEEKDAYS.includes(day) && WEEKDAYS[(new Date(`${e.from}T00:00:00Z`).getUTCDay() + 6) % 7] !== day) problems.push(`${at}: ${e.from} is not the retest day of the cycle (${day})`);
     }
   });
+  checkDrillsOnce(problems, entries);
   validateWarmupDoses(problems, pl.warmup_doses, program, exercises);
   return problems;
 }
 
-// P47: a drill entry. `week` is a Monday, `date` is inside that week, `items` hold the id of a skill or a drill of the Training catalog.
+// P47: a drill entry. `week` is required, a Monday; it alone places the entry. `items` is optional; an item holds the id of a skill or a drill of the Training catalog.
 function checkDrills(problems, at, e, trainingIds) {
   const monday = (d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 1;
   if (!isDate(e.week)) problems.push(`${at}: week is required, a date as YYYY-MM-DD`);
   else if (!monday(e.week)) problems.push(`${at}: week ${e.week} is not a Monday`);
-  if (e.date !== undefined) {
-    if (!isDate(e.date)) problems.push(`${at}: date must be a date as YYYY-MM-DD`);
-    else if (isDate(e.week) && !(e.date >= e.week && e.date <= new Date(Date.parse(`${e.week}T00:00:00Z`) + 6 * 86400000).toISOString().slice(0, 10))) problems.push(`${at}: date ${e.date} is not inside the week of ${e.week}`);
-  }
+  if (e.items !== undefined && !Array.isArray(e.items)) problems.push(`${at}: items must be a list`);
   const items = Array.isArray(e.items) ? e.items : [];
-  if (items.length === 0) problems.push(`${at}: needs at least one item`);
+  if (items.length === 0 && e.text === undefined) problems.push(`${at}: has no items and no text`);
   items.forEach((it, i) => {
     if (!isText(it?.id)) problems.push(`${at}: item #${i + 1}: item id is required`);
     else if (!trainingIds.has(it.id)) problems.push(`${at}: item "${it.id}" is not a skill or a drill of the Training catalog`);
     Object.keys(it ?? {}).forEach((k) => { if (k !== "id") problems.push(`${at}: item ${it?.id ?? `#${i + 1}`} holds "${k}" (an item holds the id only)`); });
   });
   if (e.text !== undefined && !isText(e.text)) problems.push(`${at}: text must not be empty`);
-  Object.keys(e).forEach((k) => { if (!["id", "kind", "week", "date", "items", "text"].includes(k)) problems.push(`${at}: a drill entry holds "${k}"`); });
+  Object.keys(e).forEach((k) => { if (!["id", "kind", "week", "items", "text"].includes(k)) problems.push(`${at}: a drill entry holds "${k}"`); });
+}
+
+// P47: a drill is added once. One week holds an item id at most once, across all its drill entries.
+function checkDrillsOnce(problems, entries) {
+  const seen = new Set(), reported = new Set();
+  entries.filter((e) => e?.kind === "drills" && isDate(e.week)).forEach((e) => {
+    list(e.items).forEach((it) => {
+      if (!isText(it?.id)) return;
+      const key = `${e.week}|${it.id}`;
+      if (seen.has(key) && !reported.has(key)) { reported.add(key); problems.push(`planning: item "${it.id}" is more than once in the week of ${e.week}`); }
+      seen.add(key);
+    });
+  });
 }
 
 // P46: the warm-up dose changes. The list is optional. An item is a warm-up item of a routine of the program.
