@@ -1,16 +1,18 @@
 // C11 and C22 (scenarios/catalog.md): the data rules. Each rule fails on its fixture; the real data passes.
 // The build step is scripts/check-catalog.mjs; it stops the build with exit code 1.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { validateCatalog, validateGyms } from "../scripts/catalog-rules.mjs";
 
 const DIR = new URL("../../data/catalog/", import.meta.url).pathname;
+const pictureFiles = () => readdirSync(DIR + "pictures");
 const real = () => ({
   training: JSON.parse(readFileSync(DIR + "training-catalog.json", "utf8")),
   fitness: JSON.parse(readFileSync(DIR + "fitness-catalog.json", "utf8")),
   gyms: JSON.parse(readFileSync(DIR + "gyms.json", "utf8")),
+  files: pictureFiles(),
 });
 
 let failed = 0;
@@ -20,15 +22,62 @@ const test = (id, msg, fn) => {
 const expectProblem = (id, mutate, word) => test(id, `fails on: ${word}`, () => {
   const d = real();
   mutate(d);
-  const problems = validateCatalog(d.training, d.fitness);
+  const problems = validateCatalog(d.training, d.fitness, d.files);
   if (!problems.length) throw new Error("no problem reported");
   if (!problems.some((p) => p.includes(word))) throw new Error(`no message with "${word}": ${JSON.stringify(problems)}`);
 });
 
 test("C11", "the real data passes", () => {
   const d = real();
-  const problems = validateCatalog(d.training, d.fitness);
+  const problems = validateCatalog(d.training, d.fitness, d.files);
   if (problems.length) throw new Error(JSON.stringify(problems));
+});
+
+// Fitness catalog v2 (C11, C24, C27, C29, C31, C32, C33): what the real data holds.
+const DRAFTS = ["balance-board", "dead-bug", "hollow-hold", "incline-push-ups", "lower-incline-push-ups", "floor-push-ups"];
+test("C24", "exactly the six exercises of the Draft rule carry the property draft, and the data has no draft_fields", () => {
+  const { fitness } = real();
+  const flagged = fitness.exercises.filter((e) => e.draft === true).map((e) => e.id).sort();
+  const want = [...DRAFTS, "slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping"].sort();
+  if (JSON.stringify(flagged) !== JSON.stringify(want)) throw new Error(`draft: ${flagged}`);
+  if (fitness.exercises.some((e) => "draft_fields" in e)) throw new Error("draft_fields is kept");
+});
+test("C27", "the data holds the hero (eyebrow, title, tagline), the how-to-use list and the footer", () => {
+  const { fitness } = real();
+  const h = fitness.hero ?? {};
+  if (h.eyebrow !== "Personal training reference" || h.title !== "Climbing fitness catalogue" || !h.tagline) throw new Error(JSON.stringify(h));
+  if (!Array.isArray(fitness.how_to_use) || fitness.how_to_use.length !== 5) throw new Error("how_to_use");
+  if (typeof fitness.footer !== "string" || !fitness.footer) throw new Error("footer");
+});
+test("C33", "the data holds no tracking notes and no items to resolve", () => {
+  const { fitness } = real();
+  for (const k of ["tracking_notes", "editorial_items"]) if (k in fitness) throw new Error(k);
+});
+test("C31", "every exercise has a coaching note and a safety note", () => {
+  const { fitness } = real();
+  for (const e of fitness.exercises) if (!e.coaching_note || !e.safety_note) throw new Error(`${e.id}: notes`);
+});
+test("C29", "the thirteen warm-up exercises hold content gaps; no other exercise does", () => {
+  const { fitness } = real();
+  const w = fitness.exercises.filter((e) => e.type === "warmup");
+  if (w.length !== 13 || !w.every((e) => Array.isArray(e.content_gaps) && e.content_gaps.length)) throw new Error("warm-up gaps");
+  if (fitness.exercises.some((e) => e.type !== "warmup" && "content_gaps" in e)) throw new Error("gaps on another exercise");
+});
+test("C32", "thirteen exercises have a picture with alt text; the files are data/catalog/pictures/<id>.webp and nothing else", () => {
+  const { fitness, files } = real();
+  const withPic = fitness.exercises.filter((e) => e.picture).map((e) => e.id);
+  if (withPic.length !== 13) throw new Error(`pictures: ${withPic.length}`);
+  if (JSON.stringify(files.sort()) !== JSON.stringify(withPic.map((id) => id + ".webp").sort())) throw new Error(`files: ${files}`);
+  for (const e of fitness.exercises) if (e.picture) {
+    if (!e.picture.alt) throw new Error(`${e.id}: alt`);
+    if (!existsSync(DIR + `pictures/${e.id}.webp`)) throw new Error(`${e.id}: file`);
+  }
+  const hh = fitness.exercises.find((e) => e.id === "hollow-hold").picture;
+  if (hh.caption !== "Shows the full version; start tucked, as the text says.") throw new Error(`caption: ${hh.caption}`);
+});
+test("C7", "only the warm-up exercises hold a suggested dose", () => {
+  const { fitness } = real();
+  for (const e of fitness.exercises) if ((e.type === "warmup") !== Boolean(e.suggested_dose)) throw new Error(`${e.id}: dose`);
 });
 
 const expectGymProblem = (mutate, word) => test("C22", `gyms fail on: ${word}`, () => {
@@ -93,6 +142,12 @@ expectProblem("C11", (d) => { d.training.skills[0].drills.push("DRILL-NOPE"); },
 expectProblem("C11", (d) => { d.fitness.side_quest_sets[0].steps.push("no-such-exercise"); }, "unknown exercise");
 expectProblem("C11", (d) => { delete firstOf(d.fitness.exercises, (e) => e.type === "warmup").suggested_dose; }, "suggested dose");
 expectProblem("C11", (d) => { firstOf(d.fitness.exercises, (e) => e.type !== "warmup").suggested_dose = "2 min"; }, "suggested dose");
+expectProblem("C11", (d) => { firstOf(d.fitness.exercises, (e) => e.type !== "warmup").content_gaps = ["x."]; }, "content gaps");
+expectProblem("C11", (d) => { firstOf(d.fitness.exercises, (e) => e.picture).picture.alt = ""; }, "alt text");
+expectProblem("C11", (d) => { delete firstOf(d.fitness.exercises, (e) => e.picture).picture.alt; }, "alt text");
+expectProblem("C11", (d) => { firstOf(d.fitness.exercises, (e) => !e.picture).picture = { alt: "x" }; }, "WebP file");
+expectProblem("C11", (d) => { d.fitness.tracking_notes = ["x"]; }, "tracking notes");
+expectProblem("C11", (d) => { d.fitness.editorial_items = ["x"]; }, "items to resolve");
 expectProblem("C11", (d) => { d.training.skills[0].type = "head"; }, "skill type");
 expectProblem("C11", (d) => { d.training.skills[0].level = "expert"; }, "skill level");
 expectProblem("C11", (d) => { d.fitness.exercises[0].type = "cardio"; }, "exercise type");
@@ -107,6 +162,7 @@ test("C11", "the build step exits 1 with a message on a bad data folder, 0 on th
   writeFileSync(join(dir, "training-catalog.json"), JSON.stringify(d.training));
   writeFileSync(join(dir, "fitness-catalog.json"), JSON.stringify(d.fitness));
   writeFileSync(join(dir, "gyms.json"), JSON.stringify(d.gyms));
+  mkdirSync(join(dir, "pictures"));
   const bad = run(dir);
   if (bad.status !== 1) throw new Error(`bad data: exit ${bad.status}`);
   if (!/unknown drill/.test(bad.stderr)) throw new Error(`no message: ${bad.stderr}`);

@@ -3,7 +3,10 @@ export const SKILL_TYPES = ["feet", "body", "move"];
 export const LEVELS = ["beginner", "intermediate", "advanced"];
 export const EXERCISE_TYPES = ["warmup", "core", "mobility", "strength", "balance"];
 
-export function validateCatalog(training, fitness) {
+const isText = (v) => typeof v === "string" && v.trim() !== "";
+
+// `pictureFiles` lists the file names in data/catalog/pictures/ (a picture needs <exercise-id>.webp there).
+export function validateCatalog(training, fitness, pictureFiles = []) {
   const problems = [];
   const ids = (name, list) => {
     const seen = new Set();
@@ -28,7 +31,21 @@ export function validateCatalog(training, fitness) {
     const hasDose = e.suggested_dose !== undefined && e.suggested_dose !== null && e.suggested_dose !== "";
     if (e.type === "warmup" && !hasDose) problems.push(`exercise ${e.id}: a warm-up exercise needs a suggested dose`);
     if (e.type !== "warmup" && hasDose) problems.push(`exercise ${e.id}: only a warm-up exercise has a suggested dose`);
+    if (e.type !== "warmup" && e.content_gaps !== undefined) problems.push(`exercise ${e.id}: only a warm-up exercise has content gaps`);
+    if (e.content_gaps !== undefined && !(Array.isArray(e.content_gaps) && e.content_gaps.length && e.content_gaps.every(isText))) problems.push(`exercise ${e.id}: content gaps must be a list of texts that are not empty`);
+    if (e.draft_fields !== undefined) problems.push(`exercise ${e.id}: draft_fields is not kept; the property draft marks a draft`);
+    if (e.picture !== undefined) {
+      if (!isText(e.picture.alt)) problems.push(`exercise ${e.id}: a picture needs an alt text`);
+      if (e.picture.caption !== undefined && !isText(e.picture.caption)) problems.push(`exercise ${e.id}: a picture caption must be a text that is not empty`);
+      if (!pictureFiles.includes(`${e.id}.webp`)) problems.push(`exercise ${e.id}: a picture needs the WebP file pictures/${e.id}.webp`);
+    }
   }
+  if (fitness.tracking_notes !== undefined) problems.push("fitness catalog: tracking notes are not catalog content");
+  if (fitness.editorial_items !== undefined) problems.push("fitness catalog: items to resolve are not catalog content");
+  const hero = fitness.hero ?? {};
+  for (const f of ["eyebrow", "title", "tagline"]) if (!isText(hero[f])) problems.push(`fitness catalog: hero ${f} must be a text that is not empty`);
+  if (!(Array.isArray(fitness.how_to_use) && fitness.how_to_use.length && fitness.how_to_use.every(isText))) problems.push("fitness catalog: how_to_use must be a list of texts that are not empty");
+  if (!isText(fitness.footer)) problems.push("fitness catalog: footer must be a text that is not empty");
   for (const q of fitness.side_quest_sets) {
     const steps = q.form === "levels" ? Object.values(q.levels ?? {}).flat() : q.steps ?? [];
     for (const x of steps) if (!exercises.has(x)) problems.push(`side quest ${q.id}: unknown exercise "${x}"`);
@@ -38,8 +55,6 @@ export function validateCatalog(training, fitness) {
 
 // The gym list (concept/01-catalog.md › Gym list). Returns the list of problems.
 export const GYM_FIELDS = ["slug", "name", "city", "country", "lat", "lon", "discipline", "hasOutdoorWall", "website", "slug8a"];
-const isText = (v) => typeof v === "string" && v.trim() !== "";
-
 export function validateGyms(gyms) {
   const problems = [];
   const seen = new Set();

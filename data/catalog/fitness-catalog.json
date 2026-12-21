@@ -1,4 +1,17 @@
 {
+  "hero": {
+    "eyebrow": "Personal training reference",
+    "title": "Climbing fitness catalogue",
+    "tagline": "Strength, control, mobility and balance to support climbing — with quality movement ahead of quantity."
+  },
+  "how_to_use": [
+    "Prioritise repeatable technique over extra repetitions, load or hold time.",
+    "Record the exact variation and setup when comparing sessions (especially fingerboard, bands, inclines and unstable equipment).",
+    "Warm up progressively. A warm-up prepares you; it does not guarantee readiness for maximal loading.",
+    "Stop for pain, loss of control or unsafe equipment. Persistent or worsening symptoms need assessment by an appropriately qualified clinician.",
+    "Progress one variable at a time where practical: range, repetitions, duration, assistance or load."
+  ],
+  "footer": "Personal reference, not an individualised rehabilitation or medical programme. For persistent pain or injury concerns, seek assessment from a qualified clinician with climbing-sport experience.",
   "exercises": [
     {
       "id": "plank",
@@ -20,7 +33,12 @@
         "Holding the breath.",
         "Going on after the position has failed."
       ],
-      "stop": "back pain or other pain: stop and refer."
+      "stop": "back pain or other pain: stop and refer.",
+      "coaching_note": "Keep ribs stacked over pelvis; brace as if preparing for a gentle tap.",
+      "safety_note": "End the set when alignment cannot be restored after one cue. A longer hold is not automatically better.",
+      "picture": {
+        "alt": "Plank: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "one-leg-while-brushing-teeth",
@@ -40,7 +58,12 @@
         "Leaning on the sink, or twisting to stay up.",
         "Going on after you lose control."
       ],
-      "stop": "knee, hip or ankle pain, or a wobble you cannot control: stop and refer."
+      "stop": "knee, hip or ankle pain, or a wobble you cannot control: stop and refer.",
+      "coaching_note": "Use fingertip support initially; practise near a counter rather than relying on a moving sink edge.",
+      "safety_note": "Balance is a skill: brief, repeatable controlled holds beat prolonged wobbling. Keep the task simple and avoid closing the eyes.",
+      "picture": {
+        "alt": "One leg while brushing teeth: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "deep-squat",
@@ -62,7 +85,12 @@
         "Dropping fast, or bouncing.",
         "Pushing through stiffness."
       ],
-      "stop": "knee or ankle pain, sharp pain, or a reaction that gets worse: stop and talk to the PT."
+      "stop": "knee or ankle pain, sharp pain, or a reaction that gets worse: stop and talk to the PT.",
+      "coaching_note": "Record your current comfortable variation and support. Keep the whole foot grounded where your mobility allows.",
+      "safety_note": "Depth is individual. Do not force ankle or hip range; compare like with like when tracking.",
+      "picture": {
+        "alt": "Deep squat: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "balance-board-squat",
@@ -83,13 +111,18 @@
         "Chasing depth and losing control.",
         "Grabbing a support after the balance is already gone."
       ],
-      "stop": "knee or ankle pain, a wobble you cannot control, or no safe way to recover: stop and refer."
+      "stop": "knee or ankle pain, a wobble you cannot control, or no safe way to recover: stop and refer.",
+      "coaching_note": "Check the board and floor before starting; keep a clear space and a reachable stable support.",
+      "safety_note": "An unstable surface increases balance demand, not necessarily strength benefit. Use a shallow range and stop before recovery becomes uncertain.",
+      "picture": {
+        "alt": "Balance board squat: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "slackline-board-standing",
-      "draft": true,
       "title": "Slackline — standing",
       "type": "balance",
+      "draft": true,
       "unit": "seconds",
       "per_side": "leg",
       "how": "Start with supported practice on the board. Follow the maker's setup and safety rules. Practise only at a level where you can get off with control.",
@@ -107,13 +140,15 @@
         "Going on after control has dropped.",
         "Counting a near-fall as a good rep."
       ],
-      "stop": "pain, an unsafe loss of balance, or no controlled way off: stop."
+      "stop": "pain, an unsafe loss of balance, or no controlled way off: stop.",
+      "coaching_note": "Use only the specified training board/slackline setup on a suitable surface, with a reliable support and safe dismount.",
+      "safety_note": "Do not treat near-falls as successful practice. This is a draft entry pending confirmation of the exact equipment."
     },
     {
       "id": "slackline-board-weight-transfer",
-      "draft": true,
       "title": "Slackline — weight transfer",
       "type": "balance",
+      "draft": true,
       "unit": "reps",
       "how": "From a stable stance, shift your weight a little, on purpose, and stay able to recover. Do not go on to stepping until the shifts repeat.",
       "look_at": [
@@ -128,13 +163,15 @@
         "Using speed to hide poor control.",
         "Going on after a loss of balance."
       ],
-      "stop": "pain or an unsafe loss of balance: stop."
+      "stop": "pain or an unsafe loss of balance: stop.",
+      "coaching_note": "Keep shifts small enough that you can return to centre without a sudden correction.",
+      "safety_note": "Progress only after several controlled, repeatable shifts in both directions. Draft entry: confirm equipment and support setup."
     },
     {
       "id": "slackline-board-stepping",
-      "draft": true,
       "title": "Slackline — stepping",
       "type": "balance",
+      "draft": true,
       "unit": "reps",
       "how": "One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
       "look_at": [
@@ -149,7 +186,9 @@
         "Rushing several steps in a row.",
         "Going on after repeated losses of balance."
       ],
-      "stop": "pain, repeated uncontrolled losses of balance, or an unsafe way off: stop."
+      "stop": "pain, repeated uncontrolled losses of balance, or an unsafe way off: stop.",
+      "coaching_note": "Shift your centre of mass over the stance foot before moving the other foot. Pause and regain control between steps.",
+      "safety_note": "Forward steps before backward steps is a sensible skill sequence, but only within a safe coached setup. Draft entry."
     },
     {
       "id": "knee-push-ups",
@@ -171,20 +210,28 @@
         "Short range: chest stops far from the floor, or the range shrinks as you tire.",
         "Shoulders shrug toward the ears."
       ],
-      "stop": "shoulder or wrist pain: stop and refer. Pain is never a sign to progress."
+      "stop": "shoulder or wrist pain: stop and refer. Pain is never a sign to progress.",
+      "coaching_note": "Maintain a straight line from head through hips to knees; lower the chest between the hands with elbows angled slightly back.",
+      "safety_note": "Use a range that stays controlled. Stop the set when the trunk position or shoulder control changes."
     },
     {
       "id": "fingerboard",
       "title": "Weighted fingerboard",
       "type": "strength",
-      "unit": ["seconds", "mm-edge", "kg"],
+      "unit": [
+        "seconds",
+        "mm-edge",
+        "kg"
+      ],
       "per_side": "hand",
       "how": "Lift a weight with the fingerboard. Start clearly below your maximum.",
       "look_at": [
         "Half-crimp grip on an edge of about 20 mm.",
         "A load clearly below your maximum."
       ],
-      "stop": "finger pain during the lift: stop. Refer when it stays."
+      "stop": "finger pain during the lift: stop. Refer when it stays.",
+      "coaching_note": "Record edge depth, grip type, added or assisted load, hold duration and rest separately. Keep the same setup when comparing sessions.",
+      "safety_note": "Fingerboard loading is highly individual and carries tendon/pulley risk. Do not infer a safe load from a generic percentage or test maximums when fatigued. Avoid pain; seek qualified climbing/medical advice for persistent symptoms."
     },
     {
       "id": "dead-hang",
@@ -204,7 +251,12 @@
         "Going on after the grip or the shoulder control fails.",
         "Dropping off the bar."
       ],
-      "stop": "shoulder, elbow, wrist or finger pain: stop and refer."
+      "stop": "shoulder, elbow, wrist or finger pain: stop and refer.",
+      "coaching_note": "Use a secure bar and a grip you can release deliberately. Choose a comfortable shoulder position rather than forcing a passive end range.",
+      "safety_note": "A hang is not automatically a shoulder stretch. Reduce load with foot support if needed; avoid sudden drops.",
+      "picture": {
+        "alt": "Dead hang: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "scapular-pulls",
@@ -224,7 +276,12 @@
         "Using momentum.",
         "Chasing a big range."
       ],
-      "stop": "shoulder, elbow or grip pain: stop and refer."
+      "stop": "shoulder, elbow or grip pain: stop and refer.",
+      "coaching_note": "Start from a controlled hang and make a small shoulder-blade movement while keeping elbows straight.",
+      "safety_note": "The movement is subtle. If elbows bend or the body swings, reduce the range.",
+      "picture": {
+        "alt": "Scapular pulls: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "band-assisted-pull-up",
@@ -244,7 +301,12 @@
         "Shrugging, or losing shoulder control.",
         "Dropping fast from the top."
       ],
-      "stop": "shoulder, elbow, wrist or finger pain, or insecure gear: stop."
+      "stop": "shoulder, elbow, wrist or finger pain, or insecure gear: stop.",
+      "coaching_note": "Check the band for damage and secure placement. Record band type/assistance and use the same setup for comparisons.",
+      "safety_note": "Band assistance varies through the range; do not compare reps across different bands as if the load were identical.",
+      "picture": {
+        "alt": "Band-assisted pull-up: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "slow-lowering",
@@ -264,7 +326,12 @@
         "Repeating lowerings to exhaustion.",
         "Jumping up to the start position."
       ],
-      "stop": "shoulder, elbow, wrist or finger pain: stop and refer."
+      "stop": "shoulder, elbow, wrist or finger pain: stop and refer.",
+      "coaching_note": "Clarify and record the start position and lowering range used. Lower smoothly only for as long as shoulder and elbow control remain.",
+      "safety_note": "Eccentric pull-up work can create substantial soreness and tendon load. Keep volume conservative and avoid repeated failure.",
+      "picture": {
+        "alt": "Slow lowering: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "one-pull-up",
@@ -284,134 +351,337 @@
         "Shrugging the shoulders.",
         "Partial or uncontrolled range."
       ],
-      "stop": "any shoulder, elbow, wrist or finger pain: stop and refer."
+      "stop": "any shoulder, elbow, wrist or finger pain: stop and refer.",
+      "coaching_note": "Use a consistent start position and full range that is pain-free and controlled. Avoid kicking or reaching the chin.",
+      "safety_note": "A clean single is a skill and strength benchmark, not a reason to test to failure repeatedly.",
+      "picture": {
+        "alt": "One pull-up: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "rowing-warm-up",
       "title": "Rowing warm-up",
       "type": "warmup",
       "how": "Light setting; build up the pace.",
-      "suggested_dose": "2 min"
+      "suggested_dose": "2 min",
+      "coaching_note": "Start easy and increase pace gradually until warm, not fatigued.",
+      "safety_note": "Use the warm-up to raise temperature and rehearse rhythm; it should leave capacity for the session.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "ankle-circles",
       "title": "Ankle circles",
       "type": "warmup",
       "how": "May run together with wrist or arm circles.",
-      "suggested_dose": "10 per side"
+      "suggested_dose": "10 per side",
+      "coaching_note": "Move slowly through a comfortable range in both directions.",
+      "safety_note": "Keep the movement smooth rather than forcing end range.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "knee-to-wall-rocks",
       "title": "Knee-to-wall rocks",
       "type": "warmup",
       "how": "Knee to the wall, heel stays down.",
-      "suggested_dose": "10 per side"
+      "suggested_dose": "10 per side",
+      "coaching_note": "Keep heel grounded and knee tracking in line with the foot; move only as far as the heel stays down.",
+      "safety_note": "Use a consistent foot-to-wall distance if tracking ankle mobility.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "hip-openers-and-closers",
       "title": "Hip openers and closers",
       "type": "warmup",
       "how": "Raise the knee, turn it out; then the other way.",
-      "suggested_dose": "5–10 per side"
+      "suggested_dose": "5–10 per side",
+      "coaching_note": "Keep the trunk quiet while the hip moves; use a comfortable range.",
+      "safety_note": "Avoid twisting the lower back to create the appearance of more hip range.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "hip-circles",
       "title": "Hip circles",
       "type": "warmup",
       "how": "Hula-hoop movement, full range.",
-      "suggested_dose": "slow"
+      "suggested_dose": "slow",
+      "coaching_note": "Make controlled circles with the pelvis and hips, keeping the movement smooth.",
+      "safety_note": "Use a range that feels comfortable; large circles are not inherently better.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "shoulder-rolls",
       "title": "Shoulder rolls",
       "type": "warmup",
       "how": "Shoulders up to the ears, then down.",
-      "suggested_dose": "3 forward, 3 back"
+      "suggested_dose": "3 forward, 3 back",
+      "coaching_note": "Move gently through the shoulder girdle without forcing the neck.",
+      "safety_note": "Keep this relaxed; it is preparation, not a mobility test.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "arm-circles",
       "title": "Arm circles",
       "type": "warmup",
       "how": "Straight arms, small to large.",
-      "suggested_dose": "10 per direction"
+      "suggested_dose": "10 per direction",
+      "coaching_note": "Begin small and gradually increase the circle only if the shoulders remain comfortable.",
+      "safety_note": "Avoid momentum and shrugging.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "band-pass-through",
       "title": "Band pass-through",
       "type": "warmup",
       "how": "Straight arms over the head and back, 2–3 s each way.",
-      "suggested_dose": "5–10"
+      "suggested_dose": "5–10",
+      "coaching_note": "Use a wide enough grip that the movement is comfortable; narrow gradually only if pain-free.",
+      "safety_note": "Do not force the hands behind the body or compensate by arching the back.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "neck-mobility",
       "title": "Neck mobility",
       "type": "warmup",
       "how": "Nod forward and back, ear to shoulder, turn left and right.",
-      "suggested_dose": "5 per direction"
+      "suggested_dose": "5 per direction",
+      "coaching_note": "Use small, slow movements and stay within a comfortable range.",
+      "safety_note": "Avoid forcing circles or end-range stretches, especially if they provoke dizziness, tingling or pain.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "wrist-circles",
       "title": "Wrist circles",
       "type": "warmup",
       "how": "May run together with ankle circles.",
-      "suggested_dose": "10 per direction"
+      "suggested_dose": "10 per direction",
+      "coaching_note": "Move slowly in both directions without forcing the end range.",
+      "safety_note": "Keep the movement comfortable; this is a gentle warm-up, not loaded wrist conditioning.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "finger-warm-up",
       "title": "Finger warm-up",
       "type": "warmup",
       "how": "Make a fist and spread the fingers 20 times, then one set of tendon glides.",
-      "suggested_dose": "20 + 1 set"
+      "suggested_dose": "20 + 1 set",
+      "coaching_note": "Move through fist-to-open-hand and tendon-glide positions gently, without squeezing hard.",
+      "safety_note": "Warm fingers progressively before climbing or fingerboard work; warming up does not make maximal loading risk-free.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "feet-assisted-hangs",
       "title": "Feet-assisted hangs",
       "type": "warmup",
       "how": "Big latch. Start in a dead hang, then pull the shoulder blades into an active hang. Load: light, medium, near full.",
-      "suggested_dose": "3 × 5–10 s"
+      "suggested_dose": "3 × 5–10 s",
+      "coaching_note": "Use feet on a stable support to control how much bodyweight is on the hands. Move between relaxed and active shoulder positions only in a comfortable range.",
+      "safety_note": "Clarify the intended loading levels before using “near full”. Do not progress to full bodyweight by default; finger and shoulder tolerance matter.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "squat-to-stand-lateral-squat-shift-squat-circles",
       "title": "Dynamic deep squat-to-stand",
       "type": "warmup",
       "how": "Deep squat, hands on the floor, hips up; shift left and right, then circle.",
-      "suggested_dose": "2 rounds"
+      "suggested_dose": "2 rounds",
+      "coaching_note": "Move between squat and hip-raised positions slowly; keep feet grounded and use a range you can control.",
+      "safety_note": "Treat this as a mobility sequence, not a depth challenge. Reduce range if knees, hips or ankles become uncomfortable.",
+      "content_gaps": [
+        "technique checks are not yet defined.",
+        "add an exercise-specific stop rule before treating this entry as complete."
+      ]
     },
     {
       "id": "balance-board",
       "title": "Balance board",
       "type": "balance",
-      "unit": "seconds"
+      "draft": true,
+      "unit": "seconds",
+      "how": "Stand centred on the board with feet about hip-width apart. Hold a stable support at first. Find a quiet, level position, then make small controlled corrections. Step off deliberately; do not jump off.",
+      "look_at": [
+        "Board and floor are stable and clear.",
+        "Weight stays centred over both feet.",
+        "Knees remain soft; trunk stays upright.",
+        "Corrections stay small and controlled.",
+        "A stable support is within reach."
+      ],
+      "common_errors": [
+        "Starting without checking the board or floor.",
+        "Locking the knees or leaning far from centre.",
+        "Making large, hurried corrections.",
+        "Continuing when a safe dismount is no longer certain."
+      ],
+      "stop": "Pain, dizziness, equipment movement, or loss of balance you cannot safely recover from: stop.",
+      "coaching_note": "Define the board type, stance and intended task before tracking time. Use a clear area and nearby support.",
+      "safety_note": "This entry currently lacks execution and safety details; do not assume all balance boards behave the same."
     },
     {
       "id": "dead-bug",
       "title": "Dead bug",
       "type": "core",
-      "unit": "reps"
+      "draft": true,
+      "unit": "reps",
+      "how": "Lie on your back with arms pointing up and hips and knees bent. Gently brace and keep the pelvis steady. Slowly lower the opposite arm and leg towards the floor, only as far as you can keep your lower back and trunk controlled. Return and alternate sides.",
+      "look_at": [
+        "Ribs stay gently down; pelvis remains still.",
+        "Move opposite arm and leg together.",
+        "Use a slow, controlled range.",
+        "Breathe continuously; exhale as the limbs extend."
+      ],
+      "common_errors": [
+        "Lower back arching as the leg moves away.",
+        "Rushing or letting limbs drop.",
+        "Moving both sides together unintentionally.",
+        "Holding the breath or straining the neck."
+      ],
+      "stop": "Back, hip or shoulder pain, numbness, or inability to maintain control: stop and reassess the range.",
+      "coaching_note": "Missing source instructions. Record the chosen variation, breathing pattern and what counts as one repetition before using it.",
+      "safety_note": "Keep the lower back and pelvis controlled for the selected variation; do not add range at the cost of trunk control.",
+      "picture": {
+        "alt": "Dead bug: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "hollow-hold",
       "title": "Hollow hold",
       "type": "core",
-      "unit": "seconds"
+      "draft": true,
+      "unit": "seconds",
+      "how": "Lie on your back. Gently curl the head and shoulder blades up and bring the ribs towards the pelvis. Lift the legs into a bent-knee position first. Hold only while the lower back remains comfortably controlled against the floor and breathing stays steady. Use a more tucked position if needed.",
+      "look_at": [
+        "Lower back stays in contact with the floor without forcing it.",
+        "Ribs stay drawn towards the pelvis.",
+        "Shoulders lift gently; neck remains comfortable.",
+        "Breathe steadily throughout the hold."
+      ],
+      "common_errors": [
+        "Lower back arching as the legs extend.",
+        "Holding the breath.",
+        "Pulling hard on the neck.",
+        "Choosing a lever length that breaks trunk control."
+      ],
+      "stop": "Back or neck pain, tingling, or loss of trunk position: stop the hold.",
+      "coaching_note": "Missing source instructions. Define arm/leg position and the acceptable back position for your chosen variation.",
+      "safety_note": "Use a regression that allows steady breathing and trunk control; end the hold when the position changes.",
+      "picture": {
+        "alt": "Hollow hold: right and wrong form side by side, with labels",
+        "caption": "Shows the full version; start tucked, as the text says."
+      }
     },
     {
       "id": "incline-push-ups",
       "title": "Incline push-ups",
       "type": "strength",
-      "unit": "reps"
+      "draft": true,
+      "unit": "reps",
+      "how": "Place hands on a stable, non-slip raised surface. Walk feet back into a straight line from head through hips to heels. Lower the chest towards the edge with elbows angled slightly back, then press away smoothly. Keep the same hand height when tracking progress.",
+      "look_at": [
+        "Surface cannot slide, tip or move.",
+        "Hands slightly wider than shoulders; wrists comfortable.",
+        "Head, trunk and legs stay aligned.",
+        "Elbows travel diagonally back, not straight out.",
+        "Use a consistent, controlled range."
+      ],
+      "common_errors": [
+        "Hips sagging or piking up.",
+        "Head reaching towards the support.",
+        "Elbows flaring widely.",
+        "Using an unstable or movable surface."
+      ],
+      "stop": "Shoulder, wrist or back pain, or an unstable support: stop.",
+      "coaching_note": "Missing source instructions. Record the hand support height and surface, since these change the difficulty.",
+      "safety_note": "Use the same support height when comparing sessions. Check that the support cannot slide or tip.",
+      "picture": {
+        "alt": "Incline push-ups: right and wrong form side by side, with labels"
+      }
     },
     {
       "id": "lower-incline-push-ups",
       "title": "Lower incline push-ups",
       "type": "strength",
-      "unit": "reps"
+      "draft": true,
+      "unit": "reps",
+      "how": "Use the same push-up technique as the incline version, but place the hands on a slightly lower, equally stable surface. Keep the body aligned and lower the chest under control. Change the height only when the current height is repeatable with good form.",
+      "look_at": [
+        "Record the exact support height.",
+        "Support is stable and non-slip.",
+        "Body stays in one line throughout.",
+        "Elbows angle slightly back; wrists remain comfortable.",
+        "Range and tempo remain consistent."
+      ],
+      "common_errors": [
+        "Lowering the support too much at once.",
+        "Hips sagging as effort increases.",
+        "Shortening the range to complete repetitions.",
+        "Changing height and repetition target together."
+      ],
+      "stop": "Shoulder, wrist or back pain, or loss of body alignment that cannot be corrected: stop.",
+      "coaching_note": "Missing source instructions. Record the exact support height so this step is meaningfully harder than the previous one.",
+      "safety_note": "Lower the incline gradually; do not change height and volume at the same time when assessing progress."
     },
     {
       "id": "floor-push-ups",
       "title": "Floor push-ups",
       "type": "strength",
-      "unit": "reps"
+      "draft": true,
+      "unit": "reps",
+      "how": "Start in a high plank with hands slightly wider than shoulders. Brace the trunk and lower the chest towards the floor, keeping the body in one line and elbows angled slightly back. Press to the start without letting the hips sag or pike. Use a range you can repeat consistently.",
+      "look_at": [
+        "Hands planted; wrists comfortable.",
+        "Head, hips and heels remain aligned.",
+        "Elbows angle roughly 30–45 degrees from the trunk.",
+        "Chest lowers under control; no bounce.",
+        "Press up without losing trunk position."
+      ],
+      "common_errors": [
+        "Hips sagging or piking.",
+        "Elbows flaring out.",
+        "Head jutting forward.",
+        "Partial range or uncontrolled descent.",
+        "Holding the breath."
+      ],
+      "stop": "Shoulder, wrist or back pain, or repeated loss of alignment: stop.",
+      "coaching_note": "Missing source instructions. Define the range and body-line standard used for a clean repetition.",
+      "safety_note": "Compare only repetitions performed to the same standard; stop when range or alignment degrades.",
+      "picture": {
+        "alt": "Floor push-ups: right and wrong form side by side, with labels"
+      }
     }
   ],
   "side_quest_sets": [
