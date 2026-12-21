@@ -9,7 +9,7 @@ leaves room for them.
   planning extend to plan them.
 - Coaching in the app: the coach maintains the plan and its review in the
   app, no longer in chat. The app holds the programs of several climbers.
-- Gyms map: the Gyms view may grow a map of the gyms, like the user's gym
+- Gyms map: the view Location may grow a map of the gyms, like the user's gym
   project (`~/projects/gym`).
 - Gym routes: the gym route lists of the climber's gyms, imported from 8a.nu
   (Track › Menu). Later the climber's log marks the gym routes that the

@@ -330,7 +330,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "session" && user) return [el("h1", { class: "view-title" }, ["Session"]), ...sessionView(user)];
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
   if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
-  if (route === "gyms") return [el("h1", { class: "view-title" }, ["Gyms"]), ...renderGyms(gymList as Gym[])];
+  if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[])];
   return viewEmpty(viewLabel(route));
 }
 

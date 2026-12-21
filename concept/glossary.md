@@ -57,6 +57,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Draft | An optional property of an exercise that the climber still tests. The exercise card shows it (`concept/01-catalog.md`). | locked |
 | Gym list | All known climbing gyms, each with a stable id: its slug (`concept/01-catalog.md`). | locked |
 | Slug | The stable id of a gym in the gym list. | locked |
+| Location (Catalog view) | The Catalog view of known places, with the sub section Gyms. A Basecamp location links to a gym of that view by its slug. | locked |
 
 ## Track
 | term | meaning | status |

@@ -96,11 +96,6 @@ No open points.
 
 ### Terms
 
-- **Location.** The map names the Catalog zone with the gym list "Location".
-  The app calls this Catalog view "Gyms" (`app/src/routes.ts`,
-  `01-catalog.md`). The glossary says a Location is a Basecamp place where the
-  climber trains. The map says "gym location". The glossary says a climbing
-  location links to a gym by its slug.
 - **Map terms outside the glossary.** The map and this file use these terms.
   The glossary lacks them or defines them differently:
   - "Training session": the glossary has Climbing session and Training note.

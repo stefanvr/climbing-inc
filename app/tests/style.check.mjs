@@ -80,7 +80,7 @@ for (const scheme of ["light", "dark"]) {
   });
 
   await check("L3", "the view title is hidden from view: no space, still read by a screen reader", async () => {
-    for (const h of ["#training", "#fitness", "#gyms"]) {
+    for (const h of ["#training", "#fitness", "#location"]) {
       await open(h);
       const s = await app.evaluate(() => {
         const e = document.querySelector("h1.view-title"); const c = getComputedStyle(e); const r = e.getBoundingClientRect();
@@ -196,7 +196,7 @@ for (const scheme of ["light", "dark"]) {
 
   await check("L15", "the first visible element of a view starts 12px below the top bar", async () => {
     const seen = [];
-    for (const h of ["#training", "#fitness", "#gyms", "#planning", "#strategy", "#program", "#schedule", "#setup"]) {
+    for (const h of ["#training", "#fitness", "#location", "#planning", "#strategy", "#program", "#schedule", "#setup"]) {
       await open(h);
       await app.evaluate(() => window.scrollTo(0, 0));
       const g = await app.evaluate(() => {

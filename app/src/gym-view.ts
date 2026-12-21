@@ -1,4 +1,4 @@
-// The Gyms view (scenarios/catalog.md, C14-C21). A pure DOM function: the data comes in as an argument.
+// The sub section Gyms of the Location view (scenarios/catalog.md, C14-C21). A pure DOM function: the data comes in as an argument.
 // The table sorts by Name or by Country (ascending); the check boxes filter by discipline.
 export interface Gym { slug: string; name: string; country: string; city?: string; lat?: number; lon?: number; discipline?: string[]; hasOutdoorWall?: boolean; website?: string; slug8a?: string }
 
@@ -32,7 +32,7 @@ function row(g: Gym): El {
   return el("tr", {}, [el("td", {}, [name]), el("td", {}, [g.city ?? ""]), el("td", {}, [g.country]), el("td", {}, [(g.discipline ?? []).join(", ")])]);
 }
 
-// The view title (h1) is the caller's.
+// The view title (h1) is the caller's. The sub heading "Gyms" (h2) comes first: it has the style of the other sub headings.
 export function renderGyms(gyms: Gym[]): El[] {
   let key: SortKey = "name";
   const checked: string[] = [];
@@ -70,5 +70,5 @@ export function renderGyms(gyms: Gym[]): El[] {
     tbody,
   ]);
   update();
-  return [filter, el("div", { class: "scroll" }, [table])];
+  return [el("h2", {}, ["Gyms"]), filter, el("div", { class: "scroll" }, [table])];
 }

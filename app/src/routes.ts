@@ -8,7 +8,7 @@ export const GROUPS: Group[] = [
   { id: "plan", label: "Plan", views: [{ id: "strategy", label: "Strategy" }, { id: "program", label: "Program" }, { id: "schedule", label: "Schedule" }, { id: "planning", label: "Planning" }] },
   { id: "track", label: "Track", views: [{ id: "measure", label: "Measure" }, { id: "today", label: "Today" }, { id: "menu", label: "Menu" }, { id: "session", label: "Session" }, { id: "training-log", label: "Training" }] },
   { id: "analyse", label: "Analyse", views: [{ id: "stats", label: "Stats" }] },
-  { id: "catalog", label: "Catalog", views: [{ id: "training", label: "Training" }, { id: "fitness", label: "Fitness" }, { id: "gyms", label: "Gyms" }] },
+  { id: "catalog", label: "Catalog", views: [{ id: "training", label: "Training" }, { id: "fitness", label: "Fitness" }, { id: "location", label: "Location" }] },
 ];
 const ROUTES = GROUPS.flatMap((g) => g.views.map((v) => v.id));
 
@@ -20,6 +20,7 @@ export function routeFromHash(hash: string): string {
   const r = hash.replace(/^#/, "");
   if (r === "plan") return "strategy"; // #plan keeps working
   if (r === "analyse") return "stats"; // #analyse keeps working
+  if (r === "gyms") return "location"; // #gyms keeps working. PROVISIONAL: the hash #location and the alias #gyms are defaults of the director (concept/01-catalog.md).
   return ROUTES.includes(r) ? r : "profile";
 }
 
@@ -35,7 +36,7 @@ export function viewLabel(route: string): string {
 // True when the hash names a view (an alias counts). An empty or unknown hash opens the default view.
 export function namesView(hash: string): boolean {
   const r = hash.replace(/^#/, "");
-  return r === "plan" || r === "analyse" || ROUTES.includes(r);
+  return r === "plan" || r === "analyse" || r === "gyms" || ROUTES.includes(r);
 }
 
 // Catalog is public: signed out, its views open directly. The other groups need a sign-in.
