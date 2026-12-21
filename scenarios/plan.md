@@ -143,16 +143,16 @@ The example data is `data/plan/plan.json` › `planning`. The checks of
 P33 to P38 also run on a fixture page without sign-in
 (`app/tests/planning-view.check.mjs`).
 
-- **P33** Given the activations, notes and events. When Planning shows, then
+- **P33** Given the activations, notes, tests and skips. When Planning shows, then
   the view has the heading "Planning", then one card per week that has at
   least one item, in date order. A week without an item has no card. An item
-  belongs to the week of its date (of its "from" date for a note or an
-  event). A card starts with the heading "Week of <Mon d Mon> (<A or B>)" and
+  belongs to the week of its date (of its "from" date for a note, a test or a
+  skip). A card starts with the heading "Week of <Mon d Mon> (<A or B>)" and
   holds a table with the columns Day and Change. The table has one row per
   item of the week, in date order. On one date the activations come first,
-  then the notes, then the events, each in data order. Example: the week of
+  then the notes, then the tests and skips together, each in data order. Example: the week of
   Mon 14 Dec (A) has the rows Mon | "Start Dead hang in Pull-up, 3 reps", Mon |
-  "Baseline test.", Tue | "Start One leg while brushing teeth (habit)", Tue |
+  "Baseline.", Tue | "Start One leg while brushing teeth (habit)", Tue |
   "Start Plank (habit), 1 × 30 s" and Fri | "Start Weighted fingerboard in
   Grip strength, 3 reps". The week of Mon 18 Jan has no card. With the
   example data the view has 7 cards; the first, the week of Mon 7 Dec, has
@@ -171,12 +171,12 @@ P33 to P38 also run on a fixture page without sign-in
   ", <dose>"; a start without a dose adds nothing. A note shows its text with
   a final period, and ", until <day>." when it has an "until" date. The
   <day> is the weekday when it falls in the same week, else the weekday with
-  the day number and the month. An event shows its text with a final period.
-  The Day cell of an event that spans days shows the span ("Sat–Sun"), or
-  "<weekday> – <weekday> <d Mon>" when it ends in another week. The text of a note, an event or
+  the day number and the month. A test or a skip shows its text with a final
+  period; a test with no text shows "Test.". `PROVISIONAL: the row text of a test with no text.`
+  A test and a skip have one date, so their Day cell is the weekday. The text of a note, a test, a skip or
   a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
   1 × 60 s"; Mon | "Holiday minimum: 2 climbing sessions a week, until Sun 3
-  Jan."; Sat–Sun | "Monthly review, no re-test. It makes January final."
+  Jan."; Fri | "Monthly review, no re-test. It makes January final." (a skip)
   Titles come from the Catalog.
 - **P36** Given a dose. When Planning shows it, then it shows "<reps> reps"
   ("1 rep" for one), or "<reps> × <target> <unit>" with the unit short form
@@ -204,7 +204,7 @@ P33 to P38 also run on a fixture page without sign-in
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
   title being the title of the exercise of the item. On one date the activations
-  come first, then the warm-up assignments, then the notes, then the events.
+  come first, then the warm-up assignments, then the notes, then the tests and skips.
   Example: Wed | "Ankle circles: 3 reps (warm-up)". `PROVISIONAL: the row ends
   with no period, as an action.`
 
@@ -274,7 +274,7 @@ P33 to P38 also run on a fixture page without sign-in
 - **P39** Given `data/plan/plan.json`, the program and the Catalog. When the
   data check reads them, then `planning` is required, and `activations` and `entries` are lists (an empty list passes). The check fails when
   either is missing or is not a list, and when an
-  activation or a note or event has no id, or an id repeats within `planning`.
+  activation or a note, a test or a skip has no id, or an id repeats within `planning`.
   It fails when an activation has a change other than start, dose or stop,
   when its date is not a date (`YYYY-MM-DD`), when it names both a habit and an
   exercise or neither, when its side quest is not a side quest of the program,
@@ -313,26 +313,30 @@ P33 to P38 also run on a fixture page without sign-in
   routine of the program, or when it has no dose. The dose follows P40 for the
   exercise of the item, except that a warm-up exercise has no unit and still
   takes a dose (`{ "reps": 3 }` passes). An absent list passes.
-- **P41** Given the notes and events. When the data check reads them, then it
-  fails when a kind is not note, event or drills, when a note or an event has no
-  date in `from` (a `drills` entry follows P47), when `from`
-  is not a date, when `until` is not a date or is before `from`, or when the
-  text is empty.
+- **P41** Given the notes. When the data check reads the entries, then it
+  fails when a kind is not note, test, skip or drills (the kind `event` is no
+  kind), when an entry has no date in `from` (a `drills` entry follows P47),
+  when `from` is not a date, when the `until` of a note is not a date or is
+  before `from`, or when the text of a note is empty.
 - **P42** Given `data/plan/plan.json`. When the data check reads it, then
   `planning` holds the 8 starts of the example data (the weighted fingerboard
-  start with the dose `{ "reps": 3 }`), 1 note, 5 events and 3 drill entries, and no week picks.
-  The drill entries are `2026-12-13-before-plan` (week 2026-12-07,
+  start with the dose `{ "reps": 3 }`), 2 notes, 2 tests, 1 skip and 3 drill entries, and no week picks.
+  The tests are `2026-12-14-baseline-test` (2026-12-14, text "Baseline") and
+  `2027-01-29-test` (2027-01-29, no text). The skip is `2027-01-01-skip`
+  (2027-01-01, text "Monthly review, no re-test. It makes January final."). The
+  notes are the holiday minimum and `2027-01-01-full-logging` ("Full logging
+  starts"). The drill entries are `2026-12-13-before-plan` (week 2026-12-07,
   FOOT-001, FOOT-002, text "Done before the plan"),
   `2026-12-15-drills` (week 2026-12-14, FOOT-005, MOV-002) and
-  `2026-12-17-drills` (week 2026-12-14, BODY-001, MOV-003). The re-test is the event "Re-test, in place of the weighted
-  fingerboard" on Friday 2027-01-29, and Schedule keeps the rule (every 4 weeks, on Friday).
-  That event carries the marker `retest: true` (P43).
-- **P43** Given the marker `retest` on an entry of Planning. When the data check
-  reads it, then it fails when the entry is a note, when the value is not
-  `true`, when the entry has an `until` date, or when `from` is not the
-  weekday `retest_day` of the cycle of Schedule. A plan without any marker
-  passes. The real data has the marker on the event of 2027-01-29 only: the
-  baseline test of Monday 2026-12-14 has none.
+  `2026-12-17-drills` (week 2026-12-14, BODY-001, MOV-003). Schedule keeps the
+  cycle (every 4 weeks, on Friday). No entry has the kind `event` or the marker `retest`.
+- **P43** Given a test or a skip in Planning. When the data check reads it, then
+  a test is one date in `from` and has no `until`; a skip is one date in `from`
+  with no `until`, and its `text` is the reason and must not be empty. The
+  text of a test is optional; when present it must not be empty. The date of a
+  test or a skip need not be the weekday `retest_day` of the cycle of Schedule.
+  The data check computes no test date from the cycle. `PROVISIONAL: the text of
+  a test is optional; the date of a test or a skip need not be the cycle weekday.`
 
 ## Access
 

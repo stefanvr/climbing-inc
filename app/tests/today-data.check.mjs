@@ -61,8 +61,7 @@ test("T6", "re-test date Friday 2027-01-29: Re-test; no weighted fingerboard; Kn
 test("T6", "the replaced exercise has a row on the Friday before the re-test", () => {
   eq(micro(work("2027-01-22")).map((m) => m[0]).includes("Weighted fingerboard"), true, "row");
 });
-test("T6", "a plain Monday and the baseline test of Monday 2026-12-14 show No activity", () => {
-  eq(act(work("2026-12-14")), ["No activity", null], "baseline");
+test("T6", "a plain Monday shows No activity", () => {
   eq(act(work("2026-12-21")), ["No activity", null], "Monday");
 });
 
@@ -115,21 +114,31 @@ test("T14", "the model holds no rope, additions, intensity or Recovery day", () 
     for (const w of ["rope", "addition", "intensity", "Recovery day", "pick"]) if (s.toLowerCase().includes(w.toLowerCase())) throw new Error(`${d} holds "${w}"`);
   }
 });
-test("T15", "the real data has the marker retest on the event of 2027-01-29 only", () => {
-  const marked = real.planning.entries.filter((e) => e.retest !== undefined).map((e) => [e.id, e.kind, e.from, e.retest]);
-  eq(marked, [["2027-01-29-re-test", "event", "2027-01-29", true]], "marked entries");
-  eq(real.planning.entries.find((e) => e.id === "2026-12-14-baseline-test").retest, undefined, "baseline test");
+test("T15", "the real data has the test dates 2026-12-14 and 2027-01-29, and one skip on 2027-01-01", () => {
+  const e = real.planning.entries;
+  eq(e.filter((x) => x.kind === "test").map((x) => x.from), ["2026-12-14", "2027-01-29"], "tests");
+  eq(e.filter((x) => x.kind === "skip").map((x) => x.from), ["2027-01-01"], "skips");
+  eq(e.some((x) => x.retest !== undefined), false, "marker");
 });
-test("T15", "a live plan without the marker still works: the re-test date shows No activity and the fingerboard row", () => {
+test("T15", "every test date is a re-test date, the baseline included: Re-test, and no replaced exercise", () => {
+  eq(act(work("2026-12-14")), ["Re-test", null], "baseline");
+  eq(act(work("2027-01-29")), ["Re-test", null], "re-test");
+});
+test("T15", "a live plan without test entries still works: the 2027-01-29 date shows No activity and the fingerboard row", () => {
   const plan = fresh();
-  plan.planning.entries.forEach((e) => { delete e.retest; });
+  plan.planning.entries = plan.planning.entries.filter((e) => e.kind !== "test");
   const w = work("2027-01-29", plan);
   eq(act(w), ["No activity", null], "activity");
   eq(micro(w).map((m) => m[0]).includes("Weighted fingerboard"), true, "fingerboard row");
   eq(act(work("2026-12-20", plan)), ["Fitness", "Spinning"], "other dates");
 });
-test("T15", "an event of Friday 2027-01-01 that is not a re-test does not make the date a re-test date", () => {
+test("T15", "a skip date is no test day: Friday 2027-01-01 shows No activity", () => {
   eq(act(work("2027-01-01")), ["No activity", null], "activity");
+});
+test("T15", "a test on a date that is not the cycle weekday is a re-test date", () => {
+  const plan = fresh();
+  plan.planning.entries.push({ id: "2027-02-03-test", kind: "test", from: "2027-02-03" });
+  eq(act(work("2027-02-03", plan)), ["Re-test", null], "Wednesday");
 });
 
 // T11: an item that the Catalog lacks shows its id, and a console error says so.

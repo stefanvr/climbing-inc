@@ -56,8 +56,8 @@ export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string):
   const dose = (d: { dose?: Dose }, id: string) => (d.dose ? doseText(d.dose, ex.get(id)) : null);
   const row = (key: string, id: string, a: { dose?: Dose }, sideQuest: string | null): TodayRow => ({ title: exTitle(id), dose: dose(a, id), sideQuest, key, exercise: id, doseRaw: a.dose ?? null });
 
-  // A re-test date is a date with an event that carries the marker `retest`. Without it the date is no re-test date.
-  const retest = planning.entries.some((e) => e.kind === "event" && e.retest === true && e.from === date);
+  // A re-test date is a date with a test entry of Planning, the baseline included. A skip date is no test day.
+  const retest = planning.entries.some((e) => e.kind === "test" && e.from === date);
   const kind = schedule.weekly_routine[weekday];
   const activity = retest ? { label: "Re-test", focus: null, key: activityKey("retest") }
     : kind === "climbing" || kind === "fitness" ? { label: KIND_LABEL[kind], focus: focusOf(schedule.rhythms.find((r) => r.activity_type === kind), date), key: activityKey(kind) }

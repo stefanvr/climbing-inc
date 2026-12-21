@@ -95,13 +95,13 @@ await check("T2", "Sunday 2026-12-20: Fitness, Spinning; two habits; Dead hang i
   eq(await rows(p, "Micro exercises"), [["Dead hang", "Pull-up", "3 reps"]], "micro");
 });
 
-await check("T6", "the re-test date 2027-01-29 shows Re-test and no weighted fingerboard; the seeded record has the marker", async () => {
+await check("T6", "the re-test date 2027-01-29 shows Re-test and no weighted fingerboard", async () => {
   await show(p, "2027-01-29");
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
   eq(await rows(p, "Activity"), [["Re-test", null, null]], "activity");
   eq((await rows(p, "Micro exercises")).map((r) => r[0]), ["Balance board squat", "Slackline — standing", "Knee push-ups"], "micro");
   const t = await p.locator("#app").innerText();
-  for (const w of ["Holiday minimum", "Full logging", "Re-test, in place of"]) if (t.includes(w)) throw new Error(`a note or event shows: "${w}"`);
+  for (const w of ["Holiday minimum", "Full logging", "Monthly review"]) if (t.includes(w)) throw new Error(`a note, test or skip shows: "${w}"`);
   await show(p, "2026-12-25");
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
   eq(await rows(p, "Activity"), [["No activity", null, null]], "Friday");

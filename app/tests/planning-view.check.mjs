@@ -52,7 +52,7 @@ const cards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c)
 })));
 
 // The fixture: every kind of change, a dose with an edge and a weight, notes that end in the same and in another week,
-// an event that spans days, an event that ends in another week, and a week without an item (Mon 8 Mar).
+// a test with no text, a skip, and a week without an item (Mon 8 Mar).
 const fx = {
   activations: [
     { id: "a1", date: "2027-03-01", change: "start", side_quest: "pull-up", exercise: "dead-hang", dose: { reps: 3 } },
@@ -68,8 +68,8 @@ const fx = {
     { id: "n1", kind: "note", from: "2027-03-03", until: "2027-03-04", text: "Short note" },
     { id: "n2", kind: "note", from: "2027-03-05", until: "2027-03-10", text: "Long note" },
     { id: "n3", kind: "note", from: "2027-03-07", text: "Open note." },
-    { id: "e1", kind: "event", from: "2027-03-06", until: "2027-03-07", text: "Weekend event" },
-    { id: "e2", kind: "event", from: "2027-03-05", until: "2027-03-09", text: "Long event" },
+    { id: "e1", kind: "skip", from: "2027-03-06", text: "Weekend skip" },
+    { id: "e2", kind: "test", from: "2027-03-05" },
   ],
 };
 const FX_WEEK1 = [
@@ -80,13 +80,11 @@ const FX_WEEK1 = [
   ["Thu", "Plank (habit): 2 × 45 s"],
   ["Fri", "Weighted fingerboard in Grip strength: 4 reps, 12 kg per hand"],
   ["Fri", "Long note, until Wed 10 Mar."],
-  ["Fri", "Long event."],
+  ["Fri", "Test."],
   ["Sat", "Stop Dead hang in Pull-up"],
-  ["Sat–Sun", "Weekend event."],
+  ["Sat", "Weekend skip."],
   ["Sun", "Open note."],
 ];
-// Fri 5 Mar to Tue 9 Mar: the end is in another week, so it keeps its date.
-FX_WEEK1[7][0] = "Fri – Tue 9 Mar";
 
 
 await check("P33", "Planning shows one card per week with an item, in date order: heading with the week label, table Day and Change; a week without an item has no card", async () => {
@@ -123,14 +121,14 @@ await check("P34", "the card of this week has aria-current=date and the tag \"th
   await r.context.close();
 });
 
-await check("P35", "lines: start, dose change, stop, a note that ends in the same or another week, an event that spans days, and an event that ends in another week", async () => {
+await check("P35", "lines: start, dose change, stop, a note that ends in the same or another week, a test with no text and a skip", async () => {
   const { p, context } = await view(fx, "2027-03-03");
   const rows = (await cards(p))[0].rows;
   if (JSON.stringify(rows) !== JSON.stringify(FX_WEEK1)) throw new Error(`rows: ${JSON.stringify(rows)}`);
-  // An activation row is an action, not a sentence: no final period. Notes and events end with one.
+  // An activation row is an action, not a sentence: no final period. Notes, tests and skips end with one.
   const acts = rows.filter((r) => /^(Start|Stop) /.test(r[1]) || /^(Plank \(habit\)|Weighted fingerboard in Grip strength): /.test(r[1]));
   if (acts.length !== 6 || acts.some((r) => r[1].endsWith("."))) throw new Error(`a period on an action row: ${JSON.stringify(acts)}`);
-  if (rows.filter((r) => /note|event/i.test(r[1])).some((r) => !r[1].endsWith("."))) throw new Error("a note or an event without a period");
+  if (rows.filter((r) => /note|skip|test/i.test(r[1])).some((r) => !r[1].endsWith("."))) throw new Error("a note, a test or a skip without a period");
   const second = (await cards(p))[1].rows;
   const want = [["Mon", "Start One leg while brushing teeth (habit)"], ["Tue", "Start Knee push-ups in Push-up, 1 rep"]];
   if (JSON.stringify(second) !== JSON.stringify(want)) throw new Error(`second: ${JSON.stringify(second)}`);

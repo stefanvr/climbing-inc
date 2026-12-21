@@ -37,11 +37,11 @@ const isDate = (v) => {
 };
 const isNumber = (v) => typeof v === "number" && Number.isFinite(v) && v > 0;
 const CHANGES = ["start", "dose", "stop"];
-const ENTRY_KINDS = ["note", "event", "drills"];
+const ENTRY_KINDS = ["note", "test", "skip", "drills"];
 // The dose keys, each with the Catalog unit that it needs. `reps` needs none; `target` needs an exercise with one unit.
 const DOSE_KEYS = { reps: null, target: null, edge_mm: "mm-edge", kg: "kg" };
 
-// P39 to P41: Planning reads the program (habits, sets) and the Catalog (steps, units). It holds activations and notes and events.
+// P39 to P41: Planning reads the program (habits, sets) and the Catalog (steps, units). It holds activations, notes, tests and skips.
 function validatePlanning(pl, program, fitness, schedule, training) {
   if (!pl || typeof pl !== "object") return ["planning is required"];
   const problems = [];
@@ -98,22 +98,19 @@ function validatePlanning(pl, program, fitness, schedule, training) {
 
   entries.forEach((e, i) => {
     const at = `planning entry ${e?.id ?? `#${i + 1}`}`;
-    if (!ENTRY_KINDS.includes(e?.kind)) problems.push(`${at}: kind must be note, event or drills`);
+    if (!ENTRY_KINDS.includes(e?.kind)) problems.push(`${at}: kind must be note, test, skip or drills`);
     if (e?.kind === "drills") { checkDrills(problems, at, e, trainingIds); return; }
     if (!isDate(e?.from)) problems.push(`${at}: from is required, a date as YYYY-MM-DD`);
     if (e?.until !== undefined) {
       if (!isDate(e.until)) problems.push(`${at}: until must be a date as YYYY-MM-DD`);
       else if (isDate(e.from) && e.until < e.from) problems.push(`${at}: until is before from`);
     }
-    if (!isText(e?.text)) problems.push(`${at}: text is required`);
-    // P43: the marker retest says that the event is the re-test. Only an event on one date, on the retest day of the cycle.
-    if (e?.retest !== undefined) {
-      if (e.kind !== "event") problems.push(`${at}: retest is set, but only an event can be the re-test`);
-      if (e.retest !== true) problems.push(`${at}: retest must be true`);
-      if (e.until !== undefined) problems.push(`${at}: the re-test has an until date; a re-test is one date`);
-      const day = schedule?.cycle?.retest_day;
-      if (isDate(e.from) && WEEKDAYS.includes(day) && WEEKDAYS[(new Date(`${e.from}T00:00:00Z`).getUTCDay() + 6) % 7] !== day) problems.push(`${at}: ${e.from} is not the retest day of the cycle (${day})`);
-    }
+    // P43: a test or a skip is one date. A skip needs its reason as text; the text of a test is optional.
+    // PROVISIONAL: the text of a test is optional. The date of a test or a skip need not be the weekday of the cycle.
+    if (e?.kind === "test" || e?.kind === "skip") {
+      if (e.until !== undefined) problems.push(`${at}: a ${e.kind} is one date, with no until date`);
+      if (e.kind === "test" ? e.text !== undefined && !isText(e.text) : !isText(e.text)) problems.push(`${at}: text ${e.kind === "test" ? "must not be empty" : "is required"}`);
+    } else if (!isText(e?.text)) problems.push(`${at}: text is required`);
   });
   checkDrillsOnce(problems, entries);
   validateWarmupDoses(problems, pl.warmup_doses, program, exercises);
