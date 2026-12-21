@@ -1,7 +1,7 @@
 // Logic that the Plan views and Track share: dates and weeks, the dose text and the active state of an item.
 // Plan reads no Track. Track (today.ts) reads this file.
-import type { Exercise } from "./catalog-view";
-import type { ActivityKind, Activation, Dose, Weekday } from "./plan-view";
+import type { Exercise } from "./catalog";
+import type { ActivityKind, Activation, Dose, Weekday } from "./plan";
 
 export const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -17,6 +17,8 @@ export const mondayOf = (d: string) => addDays(d, -WEEKDAYS.indexOf(weekdayOf(d)
 export const dayLabel = (d: string) => `${shortDay(weekdayOf(d))} ${parseInt(d.slice(8), 10)} ${MONTHS[parseInt(d.slice(5, 7), 10) - 1]}`;
 // "Mon 14 Dec 2026"
 export const fullDayLabel = (d: string) => `${dayLabel(d)} ${d.slice(0, 4)}`;
+// A date after today (ISO dates compare as text). A later date has no form, no read and no save.
+export const isLaterDate = (d: string, now: string) => d > now;
 
 // ISO 8601 week number: week A is an odd week, week B an even one.
 export function isoWeek(d: string): number {

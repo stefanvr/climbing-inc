@@ -3,7 +3,7 @@
 // bar is the one of Today (date-bar.ts). A render that comes from another read gives the same nodes back (showNotes), so that the
 // cards, the focus and the typed text stay.
 import { dateBar } from "./date-bar";
-import { fullDayLabel } from "./plan-logic";
+import { fullDayLabel, isLaterDate } from "./plan-logic";
 import { readRoutes, type RouteRow, type RouteStore } from "./route-log";
 import { routeSpans } from "./route-log-view";
 import {
@@ -323,7 +323,7 @@ export function renderNotes(o: NotesOptions): El[] {
     readFailed = false; setAlert("");
     rows = []; routeRows = [];
     const heading = el("h2", {}, ["Training notes"]);
-    if (d > o.now) { paint("none", [el("p", { class: "empty n-later" }, [LATER])]); return; } // a later date has no cards, no form, no read and no save
+    if (isLaterDate(d, o.now)) { paint("none", [el("p", { class: "empty n-later" }, [LATER])]); return; } // a later date has no cards, no form, no read and no save
     paint("loading", [heading]);
     // The routes come first: a read of a date waits for the saves of that date, and a delete of a route also changes the notes.
     o.routes.read(d).then(async (rr) => {

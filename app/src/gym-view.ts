@@ -1,6 +1,6 @@
 // The sub section Gyms of the Location view (scenarios/catalog.md, C14-C21). A pure DOM function: the data comes in as an argument.
 // The table sorts by Name or by Country (ascending); the check boxes filter by discipline.
-export interface Gym { slug: string; name: string; country: string; city?: string; lat?: number; lon?: number; discipline?: string[]; hasOutdoorWall?: boolean; website?: string; slug8a?: string }
+import type { Gym } from "./gym";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {

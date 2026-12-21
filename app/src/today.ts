@@ -1,7 +1,7 @@
 // The planned work of one date (scenarios/track/, T2 to T8): the activity, the habits and the micro exercises.
 // Track reads the plan record (Schedule, Program, Planning) and the Catalog; the Plan never reads Track. No DOM here.
-import type { Exercise, FitnessCatalog } from "./catalog-view";
-import type { Dose, Plan, Rhythm } from "./plan-view";
+import type { Exercise, FitnessCatalog } from "./catalog";
+import type { Dose, Plan, Rhythm } from "./plan";
 import { KIND_LABEL, activeItems, cap, doseText, exerciseKey, habitKey, weekLabel, weekdayOf } from "./plan-logic";
 import { activityKey, addedKey } from "./today-log";
 

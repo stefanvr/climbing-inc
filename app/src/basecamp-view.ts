@@ -1,10 +1,5 @@
 // The Profile and Setup views (scenarios/basecamp.md, B1-B12). Pure DOM functions: the record comes in as an argument.
-export interface HealthItem { id: string; name: string; start: string; end?: string; treatment: string; current_state: string; next_step: string }
-export interface Location { id: string; name: string; activities: string[]; equipment?: string[]; walls?: string[]; gym?: string }
-export interface Basecamp {
-  profile: { birth_date: string; health?: HealthItem[] };
-  setup: { base_location_id: string; locations: Location[] };
-}
+import type { Basecamp } from "./basecamp";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {

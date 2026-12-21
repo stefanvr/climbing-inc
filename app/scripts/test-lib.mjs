@@ -10,6 +10,7 @@ const chain = [
   ["catalog-data", false],
   ["basecamp-data", false],
   ["plan-data", false],
+  ["layers-data", false],
   ["today-data", false],
   ["today-log-data", false],
   ["today-added-data", false],

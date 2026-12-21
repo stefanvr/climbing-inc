@@ -1,7 +1,7 @@
 // The Menu view (scenarios/track/, G2 to G15). Pure DOM functions: the lists and the Catalog gyms come in as
 // arguments, and the write goes out through `save`. Menu holds one fold so far: Gym routes.
 import { MAX_GYM_ROUTES, colourName, describeSaveError, gradeKey, isShown, parseImport, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
-import type { Gym } from "./gym-view";
+import type { Gym } from "./gym";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {

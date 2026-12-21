@@ -3,10 +3,10 @@
 // button keeps the keyboard focus. `onDate` tells the caller which date the climber browsed to.
 // A render that comes from another read gives the same nodes back (showToday), so that the browsed date, the focus
 // and a half-typed value stay (T10).
-import type { FitnessCatalog } from "./catalog-view";
+import type { FitnessCatalog } from "./catalog";
 import { dateBar } from "./date-bar";
-import { fullDayLabel } from "./plan-logic";
-import type { Plan } from "./plan-view";
+import { fullDayLabel, isLaterDate } from "./plan-logic";
+import type { Plan } from "./plan";
 import { addChoices, plannedWork, type AddChoice, type AddChoices, type TodayPlan } from "./today";
 import {
   UNIT_NAME, UNIT_SHORT, activityKey, addedKey, addedRow, describeSaveError, emptyItem, fieldsFor, mergeLog, newAddedItem, parseValue, plannedValue, setTick, setValue,
@@ -320,7 +320,7 @@ export function renderToday(o: TodayOptions): El[] {
     setAlert("", null);
     adding.clear();
     const set = (s: LogState) => { bar.dataset.log = s; };
-    if (!o.store || d > o.now) { set("none"); draw(model, null, "plain"); return; }
+    if (!o.store || isLaterDate(d, o.now)) { set("none"); draw(model, null, "plain"); return; }
     // T26: the planned rows show at once; the ticks and fields wait, disabled, and the day record comes from the server.
     set("loading");
     draw(model, null, "loading");
