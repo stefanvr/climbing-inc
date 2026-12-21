@@ -30,13 +30,14 @@ asks for dark) hold for all three views. The check is
 
 ## Fitness catalog
 
-- **C6** Given exercises. When Fitness shows, then it shows the sections Side
-  quests, Warm-up, Core, Mobility, Strength and Balance, in that order. Side
-  quests holds one card per side quest set. Each other section holds one
-  card per exercise of its type, in the order of C25. Warm-up is its own
-  section, labelled "Warm-up".
+- **C6** Given exercises. When Fitness shows, then it shows in this order:
+  the intro (C27), the side quest ladders (C9), the exercise filter (C30),
+  the exercise cards of the chosen type (C25), and the footer (C28). Side
+  quests holds one card per side quest set. Nothing folds: no part has a
+  fold heading.
 - **C7** Given an exercise. When Fitness shows, then its card shows the title,
-  the type, How, Look at, Common errors, Stop and the units. The unit line
+  the type, How, Look at, Common errors, Stop, the coaching note, the safety
+  note (C31) and the units. The unit line
   has the label "Log unit" and shows Reps, Seconds, Kg or Edge mm. An
   exercise with several units shows them joined with ", ", with "per leg" or
   "per hand" after them when the exercise is per side. The fingerboard shows
@@ -44,7 +45,7 @@ asks for dark) hold for all three views. The check is
   as "Seconds per hand". An exercise without a unit shows no unit line. A warm-up exercise also shows
   its suggested dose.
 - **C13** Given Fitness. When it shows, then its section headings (the
-  fold headings of C23) are small, muted and uppercase, with no rule above
+  headings of the ladders and of the exercise filter) are small, muted and uppercase, with no rule above
   them, as in the proof of concept. The view title has no rule above it
   either (`style.md`, L3).
 - **C9** Given a side quest set with form ladder. When Fitness shows, then a
@@ -54,23 +55,50 @@ asks for dark) hold for all three views. The check is
   it shows the exercises in groups: beginner, intermediate, advanced. (The
   data has no such set now; the check uses a fixture.)
 
-- **C23** Given Fitness. When it shows, then every section starts closed and
-  shows only its heading. When the climber taps a heading, then the section
-  opens and shows its cards. When the climber taps it again, then the
-  section closes. Several sections may be open at once. The state is not
-  saved: a new visit shows every section closed.
-
 - **C24** Given an exercise with the property draft. When Fitness shows, then
   the type line of its card reads the type, " · " and the muted tag "Draft",
-  such as "Balance · Draft". An exercise without draft shows no tag. The three
-  slackline exercises are drafts, and no How text starts with "Draft".
+  such as "Balance · Draft". An exercise without draft shows no tag. The
+  exercises of the Draft rule in `concept/01-catalog.md` carry the tag, and no
+  How text starts with "Draft". The tag stays until the climber approves the
+  text; the data then drops the property.
 
-- **C25** Given Fitness. When a section shows its exercise cards, then they
+- **C25** Given Fitness. When the exercise cards of a type show, then they
   follow the side quest ladders: the sets in data order, and in each set the
   exercises in the order of its steps. An exercise on no ladder comes after
   them, in data order. A set with the form levels has no steps, so its
   exercises count as on no ladder. Warm-up exercises are on no ladder, so
-  Warm-up keeps the data order.
+  the Warm-up cards keep the data order.
+
+- **C27** Given Fitness. When it shows, then the first part is the intro: the
+  title and the tagline of the catalog, then the how-to-use list, one item for
+  each point of the data. It shows no tracking notes and no items to resolve
+  (C33).
+- **C28** Given Fitness. When it shows, then the footer text of the catalog is
+  the last part of the view, after the exercise cards.
+- **C29** Given a warm-up exercise with content gaps. When its card shows, then
+  the card lists each gap. A card without gaps shows no list. No other card
+  has gaps. `PROVISIONAL: the gaps show on the card of the warm-up exercise;
+  the label of the list is open.`
+- **C30** Given Fitness. When it shows, then the exercise filter sits between
+  the ladders and the cards, with one chip for each type in the order Warm-up,
+  Core, Mobility, Strength, Balance. Warm-up is pressed, and the cards of
+  Warm-up show, all open. When the climber presses another chip, then that chip
+  is pressed, the others are not, and only the cards of that type show. The
+  state is not saved. `PROVISIONAL: one chip is always pressed, Warm-up is
+  pressed first, and no chip shows all types.`
+- **C31** Given an exercise. When its card shows, then it shows the coaching
+  note under the label "Coaching note" and the safety note under the label
+  "Safety note". The safety note has the style of Stop. `PROVISIONAL: the
+  notes show on every card; the labels and the style are defaults of the
+  director.`
+- **C32** Given an exercise with a picture. When its card shows, then the
+  card loads the picture file with the card and gives it the alt text of the
+  data. When the climber clicks the picture, then it opens at full size. An
+  exercise without a picture shows none. `PROVISIONAL: the place of the
+  picture on the card, the caption and the way to close the full size picture
+  are open.`
+- **C33** Given Fitness. When it shows, then it shows no tracking notes and no
+  items to resolve, and the data holds neither.
 
 ## Data
 
@@ -80,6 +108,9 @@ asks for dark) hold for all three views. The check is
   - a skill names a drill that does not exist;
   - a side quest step names an exercise that does not exist;
   - a warm-up exercise has no suggested dose, or another exercise has one;
+  - an exercise other than a warm-up has content gaps;
+  - a picture has no WebP file or no alt text;
+  - the Fitness catalog holds tracking notes or items to resolve;
   - a skill type, level or exercise type is not in the concept;
   - a gym breaks a rule of `gyms.json` (see Gyms, C22).
 
@@ -142,3 +173,5 @@ the director.`
 
 - **C8** Removed. The warm-up routine is program data, not catalog data.
 - **C12** Removed. The Program view shows `program.json`.
+- **C23** Removed. The Fitness view has no folds; the exercise filter (C30)
+  and the view order (C6) replace the fold rule.
