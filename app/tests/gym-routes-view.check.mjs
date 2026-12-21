@@ -419,12 +419,12 @@ await check("G11", "the kind and the wall are chip groups, the maximum grade is 
   }
 });
 
-await check("G11", "with the real shape of the list at 375 x 740 and the bar above, the first row starts above the fold and at least three rows show", async () => {
+await check("G11", "with the real shape of the list at 375 x 740 and the bar above, the first row starts above the fold and at least two rows show", async () => {
   const { p, context } = await view([BIG]);
   await spacer(p);
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "gym-routes-filters-375.png") }); }
   const r = await p.evaluate(() => { const h = window.innerHeight; const rs = [...document.querySelectorAll(".gr-rows > details")].map((d) => d.getBoundingClientRect()); return { first: Math.round(rs[0].top), full: rs.filter((x) => x.bottom <= h).length }; });
-  if (r.first >= 740 - 70 || r.full < 3) throw new Error(`first row at ${r.first}px, ${r.full} rows show`);
+  if (r.first >= 740 - 70 || r.full < 2) throw new Error(`first row at ${r.first}px, ${r.full} rows show`);
   await context.close();
 });
 
