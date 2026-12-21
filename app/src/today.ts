@@ -3,7 +3,7 @@
 import type { Exercise, FitnessCatalog } from "./catalog-view";
 import type { Dose, Plan, Rhythm } from "./plan-view";
 import { KIND_LABEL, activeItems, cap, doseText, exerciseKey, habitKey, weekLabel, weekdayOf } from "./plan-logic";
-import { activityKey } from "./today-log";
+import { activityKey, addedKey } from "./today-log";
 
 // key: the item key of the day record (concept/04-track/today.md, Day record); exercise: the Catalog id of its exercise;
 // doseRaw: the dose of the date, as the plan holds it; dose: the same, as text.
@@ -15,6 +15,9 @@ export interface TodayModel {
   activity: { label: string; focus: string | null; key: string | null };
   habits: TodayRow[];
   micro: TodayRow[];
+  // The dose of the date of each item that is active on it, by item key (habit or micro exercise). An added item of the
+  // same key shows this dose, also when its side quest has no micro exercise day on the weekday.
+  doses: Record<string, { dose: string | null; doseRaw: Dose | null }>;
 }
 // The part of the plan record that Today reads. Each part is required: a record without one shows "No Plan data yet.".
 export type TodayPlan = Required<Pick<Plan, "program" | "schedule" | "planning">>;
@@ -81,5 +84,32 @@ export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string):
       micro.push(row(exerciseKey(q.side_quest, id), id, active.get(exerciseKey(q.side_quest, id))!, setTitle(q.side_quest)));
     }
   }
-  return { date, activity, habits, micro };
+  const doses: TodayModel["doses"] = {};
+  const habitExercise = new Map(program.side_quests.flatMap((q) => q.habits.map((h) => [h.id, h.exercise] as const)));
+  for (const [key, a] of active) {
+    const id = key.startsWith("habit:") ? habitExercise.get(key.slice("habit:".length)) : key.split(":")[2];
+    if (id !== undefined) doses[key] = { dose: dose(a, id), doseRaw: a.dose ?? null };
+  }
+  return { date, activity, habits, micro, doses };
+}
+
+// The choice of an add button. `key` is the item key of the added item; `exercise` is the Catalog id of its exercise, or null for an
+// activity.
+export interface AddChoice { key: string; title: string; exercise: string | null; kind: "activity" | "habit" | "exercise" }
+export interface AddChoices { activity: AddChoice[]; habits: AddChoice[]; micro: { name: string; items: AddChoice[] }[] }
+
+// The three choices of a date (concept/04-track/today.md, Added items). The weekday and the activation do not limit the habits
+// and the micro exercises, and the date's own items are offered too. The activity choice leaves out the type that the date plans.
+export function addChoices(plan: TodayPlan, cat: FitnessCatalog, model: TodayModel): AddChoices {
+  const title = (id: string) => cat.exercises.find((e) => e.id === id)?.title ?? id;
+  const setTitle = (id: string) => cat.side_quest_sets.find((s) => s.id === id)?.title ?? id;
+  const activity = (["climbing", "fitness"] as const)
+    .filter((k) => model.activity.key !== activityKey(k))
+    .map((k): AddChoice => ({ key: addedKey(activityKey(k)), title: KIND_LABEL[k], exercise: null, kind: "activity" }));
+  const habits = plan.program.side_quests.flatMap((q) => q.habits.map((h): AddChoice => ({ key: addedKey(habitKey(h.id)), title: title(h.exercise), exercise: h.exercise, kind: "habit" })));
+  const micro = plan.program.side_quests.filter((q) => q.set).map((q) => ({
+    name: setTitle(q.side_quest),
+    items: (cat.side_quest_sets.find((s) => s.id === q.set)?.steps ?? []).map((id): AddChoice => ({ key: addedKey(exerciseKey(q.side_quest, id)), title: title(id), exercise: id, kind: "exercise" })),
+  }));
+  return { activity, habits, micro };
 }

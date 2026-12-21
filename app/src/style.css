@@ -238,6 +238,16 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .ticks li > .t-item { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; padding: 10px 0 10px 12px; overflow-wrap: anywhere; }
 .ticks .t-check .t-item { display: flex; flex-direction: column; min-width: 0; padding: 0; }
 .ticks .t-check input[type="checkbox"] { margin: 0; } /* the title and the fields start on one line: 12 + 28 + 12 px from the row */
+/* Added items (concept/04-track/today.md, Added items): the mark, the remove button and the choice of an add button. */
+.ticks .tag.added { align-self: flex-start; margin: 2px 0 0; padding: 0 6px; border: 1px solid var(--muted); font-size: 0.8em; }
+.ticks .t-rm { min-width: 44px; min-height: 44px; height: 44px; margin: 0 0 0 auto; border: 0; font-size: 18px; }
+.ticks .t-rm::after { content: none; }
+.addbox > button.ghost { min-width: 0; }
+.add-panel { display: flex; flex-wrap: wrap; gap: 8px; }
+.add-panel[hidden] { display: none; }
+.add-panel .choice { min-height: 44px; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+.add-group { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.add-name { flex: 1 0 100%; margin: 4px 0 0; color: var(--muted); font-size: 0.9em; }
 .ticks .t-note, .ticks .t-dose { color: var(--muted); font-size: 0.9em; }
 .ticks .t-dose { flex: none; padding: 0 0 0 12px; }
 /* A row with a tick: the dose stands in the label. At the right of the title when it fits; under the title on a phone. */

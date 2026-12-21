@@ -53,8 +53,8 @@ exercises. Each part has a heading.
 - A part without a row says "No habits." or "No micro exercises.".
 - Planning notes and events do not show on Today. The re-test shows only as the
   activity.
-- Today shows no rope, no additions, no intensity and no week pick. It has no
-  stopwatch and no notes.
+- Today shows no rope, no session additions, no intensity and no week pick. It
+  has no stopwatch and no notes.
 
 ## Log
 
@@ -124,6 +124,57 @@ date has the log; a later date has none.
   with the value of the dose is stored with the first save of its item, and
   the item then holds it.
 
+## Added items
+
+The climber adds an item that the plan does not hold for the date. A planned item
+that the climber adds again is a second round of it.
+
+- A date up to the current date has three add buttons: "Add activity" under the
+  rows of Activity, "Add habit" under Habits and "Add micro exercise" under
+  Micro exercises. A later date has none, as it has no log. While the day loads,
+  the buttons are disabled. After a failed read there are none.
+- A button opens a choice. The choice lists the items that the climber can add.
+  The climber presses one item, and the choice closes. The focus stays on the
+  button. `PROVISIONAL: the choice is a list of buttons under its add button.`
+- "Add activity" lists "Climbing" and "Fitness", except the type that the date
+  plans. A date with no activity and a re-test date plan neither type.
+- "Add habit" lists each habit of Program by the title of its exercise, in the
+  order of Program. The weekday and the activation do not limit the list. The
+  list also offers the habits that the date plans.
+- "Add micro exercise" lists each micro exercise of Program in groups, one group
+  for each side quest with a set. A group has the name of the side quest. The
+  order is the order of Program for the groups and the order of the set for the
+  steps. The weekday and the activation do not limit the list. The list also
+  offers the micro exercises that the date plans. The climber picks the
+  exercise in the choice. The added row has no pick list.
+- Each item is added once per date. The choice shows an item that the date
+  holds as disabled. `PROVISIONAL: the option is disabled, not hidden.`
+- An added row shows after the planned rows of its part, in the order of
+  adding. It has the mark "Added" and a button "Remove <title>". A planned row
+  has no remove button.
+- An added activity shows its type and a tick. An added climbing activity has
+  the link "Session", as a planned one. It starts ticked.
+- An added habit shows the title of its exercise. An added micro exercise shows
+  the title of its exercise and the name of its side quest. Each shows the dose
+  that the plan gives to that item on the date, when it has one. Each has a
+  tick and the value fields of a planned row. It starts unticked, and a value
+  ticks it.
+- Unticking an added item keeps the row and its values. The button "Remove"
+  deletes the item with its tick and its values. After a remove the focus goes
+  to the add button of the part. `PROVISIONAL: the focus goes to the add button.`
+- Adding and removing save at once. The rules of the log hold for them: the
+  order of the saves, the messages of a failed save, the disabled state while
+  the day loads, and no write after a failed read. A failed add shows no row. A
+  failed remove keeps the row. `PROVISIONAL: the row of a new item shows when
+  its save has ended.`
+- While the remove of an added item runs, its tick and its fields are disabled,
+  so that no save starts for it. A save of an added item that the server does not
+  hold writes nothing, because the item was removed. It shows the message "Not
+  saved. Try again later." and the tick goes back. Only an add creates an added
+  item. `PROVISIONAL: the message for a save of a removed item.`
+- An added item persists. After a reload the date shows it after the planned
+  rows. Another date does not show it.
+
 ## Day record
 
 - One day is one document, in the data of the climber, with the date as its
@@ -132,13 +183,18 @@ date has the log; a later date has none.
   save of that date.
 - The item key names the item: `activity:climbing`, `activity:fitness`,
   `activity:retest`, `habit:{habit}`, and `exercise:{side quest}:{exercise}`.
-  Another kind of key, for an item that the climber adds, can join without a
-  change of the records that exist.
+  An item that the climber adds has the key of its planned kind with the
+  prefix `added:`: `added:activity:climbing`, `added:activity:fitness`,
+  `added:habit:{habit}` and `added:exercise:{side quest}:{exercise}`. The kind
+  of the key is the mark "Added". The records without such a key keep working.
 - An item holds `done` (the tick), `exercise` (the Catalog id of its exercise,
   or null for an activity) and `values`. A value holds `unit`, `rep` (from 1,
   or null for a value of the whole exercise), `side` (`left`, `right` or null)
   and `value` (a number). The exercise id keeps the history readable when
   Program changes.
+  An added item also holds `added`, the time of adding in milliseconds since
+  1970. It sets the order of the added rows. A remove deletes the key from
+  `items`. A save of an `added:` key never creates it: only an add does.
 - A save changes only the item that the climber touched, in a transaction. The
   change (a tick, or one value) applies to the item that the server holds, so
   two devices that touch different items, or different values of one item, do
@@ -151,7 +207,7 @@ date has the log; a later date has none.
   day. They check that the key is a valid date, that `date` equals the key,
   that the date is not later than tomorrow in the time zone UTC+14, that the
   keys are `date` and `items`, that `items` is a map of at most 100 items, and
-  that nothing is deleted. The rules cannot check the items: the app checks
+  that the document is not deleted. A remove of an item is an update. The rules cannot check the items: the app checks
   the item keys, the units and the values, and the day is the owner's own data.
   `climbers/{uid}` and `plans/{uid}` stay read-only for clients.
 
@@ -163,6 +219,7 @@ climbers/{uid}/days/2026-12-18
   items: {
     "habit:core-plank": { done: true, exercise: "plank",
       values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] },
+    "added:habit:core-plank": { done: false, exercise: "plank", values: [], added: 1766059200000 },
     "exercise:grip-strength:fingerboard": { done: true, exercise: "fingerboard",
       values: [{ unit: "seconds", rep: 1, side: "left", value: 7 },
                { unit: "seconds", rep: 1, side: "right", value: 6.5 },

@@ -49,6 +49,13 @@ Tools come from the nix devshells. Run each command from `app/`
 - Plan seed: writes `data/plan/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `nix develop /etc/nixos#firebase -c node scripts/seed-plan.mjs <email>`
+- Days seed (T48): writes the five days of the old app (`data/track/track_daily.json`: 13, 15,
+  16, 17 and 18 Dec 2026) as the day records of one climber, `climbers/{uid}/days/{date}`, mapped
+  onto the day record with its added items (`app/scripts/days-map.mjs`). It works like the
+  Basecamp seed, prints a note for each value that does not map cleanly, and refuses a day that
+  exists unless `--overwrite` is given. Run it against the emulators first; the run against the
+  real project waits for the approval of the user.
+  `nix develop /etc/nixos#firebase -c node scripts/seed-days.mjs <email> [--overwrite]`
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30 and T31): deploy them after each change to the rules, as part of the deploy order below, with
   `nix develop /etc/nixos#firebase -c firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
