@@ -72,6 +72,15 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   differs from the seed data is refused unless `--overwrite` is given. Run it against the emulators first; the run against the real
   project waits for the approval of the user.
   `node scripts/seed-measures.mjs <email> [--overwrite]`
+- Import history (I1 to I19, `concept/05-import.md`): turns the v1 inputs of `data/import/v1/` into the seed data
+  `data/seed/track/routes.json` (the 8a.nu and TopLogger routes) and `data/seed/track/sessions.json` (the 3 old-app sessions).
+  It stops and writes nothing on a gym that the v1 mapping lacks, and prints a line for each wall or colour that it lacks. Run it again
+  after a change of the inputs; `npm test` fails when the committed seed data is stale.
+  `node scripts/import-history.mjs`
+- Routes seed and sessions seed (I9, I16): write those files as the route records `climbers/{uid}/routes/{id}` and the session
+  records `climbers/{uid}/sessions/{date}` of one climber. They work like the Measures seed. Run them against the emulators first; the run
+  against the real project waits for the approval of the user.
+  `node scripts/seed-routes.mjs <email> [--overwrite]` and `node scripts/seed-sessions.mjs <email> [--overwrite]`
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
   `firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
