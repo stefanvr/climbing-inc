@@ -36,6 +36,7 @@ Tools come from the nix devshells. Run each command from `app/`
 - Quick check while building (no browser, no build; the data, rules, store and seed checks, with the emulators):
   `nix develop /etc/nixos#firebase -c npm run test:fast`
   Both `npm test` and `test:fast` print the time of each step and a summary, slowest first.
+  Browser checks need no internet: `tests/lib/offline.mjs` stubs the external hosts (`architecture.md` › Checks and layers).
 - Reuse a pass: `nix develop /etc/nixos#firebase -c npm run test:reuse` prints `REUSED` when a full
   `npm test` passed on the same git tree, otherwise it runs `npm test`. A full pass on a clean tree writes
   the record (`scripts/test-reuse.mjs`). Which command runs when: `AGENTS.md` › Checks.

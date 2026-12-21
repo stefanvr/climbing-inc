@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
@@ -29,7 +30,7 @@ const viewJs = await bundle("today-view.ts", "TodayView", "tv");
 const keepJs = await bundle("keep-focus.ts", "KeepFocus", "kf");
 const routesJs = await bundle("routes.ts", "Routes", "rt");
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 // A page as the app has it: the bar, then the view. `state` plays the part of main.ts: it keeps the browsed date, and
 // `show()` renders again from it, as a render from another read does. NOW is the current date of the page.
 const view = async (plan, date, opts = {}, catalog = cat, width = 375) => {

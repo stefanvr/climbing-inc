@@ -9,6 +9,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { REAL } from "./fixtures/planning-real.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const URL_ = "http://127.0.0.1:4175/";
 const ROOT = new URL("../", import.meta.url).pathname;
@@ -95,7 +96,7 @@ for (let i = 0; i < 50; i++) {
 const admin = initializeApp({ projectId: "demo-climbing-inc" });
 const adminAuth = getAuth(admin);
 const adminDb = getFirestore(admin);
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 
 const signIn = async (p, name, email) => {
   await p.getByRole("button", { name: "Sign in with Google" }).click();

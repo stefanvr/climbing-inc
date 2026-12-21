@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
 
 const URL_ = "http://127.0.0.1:4174/";
 const DATA = new URL("../../data/catalog/", import.meta.url).pathname;
@@ -28,7 +29,7 @@ for (let i = 0; i < 50; i++) {
   await sleep(200);
 }
 
-const browser = await chromium.launch();
+const browser = await launchOffline(chromium);
 const context = await browser.newContext();
 context.setDefaultTimeout(8000);
 const page = await context.newPage();
