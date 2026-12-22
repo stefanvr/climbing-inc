@@ -1,6 +1,5 @@
 {
   "hero": {
-    "eyebrow": "Personal training reference",
     "title": "Climbing fitness catalogue",
     "tagline": "Strength, control, mobility and balance to support climbing — with quality movement ahead of quantity."
   },
@@ -76,7 +75,7 @@
         "Knees follow the toes.",
         "A depth that is comfortable and controlled.",
         "Keep breathing; no bounce at the bottom.",
-        "A support, or a smaller range, if the PT says so."
+        "A support, or a smaller range."
       ],
       "common_errors": [
         "Forcing depth against knee or ankle discomfort.",
@@ -85,7 +84,7 @@
         "Dropping fast, or bouncing.",
         "Pushing through stiffness."
       ],
-      "stop": "knee or ankle pain, sharp pain, or a reaction that gets worse: stop and talk to the PT.",
+      "stop": "knee or ankle pain, sharp pain, or a reaction that gets worse: stop.",
       "coaching_note": "Record your current comfortable variation and support. Keep the whole foot grounded where your mobility allows.",
       "safety_note": "Depth is individual. Do not force ankle or hip range; compare like with like when tracking.",
       "picture": {
@@ -173,7 +172,7 @@
       "type": "balance",
       "draft": true,
       "unit": "reps",
-      "how": "One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use the support and setup the coach advises.",
+      "how": "One step on purpose, only after standing and weight transfer are stable and repeat. Practise forward before backward. Use a stable support and setup.",
       "look_at": [
         "Shift the weight before you move the foot.",
         "A small, deliberate step.",

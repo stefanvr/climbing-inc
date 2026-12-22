@@ -43,9 +43,23 @@ export function validateCatalog(training, fitness, pictureFiles = []) {
   if (fitness.tracking_notes !== undefined) problems.push("fitness catalog: tracking notes are not catalog content");
   if (fitness.editorial_items !== undefined) problems.push("fitness catalog: items to resolve are not catalog content");
   const hero = fitness.hero ?? {};
-  for (const f of ["eyebrow", "title", "tagline"]) if (!isText(hero[f])) problems.push(`fitness catalog: hero ${f} must be a text that is not empty`);
+  if ("eyebrow" in hero) problems.push("fitness catalog: hero has no eyebrow");
+  for (const f of ["title", "tagline"]) if (!isText(hero[f])) problems.push(`fitness catalog: hero ${f} must be a text that is not empty`);
   if (!(Array.isArray(fitness.how_to_use) && fitness.how_to_use.length && fitness.how_to_use.every(isText))) problems.push("fitness catalog: how_to_use must be a list of texts that are not empty");
   if (!isText(fitness.footer)) problems.push("fitness catalog: footer must be a text that is not empty");
+  // No coach, PT or physio in catalog text. Keys are not text, so the field name coaching_note is fine; the whole word "coach" is meant, not "coached".
+  const banned = /\b(PT|physios?|physiotherapists?|coach(es)?)\b/i;
+  const scan = (v, at) => {
+    if (typeof v === "string") { if (banned.test(v)) problems.push(`${at}: text names a coach, PT or physio ("${v.match(banned)[0]}")`); }
+    else if (Array.isArray(v)) v.forEach((x, i) => scan(x, `${at}[${i}]`));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) scan(x, `${at}.${k}`);
+  };
+  scan(fitness, "fitness catalog");
+  // Work notes (a note that says the entry is a draft or lacks source text) stay under Draft.
+  for (const e of fitness.exercises) {
+    if (e.draft === true) continue;
+    for (const f of ["coaching_note", "safety_note"]) if (/\bdraft\b|missing source/i.test(e[f] ?? "")) problems.push(`exercise ${e.id}: ${f} holds a work note, but the exercise is not a Draft`);
+  }
   for (const q of fitness.side_quest_sets) {
     const steps = q.form === "levels" ? Object.values(q.levels ?? {}).flat() : q.steps ?? [];
     for (const x of steps) if (!exercises.has(x)) problems.push(`side quest ${q.id}: unknown exercise "${x}"`);

@@ -209,7 +209,6 @@ for (const scheme of ["light", "dark"]) {
         const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
         let first = [...document.getElementById("app").children].find((e) => !e.matches("h1.view-title"));
         if (first.matches("details.fold")) first = first.querySelector("summary > h2") ?? first;
-        if (first.matches("header.intro")) first = first.querySelector(".eyebrow") ?? first;
         return { tag: first.tagName.toLowerCase() + (first.className ? "." + first.className : ""), gap: first.getBoundingClientRect().top - bar.bottom };
       });
       seen.push(`${h} ${g.tag}`);

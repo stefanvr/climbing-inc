@@ -195,6 +195,18 @@ await check("C7", "an exercise card shows title, type, How, Look at, Common erro
   if (!units || !none || !sides || !doses || !several) throw new Error(`data does not cover every case: ${units} ${none} ${sides} ${doses}`);
 });
 
+await check("C7", "a card of an exercise without Look at, Common errors and Stop shows none of them and no empty label (fixture)", async () => {
+  const p = await bundlePage();
+  const out = await p.evaluate(() => {
+    const ex = { id: "w", title: "W", type: "warmup", how: "Do it.", suggested_dose: "1", coaching_note: "c", safety_note: "s" };
+    document.getElementById("m").append(...window.CatalogView.renderFitness({ hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex], side_quest_sets: [] }));
+    return document.querySelector("article.ex").innerText.replace(/\s+/g, " ");
+  });
+  for (const k of ["Look at", "Common errors", "Stop"]) if (out.includes(k)) throw new Error(`label shown without data: ${k}: ${out}`);
+  for (const k of ["How: Do it.", "Coaching note: c", "Safety note: s", "Suggested dose: 1"]) if (!out.includes(k)) throw new Error(`missing ${k}: ${out}`);
+  await p.close();
+});
+
 await check("C9", "a ladder card shows the set title and its exercises in order, on a line of points, with no done or current step", async () => {
   await open("#fitness");
   const ladders = fitness.side_quest_sets.filter((s) => s.form === "ladder");
@@ -219,7 +231,7 @@ await check("C9", "a ladder card shows the set title and its exercises in order,
 await check("C10", "a levels set shows its exercises in the groups beginner, intermediate, advanced (fixture, the data has no such set)", async () => {
   const p = await bundlePage();
   const fx = {
-    hero: { eyebrow: "e", title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f",
+    hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f",
     exercises: [
       { id: "a", title: "Alpha", type: "core", how: "x" },
       { id: "b", title: "Bravo", type: "core", how: "x" },
@@ -284,7 +296,7 @@ await check("C25", "cards follow the side quest ladders, then the exercises on n
   const p = await bundlePage();
   const ids = await p.evaluate(() => {
     const ex = (id) => ({ id, title: id, type: "core" });
-    const out = window.CatalogView.renderFitness({ hero: { eyebrow: "e", title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex("a"), ex("b"), ex("c")], side_quest_sets: [{ id: "l", title: "L", form: "levels", levels: { beginner: ["b"], intermediate: [], advanced: [] } }, { id: "s", title: "S", form: "ladder", steps: ["c", "a"] }] });
+    const out = window.CatalogView.renderFitness({ hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex("a"), ex("b"), ex("c")], side_quest_sets: [{ id: "l", title: "L", form: "levels", levels: { beginner: ["b"], intermediate: [], advanced: [] } }, { id: "s", title: "S", form: "ladder", steps: ["c", "a"] }] });
     document.getElementById("m").append(...out);
     [...document.querySelectorAll(".chips.types button")].find((b) => b.textContent === "Core").click();
     return [...document.querySelectorAll("article.ex")].map((a) => a.id);
@@ -294,15 +306,15 @@ await check("C25", "cards follow the side quest ladders, then the exercises on n
 });
 
 // The v2 parts of Fitness (C27-C33).
-await check("C27", "the intro shows the eyebrow, the title as the visible heading of the view, the tagline and one list item per how-to-use point; no tracking notes, no items to resolve; the tab title stays Fitness", async () => {
+await check("C27", "the intro shows no eyebrow, the title as the visible heading of the view, the tagline and one list item per how-to-use point; no tracking notes, no items to resolve; the tab title stays Fitness", async () => {
   await open("#fitness");
   const r = await page.evaluate(() => {
     const i = document.querySelector("#app > header.intro");
     const h = i.querySelector("h1"); const b = h.getBoundingClientRect();
-    return { kids: [...i.children].map((e) => e.tagName + ":" + e.className), eyebrow: i.querySelector(".eyebrow").textContent, h1: h.textContent, w: b.width, hh: b.height, h1s: document.querySelectorAll("#app h1").length, tag: i.querySelector(".tagline").textContent, items: [...i.querySelectorAll("ul.howto > li")].map((l) => l.textContent), tab: document.title };
+    return { kids: [...i.children].map((e) => e.tagName + ":" + e.className), eyebrow: i.querySelectorAll(".eyebrow").length, h1: h.textContent, w: b.width, hh: b.height, h1s: document.querySelectorAll("#app h1").length, tag: i.querySelector(".tagline").textContent, items: [...i.querySelectorAll("ul.howto > li")].map((l) => l.textContent), tab: document.title };
   });
-  if (JSON.stringify(r.kids) !== JSON.stringify(["P:eyebrow", "H1:hero-title", "P:tagline", "UL:howto"])) throw new Error(`intro: ${r.kids}`);
-  if (r.eyebrow !== "Personal training reference" || r.h1 !== "Climbing fitness catalogue" || r.tag !== fitness.hero.tagline) throw new Error(JSON.stringify(r));
+  if (JSON.stringify(r.kids) !== JSON.stringify(["H1:hero-title", "P:tagline", "UL:howto"])) throw new Error(`intro: ${r.kids}`);
+  if (r.eyebrow !== 0 || r.h1 !== "Climbing fitness catalogue" || r.tag !== fitness.hero.tagline) throw new Error(JSON.stringify(r));
   if (r.w < 100 || r.hh < 20 || r.h1s !== 1) throw new Error(`title not visible or not alone: ${r.w}x${r.hh}, ${r.h1s} h1`);
   if (JSON.stringify(r.items) !== JSON.stringify(fitness.how_to_use)) throw new Error(`how-to-use: ${r.items}`);
   if (!r.tab.startsWith("Fitness")) throw new Error(`tab title: ${r.tab}`);
@@ -332,7 +344,7 @@ await check("C29", "a warm-up card lists its content gaps in the amber warn styl
   const p = await bundlePage();
   const n = await p.evaluate(() => {
     const ex = { id: "w", title: "W", type: "warmup", suggested_dose: "1" };
-    document.getElementById("m").append(...window.CatalogView.renderFitness({ hero: { eyebrow: "e", title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex], side_quest_sets: [] }));
+    document.getElementById("m").append(...window.CatalogView.renderFitness({ hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex], side_quest_sets: [] }));
     return document.querySelectorAll(".gaps").length;
   });
   if (n !== 0) throw new Error("a card without gaps shows a list");

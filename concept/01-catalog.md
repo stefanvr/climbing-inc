@@ -27,9 +27,8 @@ the Gym list for climbing gyms.
 
 ## Fitness catalog
 
-- Intro: the catalog holds an eyebrow, a title, a tagline (together the
-  hero), a list
-  of how-to-use points and a footer text. `locked`
+- Intro: the catalog holds a title and a tagline (together the hero), a list
+  of how-to-use points and a footer text. The hero has no eyebrow. `locked`
 - The catalog holds no tracking notes and no items to resolve. They are
   work notes about the catalog, not catalog content. `locked`
 - Side quest set: the exercises of one side quest. Each side quest has one
@@ -44,9 +43,8 @@ the Gym list for climbing gyms.
 - Title.
 - Type: Warm-up, Core, Mobility, Strength or Balance.
 - How.
-- Look at.
-- Common errors.
-- Stop.
+- Look at, Common errors and Stop: optional for every exercise. The card
+  shows each one only when the exercise has it. `PROVISIONAL: wording`
 - Coaching note: a short text on how to run the exercise. The note shows on
   every card, under the label "Coaching note". `locked`
 - Safety note: a short text on the safety of the exercise. The note shows on
@@ -65,20 +63,22 @@ the Gym list for climbing gyms.
   a leg or a hand. An exercise per side has a unit.
 - Draft: an optional property. A draft exercise is one that the climber
   still tests, or one whose text the climber has not yet approved. Its card
-  shows the tag "Draft" beside the type. The exercises balance-board,
-  dead-bug, hollow-hold, incline-push-ups, lower-incline-push-ups and
-  floor-push-ups take the text of Fitness catalog v2 and carry the tag
-  until the climber approves that text. The property
-  draft marks them; the v2 field list draft_fields is not kept. `locked`
+  shows the tag "Draft" beside the type. The property draft marks it, and it
+  stays until the climber approves the text. The work notes in the notes
+  (coaching note, safety note) of a Draft exercise stay there, under Draft.
+  An exercise without the tag holds no work notes. `locked`
+  `PROVISIONAL: wording` of the sentences on work notes.
+- No coach, PT or physio: the text of the Fitness catalog names no coach,
+  PT or physio. `PROVISIONAL: wording`
 - Review status: only the property Draft and the content gaps of a warm-up
   exercise carry review status. All other catalog data carries none. The
   content gaps show on the Fitness view. `locked`
 - The catalog holds no dose except the suggested dose of a warm-up exercise.
   The dose of a habit or a micro exercise comes with Planning. A suggested
-  dose of Fitness catalog v2 on another exercise stays out of the catalog.
+  dose of an exercise other than a warm-up stays out of the catalog.
   `locked`
 - Fitness view: Fitness shows these parts in this order. `locked`
-  1. The intro: the eyebrow "Personal training reference", then the hero
+  1. The intro: the hero
      title "Climbing fitness catalogue" as the visible heading of the view,
      then the tagline and the how-to-use list. The view title "Fitness"
      stays in the browser tab only.
@@ -107,6 +107,7 @@ the Gym list for climbing gyms.
 ## Gym list
 
 - The gym list is `data/catalog/gyms.json`. It holds facts about gyms only.
+  It is a hand-kept file: no script makes it.
 - Each gym has a stable id: its slug. A slug has the form
   `<country>-<name>-<city>`, in lower case. It may carry an extra part after
   the city, such as a district or a venue. A gym without a city has the form

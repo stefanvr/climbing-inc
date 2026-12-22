@@ -6,7 +6,7 @@ build. Catalog is public: signed out, its views open directly
 (`app-shell.md`, A24). The scenarios are numbered C1 and up. The shell rules
 V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
 asks for dark) hold for all three views. The check is
-`app/tests/catalog.check.mjs`; C11 and C22 are
+`app/tests/catalog.check.mjs`; C11, C22, C33 (work notes) and C35 are
 `app/tests/catalog-data.check.mjs`.
 
 ## Shell
@@ -36,14 +36,15 @@ asks for dark) hold for all three views. The check is
   quests holds one card per side quest set. Nothing folds: no part has a
   fold heading.
 - **C7** Given an exercise. When Fitness shows, then its card shows the title,
-  the type, How, Look at, Common errors, Stop, the coaching note, the safety
-  note (C31) and the units. The unit line
+  the type, How, the coaching note, the safety note (C31) and the units. It
+  also shows Look at, Common errors and Stop, each only when the exercise has
+  it; a card without them shows no label for them. The unit line
   has the label "Log unit" and shows Reps, Seconds, Kg or Edge mm. An
   exercise with several units shows them joined with ", ", with "per leg" or
   "per hand" after them when the exercise is per side. The fingerboard shows
   "Log unit: Seconds, Edge mm, Kg per hand"; one unit shows as before, such
   as "Seconds per hand". An exercise without a unit shows no unit line. A warm-up exercise also shows
-  its suggested dose.
+  its suggested dose. `PROVISIONAL: wording` of the optional fields.
 - **C13** Given Fitness. When it shows, then its section headings (the
   headings of the ladders and of the exercise filter) are small, muted and uppercase, with no rule above
   them, as in the proof of concept. The view title has no rule above it
@@ -70,8 +71,7 @@ asks for dark) hold for all three views. The check is
   the Warm-up cards keep the data order.
 
 - **C27** Given Fitness. When it shows, then the first part is the intro: the
-  eyebrow "Personal training reference", then the title "Climbing fitness
-  catalogue" as the visible heading of the view, then the tagline and the
+  title as the visible heading of the view (the hero title of the data), then the tagline and the
   how-to-use list, one item for
   each point of the data. It shows no tracking notes and no items to resolve
   (C33).
@@ -104,7 +104,11 @@ asks for dark) hold for all three views. The check is
   file of every exercise picture with the app, so the pictures show offline.
   `locked`
 - **C33** Given Fitness. When it shows, then it shows no tracking notes and no
-  items to resolve, and the data holds neither.
+  items to resolve, and the data holds neither. Work notes are allowed only in
+  an exercise with the property draft. `PROVISIONAL: wording`
+- **C35** Given the Fitness catalog data. Then no text of it holds the word
+  PT, physio or coach. The field name `coaching_note` is not text.
+  `PROVISIONAL: wording`
 
 ## Data
 
@@ -116,7 +120,12 @@ asks for dark) hold for all three views. The check is
   - a warm-up exercise has no suggested dose, or another exercise has one;
   - an exercise other than a warm-up has content gaps;
   - a picture has no WebP file or no alt text;
-  - the Fitness catalog holds tracking notes or items to resolve;
+  - the Fitness catalog holds tracking notes or items to resolve, or a hero
+    eyebrow;
+  - a text of the Fitness catalog holds the word PT, physio or coach (C35);
+  - an exercise without the property draft holds a work note in its coaching
+    note or safety note (C33). `PROVISIONAL: how the check recognises a work
+    note: a note that holds the word "draft" or "missing source".`
   - a skill type, level or exercise type is not in the concept;
   - a gym breaks a rule of `gyms.json` (see Gyms, C22).
 
