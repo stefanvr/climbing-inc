@@ -73,7 +73,7 @@ the check sets; a date up to the current date has the log.
   row. A `skip` entry is no test day: Friday 2027-01-01 says "No activity". A
   test date need not be the cycle weekday. Given a plan whose Planning has no
   test entry, then Today still works, and a Friday shows "No activity".
-  `PROVISIONAL: every test date, the baseline included, is a test date.`
+  `locked`
 - **T16** Given a row. Then a row is a list item that wraps: the tick with the
   name and the note stand in the first element, the dose in its own element, and
   the value fields in their own element below. At 320 px the item wraps to more
