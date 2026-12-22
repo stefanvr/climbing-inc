@@ -146,7 +146,7 @@ await check("AN16", "when only repeats are logged and they are hidden, the chart
 await check("AN17", "a read that fails shows the line \"The stats did not load. Try again later.\" and no stats; a render that comes from another read gives the same nodes back", async () => {
   const { p, context } = await view({ fail: true });
   await state(p, "failed");
-  eq(await p.locator("#app .empty, #app .err").first().innerText(), "The stats did not load. Try again later.", "line"); // PROVISIONAL wording
+  eq(await p.locator("#app .empty, #app .err").first().innerText(), "The stats did not load. Try again later.", "line");
   eq(await p.locator("#stats, .chart, table").count(), 0, "no stats");
   await context.close();
   const ok = await view();
@@ -200,6 +200,19 @@ for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
     await context.close();
   });
 }
+await check("AN19", "a side with 300 routes at 320 px: the bar and its number stay inside the drawing, which stays inside its box", async () => {
+  const many = Array.from({ length: 300 }, (_, i) => ({ id: `2026-03-02-app-${i + 1}`, data: { ...ROUTES[2], id: `2026-03-02-app-${i + 1}`, result: i % 3 ? "redpoint" : "flash", repeat: i % 5 === 0 } }));
+  const { p, context } = await view({ width: 320, routes: many });
+  await state(p, "ready");
+  const g = await p.evaluate(() => {
+    const svg = document.querySelector(".chart svg"), w = svg.viewBox.baseVal.width, box = document.querySelector(".chart");
+    const edges = [...svg.querySelectorAll("rect, text")].map((e) => e.getBBox()).map((b) => [b.x, b.x + b.width]);
+    return { inside: edges.every(([l, r]) => l >= -0.5 && r <= w + 0.5), boxScroll: box.scrollWidth - box.clientWidth, bars: svg.querySelectorAll("rect").length };
+  });
+  eq(g, { inside: true, boxScroll: 0, bars: 2 }, "300 routes");
+  eq((await tiles(p))[3], ["300", "Ascents logged"], "ascents");
+  await context.close();
+});
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

@@ -37,7 +37,7 @@ const KEYS: [Kind, string][] = [["os", "OS"], ["fl", "FL"], ["rp", "RP"], ["att"
 function pyramid(rows: PyramidRow[], W: number): SVGElement {
   const MID = W / 2, GAP = 20, ROW = 24, TOP = 22;
   const widest = Math.max(1, ...rows.flatMap((r) => [r.lead, r.top]).map((b) => (b ? b.segments.reduce((a, s) => a + s.n, 0) : 0)));
-  const unit = Math.max(1, Math.floor(((MID - GAP - 30) / widest) * 10) / 10); // 30 px keep the number after the bar
+  const unit = Math.max(0, MID - GAP - 30) / widest; // 30 px keep the number after the bar; the widest bar takes the whole room, however many routes it holds
   const kids: SVGElement[] = [
     svg("text", { x: MID - GAP, y: 14, "text-anchor": "end", class: "mute" }, ["Lead"]),
     svg("text", { x: MID + GAP, y: 14, class: "mute" }, ["Top-rope"]),
