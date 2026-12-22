@@ -12,7 +12,7 @@ and work out the expected rows from the data and the Catalog, with no literal it
 The checks are `app/tests/plan.check.mjs` (views),
 `app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48 on a fixture page, without sign-in),
 `app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
-(P11 to P13) and `app/tests/seed-plan.check.mjs` (P14). `PROVISIONAL: wording.`
+(P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
 
@@ -54,7 +54,7 @@ doses. The data of Program is the field `program` of the plan record.
   letter capital). The side quest shows its title from the Catalog, or "–"
   when the test value has none. A ladder test shows the unit "Per step". An
   own measure shows its own unit, followed by " per leg" or " per hand" when
-  it has a side ("kg per hand" with a side, "kg" without). `PROVISIONAL: wording.`
+  it has a side ("kg per hand" with a side, "kg" without). `locked`
 - **P16** Given the program. When Program shows, then the sub-heading "Side
   quests in use" has a table with the columns Side quest, Habits and Micro
   exercises. It has one row per side quest in use (habits or a set), in data
@@ -69,7 +69,7 @@ doses. The data of Program is the field `program` of the plan record.
   that applies on the current date (P44). Without a warm-up assignment of
   Planning it shows the suggested dose of that exercise from the Catalog,
   followed by " (suggested)", such as "1 min (suggested)". `PROVISIONAL:
-  the mark " (suggested)" is a default.` `PROVISIONAL: wording.`
+  the mark " (suggested)" is a default.`
 - **P44** Given warm-up assignments in Planning and the current date. When
   Program shows a warm-up item, then its Dose cell shows the dose of the latest
   change of that item on or before the current date, as dose text (P36), with
@@ -80,7 +80,7 @@ doses. The data of Program is the field `program` of the plan record.
   for every item. Example: a change of the item `item-a` on 2026-12-14 to 3 reps
   and one on 2027-01-04 to 5 reps. On 2026-12-20 the Dose cell shows "3 reps"; on 2027-01-04 it
   shows "5 reps"; on 2026-12-13 it shows the suggested dose with " (suggested)".
-  The Program data holds no dose; only the view reads Planning. `PROVISIONAL: wording.`
+  The Program data holds no dose; only the view reads Planning. `locked`
 - **P18** Given a signed-in user who has no plan record, or a record without
   a program. When Program shows, then the page shows "No Program data yet."
   and no table.
@@ -110,7 +110,7 @@ is the field `schedule` of the plan record. Each table shows no dose.
   Endurance, Technique, Projecting or Strength. The Fitness table has the
   columns Week, Day and Focus, with the same rows rule; its Focus cell shows
   the focus as it is, such as "Focus A" on Wed and "Focus B" on Sun, in
-  week A. The tables show no addition, no intensity and no dose. `PROVISIONAL: wording.`
+  week A. The tables show no addition, no intensity and no dose. `locked`
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
   columns Side quest, Habits and Micro exercise days. It has one row per side
@@ -122,13 +122,13 @@ is the field `schedule` of the plan record. Each table shows no dose.
   more consecutive days shows as a range, such as "Tue–Fri". Other days show
   as a comma list, such as "Wed, Fri, Sun". Example: the days Tue, Wed, Thu and
   Fri show "Tue–Fri"; the days Wed, Fri and Sun show "Wed, Fri, Sun"; the days
-  Wed and Sun show "Wed, Sun"; the day Fri shows "Fri". `PROVISIONAL: wording.`
+  Wed and Sun show "Wed, Sun"; the day Fri shows "Fri". `locked`
 - **P27** Given the cycle. When Schedule shows, then the sub-heading "Cycle"
   has a table with four rows, label and value: "Every" and "<n> weeks";
   "Day" and the weekday of the cycle, with a capital letter; "Note" and
   "Replaces <exercise title>" (the title of the Catalog exercise that the cycle
   names); "Review" and the review text of the cycle. The table has no column
-  heads. `PROVISIONAL: wording.`
+  heads. `locked`
 - **P28** Given a signed-in user who has no plan record, or a record without
   a schedule. When Schedule shows, then the page shows "No Schedule data yet."
   and no table.
@@ -161,7 +161,7 @@ P33 to P38 also run on a fixture page without sign-in
   "Start Exercise H (habit), 1 × 30 s" and Fri | "Start Exercise B in
   Set A, 3 reps". The week of Mon 18 Jan has no card. With the
   fixture the view has 7 cards; the first, the week of Mon 7 Dec, has
-  the group "Drills" only (P48). `PROVISIONAL: wording.`
+  the group "Drills" only (P48). `locked`
 - **P34** Given the current date. When Planning shows, then the card of the
   week of the current date has `aria-current="date"` and the tag "this week"
   in its heading. No other card has the tag. A current date in a week without
@@ -181,7 +181,7 @@ P33 to P38 also run on a fixture page without sign-in
   A test and a skip have one date, so their Day cell is the weekday. The text of a note, a test, a skip or
   a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Exercise I (habit),
   1 × 60 s"; Mon | "Note text A, until Sun 3 Jan."; Fri | "Skip reason A." (a
-  skip). Titles come from the Catalog. `PROVISIONAL: wording.`
+  skip). Titles come from the Catalog. `locked`
 - **P36** Given a dose. When Planning shows it, then it shows "<reps> reps"
   ("1 rep" for one), or "<reps> × <target> <unit>" with the unit short form
   s, reps or kg when the dose has a target. An edge adds ", <n> mm edge". A
@@ -204,14 +204,14 @@ P33 to P38 also run on a fixture page without sign-in
   Example: the week of Mon 7 Dec shows "Skill A (TEST-001)", "Skill B
   (TEST-002)", then "Drills text A."; the week of Mon 14 Dec shows its
   table, then the two items of its two entries, "Drill A (TEST-101)" and
-  "Drill B (TEST-102)". `PROVISIONAL: wording.`
+  "Drill B (TEST-102)". `locked`
 - **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
   title being the title of the exercise of the item. On one date the activations
   come first, then the warm-up assignments, then the notes, then the tests and skips.
   Example: Wed | "Warm-up A: 3 reps (warm-up)". `PROVISIONAL: the row ends
-  with no period, as an action.` `PROVISIONAL: wording.`
+  with no period, as an action.`
 
 ## Data
 
@@ -292,7 +292,7 @@ P33 to P38 also run on a fixture page without sign-in
   another key, such as `seconds` (the climber logs seconds; Planning never plans
   them). `reps` defaults to 1 when absent. Example: `{ "reps": 3 }` passes for an
   exercise with a unit, and so does `{ "reps": 3, "edge_mm": 20, "kg": 10 }` for
-  an exercise with the units mm-edge and kg. `PROVISIONAL: wording.`
+  an exercise with the units mm-edge and kg. `locked`
 - **P47** Given the drill entries of `planning.entries` and the Training catalog.
   When the data check reads them, then it fails when `week` is missing, is not
   a date or is not a Monday, when `items` is present and is not a list, when an
@@ -322,7 +322,7 @@ P33 to P38 also run on a fixture page without sign-in
   `warmup_doses`, and holds no week picks. No entry has the kind `event` or the
   marker `retest`, and a drill entry holds no field `date`. The fixture plan
   holds every kind of entry: start, note, test, skip and drills. Schedule keeps
-  the cycle (the interval and the weekday). `PROVISIONAL: wording.`
+  the cycle (the interval and the weekday). `locked`
 - **P43** Given a test or a skip in Planning. When the data check reads it, then
   a test is one date in `from` and has no `until`; a skip is one date in `from`
   with no `until`, and its `text` is the reason and must not be empty. The
@@ -342,7 +342,7 @@ P33 to P38 also run on a fixture page without sign-in
   run time, with the rule of C36 for what counts as a name. A focus label of the
   fitness rhythm counts at any length, because it is free text. The title of a
   warm-up routine does not count: it is the common term "Warm-up routine".
-  `PROVISIONAL: wording.`
+  `locked`
 
 ## Access
 
@@ -354,3 +354,9 @@ P33 to P38 also run on a fixture page without sign-in
 - **P13** Given a signed-in climber. When the climber writes a plan record
   from the app, then the security rules refuse the write. Only the seed script
   writes.
+
+## Retired
+
+The check of P32 pinned the exact text of two Strategy rules of the real data, which P1 forbids. No id is used again.
+
+- **P32**. `retired`

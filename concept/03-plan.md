@@ -111,7 +111,7 @@ Program never reads Schedule. Schedule never reads Planning.
   marks as test. The exercise is an exercise of the Catalog.
 - Schedule owns the when. A Strategy rule that names a time stays text; the
   data of Schedule does not repeat it. The cycle holds the interval and the day.
-  The rhythm holds the sessions of its activity type only. `PROVISIONAL: wording.`
+  The rhythm holds the sessions of its activity type only.
 - The data keeps the order of the weeks, the sessions and the side quests.
   The view shows the weeks in data order and the days in weekday order.
 

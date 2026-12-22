@@ -213,7 +213,7 @@ that the climber adds again is a second round of it.
   the item keys, the units and the values, and the day is the owner's own data.
   `climbers/{uid}` and `plans/{uid}` stay read-only for clients.
 
-Example (with the items of the fixture `app/tests/fixtures/plan/`; `PROVISIONAL: wording.`):
+Example (with the items of the fixture `app/tests/fixtures/plan/`):
 
 ```
 climbers/{uid}/days/2026-12-18
