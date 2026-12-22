@@ -55,7 +55,7 @@ data/
 
 - The import script (`app/scripts/import-history.mjs`) is a Node port of the v1 normalize step
   (`clean_8a.py` and the TopLogger equivalent). It runs from the raw files to the history seed file.
-  `proposed`
+  `locked`
 - The normalized history is generated only. No file holds it; it exists inside one script run. `locked`
 - A row of the raw files whose gym is not in the mapping stops the script. `locked`
 - On a date that both sources hold, the TopLogger rows win and the 8a.nu rows of that date are
@@ -126,4 +126,4 @@ The day import in the app and the automatic training notes come later (`decision
 
 ## Open questions
 
-None. The Node port of the normalize step is `proposed` and waits for the user.
+None.

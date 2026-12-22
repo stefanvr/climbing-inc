@@ -114,3 +114,4 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-21 | Layout of `data/import/`: `raw/` (both raw files) and `mapping/` (`8a.json`, `toplogger.json`, `8a-classify.csv`, `exercises.json`, `comment-tags.json`); the cut at 2026-12-12 (history before, snapshot from) | accepted | Given by the user: `raw/` by the user's own edit, the five mapping files and the cut by answer. |
 | 2026-12-21 | A Node port of the v1 normalize step in `app/scripts/import-history.mjs` | proposed | Proposed by the director. |
 | 2026-12-21 | The route seed stops, writes nothing and names the id when a route id is in both `routes-history.json` and `routes.json` | accepted | Given by the user. |
+| 2026-12-22 | The Node port of the v1 normalize step is locked, and the term Old-app export goes | accepted | Given by the user (2026-12-22). |
