@@ -39,16 +39,18 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
   period shows it as active.
 - **B7** Given a signed-in user on Profile. When the page shows it, then the
   account block ("Signed in as <display name>", the email, the button "Sign
-  out"; `app-shell.md`, A9) shows first, above the age and the health list
-  (B23). `locked`
+  out"; `app-shell.md`, A9) shows first, under the heading "User", above the
+  age and the health list (B23). `locked`
 - **B8** Given a signed-in user who has no Basecamp record yet. When Basecamp
   shows, then the page shows "No Basecamp data yet."
 
 - **B23** Given a signed-in user on Profile. When Profile shows, then the
-  account block is the first item below the title and is a card (the
+  account block is the first card below the title (the
   catalogue card of `style.md`, L1). The age and the health timeline each sit
-  in a card of their own. The heading "Health" stands above the card of the
-  timeline. `locked`
+  in a card of their own. Each card has a heading above it, styled as the
+  Fitness section headings (`catalog.md`, C13): "User" above the account
+  block, "Details" above the age card, "Health" above the timeline card, in
+  this order. `locked`
 
 ## Setup
 

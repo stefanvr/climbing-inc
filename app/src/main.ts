@@ -336,7 +336,8 @@ function renderNav(route: string | null, emptySub = false): void {
 function viewProfile(user: User): El[] {
   return [
     el("h1", { class: "view-title" }, ["Profile"]),
-    // B7, B23: the account block is the first item, a card; the record parts follow.
+    // B7, B23: the heading "User", then the account block as a card; the record parts follow.
+    el("h2", {}, ["User"]),
     el("div", { class: "profile ex" }, [
       el("p", {}, [`Signed in as ${user.displayName || user.email}`]),
       el("p", { class: "email" }, [user.email ?? ""]),

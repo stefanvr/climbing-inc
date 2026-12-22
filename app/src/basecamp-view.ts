@@ -44,7 +44,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // B2, B3, B23: the age and the health timeline, newest start first. Each sits in a card.
 export function renderProfile(b: Basecamp, now: string = today()): El[] {
-  const out: El[] = [el("div", { class: "ex" }, [el("dl", { class: "facts" }, [el("dt", {}, ["Age"]), el("dd", {}, [String(age(b.profile.birth_date, now))])])])];
+  const out: El[] = [el("h2", {}, ["Details"]), el("div", { class: "ex" }, [el("dl", { class: "facts" }, [el("dt", {}, ["Age"]), el("dd", {}, [String(age(b.profile.birth_date, now))])])])];
   const health = [...(b.profile.health ?? [])].sort((x, y) => (x.start < y.start ? 1 : x.start > y.start ? -1 : 0));
   if (health.length) {
     out.push(el("h2", {}, ["Health"]));
