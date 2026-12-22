@@ -127,8 +127,11 @@ export function planningRows(pl: Planning, program: Program, cat: FitnessCatalog
 export const weekStarts = (rows: PlanningRow[], pl: Planning): string[] =>
   [...new Set([...rows.map((r) => mondayOf(r.date)), ...pl.entries.filter((e): e is DrillEntry => e.kind === "drills").map((e) => e.week)])].sort();
 
-// The rows of the card of the week that starts on `monday`.
-export const rowsOfWeek = (rows: PlanningRow[], monday: string): PlanningRow[] => rows.filter((r) => mondayOf(r.date) === monday);
+// The table rows of the card of the week that starts on `monday`: the rows that are no note (P50).
+export const rowsOfWeek = (rows: PlanningRow[], monday: string): PlanningRow[] => rows.filter((r) => !r.note && mondayOf(r.date) === monday);
+
+// P50: the texts of the notes of the week that starts on `monday`, in date order, with no date. They stand above the table.
+export const notesOfWeek = (rows: PlanningRow[], monday: string): string[] => rows.filter((r) => r.note && mondayOf(r.date) === monday).map((r) => r.text);
 
 // P34: the card of the week of `now` is the current one.
 export const isThisWeek = (monday: string, now: string) => monday === mondayOf(now);

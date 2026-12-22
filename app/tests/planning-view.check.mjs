@@ -54,6 +54,7 @@ const cards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c)
   head: [...c.querySelectorAll("thead th")].map((h) => h.textContent),
   rows: [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)),
   tags: [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.tagName).join()),
+  notes: [...c.querySelectorAll(".week-notes li, .week-notes > p")].map((x) => x.textContent),
   drills: [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent),
   drillsHeading: c.querySelector(".drills h4")?.textContent ?? null,
   tables: c.querySelectorAll("table").length,
@@ -92,7 +93,7 @@ await check("P33", "Planning shows one card per week with an item, in date order
   if (JSON.stringify(h1) !== JSON.stringify(["Planning"])) throw new Error(`h1: ${h1}`);
   await context.close();
   const r = await view(real.planning, "2026-12-20");
-  const got = (await cards(r.p)).map((x) => [x.heading, x.rows, x.drills]);
+  const got = (await cards(r.p)).map((x) => [x.heading, x.rows, x.drills, x.notes]);
   if (JSON.stringify(got) !== JSON.stringify(EXPECTED)) throw new Error(`fixture plan: ${JSON.stringify(got)}`);
   await r.context.close();
 });
@@ -114,25 +115,31 @@ await check("P34", "the card of this week has aria-current=date and the tag \"th
   await r.context.close();
 });
 
-await check("P50", "a note row is highlighted and a plain row is not (the order of the notes is proven in plan-data.check.mjs)", async () => {
+await check("P50", "the notes of a week stand above its table with no date, highlighted; one note is a line, several are a bullet list; the table holds no note row", async () => {
   const { p, context } = await view(fx, "2027-03-03");
-  const info = await p.locator("#app > div.week").first().locator("tbody tr").evaluateAll((trs) => trs.map((r) => {
-    const td = r.children[0], c = getComputedStyle(td), t = getComputedStyle(r.children[1]);
-    return { text: r.children[1].textContent, note: r.classList.contains("note"), border: c.borderLeftWidth, bc: c.borderLeftColor, bg: t.backgroundColor };
-  }));
-  const notes = info.filter((r) => r.note);
-  if (!notes.length) throw new Error("no highlighted note row");
+  const week = p.locator("#app > div.week").first();
+  if (await week.locator("tr.note").count()) throw new Error("a note row in the table");
+  const info = await week.locator(".week-notes").evaluate((n) => {
+    const c = getComputedStyle(n), t = n.nextElementSibling;
+    return { items: [...n.querySelectorAll("li")].map((x) => x.textContent), ul: n.querySelectorAll("ul").length, border: c.borderLeftWidth, bc: c.borderLeftColor, bg: c.backgroundColor, beforeTable: !!t.querySelector("table") || t.tagName === "TABLE", parent: n.parentElement.className };
+  });
+  if (JSON.stringify(info.items) !== JSON.stringify(["Short note, until Thu.", "Long note, until Wed 10 Mar.", "Open note."]) || info.ul !== 1) throw new Error(`list: ${JSON.stringify(info)}`);
+  if (!info.beforeTable || !/\bweek\b/.test(info.parent)) throw new Error(`position: ${JSON.stringify(info)}`);
   const probe = await p.evaluate(() => { const d = document.createElement("div"); d.style.cssText = "color:var(--tr);background:var(--tint)"; document.body.append(d); const c = getComputedStyle(d); const r = { tr: c.color, tint: c.backgroundColor }; d.remove(); return r; });
-  for (const r of notes) if (r.border !== "4px" || r.bc !== probe.tr || r.bg !== probe.tint) throw new Error(`not highlighted: ${JSON.stringify(r)} want ${JSON.stringify(probe)}`);
-  const plain = info.find((r) => !r.note);
-  if (plain.border !== "0px" || plain.bg === probe.tint) throw new Error(`a plain row looks highlighted: ${JSON.stringify(plain)}`);
+  if (info.border !== "4px" || info.bc !== probe.tr || info.bg !== probe.tint) throw new Error(`not highlighted: ${JSON.stringify(info)} want ${JSON.stringify(probe)}`);
+  const plain = await week.locator("tbody tr").first().evaluate((r) => { const c = getComputedStyle(r.children[0]); return { b: c.borderLeftWidth, bg: getComputedStyle(r.children[1]).backgroundColor }; });
+  if (plain.b !== "0px" || plain.bg === probe.tint) throw new Error(`a plain row looks highlighted: ${JSON.stringify(plain)}`);
+  const single = await view({ ...fx, entries: fx.entries.filter((e) => e.kind !== "note" || e.id === "n3") }, "2027-03-03");
+  const one = await single.p.locator("#app > div.week").first().locator(".week-notes").evaluate((n) => ({ ul: n.querySelectorAll("ul").length, text: n.textContent }));
+  if (one.ul !== 0 || one.text !== "Open note.") throw new Error(`one note: ${JSON.stringify(one)}`);
+  await single.context.close();
   const dark = await browser.newContext({ viewport: { width: 375, height: 740 }, colorScheme: "dark" });
   const dp = await dark.newPage();
   await dp.setContent('<!doctype html><main id="app"></main>');
   await dp.addStyleTag({ path: SRC + "style.css" });
   await dp.addScriptTag({ path: bundle });
   await dp.evaluate(([pl, prog, c, d, t]) => document.getElementById("app").replaceChildren(...window.PlanView.renderPlanning(pl, prog, c, d, t)), [fx, real.program, cat, "2027-03-03", training]);
-  const dk = await dp.locator("tr.note").first().evaluate((r) => ({ b: getComputedStyle(r.children[0]).borderLeftWidth, bg: getComputedStyle(r.children[1]).backgroundColor }));
+  const dk = await dp.locator(".week-notes").first().evaluate((r) => ({ b: getComputedStyle(r).borderLeftWidth, bg: getComputedStyle(r).backgroundColor }));
   if (dk.b !== "4px" || dk.bg !== "rgb(22, 48, 48)") throw new Error(`dark: ${JSON.stringify(dk)}`);
   await dark.close();
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-notes-375.png"), fullPage: true }); }

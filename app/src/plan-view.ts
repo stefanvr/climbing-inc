@@ -1,7 +1,7 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
 import type { Plan, Planning, Program, Rhythm, Schedule, Session, Weekday } from "./plan";
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import { KIND_LABEL, WEEKDAYS, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, planningRows, rowsOfWeek, shortDay, sideQuestsInUse, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
+import { KIND_LABEL, WEEKDAYS, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, planningRows, rowsOfWeek, shortDay, sideQuestsInUse, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -19,12 +19,14 @@ export function renderStrategy(p: Plan): El[] {
   const yp = s.year_plan;
   return [
     el("h2", {}, ["Theme"]),
-    el("p", {}, [s.theme]),
+    el("div", { class: "ex" }, [el("p", {}, [s.theme])]),
     el("h2", {}, [`Year plan (${yp.year})`]),
-    boldLine("Year", yp.year_goal),
-    ...yp.quarter_goals.map((q) => boldLine(q.quarter.split("-")[1], q.goals.map((g) => g.text).join(" "))),
+    el("div", { class: "ex" }, [
+      boldLine("Year", yp.year_goal),
+      ...yp.quarter_goals.map((q) => boldLine(q.quarter.split("-")[1], q.goals.map((g) => g.text).join(" "))),
+    ]),
     el("h2", {}, ["How it works"]),
-    el("ul", {}, s.how_it_works.map((r) => el("li", {}, [r.text]))),
+    el("div", { class: "ex" }, [el("ul", {}, s.how_it_works.map((r) => el("li", {}, [r.text])))]),
   ];
 }
 
@@ -130,7 +132,7 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
       const days = sc.side_quests.find((x) => x.side_quest === q.side_quest)?.micro_exercise_days ?? [];
       return [sets[q.side_quest].title, lines(q.habits.map((h) => title[h.exercise])), days.length ? dayList(days) : DASH];
     })),
-    el("h2", {}, ["Cycle"]),
+    el("h2", {}, ["Cycle test"]),
     headless([
       ["Every", `${c.test_every_weeks} weeks`],
       ["Day", cap(c.test_day)],
@@ -158,12 +160,14 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
     const head: (El | string)[] = [`Week of ${dayLabel(m)} (${weekLabel(m)})`];
     if (thisWeek) head.push(" ", el("span", { class: "mark" }, ["this week"]));
     const inWeek = rowsOfWeek(ordered, m);
+    const notes = notesOfWeek(ordered, m);
     const group = drillList(m);
     return el("div", { class: "week ex", ...(thisWeek ? { "aria-current": "date" } : {}) }, [
       el("h3", {}, head),
+      ...(notes.length ? [el("div", { class: "week-notes" }, [notes.length === 1 ? el("p", {}, [notes[0]]) : el("ul", {}, notes.map((t) => el("li", {}, [t])))])] : []),
       ...(inWeek.length ? [el("div", { class: "scroll" }, [el("table", {}, [
         el("thead", {}, [el("tr", {}, ["Day", "Change"].map((h) => el("th", {}, [h])))]),
-        el("tbody", {}, inWeek.map((r) => el("tr", r.note ? { class: "note" } : {}, [el("td", { class: "when" }, [r.day]), el("td", {}, [r.text])]))),
+        el("tbody", {}, inWeek.map((r) => el("tr", {}, [el("td", { class: "when" }, [r.day]), el("td", {}, [r.text])]))),
       ])])] : []),
       ...(group ? [group] : []),
     ]);

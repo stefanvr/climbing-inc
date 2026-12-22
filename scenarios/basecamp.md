@@ -39,25 +39,28 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
   period shows it as active.
 - **B7** Given a signed-in user on Profile. When the page shows it, then the
   account block ("Signed in as <display name>", the email, the button "Sign
-  out"; `app-shell.md`, A9) shows first, above the age and the health list
-  (B23). `locked`
+  out"; `app-shell.md`, A9) shows first, under the heading "User", above the
+  age and the health list (B23). `locked`
 - **B8** Given a signed-in user who has no Basecamp record yet. When Basecamp
   shows, then the page shows "No Basecamp data yet."
 
 - **B23** Given a signed-in user on Profile. When Profile shows, then the
-  account block is the first item below the title and is a card (the
+  account block is the first card below the title (the
   catalogue card of `style.md`, L1). The age and the health timeline each sit
-  in a card of their own. The heading "Health" stands above the card of the
-  timeline. `locked`
+  in a card of their own. Each card has a heading above it, styled as the
+  Fitness section headings (`catalog.md`, C13): "User" above the account
+  block, "Details" above the age card, "Health" above the timeline card, in
+  this order. `locked`
 
 ## Setup
 
 - **B9** Given locations. When Setup shows, then it lists each location: the
   bold name, then the line Activities, the label Equipment over a bullet list
   with one item per equipment name, and the line Walls. Labels are muted.
-- **B24** Given locations. When Setup shows, then one header "Locations"
-  stands above the list, styled as the Fitness section headings (`catalog.md`,
-  C13). Each location shows its name as bold text, with no heading of its own.
+- **B24** Given locations. When Setup shows, then one header "Locations",
+  styled as the Fitness section headings (`catalog.md`, C13), stands above one
+  card (B23) that holds the list of all locations. Each location shows its
+  name as bold text, with no heading of its own.
   Without a Basecamp record the header does not show. `locked`
 - **B10** Given a location without equipment or walls. When Setup shows, then
   that label and its content do not show.

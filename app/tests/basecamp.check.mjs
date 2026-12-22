@@ -142,9 +142,9 @@ await check("B3", 'the timeline sits under the heading "Health", styled as the F
   await show(p, "#profile");
   await p.locator("ol.timeline").waitFor(T);
   const heads = await p.locator("#app > h2").allTextContents();
-  if (JSON.stringify(heads) !== JSON.stringify(["Health"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+  if (JSON.stringify(heads) !== JSON.stringify(["User", "Details", "Health"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
   const st = await p.evaluate(() => {
-    const h = document.querySelector("#app > h2"), t = document.querySelector("ol.timeline").parentElement;
+    const h = [...document.querySelectorAll("#app > h2")].find((e) => e.textContent === "Health"), t = document.querySelector("ol.timeline").parentElement;
     const m = document.createElement("div"); m.style.color = "var(--muted)"; document.body.append(m); const muted = getComputedStyle(m).color; m.remove();
     const c = getComputedStyle(h);
     return { fs: c.fontSize, tt: c.textTransform, color: c.color, muted, bt: c.borderTopWidth, above: h.getBoundingClientRect().bottom <= t.getBoundingClientRect().top, next: h.nextElementSibling === t };
@@ -155,7 +155,7 @@ await check("B3", 'the timeline sits under the heading "Health", styled as the F
   const q = nohealth.page;
   await show(q, "#profile");
   await q.locator("dl.facts").waitFor(T);
-  if (await q.locator("ol.timeline, #app > h2").count()) throw new Error("heading or timeline shows without health items");
+  if (await q.locator("ol.timeline").count() || JSON.stringify(await q.locator("#app > h2").allTextContents()) !== JSON.stringify(["User", "Details"])) throw new Error("heading Health or timeline shows without health items");
 });
 
 await check("B4", 'a period in one year reads "Apr – Sep 2026"; one across years reads "Nov 2025 – Feb 2026"', async () => {
@@ -198,7 +198,7 @@ await check("B23", "Profile: the account block is the first item and a card; the
   await show(p, "#profile");
   await p.locator("ol.timeline").waitFor(T);
   const first = await p.evaluate(() => {
-    const kids = [...document.querySelector("#app").children].filter((e) => !e.classList.contains("view-title"));
+    const kids = [...document.querySelector("#app").children].filter((e) => !e.classList.contains("view-title") && e.tagName !== "H2");
     const a = kids[0];
     const c = getComputedStyle(a);
     return { cls: a.className, text: a.innerText, radius: c.borderRadius, border: c.borderTopWidth, shadow: c.boxShadow };
@@ -212,6 +212,9 @@ await check("B23", "Profile: the account block is the first item and a card; the
   }
   const order = await p.evaluate(() => ["div.profile", "dl.facts", "ol.timeline"].map((s) => document.querySelector(s).getBoundingClientRect().top));
   if (!(order[0] < order[1] && order[1] < order[2])) throw new Error(`order: ${order}`);
+  // Each card has an h2 directly above it: User, Details, Health.
+  const heads = await p.evaluate(() => [...document.querySelector("#app").children].filter((e) => !e.classList.contains("view-title")).map((e) => e.tagName === "H2" ? "h2:" + e.textContent : e.classList.contains("ex") ? "card" : e.tagName));
+  if (heads.join(",") !== "h2:User,card,h2:Details,card,h2:Health,card") throw new Error(`headings: ${heads}`);
 });
 
 await check("B8", 'a signed-in user without a record sees "No Basecamp data yet." on Profile and on Setup', async () => {
@@ -291,7 +294,8 @@ await check("B24", 'Setup shows one header "Locations" above the list of locatio
   await p.locator("ul.setup").waitFor(T);
   const heads = await p.locator("#app > h2").allTextContents();
   if (JSON.stringify(heads) !== JSON.stringify(["Locations"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
-  if (!(await p.locator("#app > h2 + ul.setup").count())) throw new Error("the header is not directly above the list");
+  if (!(await p.locator("#app > h2 + div.ex > ul.setup").count())) throw new Error("the header is not directly above one card that holds the list");
+  if (await p.locator("div.ex").count() !== 1) throw new Error("not one card on Setup");
   if (await p.locator("ul.setup h1, ul.setup h2, ul.setup h3, ul.setup h4").count()) throw new Error("a heading inside a location");
   const st = await p.locator("#app > h2").evaluate((h) => { const c = getComputedStyle(h); return { fs: c.fontSize, tt: c.textTransform }; });
   if (st.fs !== "16px" || st.tt !== "uppercase") throw new Error(`style: ${JSON.stringify(st)}`);

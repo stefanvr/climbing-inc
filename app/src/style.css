@@ -179,6 +179,7 @@ ol.timeline .event { font-weight: 700; margin: 0 0 4px; }
 ol.timeline p { margin: 0 0 2px; }
 ul.setup { list-style: none; margin: 0; padding: 0; }
 ul.setup > li { margin-bottom: 12px; }
+ul.setup > li:last-child { margin-bottom: 0; }
 ul.setup p { margin: 0 0 2px; }
 ul.setup ul.equipment { list-style: disc; margin: 0 0 2px; padding-left: 36px; }
 .mark { display: inline-block; font: 400 12px/1.4 var(--body); color: var(--muted); border: 1px solid var(--muted); border-radius: 4px; padding: 0 5px; margin-left: 4px; letter-spacing: 0; }
@@ -374,9 +375,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .week th:first-child, .week td.when { width: 6em; min-width: 6em; }
 .week td.when { white-space: nowrap; } /* one Day column width in every card */
 .week .scroll { margin-bottom: 8px; }
-/* P50: a note row stands first in the week and is highlighted: the 4px left border in --tr of the note box (L14) and the --tint fill. */
-.week tr.note > td { background: var(--tint); }
-.week tr.note > td:first-child { border-left: 4px solid var(--tr); }
+/* P50: the notes of a week stand above its table and are highlighted: the 4px left border in --tr of the note box (L14) and the --tint fill. */
+.week .week-notes { background: var(--tint); border-left: 4px solid var(--tr); padding: 8px 12px; margin-bottom: 8px; }
+.week .week-notes p, .week .week-notes ul { margin: 0; }
+.week .week-notes ul { padding-left: 20px; }
 .week p { margin: 0 0 8px; }
 
 /* Parts that only the style guide shows: stats, health cards, calendar blocks, step cards, tools, dock, stopwatch dialog, tags and lists. The Airy layer below restyles them. */
@@ -635,6 +637,9 @@ fieldset { scroll-margin-top: 144px; }
 table.gyms td a { color: var(--accent); }
 button.sortbtn, button.sortbtn:hover:not(:disabled):not([aria-disabled="true"]) { background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; padding: 0; min-height: 44px; border-radius: 0; box-shadow: none; }
 table.gyms th { vertical-align: middle; }
+table.gyms { font-size: 14px; }
+table.gyms th { font-size: 12px; letter-spacing: .02em; }
+table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /* three columns fit 375 px with no scroll of their own (C21) */
 
 /* The update bar (scenarios/app-shell.md, A35): the alert surface with an accent line, fixed above the safe area. */
 .update-bar { position: fixed; z-index: 10; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); max-width: 880px; margin: 0 auto;

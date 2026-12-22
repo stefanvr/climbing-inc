@@ -143,10 +143,10 @@ the Gym list for climbing gyms.
   heading "Gyms" sits above the discipline filter and the table, in the style
   of the sub headings of other views. `PROVISIONAL: the heading position and
   style are defaults of the director.` Gyms is a table with the
-  columns Name, City, Country and Disciplines.
+  columns Name, Place and Disciplines. Place reads "<country code>, <city>", for example "NL, Amsterdam", and the code alone without a city. The table fits a 375 px width without a horizontal scroll.
   - A gym with a website has its name as a link that opens in a new tab.
-  - The Name and Country headers sort the table, ascending. Name sorts by
-    name. Country sorts by country, then by name. The default is Name.
+  - The Name and Place headers sort the table, ascending. Name sorts by
+    name. Place sorts by country, then by name. The default is Name.
   - A check box for each discipline that the data holds filters the table. With
     none checked, every gym shows. With one or more checked, a gym shows when
     it has at least one of them; a gym without disciplines does not show.

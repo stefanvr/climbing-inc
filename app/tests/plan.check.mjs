@@ -219,8 +219,12 @@ await check("P2", 'Strategy shows the heading, "Theme" with the theme, and "Year
   await waitStrategy(p);
   const heads = await p.locator("#app > h2").allTextContents();
   if (JSON.stringify(heads) !== JSON.stringify(["Theme", `Year plan (${s.year_plan.year})`, "How it works"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
-  const theme = p.locator("#app > h2").first().locator("xpath=following-sibling::p[1]");
+  const theme = p.locator("#app > h2").first().locator("xpath=following-sibling::div[1][contains(@class,'ex')]/p");
   if (await theme.innerText() !== s.theme) throw new Error("theme text");
+  // Each of the three headers is followed by one card (L1) that holds the content of its section.
+  const cards = await p.evaluate(() => [...document.querySelectorAll("#app > h2")].map((h) => { const c = h.nextElementSibling, st = getComputedStyle(c); return { card: c.tagName === "DIV" && /\bex\b/.test(c.className), radius: st.borderRadius, shadow: st.boxShadow.includes("0px 6px 20px"), hasContent: c.querySelector("p, ul") !== null }; }));
+  if (cards.length !== 3 || cards.some((c) => !c.card || c.radius !== "18px" || !c.shadow || !c.hasContent)) throw new Error(`cards: ${JSON.stringify(cards)}`);
+  if (await p.locator("#app > div.ex").count() !== 3) throw new Error("not three cards on Strategy");
   const f = fix.page;
   await show(f, "#strategy");
   await f.getByText("Year plan (2031)", { exact: true }).waitFor(T);
@@ -230,14 +234,14 @@ await check("P3", "the year plan has a bold Year line and one bold line per quar
   for (const [p, d] of [[realUser.page, s], [fix.page, fixture.strategy]]) {
     await show(p, "#strategy");
     await waitStrategy(p);
-    const lines = await p.locator("#app > p:has(strong)").evaluateAll((ps) => ps.map((x) => [x.querySelector("strong").textContent, x.textContent]));
+    const lines = await p.locator("#app > div.ex > p:has(strong)").evaluateAll((ps) => ps.map((x) => [x.querySelector("strong").textContent, x.textContent]));
     const yp = d.year_plan;
     const want = [["Year:", `Year: ${yp.year_goal}`], ...yp.quarter_goals.map((q) => {
       const label = q.quarter.split("-")[1] + ":";
       return [label, `${label} ${q.goals.map((g) => g.text).join(" ")}`];
     })];
     if (JSON.stringify(lines) !== JSON.stringify(want)) throw new Error(`lines: ${JSON.stringify(lines)}`);
-    const bold = await p.locator("#app > p > strong").first().evaluate((e) => getComputedStyle(e).fontWeight);
+    const bold = await p.locator("#app > div.ex > p > strong").first().evaluate((e) => getComputedStyle(e).fontWeight);
     if (Number(bold) < 600) throw new Error(`label is not bold: ${bold}`);
   }
 });
@@ -246,7 +250,7 @@ await check("P4", "How it works lists the rules in data order", async () => {
   for (const [p, d] of [[realUser.page, s], [fix.page, fixture.strategy]]) {
     await show(p, "#strategy");
     await waitStrategy(p);
-    const items = await p.locator("#app > h2", { hasText: "How it works" }).locator("xpath=following-sibling::ul[1]/li").allInnerTexts();
+    const items = await p.locator("#app > h2", { hasText: "How it works" }).locator("xpath=following-sibling::div[1]/ul/li").allInnerTexts();
     if (JSON.stringify(items) !== JSON.stringify(d.how_it_works.map((r) => r.text))) throw new Error(`rules: ${JSON.stringify(items)}`);
   }
 });
@@ -287,13 +291,13 @@ const expectCards = (pl, pg) => {
   }
   for (const e of pl.entries) {
     if (e.kind === "drills") { const w = at(e.week); w.drills.push(...(e.items ?? []).map((i) => `${titleOf(i.id)} (${i.id})`)); continue; }
-    at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? -1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"] });
+    at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? -1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"], note: e.kind === "note" });
   }
   for (const e of pl.entries.filter((x) => x.kind === "drills" && x.text)) at(e.week).drills.push(e.text.endsWith(".") ? e.text : `${e.text}.`);
-  return [...weeks.keys()].sort().map((mon) => ({ heading: headingOf(mon), mon, rows: weeks.get(mon).rows.sort((x, y) => (x.rank < 0 || y.rank < 0 ? (y.rank < 0) - (x.rank < 0) : 0) || (x.date < y.date ? -1 : x.date > y.date ? 1 : x.rank - y.rank)), drills: weeks.get(mon).drills }));
+  return [...weeks.keys()].sort().map((mon) => ({ heading: headingOf(mon), mon, rows: weeks.get(mon).rows.filter((r) => !r.note).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.rank - y.rank)), notes: weeks.get(mon).rows.filter((r) => r.note).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)).map((r) => r.has[0]), drills: weeks.get(mon).drills }));
 };
 const waitPlanning = (p) => p.locator("#app div.week").first().waitFor(T);
-const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent)]));
+const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent), [...c.querySelectorAll(".week-notes li, .week-notes > p")].map((x) => x.textContent)]));
 
 await check("P33", 'Planning shows the heading "Planning" and one card per week with an item (seeded record, 2026-12-20): heading, Day and Change rows; P35 and P36: the lines and the doses', async () => {
   const p = realUser.page;
@@ -306,6 +310,7 @@ await check("P33", 'Planning shows the heading "Planning" and one card per week 
     if (JSON.stringify(got[i][1].map((r) => r[0])) !== JSON.stringify(w.rows.map((r) => r.day))) throw new Error(`${w.heading}: days ${JSON.stringify(got[i][1])}`);
     w.rows.forEach((r, j) => { for (const t of r.has) if (!got[i][1][j][1].includes(t)) throw new Error(`${w.heading}: row ${j + 1} "${got[i][1][j][1]}" lacks "${t}"`); });
     if (JSON.stringify(got[i][2]) !== JSON.stringify(w.drills)) throw new Error(`${w.heading}: drills ${JSON.stringify(got[i][2])}`);
+    if (got[i][3].length !== w.notes.length || w.notes.some((t, j) => !got[i][3][j].includes(t))) throw new Error(`${w.heading}: notes ${JSON.stringify(got[i][3])} want ${JSON.stringify(w.notes)}`);
   });
   const head = await p.locator("#app > div.week").nth(1).locator("thead th").allTextContents();
   if (JSON.stringify(head) !== JSON.stringify(["Day", "Change"])) throw new Error(`head: ${head}`);
@@ -493,7 +498,7 @@ await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness 
     await show(p, "#schedule");
     await waitSchedule(p);
     const heads = await p.locator("#app > h2, #app > h3").allTextContents();
-    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
     for (const [name, type, last] of [["Climbing", "climbing", "Focus"], ["Fitness", "fitness", "Focus"]]) {
       const t = sub(p, name);
       const head = await t.locator("thead th").allTextContents();
@@ -530,7 +535,7 @@ await check("P27", "Cycle: four rows, Every, Day, Note and Review, no column hea
     const p = page();
     await show(p, "#schedule");
     await waitSchedule(p);
-    const t = await tableAfter(p, "Cycle");
+    const t = await tableAfter(p, "Cycle test");
     if (t.head.length) throw new Error(`column heads: ${t.head}`);
     if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).cycle)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
   }
@@ -552,7 +557,7 @@ await check("P29", "Schedule shows the seeded record read-only: four headings in
   await show(p, "#schedule");
   await waitSchedule(p);
   const heads = await p.locator("#app > h2").allTextContents();
-  if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+  if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Schedule");
 });
 
@@ -613,7 +618,7 @@ await check("V6", "with a dark system, Strategy uses the dark tokens", async () 
   await waitStrategy(p);
   const r = await p.evaluate(() => ({
     bg: getComputedStyle(document.body).backgroundColor,
-    fg: getComputedStyle(document.querySelector("#app > p")).color,
+    fg: getComputedStyle(document.querySelector("#app > div.ex > p")).color,
   }));
   if (r.bg !== "rgb(26, 26, 26)" || r.fg !== "rgb(245, 247, 250)") throw new Error(JSON.stringify(r));
   await p.screenshot({ path: SHOTS + "strategy-dark.png", fullPage: true });

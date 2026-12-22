@@ -1,5 +1,5 @@
 // The sub section Gyms of the Location view (scenarios/catalog.md, C14-C21). A pure DOM function: the data comes in as an argument.
-// The table sorts by Name or by Country (ascending); the check boxes filter by discipline.
+// The table sorts by Name or by Place (country, then name; ascending); the check boxes filter by discipline.
 import { visitedSlugs, type Gym } from "./gym";
 
 type El = HTMLElement;
@@ -30,7 +30,7 @@ export function visibleGyms(gyms: Gym[], key: SortKey, checked: string[], visite
 
 function row(g: Gym): El {
   const name = g.website ? el("a", { href: g.website, target: "_blank", rel: "noopener" }, [g.name]) : g.name;
-  return el("tr", {}, [el("td", {}, [name]), el("td", {}, [g.city ?? ""]), el("td", {}, [g.country]), el("td", {}, [(g.discipline ?? []).join(", ")])]);
+  return el("tr", {}, [el("td", {}, [name]), el("td", {}, [g.city ? `${g.country}, ${g.city}` : g.country]), el("td", {}, [(g.discipline ?? []).join(", ")])]);
 }
 
 // The view title (h1) is the caller's. The sub heading "Gyms" (h2) comes first: it has the style of the other sub headings.
@@ -50,7 +50,7 @@ export function renderGyms(gyms: Gym[], readVisited?: () => Promise<string[]>): 
     return th;
   };
   const thName = head("name", "Name");
-  const thCountry = head("country", "Country");
+  const thCountry = head("country", "Place");
   function update(): void {
     tbody.replaceChildren(...visibleGyms(gyms, key, checked, visitedOn ? visited : null).map(row));
     for (const [k, th] of [["name", thName], ["country", thCountry]] as [SortKey, El][]) {
@@ -83,7 +83,7 @@ export function renderGyms(gyms: Gym[], readVisited?: () => Promise<string[]>): 
     parts.push(el("div", { class: "gymfilter visitedfilter", role: "group", "aria-label": "Visited" }, [label, note]));
   }
   const table = el("table", { class: "gyms" }, [
-    el("thead", {}, [el("tr", {}, [thName, el("th", { scope: "col" }, ["City"]), thCountry, el("th", { scope: "col" }, ["Disciplines"])])]),
+    el("thead", {}, [el("tr", {}, [thName, thCountry, el("th", { scope: "col" }, ["Disciplines"])])]),
     tbody,
   ]);
   update();

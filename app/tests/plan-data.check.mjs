@@ -393,7 +393,6 @@ const fx = {
   ],
 };
 const FX_WEEK1 = [
-  ["Wed", "Short note, until Thu."], ["Fri", "Long note, until Wed 10 Mar."], ["Sun", "Open note."],
   ["Mon", "Start Exercise A in Set B, 3 reps"], ["Tue", "Start Exercise H (habit), 1 × 30 s"],
   ["Wed", "Start Exercise B in Set A, 3 reps, 20 mm edge, 10 kg per hand"], ["Thu", "Exercise H (habit): 2 × 45 s"],
   ["Fri", "Exercise B in Set A: 4 reps, 12 kg per hand"], ["Fri", "Test."], ["Sat", "Stop Exercise A in Set B"], ["Sat", "Weekend skip."],
@@ -436,11 +435,11 @@ test("P36", "planningRows: a start without a dose shows no dose", () => {
   eq(r.text, "Start Exercise G (habit)", "no dose");
 });
 
-test("P50", "planningRows: the notes of a week stand first, in date order; the other rows follow in date order; only the notes are marked", () => {
-  const rows = rowsOf(fx, "2027-03-01");
-  eq(rows.map((r) => r.note), [true, true, true, false, false, false, false, false, false, false, false], "note marks");
-  eq(rows.slice(0, 3).map((r) => r.date), ["2027-03-03", "2027-03-05", "2027-03-07"], "notes in date order");
-  eq(rowsOf(fx, "2027-03-15").some((r) => r.note), false, "no note in the other week");
+test("P50", "notesOfWeek: the note texts of a week in date order, with no date; the table rows of the week hold no note", () => {
+  const all = fn("planningRows")(fx, FXP, FXC);
+  eq(L.notesOfWeek(all, "2027-03-01"), ["Short note, until Thu.", "Long note, until Wed 10 Mar.", "Open note."], "notes of week 1");
+  eq(L.notesOfWeek(all, "2027-03-15"), [], "no note in the other week");
+  eq(rowsOf(fx, "2027-03-01").some((r) => r.note), false, "no note row in the table");
 });
 
 test("P45", "planningRows: a warm-up dose change shows as \"<title>: <dose> (warm-up)\" after the activations of its date", () => {
@@ -449,7 +448,7 @@ test("P45", "planningRows: a warm-up dose change shows as \"<title>: <dose> (war
   const program = { ...FXP, warmup_routines: [{ id: "w", title: "Warm-up", items: [{ id: "item-b", exercise: "warm-up-b" }, { id: "item-a", exercise: "warm-up-a" }] }] };
   const rows = L.rowsOfWeek(fn("planningRows")(pl, program, FXC), "2027-03-01");
   const i = rows.findIndex((r) => r.text === "Warm-up A: 3 reps (warm-up)");
-  eq([rows[i].day, rows[i - 1].text, rows[0].text], ["Wed", FX_WEEK1[5][1], "Short note, until Thu."], "position");
+  eq([rows[i].day, rows[i - 1].text, rows[0].text], ["Wed", FX_WEEK1[2][1], FX_WEEK1[0][1]], "position");
   eq(L.rowsOfWeek(fn("planningRows")(pl, program, FXC), "2027-03-15").map((r) => r.text).filter((t) => t.includes("(warm-up)")), ["Warm-up A: 5 reps (warm-up)", "Warm-up A: 1 rep (warm-up)"], "second week");
   eq(fn("weekStarts")(fn("planningRows")({ activations: [], entries: [], warmup_doses: [wd[0]] }, program, FXC), { activations: [], entries: [] }), ["2027-03-01"], "a warm-up dose change makes a card");
 });
@@ -467,7 +466,7 @@ test("P33", "the fixture plan: the weeks, the rows of each week and the drills m
   const rows = fn("planningRows")(pl, FXP, FXC);
   const got = fn("weekStarts")(rows, pl).map((m) => {
     const g = fn("drillGroup")(pl, FXT, m);
-    return [`Week of ${L.dayLabel(m)} (${L.weekLabel(m)})`, cell(L.rowsOfWeek(rows, m)), g ? [...g.items, ...g.texts] : []];
+    return [`Week of ${L.dayLabel(m)} (${L.weekLabel(m)})`, cell(L.rowsOfWeek(rows, m)), g ? [...g.items, ...g.texts] : [], L.notesOfWeek(rows, m)];
   });
   eq(got, EXPECTED, "cards");
 });

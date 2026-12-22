@@ -1,7 +1,7 @@
 // The dev seed (README.md › Dev seed): `npm run dev` fills the emulators from data/seed, basecamp and plan, and never touches live Firebase.
 // Runs against the Auth and Firestore emulators (emulators:exec sets the hosts).
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -47,12 +47,34 @@ await test("the dev seed writes basecamp, plan, the days, the measures, the rout
   for (const r of routes) eq(got.get(r.id), r, `route ${r.id}`);
   const sessions = json("data/seed/track/sessions.json");
   const gotS = new Map((await db.collection(`climbers/${user.uid}/sessions`).get()).docs.map((d) => [d.id, d.data()]));
-  eq(gotS.size, 4, "sessions");
+  eq(gotS.size, sessions.length, "sessions");
   for (const s of sessions) eq(gotS.get(s.date), s, `session ${s.date}`);
   const notes = json("data/seed/track/notes.json");
   const gotN = new Map((await db.collection(`climbers/${user.uid}/notes`).get()).docs.map((d) => [d.id, d.data()]));
-  eq(gotN.size, 1, "notes");
+  eq(gotN.size, notes.length, "notes");
   for (const n of notes) eq(gotN.get(n.id), n, `note ${n.id}`);
+});
+await test("the dev account is linked to Google sign-in, so that the emulator sign-in window lists Dev Climber", async () => {
+  const user = await auth.getUserByEmail("dev-climber@example.com");
+  if (!user.providerData.some((p) => p.providerId === "google.com")) throw new Error(`providers: ${JSON.stringify(user.providerData.map((p) => p.providerId))}`);
+  eq(user.displayName, "Dev Climber", "display name");
+});
+await test("every file of data/maintained and data/seed/track is loaded by the dev seed (a new file there fails until the seed loads it)", async () => {
+  const user = await auth.getUserByEmail("dev-climber@example.com");
+  const loaded = {
+    "data/maintained/basecamp.json": async () => (await db.doc(`climbers/${user.uid}`).get()).exists,
+    "data/maintained/plan.json": async () => (await db.doc(`plans/${user.uid}`).get()).exists,
+    "data/seed/track/track_daily.json": async () => (await db.collection(`climbers/${user.uid}/days`).get()).size === json("data/seed/track/track_daily.json").today.length,
+    "data/seed/track/measures.json": async () => (await db.collection(`climbers/${user.uid}/measures`).get()).size === json("data/seed/track/measures.json").length,
+    "data/seed/track/routes.json": async () => (await db.collection(`climbers/${user.uid}/routes`).get()).size === json("data/seed/track/routes.json").length + json("data/seed/track/routes-history.json").length,
+    "data/seed/track/routes-history.json": async () => json("data/seed/track/routes-history.json").every(Boolean),
+    "data/seed/track/sessions.json": async () => (await db.collection(`climbers/${user.uid}/sessions`).get()).size === json("data/seed/track/sessions.json").length,
+    "data/seed/track/notes.json": async () => (await db.collection(`climbers/${user.uid}/notes`).get()).size === json("data/seed/track/notes.json").length,
+  };
+  const files = ["data/maintained", "data/seed/track"].flatMap((d) => readdirSync(`${root}${d}`).map((f) => `${d}/${f}`));
+  const unknown = files.filter((f) => !(f in loaded));
+  if (unknown.length) throw new Error(`not loaded by the dev seed: ${unknown.join(", ")}`);
+  for (const [f, ok] of Object.entries(loaded)) if (!existsSync(`${root}${f}`) || !(await ok())) throw new Error(`${f} is not loaded`);
 });
 await test("a second run changes nothing and succeeds", async () => {
   const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
