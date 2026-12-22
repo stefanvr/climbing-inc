@@ -1,4 +1,4 @@
-// Drives B1-B12 (scenarios/basecamp.md) and V5, V6 for Profile and Setup in Chromium against `vite preview`
+// Drives B1-B12, B23 and B24 (scenarios/basecamp.md) and V5, V6 for Profile and Setup in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // A signed-in account without a record shows B8. The seed script then writes the real record (B12).
 // The fixture record (tests/fixtures/basecamp/record.json, written by the Admin SDK) holds the generic items that the scenarios name (P1);
@@ -144,13 +144,14 @@ await check("B3", 'the timeline sits under the heading "Health", styled as the F
   const heads = await p.locator("#app > h2").allTextContents();
   if (JSON.stringify(heads) !== JSON.stringify(["Health"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
   const st = await p.evaluate(() => {
-    const h = document.querySelector("#app > h2"), t = document.querySelector("ol.timeline");
+    const h = document.querySelector("#app > h2"), t = document.querySelector("ol.timeline").parentElement;
     const m = document.createElement("div"); m.style.color = "var(--muted)"; document.body.append(m); const muted = getComputedStyle(m).color; m.remove();
     const c = getComputedStyle(h);
     return { fs: c.fontSize, tt: c.textTransform, color: c.color, muted, bt: c.borderTopWidth, above: h.getBoundingClientRect().bottom <= t.getBoundingClientRect().top, next: h.nextElementSibling === t };
   });
   if (st.fs !== "16px" || st.tt !== "uppercase" || st.color !== st.muted || st.bt !== "0px") throw new Error(JSON.stringify(st));
-  if (!st.above || !st.next) throw new Error(`heading not directly above the timeline: ${JSON.stringify(st)}`);
+  if (!st.above || !st.next) throw new Error(`heading not directly above the card of the timeline: ${JSON.stringify(st)}`);
+  if (!(await p.locator("#app > h2 + div.ex > ol.timeline").count())) throw new Error("the timeline is not inside a card");
   const q = nohealth.page;
   await show(q, "#profile");
   await q.locator("dl.facts").waitFor(T);
@@ -179,17 +180,38 @@ await check("B6", "a period without an end shows as active", async () => {
   if (!heads.includes("Since Nov 2026 · active · Health item D")) throw new Error(JSON.stringify(heads));
 });
 
-await check("B7", "the account block shows below the age and the health list", async () => {
+await check("B7", "the account block shows first on Profile, above the age and the health list", async () => {
   const p = realUser.page;
   await show(p, "#profile");
   await p.getByText("Signed in as Real Climber", { exact: true }).waitFor(T);
   await p.getByRole("button", { name: "Sign out" }).waitFor(T);
   const y = await p.evaluate(() => ({
-    list: document.querySelector("ol.timeline").getBoundingClientRect().bottom,
-    age: document.querySelector("dl.facts").getBoundingClientRect().bottom,
-    acct: document.querySelector(".profile").getBoundingClientRect().top,
+    list: document.querySelector("ol.timeline").getBoundingClientRect().top,
+    age: document.querySelector("dl.facts").getBoundingClientRect().top,
+    acct: document.querySelector(".profile").getBoundingClientRect().bottom,
   }));
-  if (y.acct < y.list || y.acct < y.age) throw new Error(`account block above the profile: ${JSON.stringify(y)}`);
+  if (y.acct > y.list || y.acct > y.age) throw new Error(`account block below the profile: ${JSON.stringify(y)}`);
+});
+
+await check("B23", "Profile: the account block is the first item and a card; the age and the health timeline each sit in a card", async () => {
+  const p = fix.page;
+  await show(p, "#profile");
+  await p.locator("ol.timeline").waitFor(T);
+  const first = await p.evaluate(() => {
+    const kids = [...document.querySelector("#app").children].filter((e) => !e.classList.contains("view-title"));
+    const a = kids[0];
+    const c = getComputedStyle(a);
+    return { cls: a.className, text: a.innerText, radius: c.borderRadius, border: c.borderTopWidth, shadow: c.boxShadow };
+  });
+  if (!/\bprofile\b/.test(first.cls) || !/\bex\b/.test(first.cls)) throw new Error(`first item: ${JSON.stringify(first)}`);
+  if (!first.text.includes("Signed in as Health item Climber") || !first.text.includes("Sign out")) throw new Error(`first item text: ${first.text}`);
+  if (first.radius !== "18px" || first.border !== "0px" || !first.shadow.includes("0px 6px 20px")) throw new Error(`not a card: ${JSON.stringify(first)}`);
+  for (const [sel, what] of [["dl.facts", "age"], ["ol.timeline", "health timeline"]]) {
+    const host = await p.locator(sel).evaluate((e) => { const h = e.parentElement; const c = getComputedStyle(h); return { parent: h.parentElement.id, cls: h.className, radius: c.borderRadius, shadow: c.boxShadow }; });
+    if (host.parent !== "app" || !/\bex\b/.test(host.cls) || host.radius !== "18px" || !host.shadow.includes("0px 6px 20px")) throw new Error(`${what} is not in a card: ${JSON.stringify(host)}`);
+  }
+  const order = await p.evaluate(() => ["div.profile", "dl.facts", "ol.timeline"].map((s) => document.querySelector(s).getBoundingClientRect().top));
+  if (!(order[0] < order[1] && order[1] < order[2])) throw new Error(`order: ${order}`);
 });
 
 await check("B8", 'a signed-in user without a record sees "No Basecamp data yet." on Profile and on Setup', async () => {
@@ -261,6 +283,22 @@ await check("B11", "the base location carries a mark, and no other location does
   await show(rp, "#setup");
   const base = real.setup.locations.findIndex((l) => l.id === real.setup.base_location_id);
   if (!(await rp.locator("ul.setup > li").nth(base).locator(".mark").count())) throw new Error("the real record: mark is not on the base location");
+});
+
+await check("B24", 'Setup shows one header "Locations" above the list of locations; no header per location', async () => {
+  const p = fix.page;
+  await show(p, "#setup");
+  await p.locator("ul.setup").waitFor(T);
+  const heads = await p.locator("#app > h2").allTextContents();
+  if (JSON.stringify(heads) !== JSON.stringify(["Locations"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+  if (!(await p.locator("#app > h2 + ul.setup").count())) throw new Error("the header is not directly above the list");
+  if (await p.locator("ul.setup h1, ul.setup h2, ul.setup h3, ul.setup h4").count()) throw new Error("a heading inside a location");
+  const st = await p.locator("#app > h2").evaluate((h) => { const c = getComputedStyle(h); return { fs: c.fontSize, tt: c.textTransform }; });
+  if (st.fs !== "16px" || st.tt !== "uppercase") throw new Error(`style: ${JSON.stringify(st)}`);
+  const n = none.page;
+  await show(n, "#setup");
+  await n.getByText("No Basecamp data yet.", { exact: true }).waitFor(T);
+  if (await n.locator("#app > h2").count()) throw new Error("the header shows without a record");
 });
 
 await check("B12", "the views show the seeded record read-only: no control that changes it", async () => {

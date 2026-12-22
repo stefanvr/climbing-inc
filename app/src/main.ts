@@ -324,14 +324,15 @@ function renderNav(route: string | null, emptySub = false): void {
 function viewProfile(user: User): El[] {
   return [
     el("h1", { class: "view-title" }, ["Profile"]),
-    ...recordView("profile"),
-    el("div", { class: "profile" }, [
+    // B7, B23: the account block is the first item, a card; the record parts follow.
+    el("div", { class: "profile ex" }, [
       el("p", {}, [`Signed in as ${user.displayName || user.email}`]),
       el("p", { class: "email" }, [user.email ?? ""]),
       alertEl,
       statusEl,
       Object.assign(el("button", {}, ["Sign out"]), { onclick: startSignOut }),
     ]),
+    ...recordView("profile"),
   ];
 }
 

@@ -25,11 +25,13 @@ read-only.
   - A start or an end is a month (`YYYY-MM`).
   - A period that starts and ends in one month shows as "Mon YYYY".
   - Health is optional.
-- The account block (`scenarios/app-shell.md`, A9) shows below the profile.
+- The account block (`scenarios/app-shell.md`, A9) shows first, above the
+  profile. The account block, the age and the health timeline are cards.
+  `PROVISIONAL: wording`
 
 ## Setup
 
-- A list of locations.
+- A list of locations, under one header "Locations". `PROVISIONAL: wording`
 - One climbing location is the base location: the default location of a
   climbing session.
 - Each location has a name, its activities and its equipment.
