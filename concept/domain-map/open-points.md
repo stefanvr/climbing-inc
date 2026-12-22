@@ -19,7 +19,7 @@ No open points.
   view and its gym route list are not on it. The user decides whether and how
   they belong there. Details of the Menu stay in `04-track/menu.md`.
 - **Track views.** The map lists Measure, Today, Climbing session and Training
-  session. The app has Measure, Today, Menu, Session and Training
+  session. The app has Measure, Today, Session, Training and Menu
   (`app/src/routes.ts`). The map has no Menu view. The map calls the last two
   views "Climbing session" and "Training session". The app labels them
   "Session" and "Training". Both Catalog and Track hold a view "Training";

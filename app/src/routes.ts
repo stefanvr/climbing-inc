@@ -6,7 +6,7 @@ export interface Group { id: string; label: string; views: View[] }
 export const GROUPS: Group[] = [
   { id: "basecamp", label: "Basecamp", views: [{ id: "profile", label: "Profile" }, { id: "setup", label: "Setup" }] },
   { id: "plan", label: "Plan", views: [{ id: "strategy", label: "Strategy" }, { id: "program", label: "Program" }, { id: "schedule", label: "Schedule" }, { id: "planning", label: "Planning" }] },
-  { id: "track", label: "Track", views: [{ id: "measure", label: "Measure" }, { id: "today", label: "Today" }, { id: "menu", label: "Menu" }, { id: "session", label: "Session" }, { id: "training-log", label: "Training" }] },
+  { id: "track", label: "Track", views: [{ id: "measure", label: "Measure" }, { id: "today", label: "Today" }, { id: "session", label: "Session" }, { id: "training-log", label: "Training" }, { id: "menu", label: "Menu" }] },
   { id: "analyse", label: "Analyse", views: [{ id: "stats", label: "Stats" }] },
   { id: "catalog", label: "Catalog", views: [{ id: "training", label: "Training" }, { id: "fitness", label: "Fitness" }, { id: "location", label: "Location" }] },
 ];

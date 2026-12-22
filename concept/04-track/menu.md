@@ -5,8 +5,8 @@ climber scans it before or during a session. It will hold three folds: Warm-up,
 Skills and drills, and Gym routes. Only Gym routes has moved in; Menu shows
 no placeholder for the others.
 
-- Menu is the view `#menu` in the group Track. It stands directly after Today.
-  Track still opens on Today.
+- Menu is the view `#menu` in the group Track. It is the last view in the row
+  of the group, after Training. Track still opens on Today. `PROVISIONAL: wording`
 - The fold Gym routes starts open. Nothing saves its state.
 - The climber's own data holds the gym route lists. The climber imports them;
   the app never writes the other records.

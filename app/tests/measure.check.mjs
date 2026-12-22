@@ -91,7 +91,7 @@ const shot = async (name) => {
 
 await check("M1", "Measure is the first item of the Track bar, shows the date bar, the form and the empty history on the signed-in page", async () => {
   await open(p);
-  eq(await nav.locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Menu", "Session", "Training"], "the Track views");
+  eq(await nav.locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training", "Menu"], "the Track views");
   await marked("Measure").waitFor(T);
   eq(await p.locator("#m-form .m-row").count(), 5, "five test values");
   eq(await p.locator("#m-empty").innerText(), "No measures yet.", "empty history");

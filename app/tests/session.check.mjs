@@ -91,7 +91,7 @@ await check("S1", "Session shows the heading, the date bar and the form with the
   eq(await pressed(p, "Focus"), [R.form(DAY).focus], "focus");
   eq(await pressed(p, "Location"), [R.locationName], "location");
   await marked(p, "Session").waitFor(T);
-  eq(await p.getByRole("navigation").locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Menu", "Session", "Training"], "views");
+  eq(await p.getByRole("navigation").locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training", "Menu"], "views");
   await shot("empty");
 });
 await check("S7", "Save stores the session; after a reload the stored values show; the record has the ten keys", async () => {

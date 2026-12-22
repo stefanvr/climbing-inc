@@ -14,9 +14,9 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
   the page has the heading "Session", the date bar and a form with the legend
   "Climbing session". The form has, in this order: Location, Focus, Intensity,
   Additions, Feel, Lead confidence, Symptoms, Note (optional), and the button
-  "Save". The row of views shows Measure, Today, Menu, Session and Training,
+  "Save". The row of views shows Measure, Today, Session, Training and Menu,
   and Session has `aria-current="page"`. Below the form, Routes shows
-  (`routes.md`, R1). Session shows no import.
+  (`routes.md`, R1). Session shows no import. `PROVISIONAL: wording`
 - **S2** Given the Basecamp fixture. Then Location shows the chip "Location A",
   pressed, and not "Location B", which holds no climbing. Given a
   Basecamp record with two climbing locations, then both show in Basecamp
