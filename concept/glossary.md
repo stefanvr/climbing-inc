@@ -44,10 +44,10 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Warm-up assignment | A dated dose that Planning assigns to a warm-up item. It is an entry of the list `warmup_doses` (`concept/03-plan.md`, Warm-up assignment). | locked |
 | Side quest assignment | The dated doses that Planning assigns to a habit or a micro exercise of a side quest, through its activations: start, dose change and stop. | locked |
 | Drill entry | A Planning entry that plans skills and drills of the Training catalog for one week (`concept/03-plan.md`, Drill entries). | locked |
-| Progression | The state of the climber's advancement that the plan holds. There are two: the Fitness progression and the Climbing progression. Both belong to Plan, and an Evaluation sets them. | proposed |
-| Fitness progression | The current step of each side quest ladder. It belongs to Plan and an Evaluation sets it. The Today view reads it. PROVISIONAL: the wording. | proposed |
-| Climbing progression | The status of each skill. It belongs to Plan and an Evaluation sets it. PROVISIONAL: the wording. | proposed |
-| Evaluation | The coaching step between Track and Plan. The coach reads Track (measures, sessions, notes) and Analyse (the numbers from the log), then writes Plan updates: progression steps and planning changes. Chat sessions do it now; the app may edit it later. PROVISIONAL: the wording. | proposed |
+| Progression | The state of the climber's advancement that the plan holds. There are two: the Fitness progression and the Climbing progression. Both belong to Plan, and an Evaluation sets them. PROVISIONAL: the wording; parked for the user's own text. | proposed |
+| Fitness progression | The climber's current step on the ladder of each side quest. An Evaluation changes it. Today reads it. | locked |
+| Climbing progression | The climber's status of each skill. | locked |
+| Evaluation | The coaching step between Track and Plan. The coach reads Track and Analyse, then updates Plan: the progressions and the planning. It happens in chat now. | locked |
 | Planning note | A dated text in Planning, such as a holiday minimum. It explains a deviation; it does not change the schedule. | locked |
 | Test entry | A Planning entry of the kind `test`: a test date, one date, with an optional text (`concept/03-plan.md`, Notes, tests and skips). | locked |
 | Skip entry | A Planning entry of the kind `skip`: a skipped test, one date, with its reason as text (`concept/03-plan.md`, Notes, tests and skips). | locked |
