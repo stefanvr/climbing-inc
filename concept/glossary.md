@@ -92,7 +92,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | term | meaning | status |
 |---|---|---|
 | Analyse | The group of views that turn the logged routes into numbers. So far it holds Stats (`concept/06-analyse.md`). | locked |
-| Stats | The Analyse view with six tiles, the pyramid chart and a table of the logged routes, for all dates (`concept/06-analyse.md`). | locked |
+| Stats | The Analyse view with six tiles, the pyramid chart and a table of the logged routes of a period: the current cycle on opening (`concept/06-analyse.md`). | locked |
 | Send | A logged route with the result onsight, flash or redpoint (`concept/06-analyse.md`, Which routes count). | locked |
 | Repeat | A logged route that the climber marked as a repeat (`concept/06-analyse.md`, Which routes count). | locked |
 | First send | A send that is not a repeat (`concept/06-analyse.md`, Which routes count). | locked |
