@@ -3,8 +3,10 @@
 Session shows the form of the climbing session of one date
 (`concept/04-track/session.md`). The scenarios are numbered S1 and up. The dates
 are fixed, and no check depends on the real date. The expected defaults use the
-data of `data/maintained/plan.json` and `data/maintained/basecamp.json`. A "session
-record" is `climbers/{uid}/sessions/{date}`.
+fixtures of `app/tests/fixtures/` (architecture, P1): the plan `plan/fixture-plan.json`, the
+Basecamp record `basecamp/record.json` (Location A holds climbing and the gym A, Location B holds
+no climbing) and the six gyms of `track/gyms.json`. The real data passes the structure rules only.
+A "session record" is `climbers/{uid}/sessions/{date}`.
 
 ## Form
 
@@ -15,12 +17,12 @@ record" is `climbers/{uid}/sessions/{date}`.
   "Save". The row of views shows Measure, Today, Menu, Session and Training,
   and Session has `aria-current="page"`. Below the form, Routes shows
   (`routes.md`, R1). Session shows no import.
-- **S2** Given the Basecamp data. Then Location shows the chip "IVY Climbing",
-  pressed, and not "SportVision" or "Home", which hold no climbing. Given a
+- **S2** Given the Basecamp fixture. Then Location shows the chip "Location A",
+  pressed, and not "Location B", which holds no climbing. Given a
   Basecamp record with two climbing locations, then both show in Basecamp
   order and at most one is pressed. Given a record of one location, then it
   still shows as a group of chips. Given no Basecamp record, then Location has
-  no chip, and the select "Other gym" works alone.
+  no chip, and the select "Other gym" works alone. `locked`
 - **S3** Given the gym list of the Catalog and sessions stored for the climber at
   two gyms. Then the select "Other gym" has an empty choice first, then the group
   "Visited gyms" with those two gyms, then the group "More gyms" with the other
@@ -29,12 +31,12 @@ record" is `climbers/{uid}/sessions/{date}`.
   has, then no Location chip is pressed. When the climber presses a chip, then
   the select shows the empty choice. When the climber chooses the empty choice,
   then the base location is pressed. When the climber chooses the gym of the
-  base location ("IVY Climbing", `nl-ivy-climbing-sittard`), then the chip of
+  base location ("Location A", `nl-gym-a-city-a`), then the chip of
   the base location is pressed and the select shows the empty choice. At 375 px
   the select stands below the chips; it never overflows.
 - **S4** Given a date whose weekday is climbing in the weekly routine, with no
   session. Then Focus is pressed as the focus of the climbing rhythm of that
-  weekday in the week of the date: Tue 2026-12-22 (week B) technique, Thu
+  weekday in the week of the date, in the fixture plan: Tue 2026-12-22 (week B) technique, Thu
   2026-12-24 (week B) strength, Tue 2026-12-15 (week A) endurance, Sat 2026-12-19
   (week A) projecting. Intensity, Additions, Feel and Lead confidence are empty
   and every symptom is none. Given Mon 2026-12-21, Wed 2026-12-23 or Sun

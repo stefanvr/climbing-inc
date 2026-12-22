@@ -137,11 +137,11 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   type) does not lock the date. Session shows what it can read, shows the rest
   as empty, and writes a console error. The next save replaces the record.
 
-Example:
+Example (fixture items):
 
 ```
 climbers/{uid}/sessions/2026-12-22
-{ date: "2026-12-22", location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard",
+{ date: "2026-12-22", location: "location-a", gym_slug: "nl-gym-a-city-a",
   focus: "technique", intensity: "easy", additions: ["lead"], feel: 4,
   lead_confidence: 3,
   symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" },

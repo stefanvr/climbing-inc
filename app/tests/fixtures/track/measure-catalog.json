@@ -1,0 +1,105 @@
+{
+ "exercises": [
+  {
+   "id": "exercise-a",
+   "title": "Exercise A",
+   "type": "strength",
+   "unit": "reps"
+  },
+  {
+   "id": "exercise-b",
+   "title": "Exercise B",
+   "type": "strength",
+   "unit": "reps"
+  },
+  {
+   "id": "exercise-c",
+   "title": "Exercise C",
+   "type": "strength",
+   "unit": "reps"
+  },
+  {
+   "id": "exercise-d",
+   "title": "Exercise D",
+   "type": "strength",
+   "unit": "reps"
+  },
+  {
+   "id": "exercise-e",
+   "title": "Exercise E",
+   "type": "strength",
+   "unit": "seconds"
+  },
+  {
+   "id": "exercise-f",
+   "title": "Exercise F",
+   "type": "strength",
+   "unit": "seconds"
+  },
+  {
+   "id": "exercise-g",
+   "title": "Exercise G",
+   "type": "strength",
+   "unit": "seconds",
+   "per_side": "leg"
+  },
+  {
+   "id": "exercise-h",
+   "title": "Exercise H",
+   "type": "strength",
+   "unit": "reps"
+  },
+  {
+   "id": "exercise-i",
+   "title": "Exercise I",
+   "type": "strength",
+   "unit": "seconds"
+  },
+  {
+   "id": "exercise-j",
+   "title": "Exercise J",
+   "type": "strength",
+   "unit": "seconds"
+  },
+  {
+   "id": "exercise-k",
+   "title": "Exercise K",
+   "type": "strength",
+   "unit": "seconds"
+  }
+ ],
+ "side_quest_sets": [
+  {
+   "id": "set-a",
+   "title": "Set A",
+   "form": "ladder",
+   "steps": [
+    "exercise-a",
+    "exercise-b",
+    "exercise-c",
+    "exercise-d"
+   ]
+  },
+  {
+   "id": "set-b",
+   "title": "Set B",
+   "form": "ladder",
+   "steps": [
+    "exercise-e",
+    "exercise-f"
+   ]
+  },
+  {
+   "id": "set-c",
+   "title": "Set C",
+   "form": "ladder",
+   "steps": [
+    "exercise-g",
+    "exercise-h",
+    "exercise-i",
+    "exercise-j",
+    "exercise-k"
+   ]
+  }
+ ]
+}

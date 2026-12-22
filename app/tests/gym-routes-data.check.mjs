@@ -1,14 +1,15 @@
-// G6, G7, G10, G16 to G18 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
+// G6, G7, G10, G16 to G18, G27 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
 // src/gym-routes.ts is bundled with Vite and imported here. Set GYM_ROUTES_REAL=<snapshot.json> to also run the
 // parser on a real snapshot (it holds the names of setters: never commit it); the counts print and nothing is stored.
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { findHits, SPEC_FILES, trackNames } from "./lib/content-names.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8"));
-const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url), "utf8"));
+const gyms = JSON.parse(readFileSync(new URL("./fixtures/catalog/gyms.json", import.meta.url), "utf8")); // the gym fixture of the Catalog: Gym A has the slug8a of the fixture list
 
 const { build } = await import("vite");
 const out = mkdtempSync(join(tmpdir(), "gym-routes-"));
@@ -29,7 +30,7 @@ test("G16", "a good text gives a list with the keys source, gym, extracted_at an
   const r = parse(fixture);
   if (!r.ok) throw new Error(r.reason);
   eq(Object.keys(r.list), ["source", "gym", "extracted_at", "gym_routes"], "list keys");
-  eq([r.list.source, r.list.gym, r.list.extracted_at], ["8a.nu", "nl-ivy-climbing-sittard", "2026-12-19T17:50:11Z"], "list header");
+  eq([r.list.source, r.list.gym, r.list.extracted_at], ["8a.nu", "nl-gym-a-city-a", "2026-12-19T17:50:11Z"], "list header");
   eq(r.list.gym_routes.length, 12, "rows");
 });
 test("G16", "each gym route has exactly the stored keys: no setter, no flag, no 8a.nu wall id", () => {
@@ -99,13 +100,13 @@ refuse("G6", "a negative height", (d) => { d.routes[0].height = -1; }, "Row 1");
 refuse("G6", "a wall that is not a text", (d) => { d.routes[0].wall = 3; }, "Row 1");
 refuse("G6", "a set date that is not a date", (d) => { d.routes[0].set_at = "soon"; }, "Row 1");
 refuse("G6", "an end date that is not a date", (d) => { d.routes[0].expires_at = "2027-13-45T00:00:00Z"; }, "Row 1");
-refuse("G6", "an import date older than the stored list", () => undefined, "older", [{ gym: "nl-ivy-climbing-sittard", extracted_at: "2026-12-20T08:00:00Z" }]);
+refuse("G6", "an import date older than the stored list", () => undefined, "older", [{ gym: "nl-gym-a-city-a", extracted_at: "2026-12-20T08:00:00Z" }]);
 test("G6", "a newer stored list of another gym does not block the import", () => {
   if (!parse(fixture, [{ gym: "nl-other-gym", extracted_at: "2030-01-01T00:00:00Z" }]).ok) throw new Error("refused");
 });
 test("G6", "an import with the same date as the stored list, or a newer one, passes", () => {
-  if (!parse(fixture, [{ gym: "nl-ivy-climbing-sittard", extracted_at: "2026-12-19T17:50:11Z" }]).ok) throw new Error("same date refused");
-  if (!parse(fixture, [{ gym: "nl-ivy-climbing-sittard", extracted_at: "2026-11-01T00:00:00Z" }]).ok) throw new Error("newer refused");
+  if (!parse(fixture, [{ gym: "nl-gym-a-city-a", extracted_at: "2026-12-19T17:50:11Z" }]).ok) throw new Error("same date refused");
+  if (!parse(fixture, [{ gym: "nl-gym-a-city-a", extracted_at: "2026-11-01T00:00:00Z" }]).ok) throw new Error("newer refused");
 });
 
 // G6, F1: a wrong clock must not lock a gym. An import date more than one day after now is refused.
@@ -147,9 +148,9 @@ test("G16", "extracted_at is stored with whole seconds and Z, also when the text
 });
 test("G6", "an import with fractions of a second and the same second as the stored list passes", () => {
   const d = clone(); d.extracted_at = "2026-12-19T17:50:11.5Z";
-  if (!parse(d, [{ gym: "nl-ivy-climbing-sittard", extracted_at: "2026-12-19T17:50:11Z" }]).ok) throw new Error("refused");
+  if (!parse(d, [{ gym: "nl-gym-a-city-a", extracted_at: "2026-12-19T17:50:11Z" }]).ok) throw new Error("refused");
   d.extracted_at = "2026-12-19T17:50:10.9Z";
-  if (parse(d, [{ gym: "nl-ivy-climbing-sittard", extracted_at: "2026-12-19T17:50:11Z" }]).ok) throw new Error("an older second passed");
+  if (parse(d, [{ gym: "nl-gym-a-city-a", extracted_at: "2026-12-19T17:50:11Z" }]).ok) throw new Error("an older second passed");
 });
 
 // G6, F5: a date that does not exist is refused.
@@ -215,6 +216,12 @@ if (process.env.GYM_ROUTES_REAL) {
     console.log(`     real snapshot: ${count("rope")} ropes, ${count("boulder")} boulders, ${hidden} hidden on ${today}, stored size ${JSON.stringify(r.list).length} bytes`);
   });
 }
+
+// G27 (P1): the Track specs and scenarios (Today has T50) name no item of the real content data. The names are read from the data.
+test("G27", "the Track specs and scenarios name no gym, location, skill, drill, exercise, wall or route of the data", () => {
+  const hits = findHits(SPEC_FILES.track, trackNames());
+  if (hits.length) throw new Error(`${hits.length} hits: ${hits.join("; ")}`);
+});
 
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

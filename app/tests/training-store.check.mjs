@@ -35,7 +35,7 @@ const db = env.authenticatedContext("alice").firestore();
 const notes = () => Notes.noteStore(db, "alice");
 const routes = () => Routes.routeStore(db, "alice");
 const CREATED = "2026-12-14T10:00:00.000Z";
-const form = (over = {}) => ({ ...M.emptyNoteForm(), tags: ["FOOT-001"], text: "Heel hook", ...over });
+const form = (over = {}) => ({ ...M.emptyNoteForm(), tags: ["TEST-001"], text: "Note text A", ...over });
 const add = (s, date = D, hint = 1, over = {}) => s.add(date, hint, (id) => M.newNote(form(over), date, id, CREATED, []));
 const stored = async (id) => { const s = await getDoc(doc(db, `climbers/alice/notes/${id}`)); return s.exists() ? s.data() : null; };
 const seedNote = (id, over = {}) => env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), `climbers/alice/notes/${id}`), { ...M.newNote(form(), id.slice(0, 10), id, CREATED, []), ...over }));

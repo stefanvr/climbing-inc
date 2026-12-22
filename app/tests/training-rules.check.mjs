@@ -11,13 +11,13 @@ const env = await initializeTestEnvironment({
   firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
 });
 const note = (date, n = 1, over = {}) => ({
-  id: `${date}-app-${n}`, date, text: "Heel hook", tags: ["FOOT-001", "DRILL-004"], routes: [`${date}-app-1`], created: "2026-12-10T10:00:00.000Z",
+  id: `${date}-app-${n}`, date, text: "Note text A", tags: ["TEST-001", "TEST-104"], routes: [`${date}-app-1`], created: "2026-12-10T10:00:00.000Z",
   skill: null, origin: "app", chips: ["ex"], ...over,
 });
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async (ctx) => {
   await setDoc(doc(ctx.firestore(), "climbers/alice/notes/2026-12-10-app-1"), note("2026-12-10"));
-  await setDoc(doc(ctx.firestore(), "climbers/alice/notes/2026-12-10-auto-FOOT-001"), note("2026-12-10", 1, { id: "2026-12-10-auto-FOOT-001", origin: "auto", skill: "FOOT-001", chips: ["warmup"] }));
+  await setDoc(doc(ctx.firestore(), "climbers/alice/notes/2026-12-10-auto-TEST-001"), note("2026-12-10", 1, { id: "2026-12-10-auto-TEST-001", origin: "auto", skill: "TEST-001", chips: ["warmup"] }));
   await setDoc(doc(ctx.firestore(), "climbers/bob/notes/2026-12-10-app-1"), note("2026-12-10"));
 });
 
@@ -76,10 +76,10 @@ await refuse("a text of 5001 characters", `${D}-app-1`, note(D, 1, { text: "a".r
 await refuse("a text that is no text", `${D}-app-1`, note(D, 1, { text: 5 }));
 await refuse("a null text", `${D}-app-1`, note(D, 1, { text: null }));
 await refuse("17 tags", `${D}-app-1`, note(D, 1, { tags: Array.from({ length: 17 }, (_, i) => `T-${i}`) }));
-await refuse("a tag that is no text", `${D}-app-1`, note(D, 1, { tags: ["FOOT-001", 7] }));
+await refuse("a tag that is no text", `${D}-app-1`, note(D, 1, { tags: ["TEST-001", 7] }));
 await refuse("a tag of 21 characters", `${D}-app-1`, note(D, 1, { tags: ["a".repeat(21)] }));
 await refuse("an empty tag", `${D}-app-1`, note(D, 1, { tags: [""] }));
-await refuse("tags that is no list", `${D}-app-1`, note(D, 1, { tags: "FOOT-001" }));
+await refuse("tags that is no list", `${D}-app-1`, note(D, 1, { tags: "TEST-001" }));
 await refuse("16 tags of 40 characters", `${D}-app-1`, note(D, 1, { tags: Array.from({ length: 16 }, (_, i) => `${"t".repeat(38)}${String(i).padStart(2, "0")}`) }));
 await refuse("51 routes", `${D}-app-1`, note(D, 1, { routes: Array.from({ length: 51 }, (_, i) => `r${i}`) }));
 await refuse("routes that is no list", `${D}-app-1`, note(D, 1, { routes: "r" }));
@@ -94,12 +94,12 @@ await test("N16", "the rules pass the limits: 5000 characters, 16 tags of 20 cha
   await assertSucceeds(setDoc(mine(`${D}-app-1`), note(D, 1, { text: "a".repeat(5000), routes: Array.from({ length: 50 }, (_, i) => `${D}-app-${i + 1}`), chips: ["warmup", "ex"] })));
   await assertSucceeds(setDoc(mine(`${D}-app-2`), note(D, 2, { tags: Array.from({ length: 16 }, (_, i) => `${"t".repeat(18)}${String(i).padStart(2, "0")}`) })));
   await assertSucceeds(setDoc(mine(`${D}-app-3`), note(D, 3, { text: "", tags: [], routes: [], chips: [] })));
-  await assertSucceeds(setDoc(mine(`${D}-auto-FOOT-001`), note(D, 1, { id: `${D}-auto-FOOT-001`, origin: "auto", skill: "FOOT-001", text: "", chips: ["warmup"] })));
+  await assertSucceeds(setDoc(mine(`${D}-auto-TEST-001`), note(D, 1, { id: `${D}-auto-TEST-001`, origin: "auto", skill: "TEST-001", text: "", chips: ["warmup"] })));
 });
 await test("N16", "the rules refuse an update that changes the date, the origin, the skill or created, or adds a key, or breaks a value", async () => {
   await assertFails(setDoc(mine(`${D}-app-1`), note(D, 1, { date: "2026-12-15" })));
   await assertFails(setDoc(mine(`${D}-app-1`), note(D, 1, { origin: "auto" })));
-  await assertFails(setDoc(mine(`${D}-app-1`), note(D, 1, { skill: "FOOT-001" })));
+  await assertFails(setDoc(mine(`${D}-app-1`), note(D, 1, { skill: "TEST-001" })));
   await assertFails(setDoc(mine(`${D}-app-1`), note(D, 1, { created: "2026-12-11T10:00:00.000Z" })));
   await assertFails(updateDoc(mine(`${D}-app-1`), { extra2: "x" }));
   await assertFails(updateDoc(mine(`${D}-app-1`), { chips: ["kayak"] }));

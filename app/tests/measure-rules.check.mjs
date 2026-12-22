@@ -10,8 +10,8 @@ const env = await initializeTestEnvironment({
   projectId: "demo-climbing-inc",
   firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
 });
-const result = (over = {}) => ({ id: "push-ups", side: null, value: 13, step: "knee-push-ups", unit: "reps", ...over });
-const measure = (date, over = {}) => ({ date, note: "", results: [result(), result({ id: "weight", value: 91.6, step: null, unit: "kg" })], ...over });
+const result = (over = {}) => ({ id: "test-a", side: null, value: 13, step: "exercise-a", unit: "reps", ...over });
+const measure = (date, over = {}) => ({ date, note: "", results: [result(), result({ id: "test-e", value: 70.5, step: null, unit: "kg" })], ...over });
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async (ctx) => {
   await setDoc(doc(ctx.firestore(), "climbers/alice/measures/2026-12-14"), measure("2026-12-14"));
@@ -66,7 +66,7 @@ for (const k of ["date", "note", "results"]) { const r = measure(D); delete r[k]
 await refuse("a note that is no text", D, measure(D, { note: 5 }));
 await refuse("a null note", D, measure(D, { note: null }));
 await refuse("a note of 2001 characters", D, measure(D, { note: "a".repeat(2001) }));
-await refuse("results that is no list", D, measure(D, { results: "push-ups" }));
+await refuse("results that is no list", D, measure(D, { results: "test-a" }));
 await refuse("10 results", D, measure(D, { results: Array.from({ length: 10 }, () => result()) }));
 await refuse("a result that is no map", D, measure(D, { results: ["x"] }));
 await refuse("a result with an extra key", D, measure(D, { results: [result({ extra: 1 })] }));

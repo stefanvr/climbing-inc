@@ -13,6 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { realSession } from "./lib/real-session.mjs";
 
 const PORT = previewPort(4176);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -31,7 +32,8 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 const DAY = "2026-12-17", EARLIER = "2026-12-15";
-const GYM = "nl-ivy-climbing-sittard";
+const R = await realSession(); // the gym of the base location of the real Basecamp record, worked out from the data (the app bundles the real Catalog)
+const GYM = R.base.gym;
 
 const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
@@ -58,14 +60,14 @@ for (const script of ["seed-plan.mjs", "seed-basecamp.mjs"]) {
 }
 const uid = (await adminAuth.getUserByEmail("routes@example.com")).uid;
 // The gym route list of the gym of the base location: its walls give the wall chips.
-await adminDb.doc(`climbers/${uid}/gymRouteLists/${GYM}`).set({ source: "8a.nu", gym: GYM, extracted_at: "2026-12-10T10:00:00Z", gym_routes: ["Sharma", "20m", "Dak", "1450"].map((wall, i) => ({ id: i + 1, discipline: "rope", name: `R${i}`, grade: "6a", wall })) });
+await adminDb.doc(`climbers/${uid}/gymRouteLists/${GYM}`).set({ source: "8a.nu", gym: GYM, extracted_at: "2026-12-10T10:00:00Z", gym_routes: ["Wall C", "Wall 2", "Wall B", "Wall 10"].map((wall, i) => ({ id: i + 1, discipline: "rope", name: `R${i}`, grade: "6a", wall })) });
 const routeDoc = (id) => adminDb.doc(`climbers/${uid}/routes/${id}`);
 const stored = async (id) => { const s = await routeDoc(id).get(); return s.exists ? s.data() : null; };
 const num = (id) => Number(id.split("-app-")[1]);
 const all = async () => (await adminDb.collection(`climbers/${uid}/routes`).get()).docs.map((d) => d.id).sort((a, b) => num(a) - num(b));
 const seedRoute = (date, n, over = {}) => routeDoc(`${date}-app-${n}`).set({
   id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a", rope: "top_rope", result: "redpoint", repeat: false, tries: 1, name: null, wall: null,
-  colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: GYM, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null,
+  colour: null, colour2: null, comment: null, gym: R.gymName, gym_slug: GYM, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null,
   colour2_chip: null, drills: [], tags: {}, ...over,
 });
 let loads = 0;
@@ -96,24 +98,24 @@ await check("R1", "Routes shows below the session form: the heading, no routes, 
   await open(p);
   eq(await p.locator("#app .routes h2").innerText(), "Routes", "heading");
   eq(await p.locator("#r-list").innerText(), "No routes on this date.", "empty");
-  eq(await group("Wall").getByRole("button").allInnerTexts(), ["20m", "1450", "Dak", "Sharma"], "walls of the list, in name order");
+  eq(await group("Wall").getByRole("button").allInnerTexts(), ["Wall 2", "Wall 10", "Wall B", "Wall C"], "walls of the list, in name order");
   eq(await p.locator("#app .s-form legend").innerText(), "Climbing session", "the session form too");
   await shot("empty");
 });
 await check("R6", "Add stores one route with the shape of routes.md; it is still there after a reload; the session is not stored", async () => {
   await chip("Grade number", "6").click(); await chip("Grade letter", "a+").click(); await chip("Rope", "top-rope").click();
-  await chip("Result", "Flash").click(); await chip("Wall", "Sharma").click(); await chip("Hold colour", "green").click();
-  await p.locator("#r-name").fill("Series A");
+  await chip("Result", "Flash").click(); await chip("Wall", "Wall C").click(); await chip("Hold colour", "green").click();
+  await p.locator("#r-name").fill("Route A");
   await p.locator("#r-add").click();
   await p.getByText("Added.", { exact: true }).waitFor(T);
   eq(await stored(`${DAY}-app-1`), {
-    id: `${DAY}-app-1`, date: DAY, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: "Series A", wall: "Sharma",
-    colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: GYM, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {},
+    id: `${DAY}-app-1`, date: DAY, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: "Route A", wall: "Wall C",
+    colour: null, colour2: null, comment: null, gym: R.gymName, gym_slug: GYM, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {},
   }, "record");
   eq((await adminDb.collection(`climbers/${uid}/sessions`).get()).size, 0, "no session stored");
   await open(p);
   eq(await p.locator("#r-list .rtitle").allInnerTexts(), ["6a+ top-rope"], "after a reload");
-  eq(await p.locator("#r-list .rl2").innerText(), "Series A · Sharma · green", "second line");
+  eq(await p.locator("#r-list .rl2").innerText(), "Route A · Wall C · green", "second line");
 });
 await check("R8", "the next route takes the number after the highest, as a number: a route 9 and a route 10 stored by hand come before it", async () => {
   await seedRoute(DAY, 9, { grade: "5c" }); await seedRoute(DAY, 10, { grade: "7a", result: "attempt", rope: "lead", repeat: true });
@@ -138,7 +140,7 @@ await check("R12", "a change keeps the id, the gym and the fields that were not 
   await p.locator("#r-add").click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   const r = await stored(`${DAY}-app-1`);
-  eq([r.result, r.name, r.wall, r.colour, r.colour_chip, r.gym, r.gym_slug, r.extra], ["redpoint", "Series A", "Sharma", "#008000", "green", "IVY Climbing", GYM, { project: true, zlaggable_id: "z1" }], "record");
+  eq([r.result, r.name, r.wall, r.colour, r.colour_chip, r.gym, r.gym_slug, r.extra], ["redpoint", "Route A", "Wall C", "#008000", "green", R.gymName, GYM, { project: true, zlaggable_id: "z1" }], "record");
   eq(await all(), [1, 9, 10, 11].map((n) => `${DAY}-app-${n}`), "no new document");
 });
 await check("R14", "Delete removes the document after the server confirms; the other routes stay", async () => {

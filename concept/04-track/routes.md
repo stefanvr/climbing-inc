@@ -162,14 +162,14 @@ The form has the legend "Add route", and these fields in this order: Kind, Name
   not lock the date. Routes shows what it can read, shows the rest as empty, and writes
   one console error for the route. A change keeps the values that it cannot read.
 
-Example:
+Example (fixture items):
 
 ```
 climbers/{uid}/routes/2026-12-22-app-1
 { id: "2026-12-22-app-1", date: "2026-12-22", source: "app", source_id: null,
   kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false,
-  tries: 1, name: "Series A", wall: "Rondom het Raam", colour: null, colour2: null,
-  comment: null, gym: "IVY Climbing", gym_slug: "nl-ivy-climbing-sittard",
+  tries: 1, name: "Route A", wall: "Wall F", colour: null, colour2: null,
+  comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a",
   extra: { project: false, zlaggable_id: null }, wall_chip: null,
   colour_chip: "green", colour2_chip: null, drills: [], tags: {} }
 ```

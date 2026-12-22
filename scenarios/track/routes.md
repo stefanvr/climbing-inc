@@ -3,8 +3,9 @@
 Routes show the routes of one date in Session, below the session form
 (`concept/04-track/routes.md`). The scenarios are numbered R1 and up. The dates
 are fixed, and no check depends on the real date. A "route record" is
-`climbers/{uid}/routes/{id}`. The gym of the examples is "IVY Climbing"
-(`nl-ivy-climbing-sittard`), the base location of the Basecamp data.
+`climbers/{uid}/routes/{id}`. The checks name items of the fixtures of `app/tests/fixtures/`
+(architecture, P1). The gym of the examples is "Gym A" (`nl-gym-a-city-a`), the gym of the base
+location "Location A" of the Basecamp fixture. The real data passes the structure rules only.
 
 ## List and form
 
@@ -26,12 +27,12 @@ are fixed, and no check depends on the real date. A "route record" is
   letter a+ show the grade "6a+", number 4 alone "4", a letter alone nothing. When
   the climber presses "boulder", Rope does not show. Pressing "route" shows it
   again.
-- **R4** Given a gym route list of the gym with the walls "Sharma", "20m" and
-  "Dak" in some order. Then Wall shows three chips in name order, none pressed, and
+- **R4** Given a gym route list of the gym with the walls "Wall C", "Wall 2" and
+  "Wall B" in some order. Then Wall shows three chips in name order, none pressed, and
   a second press clears. Given a gym without a list, or a list without a wall.
   Then Wall is a text field. Given a stored route with a wall that no chip offers.
   When the climber loads it, then Wall shows one extra chip, pressed. A save keeps
-  the wall.
+  the wall. `locked`
 - **R5** Given the form. Then Hold colour has the chips yellow, blue, green, pink,
   white, purple, red, black, orange, grey and "More", in this order, whatever
   routes are stored. When the climber presses "More", then mint, pink/white,
@@ -43,11 +44,11 @@ are fixed, and no check depends on the real date. A "route record" is
 ## Add
 
 - **R6** Given the form with the number 6, the letter a+, rope top-rope, result
-  flash, the name " Series A ", the wall "Sharma", the colour green, and a
+  flash, the name " Route A ", the wall "Wall C", the colour green, and a
   comment. When the climber presses "Add", then one route record is stored with the
   fields and the example of `routes.md`: id `{date}-app-1`, `source` "app",
-  `source_id` null, grade "6a+", `rope` "top_rope", `name` "Series A", `wall`
-  "Sharma", `wall_chip` null, `colour_chip` "green", the hex colours null, `gym` and
+  `source_id` null, grade "6a+", `rope` "top_rope", `name` "Route A", `wall`
+  "Wall C", `wall_chip` null, `colour_chip` "green", the hex colours null, `gym` and
   `gym_slug` of the location that the session form shows (also before its Save),
   `extra` `{project: false, zlaggable_id: null}`, `drills` empty, `tags` empty. The
   status line says "Added.", the route shows last in the list, and the form returns

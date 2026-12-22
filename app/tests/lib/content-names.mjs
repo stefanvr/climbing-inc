@@ -65,6 +65,19 @@ export function planNames() {
   return names;
 }
 
+// The names of the Track area: the real gyms, locations, catalogs and walls, the names of the routes of the seed,
+// and the focus labels of the fitness rhythm (free text, so each one counts, however short).
+// A wall name is a proper name: it counts from MIN_NAME letters (a wall of digits only is no name). A route name follows the general rule, so a colour such as "White" is a common word.
+export function trackNames() {
+  const names = contentNames();
+  for (const [k, v] of planNames()) if (!names.has(k)) names.set(k, v);
+  const add = adder(names);
+  for (const f of ["routes", "routes-history"]) {
+    for (const r of json(`data/seed/track/${f}.json`)) { if (!/^\d+$/.test(r.wall ?? "")) add("wall", r.wall, true); add("route name", r.name); }
+  }
+  return names;
+}
+
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // The hits of the names in the given lines: [file:line, what].
 // A name may wrap to the next line of a paragraph, so each line is searched together with the start of the next line
@@ -90,6 +103,9 @@ export const SPEC_FILES = {
   basecamp: ["concept/02-basecamp.md", "scenarios/basecamp.md"],
   plan: ["concept/03-plan.md", "scenarios/plan.md"],
   today: ["concept/04-track/today.md", "scenarios/track/today.md"],
+  // The Track parts of 5c. Today has its own guard (T50); Menu holds G25, which is the Catalog guard.
+  track: ["concept/04-track/measure.md", "concept/04-track/session.md", "concept/04-track/routes.md", "concept/04-track/training.md", "concept/04-track/menu.md",
+    "scenarios/track/measure.md", "scenarios/track/session.md", "scenarios/track/routes.md", "scenarios/track/training.md", "scenarios/track/menu.md"],
 };
 // scenarios/track/menu.md holds the Catalog line G25 only.
 export const MENU_FILE = "scenarios/track/menu.md";

@@ -2,25 +2,26 @@
 
 Training shows the training notes of one date (`concept/04-track/training.md`). The
 scenarios are numbered N1 and up. The dates are fixed, and no check depends on the real
-date. A "note record" is `climbers/{uid}/notes/{id}`. The skills and drills are those of
-`data/catalog/training-catalog.json`: 6 skills and 10 drills. The first skill is "Silent feet"
-(FOOT-001). The first drill is "Warm-up silent feet" (DRILL-001).
+date. A "note record" is `climbers/{uid}/notes/{id}`. The checks name the skills and drills of the
+fixture `app/tests/fixtures/track/training-catalog.json` (architecture, P1): the skills "Skill A" to
+"Skill C" (TEST-001 to TEST-003) and the drills "Drill A" to "Drill E" (TEST-101 to TEST-105). The
+real catalog passes the structure rules only.
 
 ## Cards and form
 
 - **N1** Given Training on a date without a note and without a route. Then the date
   bar, the heading "Training notes", the line "No training notes on this date." and a
   form with the legend "Add training note" show. The form has, in this order, the groups
-  Skills, Drills, Routes, Drill chip and Text, and the button "Add". Skills has 6 chips in
-  catalog order and Drills has 10, none pressed. Routes shows "No routes on this date."
-  Drill chip has Warmup, Ex and None, with None pressed.
+  Skills, Drills, Routes, Drill chip and Text, and the button "Add". Skills has one chip for each
+  skill and Drills one for each drill, in catalog order, none pressed. Routes shows "No routes on this date."
+  Drill chip has Warmup, Ex and None, with None pressed. `locked`
 - **N2** Given a date later than the current date. Then Training shows the date bar and
   the line "Training notes can be logged on the current date or an earlier date." It shows
   no form and no card, reads nothing and stores nothing.
-- **N3** Given the form on a date with two routes, with FOOT-001 and DRILL-004 pressed, the
-  first route checked, the chip Ex pressed and the text " Heel hook ". When the climber
+- **N3** Given the form on a date with two routes, with TEST-001 and TEST-104 pressed, the
+  first route checked, the chip Ex pressed and the text " Note text A ". When the climber
   presses "Add", then one note record is stored with the fields and the example of
-  `training.md`: id `{date}-app-1`, text "Heel hook", tags ["FOOT-001", "DRILL-004"],
+  `training.md`: id `{date}-app-1`, text "Note text A", tags ["TEST-001", "TEST-104"],
   routes with the id of that route, `skill` null, `origin` "app" and chips ["ex"]. `created`
   is an ISO time. The status line says "Added.", the card shows last in the list,
   collapsed, and the form returns to its start. The focus stays on the button "Add". A

@@ -12,7 +12,7 @@ const env = await initializeTestEnvironment({
   firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
 });
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
-const session = (date, over = {}) => ({ date, location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: null, symptoms: { ...SYM }, note: "ok", ...over });
+const session = (date, over = {}) => ({ date, location: "location-a", gym_slug: "nl-gym-a-city-a", focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: null, symptoms: { ...SYM }, note: "ok", ...over });
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async (ctx) => {
   await setDoc(doc(ctx.firestore(), "climbers/alice/sessions/2026-12-10"), session("2026-12-10"));
@@ -36,10 +36,10 @@ await test("S17", "an account reads and lists its own sessions", async () => {
 });
 await test("S17", "an account creates a session of the past and replaces it", async () => {
   await assertSucceeds(setDoc(mine("2026-12-11"), session("2026-12-11")));
-  await assertSucceeds(setDoc(mine("2026-12-11"), session("2026-12-11", { focus: null, intensity: null, additions: [], feel: null, note: null, location: null, gym_slug: "nl-apex-boulders-groningen" })));
+  await assertSucceeds(setDoc(mine("2026-12-11"), session("2026-12-11", { focus: null, intensity: null, additions: [], feel: null, note: null, location: null, gym_slug: "nl-gym-b-city-b" })));
   await assertSucceeds(setDoc(mine("2020-02-29"), session("2020-02-29")));
   const s = (await getDoc(mine("2026-12-11"))).data();
-  if (s.focus !== null || s.gym_slug !== "nl-apex-boulders-groningen") throw new Error("not replaced");
+  if (s.focus !== null || s.gym_slug !== "nl-gym-b-city-b") throw new Error("not replaced");
 });
 await test("S17", "an account cannot read, list or write the session of another account", async () => {
   await assertFails(getDoc(doc(alice, "climbers/bob/sessions/2026-12-10")));

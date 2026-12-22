@@ -12,7 +12,7 @@ const env = await initializeTestEnvironment({
 });
 const route = (date, n = 1, over = {}) => ({
   id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1,
-  name: "Series A", wall: "Sharma", colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: "nl-ivy-climbing-sittard",
+  name: "Route A", wall: "Wall C", colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a",
   extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {}, ...over,
 });
 await env.clearFirestore();

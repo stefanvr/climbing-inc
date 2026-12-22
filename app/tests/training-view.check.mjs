@@ -8,9 +8,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { trackTraining } from "./lib/track-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const catalog = JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
+const catalog = trackTraining();
 const SHOTS = process.env.TRAINING_SHOTS;
 const NOW = "2026-12-22";
 const T = { timeout: 5000 };
@@ -37,7 +38,7 @@ const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 const browser = await launchOffline(chromium);
 const route = (date, n, over = {}) => ({
   id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
-  colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: "nl-ivy-climbing-sittard", extra: { project: false, zlaggable_id: null }, wall_chip: null,
+  colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a", extra: { project: false, zlaggable_id: null }, wall_chip: null,
   colour_chip: null, colour2_chip: null, drills: [], tags: {}, ...over,
 });
 const note = (date, n, over = {}) => ({
@@ -136,9 +137,9 @@ await check("N1", "the date bar, the heading, the empty line and the form with t
   eq(await p.locator("#n-empty").innerText(), "No training notes on this date.", "empty line");
   eq(await form(p).locator("legend").innerText(), "Add training note", "legend");
   eq(await form(p).locator(".field > .lab, .field > label").allInnerTexts(), ["Skills", "Drills", "Routes", "Drill chip", "Text"], "groups in order");
-  eq(await group(form(p), "Skills").getByRole("button").allInnerTexts(), SK, "6 skills in catalog order");
-  eq(await group(form(p), "Drills").getByRole("button").allInnerTexts(), DR, "10 drills in catalog order");
-  eq(SK[0] + "|" + DR[0], "Silent feet|Warm-up silent feet", "the first of each");
+  eq(await group(form(p), "Skills").getByRole("button").allInnerTexts(), SK, "the skills in catalog order");
+  eq(await group(form(p), "Drills").getByRole("button").allInnerTexts(), DR, "the drills in catalog order");
+  eq(SK[0] + "|" + DR[0], "Skill A|Drill A", "the first of each");
   eq([await pressed(form(p), "Skills"), await pressed(form(p), "Drills")], [[], []], "none pressed");
   eq(await group(form(p), "Drill chip").getByRole("button").allInnerTexts(), ["Warmup", "Ex", "None"], "drill chips");
   eq(await pressed(form(p), "Drill chip"), ["None"], "None is pressed");
@@ -171,17 +172,17 @@ await check("N3", "Add stores the record of training.md; Added.; the card shows 
   const { p, context } = await view({ routes: [route(NOW, 1), route(NOW, 2, { grade: "5c", name: "Second" })] });
   await ready(p);
   eq(await form(p).locator(".nroutepick li").count(), 2, "two route checkboxes");
-  await chip(form(p), "Skills", "Silent feet").click();
+  await chip(form(p), "Skills", "Skill A").click();
   await chip(form(p), "Drills", DR[3]).click();
   await form(p).locator('input[type="checkbox"]').first().check();
   await chip(form(p), "Drill chip", "Ex").click();
-  await p.locator("#n-text").fill(" Heel hook ");
+  await p.locator("#n-text").fill(" Note text A ");
   eq(await form(p).locator(".s-unsaved").innerText(), "Not saved yet.", "the form says so");
   await addBtn(p).click();
   await p.getByText("Added.", { exact: true }).waitFor(T);
   const r = await nstored(p, `${NOW}-app-1`);
   const created = r.created; delete r.created;
-  eq(r, { id: `${NOW}-app-1`, date: NOW, text: "Heel hook", tags: ["FOOT-001", "DRILL-004"], routes: [`${NOW}-app-1`], skill: null, origin: "app", chips: ["ex"] }, "the record");
+  eq(r, { id: `${NOW}-app-1`, date: NOW, text: "Note text A", tags: ["TEST-001", "TEST-104"], routes: [`${NOW}-app-1`], skill: null, origin: "app", chips: ["ex"] }, "the record");
   eq(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(created), true, "created is an ISO time");
   eq(await status(p), "Added.", "status");
   eq(await p.locator("#n-status").evaluate((s) => s.className), "good", "good style");
@@ -201,20 +202,20 @@ await check("N3", "Add stores the record of training.md; Added.; the card shows 
 });
 await check("N4", "a collapsed card shows the title, the tags, the mark, the route line and the text; Edit is 44 px and covers nothing; a tag that the catalog lacks shows its id; the order is the order of created", async () => {
   const notes = [
-    note(NOW, 1, { text: "Heel hook", tags: ["FOOT-001", "DRILL-004", "ZZZ-9"], routes: [`${NOW}-app-1`, `${NOW}-app-9`], chips: ["warmup"], created: `${NOW}T11:00:00.000Z` }),
-    note(NOW, 2, { tags: ["MOV-003"], created: `${NOW}T09:00:00.000Z` }),
+    note(NOW, 1, { text: "Note text A", tags: ["TEST-001", "TEST-104", "ZZZ-9"], routes: [`${NOW}-app-1`, `${NOW}-app-9`], chips: ["warmup"], created: `${NOW}T11:00:00.000Z` }),
+    note(NOW, 2, { tags: ["TEST-003"], created: `${NOW}T09:00:00.000Z` }),
   ];
   for (const width of [375, 1200]) {
-    const { p, context } = await view({ notes, routes: [route(NOW, 1, { name: "Series A" })], width });
+    const { p, context } = await view({ notes, routes: [route(NOW, 1, { name: "Route A" })], width });
     await ready(p);
     eq(await cardIds(p), [`${NOW}-app-2`, `${NOW}-app-1`], "order of created");
     const c = cardOf(p, `${NOW}-app-1`);
     eq(await c.locator("h3").innerText(), "Training note", "title");
-    eq(await c.locator(".ntag").allInnerTexts(), ["Silent feet", "Eyes-on-feet warm-up", "ZZZ-9"], "tags, the id for a tag that the catalog lacks");
+    eq(await c.locator(".ntag").allInnerTexts(), ["Skill A", "Drill D", "ZZZ-9"], "tags, the id for a tag that the catalog lacks");
     eq(await c.locator(".nchip").allInnerTexts(), ["Warmup"], "mark");
     eq(await c.locator(".nroutes li").count(), 1, "the route that exists shows, the one that is gone shows nothing");
     eq(await c.locator(".nroutes .rtitle").innerText(), "6a+ top-rope", "route line");
-    eq(await c.locator(".ntext").innerText(), "Heel hook", "text");
+    eq(await c.locator(".ntext").innerText(), "Note text A", "text");
     eq([await c.locator("textarea, input, .nsave, .ndel").count(), await c.locator("button").count()], [0, 1], "only the Edit button");
     eq(await cardOf(p, `${NOW}-app-2`).locator(".ntext").count(), 0, "a note without text shows no text");
     const box = await c.locator(".nedit").boundingBox();
@@ -232,13 +233,13 @@ await check("N4", "a collapsed card shows the title, the tags, the mark, the rou
   }
 });
 await check("N5", "Edit opens the editor with the stored values and the focus on the Text box; another card can be open; Cancel keeps the note; Save writes the changes, keeps id and created, collapses and focuses Edit", async () => {
-  const notes = [note(NOW, 1, { text: "Heel hook", tags: ["FOOT-001", "DRILL-004"], routes: [`${NOW}-app-1`], chips: ["warmup"] }), note(NOW, 2, { text: "Other" })];
+  const notes = [note(NOW, 1, { text: "Note text A", tags: ["TEST-001", "TEST-104"], routes: [`${NOW}-app-1`], chips: ["warmup"] }), note(NOW, 2, { text: "Other" })];
   const { p, context } = await view({ notes, routes: [route(NOW, 1), route(NOW, 2, { grade: "5c" })] });
   await ready(p);
   const c = cardOf(p, `${NOW}-app-1`), c2 = cardOf(p, `${NOW}-app-2`);
   await c.locator(".nedit").click();
   eq(await c.getAttribute("data-state"), "open", "open");
-  eq([await pressed(c, "Skills"), await pressed(c, "Drills"), await pressed(c, "Drill chip"), await c.locator("textarea").inputValue(), await c.locator("input:checked").count()], [["Silent feet"], [DR[3]], ["Warmup"], "Heel hook", 1], "stored values");
+  eq([await pressed(c, "Skills"), await pressed(c, "Drills"), await pressed(c, "Drill chip"), await c.locator("textarea").inputValue(), await c.locator("input:checked").count()], [["Skill A"], [DR[3]], ["Warmup"], "Note text A", 1], "stored values");
   eq(await c.locator("button.nsave, button.ncancel, button.ndel").allInnerTexts(), ["Save", "Cancel", "Delete"], "the buttons");
   eq(await p.evaluate(() => document.activeElement?.tagName + "|" + document.activeElement?.closest("article")?.dataset.id), `TEXTAREA|${NOW}-app-1`, "focus on the Text box");
   await c2.locator(".nedit").click();
@@ -247,9 +248,9 @@ await check("N5", "Edit opens the editor with the stored values and the focus on
   eq(await focusedInfo(p), `ghost nedit|${NOW}-app-2`, "Cancel: the focus is on Edit");
   await c.locator("textarea").fill("changed");
   await c.locator(".ncancel").click();
-  eq([await c.getAttribute("data-state"), (await nstored(p, `${NOW}-app-1`)).text, await c.locator(".ntext").innerText()], ["collapsed", "Heel hook", "Heel hook"], "Cancel keeps the note");
+  eq([await c.getAttribute("data-state"), (await nstored(p, `${NOW}-app-1`)).text, await c.locator(".ntext").innerText()], ["collapsed", "Note text A", "Note text A"], "Cancel keeps the note");
   await c.locator(".nedit").click();
-  await chip(c, "Skills", "Silent feet").click();
+  await chip(c, "Skills", "Skill A").click();
   await chip(c, "Skills", SK[1]).click();
   await chip(c, "Drills", DR[3]).click();
   await chip(c, "Drills", DR[0]).click();
@@ -257,26 +258,26 @@ await check("N5", "Edit opens the editor with the stored values and the focus on
   await c.locator('input[type="checkbox"]').nth(1).check();
   await chip(c, "Drill chip", "Warmup").click(); // no change: the note had Warmup; a press on Warmup keeps it
   await chip(c, "Drill chip", "Ex").click();
-  await c.locator("textarea").fill("Heel hook, better");
+  await c.locator("textarea").fill("Note text B");
   eq(await c.locator(".s-unsaved").innerText(), "Not saved yet.", "the card says so");
   await c.locator(".nsave").click();
-  await p.waitForFunction(() => document.querySelector('#n-list article[data-state="collapsed"] .ntext')?.textContent === "Heel hook, better", null, T);
+  await p.waitForFunction(() => document.querySelector('#n-list article[data-state="collapsed"] .ntext')?.textContent === "Note text B", null, T);
   const s = await nstored(p, `${NOW}-app-1`);
-  eq([s.id, s.date, s.created, s.origin, s.skill, s.text, s.tags, s.routes, s.chips], [`${NOW}-app-1`, NOW, `${NOW}T10:01:00.000Z`, "app", null, "Heel hook, better", ["FOOT-002", "DRILL-001"], [`${NOW}-app-2`], ["ex"]], "the record");
+  eq([s.id, s.date, s.created, s.origin, s.skill, s.text, s.tags, s.routes, s.chips], [`${NOW}-app-1`, NOW, `${NOW}T10:01:00.000Z`, "app", null, "Note text B", ["TEST-002", "TEST-101"], [`${NOW}-app-2`], ["ex"]], "the record");
   eq(await c.getAttribute("data-state"), "collapsed", "collapsed");
-  eq(await c.locator(".ntag").allInnerTexts(), ["Watch your feet", "Warm-up silent feet"], "the card shows them");
+  eq(await c.locator(".ntag").allInnerTexts(), ["Skill B", "Drill A"], "the card shows them");
   eq(await focusedInfo(p), `ghost nedit|${NOW}-app-1`, "Save: the focus is on Edit");
   eq(await p.evaluate(() => window.__drafts.size), 0, "no input kept");
   await context.close();
 });
 await check("N6", "a change keeps what the climber did not touch: a text with a trailing space, a chip list of two, an unknown tag (one extra chip) and drops a route that is gone", async () => {
-  const notes = [note(NOW, 1, { text: "Keep  ", tags: ["FOOT-001", "ZZZ-9"], routes: [`${NOW}-app-1`, `${NOW}-app-7`], chips: ["warmup", "ex"] })];
+  const notes = [note(NOW, 1, { text: "Keep  ", tags: ["TEST-001", "ZZZ-9"], routes: [`${NOW}-app-1`, `${NOW}-app-7`], chips: ["warmup", "ex"] })];
   const { p, context } = await view({ notes, routes: [route(NOW, 1)] });
   await ready(p);
   const c = cardOf(p, `${NOW}-app-1`);
   await c.locator(".nedit").click();
   eq(await group(c, "Skills").getByRole("button").allInnerTexts(), [...SK, "ZZZ-9"], "one extra chip");
-  eq(await pressed(c, "Skills"), ["Silent feet", "ZZZ-9"], "pressed");
+  eq(await pressed(c, "Skills"), ["Skill A", "ZZZ-9"], "pressed");
   eq(await c.locator("input:checked").count(), 1, "the route that is gone has no checkbox");
   await chip(c, "Drills", DR[0]).click();
   await chip(c, "Drills", DR[0]).click();
@@ -284,9 +285,9 @@ await check("N6", "a change keeps what the climber did not touch: a text with a 
   await c.locator(".nsave").click();
   await p.waitForFunction(() => document.querySelector('#n-list article[data-state="collapsed"]'), null, T);
   const s = await nstored(p, `${NOW}-app-1`);
-  eq([s.text, s.tags, s.chips, s.routes], ["Keep  ", ["FOOT-001", "ZZZ-9"], ["warmup", "ex"], [`${NOW}-app-1`]], "text, tags and chips as stored; the dead route dropped");
+  eq([s.text, s.tags, s.chips, s.routes], ["Keep  ", ["TEST-001", "ZZZ-9"], ["warmup", "ex"], [`${NOW}-app-1`]], "text, tags and chips as stored; the dead route dropped");
   await c.locator(".nedit").click();
-  await chip(c, "Skills", "Silent feet").click();
+  await chip(c, "Skills", "Skill A").click();
   await c.locator(".nsave").click();
   await p.waitForFunction(() => document.querySelector('#n-list article[data-state="collapsed"]'), null, T);
   const t = await nstored(p, `${NOW}-app-1`);
@@ -357,7 +358,7 @@ await check("N8", "an empty note says what is missing; the text limit is 5000 ch
 await check("N9", "a failed add shows its message at the button, in the view at 375 px, with the alert empty; the input stays; nothing is stored later; the next press works; a failed save in a card shows in the card", async () => {
   const { p, context } = await view({ notes: [note(NOW, 1, { text: "x" })], height: 520 });
   await ready(p);
-  await chip(form(p), "Skills", "Silent feet").click();
+  await chip(form(p), "Skills", "Skill A").click();
   await p.locator("#n-text").fill("Typed");
   await p.evaluate(() => { window.__nfail.add = "unavailable"; document.getElementById("n-add").scrollIntoView({ block: "end", behavior: "instant" }); }); // the button at the bottom edge: the message grows the line
   await addBtn(p).click();
@@ -366,7 +367,7 @@ await check("N9", "a failed add shows its message at the button, in the view at 
   eq(await p.locator("#n-status").evaluate((s) => s.className), "err", "error style");
   eq(await inViewSoon(p, "#n-status"), true, "the message is in the view");
   eq(await alertText(p), "", "the alert is empty");
-  eq([await p.locator("#n-text").inputValue(), await pressed(form(p), "Skills")], ["Typed", ["Silent feet"]], "the input stays");
+  eq([await p.locator("#n-text").inputValue(), await pressed(form(p), "Skills")], ["Typed", ["Skill A"]], "the input stays");
   await shot(p, "training-notes-failed-light.png");
   await p.evaluate(() => { window.__nfail.add = "internal"; });
   await addBtn(p).click();
@@ -474,10 +475,10 @@ await check("N11", "a failed read shows the line in the alert and in place of th
   await w.context.close();
 });
 await check("N12", "input stays by date: after a step, after leaving the view, after a render; Not saved yet.; a restored change compares against its start; a deleted note drops its input; a good save clears it", async () => {
-  const notes = [note(NOW, 1, { text: "Heel", tags: ["FOOT-001"], chips: ["warmup"] })];
+  const notes = [note(NOW, 1, { text: "Note text C", tags: ["TEST-001"], chips: ["warmup"] })];
   const { p, context } = await view({ notes, routes: [route(NOW, 1)] });
   await ready(p);
-  await chip(form(p), "Skills", "Silent feet").click();
+  await chip(form(p), "Skills", "Skill A").click();
   await p.locator("#n-text").fill("Draft add");
   const c = cardOf(p, `${NOW}-app-1`);
   await c.locator(".nedit").click();
@@ -488,7 +489,7 @@ await check("N12", "input stays by date: after a step, after leaving the view, a
   eq(await form(p).locator(".s-unsaved").innerText(), "", "another date: a clean form");
   await p.getByRole("button", { name: "Next day" }).click();
   await settled(p, "ready");
-  eq([await p.locator("#n-text").inputValue(), await pressed(form(p), "Skills"), await form(p).locator(".s-unsaved").innerText()], ["Draft add", ["Silent feet"], "Not saved yet."], "the add form after a step");
+  eq([await p.locator("#n-text").inputValue(), await pressed(form(p), "Skills"), await form(p).locator(".s-unsaved").innerText()], ["Draft add", ["Skill A"], "Not saved yet."], "the add form after a step");
   eq([await c.getAttribute("data-state"), await c.locator("textarea").inputValue(), await pressed(c, "Drill chip"), await c.locator(".s-unsaved").innerText()], ["open", "Draft card", ["Ex"], "Not saved yet."], "the card after a step");
   // leave the view and come back
   await p.evaluate(() => { window.__leave(); window.__show(); });
@@ -498,16 +499,16 @@ await check("N12", "input stays by date: after a step, after leaving the view, a
   const same = await p.evaluate(() => { const a = window.__inst; window.__show(); return a === window.__inst; });
   eq(same, true, "the same instance");
   // another device changed the chips and the text meanwhile: the climber's save of the chip keeps what they did not touch
-  await p.evaluate(() => { window.__ndb[`${window.__now}-app-1`].text = "Other device"; window.__ndb[`${window.__now}-app-1`].tags = ["MOV-003"]; });
+  await p.evaluate(() => { window.__ndb[`${window.__now}-app-1`].text = "Other device"; window.__ndb[`${window.__now}-app-1`].tags = ["TEST-003"]; });
   await p.evaluate(() => { window.__leave(); window.__show(); });
   await ready(p);
   const c2 = cardOf(p, `${NOW}-app-1`);
   eq(await c2.locator("textarea").inputValue(), "Draft card", "the restored text");
-  await c2.locator("textarea").fill("Heel"); // back to the start text: the climber touches the chip only
+  await c2.locator("textarea").fill("Note text C"); // back to the start text: the climber touches the chip only
   await c2.locator(".nsave").click();
   await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].chips[0] === "ex", null, T);
   const s = await nstored(p, `${NOW}-app-1`);
-  eq([s.chips, s.text, s.tags], [["ex"], "Other device", ["MOV-003"]], "the field that the other device changed stays: the restored change compares against its own start");
+  eq([s.chips, s.text, s.tags], [["ex"], "Other device", ["TEST-003"]], "the field that the other device changed stays: the restored change compares against its own start");
   eq([await c2.getAttribute("data-state"), await p.evaluate(() => window.__drafts.get(window.__now)?.cards.size ?? 0)], ["collapsed", 0], "a good save clears the input of the card");
   // a good add clears the add input
   await addBtn(p).click();
@@ -563,12 +564,12 @@ await check("N13", "a save that fails after the climber stepped away shows in th
   await l.context.close();
 });
 await check("N14", "a stored note that the app never writes shows what can be read, never undefined, one console error each; the other notes and the form work; a change keeps the unreadable value", async () => {
-  const bad = { ...note(NOW, 1), text: 5, chips: ["kayak", "ex"], tags: ["FOOT-001", 7], routes: "r", created: `${NOW}T08:00:00.000Z` };
+  const bad = { ...note(NOW, 1), text: 5, chips: ["kayak", "ex"], tags: ["TEST-001", 7], routes: "r", created: `${NOW}T08:00:00.000Z` };
   delete bad.skill;
   const { p, context } = await view({ notes: [bad, note(NOW, 2, { text: "Fine" })] });
   await ready(p);
   eq(await cardIds(p), [`${NOW}-app-1`, `${NOW}-app-2`], "both show");
-  eq(await cardOf(p, `${NOW}-app-1`).locator(".ntag").allInnerTexts(), ["Silent feet"], "what can be read");
+  eq(await cardOf(p, `${NOW}-app-1`).locator(".ntag").allInnerTexts(), ["Skill A"], "what can be read");
   eq((await p.locator("#app").innerText()).includes("undefined"), false, "no undefined");
   eq(p.errors.length, 1, "one console error");
   await cardOf(p, `${NOW}-app-1`).locator(".nedit").click();
@@ -576,12 +577,12 @@ await check("N14", "a stored note that the app never writes shows what can be re
   await cardOf(p, `${NOW}-app-1`).locator(".nsave").click();
   await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].chips?.[0] === "warmup", null, T);
   const s = await nstored(p, `${NOW}-app-1`);
-  eq([s.text, s.tags, s.routes, s.chips], [5, ["FOOT-001", 7], "r", ["warmup"]], "unreadable values stay");
+  eq([s.text, s.tags, s.routes, s.chips], [5, ["TEST-001", 7], "r", ["warmup"]], "unreadable values stay");
   await p.locator("#n-text").fill("Works");
   await addBtn(p).click();
   await p.getByText("Added.", { exact: true }).waitFor(T);
   await context.close();
-  const n = await view({ notes: [{ ...note(NOW, 1), origin: "auto", skill: "FOOT-001" }, { ...note(NOW, 2), origin: "kayak" }, "text"] });
+  const n = await view({ notes: [{ ...note(NOW, 1), origin: "auto", skill: "TEST-001" }, { ...note(NOW, 2), origin: "kayak" }, "text"] });
   await ready(n.p);
   eq(await cardIds(n.p), [], "an automatic note and a stored value that is no note do not show");
   await n.context.close();
@@ -589,10 +590,10 @@ await check("N14", "a stored note that the app never writes shows what can be re
 for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
   await check("N18", `at ${width} px, ${scheme}: no horizontal scroll, controls at least 44 px, every control inside its card, groups with names`, async () => {
     const notes = [
-      note(NOW, 1, { text: "A long text for a note that wraps over several lines in the card ".repeat(4), tags: ["FOOT-001", "DRILL-004", "FOOT-002", "ZZZ-LONG-TAG-9"], routes: [`${NOW}-app-1`, `${NOW}-app-2`], chips: ["warmup", "ex"] }),
-      note(NOW, 2, { text: "Short" }), note(NOW, 3, { tags: ["MOV-003"], routes: [`${NOW}-app-3`] }),
+      note(NOW, 1, { text: "A long text for a note that wraps over several lines in the card ".repeat(4), tags: ["TEST-001", "TEST-104", "TEST-002", "ZZZ-LONG-TAG-9"], routes: [`${NOW}-app-1`, `${NOW}-app-2`], chips: ["warmup", "ex"] }),
+      note(NOW, 2, { text: "Short" }), note(NOW, 3, { tags: ["TEST-003"], routes: [`${NOW}-app-3`] }),
     ];
-    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Rondom het Raam", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "attempt", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
+    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Wall F", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "attempt", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
     const { p, context } = await view({ width, notes, routes, opts: { colorScheme: scheme } });
     await ready(p);
     await cardOf(p, `${NOW}-app-1`).locator(".nedit").click();
@@ -627,11 +628,11 @@ for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
 await check("N18", "the groups work by keyboard: Tab reaches a chip, Enter and Space press it, the focus stays on it", async () => {
   const { p, context } = await view();
   await ready(p);
-  await chip(form(p), "Skills", "Silent feet").focus();
+  await chip(form(p), "Skills", "Skill A").focus();
   await p.keyboard.press("Enter");
-  eq(await pressed(form(p), "Skills"), ["Silent feet"], "Enter");
+  eq(await pressed(form(p), "Skills"), ["Skill A"], "Enter");
   await p.keyboard.press("Tab"); await p.keyboard.press("Space");
-  eq(await pressed(form(p), "Skills"), ["Silent feet", SK[1]], "Tab, then Space");
+  eq(await pressed(form(p), "Skills"), ["Skill A", SK[1]], "Tab, then Space");
   eq(await p.evaluate(() => document.activeElement?.textContent), SK[1], "the focus stays on the chip");
   await context.close();
 });

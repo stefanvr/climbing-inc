@@ -134,11 +134,11 @@ Drills, Routes, Drill chip, and Text, then the button "Add" with a status line.
   `origin`, `skill` and `created`. The rules cannot read the catalog: the app checks that
   each tag is an id of the catalog and that each route exists.
 
-Example:
+Example (fixture items):
 
 ```
 climbers/{uid}/notes/2026-12-22-app-1
-{ id: "2026-12-22-app-1", date: "2026-12-22", text: "Heel hook", tags: ["FOOT-001", "DRILL-004"],
+{ id: "2026-12-22-app-1", date: "2026-12-22", text: "Note text A", tags: ["TEST-001", "TEST-104"],
   routes: ["2026-12-22-app-1"], created: "2026-12-22T18:30:12.345Z", skill: null, origin: "app",
   chips: ["ex"] }
 ```

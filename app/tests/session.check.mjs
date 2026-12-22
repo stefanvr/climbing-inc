@@ -14,6 +14,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { realSession } from "./lib/real-session.mjs";
 
 const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -31,7 +32,8 @@ const check = async (id, msg, fn) => {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
-const DAY = "2026-12-17", EARLIER = "2026-12-15"; // a Thursday and a Tuesday of week A: technique and endurance
+const DAY = "2026-12-17", EARLIER = "2026-12-15"; // a Thursday and a Tuesday of week A
+const R = await realSession(); // the defaults of the real plan and Basecamp, worked out from the data (the app bundles the real Catalog)
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 
 const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
@@ -86,8 +88,8 @@ await check("S1", "Session shows the heading, the date bar and the form with the
   eq(await p.locator("h1").innerText(), "Session", "heading");
   eq(await dateText(p), "Thu 17 Dec 2026", "date");
   eq(await p.locator("#app .s-form legend").innerText(), "Climbing session", "legend");
-  eq(await pressed(p, "Focus"), ["technique"], "focus");
-  eq(await pressed(p, "Location"), ["IVY Climbing"], "location");
+  eq(await pressed(p, "Focus"), [R.form(DAY).focus], "focus");
+  eq(await pressed(p, "Location"), [R.locationName], "location");
   await marked(p, "Session").waitFor(T);
   eq(await p.getByRole("navigation").locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Menu", "Session", "Training"], "views");
   await shot("empty");
@@ -105,7 +107,7 @@ await check("S7", "Save stores the session; after a reload the stored values sho
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   await until(async () => !!(await stored(DAY)), "the session is stored");
-  eq(await stored(DAY), { date: DAY, location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: null, symptoms: { ...SYM, fingers: "mild" }, note: "Felt light." }, "record");
+  eq(await stored(DAY), { date: DAY, location: R.base.location, gym_slug: R.base.gym, focus: R.form(DAY).focus, intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: null, symptoms: { ...SYM, fingers: "mild" }, note: "Felt light." }, "record");
   eq((await adminDb.collection(`climbers/${uid}/sessions`).get()).docs.map((d) => d.id), [DAY], "one document for the date");
   await open(p);
   eq([await pressed(p, "Intensity"), await pressed(p, "Additions"), await pressed(p, "Fingers"), await p.getByLabel("Note (optional)").inputValue()], [["easy"], ["lead"], ["mild"], "Felt light."], "after a reload");
@@ -119,23 +121,23 @@ await check("S8", "a new save replaces the session as a whole; a cleared value s
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   await until(async () => (await stored(DAY))?.note === null, "replaced");
-  eq(await stored(DAY), { date: DAY, location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "technique", intensity: null, additions: ["bouldering"], feel: null, lead_confidence: null, symptoms: { ...SYM, fingers: "mild" }, note: null }, "record");
+  eq(await stored(DAY), { date: DAY, location: R.base.location, gym_slug: R.base.gym, focus: R.form(DAY).focus, intensity: null, additions: ["bouldering"], feel: null, lead_confidence: null, symptoms: { ...SYM, fingers: "mild" }, note: null }, "record");
   await open(p);
   eq([await pressed(p, "Intensity"), await pressed(p, "Additions")], [[], ["bouldering"]], "after a reload");
 });
 await check("S3", "a session at another gym stores the slug; the next form lists that gym under Visited gyms", async () => {
   await open(p, EARLIER);
-  eq(await pressed(p, "Focus"), ["endurance"], "focus of week A");
-  await p.getByLabel("Other gym").selectOption("nl-apex-boulders-groningen");
+  eq(await pressed(p, "Focus"), [R.form(EARLIER).focus], "focus of week A");
+  await p.getByLabel("Other gym").selectOption(R.other.slug);
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   await until(async () => !!(await stored(EARLIER)), "stored");
   const s = await stored(EARLIER);
-  eq([s.location, s.gym_slug], [null, "nl-apex-boulders-groningen"], "gym");
+  eq([s.location, s.gym_slug], [null, R.other.slug], "gym");
   await open(p, DAY);
-  eq(await p.getByLabel("Other gym").locator("optgroup").evaluateAll((l) => l.map((o) => [o.label, o.children.length ? o.children[0].textContent : null])), [["Visited gyms", "Apex Boulders"], ["More gyms", "Arendse Health Club"]], "groups");
+  eq(await p.getByLabel("Other gym").locator("optgroup").evaluateAll((l) => l.map((o) => [o.label, o.children.length ? o.children[0].textContent : null])), [["Visited gyms", R.firstVisited], ["More gyms", R.firstMore]], "groups");
   await open(p, EARLIER);
-  eq(await p.getByLabel("Other gym").inputValue(), "nl-apex-boulders-groningen", "the stored gym");
+  eq(await p.getByLabel("Other gym").inputValue(), R.other.slug, "the stored gym");
   eq(await pressed(p, "Location"), [], "no chip");
 });
 await check("S12", "a later date shows no form and one line, and nothing is written; the date before shows the form", async () => {

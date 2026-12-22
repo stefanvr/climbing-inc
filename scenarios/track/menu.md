@@ -74,7 +74,7 @@
   it, one wall at a time; a tap on the pressed chip releases it. `PROVISIONAL:
   the wall chips behave like the Wall chips of the route log.` The wall chips
   wrap to more lines. At 375 px and at 320 px the filters do not overflow and
-  the longest wall names of IVY ("Instructiewand", "Bouldering Wall") fit. With
+  the longest wall names of the list fit. With
   the real list at 375 x 740 px, below the bar, at least two gym routes show
   without a scroll. When the climber chooses Ropes or Boulders, a wall, or a
   maximum grade, then the list shows the gym routes that fit all three. The
@@ -129,3 +129,13 @@
   (`catalog.md`, C22 holds the rule of the field). `locked`
 - **G26** Given a signed-in climber who imports a list. Then the stored document
   holds the fields of G16 and no setter.
+- **G27** Given the specs and scenarios of Track except Today (`concept/04-track/`
+  and `scenarios/track/`, except `today.md`, which T50 guards). Then none names an
+  item of the content data: the name, slug or `slug8a` of a gym, the id or name of a
+  location, the id or title of a skill, a drill, an exercise or a side quest set, a
+  focus label of the fitness rhythm, or the wall or the name of a route of
+  `data/seed/track/`. A scenario that needs such an item names an item of a fixture
+  (`app/tests/fixtures/`). The check reads the names from the data at run time,
+  with the rule of C36 for what counts as a name. A wall name counts from three
+  letters. Measured values are no item: a number is not
+  guarded. `locked`

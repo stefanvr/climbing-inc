@@ -1,0 +1,113 @@
+{
+ "skills": [
+  {
+   "id": "TEST-001",
+   "title": "Skill A",
+   "type": "feet",
+   "level": "beginner",
+   "description": "Description of skill A.",
+   "look_at": [
+    "Look at point 1."
+   ],
+   "drills": [
+    "TEST-101",
+    "TEST-102"
+   ],
+   "common_errors": [
+    "Error 1."
+   ],
+   "sources": [
+    {
+     "title": "Source A",
+     "url": "https://example.com/source-a"
+    },
+    {
+     "title": "Source B"
+    }
+   ]
+  },
+  {
+   "id": "TEST-002",
+   "title": "Skill B",
+   "type": "body",
+   "level": "advanced",
+   "description": "Description of skill B.",
+   "look_at": [
+    "Look at point 2."
+   ],
+   "drills": [
+    "TEST-102"
+   ],
+   "common_errors": [
+    "Error 2."
+   ],
+   "sources": []
+  },
+  {
+   "id": "TEST-003",
+   "title": "Skill C",
+   "type": "body",
+   "level": "intermediate",
+   "description": "Description of skill C.",
+   "look_at": [
+    "Look at point 3."
+   ],
+   "drills": [
+    "TEST-103",
+    "TEST-104"
+   ],
+   "common_errors": [
+    "Error 3."
+   ],
+   "sources": []
+  }
+ ],
+ "drills": [
+  {
+   "id": "TEST-101",
+   "title": "Drill A",
+   "short_description": "Short text of drill A.",
+   "complete_description": [
+    "Step 1.",
+    "Step 2."
+   ],
+   "check": "Check text of drill A."
+  },
+  {
+   "id": "TEST-102",
+   "title": "Drill B",
+   "short_description": "Short text of drill B.",
+   "complete_description": [
+    "Step 1."
+   ],
+   "check": "Check text of drill B."
+  },
+  {
+   "id": "TEST-103",
+   "title": "Drill C",
+   "short_description": "Short text of drill C.",
+   "complete_description": [
+    "Step 1."
+   ],
+   "check": "Check text of drill C."
+  },
+  {
+   "id": "TEST-104",
+   "title": "Drill D",
+   "short_description": "Short text of drill D.",
+   "complete_description": [
+    "Step 1."
+   ],
+   "check": "Check text of drill D."
+  },
+  {
+   "id": "TEST-105",
+   "title": "Drill E",
+   "short_description": "Short text of drill E.",
+   "complete_description": [
+    "Step 1."
+   ],
+   "check": "Check text of drill E."
+  }
+ ]
+}
