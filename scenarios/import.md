@@ -1,16 +1,18 @@
 # Scenarios: Import
 
-Import turns the v1 history into seed data (`concept/05-import.md`). The scenarios are numbered I1
-and up. No scenario needs a screen. The checks run the script on small fixture files (`data/import/v1/` holds the real inputs) and the seed
-loads on the Firestore emulator only; the live data changes only after an approved seed run. A
+Import turns the raw 8a.nu and TopLogger files into the route history of the seed data (`concept/05-import.md`).
+The scenarios are numbered I1 and up. No scenario needs a screen. The checks run the script on small fixture files
+(`app/tests/fixtures/import/`; `data/import/` holds the real inputs) and the seed loads on the Firestore emulator only; the live
+data changes only after an approved seed run. A retired id is never used again. A
 "route record" is `climbers/{uid}/routes/{id}`; a "session record" is `climbers/{uid}/sessions/{date}`.
 
 ## Script
 
-- **I1** Given a fixture log with 8a.nu ascents and TopLogger climbs, and a classify file. When the
-  script runs, then it writes the seed data of the routes to `data/seed/track`, and the app shows no
+- **I1** Given fixture raw files with 8a.nu ascents and TopLogger climbs, a classify file and the mapping files.
+  When the script runs, then it writes `routes-history.json` to the output folder and no other file, and the app shows no
   import screen. `locked`
-- **I2** Given the same input. When the script runs a second time, then the output has the same bytes. `locked`
+- **I2** Given the same input. When the script runs a second time, then the output has the same bytes. The real inputs
+  of `data/import/` behave the same. `locked`
 
 ## Result
 
@@ -29,9 +31,9 @@ loads on the Firestore emulator only; the live data changes only after an approv
 - **I7** Given a TopLogger climb with the climb id `ds9wswe7vgetvzesia0xn` on 2026-12-11. Then the route has
   the id `2026-12-11-tlds9wswe7vgetvzesia0xn`, the `source` "toplogger" and the `source_id` the climb id text. `locked`
 - **I8** Given a row with `tries` 0. Then the route has `tries` 1. `locked`
-- **I9** Given the seed data. Then every route has exactly the keys of the route record and passes
-  the security rules of routes (`concept/04-track/routes.md`, Route record). The seed load of the
-  routes on the emulator stores them, and a second load changes nothing.
+- **I9** Given the seed data. Then every route of `routes-history.json` and of the snapshot `routes.json` has exactly the
+  keys of the route record and passes the security rules of routes (`concept/04-track/routes.md`, Route record). The seed
+  load of the routes on the emulator stores both files together, and a second load changes nothing. `locked`
 - **I10** Given a row with `tries` null. Then the route has `tries` 1. `locked`
 - **I11** Given an 8a.nu row of the crag `ivy-nl` and a TopLogger row with a gym id of the v1 mapping. Then each
   route has the `gym` and the `gym_slug` that the v1 mapping gives. A row whose gym id the mapping lacks stops the
@@ -41,79 +43,53 @@ loads on the Firestore emulator only; the live data changes only after an approv
   prints a line for it (v1 rule). `locked`
 - **I13** Given a row with an `extra` that holds more keys than the record. Then the route `extra` holds `project` and
   `zlaggable_id` only. `locked`
-- **I14** Given a normalized row with `repeat` true, and a classify row with a non-empty `repeat` cell. Then the route has
+- **I14** Given a raw row with `repeat` true, and a classify row with a non-empty `repeat` cell. Then the route has
   `repeat` true. `locked`
-- **I15** Given the same date in the 8a.nu log and in the TopLogger log. Then the seed data holds the TopLogger rows of that
+- **I15** Given the same date in the 8a.nu file and in the TopLogger file. Then the history holds the TopLogger rows of that
   date and no 8a.nu row of it. `locked`
+- **I38** Given a comment "Warmup: silent feet, watch feet" with the tag "CL:3". Then the route has `drills`
+  ["DRILL-001", "DRILL-004"] and `tags` `{lead_confidence: 3}`. Given the comment "Ex: silent, free" and "Warmup: free".
+  Then `drills` holds the drills of the mapped parts and is [] for "free". An unmapped exercise, a tag value outside its range
+  and an unknown tag code add nothing and print a line. `locked`
 
-## Sessions
+## Normalize and the cut
 
-- **I16** Given the 4 old-app sessions of 2026-12-13, 2026-12-14, 2026-12-17 and 2026-12-19. Then the seed data holds 4
-  session records with the key `{date}`, and each passes the security rules of sessions. The `date`, `intensity`,
-  `additions`, `feel`, `lead_confidence`, `symptoms` and `note` equal the old-app file. `locked`
-- **I17** Given the old-app sessions. Then `location` is the id of the base location of `data/basecamp/basecamp.json`
-  and `gym_slug` is its gym slug. `focus` is lower case ("projecting", "endurance", "technique"). The record has none of
-  `planned_focus`, `planned_intensity`, `planned_additions` and `updated`. `locked`
+- **I41** Given raw 8a.nu ascents of the types `go`, `f`, `os` and `rp`, a project, a route name equal to the gym name, and a
+  TopLogger boulder and lead climb. Then the rows follow the v1 normalize rules (`concept/05-import.md`, Normalize): an
+  unfinished lead climb and a project are attempts, the types give flash, onsight and redpoint, the name equal to the gym
+  name is null, the grade has lower case, the comment is trimmed, a boulder has the kind "boulder" and no rope. `locked`
+- **I42** Given rows dated before, on and after 2026-12-12. Then `routes-history.json` holds only the rows dated before
+  2026-12-12, newest date first. `locked`
+- **I43** Given an ascent id that two pages of the HAR hold. Then the history holds it once. Given two raw files with the same
+  ascent id. Then the later file name wins. `locked`
+- **I44** Given a missing raw file, a file of the wrong shape, a file that is no JSON, a classify file with another header, or a
+  row with a grade that the security rules refuse. Then the script stops, writes nothing and names the cause. `locked`
 
-## Days and deferred data
+## Seed of the routes and the folders
 
-- **I18** Superseded by I24 and I25 (slice 2). `retired`
-- **I19** Superseded by I24 to I31 (slice 2). `retired`
+- **I33** Given a committed `routes-history.json` that differs from the script output on the committed inputs. When
+  `npm test` runs, then it fails and names the file. `locked`
+- **I34** Given the seed files. When the Dev seed runs on the emulators, then the days, measures, routes (history and snapshot),
+  sessions and notes of the seed are stored, and a second load changes nothing. `locked`
+- **I40** Given the real inputs of `data/import`. Then no exercise is UNMAPPED, and the exercise names map to their drills. `locked`
+- **I45** Given a route id that is in `routes-history.json` and in `routes.json`. When the route seed runs, then it stops,
+  writes nothing and names the id. `locked`
+- **I46** Given the folder `data/`. Then `data/import/` holds `raw/` and `mapping/` only, with the five mapping files, the
+  day files are in `data/samples/logged/`, and no old-app export, `given-results.json` or `v1/` folder exists. `locked`
+- **I47** Given the raw files. Then they hold no header, cookie, token or e-mail address, and the 8a.nu user id in the urls is
+  `<user>`. `locked`
+- **I48** Given the snapshot files. Then the routes, sessions, days, measures and notes in them are dated 2026-12-12 or
+  later. `locked`
+- **I49** Given the snapshot sessions. Then each passes the security rules of sessions, and the seed load of the sessions
+  on the emulator stores them, and a second load changes nothing. `locked`
+- **I50** Given the snapshot notes. Then each passes the security rules of notes, and the seed load of the notes on the
+  emulator stores them, and a second load changes nothing. `locked`
 
-## Slice 2: full import from a refreshed export
+## Retired
 
-The scenarios I20 and up check `concept/05-import.md`, Slice 2. They run on small fixture files in the layout
-of `data/import/`. Each has the status `locked`.
+The ids below belonged to the old-app import, the day files and the generated sessions, days, measures and notes. The rules
+are gone (`concept/05-import.md`, Seed files). No id is used again.
 
-- **I20** Given a day file of 8a.nu with 3 rows, dated after the last date of the v1 log. When the script runs, then the
-  seed routes hold 3 more routes with the ids `<date>-8a<source_id>`, and the record rules of I6 to I14 hold for them. `locked`
-- **I21** Given a day file of TopLogger with 2 rows. Then the seed routes hold 2 routes with the ids `<date>-tl<source_id>`,
-  `source` "toplogger" and the gym of the v1 mapping. `locked`
-- **I22** Given a day file and the v1 log that hold the same id, with a different grade. Then the seed holds one route with
-  that id, and it has the grade of the day file. `locked`
-- **I23** Given an 8a.nu day file and a TopLogger day file of the same date. Then the seed holds the TopLogger routes of the
-  date and no 8a.nu route of it. `locked`
-- **I24** Given 3 old-app day files. Then `track_daily.json` holds 3 days; each `ticks` list holds the keys of `done` with the
-  value true, and `added`, `values` and `picks` equal the file. Given the 5 old-app day files of the export (13, 15, 16, 17
-  and 18 Dec). Then the generated `track_daily.json` equals the committed one. `locked`
-- **I25** Given an old-app test file with push-ups 13 on the step "knees", dead-hang 22, slackline left 5 and right 10, and
-  null grip and plank values, and the note "91.6kg". Then the measure has 5 results with `{id, side, value, step, unit}`, the fifth is weight 91.6 kg, none for grip
-  and plank, and an empty note. `locked`
-- **I26** Given a day file row with the result null and an old-app route of the same ascent id with the result "attempt".
-  Then the route has the result attempt. Given the old-app result "RP". Then the route has the result redpoint. `locked`
-- **I27** Given a day file row with the result "redpoint" and an old-app route of the same ascent id with the result
-  "attempt". Then the route has the result redpoint. Given an old-app route with the result "attempt" and a `given-results.json`
-  entry "onsight" for the same id. Then the result is attempt. `locked`
-- **I28** Given a day file row with the result null, a top-rope rope, no old-app route, and an earlier send of the route in the
-  seed, and no `given-results.json` entry. Then the result is redpoint (repeat rule). Given no earlier send. Then the result is
-  null. `locked`
-- **I29** Given an old-app route with `exercise` "free", `kind` "warmup", `project` false and `single_try` false. Then the route
-  has none of these as a key, and `kind` is the kind of the day file row. Given an old-app route with a comment that differs
-  from the day file row. Then the route has the comment of the day file row. `locked`
-- **I36** Given the entries of `given-results.json`: `2026-12-15-8a9187933` onsight, `2026-12-15-8a9187931` onsight and
-  `2026-12-19-8a9193678` attempt, and day file rows of these ids with the result null. Then the routes have these results.
-  `locked`
-- **I37** Given a file in `logged/` with one day document. Then the seed holds its routes. Given a file with two documents,
-  or text after the document. Then the script stops and writes nothing. Given two files of one source and date. Then the
-  script stops and writes nothing. `locked`
-- **I38** Given a day file row with the comment "Warmup: silent feet, watch feet". Then the route has `drills`
-  ["DRILL-001", "DRILL-004"]. Given the comment "Warmup: free". Then `drills` is []. Given an old-app route with other
-  `drills`. Then they are not read. `locked`
-- **I39** Given an old-app route with an ascent id that no day file or log holds. Then the script stops and writes nothing.
-  `locked`
-- **I40** Given the real inputs of `data/import`. Then no exercise is UNMAPPED, and the exercise names map to their drills.
-  `locked`
-- **I30** Given an old-app training note of 2026-12-13 with tags ["DRILL-001", "FOOT-001"] and 2 route ids of that date.
-  Then `notes.json` holds one note with the id `2026-12-13-app-1`, the nine fields of the note record, the tags and the routes
-  of the file, and passes the security rules of notes. `origin` is "app", `skill` is null and `chips` is empty. `locked`
-- **I31** Given a note with a tag that is not in the training catalog, or a route id that the seed lacks. Then the script
-  stops and writes nothing. `locked`
-- **I32** Given the inputs of `data/import/`. When the script runs twice, then both runs give the same bytes in the 5 seed
-  files (`routes.json`, `sessions.json`, `track_daily.json`, `measures.json`, `notes.json`). Given a failing step (a gym that
-  the mapping lacks). Then the script writes none of the 5 files. `locked`
-- **I33** Given a committed seed file that differs from the script output on the committed inputs. When `npm test` runs,
-  then it fails and names the file. `locked`
-- **I34** Given the seed after the script. When the Dev seed runs on the emulators, then the days, measures, routes, sessions
-  and notes of the seed are stored, and a second load changes nothing. `locked`
-- **I35** Given the old-app sessions folder `data/import/oldapp/sessions/` with 4 files. Then `sessions.json` holds 4 session
-  records. `locked`
+- **I16**, **I17**, **I18**, **I19**, **I20** to **I32**, **I35** to **I37** and **I39**. `retired`
+
+I16 and I30 (the record rules of the sessions and notes) continue as I49 and I50, on the snapshot files.

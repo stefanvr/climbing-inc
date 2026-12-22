@@ -1,0 +1,53 @@
+{
+ "log": {
+  "version": "1.2",
+  "entries": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.8a.nu/api/unification/ascent/v1/web/users/<user>/ascents?category=gymroute&pageIndex=0&pageSize=50"
+    },
+    "response": {
+     "status": 200,
+     "content": {
+      "text": "{\"ascents\":[{\"ascentId\":100,\"date\":\"2026-12-10T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"os\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":1},{\"ascentId\":9181041,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":true,\"tries\":0,\"wall_id\":2197,\"wall_name\":\"Wall 2197\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":2},{\"ascentId\":102,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":null,\"wall_id\":2224,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffffff\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":3},{\"ascentId\":103,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":true,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":1},{\"ascentId\":104,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":4},{\"ascentId\":105,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":5},{\"ascentId\":106,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":4},{\"ascentId\":107,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":6},{\"ascentId\":108,\"date\":\"2026-12-08T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":7},{\"ascentId\":109,\"date\":\"2026-12-09T12:00:00+00:00\",\"difficulty\":\"6A+\",\"comment\":null,\"zlaggableName\":\"Neoliet Heerlen\",\"cragSlug\":\"neoliet-heerlen\",\"cragName\":\"Neoliet Heerlen\",\"type\":\"rp\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":9999,\"wall_name\":\"Wall 9999\",\"gym_sector_name\":\"S\",\"color_1\":\"#123456\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":8}],\"totalItems\":17,\"pageIndex\":0}"
+     }
+    }
+   },
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.8a.nu/api/other"
+    },
+    "response": {
+     "status": 200,
+     "content": {
+      "text": "{}"
+     }
+    }
+   },
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.8a.nu/api/x/ascents?pageIndex=2"
+    },
+    "response": {
+     "status": 204,
+     "content": {}
+    }
+   },
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.8a.nu/api/unification/ascent/v1/web/users/<user>/ascents?category=gymroute&pageIndex=1&pageSize=50"
+    },
+    "response": {
+     "status": 200,
+     "content": {
+      "text": "{\"ascents\":[{\"ascentId\":110,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":1},{\"ascentId\":111,\"date\":\"2026-12-10T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":\"  Warmup: silent feet, watch feet\\nCL:3 \",\"zlaggableName\":\"Named route\",\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"go\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":9},{\"ascentId\":112,\"date\":\"2026-12-10T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":\"Ex: silent, free\\nFFL:4\",\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"f\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":\"#ffffff\",\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":10},{\"ascentId\":113,\"date\":\"2026-12-10T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":\"Warmup: fast, silent\\nCL:9\\nZZ:1\",\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"os\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":11},{\"ascentId\":114,\"date\":\"2026-12-12T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"os\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":12},{\"ascentId\":115,\"date\":\"2026-12-15T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"rp\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":13},{\"ascentId\":104,\"date\":\"2026-12-11T12:00:00+00:00\",\"difficulty\":\"6A\",\"comment\":null,\"zlaggableName\":null,\"cragSlug\":\"ivy-nl\",\"cragName\":\"IVY Climbing\",\"type\":\"tr\",\"repeat\":false,\"project\":false,\"tries\":1,\"wall_id\":2196,\"wall_name\":\"Wall 2196\",\"gym_sector_name\":\"S\",\"color_1\":\"#ffff00\",\"color_2\":null,\"set_at\":null,\"rating\":0,\"recommended\":false,\"zlaggableId\":4}],\"totalItems\":17,\"pageIndex\":1}"
+     }
+    }
+   }
+  ]
+ }
+}

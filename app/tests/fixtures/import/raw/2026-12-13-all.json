@@ -1,0 +1,119 @@
+{
+ "source": "toplogger",
+ "before": "2026-12-13",
+ "days": [
+  {
+   "date": "2026-12-08",
+   "routes": [
+    {
+     "source": "toplogger",
+     "climbId": "ds9wswe7vgetvzesia0xn",
+     "gym": "Neoliet Heerlen",
+     "gymId": "31xcxtshxmhjvigewfuc3",
+     "name": "Series k",
+     "grade": "6a",
+     "gradeValue": 600,
+     "rope": "TR",
+     "lead": false,
+     "result": "FL",
+     "tickType": 2,
+     "tries": 1,
+     "repeat": false,
+     "foreknowledge": true,
+     "wall": null,
+     "wall_raw": "Regio",
+     "colour": "#00ffff",
+     "colour_raw": "#00ffff",
+     "colour2": null,
+     "colour2_raw": null,
+     "comment": null,
+     "kind": null,
+     "exercise": null
+    },
+    {
+     "source": "toplogger",
+     "climbId": "zz9attempt",
+     "gym": "Neoliet Heerlen",
+     "gymId": "31xcxtshxmhjvigewfuc3",
+     "name": null,
+     "grade": "6a",
+     "gradeValue": 600,
+     "rope": "TR",
+     "lead": true,
+     "result": "attempt",
+     "tickType": 2,
+     "tries": 1,
+     "repeat": false,
+     "foreknowledge": true,
+     "wall": null,
+     "wall_raw": "Regio",
+     "colour": "#00ffff",
+     "colour_raw": "#00ffff",
+     "colour2": null,
+     "colour2_raw": null,
+     "comment": null,
+     "kind": null,
+     "exercise": null
+    }
+   ],
+   "boulders": [
+    {
+     "source": "toplogger",
+     "climbId": "zzboulder",
+     "gym": "Neoliet Heerlen",
+     "gymId": "31xcxtshxmhjvigewfuc3",
+     "name": "Series k",
+     "grade": "5c",
+     "gradeValue": 600,
+     "rope": "TR",
+     "lead": false,
+     "result": "OS",
+     "tickType": 2,
+     "tries": 1,
+     "repeat": false,
+     "foreknowledge": true,
+     "wall": null,
+     "wall_raw": "Croco",
+     "colour": "#00ffff",
+     "colour_raw": "#00ffff",
+     "colour2": null,
+     "colour2_raw": null,
+     "comment": null,
+     "kind": null,
+     "exercise": null
+    }
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "routes": [
+    {
+     "source": "toplogger",
+     "climbId": "zzlate",
+     "gym": "Neoliet Heerlen",
+     "gymId": "31xcxtshxmhjvigewfuc3",
+     "name": "Series k",
+     "grade": "6a",
+     "gradeValue": 600,
+     "rope": "TR",
+     "lead": false,
+     "result": "RP",
+     "tickType": 2,
+     "tries": 1,
+     "repeat": false,
+     "foreknowledge": true,
+     "wall": null,
+     "wall_raw": "Regio",
+     "colour": "#00ffff",
+     "colour_raw": "#00ffff",
+     "colour2": null,
+     "colour2_raw": null,
+     "comment": null,
+     "kind": null,
+     "exercise": null
+    }
+   ],
+   "boulders": []
+  }
+ ]
+}
