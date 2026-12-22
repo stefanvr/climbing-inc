@@ -28,7 +28,7 @@ const test = async (id, msg, fn) => {
 };
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const D = "2026-12-14";
-const ORDER = ["push-ups", "dead-hang", "slackline-stand", "grip-strength", "weight"];
+const ORDER = ["test-a", "test-b", "test-c", "test-d", "test-e"];
 const db = env.authenticatedContext("alice").firestore();
 const store = () => Store.measureStore(db, "alice");
 const res = (id, side, value, step, unit) => ({ id, side, value, step, unit });
@@ -38,28 +38,28 @@ const stored = async (date) => { const s = await getDoc(doc(db, `climbers/alice/
 await test("M6", "a save of a date without a measure creates the record with the key {date}; the read by date gives it back", async () => {
   const s = store();
   eq(await s.read(D), null, "no measure yet");
-  const rec = await put(s, D, [res("push-ups", null, 13, "knee-push-ups", "reps"), res("weight", null, 91.6, null, "kg")]);
-  eq(await stored(D), { date: D, note: "", results: [res("push-ups", null, 13, "knee-push-ups", "reps"), res("weight", null, 91.6, null, "kg")] }, "stored");
+  const rec = await put(s, D, [res("test-a", null, 7, "exercise-a", "reps"), res("test-e", null, 70.5, null, "kg")]);
+  eq(await stored(D), { date: D, note: "", results: [res("test-a", null, 7, "exercise-a", "reps"), res("test-e", null, 70.5, null, "kg")] }, "stored");
   eq(rec, await stored(D), "returned");
   eq(await s.read(D), await stored(D), "read");
 });
 await test("M8", "a second save replaces the result of the same test value and side and keeps the others", async () => {
   const s = store();
-  await put(s, D, [res("push-ups", null, 15, "knee-push-ups", "reps")]);
-  eq((await stored(D)).results, [res("push-ups", null, 15, "knee-push-ups", "reps"), res("weight", null, 91.6, null, "kg")], "stored");
+  await put(s, D, [res("test-a", null, 15, "exercise-a", "reps")]);
+  eq((await stored(D)).results, [res("test-a", null, 15, "exercise-a", "reps"), res("test-e", null, 70.5, null, "kg")], "stored");
 });
 await test("M9", "two devices that save different sides at the same time keep both: the change applies to the document the transaction reads", async () => {
   const a = store(), b = store();
   await Promise.all([
-    put(a, "2026-12-15", [res("slackline-stand", "left", 7, "slackline-board-standing", "seconds")]),
-    put(b, "2026-12-15", [res("slackline-stand", "right", 10, "slackline-board-standing", "seconds")]),
+    put(a, "2026-12-15", [res("test-c", "left", 7, "exercise-g", "seconds")]),
+    put(b, "2026-12-15", [res("test-c", "right", 4, "exercise-g", "seconds")]),
   ]);
-  eq((await stored("2026-12-15")).results.map((r) => [r.side, r.value]), [["left", 7], ["right", 10]], "both sides");
+  eq((await stored("2026-12-15")).results.map((r) => [r.side, r.value]), [["left", 7], ["right", 4]], "both sides");
 });
 await test("M10", "an empty note keeps the stored note on a save", async () => {
   const s = store();
-  await put(s, "2026-12-16", [res("weight", null, 90, null, "kg")], "slept badly");
-  await put(s, "2026-12-16", [res("weight", null, 89, null, "kg")], "");
+  await put(s, "2026-12-16", [res("test-e", null, 90, null, "kg")], "slept badly");
+  await put(s, "2026-12-16", [res("test-e", null, 89, null, "kg")], "");
   eq((await stored("2026-12-16")).note, "slept badly", "note");
 });
 await test("M13", "the list gives the measures of the climber newest first, with the keys of the record, and no measure of another climber", async () => {
@@ -71,7 +71,7 @@ await test("M13", "the list gives the measures of the climber newest first, with
 await test("M12", "a save that the rules refuse rejects and writes nothing", async () => {
   const s = store();
   let err = null;
-  await s.save("2026-12-17", () => ({ date: "2026-12-17", note: "", results: [res("weight", null, 90, null, "stone")] })).catch((e) => { err = e; });
+  await s.save("2026-12-17", () => ({ date: "2026-12-17", note: "", results: [res("test-e", null, 90, null, "stone")] })).catch((e) => { err = e; });
   eq(err?.code, "permission-denied", "code");
   eq(await stored("2026-12-17"), null, "nothing written");
 });

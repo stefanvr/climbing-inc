@@ -25,13 +25,13 @@ const user = await auth.createUser({ email: "measure-climber@example.com" });
 const other = await auth.createUser({ email: "measure-other@example.com" });
 const ref = (uid) => db.doc(`climbers/${uid}/measures/2026-12-14`);
 const BASELINE = JSON.parse(readFileSync(new URL("../../data/seed/track/measures.json", import.meta.url), "utf8"))[0]; // the seed data that the script reads
-await test("M17", "the script writes the baseline of 2026-12-14 as the example of measure.md says; the file holds the same five results", async () => {
+await test("M17", "the script writes the baseline of 2026-12-14 as the record of measure.md says; the file holds results with exactly the five fields", async () => {
   const r = seed("measure-climber@example.com");
   if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stderr}`);
   const snap = await ref(user.uid).get();
   if (!snap.exists) throw new Error("no record");
   eq(snap.data(), BASELINE, "the record");
-  eq(BASELINE.results.map((r) => [r.id, r.side, r.value, r.step, r.unit]), [["push-ups", null, 13, "knee-push-ups", "reps"], ["dead-hang", null, 22, "dead-hang", "seconds"], ["slackline-stand", "left", 5, "slackline-board-standing", "seconds"], ["slackline-stand", "right", 10, "slackline-board-standing", "seconds"], ["weight", null, 91.6, null, "kg"]], "the baseline of the spec");
+  eq([BASELINE.date, BASELINE.results.length > 0, BASELINE.results.every((x) => JSON.stringify(Object.keys(x)) === JSON.stringify(["id", "side", "value", "step", "unit"]))], ["2026-12-14", true, true], "the baseline holds results with exactly the five fields");
   eq((await db.collection(`climbers/${user.uid}/measures`).get()).size, 1, "one measure");
 });
 await test("M17", "a second run changes nothing: the record keeps its write time", async () => {

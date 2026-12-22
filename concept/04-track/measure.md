@@ -23,17 +23,16 @@ the first slice. The stopwatch comes later. The current step is part of Plan (Fi
 
 - The form shows one row for each test value of Program, in the order of the plan data
   (`data/maintained/plan.json` › `program.test_values`; `concept/03-plan.md`, Program). `locked`
-- A ladder test (push-ups, dead-hang, slackline-stand) has a step select and a value
-  field. The select offers the steps of the set of its side quest, in set order, each shown as the
-  title of its exercise in the Catalog ("Knee push-ups"), with the empty choice "Step". The record stores the id of the
-  exercise. `locked`
+- A ladder test has a step select and a value field. The select offers the steps of the set of
+  its side quest, in set order, each shown as the title of its exercise in the Catalog, with the
+  empty choice "Step". The record stores the id of the exercise. `locked`
 - A ladder value without a chosen step is refused on "Save": the row shows "Pick a step." at
   the step select and nothing is stored. `locked`
 - The unit and the side of a ladder result come from the exercise of the chosen step in
   the Catalog. The row shows that unit. A step whose exercise has a side shows one value
   field for each side: left and right. `locked`
-- An own measure (grip-strength, weight) has no step. It shows its own unit. Grip strength
-  has one value field for each hand, left and right (kg). Weight has one field (kg). `locked`
+- An own measure has no step. It shows its own unit. An own measure with `per_side` has one
+  value field for each side, left and right; an own measure without it has one field. `locked`
 - A value is a number. A value that is no number shows "Enter numbers only, such as 12 or
   91.6." at the field and stores nothing. `locked`
 - A result may be empty: the climber skips that test value on that day. An empty field
@@ -79,7 +78,7 @@ the first slice. The stopwatch comes later. The current step is part of Plan (Fi
   date holds one measure.
 - The fields: `date` and `results`; `note` (a text, "" when empty). `results` is a list of
   results, each with exactly the fields `id`, `side`, `value`, `step` and `unit`. `locked`
-  - `id`: the id of the test value, such as "push-ups".
+  - `id`: the id of the test value.
   - `side`: "left", "right", or null for a value without a side.
   - `value`: a number.
   - `step`: the id of the exercise of the step at test time, or null for an own measure.
@@ -97,25 +96,24 @@ the first slice. The stopwatch comes later. The current step is part of Plan (Fi
   "seconds" and "kg". The app refuses a note over the limit with "The note is too long: N of 2000 characters.".
   `PROVISIONAL: the limits set by the builder`
 
-Example:
+Example (the fixture items of `app/tests/fixtures/track/`: test value `test-a` is a ladder, `test-c` is a
+ladder with a step that has a side, `test-e` is an own measure; `PROVISIONAL: wording`):
 
 ```
 climbers/{uid}/measures/2026-12-14
 { date: "2026-12-14", note: "",
   results: [
-    { id: "push-ups", side: null, value: 13, step: "knee-push-ups", unit: "reps" },
-    { id: "dead-hang", side: null, value: 22, step: "dead-hang", unit: "seconds" },
-    { id: "slackline-stand", side: "left", value: 5, step: "slackline-board-standing", unit: "seconds" },
-    { id: "slackline-stand", side: "right", value: 10, step: "slackline-board-standing", unit: "seconds" },
-    { id: "weight", side: null, value: 91.6, step: null, unit: "kg" } ] }
+    { id: "test-a", side: null, value: 7, step: "exercise-a", unit: "reps" },
+    { id: "test-c", side: "left", value: 3, step: "exercise-g", unit: "seconds" },
+    { id: "test-c", side: "right", value: 4, step: "exercise-g", unit: "seconds" },
+    { id: "test-e", side: null, value: 70.5, step: null, unit: "kg" } ] }
 ```
 
 ## Seed baseline
 
-The baseline of 2026-12-14 loads as seed data: push-ups 13 on the step knee-push-ups,
-dead-hang 22 s, slackline-stand left 5 s and right 10 s, and weight 91.6 kg. `locked`
+The seed file `data/seed/track/measures.json` holds the baseline measure of 2026-12-14. It loads as seed data. `locked`
 The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy).
-The steps of dead-hang (dead-hang) and slackline-stand (slackline-board-standing) are the progression steps of that date (pull-up = dead-hang, balance = slackline-board-standing).
+The steps of a ladder result in the baseline are the progression steps of that date.
 
 ## Later
 

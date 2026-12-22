@@ -1,0 +1,48 @@
+{
+ "side_quests": [
+  {
+   "id": "side-quest-a",
+   "side_quest": "set-a",
+   "set": "set-a"
+  },
+  {
+   "id": "side-quest-b",
+   "side_quest": "set-b",
+   "set": "set-b"
+  },
+  {
+   "id": "side-quest-c",
+   "side_quest": "set-c",
+   "set": "set-c"
+  }
+ ],
+ "test_values": [
+  {
+   "id": "test-a",
+   "kind": "ladder",
+   "side_quest": "set-a"
+  },
+  {
+   "id": "test-b",
+   "kind": "ladder",
+   "side_quest": "set-b"
+  },
+  {
+   "id": "test-c",
+   "kind": "ladder",
+   "side_quest": "set-c"
+  },
+  {
+   "id": "test-d",
+   "kind": "own",
+   "side_quest": "set-d",
+   "unit": "kg",
+   "per_side": "hand"
+  },
+  {
+   "id": "test-e",
+   "kind": "own",
+   "unit": "kg"
+  }
+ ]
+}

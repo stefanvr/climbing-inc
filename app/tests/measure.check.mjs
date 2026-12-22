@@ -13,6 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { realMeasure } from "./lib/real-measure.mjs";
 
 const PORT = previewPort(4179);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -31,6 +32,11 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 const DAY = "2026-12-17";
+// The app bundles the real Catalog and the check seeds the real plan: the rows come from the data (lib/real-measure.mjs), no item is named here.
+const R = realMeasure();
+const { plain, sided, own } = R;
+const PLAIN = R.result(plain.row, plain.step, null, 7), OWN = R.result(own, null, null, 70.5);
+const LEFT = R.result(sided.row, sided.step, "left", 3), RIGHT = R.result(sided.row, sided.step, "right", 4);
 
 const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
@@ -101,27 +107,31 @@ await check("M22", "L15: the date bar starts 12 px below the top bar, and the fo
   eq(g.map((x) => Math.abs(x - 12) < 0.5), [true, true], `gaps ${g.join(", ")}`);
 });
 await check("M6", "Save stores the record of measure.md and the history shows it; the record is still there after a reload (M11); the step is stored with its unit", async () => {
-  await row("push-ups").locator("select").selectOption("knee-push-ups");
-  await row("push-ups").locator("input").fill("13");
-  await row("slackline-stand").locator("select").selectOption("slackline-board-standing");
-  await row("slackline-stand").locator("input").nth(0).fill("5");
-  await row("weight").locator("input").fill("91.6");
+  await row(plain.row.id).locator("select").selectOption(plain.step);
+  await row(plain.row.id).locator("input").fill("7");
+  await row(sided.row.id).locator("select").selectOption(sided.step);
+  await row(sided.row.id).locator("input").nth(0).fill("3");
+  await row(own.id).locator("input").fill("70.5");
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
-  eq(await stored(DAY), { date: DAY, note: "", results: [res("push-ups", null, 13, "knee-push-ups", "reps"), res("slackline-stand", "left", 5, "slackline-board-standing", "seconds"), res("weight", null, 91.6, null, "kg")] }, "record");
+  const order = R.rows.map((r) => r.id);
+  const sort = (rs) => rs.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
+  eq(await stored(DAY), { date: DAY, note: "", results: sort([PLAIN, LEFT, OWN]) }, "record");
   await p.locator("#m-history .m-hrow").first().waitFor(T);
   await shot("saved");
   await open(p);
-  eq(await row("push-ups").locator("select").inputValue(), "knee-push-ups", "step after a reload");
-  eq([await row("push-ups").locator("input").inputValue(), await row("weight").locator("input").inputValue()], ["13", "91.6"], "values after a reload");
+  eq(await row(plain.row.id).locator("select").inputValue(), plain.step, "step after a reload");
+  eq([await row(plain.row.id).locator("input").inputValue(), await row(own.id).locator("input").inputValue()], ["7", "70.5"], "values after a reload");
   eq(await p.locator("#m-history .m-hrow .m-hdate").allInnerTexts(), ["Thu 17 Dec 2026"], "history");
 });
 await check("M8", "a second save on the page replaces one value and keeps the rest of the record", async () => {
-  await row("push-ups").locator("input").fill("15");
-  await row("slackline-stand").locator("input").nth(1).fill("10");
+  await row(plain.row.id).locator("input").fill("8");
+  await row(sided.row.id).locator("input").nth(1).fill("4");
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
-  eq((await stored(DAY)).results.map((r) => [r.id, r.side, r.value]), [["push-ups", null, 15], ["slackline-stand", "left", 5], ["slackline-stand", "right", 10], ["weight", null, 91.6]], "merged");
+  const order = R.rows.map((r) => r.id);
+  const want = [[plain.row.id, null, 8], [sided.row.id, "left", 3], [sided.row.id, "right", 4], [own.id, null, 70.5]].sort((x, y) => order.indexOf(x[0]) - order.indexOf(y[0]));
+  eq((await stored(DAY)).results.map((r) => [r.id, r.side, r.value]), want, "merged");
 });
 await check("M15", "the Track date is shared by Measure, Today, Session and Training: a step on one shows the same date on the others; leaving Track shows the current date", async () => {
   await open(p);
@@ -151,12 +161,12 @@ await check("M15", "the Track date is shared by Measure, Today, Session and Trai
   eq(await dateText(), "Thu 17 Dec 2026", "after leaving Track");
 });
 await check("M19", "a press on a row of the history sets the Track date: the form shows that measure and Today, Session and Training show the same date", async () => {
-  await measureDoc("2026-12-14").set({ date: "2026-12-14", note: "baseline", results: [res("weight", null, 91.6, null, "kg")] });
+  await measureDoc("2026-12-14").set({ date: "2026-12-14", note: "baseline", results: [OWN] });
   await open(p);
   eq(await p.locator("#m-history .m-hrow .m-hdate").allInnerTexts(), ["Thu 17 Dec 2026", "Mon 14 Dec 2026"], "two rows, newest first");
   await p.locator('#m-history .m-hrow[data-date="2026-12-14"]').click();
   await p.waitForFunction(() => document.querySelector(".daynav .datetext")?.textContent === "Mon 14 Dec 2026" && document.querySelector(".daynav")?.dataset.log === "ready", null, T);
-  eq([await row("weight").locator("input").inputValue(), await p.locator("#m-note").inputValue()], ["91.6", "baseline"], "the form shows that measure");
+  eq([await row(own.id).locator("input").inputValue(), await p.locator("#m-note").inputValue()], ["70.5", "baseline"], "the form shows that measure");
   for (const view of ["Today", "Session", "Training"]) {
     await nav.getByRole("link", { name: view, exact: true }).click();
     await marked(view).waitFor(T);
@@ -167,30 +177,30 @@ await check("M19", "a press on a row of the history sets the Track date: the for
 await check("M17", "after the seed run of the baseline the history shows it like any other measure, and the form of that date shows its steps and values", async () => {
   const seeded = spawnSync("node", ["scripts/seed-measures.mjs", "measure@example.com", "--overwrite"], { cwd: ROOT, encoding: "utf8" });
   if (seeded.status !== 0) throw new Error(`seed failed: ${seeded.stderr}`);
-  await open(p, "measure", "2026-12-14");
-  eq(await p.locator('#m-history .m-hrow[data-date="2026-12-14"] .m-hline').allInnerTexts(), [
-    "Push ups: 13 reps (Knee push-ups)", "Dead hang: 22 seconds (Dead hang)", "Slackline stand, left: 5 seconds (Slackline \u2014 standing)",
-    "Slackline stand, right: 10 seconds (Slackline \u2014 standing)", "Weight: 91.6 kg"], "the baseline in the history");
-  eq([await row("push-ups").locator("select").inputValue(), await row("push-ups").locator("input").inputValue(), await row("weight").locator("input").inputValue()], ["knee-push-ups", "13", "91.6"], "the form");
+  const base = R.seed[0];
+  await open(p, "measure", base.date);
+  eq(await p.locator(`#m-history .m-hrow[data-date="${base.date}"] .m-hline`).allInnerTexts(), base.results.map(R.line), "the baseline in the history");
+  const first = base.results.find((r) => r.side !== "right");
+  eq(await row(first.id).locator("input").first().inputValue(), String(first.value), "the form");
   await shot("baseline");
 });
 await check("M12", "without a network Save shows its message at the button, stores nothing, also when the network is back; the input stays", async () => {
   await open(p);
   const before = await allMeasures();
-  await row("weight").locator("input").fill("80");
+  await row(own.id).locator("input").fill("80");
   await context.route(FIRESTORE, (r) => r.abort());
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.locator("#app #m-status", { hasText: "Not saved." }).waitFor({ timeout: 40000 });
   eq(await p.locator("#m-status").innerText(), "Not saved. Check the connection and try again.", "message");
   eq(await p.locator("#app .m-alert").innerText(), "", "the top alert stays empty");
-  eq(await row("weight").locator("input").inputValue(), "80", "the input stays");
+  eq(await row(own.id).locator("input").inputValue(), "80", "the input stays");
   if (SHOTS) { await p.mouse.move(0, 0); await p.locator("#m-status").scrollIntoViewIfNeeded(); await sleep(800); await p.screenshot({ path: `${SHOTS}/measure-failed-light.png` }); }
   await context.unroute(FIRESTORE);
   await sleep(4000); // a queued write would land now
-  eq([await allMeasures(), (await stored(DAY)).results.find((r) => r.id === "weight").value], [before, 91.6], "nothing written when the network is back");
+  eq([await allMeasures(), (await stored(DAY)).results.find((r) => r.id === own.id).value], [before, 70.5], "nothing written when the network is back");
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
-  eq((await stored(DAY)).results.find((r) => r.id === "weight").value, 80, "saved at last");
+  eq((await stored(DAY)).results.find((r) => r.id === own.id).value, 80, "saved at last");
 });
 await check("M14", "a date later than the current date shows the line and writes nothing", async () => {
   await open(p);
