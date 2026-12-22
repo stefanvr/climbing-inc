@@ -106,3 +106,9 @@ structure rules only.
 
 - **M22** Given Measure on any date. Then the date bar starts 12 px below the top bar (L15) and the form, or the line of a
   later date, starts 12 px below the date bar, as in Today and Session. `PROVISIONAL: the 12 px (L15).`
+
+## Stopwatch
+
+- **M24** Given Measure, signed in. Then the dock and the dialog "Stopwatch" are the same as on Today, and the rules of T54 to T57
+  (`scenarios/track/today.md`, Stopwatch) hold. Esc after Stop copies the stopped seconds and shows "Copied <n> s" in the dock.
+  Close does not fill a field of the form.

@@ -2,7 +2,7 @@
 
 Measure shows the test values of Program for one date in Track: an entry form, and
 the history of the measures, newest first. A measure is one test day. This part holds
-the first slice. The stopwatch comes later. The current step is part of Plan (Fitness progression).
+the first slice. The stopwatch sits in the dock (`index.md`, Stopwatch). The current step is part of Plan (Fitness progression).
 
 ## Scope
 
@@ -117,6 +117,6 @@ The steps of a ladder result in the baseline are the progression steps of that d
 
 ## Later
 
-The stopwatch comes later (`decisions.md`). The current step of a side quest is the
+The current step of a side quest is the
 Fitness progression of Plan, set in an Evaluation (`glossary.md`, Fitness
 progression; `domain-map/open-points.md`, Progression).

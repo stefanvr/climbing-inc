@@ -55,7 +55,7 @@ exercises. Each part has a heading.
 - Planning notes, tests and skips do not show on Today. The test shows only as the
   activity.
 - Today shows no rope, no session additions, no intensity and no week pick. It
-  has no stopwatch and no notes.
+  has no notes. The stopwatch sits in the dock (`index.md`, Stopwatch).
 
 ## Log
 
