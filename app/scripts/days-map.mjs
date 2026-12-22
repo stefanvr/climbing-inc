@@ -6,21 +6,7 @@
 //   else, when the old day added the slot, `added:exercise:{side quest}:{pick}`, else `exercise:{side quest}:{pick}` (stored work of an item that the plan does not hold);
 // - the unit of an old value is the first unit of its exercise in the Catalog (the old value has no unit);
 // - an added item holds `added`, the time of adding: noon UTC of the date plus its place in the old list, in milliseconds.
-const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-const weekdayOf = (d) => WEEKDAYS[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7];
-
-// The items of Planning that are active on a date, by key, as src/plan-logic.ts (activeItems) computes them.
-function activeOn(activations, date) {
-  const state = new Map();
-  activations.map((a, i) => ({ a, i })).filter((x) => x.a.date <= date)
-    .sort((x, y) => (x.a.date < y.a.date ? -1 : x.a.date > y.a.date ? 1 : x.i - y.i))
-    .forEach(({ a }) => {
-      const key = a.habit !== undefined ? `habit:${a.habit}` : `exercise:${a.side_quest}:${a.exercise}`;
-      const cur = state.get(key) ?? { on: false };
-      state.set(key, a.change === "start" ? { on: true } : a.change === "dose" ? cur : { on: false });
-    });
-  return new Set([...state].filter(([, v]) => v.on).map(([k]) => k));
-}
+import { activeItems, weekdayOf } from "../src/plan-logic.ts";
 
 export function mapDays(snapshot, plan, catalog) {
   const notes = [];
@@ -30,7 +16,7 @@ export function mapDays(snapshot, plan, catalog) {
   for (const old of snapshot.today) {
     const date = old.date;
     const weekday = weekdayOf(date);
-    const active = activeOn(plan.planning.activations, date);
+    const active = activeItems(plan.planning.activations, date);
     const test = plan.planning.entries.some((e) => e.kind === "test" && e.from === date);
     const planned = test ? null : plan.schedule.weekly_routine[weekday];
     const microDays = (q) => plan.schedule.side_quests.find((s) => s.side_quest === q)?.micro_exercise_days ?? [];

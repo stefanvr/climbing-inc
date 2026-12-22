@@ -29,13 +29,12 @@ Each area of `app/src/` has up to three modules. `<area>` is the area name.
   (sign-in messages), `update.ts` (the update bar; it uses the DOM),
   `main.ts` (the shell that assembles the views). `proposed`
 - The architecture checks of `app/tests/layers-data.check.mjs` have the IDs
-  AR1 to AR3. `proposed`
+  AR1 to AR4. `proposed`
   - AR1. No domain module imports a view module.
   - AR2. `isLaterDate` of `plan-logic.ts` is true only for a date after today.
   - AR3. The five date views call `isLaterDate` and hold no copy of its rule.
-  - `PROVISIONAL: until DC2.` The check file still prints these as L1 to L3.
-    Slice DC2 renames them. Until then, L1 to L3 in that file are not the
-    scenarios L1 to L3 of `scenarios/style.md`.
+  - AR4. The scripts of `app/scripts` import `WEEKDAYS`, `weekdayOf` and
+    `activeItems` from `plan-logic.ts` and define no copy.
 - Not every area has all three modules. An area gets a module when it has
   content for it. `proposed`
 
@@ -114,10 +113,7 @@ slice later. Each item is `open`. Lines are from the working tree at commit
      of `route-log.ts` exists).
    - `gym-view.ts:25-28` `visibleGyms`: discipline filter, visited filter and
      the country or name sort, in a view module. `disciplinesOf` (`:18`) too.
-2. `app/scripts/days-map.mjs:9-23` copies `WEEKDAYS`, `weekdayOf` and
-   `activeItems` of `plan-logic.ts` (`:6`, `:14`, `:52`). Guide rule: one
-   rule, one place.
-3. Scenario IDs proven at two layers (the same assertion in a `-data` check
+2. Scenario IDs proven at two layers (the same assertion in a `-data` check
    and in a view or full check). Guide rule: the lowest truthful layer.
    - G6, G10
    - R6, R7, R8, R12, R13, R19

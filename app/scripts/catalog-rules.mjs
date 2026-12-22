@@ -3,7 +3,7 @@ export const SKILL_TYPES = ["feet", "body", "move"];
 export const LEVELS = ["beginner", "intermediate", "advanced"];
 export const EXERCISE_TYPES = ["warmup", "core", "mobility", "strength", "balance"];
 
-const isText = (v) => typeof v === "string" && v.trim() !== "";
+import { isText } from "./text.mjs";
 
 // `pictureFiles` lists the file names in data/catalog/pictures/ (a picture needs <exercise-id>.webp there).
 export function validateCatalog(training, fitness, pictureFiles = []) {

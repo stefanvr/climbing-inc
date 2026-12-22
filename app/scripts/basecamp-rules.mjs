@@ -1,7 +1,7 @@
 // B13 to B17 (scenarios/basecamp.md): the rules for data/maintained/basecamp.json against the gym list.
 // Returns the list of problems; an empty list means the data is valid.
 export const ACTIVITIES = ["climbing", "fitness"];
-const isText = (v) => typeof v === "string" && v.trim() !== "";
+import { isText } from "./text.mjs";
 
 export function validateBasecamp(basecamp, gyms) {
   const problems = [];
