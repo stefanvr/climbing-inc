@@ -2,10 +2,10 @@
 // `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program and schedule rules read it.
 // `training` is the Training catalog (data/catalog/training-catalog.json); the drill entries of Planning read it.
 // Returns the list of problems; an empty list means the data is valid.
-const isText = (v) => typeof v === "string" && v.trim() !== "";
+import { isText } from "./text.mjs";
+import { WEEKDAYS } from "../src/plan-logic.ts";
 const UNITS = ["reps", "seconds", "kg"];
 const SIDES = ["leg", "hand"];
-const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const KINDS = ["climbing", "fitness", "test"];
 const RHYTHM_TYPES = ["climbing", "fitness"];
 const FOCUSES = ["endurance", "technique", "projecting", "strength"];

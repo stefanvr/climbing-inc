@@ -32,7 +32,7 @@ mkdirSync(join(work, "scripts"), { recursive: true });
 cpSync(join(src, "..", "data"), join(root, "data"), { recursive: true });
 for (const f of ["src", "public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "firebase.json", ".firebaserc"])
   cpSync(join(src, f), join(work, f), { recursive: true });
-for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs", "check-basecamp.mjs", "basecamp-rules.mjs", "check-plan.mjs", "plan-rules.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
+for (const f of ["deploy.mjs", "check-catalog.mjs", "catalog-rules.mjs", "check-basecamp.mjs", "basecamp-rules.mjs", "check-plan.mjs", "plan-rules.mjs", "text.mjs"]) cpSync(join(src, "scripts", f), join(work, "scripts", f));
 symlinkSync(join(src, "node_modules"), join(work, "node_modules"));
 
 const deploy = (extra, envLocal) => {
