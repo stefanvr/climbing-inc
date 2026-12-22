@@ -22,8 +22,8 @@ const errors = [];
 console.error = (...a) => { errors.push(a.join(" ")); };
 const quiet = (fn) => { errors.length = 0; const r = fn(); return [r, errors.slice()]; };
 const D = "2026-12-22";
-const GYM = { slug: "nl-ivy-climbing-sittard", name: "IVY Climbing" };
-const form = (over = {}) => ({ ...R.emptyRouteForm(), num: "6", letter: "a+", rope: "top_rope", result: "flash", name: " Series A ", wall: "Sharma", colour: "green", comment: "", ...over });
+const GYM = { slug: "nl-gym-a-city-a", name: "Gym A" };
+const form = (over = {}) => ({ ...R.emptyRouteForm(), num: "6", letter: "a+", rope: "top_rope", result: "flash", name: " Route A ", wall: "Wall C", colour: "green", comment: "", ...over });
 
 await test("R3", "the form starts as route, no grade, rope or result, no repeat, tries 1", () => {
   eq(R.emptyRouteForm(), { kind: "route", num: null, letter: null, rope: null, result: null, repeat: false, tries: "1", name: "", wall: "", colour: null, comment: "", editing: null }, "start");
@@ -32,7 +32,7 @@ await test("R3", "the form starts as route, no grade, rope or result, no repeat,
 });
 await test("R6", "a new record has the 23 keys of the route record, the id, the gym of the form, trimmed texts and empty values as null", () => {
   const r = R.newRoute(form(), D, `${D}-app-1`, GYM);
-  eq(r, { id: "2026-12-22-app-1", date: D, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: "Series A", wall: "Sharma", colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: "nl-ivy-climbing-sittard", extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {} }, "record");
+  eq(r, { id: "2026-12-22-app-1", date: D, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: "Route A", wall: "Wall C", colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a", extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {} }, "record");
   eq(Object.keys(r).length, 23, "23 keys");
   eq(R.ROUTE_KEYS.length, 23, "the list of keys");
   eq(R.newRoute(form({ kind: "boulder", rope: "lead" }), D, `${D}-app-2`, GYM).rope, null, "a boulder has no rope");
@@ -56,7 +56,7 @@ await test("R8", "the number of the next route is one more than the highest, as 
   eq(R.readRoutes(ids.map((id) => ({ id, data: R.newRoute(form(), D, id, GYM) }))).map((r) => r.id), [`${D}-app-2`, `${D}-app-9`, `${D}-app-10`, `${D}-8aa`, `${D}-tlz`], "readRoutes");
 });
 await test("R12", "a change takes only the fields that the climber changed: the gym, the id, a name with a trailing space and the hex colours stay", () => {
-  const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), name: "Series A ", colour: "#008000", colour2: "#FFFFFF", wall_chip: "Dak", wall: null, extra: { project: true, zlaggable_id: "z1" }, drills: ["d1"], tags: { x: 1 } };
+  const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), name: "Route A ", colour: "#008000", colour2: "#FFFFFF", wall_chip: "Wall B", wall: null, extra: { project: true, zlaggable_id: "z1" }, drills: ["d1"], tags: { x: 1 } };
   const row = R.readRoute(stored.id, stored);
   eq(R.changesOf(R.formOf(row), row), {}, "an untouched form changes nothing");
   const f = { ...R.formOf(row), result: "redpoint", tries: "3" };
@@ -64,14 +64,14 @@ await test("R12", "a change takes only the fields that the climber changed: the 
   eq(ch, { result: "redpoint", tries: 3 }, "changes");
   const next = R.applyChanges(stored, ch, stored.id, D);
   eq({ ...next, result: stored.result, tries: stored.tries }, stored, "everything else as stored");
-  eq([next.result, next.tries, next.gym, next.gym_slug, next.name, next.colour, next.wall_chip, next.extra], ["redpoint", 3, "IVY Climbing", "nl-ivy-climbing-sittard", "Series A ", "#008000", "Dak", { project: true, zlaggable_id: "z1" }], "kept");
+  eq([next.result, next.tries, next.gym, next.gym_slug, next.name, next.colour, next.wall_chip, next.extra], ["redpoint", 3, "Gym A", "nl-gym-a-city-a", "Route A ", "#008000", "Wall B", { project: true, zlaggable_id: "z1" }], "kept");
 });
 await test("R12", "a changed wall sets wall and clears the wall chip; a changed colour sets the chip and clears the hex colours; a boulder loses its rope; an unknown key is dropped", () => {
-  const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), colour: "#008000", wall_chip: "Dak", wall: null, junk: 1 };
+  const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), colour: "#008000", wall_chip: "Wall B", wall: null, junk: 1 };
   const row = R.readRoute(stored.id, stored);
-  const f = { ...R.formOf(row), wall: "Sharma", colour: "mint", kind: "boulder" };
+  const f = { ...R.formOf(row), wall: "Wall C", colour: "mint", kind: "boulder" };
   const next = R.applyChanges(stored, R.changesOf(f, row), stored.id, D);
-  eq([next.wall, next.wall_chip, next.colour_chip, next.colour, next.colour2, next.kind, next.rope], ["Sharma", null, "mint", null, null, "boulder", null], "changed");
+  eq([next.wall, next.wall_chip, next.colour_chip, next.colour, next.colour2, next.kind, next.rope], ["Wall C", null, "mint", null, null, "boulder", null], "changed");
   eq("junk" in next, false, "unknown key dropped");
   eq(Object.keys(next).sort(), [...R.ROUTE_KEYS].sort(), "the 23 keys");
 });
@@ -89,7 +89,7 @@ await test("R19", "a malformed stored route shows what can be read, writes one c
   delete bad.drills;
   const [row, errs] = quiet(() => R.readRoute(bad.id, bad));
   eq([row.grade, row.num, row.rope, row.tries, row.result, row.repeat], [null, null, null, 1, null, false], "unreadable values are empty");
-  eq([row.name, row.wall, row.colour], ["Series A", "Sharma", "green"], "the rest reads");
+  eq([row.name, row.wall, row.colour], ["Route A", "Wall C", "green"], "the rest reads");
   eq(row.bad.sort(), ["grade", "repeat", "result", "rope", "tries"], "bad keys");
   eq(errs.length, 1, "one console error");
   const next = R.applyChanges(bad, { name: "New" }, bad.id, D);
@@ -101,8 +101,8 @@ await test("R19", "a malformed stored route shows what can be read, writes one c
   eq(JSON.stringify(R.readRoute(bad.id, { ...bad, name: undefined })).includes("undefined"), false, "no undefined");
 });
 await test("R6", "a boulder row has no rope; a wall chip shows as the wall", () => {
-  const row = R.readRoute("a", { ...R.newRoute(form(), D, "a", GYM), kind: "boulder", rope: "lead", wall_chip: "Dak", wall: "x" });
-  eq([row.rope, row.wall], [null, "Dak"], "row");
+  const row = R.readRoute("a", { ...R.newRoute(form(), D, "a", GYM), kind: "boulder", rope: "lead", wall_chip: "Wall B", wall: "x" });
+  eq([row.rope, row.wall], [null, "Wall B"], "row");
 });
 await test("R11", "the messages: a lost connection, another cause, a route that is gone, a failed delete", () => {
   eq(R.describeRouteError("save", { code: "unavailable" }), "Not saved. Check the connection and try again.", "lost");

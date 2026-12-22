@@ -23,15 +23,15 @@ const env = await initializeTestEnvironment({ projectId: "demo-climbing-inc", fi
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async (ctx) => {
   const w = ctx.firestore();
-  await setDoc(doc(w, "climbers/alice/gymRouteLists/nl-ivy-climbing-sittard"), { source: "8a.nu", gym: "nl-ivy-climbing-sittard", extracted_at: "2026-12-10T10:00:00Z", gym_routes: [{ wall: "Sharma" }, { wall: " 20m " }, { wall: "Dak" }, { wall: "Sharma" }, { wall: null }, { wall: "" }, { wall: "1450" }] });
-  await setDoc(doc(w, "climbers/alice/gymRouteLists/nl-apex-boulders-groningen"), { source: "8a.nu", gym: "nl-apex-boulders-groningen", extracted_at: "2026-12-10T10:00:00Z", gym_routes: [{ wall: null }] });
+  await setDoc(doc(w, "climbers/alice/gymRouteLists/nl-gym-a-city-a"), { source: "8a.nu", gym: "nl-gym-a-city-a", extracted_at: "2026-12-10T10:00:00Z", gym_routes: [{ wall: "Wall C" }, { wall: " Wall 2 " }, { wall: "Wall B" }, { wall: "Wall C" }, { wall: null }, { wall: "" }, { wall: "Wall 10" }] });
+  await setDoc(doc(w, "climbers/alice/gymRouteLists/nl-gym-b-city-b"), { source: "8a.nu", gym: "nl-gym-b-city-b", extracted_at: "2026-12-10T10:00:00Z", gym_routes: [{ wall: null }] });
 });
 let failed = 0;
 const test = async (id, msg, fn) => {
   try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
 };
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
-const GYM = { slug: "nl-ivy-climbing-sittard", name: "IVY Climbing" };
+const GYM = { slug: "nl-gym-a-city-a", name: "Gym A" };
 const form = { ...M.emptyRouteForm(), num: "6", letter: "a", result: "flash" };
 const D = "2026-12-14";
 const db = env.authenticatedContext("alice").firestore();
@@ -74,15 +74,15 @@ await test("R14", "a delete removes the document; a delete of a missing route is
   await s.remove(D, `${D}-app-3`);
 });
 await test("R4", "the walls of a gym are the walls of its gym route list: each once, trimmed, in name order; none without a list or without a wall", async () => {
-  eq(await store().walls("nl-ivy-climbing-sittard"), ["20m", "1450", "Dak", "Sharma"], "walls");
-  eq(await store().walls("nl-apex-boulders-groningen"), [], "a list without a wall");
+  eq(await store().walls("nl-gym-a-city-a"), ["Wall 2", "Wall 10", "Wall B", "Wall C"], "walls");
+  eq(await store().walls("nl-gym-b-city-b"), [], "a list without a wall");
   eq(await store().walls("nl-no-list"), [], "no list");
 });
 await test("R21", "the gyms of the stored routes: each slug once; a good add adds its gym", async () => {
   const s = store();
   eq(await s.gyms(), [GYM.slug], "gyms");
-  await s.add(D, 1, (id) => M.newRoute(form, D, id, { slug: "nl-apex-boulders-groningen", name: "Apex" }));
-  eq((await s.gyms()).sort(), ["nl-apex-boulders-groningen", GYM.slug], "after an add");
+  await s.add(D, 1, (id) => M.newRoute(form, D, id, { slug: "nl-gym-b-city-b", name: "Gym B" }));
+  eq((await s.gyms()).sort(), [GYM.slug, "nl-gym-b-city-b"], "after an add");
 });
 await env.cleanup();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");

@@ -8,15 +8,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { fixtureBasecamp, fixturePlan, trackGyms } from "./lib/track-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
-const basecamp = JSON.parse(readFileSync(new URL("../../data/maintained/basecamp.json", import.meta.url), "utf8"));
-const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url), "utf8"));
+const real = fixturePlan();
+const basecamp = fixtureBasecamp();
+const gyms = trackGyms();
 const SHOTS = process.env.ROUTE_VIEW_SHOTS;
 const NOW = "2026-12-22";
 const T = { timeout: 5000 };
-const IVY = "nl-ivy-climbing-sittard";
+const GYM_A = "nl-gym-a-city-a";
 
 let failed = 0;
 const check = async (id, msg, fn) => {
@@ -38,13 +39,13 @@ const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 
 const browser = await launchOffline(chromium);
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
-const rec = (date, over = {}) => ({ date, location: "ivy-climbing", gym_slug: IVY, focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM }, note: "Stored note.", ...over });
+const rec = (date, over = {}) => ({ date, location: "location-a", gym_slug: GYM_A, focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM }, note: "Stored note.", ...over });
 const route = (date, n, over = {}) => ({
   id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
-  colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: IVY, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null,
+  colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM_A, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null,
   drills: [], tags: {}, ...over,
 });
-const withHome = () => { const b = structuredClone(basecamp); b.setup.locations.push({ id: "boulder-hall", name: "Boulder Hall", activities: ["climbing"] }); return b; }; // a climbing location without a gym
+const withHome = () => { const b = structuredClone(basecamp); b.setup.locations.push({ id: "location-c", name: "Location C", activities: ["climbing"] }); return b; }; // a climbing location without a gym
 
 // A page as the app has it. The fake stores keep the sessions in `__db` and the routes in `__rdb` (by id), record every call in
 // `__calls` and `__rcalls`, and settle a call at once unless the check holds it (`__hold`, `__rhold`) or makes it fail (`__fail`,
@@ -160,14 +161,14 @@ await check("R2", "a session location without a gym shows the note in place of t
   const { p, context } = await view({ bc: withHome() });
   await ready(p);
   await rready(p);
-  await chip(p, "Location", "Boulder Hall").click();
+  await chip(p, "Location", "Location C").click();
   eq(await p.locator("#r-nogym").innerText(), "Routes belong to a gym. Pick a gym location.", "the note");
   eq(await p.locator("#app .routes").getAttribute("data-state"), "gym", "state");
   eq([await p.locator("#r-list").count(), await p.locator("#r-form").count()], [0, 0], "no list, no form");
-  await chip(p, "Location", "IVY Climbing").click();
+  await chip(p, "Location", "Location A").click();
   await rready(p);
   eq(await p.locator("#r-form").count(), 1, "the form is back");
-  await p.getByLabel("Other gym").selectOption("nl-apex-boulders-groningen");
+  await p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await rready(p);
   eq(await p.locator("#r-form").count(), 1, "a gym of the select");
   await p.evaluate(() => { window.__state.date = "2026-12-23"; window.__inst = null; window.__show(); });
@@ -178,7 +179,7 @@ await check("R2", "a session location without a gym shows the note in place of t
   const n = await view({ bc: null });
   await ready(n.p);
   eq(await n.p.locator("#r-nogym").innerText(), "Routes belong to a gym. Pick a gym location.", "no Basecamp record: no gym");
-  await n.p.getByLabel("Other gym").selectOption("nl-apex-boulders-groningen");
+  await n.p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await rready(n.p);
   await n.context.close();
 });
@@ -216,34 +217,34 @@ await check("R3", "the form starts as route; grade, rope and result empty; repea
   await context.close();
 });
 await check("R4", "Wall is chips of the gym route list in name order, one at most; text without a list; a stored wall that no chip offers shows as one extra chip, pressed, and a save keeps it", async () => {
-  const { p, context } = await view({ walls: { [IVY]: ["20m", "Dak", "Sharma"] }, routes: [route(NOW, 1, { wall: "Oude muur", gym_slug: IVY })] });
+  const { p, context } = await view({ walls: { [GYM_A]: ["Wall 2", "Wall B", "Wall C"] }, routes: [route(NOW, 1, { wall: "Wall E", gym_slug: GYM_A })] });
   await ready(p); await rready(p);
-  eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["20m", "Dak", "Sharma"], "chips");
+  eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["Wall 2", "Wall B", "Wall C"], "chips");
   eq(await p.locator("#r-wall").count(), 0, "no text field");
-  await press(p, "Wall", "Dak", "Sharma");
-  eq(await pressed(p, "Wall"), ["Sharma"], "one pressed");
-  await press(p, "Wall", "Sharma");
+  await press(p, "Wall", "Wall B", "Wall C");
+  eq(await pressed(p, "Wall"), ["Wall C"], "one pressed");
+  await press(p, "Wall", "Wall C");
   eq(await pressed(p, "Wall"), [], "cleared");
   await p.locator("#r-list .rsel").first().click();
-  eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["20m", "Dak", "Sharma", "Oude muur"], "one extra chip");
-  eq(await pressed(p, "Wall"), ["Oude muur"], "pressed");
+  eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["Wall 2", "Wall B", "Wall C", "Wall E"], "one extra chip");
+  eq(await pressed(p, "Wall"), ["Wall E"], "pressed");
   await press(p, "Result", "Attempt");
   await add(p);
   await p.getByText("Saved.", { exact: true }).waitFor(T);
-  eq((await rstored(p, `${NOW}-app-1`)).wall, "Oude muur", "kept");
+  eq((await rstored(p, `${NOW}-app-1`)).wall, "Wall E", "kept");
   await context.close();
   const t = await view({ walls: {} });
   await ready(t.p); await rready(t.p);
   eq([await t.p.locator("#r-wall").count(), await t.p.locator('#app [aria-label="Wall"]').count()], [1, 0], "text without a list");
-  await t.p.locator("#r-wall").fill("  Dak  ");
+  await t.p.locator("#r-wall").fill("  Wall B  ");
   await fillGrade(t.p); await add(t.p);
   await t.p.getByText("Added.", { exact: true }).waitFor(T);
-  eq([(await rstored(t.p, `${NOW}-app-1`)).wall, (await rstored(t.p, `${NOW}-app-1`)).wall_chip], ["Dak", null], "typed wall");
+  eq([(await rstored(t.p, `${NOW}-app-1`)).wall, (await rstored(t.p, `${NOW}-app-1`)).wall_chip], ["Wall B", null], "typed wall");
   await t.context.close();
-  const o = await view({ walls: { "nl-apex-boulders-groningen": ["X"] } });
+  const o = await view({ walls: { "nl-gym-b-city-b": ["X"] } });
   await ready(o.p); await rready(o.p);
   eq(await o.p.locator("#r-wall").count(), 1, "the list of another gym does not count");
-  await o.p.getByLabel("Other gym").selectOption("nl-apex-boulders-groningen");
+  await o.p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await o.p.locator('#app [aria-label="Wall"]').waitFor(T);
   eq(await group(o.p, "Wall").getByRole("button").allInnerTexts(), ["X"], "the walls follow the gym of the session form");
   await o.context.close();
@@ -282,30 +283,30 @@ await check("R5", "Hold colour is the fixed list and More; More shows four more 
   await context.close();
 });
 await check("R6", "Add stores the record of routes.md with the gym of the session form, also before its Save; Added.; the list; the form back to its start; the session is not stored", async () => {
-  const { p, context } = await view({ walls: { [IVY]: ["Sharma"] } });
+  const { p, context } = await view({ walls: { [GYM_A]: ["Wall C"] } });
   await ready(p); await rready(p);
   await press(p, "Grade number", "6"); await press(p, "Grade letter", "a+"); await press(p, "Rope", "top-rope"); await press(p, "Result", "Flash");
-  await press(p, "Wall", "Sharma"); await press(p, "Hold colour", "green");
-  await p.locator("#r-name").fill(" Series A ");
+  await press(p, "Wall", "Wall C"); await press(p, "Hold colour", "green");
+  await p.locator("#r-name").fill(" Route A ");
   await add(p);
   await p.getByText("Added.", { exact: true }).waitFor(T);
-  eq(await rstored(p, `${NOW}-app-1`), route(NOW, 1, { name: "Series A", wall: "Sharma", colour_chip: "green" }), "the record");
+  eq(await rstored(p, `${NOW}-app-1`), route(NOW, 1, { name: "Route A", wall: "Wall C", colour_chip: "green" }), "the record");
   eq(await rstatus(p), "Added.", "status");
   eq(await p.locator("#r-status").evaluate((s) => s.className), "good", "good style");
   eq(await titles(p), ["6a+ top-rope"], "list");
-  eq(await p.locator("#r-list .rl2").innerText(), "Series A · Sharma · green", "second line");
+  eq(await p.locator("#r-list .rl2").innerText(), "Route A · Wall C · green", "second line");
   eq(await p.locator("#r-list .dot").getAttribute("aria-label"), "flash, top-rope", "dot");
   eq([await pressed(p, "Grade number"), await pressed(p, "Result"), await pressed(p, "Wall"), await p.locator("#r-name").inputValue(), await p.locator("#r-grade-val").innerText()], [[], [], [], "", ""], "the form is at its start");
   eq(await p.evaluate(() => window.__db[window.__now] ?? null), null, "no session stored");
   // a boulder and the gym of the select
-  await p.getByLabel("Other gym").selectOption("nl-apex-boulders-groningen");
+  await p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await rready(p);
   await press(p, "Kind", "boulder"); await press(p, "Grade number", "4"); await press(p, "Repeat", "Repeat");
   await p.locator("#r-tries").fill("3");
   await add(p);
   await p.waitForFunction(() => Object.keys(window.__rdb).length === 2, null, T);
   const b = await rstored(p, `${NOW}-app-2`);
-  eq([b.kind, b.grade, b.rope, b.repeat, b.tries, b.gym, b.gym_slug, b.name, b.wall, b.comment], ["boulder", "4", null, true, 3, "Apex Boulders", "nl-apex-boulders-groningen", null, null, null], "boulder at the chosen gym");
+  eq([b.kind, b.grade, b.rope, b.repeat, b.tries, b.gym, b.gym_slug, b.name, b.wall, b.comment], ["boulder", "4", null, true, 3, "Gym B", "nl-gym-b-city-b", null, null, null], "boulder at the chosen gym");
   eq(await titles(p), ["6a+ top-rope", "4 boulder"], "list order");
   eq(await p.locator("#r-list .rep").count(), 1, "the repeat sign");
   await context.close();
@@ -424,15 +425,15 @@ await check("R11", "a failed add keeps the input, shows the message at the butto
   await context.close();
 });
 await check("R12", "a change loads the route, keeps its id, gym, hex colours and every field not changed; Cancel returns the focus to the line; Saved. returns the form to its start", async () => {
-  const stored = route(NOW, 1, { name: "Series A ", colour: "#008000", colour_chip: "green", wall: "Sharma", comment: "c ", tries: 4, extra: { project: true, zlaggable_id: "z" }, gym: "Old Name", gym_slug: "nl-apex-boulders-groningen" });
-  const { p, context } = await view({ routes: [stored, route(NOW, 2, { grade: "5c", result: null, rope: null, kind: "boulder" })], walls: { "nl-apex-boulders-groningen": ["Dak", "Sharma"], [IVY]: ["Other"] } });
+  const stored = route(NOW, 1, { name: "Route A ", colour: "#008000", colour_chip: "green", wall: "Wall C", comment: "c ", tries: 4, extra: { project: true, zlaggable_id: "z" }, gym: "Old Name", gym_slug: "nl-gym-b-city-b" });
+  const { p, context } = await view({ routes: [stored, route(NOW, 2, { grade: "5c", result: null, rope: null, kind: "boulder" })], walls: { "nl-gym-b-city-b": ["Wall B", "Wall C"], [GYM_A]: ["Other"] } });
   await ready(p); await rready(p);
   await p.locator("#r-list .rsel").first().click();
   eq(await btn(p).innerText(), "Save", "button Save");
   eq(await p.locator("#r-cancel").count(), 1, "button Cancel");
-  eq([await pressed(p, "Grade number"), await pressed(p, "Grade letter"), await pressed(p, "Result"), await pressed(p, "Hold colour"), await p.locator("#r-tries").inputValue(), await p.locator("#r-name").inputValue()], [["6"], ["a+"], ["Flash"], ["green"], "4", "Series A "], "loaded");
-  eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["Dak", "Sharma"], "the wall chips of the gym of the route, not of the session form");
-  eq(await pressed(p, "Wall"), ["Sharma"], "wall pressed");
+  eq([await pressed(p, "Grade number"), await pressed(p, "Grade letter"), await pressed(p, "Result"), await pressed(p, "Hold colour"), await p.locator("#r-tries").inputValue(), await p.locator("#r-name").inputValue()], [["6"], ["a+"], ["Flash"], ["green"], "4", "Route A "], "loaded");
+  eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["Wall B", "Wall C"], "the wall chips of the gym of the route, not of the session form");
+  eq(await pressed(p, "Wall"), ["Wall C"], "wall pressed");
   await p.locator("#r-cancel").click();
   eq([await btn(p).innerText(), await p.locator("#r-cancel").count()], ["Add", 0], "Cancel: start form");
   eq(await p.evaluate(() => document.activeElement?.classList.contains("rsel")), true, "the focus is on the line");
@@ -451,13 +452,13 @@ await check("R12", "a change loads the route, keeps its id, gym, hex colours and
 await check("R13", "a change keeps the gym of the route when the session form shows another location", async () => {
   const { p, context } = await view({ routes: [route(NOW, 1)] });
   await ready(p); await rready(p);
-  await p.getByLabel("Other gym").selectOption("nl-apex-boulders-groningen");
+  await p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await p.locator("#r-list .rsel").first().click();
   await press(p, "Result", "Attempt");
   await btn(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   const r = await rstored(p, `${NOW}-app-1`);
-  eq([r.gym, r.gym_slug, r.result], ["IVY Climbing", IVY, "attempt"], "gym kept");
+  eq([r.gym, r.gym_slug, r.result], ["Gym A", GYM_A, "attempt"], "gym kept");
   await context.close();
 });
 await check("R14", "Delete removes the route after the server confirms, without a question; the focus goes to the next line, else the previous, else the first Kind chip; a failed delete keeps the route and says so in its line", async () => {
@@ -526,7 +527,7 @@ await check("R16", "a failed read shows the message in place of list and form wh
   await fillGrade(s.p); await add(s.p);
   await s.p.getByText("Added.", { exact: true }).waitFor(T);
   const added = await rstored(s.p, `${NOW}-app-2`);
-  eq(added.gym_slug, IVY, "the gym of the default location");
+  eq(added.gym_slug, GYM_A, "the gym of the default location");
   await s.context.close();
 });
 await check("R16", "the read waits for an add of its date; a late read or add never lands in another date after a quick step", async () => {
@@ -553,7 +554,7 @@ await check("R16", "the read waits for an add of its date; a late read or add ne
   await context.close();
 });
 await check("R17", "the input stays across a date step, a leave and a render, also a change in progress; a route that is gone turns the change into an add; a good add clears it", async () => {
-  const { p, context } = await view({ routes: [route(NOW, 1, { name: "Series A" })] });
+  const { p, context } = await view({ routes: [route(NOW, 1, { name: "Route A" })] });
   await ready(p); await rready(p);
   await press(p, "Grade number", "5"); await p.locator("#r-name").fill("half");
   await p.locator(".daynav").getByRole("button", { name: "Previous day" }).click();
@@ -577,7 +578,7 @@ await check("R17", "the input stays across a date step, a leave and a render, al
   await p.locator("#r-list .rsel").first().click();
   await p.evaluate(() => { delete window.__rdb[`${window.__now}-app-1`]; window.__leave(); window.__show(); });
   await ready(p); await rready(p);
-  eq([await btn(p).innerText(), await p.locator("#r-name").inputValue()], ["Add", "Series A"], "the change turned into an add");
+  eq([await btn(p).innerText(), await p.locator("#r-name").inputValue()], ["Add", "Route A"], "the change turned into an add");
   await add(p);
   await p.getByText("Added.", { exact: true }).waitFor(T);
   await p.evaluate(() => { window.__leave(); window.__show(); });
@@ -691,11 +692,11 @@ await check("R10", "values set directly before the press, with no input event, a
   const a = await rstored(p, `${NOW}-app-2`);
   eq([a.name, a.tries, a.wall, a.comment], ["Quick", 4, "Muur", "Note"], "Add");
   await p.locator("#r-list .rsel").first().click();
-  await set(p, { "r-name": "Changed", "r-tries": "7", "r-wall": "Dak", "r-comment": "More" });
+  await set(p, { "r-name": "Changed", "r-tries": "7", "r-wall": "Wall B", "r-comment": "More" });
   await btn(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   const c = await rstored(p, `${NOW}-app-1`);
-  eq([c.name, c.tries, c.wall, c.comment], ["Changed", 7, "Dak", "More"], "Save");
+  eq([c.name, c.tries, c.wall, c.comment], ["Changed", 7, "Wall B", "More"], "Save");
   await context.close();
 });
 await check("R10", "a date step does not clear the guard of a save that runs for another date: a second press during a save of the new date stores nothing twice", async () => {
@@ -719,28 +720,28 @@ await check("R10", "a date step does not clear the guard of a save that runs for
   await context.close();
 });
 await check("R21", "the session form shows before the read of the visited gyms ends; then the groups fill and the choice, the typed note and the focus stay; routes and sessions both count", async () => {
-  const { p, context } = await view({ visited: ["nl-apex-boulders-groningen"], routeGyms: ["be-beest-boulders-antwerpen"] });
+  const { p, context } = await view({ visited: ["nl-gym-b-city-b"], routeGyms: ["be-gym-c-city-c"] });
   await p.evaluate(() => { window.__visitedHold = true; window.__inst = null; window.__show(); });
   await ready(p);
   const sel = p.getByLabel("Other gym");
   eq(await sel.locator("optgroup").evaluateAll((l) => l.map((o) => o.label)), ["More gyms"], "no visited group yet");
-  await sel.selectOption("nl-ivy-climbing-sittard");
+  await sel.selectOption("nl-gym-a-city-a");
   await p.getByLabel("Note (optional)").fill("typed while waiting");
   await p.locator("#s-gym").focus();
-  await sel.selectOption("nl-neoliet-heerlen");
+  await sel.selectOption("nl-gym-d-city-d");
   await p.evaluate(() => window.__visitedRelease());
   await p.waitForFunction(() => document.querySelectorAll("#s-gym optgroup").length === 2, null, T);
   const groups = await sel.evaluate((s) => [...s.querySelectorAll("optgroup")].map((g) => [g.label, [...g.children].map((o) => o.textContent)]));
-  eq(groups[0], ["Visited gyms", ["Apex Boulders", "Beest Boulders Antwerpen"]], "the visited group holds the gyms of sessions and routes");
-  eq(await sel.inputValue(), "nl-neoliet-heerlen", "the choice stays");
+  eq(groups[0], ["Visited gyms", ["Gym B", "Gym C"]], "the visited group holds the gyms of sessions and routes");
+  eq(await sel.inputValue(), "nl-gym-d-city-d", "the choice stays");
   eq(await p.getByLabel("Note (optional)").inputValue(), "typed while waiting", "the note stays");
   eq(await p.evaluate(() => document.activeElement?.id), "s-gym", "the focus stays");
   await context.close();
 });
 for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
   await check("R22", `at ${width} px, ${scheme}: no horizontal scroll, controls at least 44 px high, every control inside the card, the groups have names`, async () => {
-    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Rondom het Raam", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "attempt", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
-    const { p, context } = await view({ width, routes, walls: { [IVY]: ["20m", "Dak", "Sharma", "1450", "instructie wand"] }, opts: { colorScheme: scheme } });
+    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Wall F", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "attempt", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
+    const { p, context } = await view({ width, routes, walls: { [GYM_A]: ["Wall 2", "Wall B", "Wall C", "Wall 10", "Wall D"] }, opts: { colorScheme: scheme } });
     await ready(p); await rready(p);
     await chip(p, "Hold colour", "More").click();
     await p.locator("#r-list .rsel").first().click();
