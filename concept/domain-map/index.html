@@ -123,7 +123,6 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
       <rect x="150" y="510" width="1030" height="70" rx="14" fill="var(--st-command)"/>
       <text x="170" y="542" font-family="var(--display)" font-size="18" font-weight="600" fill="var(--st-ink)">Climber</text>
       <text x="170" y="562" font-family="var(--body)" font-size="12" fill="var(--st-ink)">follows the plan, logs the training · in the app only</text>
-      <!-- PROVISIONAL: evaluation placement: a pill in the coach lane, above Analyse; Evaluation writes the plan through the coach arrow "writes the plan" -->
       <rect x="1040" y="32" width="130" height="46" rx="23" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
       <text x="1105" y="52" text-anchor="middle" font-family="var(--display)" font-size="13.5" font-weight="600" fill="var(--st-ink)">Evaluation</text>
       <text x="1105" y="68" text-anchor="middle" font-family="var(--body)" font-size="11" fill="var(--st-ink)">updates the plan</text>
@@ -195,7 +194,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
   <h2>Track</h2>
   <p>What the climber does, per date, in the order of the Track parts: Measure, Today, Climbing session, Training session. Today ticks the activities and the side quests; a side quest holds the results of its habits and micro exercises. The routes of a session's date are records of their own. Routes come from the Add form or, optionally, from an import of a day file. The import also creates training notes for the skills and drills that its drill comments match. Track data is the only data the app writes. Progression belongs to Plan.</p>
   <!-- PROVISIONAL: parked wording of what Today reads ("and the progression") -->
-  <figure><div class="scroll"><svg id="d-track" role="img" aria-label="Track in four groups: Measure, Today with side quest results, Climbing session with routes and visited gyms, Training session with training notes. Routes are added, or optionally imported from a day file. The import creates training notes for the matched skills and drills. Today reads the activations of the plan and the progression; the progression is a Plan box that gets the Measure results; the gym list and the skills and drills come from the Catalog."></svg></div></figure>
+  <figure><div class="scroll"><svg id="d-track" role="img" aria-label="Track in four groups: Measure, Today with side quest results, Climbing session with routes and visited gyms, Training session with training notes. Routes are added, or optionally imported from a day file. The import creates training notes for the matched skills and drills. Today reads the activations of the plan and the progression; the progression is a Plan box; the gym list and the skills and drills come from the Catalog."></svg></div></figure>
 </section>
 
 <section id="import">
@@ -354,7 +353,6 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { id: 'set', x: 1000, y: 85, w: 165, ext: 1, prose: 1, title: 'Side quest set', sub: 'Catalog', fields: ['The exercises of', 'one side quest'] },
     { id: 'ex', x: 1000, y: 504, w: 165, ext: 1, prose: 1, title: 'Exercise', sub: 'Catalog', fields: ['A fitness exercise'] },
     { id: 'sd', x: 1000, y: 655, w: 165, ext: 1, prose: 1, title: 'Skill \u00b7 Drill', sub: 'Catalog', fields: ['Climbing techniques', 'and their drills'] },
-    // PROVISIONAL: evaluation placement: the Evaluation zone is a column on the right of the plan; fitness progression near the side quests, climbing progression near skills and drills
     // PROVISIONAL: progression box text (both boxes)
     { id: 'fit', x: 1215, y: 85, w: 230, prose: 1, title: 'Fitness progression', fields: ['The current step of each', 'side quest ladder;', 'set in an Evaluation'] },
     { id: 'eval', x: 1215, y: 230, w: 230, proc: 1, title: 'Evaluation', fields: ['Reads Track and Analyse,', 'updates the plan'] },
@@ -371,7 +369,6 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { from: 'act', to: 'ex', fs: 'r', ts: 'l', ref: 1, label: 'use', lx: 975 },
     { from: 'sk', to: 'sd', fs: 'r', ts: 'l', ref: 1, label: 'use', lx: 975 },
     { from: 'habit', to: 'ex', ref: 1, pts: [[560, 260], [602, 260], [602, 445], [1082, 445], [1082, 504]], label: 'use', lx: 1090, ly: 480, la: 'start' },
-    // PROVISIONAL: evaluation arrow label: "reads", "sets", "planning changes"
     { from: 'trk', to: 'eval', fs: 't', ts: 'b', to2: -60, label: 'reads', la: 'start' },
     { from: 'ana', to: 'eval', fs: 't', ts: 'b', to2: 60, label: 'reads', la: 'start' },
     { from: 'eval', to: 'fit', fs: 't', ts: 'b', label: 'sets', la: 'start' },
@@ -409,8 +406,6 @@ footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
     { from: 'day', to: 'ses', fs: 'r', ts: 'l', fo: -8.5, label: 'record' },
     { from: 'day', to: 'sq', fs: 'b', ts: 't', label: 'record', la: 'start' },
     { from: 'act', to: 'sq', fs: 't', ts: 'b', ref: 1, label: 'active items, dose', la: 'start' },
-    // PROVISIONAL: Measure to Progression edge, parked: the user wants to discuss it (keep the edge, or route it through Evaluation)
-    { from: 'meas', to: 'prog', fs: 'b', ts: 't', label: 'results', la: 'start' },
     { from: 'prog', to: 'sq', ref: 1, pts: [[230, 435], [252, 435], [252, 270], [275, 270]], label: 'current step', lx: 248, ly: 330, la: 'end' },
     { from: 'gym', to: 'vis', fs: 't', ts: 'b', ref: 1, label: 'gyms', la: 'start' },
     { from: 'sd', to: 'note', fs: 't', ts: 'b', ref: 1, label: 'tags', la: 'start' }

@@ -114,10 +114,10 @@ No open points.
   ladder) and the climbing progression (the status of each skill). An
   Evaluation sets both and may change the planning. The coach does it in chat
   now (`glossary.md`, Evaluation; `03-plan.md`). The app shows the current
-  step read-only. `04-track/measure.md` defers the current step;
-  `04-track/training.md` defers the skill status. Analyse › Stats is an empty
-  view (`app/src/main.ts`). `PROVISIONAL: Measure to Progression edge, parked`
-  (the label "results"; the user wants to discuss it).
+  step read-only. Measure results reach the progressions only through
+  Evaluation; the map has no Measure to Progression edge. `04-track/measure.md`
+  defers the current step; `04-track/training.md` defers the skill status.
+  Analyse › Stats is an empty view (`app/src/main.ts`).
 - **Analyse** (gap). The concept has no `analyse.md`. Stats appears only as
   deferred in `decisions.md`. The map shows Analyse as a zone with Stats and
   Progress.
