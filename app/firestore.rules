@@ -118,7 +118,7 @@ service cloud.firestore {
       }
 
       // R20 (scenarios/track/routes.md): the logged route, climbers/{uid}/routes/{id}. Only the signed-in owner reads, creates,
-      // updates and deletes it. The keys are exactly the 23 of the record (the keys of the old app). `date` is a date that
+      // updates and deletes it. The keys are exactly the 23 of the record (concept/04-track/routes.md, Route record). `date` is a date that
       // exists, not later than tomorrow in the time zone UTC+14 (as for the sessions), and the id of the document (and the
       // field `id`) starts with it and a dash. The rules check the values that a rule can check: kind, rope and result from
       // their lists (kind not null, a boulder without a rope), the grade of the form 6a+ or 4, a boolean repeat, tries a whole
@@ -156,7 +156,7 @@ service cloud.firestore {
       }
 
       // N16 (scenarios/track/training.md): the training note, climbers/{uid}/notes/{id}. Only the signed-in owner reads, creates,
-      // updates and deletes it. The keys are exactly the nine of the record (the keys of the old app). `date` is a date that
+      // updates and deletes it. The keys are exactly the nine of the record (concept/04-track/training.md, Note record). `date` is a date that
       // exists, not later than tomorrow in the time zone UTC+14 (as for the routes), and the id of the document (and the field `id`)
       // starts with it and a dash. The rules check the values that a rule can check: origin "app" or "auto", a text of at most 5000
       // characters, a list of at most 16 tags that are texts of 1 to 20 characters, a list of at most 50 routes, chips from their list, a skill that is null or a text,

@@ -1,4 +1,4 @@
-// Routes: the hash names a view. Every group has views. Copied from the inbox app (training-inc/app/app.js).
+// Routes: the hash names a view. Every group has views.
 // Track > Training has the hash #training-log: #training is the Catalog view.
 export interface View { id: string; label: string }
 export interface Group { id: string; label: string; views: View[] }

@@ -112,10 +112,10 @@ climbers/{uid}/measures/2026-12-14
 
 ## Seed baseline
 
-The v1 baseline of 2026-12-14 loads as seed data: push-ups 13 on the step knee-push-ups,
+The baseline of 2026-12-14 loads as seed data: push-ups 13 on the step knee-push-ups,
 dead-hang 22 s, slackline-stand left 5 s and right 10 s, and weight 91.6 kg. `locked`
 The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy).
-The steps of dead-hang (dead-hang) and slackline-stand (slackline-board-standing) are the v1 progression steps of that date (`progression-fitness.json` of v1: pull-up = dead-hang, balance = slackline-board-standing).
+The steps of dead-hang (dead-hang) and slackline-stand (slackline-board-standing) are the progression steps of that date (pull-up = dead-hang, balance = slackline-board-standing).
 
 ## Later
 

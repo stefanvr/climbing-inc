@@ -250,8 +250,8 @@ the plan data and a current date that the check sets.
   part and an open choice. Then the page has no horizontal scroll, no title is
   cut off, and each add button, each option and each remove button is at least
   44 px high.
-- **T48** Given the seed script for the days and the five days of the old app (13, 15,
-  16, 17 and 18 Dec 2026). When it runs with an email, then the day records of
+- **T48** Given the seed script for the days and the five days of 13, 15,
+  16, 17 and 18 Dec 2026. When it runs with an email, then the day records of
   that climber hold the days: an old tick of an item that the plan holds on that
   date is the tick of its planned item; an old added item that the plan does not
   hold, or an old tick of an activity type that the plan does not hold, is an

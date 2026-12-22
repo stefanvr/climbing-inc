@@ -15,7 +15,7 @@ no placeholder for the others.
 
 A gym route is one route or boulder that is on the wall of a gym now. A gym
 route list is all gym routes of one gym, from one import. The word "route"
-alone is not a gym route: in v1 it means a logged climb.
+alone is not a gym route: it means a logged climb.
 
 ### Import
 

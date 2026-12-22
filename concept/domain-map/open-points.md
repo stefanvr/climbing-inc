@@ -53,7 +53,7 @@ No open points.
 - **Visited gyms.** The map shows the box "Visited gyms: Gyms before the app,
   plus every gym logged since". The spec derives the visited gyms from the
   sessions that this app stores (`04-track/session.md`). The decision log
-  rejects the visited list of v1. Where does the app derive the visited gyms:
+  rejects a stored list of visited gyms. Where does the app derive the visited gyms:
   from Session, from the gym list, or from both?
 - **Session additions.** The session offers a fixed list of additions.
   `PROVISIONAL: the fixed list, because the plan holds no additions now`
@@ -92,7 +92,7 @@ No open points.
   app, and usable for a dev environment. The map does not show it.
 - **Classification.** The map has an automatic classification (the classify
   list, for the history) and a manual classification (the climber picks the
-  result in the import list, for a day file). The history path reuses the v1
+  result in the import list, for a day file). The history path reuses the classify
   picks and the repeat rule (`05-import.md`, Result of a route). The manual
   classification of a day file is a later slice. The route form has a Result
   field that the climber fills in (`04-track/routes.md`).

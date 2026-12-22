@@ -1,4 +1,4 @@
-// Maps the days of the old app (data/seed/track/track_daily.json, `today` list) onto the day records of the app
+// Maps the days of the seed file (data/seed/track/track_daily.json, `today` list) onto the day records of the app
 // (concept/04-track/today.md, Day record). Pure: no Firebase, no clock. The rules (scenarios/track/today.md, T48):
 // - an old tick of an activity type that the plan holds on the date is the item `activity:{type}`; another type is `added:activity:{type}`;
 // - an old tick of a habit is `habit:{habit}`; an old added habit that the plan does not hold on the date is `added:habit:{habit}`;
@@ -22,12 +22,12 @@ function activeOn(activations, date) {
   return new Set([...state].filter(([, v]) => v.on).map(([k]) => k));
 }
 
-export function mapDays(v1, plan, catalog) {
+export function mapDays(snapshot, plan, catalog) {
   const notes = [];
   const days = [];
   const habitExercise = new Map(plan.program.side_quests.flatMap((q) => q.habits.map((h) => [h.id, h.exercise])));
   const unitOf = (exercise) => [].concat(catalog.exercises.find((e) => e.id === exercise)?.unit ?? [])[0];
-  for (const old of v1.today) {
+  for (const old of snapshot.today) {
     const date = old.date;
     const weekday = weekdayOf(date);
     const active = activeOn(plan.planning.activations, date);
@@ -67,8 +67,8 @@ export function mapDays(v1, plan, catalog) {
       }
       if (!ticked && !values.length && !addedItem) continue;
       items[key] = { done: ticked, exercise, values, ...(addedItem ? { added: stamp() } : {}) };
-      if (kind === "habit" && wasAdded && !addedItem) notes.push(`${date} ${id}: added in the old app, and the plan holds it on that date: merged into the planned item (old rule).`);
-      if (!ticked && addedItem) notes.push(`${date} ${id}: added and not ticked in the old app.`);
+      if (kind === "habit" && wasAdded && !addedItem) notes.push(`${date} ${id}: added in the seed day, and the plan holds it on that date: merged into the planned item.`);
+      if (!ticked && addedItem) notes.push(`${date} ${id}: added and not ticked in the seed day.`);
     }
     for (const n of Object.keys(old.notes ?? {})) notes.push(`${date}: the old note "${n}" has no place in the day record; not mapped.`);
     days.push({ date, items });

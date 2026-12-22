@@ -1,4 +1,4 @@
-// Writes the measures of data/seed/track/measures.json (the v1 baseline of 2026-12-14) as the measure records of one climber:
+// Writes the measures of data/seed/track/measures.json (the baseline of 2026-12-14) as the measure records of one climber:
 // climbers/{uid}/measures/{date} (concept/04-track/measure.md, Seed baseline). Usage: node scripts/seed-measures.mjs <email> [--overwrite]
 // With FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST set it writes to the emulators. Otherwise it writes to the real
 // project of .firebaserc, with the application default credentials; that run needs the approval of the user.

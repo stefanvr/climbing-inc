@@ -278,7 +278,7 @@ test("P41", "a note with until equal to from passes", () => {
 });
 
 // P42: the real data
-test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps: 3}, 2 notes, 2 tests and 1 skip, no week picks, the 3 drill entries", () => {
+test("P42", "the real planning: 8 starts, the fingerboard dose is {reps: 3}, 2 notes, 2 tests and 1 skip, no week picks, the 3 drill entries", () => {
   const p = pl(real());
   const starts = p.activations.map((a) => [a.id, a.date, a.change, a.side_quest, a.habit ?? a.exercise, a.dose ? JSON.stringify(a.dose) : "-"].join("|"));
   const want = [
@@ -303,7 +303,7 @@ test("P42", "the real planning: 8 starts as in v1, the fingerboard dose is {reps
   if (JSON.stringify(entries) !== JSON.stringify(wantE)) throw new Error(JSON.stringify(entries));
   if (JSON.stringify(Object.keys(p).sort()) !== JSON.stringify(["activations", "entries"])) throw new Error(`keys: ${Object.keys(p)}`);
 });
-test("P42", "the real drill entries: the 3 entries of the earlier version whose items are in the Training catalog, with their ids, weeks and texts, and no field date", () => {
+test("P42", "the real drill entries: the 3 entries whose items are in the Training catalog, with their ids, weeks and texts, and no field date", () => {
   const got = pl(real()).entries.filter((e) => e.kind === "drills").map((e) => JSON.stringify([e.id, e.week, e.date ?? null, e.items, e.text ?? null]));
   const want = [
     ["2026-12-13-before-plan", "2026-12-07", null, [{ id: "FOOT-001" }, { id: "FOOT-002" }], "Done before the plan"],

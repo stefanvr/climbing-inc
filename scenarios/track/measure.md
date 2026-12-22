@@ -71,10 +71,10 @@ tests), and grip-strength and weight (own measures). The steps come from
 
 ## Seed baseline
 
-- **M17** Given the seed run of the v1 baseline. Then the record of 2026-12-14 holds push-ups 13 on knee-push-ups
+- **M17** Given the seed run of the baseline of 2026-12-14. Then the record of 2026-12-14 holds push-ups 13 on knee-push-ups
   (reps), dead-hang 22 (seconds), slackline-stand left 5 and right 10 (seconds), and weight 91.6 (kg), and the history
   shows it. A second run changes nothing. The check runs the seed on the emulators only; the live data changes
-  only after an approved seed run. The steps of dead-hang and slackline-stand are the v1 progression steps of that date.
+  only after an approved seed run. The steps of dead-hang and slackline-stand are the progression steps of that date.
 
 ## Step and history row
 

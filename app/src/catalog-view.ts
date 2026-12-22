@@ -1,5 +1,4 @@
 // The Catalog views (scenarios/catalog.md). Pure DOM functions: the data comes in as arguments.
-// Markup and labels follow the proof of concept (app/app.js, "catalog views").
 import { EXERCISE_TYPE_ORDER, exercisesOfType } from "./catalog";
 import type { Drill, Exercise, FitnessCatalog, SideQuestSet, Skill, TrainingCatalog } from "./catalog";
 
