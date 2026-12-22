@@ -154,7 +154,7 @@ P33 to P38 also run on a fixture page without sign-in
   belongs to the week of its date (of its "from" date for a note, a test or a
   skip). A card starts with the heading "Week of <Mon d Mon> (<A or B>)" and
   holds a table with the columns Day and Change. The table has one row per
-  item of the week, in date order; the notes stand first in the week (P50). On one date the activations come first,
+  item of the week, in date order; the notes of the week are no rows (P50). On one date the activations come first,
   then the tests and skips together, each in data order. Example: the week of
   Mon 14 Dec (A) has the rows Mon | "Start Exercise A in Set B, 3 reps", Mon |
   "Test text A.", Tue | "Start Exercise G (habit)", Tue |
@@ -207,17 +207,22 @@ P33 to P38 also run on a fixture page without sign-in
   "Drill B (TEST-102)". `locked`
 - **P50** Given a week with one or more notes. When Planning shows the card of
   that week, then each note stays in the card of the week of its "from" date.
-  The notes are the first rows of the table, in date order (data order on one
-  date), and the other rows follow in the order of P33. A note row is
-  highlighted: the 4px left border in `--tr` of the note box (`style.md`, L14)
-  and the fill `--tint`. A row that is no note has neither. Example: in a week
-  with a start on Mon, a note on Wed and a skip on Sat, the rows run Wed note,
-  Mon start, Sat skip. `locked`
+  The notes stand above the table, inside the card, in date order (data order
+  on one date), and the table holds no note row. A note shows its text only,
+  with no Day cell and no date of its own (the ", until <day>." of P35 is part
+  of the text). One note is one line; several notes are a bullet list, one item
+  per note. The note block is highlighted: the 4px left border in `--tr` of the
+  note box (`style.md`, L14) and the fill `--tint`. The rows of the table have
+  neither. A week with notes and no other row has the notes and no table.
+  Example: in a week with a start on Mon, a note on Wed and a skip on Sat, the
+  notes block shows the Wed note and the rows run Mon start, Sat skip.
+  `PROVISIONAL: the order of several notes is the date order of their "from"
+  dates, as before.` `locked`
 - **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
   title being the title of the exercise of the item. On one date the activations
-  come first, then the warm-up assignments, then the tests and skips; the notes stand first in the week (P50).
+  come first, then the warm-up assignments, then the tests and skips; the notes are no rows (P50).
   Example: Wed | "Warm-up A: 3 reps (warm-up)". `PROVISIONAL: the row ends
   with no period, as an action.`
 

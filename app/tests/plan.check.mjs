@@ -287,13 +287,13 @@ const expectCards = (pl, pg) => {
   }
   for (const e of pl.entries) {
     if (e.kind === "drills") { const w = at(e.week); w.drills.push(...(e.items ?? []).map((i) => `${titleOf(i.id)} (${i.id})`)); continue; }
-    at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? -1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"] });
+    at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? -1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"], note: e.kind === "note" });
   }
   for (const e of pl.entries.filter((x) => x.kind === "drills" && x.text)) at(e.week).drills.push(e.text.endsWith(".") ? e.text : `${e.text}.`);
-  return [...weeks.keys()].sort().map((mon) => ({ heading: headingOf(mon), mon, rows: weeks.get(mon).rows.sort((x, y) => (x.rank < 0 || y.rank < 0 ? (y.rank < 0) - (x.rank < 0) : 0) || (x.date < y.date ? -1 : x.date > y.date ? 1 : x.rank - y.rank)), drills: weeks.get(mon).drills }));
+  return [...weeks.keys()].sort().map((mon) => ({ heading: headingOf(mon), mon, rows: weeks.get(mon).rows.filter((r) => !r.note).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.rank - y.rank)), notes: weeks.get(mon).rows.filter((r) => r.note).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)).map((r) => r.has[0]), drills: weeks.get(mon).drills }));
 };
 const waitPlanning = (p) => p.locator("#app div.week").first().waitFor(T);
-const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent)]));
+const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent), [...c.querySelectorAll(".week-notes li, .week-notes > p")].map((x) => x.textContent)]));
 
 await check("P33", 'Planning shows the heading "Planning" and one card per week with an item (seeded record, 2026-12-20): heading, Day and Change rows; P35 and P36: the lines and the doses', async () => {
   const p = realUser.page;
@@ -306,6 +306,7 @@ await check("P33", 'Planning shows the heading "Planning" and one card per week 
     if (JSON.stringify(got[i][1].map((r) => r[0])) !== JSON.stringify(w.rows.map((r) => r.day))) throw new Error(`${w.heading}: days ${JSON.stringify(got[i][1])}`);
     w.rows.forEach((r, j) => { for (const t of r.has) if (!got[i][1][j][1].includes(t)) throw new Error(`${w.heading}: row ${j + 1} "${got[i][1][j][1]}" lacks "${t}"`); });
     if (JSON.stringify(got[i][2]) !== JSON.stringify(w.drills)) throw new Error(`${w.heading}: drills ${JSON.stringify(got[i][2])}`);
+    if (got[i][3].length !== w.notes.length || w.notes.some((t, j) => !got[i][3][j].includes(t))) throw new Error(`${w.heading}: notes ${JSON.stringify(got[i][3])} want ${JSON.stringify(w.notes)}`);
   });
   const head = await p.locator("#app > div.week").nth(1).locator("thead th").allTextContents();
   if (JSON.stringify(head) !== JSON.stringify(["Day", "Change"])) throw new Error(`head: ${head}`);

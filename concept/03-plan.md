@@ -236,8 +236,9 @@ Planning may read Program, Schedule, the Catalog
 - The heading of a card is "Week of <Mon d Mon> (<A or B>)". Week A is an odd
   ISO week and week B is an even ISO week.
 - A card holds a table with the columns Day and Change. It has one row per
-  item. The notes stand first, in date order, and are highlighted. The other rows
-  follow in date order. On one date the activations come first, then the warm-up
+  item, except the notes. The notes stand above the table, inside the card, with
+  no date: one note is a line, several notes are a bullet list, in date order;
+  the block is highlighted. The rows follow in date order. On one date the activations come first, then the warm-up
   dose changes, then the tests and skips, each in data order.
   `locked`
 - A row shows the weekday of its date, not the day number or the month, because
