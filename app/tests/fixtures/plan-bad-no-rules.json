@@ -1,56 +1,385 @@
 {
   "strategy": {
-    "theme": "Health and fun come first, progress second, and grade targets third. Fun and progress come before deadlines. Improvement without 6c also counts as a good year.",
+    "theme": "Theme text.",
     "year_plan": {
       "year": 2027,
-      "year_goal": "Send 6c. The range runs from one 6c send to an occasional 7a.",
+      "year_goal": "Year goal text.",
       "quarter_goals": [
         {
-          "id": "2027-q1",
+          "id": "quarter-a",
           "quarter": "2027-Q1",
           "goals": [
             {
-              "id": "q1-lead-5c-6a",
-              "text": "Lead: comfortable and consistent at 5c–6a."
+              "id": "goal-a",
+              "text": "Goal text A."
             },
             {
-              "id": "q1-top-rope-6a-plus",
-              "text": "Top-rope: 6a+ in a few tries becomes normal."
+              "id": "goal-b",
+              "text": "Goal text B."
             }
           ]
         },
         {
-          "id": "2027-q2",
+          "id": "quarter-b",
           "quarter": "2027-Q2",
           "goals": [
             {
-              "id": "q2-consolidate-lead-6a",
-              "text": "Consolidate lead 6a, explore 6a+."
-            }
-          ]
-        },
-        {
-          "id": "2027-q3",
-          "quarter": "2027-Q3",
-          "goals": [
-            {
-              "id": "q3-build-toward-lead-6b",
-              "text": "Build toward lead 6b, when the progression supports it."
-            }
-          ]
-        },
-        {
-          "id": "2027-q4",
-          "quarter": "2027-Q4",
-          "goals": [
-            {
-              "id": "q4-tournament-block",
-              "text": "Tournament block at a fitting level: single-try top-rope, then a lighter final week before the event."
+              "id": "goal-c",
+              "text": "Goal text C."
             }
           ]
         }
       ]
     },
     "how_it_works": []
+  },
+  "program": {
+    "test_values": [
+      {
+        "id": "test-a",
+        "kind": "ladder",
+        "side_quest": "set-d"
+      },
+      {
+        "id": "test-b",
+        "kind": "ladder",
+        "side_quest": "set-b"
+      },
+      {
+        "id": "test-c",
+        "kind": "ladder",
+        "side_quest": "set-c"
+      },
+      {
+        "id": "test-d",
+        "kind": "own",
+        "side_quest": "set-a",
+        "unit": "kg",
+        "per_side": "hand"
+      },
+      {
+        "id": "test-e",
+        "kind": "own",
+        "unit": "kg"
+      }
+    ],
+    "side_quests": [
+      {
+        "id": "side-quest-c",
+        "side_quest": "set-c",
+        "habits": [
+          {
+            "id": "habit-a",
+            "exercise": "exercise-g"
+          }
+        ],
+        "set": "set-c"
+      },
+      {
+        "id": "side-quest-e",
+        "side_quest": "set-e",
+        "habits": [
+          {
+            "id": "habit-b",
+            "exercise": "exercise-h"
+          }
+        ]
+      },
+      {
+        "id": "side-quest-d",
+        "side_quest": "set-d",
+        "habits": [],
+        "set": "set-d"
+      },
+      {
+        "id": "side-quest-b",
+        "side_quest": "set-b",
+        "habits": [],
+        "set": "set-b"
+      },
+      {
+        "id": "side-quest-f",
+        "side_quest": "set-f",
+        "habits": [
+          {
+            "id": "habit-c",
+            "exercise": "exercise-i"
+          }
+        ]
+      },
+      {
+        "id": "side-quest-a",
+        "side_quest": "set-a",
+        "habits": [],
+        "set": "set-a"
+      }
+    ],
+    "warmup_routines": [
+      {
+        "id": "routine-a",
+        "title": "Routine A",
+        "items": [
+          {
+            "id": "item-a",
+            "exercise": "warm-up-a"
+          },
+          {
+            "id": "item-b",
+            "exercise": "warm-up-b"
+          }
+        ]
+      }
+    ]
+  },
+  "schedule": {
+    "weekly_routine": {
+      "monday": null,
+      "tuesday": "climbing",
+      "wednesday": "fitness",
+      "thursday": "climbing",
+      "friday": "test",
+      "saturday": "climbing",
+      "sunday": "fitness"
+    },
+    "rhythms": [
+      {
+        "id": "rhythm-climbing",
+        "activity_type": "climbing",
+        "from": "2026-12-15",
+        "weeks": [
+          {
+            "id": "week-a",
+            "week": "A",
+            "sessions": {
+              "tuesday": {
+                "focus": "endurance"
+              },
+              "thursday": {
+                "focus": "technique"
+              },
+              "saturday": {
+                "focus": "projecting"
+              }
+            }
+          },
+          {
+            "id": "week-b",
+            "week": "B",
+            "sessions": {
+              "tuesday": {
+                "focus": "technique"
+              },
+              "thursday": {
+                "focus": "strength"
+              },
+              "saturday": {
+                "focus": "projecting"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "rhythm-fitness",
+        "activity_type": "fitness",
+        "from": "2026-12-15",
+        "weeks": [
+          {
+            "id": "week-a",
+            "week": "A",
+            "sessions": {
+              "wednesday": {
+                "focus": "Focus A"
+              },
+              "sunday": {
+                "focus": "Focus B"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "side_quests": [
+      {
+        "id": "schedule-c",
+        "side_quest": "set-c",
+        "micro_exercise_days": [
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ]
+      },
+      {
+        "id": "schedule-d",
+        "side_quest": "set-d",
+        "micro_exercise_days": [
+          "wednesday",
+          "friday",
+          "sunday"
+        ]
+      },
+      {
+        "id": "schedule-b",
+        "side_quest": "set-b",
+        "micro_exercise_days": [
+          "wednesday",
+          "sunday"
+        ]
+      },
+      {
+        "id": "schedule-a",
+        "side_quest": "set-a",
+        "micro_exercise_days": [
+          "friday"
+        ]
+      }
+    ],
+    "cycle": {
+      "retest_every_weeks": 4,
+      "retest_day": "friday",
+      "retest_replaces": "exercise-b",
+      "review": "Review text A."
+    }
+  },
+  "planning": {
+    "activations": [
+      {
+        "id": "start-a",
+        "date": "2026-12-14",
+        "change": "start",
+        "side_quest": "set-b",
+        "exercise": "exercise-a",
+        "dose": {
+          "reps": 3
+        }
+      },
+      {
+        "id": "start-b",
+        "date": "2026-12-15",
+        "change": "start",
+        "side_quest": "set-c",
+        "habit": "habit-a"
+      },
+      {
+        "id": "start-c",
+        "date": "2026-12-15",
+        "change": "start",
+        "side_quest": "set-e",
+        "habit": "habit-b",
+        "dose": {
+          "reps": 1,
+          "target": 30
+        }
+      },
+      {
+        "id": "start-d",
+        "date": "2026-12-18",
+        "change": "start",
+        "side_quest": "set-a",
+        "exercise": "exercise-b",
+        "dose": {
+          "reps": 3
+        }
+      },
+      {
+        "id": "start-e",
+        "date": "2026-12-22",
+        "change": "start",
+        "side_quest": "set-f",
+        "habit": "habit-c",
+        "dose": {
+          "reps": 1,
+          "target": 60
+        }
+      },
+      {
+        "id": "start-f",
+        "date": "2026-12-29",
+        "change": "start",
+        "side_quest": "set-c",
+        "exercise": "exercise-f"
+      },
+      {
+        "id": "start-g",
+        "date": "2027-01-05",
+        "change": "start",
+        "side_quest": "set-c",
+        "exercise": "exercise-e"
+      },
+      {
+        "id": "start-h",
+        "date": "2027-01-13",
+        "change": "start",
+        "side_quest": "set-d",
+        "exercise": "exercise-j"
+      }
+    ],
+    "entries": [
+      {
+        "id": "test-entry-a",
+        "kind": "test",
+        "from": "2026-12-14",
+        "text": "Test text A"
+      },
+      {
+        "id": "note-entry-a",
+        "kind": "note",
+        "from": "2026-12-21",
+        "until": "2027-01-03",
+        "text": "Note text A"
+      },
+      {
+        "id": "note-entry-b",
+        "kind": "note",
+        "from": "2027-01-01",
+        "text": "Note text B"
+      },
+      {
+        "id": "skip-entry-a",
+        "kind": "skip",
+        "from": "2027-01-01",
+        "text": "Skip reason A."
+      },
+      {
+        "id": "test-entry-b",
+        "kind": "test",
+        "from": "2027-01-29"
+      },
+      {
+        "id": "drills-entry-a",
+        "kind": "drills",
+        "week": "2026-12-07",
+        "items": [
+          {
+            "id": "TEST-001"
+          },
+          {
+            "id": "TEST-002"
+          }
+        ],
+        "text": "Drills text A"
+      },
+      {
+        "id": "drills-entry-b",
+        "kind": "drills",
+        "week": "2026-12-14",
+        "items": [
+          {
+            "id": "TEST-101"
+          }
+        ]
+      },
+      {
+        "id": "drills-entry-c",
+        "kind": "drills",
+        "week": "2026-12-14",
+        "items": [
+          {
+            "id": "TEST-102"
+          }
+        ]
+      }
+    ]
   }
 }

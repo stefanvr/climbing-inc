@@ -7,8 +7,11 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
-const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+import { fixtureCatalog, fixturePlan } from "./lib/plan-fixture.mjs";
+
+// P1 (architecture.md): the checks run on the plan fixture, with generic items (fixtures/plan/), not on the content data.
+const real = fixturePlan();
+const cat = fixtureCatalog();
 
 let failed = 0;
 const test = (id, msg, fn) => {
@@ -35,8 +38,8 @@ test("T27", "the item keys: activity, habit and micro exercise", () => {
   eq(L.activityKey("fitness"), "activity:fitness", "fitness");
   eq(L.activityKey("retest"), "activity:retest", "retest");
   const w = T.plannedWork(real, cat, "2026-12-25");
-  eq(w.habits.map((h) => h.key), ["habit:balance-one-leg-while-brushing-teeth", "habit:core-plank", "habit:mobility-deep-squat"], "habits");
-  eq(w.micro.map((m) => m.key), ["exercise:grip-strength:fingerboard"], "micro");
+  eq(w.habits.map((h) => h.key), ["habit:habit-a", "habit:habit-b", "habit:habit-c"], "habits");
+  eq(w.micro.map((m) => m.key), ["exercise:set-a:exercise-b"], "micro");
   eq(w.activity.key, null, "no activity has no key");
   eq(T.plannedWork(real, cat, "2026-12-20").activity.key, "activity:fitness", "fitness");
   eq(T.plannedWork(real, cat, "2026-12-22").activity.key, "activity:climbing", "climbing");
@@ -44,38 +47,38 @@ test("T27", "the item keys: activity, habit and micro exercise", () => {
 });
 test("T27", "a row carries the exercise id and the raw dose", () => {
   const w = T.plannedWork(real, cat, "2026-12-25");
-  eq(w.habits[1].exercise, "plank", "habit exercise");
+  eq(w.habits[1].exercise, "exercise-h", "habit exercise");
   eq(w.habits[1].doseRaw, { reps: 1, target: 30 }, "habit dose");
-  eq(w.micro[0].exercise, "fingerboard", "micro exercise");
+  eq(w.micro[0].exercise, "exercise-b", "micro exercise");
   eq(w.micro[0].doseRaw, { reps: 3 }, "micro dose");
   eq(w.habits[0].doseRaw, null, "no dose");
 });
 
 test("T19", "one field for each rep of the dose; no dose gives one rep", () => {
-  eq(ids(fields("dead-hang", { reps: 3 })), ["seconds:1:-", "seconds:2:-", "seconds:3:-"], "3 reps");
-  eq(ids(fields("plank", { reps: 1, target: 30 })), ["seconds:1:-"], "1 rep");
-  eq(ids(fields("plank", undefined)), ["seconds:1:-"], "no dose");
-  eq(ids(fields("balance-board-squat", undefined)), ["reps:1:-"], "unit reps");
+  eq(ids(fields("exercise-a", { reps: 3 })), ["seconds:1:-", "seconds:2:-", "seconds:3:-"], "3 reps");
+  eq(ids(fields("exercise-h", { reps: 1, target: 30 })), ["seconds:1:-"], "1 rep");
+  eq(ids(fields("exercise-h", undefined)), ["seconds:1:-"], "no dose");
+  eq(ids(fields("exercise-e", undefined)), ["reps:1:-"], "unit reps");
 });
 test("T19", "an exercise per side has a left and a right field for each rep", () => {
-  eq(ids(fields("slackline-board-standing", undefined)), ["seconds:1:left", "seconds:1:right"], "one rep");
-  eq(ids(fields("slackline-board-standing", { reps: 2 })), ["seconds:1:left", "seconds:2:left", "seconds:1:right", "seconds:2:right"], "two reps");
+  eq(ids(fields("exercise-f", undefined)), ["seconds:1:left", "seconds:1:right"], "one rep");
+  eq(ids(fields("exercise-f", { reps: 2 })), ["seconds:1:left", "seconds:2:left", "seconds:1:right", "seconds:2:right"], "two reps");
 });
 test("T19", "an exercise without a unit has no field", () => {
-  eq(fields("one-leg-while-brushing-teeth", undefined), [], "no unit");
-  eq(fields("rowing-warm-up", { reps: 3 }), [], "no unit with a dose");
+  eq(fields("exercise-g", undefined), [], "no unit");
+  eq(fields("warm-up-a", { reps: 3 }), [], "no unit with a dose");
 });
 test("T19", "the name of a field: title, side, rep and unit, without the parts that do not apply", () => {
-  eq(names(fields("dead-hang", { reps: 3 })), ["Dead hang, rep 1 (seconds)", "Dead hang, rep 2 (seconds)", "Dead hang, rep 3 (seconds)"], "reps");
-  eq(names(fields("plank", { reps: 1, target: 30 })), ["Plank (seconds)"], "one rep");
-  eq(names(fields("slackline-board-standing", undefined)), ["Slackline — standing, left (seconds)", "Slackline — standing, right (seconds)"], "sides");
-  eq(names(fields("slackline-board-standing", { reps: 2 }))[1], "Slackline — standing, left, rep 2 (seconds)", "side and rep");
+  eq(names(fields("exercise-a", { reps: 3 })), ["Exercise A, rep 1 (seconds)", "Exercise A, rep 2 (seconds)", "Exercise A, rep 3 (seconds)"], "reps");
+  eq(names(fields("exercise-h", { reps: 1, target: 30 })), ["Exercise H (seconds)"], "one rep");
+  eq(names(fields("exercise-f", undefined)), ["Exercise F, left (seconds)", "Exercise F, right (seconds)"], "sides");
+  eq(names(fields("exercise-f", { reps: 2 }))[1], "Exercise F, left, rep 2 (seconds)", "side and rep");
 });
-test("T20", "the weighted fingerboard: seconds for each rep and hand, one edge, one weight", () => {
-  const fs = fields("fingerboard", { reps: 3 });
+test("T20", "an exercise with seconds, an edge and a weight, per hand: seconds for each rep and hand, one edge, one weight", () => {
+  const fs = fields("exercise-b", { reps: 3 });
   eq(ids(fs), ["seconds:1:left", "seconds:2:left", "seconds:3:left", "seconds:1:right", "seconds:2:right", "seconds:3:right", "mm-edge:-:-", "kg:-:-"], "ids");
-  eq(names(fs)[1], "Weighted fingerboard, left, rep 2 (seconds)", "a seconds field");
-  eq(names(fs).slice(6), ["Weighted fingerboard (mm edge)", "Weighted fingerboard (kg)"], "edge and weight");
+  eq(names(fs)[1], "Exercise B, left, rep 2 (seconds)", "a seconds field");
+  eq(names(fs).slice(6), ["Exercise B (mm edge)", "Exercise B (kg)"], "edge and weight");
   eq(fs.slice(6).map((f) => [f.rep, f.side]), [[null, null], [null, null]], "whole exercise");
 });
 test("T20", "the edge and the weight come from the dose when the plan fills them", () => {
@@ -87,8 +90,8 @@ test("T20", "the edge and the weight come from the dose when the plan fills them
 });
 test("T24", "a stored value above the dose keeps its field", () => {
   const stored = [{ unit: "seconds", rep: 3, side: null, value: 9 }];
-  eq(ids(fields("dead-hang", { reps: 2 }, stored)), ["seconds:1:-", "seconds:2:-", "seconds:3:-"], "reps");
-  eq(ids(fields("dead-hang", { reps: 2 }, [{ unit: "seconds", rep: 2, side: null, value: 9 }])), ["seconds:1:-", "seconds:2:-"], "within the dose");
+  eq(ids(fields("exercise-a", { reps: 2 }, stored)), ["seconds:1:-", "seconds:2:-", "seconds:3:-"], "reps");
+  eq(ids(fields("exercise-a", { reps: 2 }, [{ unit: "seconds", rep: 2, side: null, value: 9 }])), ["seconds:1:-", "seconds:2:-"], "within the dose");
 });
 
 test("T22", "numbers: point, comma, zero, empty", () => {
@@ -110,15 +113,15 @@ test("T22", "a text that is no number, a negative number and a number over the l
 });
 
 test("T18", "setTick keeps the values; setValue ticks the item; an empty value keeps the tick", () => {
-  const empty = L.emptyItem("dead-hang");
-  eq(empty, { done: false, exercise: "dead-hang", values: [] }, "empty item");
+  const empty = L.emptyItem("exercise-a");
+  eq(empty, { done: false, exercise: "exercise-a", values: [] }, "empty item");
   const a = L.setValue(empty, { unit: "seconds", rep: 1, side: null }, 12);
-  eq(a, { done: true, exercise: "dead-hang", values: [{ unit: "seconds", rep: 1, side: null, value: 12 }] }, "a value ticks");
+  eq(a, { done: true, exercise: "exercise-a", values: [{ unit: "seconds", rep: 1, side: null, value: 12 }] }, "a value ticks");
   const b = L.setTick(a, false);
   eq(b.done, false, "unticked");
   eq(b.values, a.values, "values stay");
   const c = L.setValue(a, { unit: "seconds", rep: 1, side: null }, null);
-  eq(c, { done: true, exercise: "dead-hang", values: [] }, "emptied: the tick stays");
+  eq(c, { done: true, exercise: "exercise-a", values: [] }, "emptied: the tick stays");
   const d = L.setValue(L.setValue(a, { unit: "seconds", rep: 2, side: null }, 8), { unit: "seconds", rep: 1, side: null }, 11);
   eq(d.values.map((v) => v.value), [11, 8], "a value replaces the value of its field and keeps the others");
   eq(a.values[0].value, 12, "the function does not change its input");
@@ -131,26 +134,26 @@ test("T18", "an unticked item with a value ticks again when a value is saved", (
 const day = (items) => ({ date: "2026-12-25", items });
 test("T28", "the merge keeps the planned rows in order with their stored items", () => {
   const w = T.plannedWork(real, cat, "2026-12-25");
-  const stored = day({ "habit:core-plank": { done: true, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] } });
+  const stored = day({ "habit:habit-b": { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] } });
   const m = L.mergeLog(w, stored, cat);
-  eq(m.habits.map((r) => [r.key, r.planned, r.item?.done ?? null]), [["habit:balance-one-leg-while-brushing-teeth", true, null], ["habit:core-plank", true, true], ["habit:mobility-deep-squat", true, null]], "habits");
-  eq(m.micro.map((r) => [r.key, r.planned, r.item]), [["exercise:grip-strength:fingerboard", true, null]], "micro");
+  eq(m.habits.map((r) => [r.key, r.planned, r.item?.done ?? null]), [["habit:habit-a", true, null], ["habit:habit-b", true, true], ["habit:habit-c", true, null]], "habits");
+  eq(m.micro.map((r) => [r.key, r.planned, r.item]), [["exercise:set-a:exercise-b", true, null]], "micro");
   eq(m.activity.map((r) => [r.key, r.planned]), [[null, true]], "activity: No activity has no key");
 });
 test("T24", "an item with a log that the plan does not ask shows in its part, with its log", () => {
   const w = T.plannedWork(real, cat, "2026-12-22"); // Tuesday: climbing, no micro exercise
   const stored = day({
     "activity:fitness": { done: true, exercise: null, values: [] },
-    "habit:core-plank": { done: true, exercise: "plank", values: [] },
-    "exercise:pull-up:dead-hang": { done: false, exercise: "dead-hang", values: [{ unit: "seconds", rep: 1, side: null, value: 20 }] },
-    "exercise:grip-strength:fingerboard": { done: false, exercise: "fingerboard", values: [] },
+    "habit:habit-b": { done: true, exercise: "exercise-h", values: [] },
+    "exercise:set-b:exercise-a": { done: false, exercise: "exercise-a", values: [{ unit: "seconds", rep: 1, side: null, value: 20 }] },
+    "exercise:set-a:exercise-b": { done: false, exercise: "exercise-b", values: [] },
   });
   const m = L.mergeLog(w, stored, cat);
   eq(m.activity.map((r) => [r.key, r.planned, r.title]), [["activity:climbing", true, "Climbing"], ["activity:fitness", false, "Fitness"]], "activity");
-  eq(m.micro.map((r) => [r.key, r.planned, r.title, r.note]), [["exercise:pull-up:dead-hang", false, "Dead hang", "Pull-up"]], "micro: the empty item is not shown");
-  eq(m.habits.filter((r) => !r.planned).length, 0, "the plank is planned");
+  eq(m.micro.map((r) => [r.key, r.planned, r.title, r.note]), [["exercise:set-b:exercise-a", false, "Exercise A", "Set B"]], "micro: the empty item is not shown");
+  eq(m.habits.filter((r) => !r.planned).length, 0, "the habit is planned");
   eq(m.micro[0].item.values[0].value, 20, "its log");
-  const dropped = L.mergeLog(T.plannedWork(real, cat, "2026-12-22"), day({ "habit:core-plank": { done: false, exercise: "plank", values: [] } }), cat);
+  const dropped = L.mergeLog(T.plannedWork(real, cat, "2026-12-22"), day({ "habit:habit-b": { done: false, exercise: "exercise-h", values: [] } }), cat);
   eq(dropped.habits.length, 3, "a planned item stays one row");
 });
 test("T24", "an unplanned item of an unknown exercise shows the id", () => {
@@ -225,21 +228,21 @@ test("T35", "a stored item that the app never writes shows what it can, keeps wh
   let m;
   try {
     m = L.mergeLog(T.plannedWork(real, cat, "2026-12-25"), day({
-      "habit:core-plank": { done: true, exercise: "plank" },
-      "habit:balance-one-leg-while-brushing-teeth": { done: true, exercise: null, values: "x" },
-      "habit:mobility-deep-squat": { done: false, exercise: "deep-squat", values: [null, { unit: "parsecs", rep: 1, side: null, value: 3 }, { unit: "seconds", rep: 1, side: null, value: "high" }] },
+      "habit:habit-b": { done: true, exercise: "exercise-h" },
+      "habit:habit-a": { done: true, exercise: null, values: "x" },
+      "habit:habit-c": { done: false, exercise: "exercise-i", values: [null, { unit: "parsecs", rep: 1, side: null, value: 3 }, { unit: "seconds", rep: 1, side: null, value: "high" }] },
     }), cat);
   } finally { console.error = old; }
   eq(m.habits.map((r) => r.item.values.map((v) => v.unit)), [[], [], ["parsecs"]], "values");
   eq(m.habits.map((r) => r.item.done), [true, true, false], "ticks");
   if (!errors.length) throw new Error("no console error");
-  eq(fields("plank", { reps: 1 }, [{ unit: "parsecs", rep: 1, side: null, value: 3 }]).map((f) => f.id), ["seconds:1:-"], "an unknown unit has no field");
+  eq(fields("exercise-h", { reps: 1 }, [{ unit: "parsecs", rep: 1, side: null, value: 3 }]).map((f) => f.id), ["seconds:1:-"], "an unknown unit has no field");
   eq(L.setTick({ done: false, exercise: null, values: "x" }, true).values, [], "a change tolerates bad values");
 });
 test("T33", "the short name of a field, for a message", () => {
-  const fs = fields("fingerboard", { reps: 2 });
+  const fs = fields("exercise-b", { reps: 2 });
   eq(fs.map((f) => f.short), ["Left, rep 1", "Left, rep 2", "Right, rep 1", "Right, rep 2", "Edge", "Weight"], "short names");
-  eq(fields("plank", undefined)[0].short, "Seconds", "one field");
+  eq(fields("exercise-h", undefined)[0].short, "Seconds", "one field");
 });
 await (async () => {
   const run = async (msg, fn) => { try { await fn(); console.log(`PASS T34 ${msg}`); } catch (e) { failed++; console.log(`FAIL T34 ${msg}: ${e?.message?.split("\n")[0] ?? e}`); } };

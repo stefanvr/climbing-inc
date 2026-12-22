@@ -61,8 +61,7 @@ Track. One exception: the Program view reads the warm-up assignments of Planning
   - An own measure holds its own unit (reps, seconds or kg) and, when needed,
     its own side: `per_side`, a leg or a hand. It may name a side quest that
     it shows progress for. The set of that side quest is not used for the
-    measure. Grip strength (a grip meter, kg per hand) and weight (kg, no
-    side quest) are own measures.
+    measure.
 - The warm-up routine has a title and a list of items. Each item names an
   exercise of the Catalog. Program data holds no warm-up dose.
 - The Program view shows, for each warm-up item, the dose that applies on the
@@ -90,9 +89,7 @@ Program never reads Schedule. Schedule never reads Planning.
 - Weekly routine: each weekday, Monday to Sunday, has no activity or one
   activity kind: climbing, fitness or test. Test is the re-test. The routine
   holds the kind only: no rope, no title and no dose. The view shows "No
-  activity" for a weekday without activity. Monday, no activity; Tuesday,
-  climbing; Wednesday, fitness; Thursday, climbing; Friday, test; Saturday,
-  climbing; Sunday, fitness.
+  activity" for a weekday without activity.
 - Rhythm: one rhythm for each activity type, climbing and fitness. A rhythm
   has the activity type, the date it starts (`from`) and its weeks.
   - A week has a label (A or B) and sessions on weekdays. A session is on a
@@ -112,10 +109,9 @@ Program never reads Schedule. Schedule never reads Planning.
 - Cycle: the interval in weeks, the weekday, the exercise that the re-test
   replaces, and the review. The weekday is a weekday that the weekly routine
   marks as test. The exercise is an exercise of the Catalog.
-- Schedule owns the when. The Strategy rules `retest-every-4-weeks` and
-  `bouldering-optional` stay text. The cycle holds the interval and the day.
-  The rhythm holds no bouldering. The Strategy rule keeps bouldering as text,
-  without a day.
+- Schedule owns the when. A Strategy rule that names a time stays text; the
+  data of Schedule does not repeat it. The cycle holds the interval and the day.
+  The rhythm holds the sessions of its activity type only.
 - The data keeps the order of the weeks, the sessions and the side quests.
   The view shows the weeks in data order and the days in weekday order.
 
@@ -184,8 +180,7 @@ Planning may read Program, Schedule, the Catalog
     seconds or kg. Only an exercise with one unit has a target.
   - `edge_mm` and `kg`: an optional edge in millimetres and an optional
     weight in kilograms. Only an exercise with several units has them, each
-    only when that unit is in its unit list. The weighted fingerboard has
-    them.
+    only when that unit is in its unit list.
 - Planning plans no seconds for an exercise with several units. The climber
   logs the seconds only.
 - When the plan holds an edge or a weight, the log pre-fills it when Track
@@ -200,8 +195,7 @@ Planning may read Program, Schedule, the Catalog
 - The list `entries` holds planning notes, tests, skips and drill entries (see
   Drill entries). A note, a test or a skip has an id, a kind (`note`, `test` or
   `skip`) and a "from" date. "Until" is not before "from".
-- A planning note explains a deviation, such as "Holiday minimum: 2 climbing
-  sessions a week". It has a text and an optional "until" date. It does not
+- A planning note explains a deviation from the plan. It has a text and an optional "until" date. It does not
   change the schedule.
 - A test is a test date: one date in "from", no "until". Its text is optional.
   `PROVISIONAL: the text of a test is optional.`
@@ -209,8 +203,7 @@ Planning may read Program, Schedule, the Catalog
   reason and must not be empty.
 - The date of a test or a skip need not be the weekday of the cycle, and no
   test date is computed from the cycle. `PROVISIONAL: the date need not be the
-  cycle weekday.` Schedule keeps the rule of the cycle (every 4 weeks, on
-  Friday). A test or a skip does not change the schedule.
+  cycle weekday.` Schedule keeps the rule of the cycle. A test or a skip does not change the schedule.
 
 ### Drill entries
 
@@ -225,7 +218,7 @@ Planning may read Program, Schedule, the Catalog
   Training catalog, and nothing else. The list may be empty or absent. Titles
   come from the Training catalog. An id that the Training catalog lacks is
   invalid, like an unknown exercise in an activation.
-- `text` is a short remark, such as "Done before the plan". An entry with no
+- `text` is a short remark. An entry with no
   items needs a text, because an entry with neither says nothing.
 - A drill is added once: in one week, an item id appears at most once across
   all the drill entries of the week.

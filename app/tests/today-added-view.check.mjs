@@ -11,8 +11,11 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
-const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+import { fixtureCatalog, fixturePlan } from "./lib/plan-fixture.mjs";
+
+// P1 (architecture.md): the checks run on the plan fixture, with generic items (fixtures/plan/), not on the content data.
+const real = fixturePlan();
+const cat = fixtureCatalog();
 const SHOTS = process.env.TODAY_SHOTS;
 const NOW = "2026-12-22"; // a Tuesday: climbing, three habits, no micro exercise
 const T = { timeout: 5000 };
@@ -103,13 +106,13 @@ const saved = (p) => calls(p, "save");
 const stored = (p, date = NOW) => p.evaluate((d) => window.__db[d] ?? null, date);
 const waitSaves = (p, n) => p.waitForFunction((k) => window.__calls.filter((c) => c.type === "save" && c.done).length >= k, n, T);
 const row = (p, key) => p.locator(`#app li[data-key="${key}"]`);
-const FB = "exercise:grip-strength:fingerboard", PLANK = "habit:core-plank", ONE = "habit:balance-one-leg-while-brushing-teeth", SQ = "habit:mobility-deep-squat";
+const FB = "exercise:set-a:exercise-b", PLANK = "habit:habit-b", ONE = "habit:habit-a", SQ = "habit:habit-c";
 const field = (p, key, id) => row(p, key).locator(`input.val[data-field="${id}"]`);
 const alertText = (p) => p.locator("#app .t-alert").innerText();
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `today-log-${name}.png`), fullPage: true }); } };
 const typeIn = async (loc, text) => { await loc.fill(text); await loc.press("Enter"); };
-const PLANK_ADD = "added:habit:core-plank", FIT_ADD = "added:activity:fitness", SQUAT_ADD = "added:exercise:balance:balance-board-squat";
+const PLANK_ADD = "added:habit:habit-b", FIT_ADD = "added:activity:fitness", SQUAT_ADD = "added:exercise:set-c:exercise-e";
 const addBtn = (p, name) => p.getByRole("button", { name, exact: true });
 const choice = (p, name) => p.locator(`#app .add-panel:not([hidden]) button.choice`).filter({ hasText: new RegExp(`^${name}$`) });
 const choiceTexts = (p) => p.locator("#app .add-panel:not([hidden]) button.choice").allTextContents();
@@ -187,16 +190,16 @@ await check("T38", "Add habit lists the habits of Program in order, on a date th
   const { p, context } = await at("2026-12-14");
   await ready(p);
   await addBtn(p, "Add habit").click();
-  eq(await choiceTexts(p), ["One leg while brushing teeth", "Plank", "Deep squat"], "choice");
-  await choice(p, "Plank").click();
+  eq(await choiceTexts(p), ["Exercise G", "Exercise H", "Exercise I"], "choice");
+  await choice(p, "Exercise H").click();
   await row(p, PLANK_ADD).waitFor(T);
   eq(await row(p, PLANK_ADD).getByRole("checkbox").isChecked(), false, "unticked");
   eq(await row(p, PLANK_ADD).locator(".tag.added").innerText(), "Added", "mark");
-  eq(await row(p, PLANK_ADD).getByRole("button", { name: "Remove Plank" }).count(), 1, "remove");
-  eq(await row(p, PLANK_ADD).locator(`input[aria-label="Plank (seconds)"]`).count(), 1, "field");
-  eq(await row(p, PLANK_ADD).locator(".t-dose").count(), 0, "no dose: the plan does not start Plank on that date");
+  eq(await row(p, PLANK_ADD).getByRole("button", { name: "Remove Exercise H" }).count(), 1, "remove");
+  eq(await row(p, PLANK_ADD).locator(`input[aria-label="Exercise H (seconds)"]`).count(), 1, "field");
+  eq(await row(p, PLANK_ADD).locator(".t-dose").count(), 0, "no dose: the plan does not start Exercise H on that date");
   eq(await p.locator("#app > p.empty").nth(1).isHidden(), true, "the empty line of Habits is gone");
-  eq((await saved(p))[0][2].exercise, "plank", "exercise id stored");
+  eq((await saved(p))[0][2].exercise, "exercise-h", "exercise id stored");
   eq(await p.locator("#app select").count(), 0, "no select");
   await context.close();
 });
@@ -205,40 +208,40 @@ await check("T39", "Add micro exercise lists groups in Program order, the steps 
   await ready(p);
   await addBtn(p, "Add micro exercise").click();
   const groups = await p.locator("#app .add-group").evaluateAll((gs) => gs.map((g) => [g.getAttribute("aria-label"), [...g.querySelectorAll("button.choice")].length]));
-  eq(groups, [["Balance", 5], ["Push-up", 4], ["Pull-up", 5], ["Grip strength", 1]], "groups and step counts");
-  eq((await choiceTexts(p)).slice(0, 3), ["Balance board", "Balance board squat", "Slackline — standing"], "set order");
-  eq((await choiceTexts(p)).slice(-1), ["Weighted fingerboard"], "last");
-  await choice(p, "Balance board squat").click();
+  eq(groups, [["Set C", 2], ["Set D", 1], ["Set B", 2], ["Set A", 2]], "groups and step counts");
+  eq((await choiceTexts(p)).slice(0, 3), ["Exercise E", "Exercise F", "Exercise J"], "set order");
+  eq((await choiceTexts(p)).slice(-1), ["Exercise B"], "last");
+  await choice(p, "Exercise E").click();
   await row(p, SQUAT_ADD).waitFor(T);
-  eq(await row(p, SQUAT_ADD).locator(".t-note").first().innerText(), "Balance", "side quest name");
+  eq(await row(p, SQUAT_ADD).locator(".t-note").first().innerText(), "Set C", "side quest name");
   eq(await row(p, SQUAT_ADD).getByRole("checkbox").isChecked(), false, "unticked");
-  eq(await row(p, SQUAT_ADD).locator(`input[aria-label="Balance board squat (reps)"]`).count(), 1, "field");
+  eq(await row(p, SQUAT_ADD).locator(`input[aria-label="Exercise E (reps)"]`).count(), 1, "field");
   eq(await row(p, SQUAT_ADD).locator("select, [role=combobox], [role=listbox]").count(), 0, "no pick list in the row");
   eq((await saved(p))[0].slice(0, 2), ["2026-12-21", SQUAT_ADD], "key");
-  eq((await saved(p))[0][2].exercise, "balance-board-squat", "exercise id");
+  eq((await saved(p))[0][2].exercise, "exercise-e", "exercise id");
   await context.close();
 });
 await check("T39", "an added row of an exercise that the plan holds on the date shows its dose", async () => {
   const { p, context } = await at("2026-12-20");
   await ready(p);
-  await addVia(p, "Add micro exercise", "Dead hang");
-  await row(p, "added:exercise:pull-up:dead-hang").waitFor(T);
-  eq(await row(p, "added:exercise:pull-up:dead-hang").locator(".t-dose").innerText(), "3 reps", "dose");
-  eq(await row(p, "added:exercise:pull-up:dead-hang").locator("input.val").count(), 3, "three rep fields");
-  eq(await row(p, "exercise:pull-up:dead-hang").locator("input.val").count(), 3, "the planned row is unchanged");
+  await addVia(p, "Add micro exercise", "Exercise A");
+  await row(p, "added:exercise:set-b:exercise-a").waitFor(T);
+  eq(await row(p, "added:exercise:set-b:exercise-a").locator(".t-dose").innerText(), "3 reps", "dose");
+  eq(await row(p, "added:exercise:set-b:exercise-a").locator("input.val").count(), 3, "three rep fields");
+  eq(await row(p, "exercise:set-b:exercise-a").locator("input.val").count(), 3, "the planned row is unchanged");
   await context.close();
 });
 await check("T40", "an item that the date plans is a second round: its own tick and field; once per date", async () => {
   const { p, context } = await at("2026-12-22");
   await ready(p);
-  await addVia(p, "Add habit", "Plank");
+  await addVia(p, "Add habit", "Exercise H");
   await row(p, PLANK_ADD).waitFor(T);
-  eq((await keys(p)).slice(1), ["habit:balance-one-leg-while-brushing-teeth", "habit:core-plank", "habit:mobility-deep-squat", PLANK_ADD], "after all planned habits");
+  eq((await keys(p)).slice(1), ["habit:habit-a", "habit:habit-b", "habit:habit-c", PLANK_ADD], "after all planned habits");
   eq(await row(p, PLANK_ADD).locator(".t-dose").innerText(), "1 × 30 s", "the dose of the date");
   await typeIn(field(p, PLANK_ADD, "seconds:1:-"), "40");
   await waitSaves(p, 2);
-  eq(await field(p, "habit:core-plank", "seconds:1:-").inputValue(), "", "a value in the added row does not change the planned row");
-  eq(await row(p, "habit:core-plank").getByRole("checkbox").isChecked(), false, "planned row still unticked");
+  eq(await field(p, "habit:habit-b", "seconds:1:-").inputValue(), "", "a value in the added row does not change the planned row");
+  eq(await row(p, "habit:habit-b").getByRole("checkbox").isChecked(), false, "planned row still unticked");
   eq(await row(p, PLANK_ADD).getByRole("checkbox").isChecked(), true, "added row ticked by its value");
   await addBtn(p, "Add habit").click();
   eq(await optionOf(p, PLANK_ADD).isDisabled(), true, "the item is disabled in the choice");
@@ -250,8 +253,8 @@ await check("T40", "an item that the date plans is a second round: its own tick 
 await check("T41", "an added habit starts unticked and a value ticks it; unticking keeps the row and its values", async () => {
   const { p, context } = await at("2026-12-22");
   await ready(p);
-  await addVia(p, "Add habit", "Deep squat");
-  const k = "added:habit:mobility-deep-squat";
+  await addVia(p, "Add habit", "Exercise I");
+  const k = "added:habit:habit-c";
   await row(p, k).waitFor(T);
   eq(await row(p, k).getByRole("checkbox").isChecked(), false, "unticked");
   await typeIn(field(p, k, "seconds:1:-"), "20");
@@ -268,18 +271,18 @@ await check("T41", "an added habit starts unticked and a value ticks it; unticki
 await check("T42", "remove deletes the item with its tick and values, enables its option again, keeps the others, and moves the focus to the add button; a planned row has no remove button", async () => {
   const { p, context } = await at("2026-12-22");
   await ready(p);
-  await addVia(p, "Add habit", "Plank");
+  await addVia(p, "Add habit", "Exercise H");
   await row(p, PLANK_ADD).waitFor(T);
-  await addVia(p, "Add habit", "Deep squat");
-  await row(p, "added:habit:mobility-deep-squat").waitFor(T);
+  await addVia(p, "Add habit", "Exercise I");
+  await row(p, "added:habit:habit-c").waitFor(T);
   await typeIn(field(p, PLANK_ADD, "seconds:1:-"), "40");
   await waitSaves(p, 3);
-  eq(await row(p, "habit:core-plank").getByRole("button").count(), 0, "a planned row has no button");
-  await row(p, PLANK_ADD).getByRole("button", { name: "Remove Plank" }).click();
-  await p.waitForFunction(() => !document.querySelector('li[data-key="added:habit:core-plank"]'), null, T);
+  eq(await row(p, "habit:habit-b").getByRole("button").count(), 0, "a planned row has no button");
+  await row(p, PLANK_ADD).getByRole("button", { name: "Remove Exercise H" }).click();
+  await p.waitForFunction(() => !document.querySelector('li[data-key="added:habit:habit-b"]'), null, T);
   eq((await removed(p)).map((c) => [c[0], c[1]]), [[NOW, PLANK_ADD]], "one remove call");
-  eq(Object.keys((await stored(p, NOW)).items), ["added:habit:mobility-deep-squat"], "the key left the record; the other item stays");
-  eq((await keys(p)).filter((x) => x.startsWith("added:")), ["added:habit:mobility-deep-squat"], "other added row stays");
+  eq(Object.keys((await stored(p, NOW)).items), ["added:habit:habit-c"], "the key left the record; the other item stays");
+  eq((await keys(p)).filter((x) => x.startsWith("added:")), ["added:habit:habit-c"], "other added row stays");
   eq(await focusedText(p), "Add habit", "focus on the add button");
   await addBtn(p, "Add habit").click();
   eq(await optionOf(p, PLANK_ADD).isDisabled(), false, "the option is enabled again");
@@ -287,17 +290,17 @@ await check("T42", "remove deletes the item with its tick and values, enables it
 });
 await check("T43", "added items show after the planned rows in the order of adding, with their tick and values, also without a tick or a value; another date shows none", async () => {
   const db = { [NOW]: { date: NOW, items: {
-    "added:habit:core-plank": { done: false, exercise: "plank", values: [], added: 300 },
-    [SQUAT_ADD]: { done: true, exercise: "balance-board-squat", values: [{ unit: "reps", rep: 1, side: null, value: 8 }], added: 100 },
-    "added:habit:mobility-deep-squat": { done: true, exercise: "deep-squat", values: [{ unit: "seconds", rep: 1, side: null, value: 20 }], added: 200 },
+    "added:habit:habit-b": { done: false, exercise: "exercise-h", values: [], added: 300 },
+    [SQUAT_ADD]: { done: true, exercise: "exercise-e", values: [{ unit: "reps", rep: 1, side: null, value: 8 }], added: 100 },
+    "added:habit:habit-c": { done: true, exercise: "exercise-i", values: [{ unit: "seconds", rep: 1, side: null, value: 20 }], added: 200 },
     [FIT_ADD]: { done: true, exercise: null, values: [], added: 50 },
-    "habit:core-plank": { done: true, exercise: "plank", values: [] } } } };
+    "habit:habit-b": { done: true, exercise: "exercise-h", values: [] } } } };
   const { p, context } = await view({ db });
   await ready(p);
-  eq(await keys(p), ["activity:climbing", FIT_ADD, "habit:balance-one-leg-while-brushing-teeth", "habit:core-plank", "habit:mobility-deep-squat", "added:habit:mobility-deep-squat", "added:habit:core-plank", SQUAT_ADD], "order");
-  eq(await field(p, "added:habit:mobility-deep-squat", "seconds:1:-").inputValue(), "20", "value");
-  eq(await row(p, "added:habit:mobility-deep-squat").getByRole("checkbox").isChecked(), true, "tick");
-  eq(await row(p, "added:habit:core-plank").getByRole("checkbox").isChecked(), false, "no tick, no value, still shown");
+  eq(await keys(p), ["activity:climbing", FIT_ADD, "habit:habit-a", "habit:habit-b", "habit:habit-c", "added:habit:habit-c", "added:habit:habit-b", SQUAT_ADD], "order");
+  eq(await field(p, "added:habit:habit-c", "seconds:1:-").inputValue(), "20", "value");
+  eq(await row(p, "added:habit:habit-c").getByRole("checkbox").isChecked(), true, "tick");
+  eq(await row(p, "added:habit:habit-b").getByRole("checkbox").isChecked(), false, "no tick, no value, still shown");
   eq(await row(p, SQUAT_ADD).locator("input.val").inputValue(), "8", "reps");
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
@@ -308,7 +311,7 @@ await check("T45", "a failed add shows the alert and no row; a failed remove kee
   const { p, context } = await at("2026-12-22");
   await ready(p);
   await p.evaluate(() => { window.__fail.save = "unavailable"; });
-  await addVia(p, "Add habit", "Plank");
+  await addVia(p, "Add habit", "Exercise H");
   await p.waitForFunction(() => document.querySelector("#app .t-alert")?.textContent, null, T);
   eq(await alertText(p), "Not saved. Check the connection and try again.", "alert");
   eq(await row(p, PLANK_ADD).count(), 0, "no row");
@@ -317,7 +320,7 @@ await check("T45", "a failed add shows the alert and no row; a failed remove kee
   eq(await optionOf(p, PLANK_ADD).isDisabled(), false, "the option is enabled after the failure");
   await p.keyboard.press("Escape");
   await p.evaluate(() => { window.__fail.save = null; window.__hold.save = true; });
-  await addVia(p, "Add habit", "Plank");
+  await addVia(p, "Add habit", "Exercise H");
   await addBtn(p, "Add habit").click();
   eq(await optionOf(p, PLANK_ADD).isDisabled(), true, "disabled while the save runs");
   await optionOf(p, PLANK_ADD).click({ force: true, timeout: 500 }).catch(() => {});
@@ -325,26 +328,26 @@ await check("T45", "a failed add shows the alert and no row; a failed remove kee
   await p.evaluate(() => { window.__hold.save = false; window.__settle("save"); });
   await row(p, PLANK_ADD).waitFor(T);
   await p.evaluate(() => { window.__fail.save = "permission-denied"; });
-  await row(p, PLANK_ADD).getByRole("button", { name: "Remove Plank" }).click();
+  await row(p, PLANK_ADD).getByRole("button", { name: "Remove Exercise H" }).click();
   await p.waitForFunction(() => /Try again later/.test(document.querySelector("#app .t-alert")?.textContent ?? ""), null, T);
   eq(await row(p, PLANK_ADD).count(), 1, "the row stays");
-  eq(await row(p, PLANK_ADD).getByRole("button", { name: "Remove Plank" }).isEnabled(), true, "remove can be pressed again");
+  eq(await row(p, PLANK_ADD).getByRole("button", { name: "Remove Exercise H" }).isEnabled(), true, "remove can be pressed again");
   await context.close();
 });
 await check("T49", "while the remove of an added row runs its tick and fields are disabled, so no save starts for it; the item stays removed", async () => {
   const { p, context } = await at("2026-12-22");
   await ready(p);
-  await addVia(p, "Add habit", "Plank");
+  await addVia(p, "Add habit", "Exercise H");
   await row(p, PLANK_ADD).waitFor(T);
   await p.evaluate(() => { window.__hold.save = true; });
-  await row(p, PLANK_ADD).getByRole("button", { name: "Remove Plank" }).click();
+  await row(p, PLANK_ADD).getByRole("button", { name: "Remove Exercise H" }).click();
   eq((await removed(p)).length, 1, "the remove runs");
   eq(await row(p, PLANK_ADD).getByRole("checkbox").isDisabled(), true, "tick disabled");
   eq(await row(p, PLANK_ADD).locator("input.val:not(:disabled)").count(), 0, "fields disabled");
   await row(p, PLANK_ADD).getByRole("checkbox").click({ force: true, timeout: 500 }).catch(() => {});
   eq((await saved(p)).length, 1, "no save besides the add");
   await p.evaluate(() => { window.__hold.save = false; window.__settle("save"); });
-  await p.waitForFunction(() => !document.querySelector('li[data-key="added:habit:core-plank"]'), null, T);
+  await p.waitForFunction(() => !document.querySelector('li[data-key="added:habit:habit-b"]'), null, T);
   eq(Object.keys((await stored(p, NOW))?.items ?? {}), [], "nothing stored after the remove");
   await context.close();
 });
@@ -352,7 +355,7 @@ await check("T45", "a read of the date waits for the add that still runs", async
   const { p, context } = await at("2026-12-22");
   await ready(p);
   await p.evaluate(() => { window.__hold.save = true; });
-  await addVia(p, "Add habit", "Plank");
+  await addVia(p, "Add habit", "Exercise H");
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
   await p.getByRole("button", { name: "Today", exact: true }).click();
@@ -367,10 +370,10 @@ await check("T45", "a read of the date waits for the add that still runs", async
 await check("T47", "375 and 320 px, light and dark: no horizontal scroll, no cut-off, add buttons, options and remove buttons at least 44 px high", async () => {
   const db = { [NOW]: { date: NOW, items: {
     [FIT_ADD]: { done: true, exercise: null, values: [], added: 1 },
-    "added:habit:mobility-deep-squat": { done: true, exercise: "deep-squat", values: [{ unit: "seconds", rep: 1, side: null, value: 20 }], added: 2 },
-    [SQUAT_ADD]: { done: false, exercise: "balance-board-squat", values: [], added: 3 },
-    "added:exercise:pull-up:scapular-pulls": { done: false, exercise: "scapular-pulls", values: [], added: 4 },
-    "added:exercise:grip-strength:fingerboard": { done: true, exercise: "fingerboard", values: [{ unit: "seconds", rep: 1, side: "left", value: 7 }], added: 5 } } } };
+    "added:habit:habit-c": { done: true, exercise: "exercise-i", values: [{ unit: "seconds", rep: 1, side: null, value: 20 }], added: 2 },
+    [SQUAT_ADD]: { done: false, exercise: "exercise-e", values: [], added: 3 },
+    "added:exercise:set-b:exercise-d": { done: false, exercise: "exercise-d", values: [], added: 4 },
+    "added:exercise:set-a:exercise-b": { done: true, exercise: "exercise-b", values: [{ unit: "seconds", rep: 1, side: "left", value: 7 }], added: 5 } } } };
   for (const scheme of ["light", "dark"]) for (const width of [375, 320]) {
     const { p, context } = await view({ width, db, opts: { colorScheme: scheme } });
     await ready(p);

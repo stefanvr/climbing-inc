@@ -10,10 +10,13 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
-const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+import { fixtureCatalog, fixturePlan } from "./lib/plan-fixture.mjs";
+
+// P1 (architecture.md): the checks run on the plan fixture, with generic items (fixtures/plan/), not on the content data.
+const real = fixturePlan();
+const cat = fixtureCatalog();
 const SHOTS = process.env.TODAY_SHOTS;
-const NOW = "2026-12-25"; // a Friday with the weighted fingerboard
+const NOW = "2026-12-25"; // a Friday with an exercise of seconds, an edge and a weight
 const T = { timeout: 5000 };
 
 let failed = 0;
@@ -97,7 +100,7 @@ const saved = (p) => calls(p, "save");
 const stored = (p, date = NOW) => p.evaluate((d) => window.__db[d] ?? null, date);
 const waitSaves = (p, n) => p.waitForFunction((k) => window.__calls.filter((c) => c.type === "save" && c.done).length >= k, n, T);
 const row = (p, key) => p.locator(`#app li[data-key="${key}"]`);
-const FB = "exercise:grip-strength:fingerboard", PLANK = "habit:core-plank", ONE = "habit:balance-one-leg-while-brushing-teeth", SQ = "habit:mobility-deep-squat";
+const FB = "exercise:set-a:exercise-b", PLANK = "habit:habit-b", ONE = "habit:habit-a", SQ = "habit:habit-c";
 const field = (p, key, id) => row(p, key).locator(`input.val[data-field="${id}"]`);
 const alertText = (p) => p.locator("#app .t-alert").innerText();
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -107,9 +110,9 @@ const typeIn = async (loc, text) => { await loc.fill(text); await loc.press("Ent
 await check("T17", "every row has a checkbox named after its row, except No activity; two micro rows have two ticks; Re-test has one", async () => {
   const { p, context } = await view({ now: "2027-01-29", date: "2027-01-29" });
   await ready(p);
-  eq(await p.locator("#app li[data-key]").evaluateAll((ls) => ls.map((l) => l.dataset.key)), ["activity:retest", ONE, PLANK, SQ, "exercise:balance:balance-board-squat", "exercise:balance:slackline-board-standing", "exercise:push-up:knee-push-ups"], "keys");
+  eq(await p.locator("#app li[data-key]").evaluateAll((ls) => ls.map((l) => l.dataset.key)), ["activity:retest", ONE, PLANK, SQ, "exercise:set-c:exercise-e", "exercise:set-c:exercise-f", "exercise:set-d:exercise-j"], "keys");
   eq(await p.getByRole("checkbox").count(), 7, "7 ticks");
-  for (const n of ["Re-test", "Plank", "Balance board squat", "Slackline — standing", "Knee push-ups"]) await p.getByRole("checkbox", { name: n }).first().waitFor(T);
+  for (const n of ["Re-test", "Exercise H", "Exercise E", "Exercise F", "Exercise J"]) await p.getByRole("checkbox", { name: n }).first().waitFor(T);
   await context.close();
   const n = await view({ now: "2026-12-21", date: "2026-12-21" }); // Monday: no activity
   await ready(n.p);
@@ -118,7 +121,7 @@ await check("T17", "every row has a checkbox named after its row, except No acti
   await n.context.close();
 });
 await check("T17", "a later date shows its plan only: no checkbox, no field, no read, also with a stored day record", async () => {
-  const { p, context } = await view({ db: { "2026-12-26": { date: "2026-12-26", items: { [PLANK]: { done: true, exercise: "plank", values: [] } } } } });
+  const { p, context } = await view({ db: { "2026-12-26": { date: "2026-12-26", items: { [PLANK]: { done: true, exercise: "exercise-h", values: [] } } } } });
   await ready(p);
   await p.getByRole("button", { name: "Next day" }).click();
   eq(await dateText(p), "Sat 26 Dec 2026", "date");
@@ -144,16 +147,16 @@ await check("T21", "an earlier date has ticks and fields, as today has", async (
 await check("T18", "a tick saves at once, only that item; no save button; unticking keeps the values", async () => {
   const { p, context } = await view();
   await ready(p);
-  await p.getByRole("checkbox", { name: "Plank" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
   await waitSaves(p, 1);
-  eq(await saved(p), [[NOW, PLANK, { done: true, exercise: "plank", values: [] }]], "the save");
+  eq(await saved(p), [[NOW, PLANK, { done: true, exercise: "exercise-h", values: [] }]], "the save");
   await field(p, PLANK, "seconds:1:-").fill("30");
   await field(p, PLANK, "seconds:1:-").press("Enter");
   await waitSaves(p, 2);
-  eq((await saved(p))[1][2], { done: true, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "value save");
-  await p.getByRole("checkbox", { name: "Plank" }).uncheck();
+  eq((await saved(p))[1][2], { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "value save");
+  await p.getByRole("checkbox", { name: "Exercise H" }).uncheck();
   await waitSaves(p, 3);
-  eq((await saved(p))[2][2], { done: false, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "unticked keeps the value");
+  eq((await saved(p))[2][2], { done: false, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "unticked keeps the value");
   eq(await field(p, PLANK, "seconds:1:-").inputValue(), "30", "field keeps its text");
   eq(await p.locator("#app button:not(.choice)").allTextContents(), ["‹", "›", "Today", "Add activity", "Add habit", "Add micro exercise"], "no save button; only the add buttons");
   await context.close();
@@ -164,21 +167,21 @@ await check("T18", "a value ticks its item; emptying the field keeps the tick an
   await field(p, PLANK, "seconds:1:-").fill("25");
   await p.mouse.click(2, 2); /* the page margin: the hidden view title takes no click (L3) */ // the field loses the focus: a change
   await waitSaves(p, 1);
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), true, "ticked by the value");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "ticked by the value");
   await field(p, PLANK, "seconds:1:-").fill("");
   await field(p, PLANK, "seconds:1:-").press("Enter");
   await waitSaves(p, 2);
-  eq((await stored(p)).items[PLANK], { done: true, exercise: "plank", values: [] }, "tick stays, value gone");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), true, "still ticked");
+  eq((await stored(p)).items[PLANK], { done: true, exercise: "exercise-h", values: [] }, "tick stays, value gone");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "still ticked");
   await context.close();
 });
 await check("T18", "a stored day shows its ticks and values", async () => {
-  const db = { [NOW]: { date: NOW, items: { [PLANK]: { done: true, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 31.5 }] } } } };
+  const db = { [NOW]: { date: NOW, items: { [PLANK]: { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 31.5 }] } } } };
   const { p, context } = await view({ db });
   await ready(p);
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), true, "tick");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "tick");
   eq(await field(p, PLANK, "seconds:1:-").inputValue(), "31.5", "value");
-  eq(await p.getByRole("checkbox", { name: "Deep squat" }).isChecked(), false, "another item");
+  eq(await p.getByRole("checkbox", { name: "Exercise I" }).isChecked(), false, "another item");
   await context.close();
 });
 
@@ -188,42 +191,42 @@ await check("T19", "fields per rep, per side, and none for an activity or an exe
   eq(await row(p, "activity:fitness").locator("input.val").count(), 0, "activity");
   eq(await row(p, ONE).locator("input.val").count(), 0, "no unit");
   eq(await row(p, ONE).locator("input[type=checkbox]").count(), 1, "tick only");
-  eq(await row(p, "exercise:pull-up:dead-hang").locator("input.val").evaluateAll((is) => is.map((i) => i.getAttribute("aria-label"))), ["Dead hang, rep 1 (seconds)", "Dead hang, rep 2 (seconds)", "Dead hang, rep 3 (seconds)"], "dead hang");
-  eq(await row(p, "exercise:balance:slackline-board-standing").locator("input.val").evaluateAll((is) => is.map((i) => i.getAttribute("aria-label"))), ["Slackline — standing, left (seconds)", "Slackline — standing, right (seconds)"], "sides");
-  eq(await row(p, "exercise:balance:slackline-board-standing").locator(".side-label").allTextContents(), ["Left (s)", "Right (s)"], "visible side and unit labels");
-  eq(await row(p, "exercise:pull-up:dead-hang").locator(".side-label").allTextContents(), ["seconds"], "a line of reps names its unit before the fields");
-  eq(await row(p, "habit:core-plank").locator(".unit").allTextContents(), ["s"], "one field: the unit after it");
+  eq(await row(p, "exercise:set-b:exercise-a").locator("input.val").evaluateAll((is) => is.map((i) => i.getAttribute("aria-label"))), ["Exercise A, rep 1 (seconds)", "Exercise A, rep 2 (seconds)", "Exercise A, rep 3 (seconds)"], "Exercise A");
+  eq(await row(p, "exercise:set-c:exercise-f").locator("input.val").evaluateAll((is) => is.map((i) => i.getAttribute("aria-label"))), ["Exercise F, left (seconds)", "Exercise F, right (seconds)"], "sides");
+  eq(await row(p, "exercise:set-c:exercise-f").locator(".side-label").allTextContents(), ["Left (s)", "Right (s)"], "visible side and unit labels");
+  eq(await row(p, "exercise:set-b:exercise-a").locator(".side-label").allTextContents(), ["seconds"], "a line of reps names its unit before the fields");
+  eq(await row(p, "habit:habit-b").locator(".unit").allTextContents(), ["s"], "one field: the unit after it");
   await context.close();
 });
-await check("T20", "the weighted fingerboard: six seconds fields grouped by hand, one edge, one weight; empty without a planned value", async () => {
+await check("T20", "an exercise with seconds, an edge and a weight: six seconds fields grouped by hand, one edge, one weight; empty without a planned value", async () => {
   const { p, context } = await view();
   await ready(p);
   const r = row(p, FB);
   eq(await r.locator(".vgroup").evaluateAll((gs) => gs.map((g) => [g.dataset.side, [...g.querySelectorAll("input")].map((i) => i.dataset.field)])), [
     ["left", ["seconds:1:left", "seconds:2:left", "seconds:3:left"]], ["right", ["seconds:1:right", "seconds:2:right", "seconds:3:right"]], ["whole", ["mm-edge:-:-", "kg:-:-"]]], "groups");
-  eq(await r.locator("input.val").evaluateAll((is) => is.map((i) => i.getAttribute("aria-label")).slice(1, 2).concat(is.map((i) => i.getAttribute("aria-label")).slice(6))), ["Weighted fingerboard, left, rep 2 (seconds)", "Weighted fingerboard (mm edge)", "Weighted fingerboard (kg)"], "labels");
+  eq(await r.locator("input.val").evaluateAll((is) => is.map((i) => i.getAttribute("aria-label")).slice(1, 2).concat(is.map((i) => i.getAttribute("aria-label")).slice(6))), ["Exercise B, left, rep 2 (seconds)", "Exercise B (mm edge)", "Exercise B (kg)"], "labels");
   eq(await r.locator("input.val").evaluateAll((is) => is.map((i) => i.value).join("")), "", "all start empty");
   await field(p, FB, "seconds:2:right").fill("7,5");
   await field(p, FB, "seconds:2:right").press("Enter");
   await field(p, FB, "kg:-:-").fill("10");
   await field(p, FB, "kg:-:-").press("Enter");
   await waitSaves(p, 2);
-  eq((await stored(p)).items[FB], { done: true, exercise: "fingerboard", values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "stored");
+  eq((await stored(p)).items[FB], { done: true, exercise: "exercise-b", values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "stored");
   await context.close();
 });
 await check("T20", "the edge and the weight start with the value of the dose, until the day holds a log of the item", async () => {
   const plan = structuredClone(real);
-  plan.planning.activations.find((a) => a.id === "2026-12-18-start-fingerboard").dose = { reps: 3, edge_mm: 20, kg: 10 };
+  plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 3, edge_mm: 20, kg: 10 };
   const a = await view({ plan });
   await ready(a.p);
   eq(await field(a.p, FB, "mm-edge:-:-").inputValue(), "20", "edge");
   eq(await field(a.p, FB, "kg:-:-").inputValue(), "10", "kg");
-  eq(await a.p.locator("#app li", { hasText: "Weighted fingerboard" }).locator(".t-dose").innerText(), "3 reps, 20 mm edge, 10 kg per hand", "dose text");
-  await a.p.getByRole("checkbox", { name: "Weighted fingerboard" }).check();
+  eq(await a.p.locator("#app li", { hasText: "Exercise B" }).locator(".t-dose").innerText(), "3 reps, 20 mm edge, 10 kg per hand", "dose text");
+  await a.p.getByRole("checkbox", { name: "Exercise B" }).check();
   await waitSaves(a.p, 1);
   eq((await saved(a.p))[0][2].values.map((v) => [v.unit, v.value]), [["mm-edge", 20], ["kg", 10]], "the tick keeps the planned values");
   await a.context.close();
-  const b = await view({ plan, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "fingerboard", values: [{ unit: "kg", rep: null, side: null, value: 12 }] } } } } });
+  const b = await view({ plan, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: [{ unit: "kg", rep: null, side: null, value: 12 }] } } } } });
   await ready(b.p);
   eq([await field(b.p, FB, "mm-edge:-:-").inputValue(), await field(b.p, FB, "kg:-:-").inputValue()], ["", "12"], "a stored log wins over the dose");
   await b.context.close();
@@ -237,7 +240,7 @@ await check("T22", "a comma and a point are numbers; a bad text is not saved and
   eq(await f.getAttribute("aria-invalid"), "true", "invalid");
   eq(await row(p, PLANK).locator(".t-msg").innerText(), "Enter a number from 0 to 3600.", "message");
   eq(await saved(p), [], "nothing saved");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "no tick");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "no tick");
   eq(await f.inputValue(), "abc", "the text stays");
   await typeIn(f, "-4");
   eq(await saved(p), [], "negative not saved");
@@ -253,14 +256,14 @@ await check("T22", "a comma and a point are numbers; a bad text is not saved and
 
 await check("T24", "an item with a log that the plan does not ask still shows, with its log and a note", async () => {
   const db = { "2026-12-22": { date: "2026-12-22", items: {
-    "exercise:pull-up:dead-hang": { done: true, exercise: "dead-hang", values: [{ unit: "seconds", rep: 1, side: null, value: 21 }] },
+    "exercise:set-b:exercise-a": { done: true, exercise: "exercise-a", values: [{ unit: "seconds", rep: 1, side: null, value: 21 }] },
     "activity:fitness": { done: true, exercise: null, values: [] },
   } } };
   const { p, context } = await view({ db, now: "2026-12-22", date: "2026-12-22" });
   await ready(p);
-  const r = row(p, "exercise:pull-up:dead-hang");
-  eq(await r.locator(".t-name").innerText(), "Dead hang", "title");
-  eq(await r.locator(".t-note").allInnerTexts(), ["Pull-up", "Not in the plan on this date."], "notes");
+  const r = row(p, "exercise:set-b:exercise-a");
+  eq(await r.locator(".t-name").innerText(), "Exercise A", "title");
+  eq(await r.locator(".t-note").allInnerTexts(), ["Set B", "Not in the plan on this date."], "notes");
   eq(await r.getByRole("checkbox").isChecked(), true, "tick");
   eq(await r.locator("input.val").inputValue(), "21", "value");
   eq(await row(p, "activity:fitness").getByRole("checkbox").isChecked(), true, "an unplanned activity");
@@ -272,15 +275,15 @@ await check("T25", "a failed tick goes back; the alert names a lost connection; 
   const { p, context } = await view();
   await ready(p);
   await p.evaluate(() => { window.__fail.save = "unavailable"; });
-  await p.getByRole("checkbox", { name: "Plank" }).click(); // check() would refuse: the tick goes back at once
+  await p.getByRole("checkbox", { name: "Exercise H" }).click(); // check() would refuse: the tick goes back at once
   await p.waitForFunction(() => document.querySelector("#app .t-alert")?.textContent, null, T);
   eq(await alertText(p), "Not saved. Check the connection and try again.", "alert");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "back to the stored state");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "back to the stored state");
   eq(await stored(p), null, "nothing stored");
   await p.evaluate(() => { window.__fail.save = null; });
   await p.waitForTimeout(300);
   eq(await stored(p), null, "nothing lands later");
-  await p.getByRole("checkbox", { name: "Plank" }).check(); // the climber tries again
+  await p.getByRole("checkbox", { name: "Exercise H" }).check(); // the climber tries again
   await waitSaves(p, 2);
   eq((await stored(p)).items[PLANK].done, true, "saved on the second try");
   eq(await alertText(p), "", "the alert is gone after a good save");
@@ -297,20 +300,20 @@ await check("T25", "a failed value stays in its field, marked Not saved, and Ent
   eq(await f.inputValue(), "30", "text stays");
   eq(await f.getAttribute("aria-invalid"), "true", "marked");
   eq(await row(p, PLANK).locator(".t-msg").innerText(), "Not saved", "visible mark");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "tick back");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "tick back");
   await p.evaluate(() => { window.__fail.save = null; });
   await f.press("Enter"); // same text, a retry
   await waitSaves(p, 2);
-  eq((await stored(p)).items[PLANK], { done: true, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "saved");
+  eq((await stored(p)).items[PLANK], { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "saved");
   eq(await f.getAttribute("aria-invalid"), null, "mark gone");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), true, "ticked");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "ticked");
   await context.close();
 });
 await check("T25", "saves of one day run in order; a quick double tap ends in the state that the climber sees", async () => {
   const { p, context } = await view();
   await ready(p);
   await p.evaluate(() => { window.__hold.save = true; });
-  const cb = p.getByRole("checkbox", { name: "Plank" });
+  const cb = p.getByRole("checkbox", { name: "Exercise H" });
   await cb.check();
   await cb.uncheck();
   await cb.check();
@@ -356,7 +359,7 @@ await check("T26", "a failed read shows an alert and no tick and no field; the n
   await context.close();
 });
 await check("T26", "a quick step over several dates never shows the log of another date", async () => {
-  const mk = (d) => ({ date: d, items: { [PLANK]: { done: true, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: Number(d.slice(8)) }] } } });
+  const mk = (d) => ({ date: d, items: { [PLANK]: { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: Number(d.slice(8)) }] } } });
   const { p, context } = await view({ db: { "2026-12-24": mk("2026-12-24"), "2026-12-23": mk("2026-12-23") } });
   await ready(p);
   await p.evaluate(() => { window.__hold.read = true; });
@@ -374,21 +377,21 @@ await check("T26", "a step during a save keeps the save for its own date: a late
   const { p, context } = await view();
   await ready(p);
   await p.evaluate(() => { window.__hold.save = true; });
-  await p.getByRole("checkbox", { name: "Plank" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "the 24th is not ticked");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "the 24th is not ticked");
   await p.evaluate(() => { window.__hold.save = false; window.__fail.save = "unavailable"; window.__settle("save"); });
   await p.waitForFunction(() => document.querySelector("#app .t-alert")?.textContent, null, T);
   eq(await alertText(p), "Fri 25 Dec 2026: Not saved. Check the connection and try again.", "alert with the date");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "the 24th stays unticked");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "the 24th stays unticked");
   await p.evaluate(() => { window.__fail.save = null; window.__hold.save = true; });
-  await p.getByRole("checkbox", { name: "Plank" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
   await p.getByRole("button", { name: "Next day" }).click();
   await ready(p);
   await p.evaluate(() => { window.__hold.save = false; window.__settle("save"); });
   await p.waitForFunction(() => window.__db["2026-12-24"], null, T);
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "a late good save does not tick the 25th");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "a late good save does not tick the 25th");
   eq(await alertText(p), "", "no alert after a good late save");
   await context.close();
 });
@@ -438,12 +441,12 @@ await check("T32", "a read also waits when the view is new (the climber left Tod
   const { p, context } = await view();
   await ready(p);
   await p.evaluate(() => { window.__hold.save = true; });
-  await p.getByRole("checkbox", { name: "Plank" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
   await p.evaluate(() => { window.__state.date = null; window.__inst = null; window.__show(); }); // a new view, the same store
   eq(await state(p), "loading", "the read waits");
   await p.evaluate(() => { window.__hold.save = false; window.__fail.save = "unavailable"; window.__settle("save"); });
   await ready(p);
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "the failed save is not shown as stored");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "the failed save is not shown as stored");
   await context.close();
 });
 
@@ -455,13 +458,13 @@ await check("T18", "a value typed, then a press on the tick (mouse on the box, m
     const f = field(p, PLANK, "seconds:1:-");
     await f.click();
     await p.keyboard.type("30");
-    const target = how === "label" ? row(p, PLANK).locator(".t-name") : p.getByRole("checkbox", { name: "Plank" });
+    const target = how === "label" ? row(p, PLANK).locator(".t-name") : p.getByRole("checkbox", { name: "Exercise H" });
     if (how === "touch") await target.tap(); else await target.click();
     await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save").every((c) => c.done) && window.__calls.some((c) => c.type === "save"), null, T);
     await p.waitForTimeout(150);
-    eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), true, `${how}: ticked`);
-    eq((await stored(p)).items[PLANK], { done: true, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, `${how}: stored`);
-    if (how === "touch") await p.getByRole("checkbox", { name: "Plank" }).tap(); else await p.getByRole("checkbox", { name: "Plank" }).click();
+    eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, `${how}: ticked`);
+    eq((await stored(p)).items[PLANK], { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, `${how}: stored`);
+    if (how === "touch") await p.getByRole("checkbox", { name: "Exercise H" }).tap(); else await p.getByRole("checkbox", { name: "Exercise H" }).click();
     await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save" && c.done).length >= 2, null, T);
     eq((await stored(p)).items[PLANK].done, false, `${how}: a separate press unticks`);
     eq((await stored(p)).items[PLANK].values.length, 1, `${how}: the value stays`);
@@ -497,17 +500,17 @@ await check("T34", "a save that fails after the climber left Today and came back
   const { p, context } = await view();
   await ready(p);
   await p.evaluate(() => { window.__hold.save = true; });
-  await p.getByRole("checkbox", { name: "Plank" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
   await p.evaluate(() => { window.__state.date = null; window.__inst = null; window.__show(); }); // left Today and came back
   eq(await state(p), "loading", "the new view waits for the save");
   await p.evaluate(() => { window.__hold.save = false; window.__fail.save = "unavailable"; window.__settle("save"); });
   await ready(p);
   await p.waitForFunction(() => document.querySelector("#app .t-alert")?.textContent, null, T);
   eq(await alertText(p), "Fri 25 Dec 2026: Not saved. Check the connection and try again.", "alert");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), false, "nothing stored");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "nothing stored");
   // A failure while no view is on the page is shown by the next view.
   await p.evaluate(() => { window.__fail.save = "unavailable"; window.__hold.save = true; });
-  await p.getByRole("checkbox", { name: "Plank" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
   await p.evaluate(() => { document.getElementById("app").replaceChildren(); window.__inst = null; window.__hold.save = false; window.__settle("save"); });
   await p.waitForTimeout(100);
   await p.evaluate(() => { window.__fail.save = null; window.__show(); });
@@ -519,9 +522,9 @@ await check("T34", "a save that fails after the climber left Today and came back
 
 await check("T35", "a stored item with missing or malformed values does not lock the day; unknown units stay stored and never show undefined; a console error says so", async () => {
   const db = SAVED_DAY({
-    [PLANK]: { done: true, exercise: "plank" },
+    [PLANK]: { done: true, exercise: "exercise-h" },
     [ONE]: { done: true, exercise: null, values: "x" },
-    [SQ]: { done: false, exercise: "deep-squat", values: [null, { unit: "parsecs", rep: 1, side: null, value: 3 }, { unit: "seconds", rep: 1, side: null, value: "high" }] },
+    [SQ]: { done: false, exercise: "exercise-i", values: [null, { unit: "parsecs", rep: 1, side: null, value: 3 }, { unit: "seconds", rep: 1, side: null, value: "high" }] },
     [FB]: { done: "yes", values: [{ unit: "seconds", rep: 1, side: "left", value: 8 }] },
   });
   const { p, context } = await view({ db });
@@ -530,9 +533,9 @@ await check("T35", "a stored item with missing or malformed values does not lock
   const t = await p.locator("#app").evaluate((e) => e.innerText + [...e.querySelectorAll("[aria-label]")].map((x) => x.getAttribute("aria-label")).join(" "));
   if (t.includes("undefined")) throw new Error("the word undefined shows");
   if (!p.errors.length) throw new Error("no console error");
-  eq(await p.getByRole("checkbox", { name: "Plank" }).isChecked(), true, "tick of an item without values");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "tick of an item without values");
   eq(await field(p, FB, "seconds:1:left").inputValue(), "8", "a good value of a malformed item shows");
-  await p.getByRole("checkbox", { name: "Deep squat" }).check();
+  await p.getByRole("checkbox", { name: "Exercise I" }).check();
   await waitSaves(p, 1);
   eq((await stored(p)).items[SQ].values, [{ unit: "parsecs", rep: 1, side: null, value: 3 }], "the unknown unit stays, the bad entries are dropped");
   eq((await stored(p)).items[SQ].done, true, "ticked");
@@ -561,9 +564,9 @@ await check("T26", "saves that wait in a queue land on their own date, also afte
   const { p, context } = await view();
   await ready(p);
   await p.evaluate(() => { window.__hold.save = true; });
-  await p.getByRole("checkbox", { name: "Plank" }).check();
-  await p.getByRole("checkbox", { name: "Plank" }).uncheck(); // the second save of the row waits behind the first
-  await p.getByRole("checkbox", { name: "Deep squat" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
+  await p.getByRole("checkbox", { name: "Exercise H" }).uncheck(); // the second save of the row waits behind the first
+  await p.getByRole("checkbox", { name: "Exercise I" }).check();
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p).catch(() => {});
   await p.evaluate(() => { window.__hold.save = false; window.__settle("save"); });
@@ -694,14 +697,14 @@ await check("T29", "names, touch targets and text size of the controls", async (
   eq(t, ["text", "decimal"], "type and keyboard");
   await context.close();
 });
-await check("T29", "no horizontal scroll and no cut-off at 375 and 320 px, light and dark, also with long titles and a full fingerboard", async () => {
+await check("T29", "no horizontal scroll and no cut-off at 375 and 320 px, light and dark, also with long titles and a full row of fields", async () => {
   const c = structuredClone(cat);
   const long = "A very long exercise title that has to wrap inside the row on a narrow phone screen";
-  c.exercises.find((e) => e.id === "dead-hang").title = long;
-  c.exercises.find((e) => e.id === "fingerboard").title = long;
+  c.exercises.find((e) => e.id === "exercise-a").title = long;
+  c.exercises.find((e) => e.id === "exercise-b").title = long;
   const plan = structuredClone(real);
-  plan.planning.activations.find((a) => a.id === "2026-12-18-start-fingerboard").dose = { reps: 6, edge_mm: 20, kg: 10 };
-  const full = { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "fingerboard", values: [1, 2, 3, 4, 5, 6].flatMap((n) => ["left", "right"].map((s) => ({ unit: "seconds", rep: n, side: s, value: 123.5 }))).concat([{ unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 100.5 }]) } } } };
+  plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 6, edge_mm: 20, kg: 10 };
+  const full = { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: [1, 2, 3, 4, 5, 6].flatMap((n) => ["left", "right"].map((s) => ({ unit: "seconds", rep: n, side: s, value: 123.5 }))).concat([{ unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 100.5 }]) } } } };
   for (const scheme of ["light", "dark"]) for (const width of [375, 320]) for (const catalog of [cat, c]) for (const date of [NOW, "2027-01-06"]) {
     const { p, context } = await view({ plan, catalog, db: full, now: date, date, width, opts: { colorScheme: scheme } });
     await ready(p);
@@ -721,9 +724,9 @@ await check("T29", "no horizontal scroll and no cut-off at 375 and 320 px, light
 // Screenshots for the run file: 375 px, light and dark, with the app bar in view.
 if (SHOTS) {
   const filled = { [NOW]: { date: NOW, items: {
-    [PLANK]: { done: true, exercise: "plank", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] },
-    [ONE]: { done: true, exercise: "one-leg-while-brushing-teeth", values: [] },
-    [FB]: { done: true, exercise: "fingerboard", values: [
+    [PLANK]: { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] },
+    [ONE]: { done: true, exercise: "exercise-g", values: [] },
+    [FB]: { done: true, exercise: "exercise-b", values: [
       ...[[1, "left", 8], [2, "left", 7], [3, "left", 6], [1, "right", 9], [2, "right", 7.5], [3, "right", 6]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })),
       { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }] },
   } } };
@@ -731,10 +734,10 @@ if (SHOTS) {
     const o = { colorScheme: scheme };
     let v = await view({ opts: o }); await ready(v.p); await shot(v.p, `empty-${scheme}`); await v.context.close();
     v = await view({ opts: o, db: filled }); await ready(v.p); await shot(v.p, `filled-${scheme}`); await v.context.close();
-    // The fingerboard with 5 reps, filled: ten seconds fields, the edge and the weight (a worst case for the layout).
+    // The exercise with 5 reps, filled: ten seconds fields, the edge and the weight (a worst case for the layout).
     const plan5 = structuredClone(real);
-    plan5.planning.activations.find((a) => a.id === "2026-12-18-start-fingerboard").dose = { reps: 5, edge_mm: 20, kg: 10 };
-    const five = { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "fingerboard", values: [...[1, 2, 3, 4, 5].flatMap((n) => ["left", "right"].map((s) => ({ unit: "seconds", rep: n, side: s, value: 9 - n + (s === "left" ? 0.5 : 0) }))), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }] } } } };
+    plan5.planning.activations.find((a) => a.id === "start-d").dose = { reps: 5, edge_mm: 20, kg: 10 };
+    const five = { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: [...[1, 2, 3, 4, 5].flatMap((n) => ["left", "right"].map((s) => ({ unit: "seconds", rep: n, side: s, value: 9 - n + (s === "left" ? 0.5 : 0) }))), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }] } } } };
     v = await view({ opts: o, plan: plan5, db: five }); await ready(v.p); await shot(v.p, `fingerboard-${scheme}`); await v.context.close();
     v = await view({ opts: o, date: "2026-12-26" }); await shot(v.p, `later-${scheme}`); await v.context.close();
     v = await view({ opts: o }); await ready(v.p);

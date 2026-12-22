@@ -26,9 +26,9 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const db = env.authenticatedContext("alice").firestore();
 const store = () => Store.dayStore(db, "alice");
 const items = async (date) => { const s = await getDoc(doc(db, "climbers/alice/days", date)); return s.exists() ? s.data().items : null; };
-const KEY = "added:habit:core-plank";
-const item = (over = {}) => ({ done: false, exercise: "plank", values: [], added: 5, ...over });
-const tick = (it) => ({ ...(it ?? { done: false, exercise: "plank", values: [] }), done: true });
+const KEY = "added:habit:habit-b";
+const item = (over = {}) => ({ done: false, exercise: "exercise-h", values: [], added: 5, ...over });
+const tick = (it) => ({ ...(it ?? { done: false, exercise: "exercise-h", values: [] }), done: true });
 const rejects = async (p) => { try { await p; } catch (e) { return e; } throw new Error("did not reject"); };
 
 await test("T49", "an add creates the item; a second add keeps the stored item", async () => {
@@ -60,9 +60,9 @@ await test("T49", "a save of an added key on a date without a record writes noth
   eq(await items("2026-12-13"), null, "no record");
 });
 await test("T49", "a save of a planned key still creates the item and the record", async () => {
-  const r = await store().save("2026-12-12", "habit:core-plank", tick);
+  const r = await store().save("2026-12-12", "habit:habit-b", tick);
   eq(r.done, true, "result");
-  eq(Object.keys(await items("2026-12-12")), ["habit:core-plank"], "created");
+  eq(Object.keys(await items("2026-12-12")), ["habit:habit-b"], "created");
 });
 
 await env.cleanup();
