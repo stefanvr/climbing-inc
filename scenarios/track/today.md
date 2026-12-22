@@ -46,7 +46,14 @@ the check sets; a date up to the current date has the log.
   day" and "Today". "Next day" shows the next date, "Previous day" the date
   before, "Today" the current date. After each press the same button keeps the
   keyboard focus, and the parts show the planned work of the new date. Today has
-  no date picker, no checkbox, no text field and no select.
+  no checkbox, no select and no field, apart from the date input of the date
+  bar (T52).
+- **T52** Given the date bar. Then a date input with the name "Date" lies over
+  the date text, with the same box as the date field, at 375 px. When the climber
+  picks another date (past or future), then the bar shows that date, the parts
+  show its planned work, a live region announces it, the focus stays on the
+  date control and the other Track views show the same date. When the pick
+  clears the value, then the date stays. `PROVISIONAL: the announcement and the focus after a pick, and the empty pick, are director defaults.`
 - **T10** Given a browsed date. When a render comes from another read (the plan or
   the record ends), then Today keeps the browsed date and the focus on the
   date control. Given a half-typed value in a field with the focus, then the

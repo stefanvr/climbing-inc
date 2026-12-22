@@ -103,7 +103,7 @@ await check("T21", "a later date shows its plan only; an earlier date has ticks 
   await show(p, DAY);
   await p.getByRole("button", { name: "Next day" }).click();
   await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "none", null, T);
-  eq(await p.locator("#app input").count(), 0, "no control on the later date");
+  eq(await p.locator("#app input:not([type=date])").count(), 0, "no control on the later date");
   await p.getByRole("button", { name: "Previous day" }).click();
   await p.getByRole("button", { name: "Previous day" }).click();
   await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready", null, T);
