@@ -69,3 +69,11 @@ Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details
 ## Desk
 
 - The personal desk (`~/factory/harness/skills/queue`). A project desk comes later.
+
+## Backlog
+
+- The backlog is the Claude Sheet "Climbing-inc backlog",
+  https://claude.ai/artifact/TmF8WaenV4gtLhWgBLBK3o: the sheet Backlog
+  holds the items, the sheet Slices groups them. `locked`
+- A new slice comes from the backlog: the director adds it to `WORK.md`
+  as an item. `locked`
