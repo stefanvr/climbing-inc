@@ -448,12 +448,21 @@
       "safety_note": "Keep the movement comfortable; this is a gentle warm-up, not loaded wrist conditioning."
     },
     {
-      "id": "finger-warm-up",
-      "title": "Finger warm-up",
+      "id": "finger-open-close",
+      "title": "Finger open-close",
       "type": "warmup",
-      "how": "Make a fist and spread the fingers 20 times, then one set of tendon glides.",
-      "suggested_dose": "20 + 1 set",
-      "coaching_note": "Move through fist-to-open-hand and tendon-glide positions gently, without squeezing hard.",
+      "how": "Make a gentle fist and spread the fingers wide.",
+      "suggested_dose": "20 reps",
+      "coaching_note": "Move smoothly through fist-to-open-hand without squeezing hard.",
+      "safety_note": "Warm fingers progressively before climbing or fingerboard work; warming up does not make maximal loading risk-free."
+    },
+    {
+      "id": "finger-tendon-glides",
+      "title": "Finger tendon glides",
+      "type": "warmup",
+      "how": "Cycle through tendon-glide positions (straight, hook, full fist, tabletop, straight fist).",
+      "suggested_dose": "10 reps",
+      "coaching_note": "Keep movements slow and controlled; stop if you feel sharp joint or pulley pain.",
       "safety_note": "Warm fingers progressively before climbing or fingerboard work; warming up does not make maximal loading risk-free."
     },
     {
