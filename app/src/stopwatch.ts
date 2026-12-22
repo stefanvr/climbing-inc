@@ -3,7 +3,7 @@
 // `view()` (stopwatch-view.ts).
 
 export const LEAD_MS = 5000;
-// PROVISIONAL: how long the dock shows the line after Close ("a few seconds" is not fixed): 6 s.
+// How long the dock shows the line after Close (given by the user).
 export const COPIED_MS = 6000;
 
 export type Phase = "idle" | "running" | "stopped";
@@ -25,7 +25,7 @@ export interface Stopwatch {
   start(): void; // Start and Restart: a new lead-in and a count from 0
   stop(): void; // freezes the time; does nothing in the lead-in
   minusOne(): void; // one second off a stopped time, not below 0
-  close(): number | null; // the seconds to copy (a stopped time, or a running one after the lead-in, stopped first); null for nothing. The stopwatch is idle after it.
+  close(): number | null; // the seconds of a stopped time; null for nothing (not started, in the lead-in, or running: the time is discarded). The stopwatch is idle after it.
   reset(): void; // drops everything without a result
   view(): StopwatchView;
 }
@@ -56,7 +56,6 @@ export function createStopwatch(now: () => number): Stopwatch {
     stop,
     minusOne() { if (phase === "stopped" && frozen > 0) frozen--; },
     close() {
-      stop();
       const result = phase === "stopped" ? frozen : null;
       phase = "idle"; frozen = 0;
       return result;

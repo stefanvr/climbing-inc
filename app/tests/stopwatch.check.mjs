@@ -154,7 +154,7 @@ await check("M24", "Measure: Esc after Stop closes the dialog the same way as Cl
   eq(await clip(p), String(n), "clipboard");
 });
 
-await check("T56", "Esc without a stopped time copies nothing and the dock stays empty", async () => {
+await check("T56", "Esc and Close without a stopped time (in the lead-in, or running) copy nothing and the dock stays empty", async () => {
   await open(p, "today");
   await p.evaluate(() => navigator.clipboard.writeText("keep"));
   await dock(p).getByRole("button", { name: "Stopwatch", exact: true }).click();
@@ -162,6 +162,12 @@ await check("T56", "Esc without a stopped time copies nothing and the dock stays
   await p.keyboard.press("Escape");
   await dlg(p).waitFor({ state: "hidden", ...T });
   eq([await copied(p).innerText(), await clip(p)], ["", "keep"], "nothing copied in the lead-in");
+  await dock(p).getByRole("button", { name: "Stopwatch", exact: true }).click();
+  await dlg(p).getByRole("button", { name: "Start", exact: true }).click();
+  await waitDigits(p, "0:00");
+  await dlg(p).getByRole("button", { name: "Close" }).click();
+  await dlg(p).waitFor({ state: "hidden", ...T });
+  eq([await copied(p).innerText(), await clip(p)], ["", "keep"], "nothing copied while running");
 });
 
 await check("T57", "a failed copy shows <n> s (copy failed); a screen wake lock is requested while it runs and released after", async () => {
@@ -178,9 +184,10 @@ await check("T57", "a failed copy shows <n> s (copy failed); a screen wake lock 
     await dlg(b.page).getByRole("button", { name: "Start", exact: true }).click();
     await waitDigits(b.page, "0:00");
     eq(await b.page.evaluate(() => window.__wake), { requests: 1, releases: 0 }, "wake lock requested");
+    await dlg(b.page).getByRole("button", { name: "Stop", exact: true }).click();
+    await b.page.waitForFunction(() => window.__wake.releases === 1, null, T);
     await dlg(b.page).getByRole("button", { name: "Close" }).click();
     await b.page.locator("#sw-copied", { hasText: "0 s (copy failed)" }).waitFor(T);
-    await b.page.waitForFunction(() => window.__wake.releases === 1, null, T);
   } finally { await b.context.close(); }
 });
 

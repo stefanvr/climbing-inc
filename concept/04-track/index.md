@@ -43,7 +43,7 @@ The stopwatch times a hold. Today and Measure show it; no other view does. The s
 `scenarios/track/today.md`; Measure points to them (M24).
 
 - A dock, a bar fixed at the bottom of the page, holds the button "Stopwatch" and the line of the last copy. It shows on
-  Today and on Measure, in each state of the view. `PROVISIONAL: the dock also shows when the view shows "No Plan data yet." or a line of Program.`
+  Today and on Measure, in each state of the view, also when the view shows "No Plan data yet." or a line of Program.
 - The button opens the modal dialog "Stopwatch". The page behind it is inert. The dialog shows the time in big digits (m:ss,
   "0:00" at the start), the seconds below it ("0 s"), the buttons "Start" and "Close", and the hint "Starts after 5 seconds.
   Close copies the seconds." Each opening starts at 0:00.
@@ -53,8 +53,9 @@ The stopwatch times a hold. Today and Measure show it; no other view does. The s
   takes one second off the stopped time and stops at 0 (the button is then disabled).
 - Close, and Esc in the same way, copies the seconds of a stopped time to the clipboard as a plain number ("45") and closes the
   dialog. The dock shows "Copied <n> s" for a few seconds, or "<n> s (copy failed)" when copying fails.
-  `PROVISIONAL: a few seconds is 6 s; Close of a time that runs after the lead-in stops it first and copies it.`
-- Close without a stopped time (not started, or in the lead-in) copies nothing and the dock shows no line.
+  A few seconds is 6 s.
+- Close, and Esc, without a stopped time (not started, in the lead-in, or running) copies nothing, discards the time and the dock
+  shows no line.
 - The screen stays on while the stopwatch runs, where the browser allows it. A browser without that feature runs the stopwatch
   with no error.
 - The stopwatch writes nothing to the database and does not lock the date bar. The climber types the seconds into a field: Close

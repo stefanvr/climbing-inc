@@ -86,17 +86,15 @@ test("T56", "Close gives the seconds of a stopped time, also 0 and also after âˆ
   at(200000); w.start(); at(200000 + 5000 + 9000); w.stop(); w.minusOne(); eq(w.close(), 8, "after âˆ’1 s");
 });
 
-test("T56", "Close of a stopwatch that runs after the lead-in stops it first and gives its seconds", () => {
-  const { w, at } = make();
-  w.start(); at(5000 + 7300);
-  eq(w.close(), 7, "running at 7 s");
-});
-
-test("T56", "Close without a stopped time gives nothing: not started, in the lead-in", () => {
+test("T56", "Close without a stopped time gives nothing: not started, in the lead-in, running after the lead-in", () => {
   const { w, at } = make();
   eq(w.close(), null, "never started");
   w.start(); at(3000);
   eq(w.close(), null, "in the lead-in");
+  eq(w.view().phase, "idle", "idle after Close in the lead-in");
+  at(100000); w.start(); at(100000 + 5000 + 7300);
+  eq(w.close(), null, "running after the lead-in: the time is discarded");
+  eq([w.view().phase, w.view().digits], ["idle", "0:00"], "idle after Close of a running time");
 });
 
 test("T56", "after Close the stopwatch is idle again and shows 0:00", () => {
