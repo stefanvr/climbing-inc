@@ -82,7 +82,8 @@ structure rules only.
 - **C29** Given a warm-up exercise with content gaps. When its card shows, then
   the card lists each gap in the amber warn style, under the label "Content
   gaps". A card without gaps shows no list. No other card has gaps. The intro
-  shows no gaps. `locked`
+  shows no gaps. The Fitness data holds no content gap now; the field stays
+  supported. `PROVISIONAL: wording`
 - **C30** Given Fitness. When it shows, then the exercise filter sits between
   the ladders and the cards, under a small muted heading, with one chip for each type in the order Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is pressed, and the cards of

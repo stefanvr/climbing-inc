@@ -344,19 +344,28 @@ await check("C28", "the footer text of the catalog is the last part of the view,
   if (r.text !== fitness.footer || r.cls !== "foot" || !r.after) throw new Error(JSON.stringify(r));
 });
 
-await check("C29", "a warm-up card lists its content gaps in the amber warn style under the label Content gaps; no other card has a list; the intro has none", async () => {
-  await open("#fitness");
-  const warnColor = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--warn)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
-  for (const e of fitness.exercises.filter((x) => x.type === "warmup")) {
-    const g = page.locator(`#ex-${e.id} .gaps`);
-    if (await g.count() !== 1) throw new Error(`${e.id}: gap blocks ${await g.count()}`);
-    const r = await g.evaluate((n) => ({ label: n.querySelector(".label").textContent, items: [...n.querySelectorAll("li")].map((l) => l.textContent), color: getComputedStyle(n.querySelector("li")).color, shadow: getComputedStyle(n).boxShadow }));
-    if (r.label !== "Content gaps:" && r.label !== "Content gaps") throw new Error(`${e.id}: label ${r.label}`);
-    if (JSON.stringify(r.items) !== JSON.stringify(e.content_gaps)) throw new Error(`${e.id}: items ${r.items}`);
-    if (r.color !== warnColor || !r.shadow.includes(warnColor)) throw new Error(`${e.id}: not amber: ${r.color} ${r.shadow}`);
+await check("C29", "a warm-up card lists its content gaps in the amber warn style under the label Content gaps; no other card has a list; the intro has none (fixture)", async () => {
+  const fx = JSON.parse(readFileSync(new URL("./fixtures/catalog/fitness-catalog.json", import.meta.url).pathname, "utf8"));
+  const gapped = fx.exercises.filter((x) => x.content_gaps);
+  if (!gapped.length || gapped.some((x) => x.type !== "warmup")) throw new Error("the fixture needs warm-up gaps only");
+  const pf = await bundlePage();
+  await pf.addStyleTag({ path: new URL("../src/style.css", import.meta.url).pathname });
+  await pf.evaluate((f) => { document.getElementById("m").append(...window.CatalogView.renderFitness(f)); }, fx);
+  const warnColor = await pf.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--warn)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
+  if (await pf.locator("header.intro .gaps").count()) throw new Error("gaps in the intro");
+  for (const t of TYPE_ORDER) {
+    await pf.locator(`button.chip[data-type="${t}"]`).click();
+    const cards = await pf.evaluate(() => [...document.querySelectorAll("article.ex")].map((a) => { const g = a.querySelector(".gaps"); return { id: a.id.replace("ex-", ""), gaps: !!g, label: g?.querySelector(".label")?.textContent, items: g ? [...g.querySelectorAll("li")].map((l) => l.textContent) : [], color: g ? getComputedStyle(g.querySelector("li")).color : "", shadow: g ? getComputedStyle(g).boxShadow : "" }; }));
+    for (const c of cards) {
+      const e = fx.exercises.find((x) => x.id === c.id);
+      if (!e.content_gaps) { if (c.gaps) throw new Error(`${c.id}: list without gaps`); continue; }
+      if (!c.gaps) throw new Error(`${c.id}: no gap block`);
+      if (c.label !== "Content gaps:" && c.label !== "Content gaps") throw new Error(`${c.id}: label ${c.label}`);
+      if (JSON.stringify(c.items) !== JSON.stringify(e.content_gaps)) throw new Error(`${c.id}: items ${c.items}`);
+      if (c.color !== warnColor || !c.shadow.includes(warnColor)) throw new Error(`${c.id}: not amber: ${c.color} ${c.shadow}`);
+    }
   }
-  for (const t of TYPE_ORDER.slice(1)) { await pressChip(TYPE_LABEL[t]); if (await page.locator("article.ex .gaps").count()) throw new Error(`${t}: a card has gaps`); }
-  if (await page.locator("header.intro .gaps").count()) throw new Error("gaps in the intro");
+  await pf.close();
   const p = await bundlePage();
   const n = await p.evaluate(() => {
     const ex = { id: "w", title: "W", type: "warmup", suggested_dose: "1" };
