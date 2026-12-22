@@ -219,8 +219,12 @@ await check("P2", 'Strategy shows the heading, "Theme" with the theme, and "Year
   await waitStrategy(p);
   const heads = await p.locator("#app > h2").allTextContents();
   if (JSON.stringify(heads) !== JSON.stringify(["Theme", `Year plan (${s.year_plan.year})`, "How it works"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
-  const theme = p.locator("#app > h2").first().locator("xpath=following-sibling::p[1]");
+  const theme = p.locator("#app > h2").first().locator("xpath=following-sibling::div[1][contains(@class,'ex')]/p");
   if (await theme.innerText() !== s.theme) throw new Error("theme text");
+  // Each of the three headers is followed by one card (L1) that holds the content of its section.
+  const cards = await p.evaluate(() => [...document.querySelectorAll("#app > h2")].map((h) => { const c = h.nextElementSibling, st = getComputedStyle(c); return { card: c.tagName === "DIV" && /\bex\b/.test(c.className), radius: st.borderRadius, shadow: st.boxShadow.includes("0px 6px 20px"), hasContent: c.querySelector("p, ul") !== null }; }));
+  if (cards.length !== 3 || cards.some((c) => !c.card || c.radius !== "18px" || !c.shadow || !c.hasContent)) throw new Error(`cards: ${JSON.stringify(cards)}`);
+  if (await p.locator("#app > div.ex").count() !== 3) throw new Error("not three cards on Strategy");
   const f = fix.page;
   await show(f, "#strategy");
   await f.getByText("Year plan (2031)", { exact: true }).waitFor(T);
@@ -230,14 +234,14 @@ await check("P3", "the year plan has a bold Year line and one bold line per quar
   for (const [p, d] of [[realUser.page, s], [fix.page, fixture.strategy]]) {
     await show(p, "#strategy");
     await waitStrategy(p);
-    const lines = await p.locator("#app > p:has(strong)").evaluateAll((ps) => ps.map((x) => [x.querySelector("strong").textContent, x.textContent]));
+    const lines = await p.locator("#app > div.ex > p:has(strong)").evaluateAll((ps) => ps.map((x) => [x.querySelector("strong").textContent, x.textContent]));
     const yp = d.year_plan;
     const want = [["Year:", `Year: ${yp.year_goal}`], ...yp.quarter_goals.map((q) => {
       const label = q.quarter.split("-")[1] + ":";
       return [label, `${label} ${q.goals.map((g) => g.text).join(" ")}`];
     })];
     if (JSON.stringify(lines) !== JSON.stringify(want)) throw new Error(`lines: ${JSON.stringify(lines)}`);
-    const bold = await p.locator("#app > p > strong").first().evaluate((e) => getComputedStyle(e).fontWeight);
+    const bold = await p.locator("#app > div.ex > p > strong").first().evaluate((e) => getComputedStyle(e).fontWeight);
     if (Number(bold) < 600) throw new Error(`label is not bold: ${bold}`);
   }
 });
@@ -246,7 +250,7 @@ await check("P4", "How it works lists the rules in data order", async () => {
   for (const [p, d] of [[realUser.page, s], [fix.page, fixture.strategy]]) {
     await show(p, "#strategy");
     await waitStrategy(p);
-    const items = await p.locator("#app > h2", { hasText: "How it works" }).locator("xpath=following-sibling::ul[1]/li").allInnerTexts();
+    const items = await p.locator("#app > h2", { hasText: "How it works" }).locator("xpath=following-sibling::div[1]/ul/li").allInnerTexts();
     if (JSON.stringify(items) !== JSON.stringify(d.how_it_works.map((r) => r.text))) throw new Error(`rules: ${JSON.stringify(items)}`);
   }
 });
@@ -614,7 +618,7 @@ await check("V6", "with a dark system, Strategy uses the dark tokens", async () 
   await waitStrategy(p);
   const r = await p.evaluate(() => ({
     bg: getComputedStyle(document.body).backgroundColor,
-    fg: getComputedStyle(document.querySelector("#app > p")).color,
+    fg: getComputedStyle(document.querySelector("#app > div.ex > p")).color,
   }));
   if (r.bg !== "rgb(26, 26, 26)" || r.fg !== "rgb(245, 247, 250)") throw new Error(JSON.stringify(r));
   await p.screenshot({ path: SHOTS + "strategy-dark.png", fullPage: true });

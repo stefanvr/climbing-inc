@@ -19,12 +19,14 @@ export function renderStrategy(p: Plan): El[] {
   const yp = s.year_plan;
   return [
     el("h2", {}, ["Theme"]),
-    el("p", {}, [s.theme]),
+    el("div", { class: "ex" }, [el("p", {}, [s.theme])]),
     el("h2", {}, [`Year plan (${yp.year})`]),
-    boldLine("Year", yp.year_goal),
-    ...yp.quarter_goals.map((q) => boldLine(q.quarter.split("-")[1], q.goals.map((g) => g.text).join(" "))),
+    el("div", { class: "ex" }, [
+      boldLine("Year", yp.year_goal),
+      ...yp.quarter_goals.map((q) => boldLine(q.quarter.split("-")[1], q.goals.map((g) => g.text).join(" "))),
+    ]),
     el("h2", {}, ["How it works"]),
-    el("ul", {}, s.how_it_works.map((r) => el("li", {}, [r.text]))),
+    el("div", { class: "ex" }, [el("ul", {}, s.how_it_works.map((r) => el("li", {}, [r.text])))]),
   ];
 }
 

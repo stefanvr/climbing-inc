@@ -25,7 +25,10 @@ The checks are `app/tests/plan.check.mjs` (views),
 
 - **P2** Given the strategy. When Strategy shows, then the view has the
   heading "Strategy", the sub-heading "Theme" with the theme text, then the
-  sub-heading "Year plan (<year>)" with the year from the data.
+  sub-heading "Year plan (<year>)" with the year from the data. Each of the
+  three sub-headings ("Theme", "Year plan (<year>)" and "How it works") stands
+  above one card (`style.md`, L1) that holds the content of its section; the
+  view has three cards.
 - **P3** Given the year plan. When Strategy shows, then the year plan has one
   bold line "Year:" with the year goal, then one bold line per quarter, in
   data order. Each quarter line starts with its label ("Q1:", "Q2:" and so
