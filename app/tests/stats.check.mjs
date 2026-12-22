@@ -86,7 +86,7 @@ await check("AN20", "a route that the climber logs later shows when the view ope
   await p.evaluate(() => { location.hash = "#profile"; });
   await p.evaluate(() => { location.hash = "#stats"; });
   await p.waitForFunction(() => document.querySelector("#stats .stat:nth-child(3) b")?.textContent === "6b", null, T);
-  eq((await tiles())[3], ["6", "Ascents logged"], "ascents");
+  eq((await tiles())[3], ["5", "Ascents logged"], "ascents");
 });
 eq(errors.filter((e) => !/Failed to load resource/.test(e)), [], "console errors");
 await browser.close();

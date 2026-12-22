@@ -5,7 +5,7 @@ import { GRADE, LETTERS, readRoute } from "./route-log";
 
 export const EMPTY = "No stats yet. They appear here once routes are logged.";
 export const ONLY_REPEATS = "Only repeats are logged so far.";
-export const READ_FAILED = "The stats did not load. Try again later."; // PROVISIONAL: the wording of this line
+export const READ_FAILED = "The stats did not load. Try again later.";
 export const repeatsLabel = (hidden: boolean): string => (hidden ? "Show repeats" : "Hide repeats");
 
 // A route that Stats counts: a route (not a boulder) with a grade and a rope. `date` is null when the record holds no date.
@@ -33,9 +33,8 @@ export function gradeRank(grade: string): number {
   return Number(m[1]) * 10 + (m[2] ? 1 + LETTERS.indexOf(m[2]) : 0);
 }
 
-// AN3: a send is every route except an attempt. A route without a result is a send (PROVISIONAL: the result of a route that the
-// climber logged without one; the table has no column for it).
-export const isSend = (r: { result: string | null }): boolean => r.result !== "attempt";
+// AN3: a send is a route with the result onsight, flash or redpoint. An attempt and a route without a result are no send.
+export const isSend = (r: { result: string | null }): boolean => r.result === "onsight" || r.result === "flash" || r.result === "redpoint";
 
 export interface Tile { value: string; label: string }
 export interface StatRow { grade: string; rope: "top_rope" | "lead"; os: number; fl: number; rp: number; att: number; sends: number; first: number }
@@ -50,10 +49,12 @@ function highest(sends: StatRoute[], rope: string): string {
   return best ?? "–";
 }
 
-// AN8: one row for each grade and rope with a counted route, hardest grade first, top-rope before lead.
+// AN8: one row for each grade and rope with a sent or attempted route, easiest grade first, top-rope before lead. A route without a
+// result has no row.
 function tableRows(routes: StatRoute[]): StatRow[] {
   const by = new Map<string, StatRow>();
   for (const r of routes) {
+    if (r.result === null) continue;
     const key = `${r.grade}|${r.rope}`;
     let row = by.get(key);
     if (!row) by.set(key, (row = { grade: r.grade, rope: r.rope, os: 0, fl: 0, rp: 0, att: 0, sends: 0, first: 0 }));
@@ -63,10 +64,10 @@ function tableRows(routes: StatRoute[]): StatRow[] {
     else if (r.result === "attempt") row.att++;
     if (isSend(r)) { row.sends++; if (!r.repeat) row.first++; }
   }
-  return [...by.values()].sort((a, b) => gradeRank(b.grade) - gradeRank(a.grade) || (a.rope === b.rope ? 0 : a.rope === "top_rope" ? -1 : 1));
+  return [...by.values()].sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade) || (a.rope === b.rope ? 0 : a.rope === "top_rope" ? -1 : 1));
 }
 
-// AN1, AN4 to AN9: the stats of the counted routes, or null when there is none. The tiles count all routes; the rows leave the
+// AN1, AN4 to AN9: the stats of the counted routes, or null when there is none. Start reads every counted route, also one without a result. The tiles count all routes; the rows leave the
 // repeats out when `hideRepeats` is set (AN9).
 export function computeStats(routes: StatRoute[], hideRepeats: boolean): Stats | null {
   if (!routes.length) return null;
@@ -82,8 +83,8 @@ export function computeStats(routes: StatRoute[], hideRepeats: boolean): Stats |
     { value: percent(first, sends.length), label: `First sends (${first} of ${sends.length})` },
     { value: percent(lead, sends.length), label: `Lead share (${lead} of ${sends.length})` },
   ];
-  const shown = hideRepeats ? routes.filter((r) => !r.repeat) : routes;
-  return { tiles, rows: tableRows(shown), onlyRepeats: hideRepeats && shown.length === 0 };
+  const rows = tableRows(hideRepeats ? routes.filter((r) => !r.repeat) : routes);
+  return { tiles, rows, onlyRepeats: hideRepeats && rows.length === 0 && tableRows(routes).length > 0 };
 }
 
 // AN10: one bar of the pyramid: the segments from the middle outward (onsight, flash, redpoint, attempts) and the sends after it.

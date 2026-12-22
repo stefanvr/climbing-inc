@@ -102,12 +102,12 @@ await check("AN14", "the view shows the six tiles, the chart with its legend and
   }), ["Lead", "Top-rope"], "side captions");
   // The domain's pyramid rows, drawn: hardest grade on top, lead bars left of the middle, top-rope bars right of it, OS at the middle.
   eq(await bars(p), ["6a+ top att 1", "6a lead rp 1", "5b lead fl 1", "5b lead att 1", "5a top os 1", "5a top rp 1"], "segments");
-  eq(await sendsText(p), ["6a+ top 0", "6a lead 1", "5b lead 1", "5a top 2", "4 top 1"], "the send count after each bar");
+  eq(await sendsText(p), ["6a+ top 0", "6a lead 1", "5b lead 1", "5a top 2"], "the send count after each bar");
   const geo = await p.evaluate(() => {
-    const mid = 280, r = (g, s, k) => { const e = document.querySelector(`.chart rect[data-grade="${g}"][data-side="${s}"][data-kind="${k}"]`).getBBox(); return e; };
+    const mid = Number(document.querySelector(".chart svg").getAttribute("viewBox").split(" ")[2]) / 2, r = (g, s, k) => { const e = document.querySelector(`.chart rect[data-grade="${g}"][data-side="${s}"][data-kind="${k}"]`).getBBox(); return e; };
     const y = (g) => document.querySelector(`.chart text[data-grade-label="${g}"]`).getBBox().y;
     const fl = r("5b", "lead", "fl"), att = r("5b", "lead", "att"), os = r("5a", "top", "os"), rp = r("5a", "top", "rp"), lead6 = r("6a", "lead", "rp");
-    return { leftOfMid: fl.x + fl.width <= mid && att.x + att.width <= fl.x + 0.5, rightOfMid: os.x >= mid && rp.x >= os.x + os.width - 0.5, order: y("6a+") < y("6a") && y("6a") < y("5b") && y("5b") < y("5a") && y("5a") < y("4"), lead6: lead6.x + lead6.width <= mid };
+    return { leftOfMid: fl.x + fl.width <= mid && att.x + att.width <= fl.x + 0.5, rightOfMid: os.x >= mid && rp.x >= os.x + os.width - 0.5, order: y("6a+") < y("6a") && y("6a") < y("5b") && y("5b") < y("5a"), lead6: lead6.x + lead6.width <= mid };
   });
   eq(geo, { leftOfMid: true, rightOfMid: true, order: true, lead6: true }, "geometry");
   await context.close();

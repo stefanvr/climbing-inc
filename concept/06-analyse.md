@@ -12,8 +12,8 @@ reads the whole collection of routes and never writes. The page is read-only.
 
 - A route counts when it is a route, not a boulder, and has a grade and a rope. A boulder, a route without a rope and a route
   without a grade are left out of every number, tile, chart and table.
-- A send is a route whose result is not an attempt. An attempt is not a send. `PROVISIONAL: a route logged without a result counts
-  as a send, because the climber logs a top-rope route that the climber topped; the table has no column for such a route.`
+- A send is a route with the result onsight, flash or redpoint. An attempt is not a send. A route logged without a result is not a
+  send either. Such a route counts in no number, bar or row. One exception: Start reads it, because Start is the first logged route.
 - A first send is a send that is not a repeat. A repeat is a route that the climber marked as a repeat.
 - A lead send is a send on the rope lead. The lead share is the lead sends as a share of all sends.
 - Grades go in French order: a number, then a, a+, b, b+, c, c+. So "4" is easier than "4a", and "6a+" is easier than "6b".
@@ -22,7 +22,7 @@ reads the whole collection of routes and never writes. The page is read-only.
 
 - With no counted route, Stats shows the line "No stats yet. They appear here once routes are logged." and nothing else.
 - While the routes load, Stats shows its heading only. When the read fails, Stats shows the line "The stats did not load. Try
-  again later." `PROVISIONAL: the wording of this line`
+  again later."
 
 ### Tiles
 
@@ -31,7 +31,7 @@ column. A tile has a value and a label. All tiles count all routes, repeats incl
 
 | label | value |
 |---|---|
-| Start | the month and year of the first counted route, an attempt and a repeat included ("Mar 2026") |
+| Start | the month and year of the first counted route, an attempt, a repeat and a route without a result included ("Feb 2026") |
 | Highest: top-rope | the hardest grade of a top-rope send, or "–" |
 | Highest: lead | the hardest grade of a lead send, or "–" |
 | Ascents logged | the number of sends |
@@ -50,9 +50,9 @@ When y is 0, the two percent values show "–".
   tiles keep all routes. The choice lasts until the climber leaves the view. When only repeats are logged and they are hidden, the
   chart says "Only repeats are logged so far." and the table has no rows.
 - The table has the columns Grade, Rope, OS, FL, RP, Att., Sends and First, and one row for each grade and rope with at least one
-  logged route. Rope shows "TR" or "Lead". The rows go from the hardest grade to the easiest, and top-rope comes before lead within
-  a grade. `PROVISIONAL: the order of the rows` Sends is the number of sends of the row, and First the number of first sends.
-  A row counts an attempt in Att. only.
+  logged route that has a result. Rope shows "TR" or "Lead". The rows go from the easiest grade to the hardest, and top-rope comes before lead within
+  a grade. The pyramid keeps the hardest grade on top. Sends is the number of sends of the row, and First the number of first sends.
+  A row counts an attempt in Att. only. A route without a result has no row.
 
 ### Out of this step
 

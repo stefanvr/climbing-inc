@@ -38,12 +38,15 @@ await test("AN2", "a route counts when it has a grade and a rope and is no bould
   const st = S.computeStats(counted(), false);
   eq(tiles(st), TILES, "the boulder and the route without a rope change no tile (not Start, not Highest)");
 });
-await test("AN3", "a send is every counted route except an attempt: a route without a result is a send (PROVISIONAL)", () => {
-  eq(S.isSend({ result: "attempt" }), false, "attempt");
-  eq(["onsight", "flash", "redpoint", null].map((result) => S.isSend({ result })), [true, true, true, true], "the others");
+await test("AN3", "a send is a route with the result onsight, flash or redpoint: an attempt and a route without a result are none, and no number counts them but Start", () => {
+  eq(["onsight", "flash", "redpoint"].map((result) => S.isSend({ result })), [true, true, true], "sends");
+  eq(["attempt", null].map((result) => S.isSend({ result })), [false, false], "no sends");
   const st = S.computeStats(counted(), false);
-  eq(st.tiles[3].value, "5", "five sends of seven routes");
-  eq(rows(st).find((x) => x[0] === "4"), ["4", "TR", 0, 0, 0, 0, 1, 1], "the route without a result: a send, in no result column");
+  eq(st.tiles[3].value, "4", "four sends of seven routes");
+  eq(rows(st).find((x) => x[0] === "4"), undefined, "the route without a result has no row");
+  eq(st.tiles[0].value, "Feb 2026", "but it sets Start");
+  const none = S.computeStats(counted([stored("2026-02-15-app-1", { grade: "4", rope: "lead", result: null })]), false);
+  eq([tiles(none), none.rows, none.onlyRepeats], [[["Feb 2026", "Start"], ["–", "Highest: top-rope"], ["–", "Highest: lead"], ["0", "Ascents logged"], ["–", "First sends (0 of 0)"], ["–", "Lead share (0 of 0)"]], [], false], "only a route without a result");
 });
 await test("AN4", "the six tiles, in order, with their values and labels", () => {
   eq(tiles(S.computeStats(counted(), false)), TILES, "tiles");
@@ -67,7 +70,7 @@ await test("AN7", "First sends counts the sends that are not repeats, Lead share
   const third = [0, 1].map((n) => stored(`2026-03-02-app-${n + 1}`, { grade: "5a", rope: n ? "lead" : "top_rope", result: "flash" })).concat([stored("2026-03-02-app-3", { grade: "5a", rope: "top_rope", result: "flash" })]);
   eq(tiles(S.computeStats(counted(third), false)).slice(4), [["100%", "First sends (3 of 3)"], ["33%", "Lead share (1 of 3)"]], "100 and 33");
 });
-await test("AN8", "the table has one row for each grade and rope with a counted route, hardest grade first, top-rope before lead, with OS, FL, RP, attempts, sends and first sends", () => {
+await test("AN8", "the table has one row for each grade and rope with a counted route, easiest grade first, top-rope before lead, with OS, FL, RP, attempts, sends and first sends", () => {
   eq(rows(S.computeStats(counted(), false)), ROWS, "rows");
   const row = S.computeStats(counted(), false).rows[3];
   eq(Object.keys(row).sort(), ["att", "first", "fl", "grade", "os", "rope", "rp", "sends"], "keys");
@@ -88,15 +91,15 @@ await test("AN9", "Hide repeats takes the repeats out of the rows and keeps ever
 });
 await test("AN10", "the pyramid has one row for each grade, hardest first; each side has its segments in the order OS, FL, RP, attempts without the empty ones, and the sends", () => {
   const p = S.pyramidRows(S.computeStats(counted(), false).rows);
-  eq(p.map((x) => x.grade), ["6a+", "6a", "5b", "5a", "4"], "grades");
+  eq(p.map((x) => x.grade), ["6a+", "6a", "5b", "5a"], "grades");
   const seg = (b) => (b ? [b.segments.map((s) => `${s.kind}:${s.n}`), b.sends] : null);
   eq(p.map((x) => [seg(x.lead), seg(x.top)]), [
     [null, [["att:1"], 0]],
     [[["rp:1"], 1], null],
     [[["fl:1", "att:1"], 1], null],
     [null, [["os:1", "rp:1"], 2]],
-    [null, [[], 1]],
   ], "sides");
+  eq(S.pyramidRows(S.computeStats(counted(), false).rows.slice().reverse()).map((x) => x.grade), ["6a+", "6a", "5b", "5a"], "hardest first whatever the order of the rows");
   eq(S.pyramidRows([]), [], "none");
 });
 await test("AN11", "grades are in French order: a number, then a, a+, b, b+, c, c+", () => {
