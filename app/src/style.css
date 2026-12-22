@@ -372,6 +372,9 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .week th:first-child, .week td.when { width: 6em; min-width: 6em; }
 .week td.when { white-space: nowrap; } /* one Day column width in every card */
 .week .scroll { margin-bottom: 8px; }
+/* P50: a note row stands first in the week and is highlighted: the 4px left border in --tr of the note box (L14) and the --tint fill. */
+.week tr.note > td { background: var(--tint); }
+.week tr.note > td:first-child { border-left: 4px solid var(--tr); }
 .week p { margin: 0 0 8px; }
 
 /* Parts that only the style guide shows: stats, health cards, calendar blocks, step cards, tools, dock, stopwatch dialog, tags and lists. The Airy layer below restyles them. */

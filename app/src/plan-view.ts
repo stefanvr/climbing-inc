@@ -172,7 +172,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
   const warmupExercise = Object.fromEntries(program.warmup_routines.flatMap((r) => r.items.map((i) => [i.id, i.exercise])));
   const habitExercise = Object.fromEntries(program.side_quests.flatMap((q) => q.habits.map((h) => [h.id, h.exercise])));
-  type Row = { date: string; day: (monday: string) => string; text: string };
+  type Row = { date: string; day: (monday: string) => string; text: string; note?: boolean };
   const rows: Row[] = [];
   pl.activations.forEach((a) => {
     const e = ex[a.habit ? habitExercise[a.habit] : a.exercise!];
@@ -189,13 +189,14 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
   const tests = pl.entries.filter((e): e is TestEntry => e.kind === "test" || e.kind === "skip");
   const drills = pl.entries.filter((e): e is DrillEntry => e.kind === "drills");
   notes.forEach((e) => rows.push({
-    date: e.from, day: (m) => dayIn(m, e.from),
+    date: e.from, day: (m) => dayIn(m, e.from), note: true,
     text: e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text),
   }));
   // A test with no text shows "Test."
   tests.forEach((e) => rows.push({ date: e.from, day: (m) => dayIn(m, e.from), text: sentence(e.text ?? "Test") }));
-  // Date order; on one date the starts, changes and stops come first, then the warm-up dose changes, then the notes, then the tests and skips (the order of the list above).
-  const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
+  // P50: the notes of a week stand first, in date order. The other rows follow in date order; on one date the starts, changes and stops
+  // come first, then the warm-up dose changes, then the tests and skips (the order of the list above).
+  const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (Number(!!b.r.note) - Number(!!a.r.note)) || (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
   const mondays = [...new Set([...ordered.map((r) => mondayOf(r.date)), ...drills.map((e) => e.week)])].sort();
   // P48: the group "Drills" of a week: the items of its drill entries in data order, entry by entry, then the texts. An entry with no items shows only its text.
   const titleOf = Object.fromEntries([...training.skills, ...training.drills].map((x) => [x.id, x.title]));
@@ -220,7 +221,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
       el("h3", {}, head),
       ...(inWeek.length ? [el("div", { class: "scroll" }, [el("table", {}, [
         el("thead", {}, [el("tr", {}, ["Day", "Change"].map((h) => el("th", {}, [h])))]),
-        el("tbody", {}, inWeek.map((r) => el("tr", {}, [el("td", { class: "when" }, [r.day(m)]), el("td", {}, [r.text])]))),
+        el("tbody", {}, inWeek.map((r) => el("tr", r.note ? { class: "note" } : {}, [el("td", { class: "when" }, [r.day(m)]), el("td", {}, [r.text])]))),
       ])])] : []),
       ...(group ? [group] : []),
     ]);
