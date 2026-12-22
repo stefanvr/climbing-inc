@@ -5,11 +5,12 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { fixtureBasecamp, fixturePlan, trackGyms } from "./lib/track-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
-const basecamp = JSON.parse(readFileSync(new URL("../../data/maintained/basecamp.json", import.meta.url), "utf8"));
-const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url), "utf8"));
+const real = fixturePlan();
+const basecamp = fixtureBasecamp();
+const gyms = trackGyms();
 
 let failed = 0;
 const test = (id, msg, fn) => {
@@ -35,7 +36,7 @@ test("S4", "the focus of the climbing rhythm is the only default: Tue 22 Dec (we
     eq(form.focus, f, d);
     eq([form.intensity, form.additions, form.feel, form.lead, form.note], [null, [], null, null, ""], `${d} empty fields`);
     eq(form.symptoms, { fingers: "none", ankle: "none", knee: "none", fatigue: "none" }, `${d} symptoms`);
-    eq(form.location, "ivy-climbing", `${d} base location`);
+    eq(form.location, "location-a", `${d} base location`);
   }
 });
 test("S4", "a date without planned climbing has no focus: Mon, Wed (fitness), Sun, a date before the rhythm, no plan", () => {
@@ -49,46 +50,46 @@ test("S4", "a plan focus that the form does not offer is not a default", () => {
   eq(S.defaultForm("2026-12-22", plan, basecamp).focus, null, "unknown focus");
 });
 test("S2", "the Location chips are the Basecamp locations with climbing; without a record there are none and the default location is null", () => {
-  eq(S.climbingLocations(basecamp).map((l) => l.id), ["ivy-climbing"], "ids");
+  eq(S.climbingLocations(basecamp).map((l) => l.id), ["location-a"], "ids");
   eq(S.climbingLocations(null), [], "no record");
   eq(S.defaultForm("2026-12-22", real, null).location, null, "no record");
-  const two = { ...basecamp, setup: { ...basecamp.setup, locations: [...basecamp.setup.locations, { id: "boulder-hall", name: "Boulder Hall", activities: ["climbing"] }] } };
-  eq(S.climbingLocations(two).map((l) => l.id), ["ivy-climbing", "boulder-hall"], "two in order");
+  const two = { ...basecamp, setup: { ...basecamp.setup, locations: [...basecamp.setup.locations, { id: "location-c", name: "Location C", activities: ["climbing"] }] } };
+  eq(S.climbingLocations(two).map((l) => l.id), ["location-a", "location-c"], "two in order");
 });
 test("S15", "the stored session has exactly ten keys; at a Basecamp location it holds the id and the gym of the location", () => {
   const form = { ...S.defaultForm("2026-12-22", real, basecamp), intensity: "easy", additions: ["lead"], feel: 4, lead: 3, note: "  Felt light.  ", symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" } };
   const s = S.toStored(form, "2026-12-22", basecamp);
   eq(Object.keys(s).sort(), ["additions", "date", "feel", "focus", "gym_slug", "intensity", "lead_confidence", "location", "note", "symptoms"], "keys");
-  eq(s, { date: "2026-12-22", location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 3, symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" }, note: "Felt light." }, "shape");
+  eq(s, { date: "2026-12-22", location: "location-a", gym_slug: "nl-gym-a-city-a", focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 3, symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" }, note: "Felt light." }, "shape");
 });
 test("S15", "at another gym the location is null and the gym slug is the slug; an empty value is null or an empty list; white space is no note", () => {
-  const form = { ...S.defaultForm("2026-12-20", real, basecamp), location: null, gym: "nl-apex-boulders-groningen", note: "   " };
+  const form = { ...S.defaultForm("2026-12-20", real, basecamp), location: null, gym: "nl-gym-b-city-b", note: "   " };
   const s = S.toStored(form, "2026-12-20", basecamp);
-  eq([s.location, s.gym_slug, s.focus, s.intensity, s.additions, s.feel, s.lead_confidence, s.note], [null, "nl-apex-boulders-groningen", null, null, [], null, null, null], "empty values");
-  const home = S.toStored({ ...form, location: "ivy-climbing", gym: null }, "2026-12-20", { ...basecamp, setup: { ...basecamp.setup, locations: basecamp.setup.locations.map((l) => ({ ...l, gym: undefined })) } });
-  eq([home.location, home.gym_slug], ["ivy-climbing", null], "a location without a gym field");
+  eq([s.location, s.gym_slug, s.focus, s.intensity, s.additions, s.feel, s.lead_confidence, s.note], [null, "nl-gym-b-city-b", null, null, [], null, null, null], "empty values");
+  const home = S.toStored({ ...form, location: "location-a", gym: null }, "2026-12-20", { ...basecamp, setup: { ...basecamp.setup, locations: basecamp.setup.locations.map((l) => ({ ...l, gym: undefined })) } });
+  eq([home.location, home.gym_slug], ["location-a", null], "a location without a gym field");
 });
 test("S15", "a stored session reads back into the same form (a round trip), with the gym of another gym in the select", () => {
   const form = { ...S.defaultForm("2026-12-22", real, basecamp), intensity: "hard", additions: ["lead", "bouldering"], feel: 5, lead: 1, note: "x" };
   eq(S.readSession(S.toStored(form, "2026-12-22", basecamp), "2026-12-22"), form, "round trip");
-  const other = { ...form, location: null, gym: "nl-apex-boulders-groningen" };
+  const other = { ...form, location: null, gym: "nl-gym-b-city-b" };
   eq(S.readSession(S.toStored(other, "2026-12-22", basecamp), "2026-12-22"), other, "another gym");
 });
 test("S15", "a stored location that Basecamp lacks keeps its location and gym on a save; the same with no Basecamp record or a location without climbing", () => {
-  const stored = { date: "2026-12-22", location: "gone-loc", gym_slug: "nl-apex-boulders-groningen", focus: null, intensity: null, additions: [], feel: null, lead_confidence: null, symptoms: { fingers: "none", ankle: "none", knee: "none", fatigue: "none" }, note: null };
+  const stored = { date: "2026-12-22", location: "gone-loc", gym_slug: "nl-gym-b-city-b", focus: null, intensity: null, additions: [], feel: null, lead_confidence: null, symptoms: { fingers: "none", ankle: "none", knee: "none", fatigue: "none" }, note: null };
   const form = S.readSession(stored, "2026-12-22");
-  eq([form.location, form.gym], ["gone-loc", "nl-apex-boulders-groningen"], "read as a pair");
+  eq([form.location, form.gym], ["gone-loc", "nl-gym-b-city-b"], "read as a pair");
   for (const bc of [basecamp, null, { ...basecamp, setup: { ...basecamp.setup, locations: [{ id: "gone-loc", name: "Gone", activities: ["fitness"] }] } }]) eq(S.toStored(form, "2026-12-22", bc), stored, "kept");
   const ivy = S.defaultForm("2026-12-22", real, basecamp);
-  eq([ivy.location, ivy.gym], ["ivy-climbing", "nl-ivy-climbing-sittard"], "the default holds the gym of the base location");
+  eq([ivy.location, ivy.gym], ["location-a", "nl-gym-a-city-a"], "the default holds the gym of the base location");
 });
 test("S16", "a malformed stored record shows what can be read and the rest as empty, and writes a console error", () => {
-  const good = { date: "2026-12-22", location: "ivy-climbing", gym_slug: null, focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 3, symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" }, note: "n" };
+  const good = { date: "2026-12-22", location: "location-a", gym_slug: null, focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 3, symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" }, note: "n" };
   const bad = { ...good, focus: "flying", feel: 7, lead_confidence: 2.5, additions: "lead", symptoms: "none", intensity: 3, note: 5 };
   const [form, errs] = quiet(() => S.readSession(bad, "2026-12-22"));
   eq([form.focus, form.feel, form.lead, form.additions, form.intensity, form.note], [null, null, null, [], null, ""], "values");
   eq(form.symptoms, { fingers: "none", ankle: "none", knee: "none", fatigue: "none" }, "symptoms");
-  eq(form.location, "ivy-climbing", "the valid location stays");
+  eq(form.location, "location-a", "the valid location stays");
   if (!errs.length) throw new Error("no console error");
   const [part] = quiet(() => S.readSession({ ...good, symptoms: { fingers: "strong", ankle: "bogus" }, additions: ["lead", "rope", 4] }, "2026-12-22"));
   eq(part.symptoms, { fingers: "strong", ankle: "none", knee: "none", fatigue: "none" }, "partial symptoms");
@@ -107,8 +108,8 @@ test("S14", "a note of 5000 characters fits; one more does not, with the count i
   eq(S.NOTE_LIMIT, 5000, "limit");
 });
 test("S3", "the gym select has the visited gyms first and the other gyms after, each group in name order, without a visited gym in the second", () => {
-  const g = S.gymGroups(gyms, ["nl-apex-boulders-groningen", "be-beest-boulders-antwerpen", "x-unknown"]);
-  eq(g.visited.map((x) => x.slug), ["nl-apex-boulders-groningen", "be-beest-boulders-antwerpen"], "visited");
+  const g = S.gymGroups(gyms, ["nl-gym-b-city-b", "be-gym-c-city-c", "x-unknown"]);
+  eq(g.visited.map((x) => x.slug), ["nl-gym-b-city-b", "be-gym-c-city-c"], "visited");
   if (g.more.some((x) => g.visited.some((v) => v.slug === x.slug))) throw new Error("a visited gym is in the second group");
   eq(g.visited.length + g.more.length, gyms.length, "all gyms once");
   const names = g.more.map((x) => x.name.toLowerCase());
@@ -116,9 +117,9 @@ test("S3", "the gym select has the visited gyms first and the other gyms after, 
   eq(S.gymGroups(gyms, []).visited, [], "no visited gym");
 });
 test("S3", "a gym that a Basecamp location has maps to that location", () => {
-  eq(S.locationOfGym(basecamp, "nl-ivy-climbing-sittard"), "ivy-climbing", "mapped");
-  eq(S.locationOfGym(basecamp, "nl-apex-boulders-groningen"), null, "not mapped");
-  eq(S.locationOfGym(null, "nl-ivy-climbing-sittard"), null, "no record");
+  eq(S.locationOfGym(basecamp, "nl-gym-a-city-a"), "location-a", "mapped");
+  eq(S.locationOfGym(basecamp, "nl-gym-b-city-b"), null, "not mapped");
+  eq(S.locationOfGym(null, "nl-gym-a-city-a"), null, "no record");
 });
 test("S13", "two forms are the same when their values are the same, and a note differs by its trimmed text", () => {
   const a = S.defaultForm("2026-12-22", real, basecamp);

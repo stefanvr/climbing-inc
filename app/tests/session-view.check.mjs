@@ -8,11 +8,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { fixtureBasecamp, fixturePlan, trackGyms } from "./lib/track-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
-const basecamp = JSON.parse(readFileSync(new URL("../../data/maintained/basecamp.json", import.meta.url), "utf8"));
-const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url), "utf8"));
+const real = fixturePlan();
+const basecamp = fixtureBasecamp();
+const gyms = trackGyms();
 const SHOTS = process.env.SESSION_VIEW_SHOTS;
 const NOW = "2026-12-22"; // a Tuesday of week B: the climbing rhythm gives technique
 const T = { timeout: 5000 };
@@ -108,7 +109,7 @@ const unsaved = (p) => p.getByText("Not saved yet.", { exact: true }).count();
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `session-view-${name}.png`) }); } };
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
-const rec = (date, over = {}) => ({ date, location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM, knee: "mild" }, note: "Stored note.", ...over });
+const rec = (date, over = {}) => ({ date, location: "location-a", gym_slug: "nl-gym-a-city-a", focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM, knee: "mild" }, note: "Stored note.", ...over });
 
 await check("S1", "the page has the heading, the date bar and the form with the legend, the fields in order and the button Save; no import", async () => {
   const { p, context } = await view();
@@ -128,48 +129,48 @@ await check("S1", "the page has the heading, the date bar and the form with the 
 await check("S2", "Location shows the Basecamp locations with climbing, the base location pressed; none without a record; one location still a group", async () => {
   const { p, context } = await view();
   await ready(p);
-  eq(await group(p, "Location").getByRole("button").allInnerTexts(), ["IVY Climbing"], "chips");
-  eq(await pressed(p, "Location"), ["IVY Climbing"], "pressed");
+  eq(await group(p, "Location").getByRole("button").allInnerTexts(), ["Location A"], "chips");
+  eq(await pressed(p, "Location"), ["Location A"], "pressed");
   await context.close();
   const two = structuredClone(basecamp);
-  two.setup.locations.push({ id: "boulder-hall", name: "Boulder Hall", activities: ["climbing"] });
+  two.setup.locations.push({ id: "location-c", name: "Location C", activities: ["climbing"] });
   const t = await view({ bc: two });
   await ready(t.p);
-  eq(await group(t.p, "Location").getByRole("button").allInnerTexts(), ["IVY Climbing", "Boulder Hall"], "two");
-  await chip(t.p, "Location", "Boulder Hall").click();
-  eq(await pressed(t.p, "Location"), ["Boulder Hall"], "one pressed at most");
+  eq(await group(t.p, "Location").getByRole("button").allInnerTexts(), ["Location A", "Location C"], "two");
+  await chip(t.p, "Location", "Location C").click();
+  eq(await pressed(t.p, "Location"), ["Location C"], "one pressed at most");
   await t.context.close();
   const n = await view({ bc: null });
   await ready(n.p);
   eq(await group(n.p, "Location").getByRole("button").count(), 0, "no chip");
-  await n.p.getByLabel("Other gym").selectOption("nl-apex-boulders-groningen");
+  await n.p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await save(n.p).click();
   await n.p.waitForFunction(() => window.__calls.some((c) => c.type === "save"), null, T);
   const s = await stored(n.p);
-  eq([s.location, s.gym_slug], [null, "nl-apex-boulders-groningen"], "select only");
+  eq([s.location, s.gym_slug], [null, "nl-gym-b-city-b"], "select only");
   await n.context.close();
 });
 await check("S3", "the select has the visited gyms first and the others after; chips and select exclude each other; a mapped gym is the chip", async () => {
-  const { p, context } = await view({ visited: ["nl-apex-boulders-groningen", "be-beest-boulders-antwerpen"] });
+  const { p, context } = await view({ visited: ["nl-gym-b-city-b", "be-gym-c-city-c"] });
   await ready(p);
   const sel = p.getByLabel("Other gym");
   const groups = await sel.evaluate((s) => [...s.children].map((c) => [c.tagName, c.label ?? c.textContent, c.tagName === "OPTGROUP" ? [...c.children].map((o) => o.textContent) : null]));
   eq(groups[0], ["OPTION", "", null], "empty choice first");
   eq(groups[1][1], "Visited gyms", "first group");
-  eq(groups[1][2], ["Apex Boulders", "Beest Boulders Antwerpen"], "visited gyms in name order");
+  eq(groups[1][2], ["Gym B", "Gym C"], "visited gyms in name order");
   eq(groups[2][1], "More gyms", "second group");
   eq(groups[2][2].length, gyms.length - 2, "all other gyms");
   const names = groups[2][2].map((x) => x.toLowerCase());
   eq(names, [...names].sort((a, b) => a.localeCompare(b, "en")), "name order");
-  await sel.selectOption("nl-apex-boulders-groningen");
+  await sel.selectOption("nl-gym-b-city-b");
   eq(await pressed(p, "Location"), [], "no chip pressed after a gym");
-  await chip(p, "Location", "IVY Climbing").click();
+  await chip(p, "Location", "Location A").click();
   eq(await sel.inputValue(), "", "select empty after a chip");
-  await sel.selectOption("nl-apex-boulders-groningen");
+  await sel.selectOption("nl-gym-b-city-b");
   await sel.selectOption("");
-  eq(await pressed(p, "Location"), ["IVY Climbing"], "the empty choice presses the base location");
-  await sel.selectOption("nl-ivy-climbing-sittard");
-  eq([await pressed(p, "Location"), await sel.inputValue()], [["IVY Climbing"], ""], "the gym of the base location is the chip");
+  eq(await pressed(p, "Location"), ["Location A"], "the empty choice presses the base location");
+  await sel.selectOption("nl-gym-a-city-a");
+  eq([await pressed(p, "Location"), await sel.inputValue()], [["Location A"], ""], "the gym of the base location is the chip");
   await context.close();
   const none = await view();
   await ready(none.p);
@@ -177,7 +178,7 @@ await check("S3", "the select has the visited gyms first and the others after; c
   await none.context.close();
 });
 await check("S3", "at 375 px the select stands below the chips and does not overflow", async () => {
-  const { p, context } = await view({ visited: ["nl-apex-boulders-groningen"] });
+  const { p, context } = await view({ visited: ["nl-gym-b-city-b"] });
   await ready(p);
   const chips = await group(p, "Location").boundingBox(), sel = await p.getByLabel("Other gym").boundingBox();
   if (!(sel.y >= chips.y + chips.height - 1)) throw new Error(`select ${sel.y} is not below the chips ${chips.y + chips.height}`);
@@ -255,7 +256,7 @@ await check("S7", "Save stores the session of the date with the fields of S15 an
   await ready(p);
   await save(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
-  eq(await stored(p), { date: NOW, location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "technique", intensity: null, additions: [], feel: null, lead_confidence: null, symptoms: SYM, note: null }, "defaults only");
+  eq(await stored(p), { date: NOW, location: "location-a", gym_slug: "nl-gym-a-city-a", focus: "technique", intensity: null, additions: [], feel: null, lead_confidence: null, symptoms: SYM, note: null }, "defaults only");
   await chip(p, "Intensity", "easy").click();
   await chip(p, "Additions", "lead").click();
   await group(p, "Feel").getByText("4", { exact: true }).click();
@@ -264,7 +265,7 @@ await check("S7", "Save stores the session of the date with the fields of S15 an
   await note(p).fill("  Felt light.  ");
   await save(p).click();
   await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save").length === 2, null, T);
-  eq(await stored(p), { date: NOW, location: "ivy-climbing", gym_slug: "nl-ivy-climbing-sittard", focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 2, symptoms: { ...SYM, ankle: "mild" }, note: "Felt light." }, "stored");
+  eq(await stored(p), { date: NOW, location: "location-a", gym_slug: "nl-gym-a-city-a", focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 2, symptoms: { ...SYM, ankle: "mild" }, note: "Felt light." }, "stored");
   await p.evaluate(() => { window.__leave(); window.__show(); });
   await ready(p);
   eq([await pressed(p, "Intensity"), await checked(p, "Feel"), await note(p).inputValue(), await pressed(p, "Ankle")], [["easy"], ["4"], "Felt light.", ["mild"]], "after a reload");
@@ -472,7 +473,7 @@ await check("S13", "a session that another device saved does not replace the inp
   const { p, context } = await view();
   await ready(p);
   await note(p).fill("mine");
-  await p.evaluate((n) => { window.__db[n] = { date: n, location: "ivy-climbing", gym_slug: null, focus: null, intensity: null, additions: [], feel: null, lead_confidence: null, symptoms: { fingers: "none", ankle: "none", knee: "none", fatigue: "none" }, note: "theirs" }; }, NOW);
+  await p.evaluate((n) => { window.__db[n] = { date: n, location: "location-a", gym_slug: null, focus: null, intensity: null, additions: [], feel: null, lead_confidence: null, symptoms: { fingers: "none", ankle: "none", knee: "none", fatigue: "none" }, note: "theirs" }; }, NOW);
   await p.getByRole("button", { name: "Previous day" }).click();
   await p.getByRole("button", { name: "Next day" }).click();
   await ready(p);
@@ -524,26 +525,26 @@ await check("S10", "a failed read keeps the alert at the top (there is no form)"
   await context.close();
 });
 await check("S15", "a stored location that Basecamp lacks, a Basecamp record that is missing, and a location without climbing: the select shows the stored gym and a save keeps location and gym", async () => {
-  const gone = (over = {}) => rec(NOW, { location: "gone-loc", gym_slug: "nl-apex-boulders-groningen", ...over });
+  const gone = (over = {}) => rec(NOW, { location: "gone-loc", gym_slug: "nl-gym-b-city-b", ...over });
   const nofit = structuredClone(basecamp);
   nofit.setup.locations.push({ id: "gone-loc", name: "Gone", activities: ["fitness"] });
   for (const [what, bc] of [["a location Basecamp lacks", basecamp], ["no Basecamp record", null], ["a location without climbing", nofit]]) {
     const { p, context } = await view({ db: { [NOW]: gone() }, bc });
     await ready(p);
-    eq(await p.getByLabel("Other gym").inputValue(), "nl-apex-boulders-groningen", `${what}: the select shows the gym`);
+    eq(await p.getByLabel("Other gym").inputValue(), "nl-gym-b-city-b", `${what}: the select shows the gym`);
     eq(await pressed(p, "Location"), [], `${what}: no chip`);
     await save(p).click();
     await p.waitForFunction(() => window.__calls.some((c) => c.type === "save"), null, T);
     const s = await stored(p);
-    eq([s.location, s.gym_slug], ["gone-loc", "nl-apex-boulders-groningen"], `${what}: kept on a save`);
+    eq([s.location, s.gym_slug], ["gone-loc", "nl-gym-b-city-b"], `${what}: kept on a save`);
     await context.close();
   }
   const { p, context } = await view({ db: { [NOW]: gone() } });
   await ready(p);
-  await chip(p, "Location", "IVY Climbing").click();
+  await chip(p, "Location", "Location A").click();
   await save(p).click();
   await p.waitForFunction(() => window.__calls.some((c) => c.type === "save"), null, T);
-  eq([(await stored(p)).location, (await stored(p)).gym_slug], ["ivy-climbing", "nl-ivy-climbing-sittard"], "a change of Location changes the pair");
+  eq([(await stored(p)).location, (await stored(p)).gym_slug], ["location-a", "nl-gym-a-city-a"], "a change of Location changes the pair");
   await context.close();
 });
 await check("S15", "a stored gym slug that the Catalog lacks shows as one extra option with the slug as text, selected; a save keeps it", async () => {
@@ -560,7 +561,7 @@ await check("S15", "a stored gym slug that the Catalog lacks shows as one extra 
 });
 for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
   await check("S21", `at ${width} px, ${scheme}: no horizontal scroll, controls at least 44 px high, input text at least 16 px, the dark tokens with a dark system`, async () => {
-    const { p, context } = await view({ width, visited: ["nl-apex-boulders-groningen"], db: { [NOW]: rec(NOW, { note: "A longer note ".repeat(20) }) }, opts: { colorScheme: scheme } });
+    const { p, context } = await view({ width, visited: ["nl-gym-b-city-b"], db: { [NOW]: rec(NOW, { note: "A longer note ".repeat(20) }) }, opts: { colorScheme: scheme } });
     await ready(p);
     eq(await overflow(p), 0, "overflow");
     const small = await p.evaluate(() => [...document.querySelectorAll("#app .s-form button, #app .s-form select, #app .s-form textarea, #app .s-form .feel label, .daynav button")].filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.tagName + ":" + e.textContent.slice(0, 12)));

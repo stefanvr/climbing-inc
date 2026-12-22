@@ -1,0 +1,38 @@
+[
+ {
+  "slug": "nl-gym-d-city-d",
+  "name": "Gym D",
+  "city": "City D",
+  "country": "NL"
+ },
+ {
+  "slug": "nl-gym-b-city-b",
+  "name": "Gym B",
+  "city": "City B",
+  "country": "NL"
+ },
+ {
+  "slug": "de-gym-f-city-f",
+  "name": "Gym F",
+  "city": "City F",
+  "country": "DE"
+ },
+ {
+  "slug": "nl-gym-a-city-a",
+  "name": "Gym A",
+  "city": "City A",
+  "country": "NL"
+ },
+ {
+  "slug": "be-gym-e-city-e",
+  "name": "Gym E",
+  "city": "City E",
+  "country": "BE"
+ },
+ {
+  "slug": "be-gym-c-city-c",
+  "name": "Gym C",
+  "city": "City C",
+  "country": "BE"
+ }
+]
