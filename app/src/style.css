@@ -179,6 +179,7 @@ ol.timeline .event { font-weight: 700; margin: 0 0 4px; }
 ol.timeline p { margin: 0 0 2px; }
 ul.setup { list-style: none; margin: 0; padding: 0; }
 ul.setup > li { margin-bottom: 12px; }
+ul.setup > li:last-child { margin-bottom: 0; }
 ul.setup p { margin: 0 0 2px; }
 ul.setup ul.equipment { list-style: disc; margin: 0 0 2px; padding-left: 36px; }
 .mark { display: inline-block; font: 400 12px/1.4 var(--body); color: var(--muted); border: 1px solid var(--muted); border-radius: 4px; padding: 0 5px; margin-left: 4px; letter-spacing: 0; }

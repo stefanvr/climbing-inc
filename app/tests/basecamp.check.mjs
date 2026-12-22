@@ -294,7 +294,8 @@ await check("B24", 'Setup shows one header "Locations" above the list of locatio
   await p.locator("ul.setup").waitFor(T);
   const heads = await p.locator("#app > h2").allTextContents();
   if (JSON.stringify(heads) !== JSON.stringify(["Locations"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
-  if (!(await p.locator("#app > h2 + ul.setup").count())) throw new Error("the header is not directly above the list");
+  if (!(await p.locator("#app > h2 + div.ex > ul.setup").count())) throw new Error("the header is not directly above one card that holds the list");
+  if (await p.locator("div.ex").count() !== 1) throw new Error("not one card on Setup");
   if (await p.locator("ul.setup h1, ul.setup h2, ul.setup h3, ul.setup h4").count()) throw new Error("a heading inside a location");
   const st = await p.locator("#app > h2").evaluate((h) => { const c = getComputedStyle(h); return { fs: c.fontSize, tt: c.textTransform }; });
   if (st.fs !== "16px" || st.tt !== "uppercase") throw new Error(`style: ${JSON.stringify(st)}`);

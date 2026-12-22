@@ -60,7 +60,7 @@ export function renderProfile(b: Basecamp, now: string = today()): El[] {
 
 // B9-B11, B24: the header "Locations", then each location; empty parts stay out; the base location carries a mark.
 export function renderSetup(b: Basecamp): El[] {
-  return [el("h2", {}, ["Locations"]), el("ul", { class: "setup" }, b.setup.locations.map((l) => {
+  return [el("h2", {}, ["Locations"]), el("div", { class: "ex" }, [el("ul", { class: "setup" }, b.setup.locations.map((l) => {
     const kids: El[] = [el("b", {}, [l.name])];
     if (l.id === b.setup.base_location_id) kids.push(el("span", { class: "mark" }, ["Base location"]));
     kids.push(line("Activities", l.activities.map(cap).join(", ")));
@@ -70,7 +70,7 @@ export function renderSetup(b: Basecamp): El[] {
     }
     if (l.walls?.length) kids.push(line("Walls", l.walls.join(", ")));
     return el("li", {}, kids);
-  }))];
+  }))])];
 }
 
 // B8: a climber without a record.

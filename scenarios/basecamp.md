@@ -57,9 +57,10 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
 - **B9** Given locations. When Setup shows, then it lists each location: the
   bold name, then the line Activities, the label Equipment over a bullet list
   with one item per equipment name, and the line Walls. Labels are muted.
-- **B24** Given locations. When Setup shows, then one header "Locations"
-  stands above the list, styled as the Fitness section headings (`catalog.md`,
-  C13). Each location shows its name as bold text, with no heading of its own.
+- **B24** Given locations. When Setup shows, then one header "Locations",
+  styled as the Fitness section headings (`catalog.md`, C13), stands above one
+  card (B23) that holds the list of all locations. Each location shows its
+  name as bold text, with no heading of its own.
   Without a Basecamp record the header does not show. `locked`
 - **B10** Given a location without equipment or walls. When Setup shows, then
   that label and its content do not show.
