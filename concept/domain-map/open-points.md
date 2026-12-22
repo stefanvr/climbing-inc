@@ -101,10 +101,10 @@ No open points.
 ### Terms
 
 - **Map terms outside the glossary.** The map and this file use these terms.
-  The glossary has no entry for "Measure", "Progression", "Day file", "Cleaned
+  The glossary has no entry for "Measure", "Day file", "Cleaned
   log", "Translation lists", "Processing", "Stats", "Analyse", "classify list"
   and "classification". Each term enters the glossary with its own spec:
-  Measure for Measure and Progression, the import job for the import terms,
+  Measure for Measure, the import job for the import terms,
   the Analyse spec for Stats and Analyse.
 
 ## Spec and data

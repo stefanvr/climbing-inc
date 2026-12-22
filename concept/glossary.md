@@ -44,7 +44,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Warm-up assignment | A dated dose that Planning assigns to a warm-up item. It is an entry of the list `warmup_doses` (`concept/03-plan.md`, Warm-up assignment). | locked |
 | Side quest assignment | The dated doses that Planning assigns to a habit or a micro exercise of a side quest, through its activations: start, dose change and stop. | locked |
 | Drill entry | A Planning entry that plans skills and drills of the Training catalog for one week (`concept/03-plan.md`, Drill entries). | locked |
-| Progression | The state of the climber's advancement that the plan holds. There are two: the Fitness progression and the Climbing progression. Both belong to Plan, and an Evaluation sets them. PROVISIONAL: the wording; parked for the user's own text. | proposed |
+| Progression | The climber's current level in the plan: the Fitness progression and the Climbing progression. An Evaluation changes it. | locked |
 | Fitness progression | The climber's current step on the ladder of each side quest. An Evaluation changes it. Today reads it. | locked |
 | Climbing progression | The climber's status of each skill. | locked |
 | Evaluation | The coaching step between Track and Plan. The coach reads Track and Analyse, then updates Plan: the progressions and the planning. It happens in chat now. | locked |
