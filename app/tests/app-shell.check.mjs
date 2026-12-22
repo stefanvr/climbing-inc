@@ -355,9 +355,9 @@ await check("A9", "Profile shows the name, the email on its own line and Sign ou
   if (await page.getByRole("navigation").getByText(/test@example.com|Test Climber|Sign out/).count()) throw new Error("account part in the bar");
 });
 
-await check("A10", "hash routes open their views", async () => {
+await check("A10", "hash routes open their views, none with a placeholder", async () => {
   const nav = page.getByRole("navigation");
-  const go = async (hash, view, group, label = view) => {
+  const go = async (hash, view, group) => {
     await page.evaluate((h) => { location.hash = h; }, hash);
     await page.getByRole("heading", { name: view, level: 1 }).waitFor(T);
     if (group !== "Catalog" && hash !== "#menu" && hash !== "#profile" && hash !== "#nonsense" && hash !== "#session" && hash !== "#training-log" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
@@ -368,9 +368,7 @@ await check("A10", "hash routes open their views", async () => {
     else if (hash === "#menu") await page.getByText("No gym route list yet.", { exact: true }).waitFor(T); // Menu shows the fold Gym routes (track/menu.md)
     else if (hash === "#session") await page.getByRole("button", { name: "Save", exact: true }).waitFor(T); // Session shows the form (track/session.md, S1)
     else if (hash === "#training-log") await page.getByText("No training notes on this date.", { exact: true }).waitFor(T); // Training shows the notes of the date (track/training.md, N1)
-    else if (hash !== "#profile" && hash !== "#nonsense") {
-      await page.getByText(`${label} comes in a later version.`).waitFor(T);
-    }
+    else if (hash === "#analyse") await page.getByText("No stats yet. They appear here once routes are logged.", { exact: true }).waitFor(T); // Stats shows the logged routes (analyse.md, AN1)
     const cur = await nav.locator('.row.sub a[aria-current="page"]').innerText();
     if (cur !== view) throw new Error(`${hash}: current is ${cur}`);
     if (await nav.locator(".row.main a.in-group").innerText() !== group) throw new Error(`${hash}: group`);
