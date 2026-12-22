@@ -14,6 +14,7 @@ const chain = [
   ["plan-data", false],
   ["layers-data", false],
   ["traces-data", false],
+  ["real-today", false],
   ["today-data", false],
   ["today-log-data", false],
   ["today-added-data", false],
