@@ -1,4 +1,4 @@
-// Drives L1-L15 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
+// Drives L1-L16 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
 // built app (signed out, `vite preview` of dist/) and of a fixture page with the elements that no view renders yet.
 import { spawn } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
@@ -215,6 +215,27 @@ for (const scheme of ["light", "dark"]) {
       must(Math.abs(g.gap - 12) < 0.5, `${h}: first element ${g.tag} is ${g.gap}px below the top bar`);
     }
     must(seen.some((x) => x.endsWith(" h2")) && seen.some((x) => !x.endsWith(" h2")), `want a view that starts with a fold heading and one that does not: ${seen.join(", ")}`);
+  });
+
+  await check("L16", "a column name breaks over lines when space is short: no header cell holds its text on one line", async () => {
+    // The rule: no style rule for a header cell (th) sets white-space: nowrap.
+    const rules = await fx.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).flatMap(function walk(r) { return r.cssRules && !(r instanceof CSSStyleRule) ? [...r.cssRules].flatMap(walk) : [r]; })
+      .filter((r) => r.selectorText && /(^|[\s,>+~])th\b/.test(r.selectorText) && r.style.whiteSpace === "nowrap").map((r) => r.selectorText));
+    must(!rules.length, `th rules with nowrap: ${rules.join("; ")}`);
+    // The effect: in a narrow box, long column names wrap and the table keeps the box width.
+    const m = await fx.evaluate(() => {
+      const box = document.createElement("div");
+      box.className = "scroll"; box.style.width = "240px";
+      box.innerHTML = "<table><thead><tr><th>Micro exercise days</th><th>Warm-up routine items</th></tr></thead><tbody><tr><td>Mon</td><td>Tue</td></tr></tbody></table>";
+      document.body.append(box);
+      const th = box.querySelector("th");
+      const r = { ws: getComputedStyle(th).whiteSpace, h: th.getBoundingClientRect().height, line: parseFloat(getComputedStyle(th).lineHeight) || 16, over: box.scrollWidth - box.clientWidth };
+      box.remove();
+      return r;
+    });
+    must(m.ws !== "nowrap" && m.ws !== "pre", `white-space ${m.ws}`);
+    must(m.h > 2 * m.line, `the header did not wrap: height ${m.h}`);
+    must(m.over <= 0, `the table is ${m.over}px wider than its box`);
   });
 
   await context.close();

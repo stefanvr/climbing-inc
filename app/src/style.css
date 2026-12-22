@@ -184,7 +184,7 @@ ul.setup ul.equipment { list-style: disc; margin: 0 0 2px; padding-left: 36px; }
 .scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); background: var(--surface); margin: 0 0 16px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
 tbody tr:last-child td, tbody tr:last-child th, th.end { border-bottom: 0; } /* the style guide names td only; the row headers of the last row and a week header that spans to it need the same */
 td ul.items { margin: 0; padding: 0; list-style: none; } /* Program: one exercise per line */
 /* Forms and inputs (design/style-guide.html, section "Forms and inputs"). */
