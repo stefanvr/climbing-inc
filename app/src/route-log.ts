@@ -96,6 +96,9 @@ export function byNumber(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+// R8: the rows after a save: the saved row replaces the one of its id, and the list stays in the order of adding.
+export const withRow = (rows: RouteRow[], row: RouteRow): RouteRow[] => [...rows.filter((r) => r.id !== row.id), row].sort((a, b) => byNumber(a.id, b.id));
+
 // What the list and the form read from a stored route. A value that the app cannot read is empty here, and its key is in `bad`.
 export interface RouteRow {
   id: string; kind: string; grade: string | null; num: string | null; letter: string | null; rope: string | null; result: string | null;

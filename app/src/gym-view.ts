@@ -1,6 +1,6 @@
 // The sub section Gyms of the Location view (scenarios/catalog.md, C14-C21). A pure DOM function: the data comes in as an argument.
 // The table sorts by Name or by Place (country, then name; ascending); the check boxes filter by discipline.
-import { visitedSlugs, type Gym } from "./gym";
+import { disciplinesOf, visibleGyms, visitedSlugs, type Gym, type SortKey } from "./gym";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -8,24 +8,6 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
   n.append(...kids);
   return n;
-}
-
-type SortKey = "name" | "country";
-const collator = new Intl.Collator("en", { sensitivity: "base" });
-const byName = (a: Gym, b: Gym): number => collator.compare(a.name, b.name);
-
-// The disciplines that occur in the data, in the order of their first appearance.
-export function disciplinesOf(gyms: Gym[]): string[] {
-  const seen: string[] = [];
-  for (const g of gyms) for (const d of g.discipline ?? []) if (!seen.includes(d)) seen.push(d);
-  return seen;
-}
-
-// Filter first, then sort. With no discipline checked, every gym shows. `visited` (C38) is a list of slugs: only those gyms show.
-export function visibleGyms(gyms: Gym[], key: SortKey, checked: string[], visited: string[] | null = null): Gym[] {
-  let list = checked.length ? gyms.filter((g) => (g.discipline ?? []).some((d) => checked.includes(d))) : [...gyms];
-  if (visited) list = list.filter((g) => visited.includes(g.slug));
-  return list.sort(key === "country" ? (a, b) => collator.compare(a.country, b.country) || byName(a, b) : byName);
 }
 
 function row(g: Gym): El {

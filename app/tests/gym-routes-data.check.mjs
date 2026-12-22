@@ -191,6 +191,51 @@ test("G10", "a gym route shows through its end date and hides from the next day;
   eq([shown(10, "2026-11-06"), shown(10, "2026-11-07")], [true, false], "ended 6 Nov");
 });
 
+test("G10", "shownRoutes keeps the gym routes that show on the day, in the order of the list", () => {
+  const g = parse(fixture).list.gym_routes;
+  eq(P.shownRoutes(g, "2026-12-19").length, 11, "19 Dec: all but the one ended 6 Nov");
+  eq(P.shownRoutes(g, "2026-12-20").map((r) => r.name).includes("Test Echo"), false, "20 Dec: Echo (ended 19 Dec) is hidden");
+  eq(P.shownRoutes(g, "2026-12-20").map((r) => r.name).includes("Test Foxtrot"), true, "20 Dec: Foxtrot (ends 20 Dec) shows");
+  eq(P.shownRoutes(g, "2026-12-21").map((r) => r.id), g.filter((r) => r.id !== 900005 && r.id !== 900006 && r.id !== 900011).map((r) => r.id), "21 Dec");
+  eq(g.length, 12, "the stored list is not changed");
+});
+test("G10", "defaultKind: rope when any shown gym route is a rope, else boulder", () => {
+  const g = parse(fixture).list.gym_routes;
+  eq(P.defaultKind(g, "2026-12-20"), "rope", "ropes show");
+  const boulders = g.filter((r) => r.kind === "boulder");
+  eq(P.defaultKind(boulders, "2026-12-20"), "boulder", "boulders only");
+  eq(P.defaultKind([], "2026-12-20"), "boulder", "empty list");
+  const endedRopes = [...boulders, ...g.filter((r) => r.kind === "rope" && r.expires_at && r.expires_at < "2026-12-20")];
+  eq(P.defaultKind(endedRopes, "2026-12-20"), "boulder", "the ropes have ended");
+  eq(P.defaultKind(endedRopes, "2026-12-19"), "rope", "a rope shows through its end date");
+});
+test("G11", "routeListView counts the shown ropes and boulders, lists the walls of the kind in order of first appearance and the known grades lowest first", () => {
+  const g = parse(fixture).list.gym_routes;
+  const v = P.routeListView(g, "2026-12-20", "rope", null, null);
+  eq([v.ropes, v.boulders], [6, 4], "counts");
+  eq(v.walls, ["Wall 1", "Wall 2", "Wall 3"], "rope walls");
+  eq(v.grades, ["3", "4c", "5a", "5a+", "6a", "6b+"], "rope grades");
+  eq(v.visible.map((r) => r.name), ["Test Alpha", "Test Bravo", "Test Charlie", "Test Delta", "Test Foxtrot", "Test Golf"], "rows in import order");
+  const b = P.routeListView(g, "2026-12-20", "boulder", null, null);
+  eq(b.grades, ["5", "5+", "6A", "6B"], "boulder grades");
+  eq(b.walls, ["Boulder Wall 1"], "boulder walls");
+  eq(b.visible.length, 4, "boulder rows");
+  eq(P.routeListView(g, "2026-12-19", "rope", null, null).visible.length, 7, "a gym route shows through its end date");
+});
+test("G11", "routeListView filters by wall and by max grade; no wall and no grade means all; a gym route with an unknown grade fails a max grade", () => {
+  const g = parse(fixture).list.gym_routes;
+  const names = (wall, max, kind = "rope") => P.routeListView(g, "2026-12-20", kind, wall, max).visible.map((r) => r.name);
+  eq(names("Wall 2", null), ["Test Charlie", "Test Delta"], "wall");
+  eq(names("Wall 2", "5a"), ["Test Delta"], "wall and grade");
+  eq(names(null, "5a"), ["Test Alpha", "Test Delta", "Test Golf"], "grade only, up to 5a");
+  eq(names(null, "5+", "boulder").length, 2, "boulders up to 5+");
+  eq(names("Nowhere", null), [], "no match");
+  const odd = [{ ...g[0], id: 1, grade: "x" }, { ...g[0], id: 2, grade: "4a" }];
+  eq(P.routeListView(odd, "2026-12-20", "rope", null, "6a").visible.map((r) => r.id), [2], "unknown grade fails a max grade");
+  eq(P.routeListView(odd, "2026-12-20", "rope", null, null).visible.map((r) => r.id), [1, 2], "unknown grade passes without a max grade");
+  eq(P.routeListView(odd, "2026-12-20", "rope", null, null).grades, ["4a"], "unknown grade is no option");
+});
+
 test("G18", "the grade order: 4a < 4b < 4c < 5a < 5a+ < 6a and 5 < 5+ < 6A < 6A+ < 6B", () => {
   const order = ["2", "3", "4a", "4b", "4c", "5a", "5a+", "6a", "6a+", "6b", "6b+", "7a", "8a"];
   eq([...order].reverse().sort((a, b) => P.gradeKey(a) - P.gradeKey(b)), order, "rope order");

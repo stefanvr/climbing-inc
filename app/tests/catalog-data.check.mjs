@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { validateCatalog, validateGyms } from "../scripts/catalog-rules.mjs";
 import { MENU_FILE, SPEC_FILES, contentNames, findHits, onlyG25 } from "./lib/content-names.mjs";
 
@@ -31,7 +32,14 @@ const writeData = (dir, d) => {
   writeFileSync(join(dir, "gyms.json"), JSON.stringify(d.gyms));
 };
 
+// The gym list rules (C16 to C20, C38) live in src/gym.ts: bundled with Vite and called here, without a browser.
+const { build } = await import("vite");
+const gymOut = mkdtempSync(join(tmpdir(), "gym-data-"));
+await build({ configFile: false, logLevel: "silent", build: { outDir: gymOut, emptyOutDir: true, minify: false, lib: { entry: new URL("../src/gym.ts", import.meta.url).pathname, formats: ["es"], fileName: "g" } } });
+const G = await import(pathToFileURL(join(gymOut, "g.js")).href);
+
 let failed = 0;
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const test = (id, msg, fn) => {
   try { fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e.message}`); }
 };
@@ -230,6 +238,38 @@ test("C22", "the build step exits 1 with a message on a gym with a personal fiel
   const bad = run(dir);
   if (bad.status !== 1) throw new Error(`exit ${bad.status}`);
   if (!/visited/.test(bad.stderr)) throw new Error(`no message: ${bad.stderr}`);
+});
+
+// The gym list: the rules of the Gyms table (C16 to C20, C38) on a small list with mixed case, so that the order is not the byte order.
+const gym = (name, country, discipline, slug = name.toLowerCase()) => ({ slug, name, country, ...(discipline ? { discipline } : {}) });
+const GL = [gym("beta", "NL", ["rope"]), gym("Alpha", "DE", ["boulder"]), gym("charlie", "NL", ["rope", "boulder"]), gym("Bravo", "DE"), gym("delta", "BE", ["lead", "rope"])];
+const names = (l) => l.map((g) => g.name);
+test("C18", "disciplinesOf lists the disciplines of the data in the order of their first appearance, each once", () => {
+  eq(G.disciplinesOf(GL), ["rope", "boulder", "lead"], "disciplines");
+  eq(G.disciplinesOf([gym("x", "NL")]), [], "none");
+});
+test("C16", "visibleGyms sorts by name, ascending, ignoring case, and does not change the list that came in", () => {
+  const before = names(GL);
+  eq(names(G.visibleGyms(GL, "name", [])), ["Alpha", "beta", "Bravo", "charlie", "delta"], "by name");
+  eq(names(GL), before, "input order kept");
+});
+test("C17", "visibleGyms sorts by country, then by name within a country", () => {
+  eq(names(G.visibleGyms(GL, "country", [])), ["delta", "Alpha", "Bravo", "beta", "charlie"], "by country");
+});
+test("C19", "with disciplines checked, a gym shows when it has at least one of them; the sort holds", () => {
+  eq(names(G.visibleGyms(GL, "name", ["boulder"])), ["Alpha", "charlie"], "one");
+  eq(names(G.visibleGyms(GL, "name", ["boulder", "lead"])), ["Alpha", "charlie", "delta"], "two");
+  eq(names(G.visibleGyms(GL, "country", ["rope"])), ["delta", "beta", "charlie"], "country sort holds");
+});
+test("C20", "a gym without disciplines does not show while a filter is on, and shows with no filter", () => {
+  eq(names(G.visibleGyms(GL, "name", ["rope"])).includes("Bravo"), false, "filter on");
+  eq(names(G.visibleGyms(GL, "name", [])).includes("Bravo"), true, "filter off");
+});
+test("C38", "with a list of visited slugs only those gyms show, together with the disciplines and the sort; null means all", () => {
+  eq(names(G.visibleGyms(GL, "name", [], ["delta", "alpha", "zzz"])), ["Alpha", "delta"], "visited");
+  eq(names(G.visibleGyms(GL, "country", ["rope"], ["beta", "charlie", "alpha"])), ["beta", "charlie"], "visited and discipline");
+  eq(names(G.visibleGyms(GL, "name", [], [])), [], "an empty list shows none");
+  eq(names(G.visibleGyms(GL, "name", [], null)).length, 5, "null shows all");
 });
 
 // C36 (P1): the catalog specs and scenarios name no item of the real content data. The names are read from the data.
