@@ -41,7 +41,7 @@ await test("the dev seed writes basecamp, plan, the days, the measures, the rout
   eq((await db.collection(`climbers/${user.uid}/days`).get()).size, json("data/seed/track/track_daily.json").today.length, "days");
   eq((await db.collection(`climbers/${user.uid}/measures`).get()).docs.map((d) => d.data()), json("data/seed/track/measures.json"), "measures");
   // Routes: the count, plus a full compare by id.
-  const routes = json("data/seed/track/routes.json");
+  const routes = [...json("data/seed/track/routes-history.json"), ...json("data/seed/track/routes.json")];
   const got = new Map((await db.collection(`climbers/${user.uid}/routes`).get()).docs.map((d) => [d.id, d.data()]));
   eq(got.size, routes.length, "routes");
   for (const r of routes) eq(got.get(r.id), r, `route ${r.id}`);
