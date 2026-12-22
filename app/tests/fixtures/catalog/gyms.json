@@ -1,0 +1,5 @@
+[
+  { "slug": "nl-gym-a-city-a", "name": "Gym A", "city": "City A", "country": "NL", "lat": 52.1, "lon": 5.1, "discipline": ["boulder", "lead"], "hasOutdoorWall": false, "website": "https://example.com/gym-a", "slug8a": "gym-a-8a" },
+  { "slug": "nl-gym-b-city-b", "name": "Gym B", "city": "City B", "country": "NL", "discipline": ["boulder", "speed"], "website": "https://example.com/gym-b" },
+  { "slug": "de-gym-c", "name": "Gym C", "country": "DE" }
+]
