@@ -6,6 +6,7 @@ log before you propose a change. A deferred row names the condition to revisit i
 | date | option | status | reason, or condition to revisit |
 |---|---|---|---|
 | 2026-12-18 | Drill lock state from climber-inc (`check_status`, `long_status`, `status`) in the catalog data or the Catalog view | rejected | Content is decided when it moves into the app (`AGENTS.md` › Purpose). |
+| 2026-12-18 | The white Google helper page (`/__/auth/handler`) that shows on the return from the sign-in redirect | accepted | Given by the user. No code change. |
 | 2026-12-19 | The Catalog group does not show the gym list (v1) | rejected | The user wants a Gyms view, which may grow a map later. |
 | 2026-12-21 | The Catalog tab "Location" holds the gym list as its sub section "Gyms" | accepted | The domain map names the Catalog zone "Location". The glossary term Location (the Basecamp place) stays; the Catalog view has its own entry. |
 | 2026-12-19 | Personal gym fields (visited, bucket list, rating, last visit, notes) in the gym list | rejected | The gym list holds facts only. The personal part belongs to Track (visited gyms). |
@@ -25,6 +26,7 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-19 | Additions and intensity in the rhythm (v1 "lead", "easy") | rejected | The climbing rhythm holds the focus only. |
 | 2026-12-19 | Rope, title or dose in the weekly routine (v1 "Climbing (top-rope)", "PT program") | rejected | The weekly routine shows the activity kind only. The fitness rhythm holds the focus of each session. Dose belongs to Planning. |
 | 2026-12-19 | The label "Recovery day" for a weekday without activity | rejected | The weekly routine shows "No activity". |
+| 2026-12-19 | The Basecamp data, birth date and health list included, committed to git in `data/maintained/basecamp.json` | accepted | Given by the user, who calls it very limited information. Git is the archive; there is no extra copy. |
 | 2026-12-20 | An "Up next" part in Planning (v1 cards for this week and next week) | deferred | Not built. The user decides when it comes. The drill entries are accepted separately. |
 | 2026-12-20 | Week picks in Planning | rejected | Track moved in without week picks, and nothing needs them. The domain map leaves them out. |
 | 2026-12-20 | The re-test only as a rule in Schedule, with no event in Planning | rejected | Planning holds the dated event. Schedule keeps the rule (every 4 weeks, on Friday). |
@@ -51,6 +53,7 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-20 | The Program view reads the warm-up dose of Planning (the dose of the latest change on or before the current date) | accepted | The one exception to "Program never reads Planning". The data stays one-way: Program data holds no warm-up dose; only the view reads Planning (`concept/03-plan.md` › Program). |
 | 2026-12-20 | The open point "dose change as activation, grouped by week" in Planning | accepted | Closed: the week grouping is a view choice, not a model difference. |
 | 2026-12-20 | Drill entries in Planning, each with a week (no field `date`), optional items from the Training catalog only (id only; titles from the Catalog; each drill once a week), shown as the group "Drills" in the week card | accepted | The deferral of the skills and drills entries ended: the skills and drills that the Training catalog holds are planned, so Planning needs no complete Catalog. The 3 earlier-version entries whose items are all in the Training catalog moved in; the other 8 move in when their skills reach the Catalog. |
+| 2026-12-20 | A fix for the midnight gap: a page that stays open past midnight keeps yesterday as Today until the next render | rejected | The user did not choose it. The gap stays. |
 | 2026-12-21 | Progression is part of Measure, and the coach sets the step in chat from the Measure results | accepted | The app shows the current step of a side quest read-only. Measure has no spec yet, and the map still shows Progression as an external box (`concept/domain-map/open-points.md`). |
 | 2026-12-21 | The open point "Hold colour" | accepted | Dropped: spec and code agree, and the glossary needs no entry. |
 | 2026-12-21 | The open point "Enum casing" | accepted | Dropped: stale. The data check rejects unknown values (C11). The concept states the labels the climber sees. The code maps value to label. |
