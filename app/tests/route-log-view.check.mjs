@@ -50,7 +50,7 @@ const withHome = () => { const b = structuredClone(basecamp); b.setup.locations.
 // A page as the app has it. The fake stores keep the sessions in `__db` and the routes in `__rdb` (by id), record every call in
 // `__calls` and `__rcalls`, and settle a call at once unless the check holds it (`__hold`, `__rhold`) or makes it fail (`__fail`,
 // `__rfail`, an error code). `__walls` gives the walls of a gym.
-const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW, date = null, visited = [], routeGyms = [], opts = {}, width = 375 } = {}) => {
+const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW, date = null, visited = [], routeGyms = [], opts = {}, width = 375, auto = true } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 740 }, ...opts });
   const p = await context.newPage();
   p.errors = [];
@@ -58,6 +58,8 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
+  // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
+  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__db = structuredClone(d);

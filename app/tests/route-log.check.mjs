@@ -76,6 +76,8 @@ const open = async (page, date = DAY) => {
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
   await page.waitForFunction(() => ["ready", "none", "failed"].includes(document.querySelector(".daynav")?.dataset.log ?? ""), null, T);
   await page.waitForFunction(() => ["ready", "gym", "failed", "none"].includes(document.querySelector("#app .routes")?.dataset.state ?? ""), null, T);
+  // The Add route form starts closed, and a session of an earlier date too (R24, S22): the checks of the fields open the sections as they appear.
+  await page.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); open(); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
 };
 const group = (name) => p.locator("#app").getByRole("group", { name, exact: true });
 const chip = (g, name) => group(g).getByRole("button", { name, exact: true });

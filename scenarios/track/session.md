@@ -12,7 +12,7 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
 
 - **S1** Given a signed-in climber on Track. When the climber opens Session, then
   the page has the heading "Session", the date bar and a form with the legend
-  "Climbing session". The form has, in this order: Location, Focus, Intensity,
+  "Climbing session" (a collapsible section, S22). The form has, in this order: Location, Focus, Intensity,
   Additions, Feel, Lead confidence, Symptoms, Note (optional), and the button
   "Save". The row of views shows Measure, Today, Session, Training and Menu,
   and Session has `aria-current="page"`. Below the form, Routes shows
@@ -103,6 +103,31 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
 - **S14** Given a note over 5000 characters. Then the form says "The note is too long:
   <n> of 5000 characters." at the note and in the status line next to "Save", and "Save" stores nothing. A note of 5000 characters
   saves.
+
+- **S22** Given Session on a date that is not later than the current date. Then the
+  form of the climbing session is a collapsible section with the title "Climbing
+  session" in a summary line, and its fields inside. A press on the summary line,
+  or Space or Enter on it, opens and closes the section. On the current date the
+  section starts open. On an earlier date it starts closed. The state of a date
+  stays while the climber steps to other dates and back. The routes below stay outside the
+  section and show in both states (R24).
+  `PROVISIONAL: wording; the state of a date is kept while the view lives.`
+- **S23** Given Session on the current date, with the section closed. Then the
+  summary line shows the focus, the intensity, the feel and the lead confidence of
+  the form, such as "Focus technique · Intensity easy · Feel 4 · Lead confidence 3",
+  and leaves out a field that is empty. A form with none of the four shows no
+  summary text. The summary follows the form (the stored session, the defaults or
+  the unsaved input). With the section open, the summary text does not show. The Today view shows no
+  such summary. `PROVISIONAL: wording; the summary of the current date
+  with the section open is hidden.`
+- **S24** Given Session on an earlier date, with the section closed. Then the
+  summary line shows every field that is not empty: the location (or the gym), the
+  focus, the intensity, the additions, the feel, the lead confidence, each symptom
+  that is not none, and the note, such as "Location A · Focus technique ·
+  Intensity easy · Additions lead · Feel 4 · Lead confidence 3 · Fingers mild ·
+  Note: Felt light on the slab." A session with nothing to show gives no summary
+  text. The summary text is the decision of the domain module (`-data` check); the
+  view shows it. `PROVISIONAL: wording; the order and the labels of the summary.`
 
 ## Data and rules
 

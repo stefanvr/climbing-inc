@@ -67,6 +67,21 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   does nothing until the note fits. The message shows at the note and in the
   status line next to "Save".
 
+### Collapse and summary
+
+- The form is a collapsible section. Its summary line holds the title "Climbing
+  session"; the fields are inside. A press on the summary line opens and closes
+  the section. The Routes below stay outside it.
+- On the current date the section starts open. On an earlier date it starts
+  closed. The state of a date stays while the view lives. `PROVISIONAL: wording; the state of a date is kept while the view lives.`
+- On the current date, a closed section shows a short summary after the title:
+  the focus, the intensity, the feel and the lead confidence, each with its label.
+- On an earlier date, a closed section shows every field that is not empty:
+  location (or gym), focus, intensity, additions, feel, lead confidence, each
+  symptom that is not none, and the note.
+- A summary leaves out an empty field. An open section shows no summary. The
+  domain module decides the summary text; the view shows it. `PROVISIONAL: wording; the labels, the order and the separator of the summary.`
+
 ### Defaults
 
 - Only the focus has a default from the plan: the focus of the climbing rhythm on

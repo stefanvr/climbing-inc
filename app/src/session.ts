@@ -130,3 +130,25 @@ export function gymGroups(gyms: Gym[], visited: string[]): { visited: Gym[]; mor
   const byName = (a: Gym, b: Gym) => collator.compare(a.name, b.name);
   return { visited: gyms.filter((g) => visited.includes(g.slug)).sort(byName), more: gyms.filter((g) => !visited.includes(g.slug)).sort(byName) };
 }
+
+// S23, S24: the summary line of a closed form. The current date shows four fields; an earlier date shows every field that is not
+// empty. An empty field is left out. The view shows the text and decides nothing. PROVISIONAL: wording (labels, order, separator).
+export interface SummaryNames { location(id: string): string | null; gym(slug: string): string | null }
+export function sessionSummary(form: SessionForm, kind: "today" | "past", names: SummaryNames): string {
+  const parts: string[] = [];
+  if (kind === "past") {
+    const place = (form.location !== null ? names.location(form.location) : null) ?? (form.gym !== null ? names.gym(form.gym) ?? form.gym : null);
+    if (place) parts.push(place);
+  }
+  if (form.focus) parts.push(`Focus ${form.focus}`);
+  if (form.intensity) parts.push(`Intensity ${form.intensity}`);
+  if (kind === "past" && form.additions.length) parts.push(`Additions ${sortedAdditions(form.additions).join(", ")}`);
+  if (form.feel !== null) parts.push(`Feel ${form.feel}`);
+  if (form.lead !== null) parts.push(`Lead confidence ${form.lead}`);
+  if (kind === "past") {
+    for (const k of SYMPTOMS) if (form.symptoms[k] !== "none") parts.push(`${k.charAt(0).toUpperCase()}${k.slice(1)} ${form.symptoms[k]}`);
+    const note = form.note.trim();
+    if (note) parts.push(`Note: ${note}`);
+  }
+  return parts.join(" \u00b7 ");
+}

@@ -39,7 +39,7 @@ const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 const browser = await launchOffline(chromium);
 // A page as the app has it. The fake store keeps the sessions in `__db`, records every call in `__calls`, and settles a
 // call at once unless the check holds it (`__hold`) or makes it fail (`__fail`, an error code).
-const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = null, visited = [], opts = {}, width = 375 } = {}) => {
+const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = null, visited = [], opts = {}, width = 375, auto = true } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 740 }, ...opts });
   const p = await context.newPage();
   p.errors = [];
@@ -47,6 +47,8 @@ const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = nul
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
+  // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
+  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([pl, b, g, n, d, v, dt]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     const track = window.Routes.GROUPS.find((x) => x.id === "track");
@@ -557,6 +559,64 @@ await check("S15", "a stored gym slug that the Catalog lacks shows as one extra 
   await save(p).click();
   await p.waitForFunction(() => window.__calls.some((c) => c.type === "save"), null, T);
   eq([(await stored(p)).location, (await stored(p)).gym_slug], [null, "nl-unknown-gym"], "kept");
+  await context.close();
+});
+const fold = (p) => p.locator("#app details.s-fold");
+const foldSummary = (p) => p.locator("#app details.s-fold > summary");
+const sumText = (p) => p.locator("#app details.s-fold .fold-sum").evaluate((e) => ({ text: e.textContent, shown: getComputedStyle(e).display !== "none" }));
+const isOpen = (p) => fold(p).evaluate((d) => d.open);
+await check("S22", "the form is a collapsible section titled Climbing session: open on the current date, closed on an earlier date; a press opens and closes it; the state of a date stays; Routes stay outside", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  eq(await foldSummary(p).evaluate((e) => e.firstChild.textContent), "Climbing session", "title");
+  eq(await isOpen(p), true, "open on the current date");
+  eq(await p.locator("#app .routes").evaluate((r) => !!r.closest("details.s-fold")), false, "Routes outside the section");
+  await foldSummary(p).click();
+  eq(await isOpen(p), false, "closed by a press");
+  eq(await chip(p, "Focus", "technique").isVisible(), false, "fields hidden");
+  await foldSummary(p).focus();
+  await p.keyboard.press("Enter");
+  eq(await isOpen(p), true, "opened by Enter");
+  await foldSummary(p).click();
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready" && document.querySelector(".daynav .datetext")?.textContent.includes("21 Dec"), null, T);
+  eq(await isOpen(p), false, "closed on an earlier date");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready" && document.querySelector(".daynav .datetext")?.textContent.includes("22 Dec"), null, T);
+  eq(await isOpen(p), false, "the closed state of the current date stays");
+  await context.close();
+});
+await check("S23", "the closed section of the current date shows focus, intensity, feel and lead confidence, without the empty ones; an open section shows no summary", async () => {
+  const { p, context } = await view({ auto: false, db: { [NOW]: rec(NOW, { focus: "technique", intensity: "easy", feel: 4, lead_confidence: 3 }) } });
+  await ready(p);
+  eq((await sumText(p)).shown, false, "hidden while open");
+  await foldSummary(p).click();
+  eq(await sumText(p), { text: "Focus technique \u00b7 Intensity easy \u00b7 Feel 4 \u00b7 Lead confidence 3", shown: true }, "summary");
+  await shot(p, "closed-today-375");
+  await context.close();
+  const e = await view({ auto: false, db: { [NOW]: rec(NOW, { focus: "strength", intensity: null, feel: null, lead_confidence: null, note: "Stored note.", additions: [] }) } });
+  await ready(e.p);
+  await foldSummary(e.p).click();
+  eq((await sumText(e.p)).text, "Focus strength", "empty fields left out");
+  await e.context.close();
+  const n = await view({ auto: false, now: "2026-12-21" });
+  await ready(n.p);
+  await foldSummary(n.p).click();
+  eq((await sumText(n.p)).shown, false, "no summary text when nothing is set");
+  await n.context.close();
+});
+await check("S24", "an earlier date starts closed and shows every field that is not empty as its summary", async () => {
+  const d = "2026-12-21";
+  const { p, context } = await view({ auto: false, date: d, db: { [d]: rec(d, { focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 3, symptoms: { ...SYM, fingers: "mild" }, note: "Felt light on the slab." }) } });
+  await ready(p);
+  eq(await isOpen(p), false, "starts closed");
+  eq(await sumText(p), { text: "Location A \u00b7 Focus technique \u00b7 Intensity easy \u00b7 Additions lead \u00b7 Feel 4 \u00b7 Lead confidence 3 \u00b7 Fingers mild \u00b7 Note: Felt light on the slab.", shown: true }, "summary");
+  eq(await p.locator("#app .routes h2").isVisible(), true, "Routes stay visible");
+  await shot(p, "closed-past-375");
+  await foldSummary(p).click();
+  eq((await sumText(p)).shown, false, "no summary when open");
+  eq(await chip(p, "Focus", "technique").isVisible(), true, "fields show");
+  await shot(p, "open-past-375");
   await context.close();
 });
 for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {

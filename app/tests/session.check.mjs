@@ -182,7 +182,7 @@ await check("S20", "the Track date is shared by Today and Session and stays acro
   await marked(p, "Menu").waitFor(T);
   await nav.getByRole("link", { name: "Session", exact: true }).click();
   await marked(p, "Session").waitFor(T);
-  await p.getByRole("button", { name: "Save", exact: true }).waitFor(T);
+  await p.locator("#s-save").waitFor({ ...T, state: "attached" }); // a past date starts closed (S22)
   eq(await dateText(p), "Mon 14 Dec 2026", "on Session after Menu");
   await nav.getByRole("link", { name: "Plan", exact: true }).click();
   await nav.getByRole("link", { name: "Track", exact: true }).click();
@@ -190,7 +190,7 @@ await check("S20", "the Track date is shared by Today and Session and stays acro
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
   eq(await dateText(p), "Thu 17 Dec 2026", "after leaving Track");
   await nav.getByRole("link", { name: "Session", exact: true }).click();
-  await p.getByRole("button", { name: "Save", exact: true }).waitFor(T);
+  await p.locator("#s-save").waitFor({ ...T, state: "attached" });
   eq(await dateText(p), "Thu 17 Dec 2026", "Session after leaving Track");
 });
 await check("C38", "signed in, Location has the filter Visited gyms; checked, it shows the gyms of the stored sessions; unchecked, every gym shows", async () => {

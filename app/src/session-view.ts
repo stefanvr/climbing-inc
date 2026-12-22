@@ -9,7 +9,7 @@ import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Plan } from "./plan";
 import {
   ADDITIONS, FOCI, INTENSITIES, LEVELS, SYMPTOMS, climbingLocations, defaultForm, gymGroups, locationOfGym, noteProblem, readSession, sameForm,
-  toStored, type SessionForm, type SessionStore,
+  sessionSummary, toStored, type SessionForm, type SessionStore,
 } from "./session";
 import { describeSaveError } from "./today-log";
 import { READ_FAILED as ROUTES_READ_FAILED, type RouteDraft, type RouteStore } from "./route-log";
@@ -55,6 +55,8 @@ export function renderSession(o: SessionOptions): El[] {
   const alertBox = el("div", { class: "alert s-alert", role: "alert" });
   const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
   const body = el("div", { class: "s-body" });
+  // S22: the state of the section by date. PROVISIONAL: the state of a date is kept while the view lives. Not set: open on the current date, closed before it.
+  const foldOpen = new Map<string, boolean>();
   // A failed read of the session or of the routes stands in the alert at the top, one message for each; an empty alert shows them
   // again, so that a save does not hide a failed read (R16).
   const readFails = { session: false, routes: false };
@@ -94,6 +96,10 @@ export function renderSession(o: SessionOptions): El[] {
     const groups: { sync(): void }[] = [];
 
     const unsaved = el("p", { class: "hint s-unsaved", id: "s-unsaved" });
+    // S23, S24: the summary line of the closed section. The domain gives the text; the form is what the climber means.
+    const sumEl = el("span", { class: "fold-sum", id: "s-summary" });
+    const names = { location: (id: string) => locations.find((l) => l.id === id)?.name ?? null, gym: (slug: string) => o.gyms.find((g) => g.slug === slug)?.name ?? null };
+    const summarise = () => { sumEl.textContent = sessionSummary(cur, forDate === o.now ? "today" : "past", names); };
     const status = el("p", { id: "s-status", role: "status" });
     const noteMsg = el("p", { class: "err", id: "s-notemsg" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; };
@@ -103,6 +109,7 @@ export function renderSession(o: SessionOptions): El[] {
       if (enabled) { if (dirty) o.drafts.set(forDate, structuredClone(cur)); else o.drafts.delete(forDate); }
       unsaved.textContent = dirty ? UNSAVED : "";
       status.textContent = "";
+      summarise();
       if (enabled) routesPart.setGym(cur.gym); // R2: the routes follow the location that the form shows, also before its Save
     };
     // The select shows the gym when no Location chip is pressed (also for a stored location that Basecamp lacks).
@@ -246,7 +253,11 @@ export function renderSession(o: SessionOptions): El[] {
     sync();
     if (enabled) routesPart.setGym(cur.gym);
     unsaved.textContent = enabled && !sameForm(cur, saved) ? UNSAVED : "";
-    return form;
+    summarise();
+    const card = el("details", { class: "fold-card s-fold" }, [el("summary", {}, ["Climbing session", sumEl]), form]) as HTMLDetailsElement;
+    card.open = foldOpen.get(forDate) ?? forDate === o.now;
+    card.addEventListener("toggle", () => { foldOpen.set(forDate, card.open); });
+    return card;
   }
 
   function show(d: string): void {
