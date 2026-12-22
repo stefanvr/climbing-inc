@@ -1,7 +1,7 @@
 // Logic that the Plan views and Track share: dates and weeks, the dose text and the active state of an item.
 // Plan reads no Track. Track (today.ts) reads this file.
-import type { Exercise } from "./catalog";
-import type { ActivityKind, Activation, Dose, Weekday } from "./plan";
+import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
+import type { ActivityKind, Activation, Dose, DrillEntry, Planning, PlanningEntry, Program, ProgramSideQuest, TestEntry, WarmupDose, Weekday } from "./plan";
 
 export const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -63,4 +63,84 @@ export function activeItems(activations: Activation[], date: string): Map<string
       else state.set(key, { ...cur, on: false });
     });
   return new Map([...state].filter(([, v]) => v.on).map(([k, v]) => [k, { dose: v.dose }]));
+}
+
+// P44: the dose of the latest warm-up dose change of an item on or before `now`; on one date the later in data order wins.
+export function warmupDoseOn(planning: Planning | undefined, item: string, now?: string): Dose | undefined {
+  if (!now) return undefined;
+  let best: WarmupDose | undefined;
+  for (const c of planning?.warmup_doses ?? []) if (c.item === item && c.date <= now && (!best || c.date >= best.date)) best = c;
+  return best?.dose;
+}
+
+// P16: the side quests of Program in use: those with a habit or a set.
+export const sideQuestsInUse = (program: Program): ProgramSideQuest[] => program.side_quests.filter((q) => q.habits.length || q.set);
+
+// P26: a run of 3 or more consecutive days is a range ("Tue–Fri"); other days are a comma list ("Wed, Fri, Sun").
+export function dayList(days: Weekday[]): string {
+  const idx = days.map((d) => WEEKDAYS.indexOf(d)).sort((a, b) => a - b);
+  const out: string[] = [];
+  for (let i = 0; i < idx.length;) {
+    let j = i;
+    while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
+    if (j - i >= 2) out.push(`${shortDay(WEEKDAYS[idx[i]])}–${shortDay(WEEKDAYS[idx[j]])}`);
+    else for (let k = i; k <= j; k++) out.push(shortDay(WEEKDAYS[idx[k]]));
+    i = j + 1;
+  }
+  return out.join(", ");
+}
+
+const sentence = (t: string) => (/\.$/.test(t) ? t : `${t}.`);
+// A day in the week of `monday` shows the weekday only; a day in another week keeps its date.
+const dayIn = (monday: string, d: string) => (mondayOf(d) === monday ? shortDay(weekdayOf(d)) : dayLabel(d));
+
+// One line of a Planning card. `day` is the Day cell: the weekday, because a row stands in the card of its own week.
+export interface PlanningRow { date: string; day: string; text: string; note: boolean }
+
+// P35, P36, P45, P50: the lines of Planning with their labels, in the order of the cards: the notes of a week stand first,
+// in date order; the other rows follow in date order. On one date the starts, changes and stops come first, then the warm-up
+// dose changes, then the tests and skips. An action line (start, change, stop, warm-up dose) ends with no period; a note, a test and a skip end with one.
+export function planningRows(pl: Planning, program: Program, cat: FitnessCatalog): PlanningRow[] {
+  const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
+  const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
+  const warmupExercise = Object.fromEntries(program.warmup_routines.flatMap((r) => r.items.map((i) => [i.id, i.exercise])));
+  const habitExercise = Object.fromEntries(program.side_quests.flatMap((q) => q.habits.map((h) => [h.id, h.exercise])));
+  const rows: PlanningRow[] = [];
+  const add = (date: string, text: string, note = false) => rows.push({ date, day: shortDay(weekdayOf(date)), text, note });
+  pl.activations.forEach((a) => {
+    const e = ex[a.habit ? habitExercise[a.habit] : a.exercise!];
+    const name = e.title + (a.habit ? " (habit)" : ` in ${sets[a.side_quest].title}`);
+    add(a.date, a.change === "start" ? `Start ${name}${a.dose ? `, ${doseText(a.dose, e)}` : ""}` : a.change === "stop" ? `Stop ${name}` : `${name}: ${doseText(a.dose!, e)}`);
+  });
+  (pl.warmup_doses ?? []).forEach((c) => {
+    const e = ex[warmupExercise[c.item]];
+    add(c.date, `${e.title}: ${doseText(c.dose, e)} (warm-up)`);
+  });
+  pl.entries.filter((e): e is PlanningEntry => e.kind === "note")
+    .forEach((e) => add(e.from, e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text), true));
+  // A test with no text shows "Test."
+  pl.entries.filter((e): e is TestEntry => e.kind === "test" || e.kind === "skip").forEach((e) => add(e.from, sentence(e.text ?? "Test")));
+  return rows.map((r, i) => ({ r, i })).sort((a, b) => (Number(b.r.note) - Number(a.r.note)) || (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
+}
+
+// P33: the Monday of each week that has a row or a drill entry, in date order.
+export const weekStarts = (rows: PlanningRow[], pl: Planning): string[] =>
+  [...new Set([...rows.map((r) => mondayOf(r.date)), ...pl.entries.filter((e): e is DrillEntry => e.kind === "drills").map((e) => e.week)])].sort();
+
+// The rows of the card of the week that starts on `monday`.
+export const rowsOfWeek = (rows: PlanningRow[], monday: string): PlanningRow[] => rows.filter((r) => mondayOf(r.date) === monday);
+
+// P34: the card of the week of `now` is the current one.
+export const isThisWeek = (monday: string, now: string) => monday === mondayOf(now);
+
+// P48: the group "Drills" of a week: the items of its drill entries in data order, entry by entry ("<title> (<id>)"), then the texts,
+// each with a capital first letter and a final period. An entry with no items shows only its text. Null when the week has no drill entry.
+export function drillGroup(pl: Planning, training: TrainingCatalog, monday: string): { items: string[]; texts: string[] } | null {
+  const es = pl.entries.filter((e): e is DrillEntry => e.kind === "drills" && e.week === monday);
+  if (!es.length) return null;
+  const titleOf = Object.fromEntries([...training.skills, ...training.drills].map((x) => [x.id, x.title]));
+  return {
+    items: es.flatMap((e) => (e.items ?? []).map((it) => `${titleOf[it.id]} (${it.id})`)),
+    texts: es.filter((e) => e.text).map((e) => cap(sentence(e.text!))),
+  };
 }
