@@ -5,6 +5,10 @@ The design rules of this project. The general guide is
 for the same concern. Each item has a status: `given`, `proposed`, `open` or
 `locked`.
 
+## Principles
+
+- P1. Specs and checks do not depend on the content data (catalog, Basecamp, plan, seed). A spec covers the structure and the layout, and names no content item. A scenario names items of a small spec fixture, and its check runs on that fixture. The real content data passes the structure checks only. `locked`
+
 ## Layers of the code
 
 Each area of `app/src/` has up to three modules. `<area>` is the area name.
