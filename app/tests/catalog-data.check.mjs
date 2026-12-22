@@ -42,16 +42,25 @@ test("C24", "exactly the six exercises of the Draft rule carry the property draf
   if (JSON.stringify(flagged) !== JSON.stringify(want)) throw new Error(`draft: ${flagged}`);
   if (fitness.exercises.some((e) => "draft_fields" in e)) throw new Error("draft_fields is kept");
 });
-test("C27", "the data holds the hero (eyebrow, title, tagline), the how-to-use list and the footer", () => {
+test("C27", "the data holds the hero (title, tagline) without an eyebrow, the how-to-use list and the footer", () => {
   const { fitness } = real();
   const h = fitness.hero ?? {};
-  if (h.eyebrow !== "Personal training reference" || h.title !== "Climbing fitness catalogue" || !h.tagline) throw new Error(JSON.stringify(h));
+  if ("eyebrow" in h) throw new Error("the hero has an eyebrow");
+  if (h.title !== "Climbing fitness catalogue" || !h.tagline) throw new Error(JSON.stringify(h));
   if (!Array.isArray(fitness.how_to_use) || fitness.how_to_use.length !== 5) throw new Error("how_to_use");
   if (typeof fitness.footer !== "string" || !fitness.footer) throw new Error("footer");
 });
 test("C33", "the data holds no tracking notes and no items to resolve", () => {
   const { fitness } = real();
   for (const k of ["tracking_notes", "editorial_items"]) if (k in fitness) throw new Error(k);
+});
+test("C33", "a Draft exercise may hold work notes; no other exercise does", () => {
+  const { fitness } = real();
+  const withNotes = fitness.exercises.filter((e) => e.draft === true && /draft|missing source/i.test(`${e.coaching_note} ${e.safety_note}`));
+  if (!withNotes.length) throw new Error("the data holds no Draft work note, so the rule is not proved on real data");
+  const d = real();
+  d.fitness.exercises.find((e) => e.id === withNotes[0].id).draft = false;
+  if (!validateCatalog(d.training, d.fitness, d.files).some((p) => p.includes("work note"))) throw new Error("work note without Draft passes");
 });
 test("C31", "every exercise has a coaching note and a safety note", () => {
   const { fitness } = real();
@@ -74,6 +83,18 @@ test("C32", "thirteen exercises have a picture with alt text; the files are data
   }
   const hh = fitness.exercises.find((e) => e.id === "hollow-hold").picture;
   if (hh.caption !== "Shows the full version; start tucked, as the text says.") throw new Error(`caption: ${hh.caption}`);
+});
+test("C7", "an exercise without Look at, Common errors and Stop is valid (fixture)", () => {
+  const d = real();
+  d.fitness.exercises = [{ id: "fx", title: "Fixture", type: "core", how: "Do it.", coaching_note: "c", safety_note: "s" }];
+  d.fitness.side_quest_sets = [];
+  const problems = validateCatalog(d.training, d.fitness, d.files);
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
+test("C35", "the Fitness catalog text holds no coach, PT or physio word; the field name coaching_note is not text", () => {
+  const d = real();
+  const problems = validateCatalog(d.training, d.fitness, d.files);
+  if (problems.length) throw new Error(JSON.stringify(problems));
 });
 test("C7", "only the warm-up exercises hold a suggested dose", () => {
   const { fitness } = real();
@@ -133,6 +154,12 @@ test("G25", "the IVY gym is linked to its 8a.nu gym `ivy-nl`; a valid slug8a pas
 });
 for (const f of ["visited", "bucketList", "rating", "lastVisit", "notes"]) expectGymProblem((g) => { g[0][f] = 1; }, `field "${f}"`);
 
+expectProblem("C35", (d) => { d.fitness.exercises[0].how = "Ask the PT first."; }, "PT");
+expectProblem("C35", (d) => { d.fitness.exercises[0].stop = "Pain: see a physio."; }, "physio");
+expectProblem("C35", (d) => { d.fitness.exercises[0].picture = { alt: "The coach shows it." }; }, "coach");
+expectProblem("C35", (d) => { d.fitness.how_to_use.push("Your coach decides."); }, "coach");
+expectProblem("C27", (d) => { d.fitness.hero.eyebrow = "Reference"; }, "eyebrow");
+expectProblem("C33", (d) => { d.fitness.exercises.find((e) => e.draft === true).draft = false; }, "work note");
 const firstOf = (list, pred) => list.find(pred);
 expectProblem("C11", (d) => { d.training.skills[1].id = d.training.skills[0].id; }, "repeated id");
 expectProblem("C11", (d) => { d.training.drills[1].id = d.training.drills[0].id; }, "repeated id");

@@ -6,7 +6,7 @@ export interface TrainingCatalog { skills: Skill[]; drills: Drill[] }
 export interface Picture { alt: string; caption?: string }
 export interface Exercise { id: string; title: string; type: string; unit?: string | string[]; per_side?: string; draft?: boolean; how?: string; look_at?: string[]; common_errors?: string[]; stop?: string; suggested_dose?: string; coaching_note?: string; safety_note?: string; picture?: Picture; content_gaps?: string[] }
 export interface SideQuestSet { id: string; title: string; form: string; steps?: string[]; levels?: Record<string, string[]> }
-export interface Hero { eyebrow: string; title: string; tagline: string }
+export interface Hero { title: string; tagline: string }
 export interface FitnessCatalog { hero: Hero; how_to_use: string[]; footer: string; exercises: Exercise[]; side_quest_sets: SideQuestSet[] }
 
 // The exercise types in the order of the Fitness filter (scenarios/catalog.md, C30). Warm-up is the first and the one pressed at the start.

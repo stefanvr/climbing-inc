@@ -111,7 +111,6 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
   const howto = items(catalog.how_to_use);
   howto.className = "howto";
   const intro = el("header", { class: "intro" }, [
-    el("p", { class: "eyebrow" }, [catalog.hero.eyebrow]),
     el("h1", { class: "hero-title" }, [catalog.hero.title]),
     el("p", { class: "tagline" }, [catalog.hero.tagline]),
     howto,
