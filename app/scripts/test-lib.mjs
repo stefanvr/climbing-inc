@@ -25,6 +25,8 @@ const chain = [
   ["measure-data", false],
   ["stopwatch-data", false],
   ["gym-routes-data", false],
+  ["8a-day", false],
+  ["toplogger-day", false],
   ["import-data", false],
   ["basecamp-rules", false],
   ["plan-rules", false],

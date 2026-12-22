@@ -122,6 +122,16 @@ records.
 - `npm test` fails when `routes-history.json` differs from the output of the script on the committed
   inputs. `locked`
 
+## Day bookmarklets
+
+- `tools/` holds the two day bookmarklets: `8a-day.js` and `toplogger-day.js`, each with its use doc (`8a-day.md`,
+  `toplogger-day.md`). A bookmarklet copies the day data of one date (`glossary.md`, Day data) to the clipboard. The use docs
+  hold the output shape and the mapping rules of the bookmarklets; this document does not copy them. `locked`
+- A bookmarklet runs in the signed-in tab of its source. It needs no app and no repository file. `locked`
+- The checks `app/tests/8a-day.check.mjs` and `app/tests/toplogger-day.check.mjs` run the scripts on the fixtures in
+  `app/tests/fixtures/day/` (I52, I53). `locked`
+- The use docs name the views of the app, not an earlier version (A37). `locked`
+
 ## Later
 
 The day import in the app and the automatic training notes come later (`decisions.md`).

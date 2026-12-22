@@ -7,6 +7,7 @@ Authentication. Stack: Vite and TypeScript, no UI framework.
 
 - `app/`: the web app (Vite project, tests, scripts, Firebase config). Run
   every command from `app/`. Build outputs and `node_modules/` live there.
+- `tools/`: the day bookmarklets for 8a.nu and TopLogger, each with its use doc (`8a-day`, `toplogger-day`). Their checks are in `app/tests/`.
 - `data/`: the catalog data, the chat-maintained Basecamp and plan records (`data/maintained/`). The app bundles the catalog; `app/vite.config.ts`
   lets the dev server read it from outside `app/`.
 - `concept/`: the concept, `glossary.md` and the decision log `decisions.md`.

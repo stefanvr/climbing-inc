@@ -1,6 +1,7 @@
 # Scenarios: Import
 
 Import turns the raw 8a.nu and TopLogger files into the route history of the seed data (`concept/05-import.md`).
+The two day bookmarklets in `tools/` have their own checks (I52, I53).
 The scenarios are numbered I1 and up. No scenario needs a screen. The checks run the script on small fixture files
 (`app/tests/fixtures/import/`; `data/import/` holds the real inputs) and the seed loads on the Firestore emulator only; the live
 data changes only after an approved seed run. A retired id is never used again. A
@@ -86,6 +87,15 @@ data changes only after an approved seed run. A retired id is never used again. 
   emulator stores them, and a second load changes nothing. `locked`
 - **I51** Given the repository. Then `data/maintained/` holds `basecamp.json` and `plan.json`, the old folders of the two files
   do not exist, and no live script, source, test, spec or scenario names them. `locked`
+
+## Day bookmarklets
+
+- **I52** Given the fixture ascents of 8a.nu. When `mapDay` of `tools/8a-day.js` runs for a date, then the day data holds the source
+  "8a.nu", the date and the routes of that date only, with the keys, the rope, the result and the project rule of
+  `tools/8a-day.md`, and the script reads one page of 50 ascents. `locked`
+- **I53** Given the fixture try logs of TopLogger and a fake fetch and fake storage. When `mapDay` and `main` of
+  `tools/toplogger-day.js` run, then the day data holds one route per climb per date with the tries, the result, the rope and the
+  grade of `tools/toplogger-day.md`, the output holds no token and no user id, and an expired login copies nothing. `locked`
 
 ## Retired
 
