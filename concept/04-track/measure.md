@@ -97,7 +97,7 @@ the first slice. The stopwatch comes later. The current step is part of Plan (Fi
   `PROVISIONAL: the limits set by the builder`
 
 Example (the fixture items of `app/tests/fixtures/track/`: test value `test-a` is a ladder, `test-c` is a
-ladder with a step that has a side, `test-e` is an own measure; `PROVISIONAL: wording`):
+ladder with a step that has a side, `test-e` is an own measure):
 
 ```
 climbers/{uid}/measures/2026-12-14

@@ -162,7 +162,7 @@ The form has the legend "Add route", and these fields in this order: Kind, Name
   not lock the date. Routes shows what it can read, shows the rest as empty, and writes
   one console error for the route. A change keeps the values that it cannot read.
 
-Example (fixture items; `PROVISIONAL: wording`):
+Example (fixture items):
 
 ```
 climbers/{uid}/routes/2026-12-22-app-1

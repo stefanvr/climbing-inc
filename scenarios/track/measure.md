@@ -6,7 +6,7 @@ A "measure record" is `climbers/{uid}/measures/{date}`. The checks name items of
 `app/tests/fixtures/track/` (architecture, P1): the test values `test-a` to `test-c` (ladder tests;
 `test-a` has four steps, `test-c` has five and a first step with a side) and `test-d` and `test-e` (own
 measures; `test-d` has a value for each hand), and the steps Exercise A to K. The real data passes the
-structure rules only. `PROVISIONAL: wording`
+structure rules only.
 
 ## Form
 
@@ -16,13 +16,13 @@ structure rules only. `PROVISIONAL: wording`
 - **M2** Given the row of a ladder test. Then it has a step select with the empty choice "Step"
   and the steps of the set of its side quest, in set order. The select of `test-a` offers
   "Exercise A", "Exercise B", "Exercise C" and "Exercise D", the Catalog titles of the steps; the option
-  value is the id of the exercise. `PROVISIONAL: wording`
+  value is the id of the exercise. `locked`
 - **M3** Given the row of `test-a` with the step `exercise-a` chosen. Then the row shows one
   value field and the unit "reps", from the exercise of that step. Given the row of `test-c`
   with the step `exercise-g` chosen. Then the row shows the unit "seconds" and one value
-  field for each side: left and right. `PROVISIONAL: wording`
+  field for each side: left and right. `locked`
 - **M4** Given the rows of `test-d` and `test-e`. Then neither has a step select. `test-d` shows a
-  field for each hand, left and right, in kg. `test-e` shows one field in kg. `PROVISIONAL: wording`
+  field for each hand, left and right, in kg. `test-e` shows one field in kg. `locked`
 - **M5** Given a value that is no number. When the climber presses "Save", then "Enter numbers only,
   such as 12 or 91.6." shows at the field and nothing is stored. `locked`
 
@@ -33,15 +33,14 @@ structure rules only. `PROVISIONAL: wording`
   results, each with exactly `id`, `side`, `value`, `step` and `unit`. The `test-a` result is
   `{id: "test-a", side: null, value: 7, step: "exercise-a", unit: "reps"}`. The `test-e` result is
   `{id: "test-e", side: null, value: 70.5, step: null, unit: "kg"}`. The status line says "Saved." and
-  the history shows the date first. `locked` `PROVISIONAL: wording of the example`
+  the history shows the date first. `locked`
 - **M7** Given a stored ladder result with step `exercise-a` and unit "reps". When the Catalog later
   gives that exercise another unit, then the stored result keeps its step and its unit.
 - **M8** Given a stored measure with `test-a` 7. When the climber enters `test-a` 8 on the same
   step and presses "Save", then the record holds one `test-a` result with value 8 and no second
-  one. Every other result stays. `PROVISIONAL: wording`
+  one. Every other result stays. `locked`
 - **M9** Given a stored measure with `test-c` left 3 and right 4. When the climber enters left 7
-  only and presses "Save", then left is 7, right stays 4, and the list holds one result for each side.
-  `PROVISIONAL: wording`
+  only and presses "Save", then left is 7, right stays 4, and the list holds one result for each side. `locked`
 - **M10** Given a stored measure. When the climber leaves a field empty and presses "Save", then the
   stored result of that test value and side stays. An empty note keeps the earlier note. A save with
   every field empty and no note calls no write and stores nothing, and the status line says "Nothing to save." in the good
@@ -56,7 +55,7 @@ structure rules only. `PROVISIONAL: wording`
 
 - **M13** Given measures on three dates. Then the history lists them newest first. A row shows the date and
   each result with its value, side, step and unit as stored. The step shows as its Catalog title, for example
-  "Test a: 7 reps (Exercise A)"; an exercise that the Catalog lacks shows as its stored id. `PROVISIONAL: wording`
+  "Test a: 7 reps (Exercise A)"; an exercise that the Catalog lacks shows as its stored id. `locked`
 - **M14** Given an earlier date. Then Measure shows the form. Given a date later than the current date. Then
   Measure shows the date bar and the line "A measure can be logged on its date or later.", no form and
   no history, and reads and stores nothing. `locked` Measure does not
@@ -76,7 +75,7 @@ structure rules only. `PROVISIONAL: wording`
 - **M17** Given the seed run of the baseline of 2026-12-14. Then the record of 2026-12-14 equals the
   baseline of `data/seed/track/measures.json`, and the history shows it. A second run changes nothing.
   The check runs the seed on the emulators only; the live data changes only after an approved seed
-  run. The signed-in page shows the lines of the baseline, worked out from the data. `PROVISIONAL: wording`
+  run. The signed-in page shows the lines of the baseline, worked out from the data. `locked`
 
 ## Step and history row
 

@@ -134,7 +134,7 @@ Drills, Routes, Drill chip, and Text, then the button "Add" with a status line.
   `origin`, `skill` and `created`. The rules cannot read the catalog: the app checks that
   each tag is an id of the catalog and that each route exists.
 
-Example (fixture items; `PROVISIONAL: wording`):
+Example (fixture items):
 
 ```
 climbers/{uid}/notes/2026-12-22-app-1

@@ -6,7 +6,7 @@ are fixed, and no check depends on the real date. The expected defaults use the
 fixtures of `app/tests/fixtures/` (architecture, P1): the plan `plan/fixture-plan.json`, the
 Basecamp record `basecamp/record.json` (Location A holds climbing and the gym A, Location B holds
 no climbing) and the six gyms of `track/gyms.json`. The real data passes the structure rules only.
-A "session record" is `climbers/{uid}/sessions/{date}`. `PROVISIONAL: wording`
+A "session record" is `climbers/{uid}/sessions/{date}`.
 
 ## Form
 
@@ -18,11 +18,11 @@ A "session record" is `climbers/{uid}/sessions/{date}`. `PROVISIONAL: wording`
   and Session has `aria-current="page"`. Below the form, Routes shows
   (`routes.md`, R1). Session shows no import.
 - **S2** Given the Basecamp fixture. Then Location shows the chip "Location A",
-  pressed, and not "Location B", which holds no climbing. `PROVISIONAL: wording` Given a
+  pressed, and not "Location B", which holds no climbing. Given a
   Basecamp record with two climbing locations, then both show in Basecamp
   order and at most one is pressed. Given a record of one location, then it
   still shows as a group of chips. Given no Basecamp record, then Location has
-  no chip, and the select "Other gym" works alone.
+  no chip, and the select "Other gym" works alone. `locked`
 - **S3** Given the gym list of the Catalog and sessions stored for the climber at
   two gyms. Then the select "Other gym" has an empty choice first, then the group
   "Visited gyms" with those two gyms, then the group "More gyms" with the other

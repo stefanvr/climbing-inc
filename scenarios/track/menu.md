@@ -74,7 +74,7 @@
   it, one wall at a time; a tap on the pressed chip releases it. `PROVISIONAL:
   the wall chips behave like the Wall chips of the route log.` The wall chips
   wrap to more lines. At 375 px and at 320 px the filters do not overflow and
-  the longest wall names of the list fit. `PROVISIONAL: wording` With
+  the longest wall names of the list fit. With
   the real list at 375 x 740 px, below the bar, at least two gym routes show
   without a scroll. When the climber chooses Ropes or Boulders, a wall, or a
   maximum grade, then the list shows the gym routes that fit all three. The
@@ -138,4 +138,4 @@
   (`app/tests/fixtures/`). The check reads the names from the data at run time,
   with the rule of C36 for what counts as a name. A wall name counts from three
   letters. Measured values are no item: a number is not
-  guarded. `PROVISIONAL: wording`
+  guarded. `locked`

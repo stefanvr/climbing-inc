@@ -137,7 +137,7 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   type) does not lock the date. Session shows what it can read, shows the rest
   as empty, and writes a console error. The next save replaces the record.
 
-Example (fixture items; `PROVISIONAL: wording`):
+Example (fixture items):
 
 ```
 climbers/{uid}/sessions/2026-12-22

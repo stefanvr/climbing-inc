@@ -6,7 +6,6 @@ are fixed, and no check depends on the real date. A "route record" is
 `climbers/{uid}/routes/{id}`. The checks name items of the fixtures of `app/tests/fixtures/`
 (architecture, P1). The gym of the examples is "Gym A" (`nl-gym-a-city-a`), the gym of the base
 location "Location A" of the Basecamp fixture. The real data passes the structure rules only.
-`PROVISIONAL: wording`
 
 ## List and form
 
@@ -29,11 +28,11 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   the climber presses "boulder", Rope does not show. Pressing "route" shows it
   again.
 - **R4** Given a gym route list of the gym with the walls "Wall C", "Wall 2" and
-  "Wall B" in some order. `PROVISIONAL: wording` Then Wall shows three chips in name order, none pressed, and
+  "Wall B" in some order. Then Wall shows three chips in name order, none pressed, and
   a second press clears. Given a gym without a list, or a list without a wall.
   Then Wall is a text field. Given a stored route with a wall that no chip offers.
   When the climber loads it, then Wall shows one extra chip, pressed. A save keeps
-  the wall.
+  the wall. `locked`
 - **R5** Given the form. Then Hold colour has the chips yellow, blue, green, pink,
   white, purple, red, black, orange, grey and "More", in this order, whatever
   routes are stored. When the climber presses "More", then mint, pink/white,

@@ -5,7 +5,7 @@ scenarios are numbered N1 and up. The dates are fixed, and no check depends on t
 date. A "note record" is `climbers/{uid}/notes/{id}`. The checks name the skills and drills of the
 fixture `app/tests/fixtures/track/training-catalog.json` (architecture, P1): the skills "Skill A" to
 "Skill C" (TEST-001 to TEST-003) and the drills "Drill A" to "Drill E" (TEST-101 to TEST-105). The
-real catalog passes the structure rules only. `PROVISIONAL: wording`
+real catalog passes the structure rules only.
 
 ## Cards and form
 
@@ -13,8 +13,8 @@ real catalog passes the structure rules only. `PROVISIONAL: wording`
   bar, the heading "Training notes", the line "No training notes on this date." and a
   form with the legend "Add training note" show. The form has, in this order, the groups
   Skills, Drills, Routes, Drill chip and Text, and the button "Add". Skills has one chip for each
-  skill and Drills one for each drill, in catalog order, none pressed. `PROVISIONAL: wording` Routes shows "No routes on this date."
-  Drill chip has Warmup, Ex and None, with None pressed.
+  skill and Drills one for each drill, in catalog order, none pressed. Routes shows "No routes on this date."
+  Drill chip has Warmup, Ex and None, with None pressed. `locked`
 - **N2** Given a date later than the current date. Then Training shows the date bar and
   the line "Training notes can be logged on the current date or an earlier date." It shows
   no form and no card, reads nothing and stores nothing.
