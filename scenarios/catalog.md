@@ -93,7 +93,7 @@ structure rules only.
   pressed first, and no chip shows all types. `locked`
 - **C37** Given Fitness with more cards than the screen holds. When the climber
   scrolls down the cards, then the exercise filter (C30) stays in view, directly
-  under the top bar, and its chips keep working: the pressed chip shows the
+  under the top bar at its real height (at 320, 375 and 1280 px), and its chips keep working: the pressed chip shows the
   current type, and a press changes the type without scrolling back. The chips
   hide no card text above the top bar, and the page has no horizontal scroll at
   375 px. The choice is still not saved (C30). `PROVISIONAL: wording`

@@ -398,7 +398,7 @@ await check("C30", "the exercise filter sits between the ladders and the cards u
 });
 
 await check("C37", "the exercise filter stays in view under the top bar while the climber scrolls down the cards, and a press still changes the type", async () => {
-  for (const width of [375, 1200]) {
+  for (const width of [320, 375, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 740 } });
     const pg = await ctx.newPage();
     await pg.goto(URL_ + "#fitness"); await pg.reload();
@@ -410,8 +410,9 @@ await check("C37", "the exercise filter stays in view under the top bar while th
     const g = await geo();
     if (g.y < 500) throw new Error(`${width}: page did not scroll (${g.y})`);
     if (g.top < g.navBottom - 1 || g.bottom > g.h) throw new Error(`${width}: chips out of view ${JSON.stringify(g)}`);
-    if (g.top - g.navBottom > 24) throw new Error(`${width}: chips not under the top bar ${JSON.stringify(g)}`);
+    if (Math.abs(g.top - g.navBottom) > 2) throw new Error(`${width}: chips not under the top bar ${JSON.stringify(g)}`);
     if (g.sw > 0) throw new Error(`${width}: horizontal scroll ${g.sw}`);
+    if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/fitness-chips-w${width}.png` });
     await pg.locator("#app .chips.types button.chip", { hasText: /^Core$/ }).click();
     await pg.locator('#app .chips.types button.chip[aria-pressed="true"]').filter({ hasText: "Core" }).waitFor(T);
     await ctx.close();
