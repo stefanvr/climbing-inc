@@ -156,7 +156,7 @@ structure rules only.
 ## Location
 
 Location is the Catalog view of known places (`concept/01-catalog.md`). Its
-sub section Gyms holds the gym list; C14 to C21 describe Gyms. The view hash
+sub section Gyms holds the gym list; C14 to C21 and C38 describe Gyms. The view hash
 is `#location`; `#gyms` is an alias (like `#plan` and `#analyse`).
 `PROVISIONAL: the hash #location, the alias #gyms, and the sub heading "Gyms"
 above the filter and the table, styled like other sub headings, are defaults of
@@ -191,6 +191,17 @@ the director.`
 - **C21** Given Location at 375 px. When it shows, then the page has no horizontal
   scroll: a wide table scrolls inside its own container. Location is public like
   the other Catalog views.
+- **C38** Given Gyms (in Location) and a signed-in climber. When it shows, then a
+  filter "Visited gyms" sits with the filters above the table, unchecked, and
+  every gym shows. The filter waits for the read of the visited gyms: the gyms
+  of the climber's stored sessions and stored routes. When the climber checks
+  it, then only the visited gyms show, together with the discipline filter, and
+  the sort stays. When the climber unchecks it, then every gym shows again. When
+  the read fails, then the filter stays off and a message says that the visited
+  gyms could not be read. Signed out, Location shows no such filter: the Catalog
+  is public and the visited gyms are personal. `PROVISIONAL: wording; "visited"
+  is read as the glossary reads it (sessions and routes); the filter is a
+  check box next to the discipline check boxes.`
 - **C22** Given `data/catalog/gyms.json`. When the build step reads it, then it
   stops with a message when:
   - a gym has no slug, name or country, or a slug repeats;

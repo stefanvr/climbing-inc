@@ -1,4 +1,4 @@
-// Drives S1, S3, S7, S8, S10, S12, S19 and S20 (scenarios/track/session.md) in Chromium against `vite preview` of the
+// Drives C38 (the Visited gyms filter of Location, scenarios/catalog.md), S1, S3, S7, S8, S10, S12, S19 and S20 (scenarios/track/session.md) in Chromium against `vite preview` of the
 // production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The ?today= hook fixes
 // the current date of the page. The rules use the real clock, so every saved date is in the past of any later day
 // (2026-12-15 and 2026-12-17); a later date than the current date is only looked at, never written. No assertion reads
@@ -7,7 +7,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -192,6 +192,23 @@ await check("S20", "the Track date is shared by Today and Session and stays acro
   await nav.getByRole("link", { name: "Session", exact: true }).click();
   await p.getByRole("button", { name: "Save", exact: true }).waitFor(T);
   eq(await dateText(p), "Thu 17 Dec 2026", "Session after leaving Track");
+});
+await check("C38", "signed in, Location has the filter Visited gyms; checked, it shows the gyms of the stored sessions; unchecked, every gym shows", async () => {
+  const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url).pathname, "utf8"));
+  const slugs = [...new Set((await adminDb.collection(`climbers/${uid}/sessions`).get()).docs.map((d) => d.data().gym_slug).filter(Boolean))];
+  const want = gyms.filter((g) => slugs.includes(g.slug)).map((g) => g.name).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+  if (!want.length || want.length === gyms.length) throw new Error("the stored sessions need a visited gym and an unvisited one");
+  await p.goto(`${URL_}?today=${DAY}&load=${++loads}#location`);
+  await p.getByRole("heading", { name: "Location", level: 1 }).waitFor(T);
+  const box = p.getByLabel("Visited gyms", { exact: true });
+  await box.waitFor(T);
+  await until(async () => !(await box.isDisabled()), "the filter waits for the read");
+  const names = () => p.locator("table.gyms tbody tr td:first-child").allInnerTexts();
+  eq((await names()).length, gyms.length, "every gym at the start");
+  await box.check();
+  eq(await names(), want, "visited gyms");
+  await box.uncheck();
+  eq((await names()).length, gyms.length, "every gym again");
 });
 await check("S10", "without a network Save shows the message and writes nothing, also when the network is back; the input stays", async () => {
   await open(p, DAY);

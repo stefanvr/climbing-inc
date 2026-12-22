@@ -691,3 +691,4 @@ table.gyms th { vertical-align: middle; }
 .m-hline { color: var(--muted); font-size: 14px; }
 .m-form .actions p { flex: 1 1 120px; }
 @media (hover: hover) { .ex button.pic:hover:not(:disabled):not([aria-disabled="true"]) { background: transparent; } }
+.visitedfilter .muted { color: var(--muted); font-size: 14px; }

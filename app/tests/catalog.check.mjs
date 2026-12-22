@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34, C37 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34, C37, C38 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
@@ -585,6 +585,40 @@ const [dA, dB] = (() => {
   for (const a of discOrder) for (const b of discOrder) if (a !== b && gyms.some((g) => g.discipline?.includes(a)) && gyms.some((g) => g.discipline?.includes(b) && !g.discipline.includes(a))) return [a, b];
   return [undefined, undefined];
 })();
+await check("C38", "signed out, Location shows no Visited gyms filter; with a reader of the visited gyms the filter waits, filters with the disciplines, keeps the sort, and a failed read keeps it off", async () => {
+  await open("#location");
+  if (await page.getByLabel("Visited gyms").count()) throw new Error("the filter shows signed out");
+  const p = await gymPage();
+  const state = await p.evaluate(async () => {
+    const g = (name, discipline) => ({ slug: "nl-" + name.toLowerCase(), name, country: "NL", discipline });
+    const gyms = [g("Delta", ["boulder"]), g("Alpha", ["boulder", "lead"]), g("Charlie", ["lead"]), g("Bravo", ["boulder"])];
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    document.getElementById("m").append(...window.GymView.renderGyms(gyms, () => gate.then(() => ["nl-delta", "nl-alpha", "nl-delta", "nl-zzz"])));
+    const rows = () => [...document.querySelectorAll("tbody tr")].map((r) => r.cells[0].textContent);
+    const box = () => document.querySelector(".visitedfilter input");
+    const out = { before: { disabled: box().disabled, checked: box().checked, rows: rows() } };
+    release(); await new Promise((r) => setTimeout(r, 50));
+    out.ready = box().disabled;
+    box().click(); out.visited = rows();
+    document.querySelector('.gymfilter input[value="lead"]').click(); out.visitedLead = rows();
+    document.querySelector('.gymfilter input[value="lead"]').click();
+    [...document.querySelectorAll("button.sortbtn")].find((b) => b.textContent.startsWith("Country")).click(); out.byCountry = rows();
+    box().click(); out.off = rows();
+    document.getElementById("m").replaceChildren(...window.GymView.renderGyms(gyms, () => Promise.reject(new Error("x"))));
+    await new Promise((r) => setTimeout(r, 50));
+    out.failed = { disabled: box().disabled, text: document.querySelector(".visitedfilter [role=status]").textContent, rows: rows() };
+    return out;
+  });
+  const want = JSON.stringify({
+    before: { disabled: true, checked: false, rows: ["Alpha", "Bravo", "Charlie", "Delta"] }, ready: false,
+    visited: ["Alpha", "Delta"], visitedLead: ["Alpha"], byCountry: ["Alpha", "Delta"], off: ["Alpha", "Bravo", "Charlie", "Delta"],
+    failed: { disabled: true, text: "Your visited gyms could not be read.", rows: ["Alpha", "Bravo", "Charlie", "Delta"] },
+  });
+  if (JSON.stringify(state) !== want) throw new Error(JSON.stringify(state));
+  await p.close();
+});
+
 await check("C19", "with one or more disciplines checked, a gym shows when it has at least one of them; the sort holds", async () => {
   await open("#location");
   if (!dA) throw new Error("the data has no two disciplines where one has a gym without the other");

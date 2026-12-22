@@ -130,6 +130,11 @@ the Gym list for climbing gyms.
 - A gym has no personal field (visited, bucket list, rating, last visit,
   notes). The visited list holds the personal part
   (Track › Climbing session).
+- Visited filter: for a signed-in climber, Location shows a check box
+  "Visited gyms" with the discipline check boxes. Checked, it shows only the
+  visited gyms (see Glossary: Visited gyms), together with the discipline
+  filter. Signed out, the filter does not show (C38). `PROVISIONAL: wording; the
+  reading of "visited" and the check box form are defaults of the builder.`
 - The import mapping of gym ids comes with Track › Import.
 - The climbing session uses the name. The other fields stay for later use.
 - The Catalog group shows the gym list in the view Location. Location is the

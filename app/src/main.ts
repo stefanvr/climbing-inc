@@ -5,7 +5,7 @@ import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLa
 import { describeSignInError, type SignInProblem } from "./signin-error";
 import type { FitnessCatalog, TrainingCatalog } from "./catalog";
 import { renderFitness, renderTraining } from "./catalog-view";
-import type { Gym } from "./gym";
+import { visitedSlugs, type Gym } from "./gym";
 import { renderGyms } from "./gym-view";
 import type { Basecamp } from "./basecamp";
 import { renderNoRecord, renderProfile, renderSetup, today } from "./basecamp-view";
@@ -340,6 +340,12 @@ function viewEmpty(label: string): El[] {
   return [el("h1", { class: "view-title" }, [label]), el("p", { class: "empty" }, [`${label} comes in a later version.`])];
 }
 
+// C38: the visited gyms of the signed-in climber, read from the stored sessions and the stored routes.
+function visitedReader(user: User): () => Promise<string[]> {
+  const s = userStores(user);
+  return () => Promise.all([s.store.visited(), s.routes.gyms()]).then((lists) => visitedSlugs(...lists));
+}
+
 // The catalog data is bundled into the build (scenarios/catalog.md). The Basecamp and Plan records come from Firestore. Other views are empty for now.
 function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
@@ -355,7 +361,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
   if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
   if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
-  if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[])];
+  if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[], user ? visitedReader(user) : undefined)];
   return viewEmpty(viewLabel(route));
 }
 
