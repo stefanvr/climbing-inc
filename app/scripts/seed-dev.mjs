@@ -5,13 +5,17 @@ import { spawnSync } from "node:child_process";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
-const EMAIL = "dev-climber@example.com"; // PROVISIONAL: the dev account; the Auth emulator sign-in lists it.
+const EMAIL = "dev-climber@example.com"; // PROVISIONAL: the dev account name is a default of the director.
 const fail = (msg) => { console.error(`seed-dev: ${msg}`); process.exit(1); };
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   fail("set both FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST: the dev seed writes to the emulator only; nothing written");
 }
 const auth = getAuth(initializeApp({ projectId: "demo-climbing-inc" }));
-await auth.getUserByEmail(EMAIL).catch(() => auth.createUser({ email: EMAIL, displayName: "Dev Climber", emailVerified: true }));
+const user = await auth.getUserByEmail(EMAIL).catch(() => auth.createUser({ email: EMAIL, displayName: "Dev Climber", emailVerified: true }));
+// The sign-in window of the Auth emulator lists only accounts linked to google.com; link it once, so a second run does not fail.
+if (!user.providerData.some((p) => p.providerId === "google.com")) {
+  await auth.updateUser(user.uid, { providerToLink: { providerId: "google.com", uid: "dev-climber-google", email: EMAIL, displayName: "Dev Climber" } });
+}
 
 const cwd = new URL("..", import.meta.url).pathname;
 // The days, measures, routes, sessions and notes use --overwrite so that a run repeats without refusing; the emulators start empty at each `npm run dev`.

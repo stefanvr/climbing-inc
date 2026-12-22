@@ -99,7 +99,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `node scripts/seed-routes.mjs <email> [--overwrite]`, `node scripts/seed-sessions.mjs <email> [--overwrite]` and `node scripts/seed-notes.mjs <email> [--overwrite]`
 - Dev seed (`app/tests/seed-dev.check.mjs`): `data/seed/` holds all data that is seeded until the live release (`data/seed/track/`: the days,
   the measures and the notes). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
-  starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator (sign in with it) and writes its basecamp, plan, days, measures, routes, sessions and notes
+  starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator and links it to Google sign-in: choose "Dev Climber" in the emulator sign-in window. It writes its basecamp, plan, days, measures, routes, sessions and notes
   by the seed scripts above. It refuses to run unless both emulator hosts are set, so it never writes to live Firebase. The emulators keep
   no data between starts (no import or export), so each start begins from the seed.
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
