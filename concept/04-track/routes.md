@@ -48,6 +48,12 @@ The form has the legend "Add route", and these fields in this order: Kind, Name
 (optional), Grade, Rope, Result, Repeat and Tries, Wall (optional), Hold colour
 (optional), Comment (optional), and the button "Add" with a status line.
 
+The heading "Routes" and the list of the routes of the date always show. The form
+is a collapsible section with the title "Add route" in its summary line. It starts
+closed. A press on the summary line opens it. A press on a route line, to change
+the route, opens it too. Add, Save and Cancel leave it as it is. The state of a
+date stays while the view lives. `PROVISIONAL: wording; Add, Save and Cancel leave the section as it is.`
+
 - Kind: the chips "route" and "boulder". Route is pressed. A boulder has no rope: Rope
   does not show for a boulder and the stored rope is null.
 - Grade: a number row (2, 3, 4, 5, 6, 7) and a letter row (a, a+, b, b+, c, c+),

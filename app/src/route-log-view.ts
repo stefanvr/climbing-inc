@@ -79,6 +79,8 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
   let rows: RouteRow[] = [];
   const busyDates = new Set<string>(); // the dates with an add, a change or a delete that runs: a step to another date keeps them
   let ui: Ui | null = null; // the form and the list that are on the page
+  // R24: the state of the Add route section by date; not set means closed. PROVISIONAL: wording; Add, Save and Cancel leave it as it is.
+  const addOpen = new Map<string, boolean>();
   // The walls of a gym route list, by gym slug; null when the read failed. One read for each gym while the view lives.
   const walls = new Map<string, string[] | null>();
   const wallLoads = new Map<string, Promise<void>>();
@@ -224,7 +226,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     const actions = el("div", { class: "actions" }, [add, status]);
     const ropeField = el("div", { class: "field wide" }, [el("span", { class: "lab" }, ["Rope"]), ropeG]);
     const wide = (label: string, kids: El[]) => el("div", { class: "field wide" }, [el("span", { class: "lab" }, [label]), ...kids]);
-    const form = el("fieldset", { id: "r-form", class: "r-form" }, [
+    const fieldset = el("fieldset", { id: "r-form", class: "r-form" }, [
       el("legend", {}, ["Add route"]),
       el("div", { class: "fields session" }, [
         wide("Kind", [kindG]),
@@ -241,6 +243,10 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
       ]),
       actions,
     ]);
+    // R24: the form is a collapsible section; it starts closed, a route line that the climber presses to change it opens it.
+    const form = el("details", { class: "fold-card r-fold" }, [el("summary", {}, ["Add route"]), fieldset]) as HTMLDetailsElement;
+    form.open = addOpen.get(forDate) ?? false;
+    form.addEventListener("toggle", () => { addOpen.set(forDate, form.open); });
 
     function refresh(): void {
       if (rf.kind === "boulder") rf.rope = null; // a boulder has no rope
@@ -272,6 +278,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     function load(r: RouteRow): void {
       if (busyNow()) return;
       rf = formOf(r); editing = r; more = !!r.colour && MORE_COLOURS.includes(r.colour);
+      form.open = true;
       paint(); changed();
     }
     cancel.addEventListener("click", () => {

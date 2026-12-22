@@ -39,7 +39,7 @@ const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 const browser = await launchOffline(chromium);
 // A page as the app has it. The fake store keeps the sessions in `__db`, records every call in `__calls`, and settles a
 // call at once unless the check holds it (`__hold`) or makes it fail (`__fail`, an error code).
-const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = null, visited = [], opts = {}, width = 375, auto = true } = {}) => {
+const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = null, visited = [], opts = {}, width = Number(process.env.SHOT_WIDTH) || 375, auto = true } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 740 }, ...opts });
   const p = await context.newPage();
   p.errors = [];
@@ -109,7 +109,7 @@ const alertText = (p) => p.locator("#app .s-alert").innerText();
 const status = (p) => p.locator("#app #s-status").innerText();
 const unsaved = (p) => p.getByText("Not saved yet.", { exact: true }).count();
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `session-view-${name}.png`) }); } };
+const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `session-view-${name}${process.env.SHOT_WIDTH ? "-w" + process.env.SHOT_WIDTH : ""}.png`) }); } };
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 const rec = (date, over = {}) => ({ date, location: "location-a", gym_slug: "nl-gym-a-city-a", focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM, knee: "mild" }, note: "Stored note.", ...over });
 
