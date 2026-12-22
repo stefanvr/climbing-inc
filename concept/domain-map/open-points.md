@@ -78,17 +78,22 @@ No open points.
 
 - **One processing step.** The map shows one processing step. It takes the
   cleaned log or a day file, applies the translation lists and produces
-  routes. The first slice, history as seed, is specified in
-  `05-import.md`: a Node script in `app/scripts` and seed data in
-  `data/seed/track`. The day file path (the in-app import) is a later slice.
-  The only import in the app is the gym route list paste (`04-track/menu.md`).
+  routes. `05-import.md` specifies the history path: raw 8a.nu and TopLogger
+  files, a Node script in `app/scripts` that normalizes them, the
+  classification mapping, then seed data in `data/seed/track`. The script
+  seeds only the route history before 2026-12-12. The day file path (the
+  in-app import) is a later slice. The only import in the app is the gym route
+  list paste (`04-track/menu.md`).
+- **Snapshot.** All Track data is app data. The data from 2026-12-12 on is a
+  snapshot, like a backup: fixed seed files, seeded once at the switch to this
+  app, and usable for a dev environment. The map does not show it.
 - **Classification.** The map has an automatic classification (the classify
   list, for the history) and a manual classification (the climber picks the
-  result in the import list, for a day file). The history slice reuses the v1
+  result in the import list, for a day file). The history path reuses the v1
   picks and the repeat rule (`05-import.md`, Result of a route). The manual
   classification of a day file is a later slice. The route form has a Result
   field that the climber fills in (`04-track/routes.md`).
-- **First slice.** `05-import.md` settles it. The first slice has no open question.
+- **Open.** The `PROVISIONAL` marks of `05-import.md` wait for the user.
 
 ### Terms
 

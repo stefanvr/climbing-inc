@@ -1,4 +1,4 @@
-// The shared body of the seed-load checks for the Import records (I9, I16): a load script writes the records of a seed file as the
+// The shared body of the seed-load checks for the Import records (I9, I49, I50): a load script writes the records of a seed file as the
 // documents of one climber on the Auth and Firestore emulators. Runs against the emulators (emulators:exec sets the hosts).
 // The script never runs against live Firebase in a check.
 import { spawnSync } from "node:child_process";
@@ -9,7 +9,7 @@ import { getFirestore } from "firebase-admin/firestore";
 
 const BOTH = ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST"];
 
-// spec: { id, script, collection, file, keyOf(record), change(record) } where change returns a record that differs from the seed data.
+// spec: { id, script, collection, file or files, keyOf(record), change(record), extra({ test, eq, seed, user, other, col, email, records }) } where change returns a record that differs from the seed data; extra is an optional list of more cases.
 export async function checkSeedLoad(spec) {
   if (!BOTH.every((k) => process.env[k])) {
     console.error(`${spec.script} check refused: set ${BOTH.join(" and ")} (run it through npm test).`);
@@ -20,7 +20,8 @@ export async function checkSeedLoad(spec) {
   const db = getFirestore(app);
   const cwd = new URL("../..", import.meta.url).pathname;
   const seed = (...args) => spawnSync("node", [`scripts/${spec.script}.mjs`, ...args], { cwd, encoding: "utf8" });
-  const records = JSON.parse(readFileSync(new URL(`../../../data/seed/track/${spec.file}`, import.meta.url), "utf8"));
+  const names = spec.files ?? [spec.file];
+  const records = names.flatMap((f) => JSON.parse(readFileSync(new URL(`../../../data/seed/track/${f}`, import.meta.url), "utf8")));
   let failed = 0;
   const test = async (msg, fn) => {
     try { await fn(); console.log(`PASS ${spec.id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${spec.id} ${msg}: ${e.message}`); }
@@ -32,7 +33,7 @@ export async function checkSeedLoad(spec) {
   const col = (uid) => db.collection(`climbers/${uid}/${spec.collection}`);
   const ref = (uid, rec) => db.doc(`climbers/${uid}/${spec.collection}/${spec.keyOf(rec)}`);
 
-  await test(`the script writes every record of ${spec.file} as climbers/{uid}/${spec.collection}/{key}`, async () => {
+  await test(`the script writes every record of ${names.join(" and ")} as climbers/{uid}/${spec.collection}/{key}`, async () => {
     if (!records.length) throw new Error("the seed file is empty");
     const r = seed(email);
     if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stderr}`);
@@ -74,6 +75,7 @@ export async function checkSeedLoad(spec) {
       eq((await col(other.uid).get()).size, 0, "none");
     });
   }
+  if (spec.extra) await spec.extra({ test, eq, seed, user, other, col, email, records });
   console.log(failed ? `${failed} check(s) failed` : "all checks passed");
   process.exit(failed ? 1 : 0);
 }

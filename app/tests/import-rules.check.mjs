@@ -1,4 +1,4 @@
-// I9, I16 and I30 (scenarios/import.md): every record of the seed data in data/seed/track passes the Firestore security rules of routes,
+// I9, I49 and I50 (scenarios/import.md): every record of the seed data in data/seed/track passes the Firestore security rules of routes (history and snapshot),
 // sessions and notes. Runs against the Firestore emulator (emulators:exec sets FIRESTORE_EMULATOR_HOST).
 import { readFileSync } from "node:fs";
 import { assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
@@ -16,21 +16,21 @@ let failed = 0;
 const test = async (id, msg, fn) => {
   try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e.message}`); }
 };
-await test("I9", "every seed route passes the security rules of routes", async () => {
-  const routes = seed("routes.json");
+await test("I9", "every seed route of the history and the snapshot passes the security rules of routes", async () => {
+  const routes = [...seed("routes-history.json"), ...seed("routes.json")];
   if (!routes.length) throw new Error("no routes");
   for (const r of routes) {
     try { await assertSucceeds(setDoc(doc(alice, `climbers/alice/routes/${r.id}`), r)); } catch (e) { throw new Error(`${r.id}: ${e.message.split("\n")[0]}`); }
   }
 });
-await test("I16", "every seed session passes the security rules of sessions", async () => {
+await test("I49", "every seed session passes the security rules of sessions", async () => {
   const sessions = seed("sessions.json");
   if (sessions.length !== 4) throw new Error(`${sessions.length} sessions`);
   for (const s of sessions) {
     try { await assertSucceeds(setDoc(doc(alice, `climbers/alice/sessions/${s.date}`), s)); } catch (e) { throw new Error(`${s.date}: ${e.message.split("\n")[0]}`); }
   }
 });
-await test("I30", "every seed note passes the security rules of notes", async () => {
+await test("I50", "every seed note passes the security rules of notes", async () => {
   const notes = seed("notes.json");
   if (!notes.length) throw new Error("no notes");
   for (const n of notes) {
