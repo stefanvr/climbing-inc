@@ -214,5 +214,23 @@ await test("M12", "a read of a date waits for the saves of that date; a save tha
   await store.save(D, () => ({ date: D, note: "", results: [] }));
 });
 
+await test("M2", "extraStep gives a stored step that the set of the row lacks, and none for a step of the set, no step or an own row", () => {
+  const [push, , , , own] = ROWS;
+  eq(M.extraStep(push, "exercise-a"), null, "a step of the set");
+  eq(M.extraStep(push, "exercise-gone"), "exercise-gone", "a step that the set lacks");
+  eq(M.extraStep(push, null), null, "no step");
+  eq(own.kind, "own", "the last row is an own row");
+});
+await test("M1", "measureGate shows nothing while the plan loads or after a failed read, the line of Program without a record or a Program, the form otherwise", () => {
+  eq(M.measureGate(undefined), { show: "nothing" }, "loading");
+  eq(M.measureGate("failed"), { show: "nothing" }, "failed read");
+  eq(M.measureGate(null), { show: "no-program" }, "no record");
+  eq(M.measureGate({ strategy: {} }), { show: "no-program" }, "a record without Program");
+  const program = measureProgram();
+  const g = M.measureGate({ program });
+  eq(g.show, "form", "a record with Program");
+  eq(g.program === program, true, "the Program itself");
+});
+
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

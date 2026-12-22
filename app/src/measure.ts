@@ -3,7 +3,7 @@
 // the history, the reading of a stored record that may be malformed, and the order of saves and reads. Pure functions, no DOM and no
 // Firebase: the view (measure-view.ts) and the store (measure-store.ts) use them.
 import type { Exercise, FitnessCatalog } from "./catalog";
-import type { Program } from "./plan";
+import type { Plan, Program } from "./plan";
 import { testLabel } from "./plan-logic";
 import { orderedRuns } from "./ordered-store";
 
@@ -64,6 +64,13 @@ export function testRows(program: Program | null | undefined, cat: FitnessCatalo
     };
   });
 }
+
+// What the shell shows for the plan record. Nothing while it loads or after a failed read; the line of Program for a plan record that is
+// missing or has no Program; the form otherwise.
+export type MeasureGate = { show: "nothing" } | { show: "no-program" } | { show: "form"; program: Program };
+export const measureGate = (p: Plan | null | "failed" | undefined): MeasureGate => (p === undefined || p === "failed" ? { show: "nothing" } : p === null || !p.program ? { show: "no-program" } : { show: "form", program: p.program });
+// M2: a stored step that the set of the row lacks (the set changed) shows as one extra option with its id. Gives the id, or null.
+export const extraStep = (row: TestRow, step: string | null): string | null => (step !== null && !row.steps.some((s) => s.id === step) ? step : null);
 
 // M3, M4: the unit and the sides of a ladder row come from the exercise of the chosen step; an own row has its own.
 const unitOf = (ex: Exercise | undefined): string | null => {

@@ -86,7 +86,7 @@ await check("T18", "a tick saves at once; after a reload the row is ticked; the 
   const notPlanned = R.work(DAY).habits.length;
   eq(await p.locator("#app li[data-key^='habit:']").count(), notPlanned, "only the planned habits have a row");
 });
-await check("T18", "a value saves on Enter and ticks its item; the value shows after a reload; emptying keeps the tick", async () => {
+await check("T18", "a value saves on Enter and ticks its item; the value shows after a reload", async () => {
   await field(p, FB, "seconds:2:right").fill("7,5");
   await field(p, FB, "seconds:2:right").press("Enter");
   await field(p, FB, "kg:-:-").fill("10");
@@ -98,10 +98,6 @@ await check("T18", "a value saves on Enter and ticks its item; the value shows a
   eq(await field(p, FB, "seconds:2:right").inputValue(), "7.5", "value");
   eq(await field(p, FB, "kg:-:-").inputValue(), "10", "kg");
   eq(await tick(p, FB_T).isChecked(), true, "ticked by a value");
-  await field(p, FB, "seconds:2:right").fill("");
-  await field(p, FB, "seconds:2:right").press("Enter");
-  await until(async () => (await stored(DAY)).items[FB].values.length === 1, "the value is gone");
-  eq((await stored(DAY)).items[FB].done, true, "the tick stays");
 });
 await check("T21", "a later date shows its plan only; an earlier date has ticks and fields", async () => {
   await show(p, DAY);

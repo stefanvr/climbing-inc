@@ -12,7 +12,7 @@ import { renderNoRecord, renderProfile, renderSetup, today } from "./basecamp-vi
 import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy } from "./plan-view";
 import type { Plan } from "./plan";
 import { renderMenu, renderMenuFailed } from "./gym-routes-view";
-import { hasTodayData } from "./today";
+import { todayGate } from "./today";
 import { renderNoToday, showToday, type TodayInstance } from "./today-view";
 import { dayStore } from "./today-store";
 import type { DayStore } from "./today-log";
@@ -21,12 +21,12 @@ import { sessionStore } from "./session-store";
 import { routeStore } from "./route-log-store";
 import { showMeasure, type MeasureInstance } from "./measure-view";
 import { measureStore } from "./measure-store";
-import type { MeasureForm, MeasureStore } from "./measure";
+import { measureGate, type MeasureForm, type MeasureStore } from "./measure";
 import { showNotes, type NotesInstance } from "./training-view";
 import { noteStore } from "./training-store";
 import type { DateDraft, NoteStore } from "./training-notes";
 import type { RouteDraft, RouteStore } from "./route-log";
-import type { SessionForm, SessionStore } from "./session";
+import { sessionRecords, type SessionForm, type SessionStore } from "./session";
 import { replaceKeepingFocus } from "./keep-focus";
 import { STORED_NEWER, type GymRouteList } from "./gym-routes";
 import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "firebase/firestore";
@@ -152,24 +152,24 @@ function planningView(): El[] {
 
 // The record part of Today: nothing while the plan loads or after a failed read. Today reads the plan record and the Catalog.
 function todayView(user: User): El[] {
-  const p = state.plan;
-  if (p === undefined || p === "failed") return [];
-  if (!hasTodayData(p)) return [renderNoToday()];
+  const gate = todayGate(state.plan);
+  if (gate.show === "nothing") return [];
+  if (gate.show === "no-data") return [renderNoToday()];
   const now = today();
   if (state.dayStore?.uid !== user.uid) state.dayStore = { uid: user.uid, store: dayStore(db, user.uid) };
-  state.today = showToday(state.today, { plan: p, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: state.dayStore.store, onDate: (d) => { state.trackDate = d; } });
+  state.today = showToday(state.today, { plan: gate.plan, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: state.dayStore.store, onDate: (d) => { state.trackDate = d; } });
   return state.today.kids;
 }
 
 // The record part of Session: nothing while the plan record or the Basecamp record loads. A failed or missing record gives no
 // default focus, or no Location chip: the form still works (concept/04-track/session.md, States).
 function sessionView(user: User): El[] {
-  const p = state.plan, b = state.record;
-  if (p === undefined || b === undefined) return [];
+  const records = sessionRecords(state.plan, state.record);
+  if (!records) return [];
   const stores = userStores(user);
   const now = today();
   state.session = showSession(state.session, {
-    plan: p === "failed" ? null : p, basecamp: b === "failed" ? null : b, gyms: gymList as Gym[], date: state.trackDate ?? now, now,
+    plan: records.plan, basecamp: records.basecamp, gyms: gymList as Gym[], date: state.trackDate ?? now, now,
     store: stores.store, drafts: stores.drafts,
     routes: stores.routes, routeDrafts: stores.routeDrafts, onDate: (d) => { state.trackDate = d; },
   });
@@ -201,11 +201,11 @@ function trainingNotesView(user: User): El[] {
 // Measure: the test values of the Track date. It reads the program of the plan record and the Catalog: nothing while the plan loads or
 // after a failed read; a plan without a Program shows the line of Program.
 function measureView(user: User): El[] {
-  const p = state.plan;
-  if (p === undefined || p === "failed") return [];
-  if (p === null || !p.program) return [renderNoProgram()];
+  const gate = measureGate(state.plan);
+  if (gate.show === "nothing") return [];
+  if (gate.show === "no-program") return [renderNoProgram()];
   const now = today();
-  state.measure = showMeasure(state.measure, { program: p.program, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: userStores(user).measures, drafts: userStores(user).measureDrafts, onDate: (d) => { state.trackDate = d; } });
+  state.measure = showMeasure(state.measure, { program: gate.program, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: userStores(user).measures, drafts: userStores(user).measureDrafts, onDate: (d) => { state.trackDate = d; } });
   return state.measure.kids;
 }
 

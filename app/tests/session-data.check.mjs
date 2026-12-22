@@ -149,5 +149,50 @@ test("S24", "the summary of an earlier date holds every field that is not empty,
   eq(S.sessionSummary({ ...g, gym: "nl-gym-zz" }, "past", names), "nl-gym-zz", "a gym that the list lacks shows its slug");
   eq(S.sessionSummary({ ...g, location: null, gym: null }, "past", names), "", "nothing to show");
 });
+test("S15", "baseLocation is the base location when it has climbing, else none; no Basecamp gives none", () => {
+  eq(S.baseLocation(basecamp)?.id, "location-a", "base");
+  const noClimb = structuredClone(basecamp);
+  noClimb.setup.base_location_id = "location-b";
+  eq(S.baseLocation(noClimb), null, "the base location has no climbing");
+  eq([S.baseLocation(null), S.baseLocation(undefined)], [null, null], "no record");
+  eq(S.defaultForm("2026-12-22", real, noClimb).location, null, "the default form has no chip then");
+});
+test("S15", "pressLocation gives the location and its gym, or null when it has none; onLocationChip is true for a location with climbing only", () => {
+  eq(S.pressLocation(basecamp, "location-a"), { location: "location-a", gym: "nl-gym-a-city-a" }, "location with a gym");
+  const two = structuredClone(basecamp);
+  two.setup.locations.push({ id: "location-c", name: "Location C", activities: ["climbing"], equipment: [] });
+  eq(S.pressLocation(two, "location-c"), { location: "location-c", gym: null }, "location without a gym");
+  eq([S.onLocationChip(basecamp, "location-a"), S.onLocationChip(basecamp, "location-b"), S.onLocationChip(basecamp, null), S.onLocationChip(null, "location-a")], [true, false, false, false], "chips");
+});
+test("S15", "chooseGym: the empty choice with no chip pressed selects the base location and its gym; with a chip pressed it changes nothing", () => {
+  eq(S.chooseGym(basecamp, { location: null, gym: "be-gym-c-city-c" }, ""), { location: "location-a", gym: "nl-gym-a-city-a" }, "no chip: base");
+  eq(S.chooseGym(basecamp, { location: null, gym: null }, ""), { location: "location-a", gym: "nl-gym-a-city-a" }, "nothing chosen: base");
+  eq(S.chooseGym(basecamp, { location: "location-a", gym: "nl-gym-a-city-a" }, ""), { location: "location-a", gym: "nl-gym-a-city-a" }, "a chip: nothing changes");
+  eq(S.chooseGym(basecamp, { location: "location-b", gym: "x" }, ""), { location: "location-a", gym: "nl-gym-a-city-a" }, "a stored location without climbing is no chip");
+  eq(S.chooseGym(null, { location: null, gym: "x" }, ""), { location: null, gym: null }, "no Basecamp: none");
+  const noBase = structuredClone(basecamp);
+  noBase.setup.base_location_id = "location-b";
+  eq(S.chooseGym(noBase, { location: null, gym: "x" }, ""), { location: null, gym: null }, "the base location has no climbing: none");
+});
+test("S15", "chooseGym: a gym of a Basecamp location selects that location; another gym selects no location", () => {
+  eq(S.chooseGym(basecamp, { location: null, gym: null }, "nl-gym-a-city-a"), { location: "location-a", gym: "nl-gym-a-city-a" }, "the gym of a location");
+  eq(S.chooseGym(basecamp, { location: "location-a", gym: "nl-gym-a-city-a" }, "be-gym-c-city-c"), { location: null, gym: "be-gym-c-city-c" }, "another gym");
+  eq(S.chooseGym(null, { location: null, gym: null }, "be-gym-c-city-c"), { location: null, gym: "be-gym-c-city-c" }, "no Basecamp");
+});
+test("S15", "gymSelectValue is empty while a chip is pressed, else the gym; unknownGym gives the slug of a gym that the list lacks", () => {
+  eq(S.gymSelectValue(basecamp, { location: "location-a", gym: "nl-gym-a-city-a" }), "", "a chip is pressed");
+  eq(S.gymSelectValue(basecamp, { location: null, gym: "be-gym-c-city-c" }), "be-gym-c-city-c", "another gym");
+  eq(S.gymSelectValue(basecamp, { location: null, gym: null }), "", "nothing");
+  eq([S.unknownGym(gyms, "be-gym-c-city-c"), S.unknownGym(gyms, "nl-gym-zz"), S.unknownGym(gyms, null)], [null, "nl-gym-zz", null], "unknown gym");
+});
+test("S11", "sessionRecords waits for the plan and the Basecamp record; a failed record gives none and the form still works", () => {
+  eq(S.sessionRecords(undefined, null), null, "plan loads");
+  eq(S.sessionRecords(null, undefined), null, "Basecamp loads");
+  eq(S.sessionRecords(undefined, undefined), null, "both load");
+  eq(S.sessionRecords("failed", "failed"), { plan: null, basecamp: null }, "both failed");
+  eq(S.sessionRecords(null, null), { plan: null, basecamp: null }, "both missing");
+  const r = S.sessionRecords(real, basecamp);
+  eq([r.plan === real, r.basecamp === basecamp], [true, true], "the records themselves");
+});
 console.error = origError;
 process.exit(failed ? 1 : 0);

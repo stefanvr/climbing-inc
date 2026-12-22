@@ -9,7 +9,8 @@ import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Plan } from "./plan";
 import { addChoices, plannedWork, type AddChoice, type AddChoices, type TodayPlan } from "./today";
 import {
-  UNIT_NAME, UNIT_SHORT, activityKey, addedKey, addedRow, describeSaveError, emptyItem, fieldsFor, mergeLog, newAddedItem, parseValue, plannedValue, setTick, setValue,
+  NOT_SAVED, UNIT_NAME, UNIT_SHORT, addedRow, clearsNotSaved, describeSaveError, emptyItem, fieldsFor, mergeLog, needsCommit, newAddedItem, notSavedFields, parseValue, partOfKey,
+  plannedValue, setTick, setValue, showsSessionLink, storedValue, valueText,
   type DayStore, type FieldSpec, type ItemChange, type LogRow, type StoredDay, type StoredItem,
 } from "./today-log";
 
@@ -70,7 +71,7 @@ export function renderToday(o: TodayOptions): El[] {
   };
   type Part = ReturnType<typeof part>;
   const activity = part("Activity", null, "Add activity"), habits = part("Habits", "No habits.", "Add habit"), micro = part("Micro exercises", "No micro exercises.", "Add micro exercise");
-  const partOf = (key: string): Part => (key.startsWith("added:activity:") ? activity : key.startsWith("added:habit:") ? habits : micro);
+  const partOf = (key: string): Part => ({ activity, habits, micro })[partOfKey(key)];
   const fill = (p: Part, rows: El[]) => { p.list.replaceChildren(...rows); p.list.hidden = rows.length === 0; p.empty.hidden = rows.length > 0; };
   const setAlert = (text: string, forDate: string | null) => { alertBox.textContent = text; alertDate = text ? forDate : null; };
 
@@ -92,7 +93,7 @@ export function renderToday(o: TodayOptions): El[] {
     const dose = r.dose ? [el("span", { class: "t-dose" }, [r.dose])] : [];
     const li = el("li", r.key ? { "data-key": r.key } : {});
     // S19: the row of a climbing activity links to Session on the same date. The link is no part of the tick label.
-    const link = r.key === activityKey("climbing") || r.key === addedKey(activityKey("climbing")) ? [el("a", { href: "#session", class: "session-link" }, ["Session"])] : [];
+    const link = showsSessionLink(r.key) ? [el("a", { href: "#session", class: "session-link" }, ["Session"])] : [];
     if (mode === "plain" || !r.key) { li.append(item, ...dose, ...link); return li; }
     const key = r.key;
     const enabled = mode === "live";
@@ -146,17 +147,15 @@ export function renderToday(o: TodayOptions): El[] {
     };
     const msgId = `t-msg-${++counter}`;
     msg.id = msgId;
-    const textOf = (v: number | undefined) => (v === undefined ? "" : String(v));
-    const valueOf = (it: StoredItem, f: FieldSpec) => it.values.find((v) => v.unit === f.unit && v.rep === f.rep && v.side === f.side)?.value;
 
     const group = (g: FieldSpec["group"]): El => {
       const fs = specs.filter((f) => f.group === g);
       const cells = fs.map((f) => {
         const input = el("input", { type: "text", inputmode: "decimal", enterkeyhint: "done", autocomplete: "off", class: "val", "aria-label": f.name, "data-field": f.id }) as HTMLInputElement;
         input.disabled = !enabled;
-        const stored = valueOf(want, f);
+        const stored = storedValue(want, f);
         const planned = r.item ? null : plannedValue(r.doseRaw ?? undefined, f);
-        input.value = stored !== undefined ? textOf(stored) : planned !== null ? textOf(planned) : "";
+        input.value = stored !== undefined ? valueText(stored) : planned !== null ? valueText(planned) : "";
         if (stored === undefined && planned !== null) prefilled.add(f.id);
         committed.set(f.id, input.value);
         inputs.set(f.id, input);
@@ -180,7 +179,7 @@ export function renderToday(o: TodayOptions): El[] {
       for (const f of specs) {
         if (!prefilled.has(f.id)) continue;
         const p = parseValue(inputs.get(f.id)!.value, f.unit);
-        if (p.ok && p.value !== null && valueOf(want, f) === undefined) add.push({ unit: f.unit, rep: f.rep, side: f.side, value: p.value });
+        if (p.ok && p.value !== null && storedValue(want, f) === undefined) add.push({ unit: f.unit, rep: f.rep, side: f.side, value: p.value });
         prefilled.delete(f.id);
       }
       return add;
@@ -200,7 +199,7 @@ export function renderToday(o: TodayOptions): El[] {
         pending--; confirmed = result;
         if (alertDate === forDate) setAlert("", null);
         if (mine !== shown) return;
-        for (const f of specs) if (problems.get(f.id) === "Not saved" && inputs.get(f.id)!.value === textOf(valueOf(result, f))) problem(f.id, null);
+        for (const f of specs) if (clearsNotSaved(problems.get(f.id), inputs.get(f.id)!.value, result, f)) problem(f.id, null);
       }, (e) => {
         pending--;
         console.error("Saving the day failed:", e);
@@ -208,11 +207,8 @@ export function renderToday(o: TodayOptions): El[] {
         if (mine !== shown || pending > 0) return; // a later save of this item decides the state
         want = structuredClone(confirmed);
         box.checked = want.done;
-        for (const f of specs) {
-          const input = inputs.get(f.id)!;
-          const t = parseValue(input.value, f.unit);
-          if (t.ok && (t.value ?? undefined) !== valueOf(want, f) && !prefilled.has(f.id)) problem(f.id, "Not saved");
-        }
+        const texts = Object.fromEntries(specs.map((f) => [f.id, inputs.get(f.id)!.value]));
+        for (const id of notSavedFields(specs, texts, want, prefilled)) problem(id, NOT_SAVED);
       });
     };
     // F3: a value that the climber typed ticks the item when the field loses the focus. When the press that moved the focus
@@ -229,7 +225,7 @@ export function renderToday(o: TodayOptions): El[] {
       const input = inputs.get(f.id)!;
       // F6: a retry of a failed save is an action of the climber: Enter, or a changed text. Leaving the field is not.
       const commit = (retry: boolean) => {
-        if (input.value === committed.get(f.id) && !(retry && problems.get(f.id) === "Not saved")) return;
+        if (!needsCommit(input.value, committed.get(f.id), retry, problems.get(f.id))) return;
         const p = parseValue(input.value, f.unit);
         if (!p.ok) { problem(f.id, p.reason); return; }
         problem(f.id, null);

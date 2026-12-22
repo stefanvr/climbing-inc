@@ -109,6 +109,10 @@ export function byCreation(a: NoteRow, b: NoteRow): number {
   const x = noteNumber(a.id) ?? Infinity, y = noteNumber(b.id) ?? Infinity;
   return x !== y ? x - y : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
+// N4: the rows after a save: the saved row replaces the row of its id, or joins, and the order of creation holds.
+export const withNote = (rows: NoteRow[], row: NoteRow): NoteRow[] => [...rows.filter((r) => r.id !== row.id), row].sort(byCreation);
+// N6: a tag that the form holds and that the catalog lacks shows as one extra chip in Skills, pressed.
+export const extraTags = (tags: string[], order: string[]): string[] => tags.filter((t) => !order.includes(t));
 // N4: the cards of the date. Only notes of origin "app" show.
 export function readNotes(items: { id: string; data: unknown }[]): NoteRow[] {
   return items.map((i) => readNote(i.id, i.data)).filter((r): r is NoteRow => r !== null && r.origin === "app").sort(byCreation);
