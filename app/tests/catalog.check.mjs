@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34, C37 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
@@ -395,6 +395,27 @@ await check("C30", "the exercise filter sits between the ladders and the cards u
   await page.reload();
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
   if (JSON.stringify(await chips()) !== JSON.stringify(want("Warm-up"))) throw new Error("the state was kept after a reload");
+});
+
+await check("C37", "the exercise filter stays in view under the top bar while the climber scrolls down the cards, and a press still changes the type", async () => {
+  for (const width of [375, 1200]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 740 } });
+    const pg = await ctx.newPage();
+    await pg.goto(URL_ + "#fitness"); await pg.reload();
+    await pg.getByRole("heading", { level: 1 }).first().waitFor(T);
+    const geo = () => pg.evaluate(() => { const c = document.querySelector(".chips.types").getBoundingClientRect(); const n = document.querySelector("nav.top, header.top").getBoundingClientRect(); return { top: c.top, bottom: c.bottom, navBottom: n.bottom, h: innerHeight, sw: document.documentElement.scrollWidth - innerWidth, y: scrollY }; });
+    await pg.evaluate(() => { const l = document.querySelector(".ex-list"); for (let i = 0; i < 12; i++) l.append(l.firstElementChild.cloneNode(true)); });
+    await pg.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await pg.waitForTimeout(300);
+    const g = await geo();
+    if (g.y < 500) throw new Error(`${width}: page did not scroll (${g.y})`);
+    if (g.top < g.navBottom - 1 || g.bottom > g.h) throw new Error(`${width}: chips out of view ${JSON.stringify(g)}`);
+    if (g.top - g.navBottom > 24) throw new Error(`${width}: chips not under the top bar ${JSON.stringify(g)}`);
+    if (g.sw > 0) throw new Error(`${width}: horizontal scroll ${g.sw}`);
+    await pg.locator("#app .chips.types button.chip", { hasText: /^Core$/ }).click();
+    await pg.locator('#app .chips.types button.chip[aria-pressed="true"]').filter({ hasText: "Core" }).waitFor(T);
+    await ctx.close();
+  }
 });
 
 await check("C31", "every card shows the coaching note under Coaching note and the safety note under Safety note, in the style of Stop", async () => {

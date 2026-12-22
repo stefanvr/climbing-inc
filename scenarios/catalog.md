@@ -91,6 +91,12 @@ structure rules only.
   is pressed, the others are not, and only the cards of that type show. The
   state is not saved. One chip is always pressed, Warm-up is
   pressed first, and no chip shows all types. `locked`
+- **C37** Given Fitness with more cards than the screen holds. When the climber
+  scrolls down the cards, then the exercise filter (C30) stays in view, directly
+  under the top bar, and its chips keep working: the pressed chip shows the
+  current type, and a press changes the type without scrolling back. The chips
+  hide no card text above the top bar, and the page has no horizontal scroll at
+  375 px. The choice is still not saved (C30). `PROVISIONAL: wording`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
   "Safety note". The safety note has the style of Stop. Every card shows both

@@ -132,6 +132,8 @@ header.intro ul.howto { margin: 0; padding-left: 22px; }
 header.intro ul.howto li { margin: 0 0 4px; }
 /* Fitness filter, cards, notes, gaps, pictures (C29-C32). */
 .chips.types { margin: 0 0 16px; }
+/* C37: the exercise filter sticks under the floating top bar (125px high, 8px from the top; the chips keep 8px padding) while the cards scroll. */
+.chips.types { position: sticky; top: 125px; z-index: 4; background: var(--bg); padding: 8px 0; }
 .ex-list { min-width: 0; }
 .ex .gaps { margin: 12px 0 0; padding: 8px 12px; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); border-radius: 12px; }
 .ex .gaps .label { color: var(--warn); font-weight: 600; }
