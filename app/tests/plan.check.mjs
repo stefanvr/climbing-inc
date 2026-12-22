@@ -469,7 +469,7 @@ await check("V6", "with a dark system, Program uses the dark tokens", async () =
   await c.close();
 });
 
-await check("P23", 'Schedule shows the heading "Schedule" and one "Weekly routine" table (Day, Week A, Week B): seven rows Mon to Sun, a spanned cell fills both week columns, no "Rhythm" heading', async () => {
+await check("P23", 'Schedule shows the heading "Schedule" and one "Weekly routine" table (Day, Activity, Week A, Week B): seven rows Mon to Sun, a spanned cell fills both week columns, no "Rhythm" heading', async () => {
   for (const [page] of cases) {
     const p = page();
     await show(p, "#schedule");
@@ -478,10 +478,10 @@ await check("P23", 'Schedule shows the heading "Schedule" and one "Weekly routin
     const heads = await p.locator("#app > h2, #app > h3").allTextContents();
     if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
     const t = await tableAfter(p, "Weekly routine");
-    if (JSON.stringify(t.head) !== JSON.stringify(["Day", "Week A", "Week B"])) throw new Error(`head: ${t.head}`);
+    if (JSON.stringify(t.head) !== JSON.stringify(["Day", "Activity", "Week A", "Week B"])) throw new Error(`head: ${t.head}`);
     if (JSON.stringify(t.rows.map((r) => r[0])) !== JSON.stringify(DAYS.map(short))) throw new Error(`days: ${JSON.stringify(t.rows)}`);
     const tr = p.locator("#app > h2", { hasText: "Weekly routine" }).locator("xpath=following-sibling::div[1]/table/tbody/tr");
-    const widths = await tr.evaluateAll((rows) => rows.map((r) => [...r.children].reduce((n, c) => n + (c.tagName === "TD" ? Number(c.getAttribute("colspan") || 1) : 0), 0)));
+    const widths = await tr.evaluateAll((rows) => rows.map((r) => [...r.children].reduce((n, c) => n + (c.tagName === "TD" && c !== r.children[1] ? Number(c.getAttribute("colspan") || 1) : 0), 0)));
     if (widths.some((w) => w !== 2)) throw new Error(`a row does not fill two week columns: ${widths}`);
     const spans = await tr.locator("td[colspan]").evaluateAll((tds) => tds.map((d) => d.getAttribute("colspan")));
     if (!spans.length || spans.some((x) => x !== "2")) throw new Error(`colspan: ${spans}`);

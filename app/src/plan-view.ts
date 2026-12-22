@@ -108,9 +108,10 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
   return [
     el("h2", {}, ["Weekly routine"]),
     el("div", { class: "scroll" }, [el("table", {}, [
-      el("thead", {}, [el("tr", {}, ["Day", "Week A", "Week B"].map((h) => el("th", {}, [h])))]),
+      el("thead", {}, [el("tr", {}, ["Day", "Activity", "Week A", "Week B"].map((h) => el("th", {}, [h])))]),
       el("tbody", {}, routineRows(sc).map((r) => el("tr", {}, [
         el("th", {}, [r.day]),
+        el("td", {}, [r.activity]),
         ...r.cells.map((c) => el("td", c.span === 2 ? { colspan: "2" } : {}, [c.text])),
       ]))),
     ])]),

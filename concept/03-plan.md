@@ -102,8 +102,9 @@ Program never reads Schedule. Schedule never reads Planning.
     text that is not empty and that the view shows as it is, and no dose.
   - A rhythm with only week A runs every week.
   - A rhythm holds no additions, no intensity and no dose.
-- The view shows the rhythms inside the weekly routine table, one column for
-  week A and one for week B. A rhythm with week A only fills both columns.
+- The view shows the rhythms inside the weekly routine table: the columns Day,
+  Activity, Week A and Week B. Activity shows the kind. The week columns show
+  the focus only. A rhythm with week A only fills both week columns.
 - Side quest days: for each side quest of Program, the weekdays of its micro
   exercises. A side quest of Program without days has no entry. The view shows
   every side quest of Program, with its habits from Program and its days.

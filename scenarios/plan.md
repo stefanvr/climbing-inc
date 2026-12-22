@@ -99,19 +99,20 @@ is the field `schedule` of the plan record. Each table shows no dose.
 
 - **P23** Given the weekly routine and the rhythms. When Schedule shows, then
   the view has the heading "Schedule" and the sub-heading "Weekly routine"
-  with one table. The columns are Day, Week A and Week B. The table has one
-  row per weekday, Monday to Sunday, with the short day (Mon to Sun). A cell
-  shows the activity and the focus of the session on that weekday in that
-  week, such as "Climbing: Endurance". A climbing focus shows with a capital
-  letter; a fitness focus shows as it is. When the rhythm of the activity has
-  week A only, one cell spans Week A and Week B, such as "Fitness: <focus>".
-  A weekday that the routine marks as test, or that has no
-  activity, shows "Test" or "No activity" in one cell across both columns. A
-  weekday that the routine marks with climbing or fitness, without a session
-  in that week, shows "<Activity>: –", such as "Climbing: –". When the
-  routine marks a weekday with an activity type that has no rhythm, one cell
-  across both columns shows "<Activity>: –". The table shows no rope, no
-  title, no addition, no intensity and no dose. `locked`
+  with one table. The columns are Day, Activity, Week A and Week B. The table
+  has one row per weekday, Monday to Sunday, with the short day (Mon to Sun).
+  The Activity cell shows the activity kind: "Climbing", "Fitness" or "Test",
+  or "No activity" for a weekday without activity. The Week A and Week B
+  cells show the focus of the session on that weekday in that week, without
+  the activity. A climbing focus shows with a capital letter; a fitness focus
+  shows as it is. When the rhythm of the activity has week A only, one cell
+  spans Week A and Week B and shows the focus. A weekday without a session in
+  that week shows "–". When the routine marks a weekday with an activity type
+  that has no rhythm, one cell across both week columns shows "–". For a
+  weekday that the routine marks as test, or that has no activity, one empty
+  cell spans Week A and Week B. `PROVISIONAL: the empty week cell of a test
+  day or a day without activity is a director default.` The table shows no
+  rope, no title, no addition, no intensity and no dose. `locked`
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
   columns Side quest, Habits and Micro exercise days. It has one row per side

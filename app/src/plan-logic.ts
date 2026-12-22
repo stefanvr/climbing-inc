@@ -90,24 +90,24 @@ export function dayList(days: Weekday[]): string {
   return out.join(", ");
 }
 
-// P23: the rows of the weekly routine table. Each row has the short day and one or two cells.
+// P23: the rows of the weekly routine table. Each row has the short day, the activity and one or two week cells.
 // A cell with `span` 2 fills the columns Week A and Week B.
 export interface RoutineCell { text: string; span: 1 | 2 }
-export interface RoutineRow { day: string; cells: RoutineCell[] }
+export interface RoutineRow { day: string; activity: string; cells: RoutineCell[] }
 export function routineRows(sc: Schedule): RoutineRow[] {
   return WEEKDAYS.map((d) => {
     const kind = sc.weekly_routine[d];
     const day = shortDay(d);
-    if (!kind || kind === "test") return { day, cells: [{ text: kind ? KIND_LABEL[kind] : "No activity", span: 2 }] };
-    const label = KIND_LABEL[kind];
+    if (!kind || kind === "test") return { day, activity: kind ? KIND_LABEL[kind] : "No activity", cells: [{ text: "", span: 2 }] };
+    const activity = KIND_LABEL[kind];
     const rhythm = sc.rhythms.find((r) => r.activity_type === kind);
-    if (!rhythm) return { day, cells: [{ text: `${label}: –`, span: 2 }] };
+    if (!rhythm) return { day, activity, cells: [{ text: "–", span: 2 }] };
     const text = (week: string) => {
       const focus = rhythm.weeks.find((w) => w.week === week)?.sessions[d]?.focus;
-      return `${label}: ${focus ? (kind === "climbing" ? cap(focus) : focus) : "–"}`;
+      return focus ? (kind === "climbing" ? cap(focus) : focus) : "–";
     };
     const hasB = rhythm.weeks.some((w) => w.week === "B");
-    return { day, cells: hasB ? [{ text: text("A"), span: 1 }, { text: text("B"), span: 1 }] : [{ text: text("A"), span: 2 }] };
+    return { day, activity, cells: hasB ? [{ text: text("A"), span: 1 }, { text: text("B"), span: 1 }] : [{ text: text("A"), span: 2 }] };
   });
 }
 
