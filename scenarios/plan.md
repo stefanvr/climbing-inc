@@ -219,8 +219,7 @@ P33 to P38 also run on a fixture page without sign-in
   neither. A week with notes and no other row has the notes and no table.
   Example: in a week with a start on Mon, a note on Wed and a skip on Sat, the
   notes block shows the Wed note and the rows run Mon start, Sat skip.
-  `PROVISIONAL: the order of several notes is the date order of their "from"
-  dates, as before.` `locked`
+  `locked`
 - **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
