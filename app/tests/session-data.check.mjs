@@ -129,6 +129,12 @@ test("S13", "two forms are the same when their values are the same, and a note d
   eq(S.sameForm(a, { ...a, additions: ["lead"] }), false, "additions");
 });
 const names = { location: (id) => (id === "location-a" ? "Location A" : null), gym: (slug) => gyms.find((g) => g.slug === slug)?.name ?? null };
+test("S22", "the section starts open on the current date and on a later date, and closed only on an earlier date; the summary kind follows the same line", () => {
+  eq(S.sectionStartsOpen("2026-12-22", "2026-12-22"), true, "current date");
+  eq(S.sectionStartsOpen("2026-12-23", "2026-12-22"), true, "later date");
+  eq(S.sectionStartsOpen("2026-12-21", "2026-12-22"), false, "earlier date");
+  eq([S.summaryKind("2026-12-22", "2026-12-22"), S.summaryKind("2026-12-23", "2026-12-22"), S.summaryKind("2026-12-21", "2026-12-22")], ["today", "today", "past"], "kind");
+});
 test("S23", "the summary of the current date holds focus, intensity, feel and lead confidence, with labels, and leaves out the empty ones", () => {
   const f = { ...S.defaultForm("2026-12-22", real, basecamp), intensity: "easy", feel: 4, lead: 3, note: "Felt light", additions: ["lead"] };
   eq(S.sessionSummary(f, "today", names), "Focus technique \u00b7 Intensity easy \u00b7 Feel 4 \u00b7 Lead confidence 3", "four fields");

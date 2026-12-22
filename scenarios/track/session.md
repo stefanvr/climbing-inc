@@ -104,11 +104,12 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
   <n> of 5000 characters." at the note and in the status line next to "Save", and "Save" stores nothing. A note of 5000 characters
   saves.
 
-- **S22** Given Session on a date that is not later than the current date. Then the
+- **S22** Given Session on a date that the form shows on. Then the
   form of the climbing session is a collapsible section with the title "Climbing
   session" in a summary line, and its fields inside. A press on the summary line,
   or Space or Enter on it, opens and closes the section. On the current date the
-  section starts open. On an earlier date it starts closed. The state of a date
+  section starts open. On a later date it starts open too (S12: a later date shows
+  no form, so only the rule holds there). Only an earlier date starts closed. The state of a date
   stays while the climber steps to other dates and back. The routes below stay outside the
   section and show in both states (R24).
   `PROVISIONAL: wording; the state of a date is kept while the view lives.`

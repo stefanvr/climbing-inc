@@ -72,8 +72,8 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
 - The form is a collapsible section. Its summary line holds the title "Climbing
   session"; the fields are inside. A press on the summary line opens and closes
   the section. The Routes below stay outside it.
-- On the current date the section starts open. On an earlier date it starts
-  closed. The state of a date stays while the view lives. `PROVISIONAL: wording; the state of a date is kept while the view lives.`
+- On the current date and on a later date the section starts open. Only an
+  earlier date starts closed (a later date shows no form, S12). The state of a date stays while the view lives. `PROVISIONAL: wording; the state of a date is kept while the view lives.`
 - On the current date, a closed section shows a short summary after the title:
   the focus, the intensity, the feel and the lead confidence, each with its label.
 - On an earlier date, a closed section shows every field that is not empty:

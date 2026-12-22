@@ -9,7 +9,7 @@ import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Plan } from "./plan";
 import {
   ADDITIONS, FOCI, INTENSITIES, LEVELS, SYMPTOMS, climbingLocations, defaultForm, gymGroups, locationOfGym, noteProblem, readSession, sameForm,
-  sessionSummary, toStored, type SessionForm, type SessionStore,
+  sectionStartsOpen, sessionSummary, summaryKind, toStored, type SessionForm, type SessionStore,
 } from "./session";
 import { describeSaveError } from "./today-log";
 import { READ_FAILED as ROUTES_READ_FAILED, type RouteDraft, type RouteStore } from "./route-log";
@@ -55,7 +55,7 @@ export function renderSession(o: SessionOptions): El[] {
   const alertBox = el("div", { class: "alert s-alert", role: "alert" });
   const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
   const body = el("div", { class: "s-body" });
-  // S22: the state of the section by date. PROVISIONAL: the state of a date is kept while the view lives. Not set: open on the current date, closed before it.
+  // S22: the state of the section by date. PROVISIONAL: the state of a date is kept while the view lives. Not set: closed on an earlier date, open otherwise.
   const foldOpen = new Map<string, boolean>();
   // A failed read of the session or of the routes stands in the alert at the top, one message for each; an empty alert shows them
   // again, so that a save does not hide a failed read (R16).
@@ -99,7 +99,7 @@ export function renderSession(o: SessionOptions): El[] {
     // S23, S24: the summary line of the closed section. The domain gives the text; the form is what the climber means.
     const sumEl = el("span", { class: "fold-sum", id: "s-summary" });
     const names = { location: (id: string) => locations.find((l) => l.id === id)?.name ?? null, gym: (slug: string) => o.gyms.find((g) => g.slug === slug)?.name ?? null };
-    const summarise = () => { sumEl.textContent = sessionSummary(cur, forDate === o.now ? "today" : "past", names); };
+    const summarise = () => { sumEl.textContent = sessionSummary(cur, summaryKind(forDate, o.now), names); };
     const status = el("p", { id: "s-status", role: "status" });
     const noteMsg = el("p", { class: "err", id: "s-notemsg" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; };
@@ -255,7 +255,7 @@ export function renderSession(o: SessionOptions): El[] {
     unsaved.textContent = enabled && !sameForm(cur, saved) ? UNSAVED : "";
     summarise();
     const card = el("details", { class: "fold-card s-fold" }, [el("summary", {}, ["Climbing session", sumEl]), form]) as HTMLDetailsElement;
-    card.open = foldOpen.get(forDate) ?? forDate === o.now;
+    card.open = foldOpen.get(forDate) ?? sectionStartsOpen(forDate, o.now);
     card.addEventListener("toggle", () => { foldOpen.set(forDate, card.open); });
     return card;
   }
