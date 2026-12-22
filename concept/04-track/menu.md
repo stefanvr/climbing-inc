@@ -86,7 +86,7 @@ alone is not a gym route: it means a logged climb.
   gym routes and a phone shows few: the filters take two lines, and the first
   gym routes show on the first screen. The kind (Ropes, Boulders) is two
   chips. The wall and the maximum grade are two select fields side by side,
-  the wall first. The wall has the choice "All". Every wall name of IVY fits
+  the wall first. The wall has the choice "All". Every wall name of a gym fits
   at 375 px and at 320 px.
 - Without a list the import control stands on top and open. With a list it
   stands below the list and starts closed.

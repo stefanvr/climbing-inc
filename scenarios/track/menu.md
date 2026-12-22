@@ -74,7 +74,7 @@
   it, one wall at a time; a tap on the pressed chip releases it. `PROVISIONAL:
   the wall chips behave like the Wall chips of the route log.` The wall chips
   wrap to more lines. At 375 px and at 320 px the filters do not overflow and
-  the longest wall names of IVY ("Instructiewand", "Bouldering Wall") fit. With
+  the longest wall names of the list fit. `PROVISIONAL: wording` With
   the real list at 375 x 740 px, below the bar, at least two gym routes show
   without a scroll. When the climber chooses Ropes or Boulders, a wall, or a
   maximum grade, then the list shows the gym routes that fit all three. The
