@@ -59,7 +59,7 @@ structure rules only.
 - **M14** Given an earlier date. Then Measure shows the form. Given a date later than the current date. Then
   Measure shows the date bar and the line "A measure can be logged on its date or later.", no form and
   no history, and reads and stores nothing. `locked` Measure does not
-  enforce the re-test day of the cycle. `locked`
+  enforce the test day of the cycle. `PROVISIONAL: wording`
 - **M15** Given the Track date changed in another view. Then Measure shows the form and the measure of the same
   date, and a step of the date bar in Measure shows the same date in Today, Session and Training.
 

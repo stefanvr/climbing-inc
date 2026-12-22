@@ -139,7 +139,7 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
 - **S19** Given Today on a date with a climbing activity. Then its row has the link
   "Session", outside the label of the tick. When the climber follows the link,
   then Session shows the same date, also when the climber had stepped to it
-  before. A row of fitness, a re-test and "No activity" have no link.
+  before. A row of fitness, a test and "No activity" have no link. `PROVISIONAL: wording`
 - **S20** Given the Track date. When the climber steps to a date on Today and opens
   Session, then Session shows that date; a step on Session shows the same date on
   Today. The date stays when the climber moves between Today, Menu and Session.

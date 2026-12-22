@@ -10,7 +10,7 @@ import { activityKey, addedKey } from "./today-log";
 export interface TodayRow { title: string; dose: string | null; sideQuest: string | null; key: string; exercise: string; doseRaw: Dose | null }
 export interface TodayModel {
   date: string;
-  // label: "Climbing", "Fitness", "Re-test" or "No activity"; focus: the focus of the rhythm, or null;
+  // label: "Climbing", "Fitness", "Test" or "No activity"; focus: the focus of the rhythm, or null;
   // key: the item key of the activity, null for "No activity" (it has no tick).
   activity: { label: string; focus: string | null; key: string | null };
   habits: TodayRow[];
@@ -56,12 +56,12 @@ export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string):
   const dose = (d: { dose?: Dose }, id: string) => (d.dose ? doseText(d.dose, ex.get(id)) : null);
   const row = (key: string, id: string, a: { dose?: Dose }, sideQuest: string | null): TodayRow => ({ title: exTitle(id), dose: dose(a, id), sideQuest, key, exercise: id, doseRaw: a.dose ?? null });
 
-  // A re-test date is a date with a test entry of Planning, the baseline included. A skip date is no test day.
+  // A test date is a date with a test entry of Planning, the baseline included. A skip date is no test day.
   const retest = planning.entries.some((e) => e.kind === "test" && e.from === date);
   const kind = schedule.weekly_routine[weekday];
-  const activity = retest ? { label: "Re-test", focus: null, key: activityKey("retest") }
+  const activity = retest ? { label: "Test", focus: null, key: activityKey("retest") }
     : kind === "climbing" || kind === "fitness" ? { label: KIND_LABEL[kind], focus: focusOf(schedule.rhythms.find((r) => r.activity_type === kind), date), key: activityKey(kind) }
-    : { label: "No activity", focus: null, key: null }; // no activity, or a test day that is not a re-test date
+    : { label: "No activity", focus: null, key: null }; // no activity, or a test day that is not a test date
 
   const active = activeItems(planning.activations, date);
   const habits: TodayRow[] = [];
@@ -80,7 +80,7 @@ export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string):
     const order = (id: string) => { const i = steps.indexOf(id); return i < 0 ? steps.length : i; };
     ids.sort((a, b) => order(a) - order(b)); // the sort is stable: ids that the set lacks keep their order
     for (const id of ids) {
-      if (retest && id === schedule.cycle.retest_replaces) continue; // the re-test replaces this exercise
+      if (retest && id === schedule.cycle.retest_replaces) continue; // the test replaces this exercise
       micro.push(row(exerciseKey(q.side_quest, id), id, active.get(exerciseKey(q.side_quest, id))!, setTitle(q.side_quest)));
     }
   }

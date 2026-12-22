@@ -82,7 +82,7 @@ const WANT = {
   "2026-12-22": [["Activity", [["Climbing", "Technique", null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [], "No micro exercises."]],
   "2026-12-25": [["Activity", [["No activity", null, null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Exercise B", "Set A", "3 reps"]], null]],
   "2027-01-06": [["Activity", [["Fitness", "Focus A", null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Exercise E", "Set C", null], ["Exercise F", "Set C", null], ["Exercise A", "Set B", "3 reps"]], null]],
-  "2027-01-29": [["Activity", [["Re-test", null, null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Exercise E", "Set C", null], ["Exercise F", "Set C", null], ["Exercise J", "Set D", null]], null]],
+  "2027-01-29": [["Activity", [["Test", null, null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Exercise E", "Set C", null], ["Exercise F", "Set C", null], ["Exercise J", "Set D", null]], null]],
 };
 
 await check("T1", "Today has the heading, the date bar and the parts Activity, Habits and Micro exercises on the current date; no placeholder", async () => {

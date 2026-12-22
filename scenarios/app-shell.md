@@ -48,3 +48,5 @@ A new deployed version reaches an open app. A new version never replaces the ope
 - **A36** Given a production build. Then the build holds no test sign-in hook, and the page offers only Sign in with Google. (`app/tests/deploy.check.mjs`, `app/tests/demo-env.check.mjs`)
 
 - **A37** Given the repository. Then no live spec, scenario, README, source, script or test names an earlier version of the product ("v1", "v2", "the old app", "the proof of concept", "the earlier version"), except the decision log and the import area (`concept/05-import.md`, `scenarios/import.md` and the import script and its check). No live file names a file that does not exist: `concept/style-guide.html`, `scenarios/v1-analyse.md` or `concept/00-training-inc.md`. The concept file is `concept/00-climbing-inc.md`. (`app/tests/traces-data.check.mjs`)
+
+- **A38** Given the repository. Then no live spec, scenario, glossary term, source label or data text says "re-test" or "retest": the climber says "test". Code names stay (the fields `retest_*`, the key `activity:retest`, a name in backticks, a variable in source code). The decision log and the import area are excepted. `PROVISIONAL: wording`

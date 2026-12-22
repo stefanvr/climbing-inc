@@ -14,7 +14,7 @@ the first slice. The stopwatch comes later. The current step is part of Plan (Fi
 - The climber logs a measure on the current date and on an earlier date. On a later date
   Measure shows no form, no history, no read and no save, and one line: "A measure can be
   logged on its date or later." `locked`
-- The plan's cycle sets the re-test day. Measure does not enforce it: the climber can
+- The plan's cycle sets the test day. Measure does not enforce it: the climber can
   measure on any earlier date. `locked`
 - Measure needs a network (`index.md`, Common log rules). A failed save shows the same
   messages as Today, Session, Routes and Training, and writes nothing later.

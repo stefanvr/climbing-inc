@@ -29,11 +29,11 @@ exercises. Each part has a heading.
   with a capital, as Schedule does; fitness shows its focus text as it is.
 - The row of a climbing activity has the link "Session" after the tick row. It
   opens Session on the same date (`session.md`). It is no part of the tick
-  label. Only the climbing activity has it: not fitness and not a re-test.
+  label. Only the climbing activity has it: not fitness and not a test.
 - A weekday without activity says "No activity". A Friday that holds the kind
-  test says "No activity" too, unless the date is a re-test date. A re-test
-  date says "Re-test" as its activity.
-- A re-test date is a date with a `test` entry of Planning, the baseline
+  test says "No activity" too, unless the date is a test date. A test
+  date says "Test" as its activity.
+- A test date is a date with a `test` entry of Planning, the baseline
   included (`../03-plan.md`, Notes, tests and skips). A skip date is no test
   day.
 - Habits: one row for each habit that is active on the date, in the order of
@@ -45,14 +45,14 @@ exercises. Each part has a heading.
   that date. Two active micro exercises of one side quest are two rows. The
   order is the order of Program for the side quests and the order of the set
   for the steps. There is no pick list and no preselection.
-- On a re-test date the exercise that the cycle of Schedule replaces has no
-  micro exercise row, because the re-test replaces it.
+- On a test date the exercise that the cycle of Schedule replaces has no
+  micro exercise row, because the test replaces it.
 - The dose is the dose of the newest start or dose change on or before the
   date, shown as Planning shows it: "3 reps", "1 × 30 s", and for an
   exercise with an edge and a weight "3 reps, 20 mm edge, 10 kg per hand" when
   the plan fills the edge and the weight. An item without a dose shows none.
 - A part without a row says "No habits." or "No micro exercises.".
-- Planning notes, tests and skips do not show on Today. The re-test shows only as the
+- Planning notes, tests and skips do not show on Today. The test shows only as the
   activity.
 - Today shows no rope, no session additions, no intensity and no week pick. It
   has no stopwatch and no notes.
@@ -63,7 +63,7 @@ The log has the same rows as the plan. A date up to and including the current
 date has the log; a later date has none.
 
 - Each row has a tick, named after its row. The rows "No activity" have no tick.
-  The row "Re-test" has a tick.
+  The row "Test" has a tick.
 - Each active micro exercise has its own row, with its own tick and its own
   fields. There is no pick list and no preselection.
 - A value ticks its item. Unticking keeps the values. Emptying a field keeps
@@ -139,7 +139,7 @@ that the climber adds again is a second round of it.
   The climber presses one item, and the choice closes. The focus stays on the
   button. `PROVISIONAL: the choice is a list of buttons under its add button.`
 - "Add activity" lists "Climbing" and "Fitness", except the type that the date
-  plans. A date with no activity and a re-test date plan neither type.
+  plans. A date with no activity and a test date plan neither type.
 - "Add habit" lists each habit of Program by the title of its exercise, in the
   order of Program. The weekday and the activation do not limit the list. The
   list also offers the habits that the date plans.

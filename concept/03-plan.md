@@ -87,7 +87,7 @@ Program never reads Schedule. Schedule never reads Planning.
 - Schedule is the field `schedule` of the plan record. It is read-only in the
   app, like the rest of the plan. The security rules stay as they are.
 - Weekly routine: each weekday, Monday to Sunday, has no activity or one
-  activity kind: climbing, fitness or test. Test is the re-test. The routine
+  activity kind: climbing, fitness or test. Test is the periodic test of the cycle. The routine
   holds the kind only: no rope, no title and no dose. The view shows "No
   activity" for a weekday without activity.
 - Rhythm: one rhythm for each activity type, climbing and fitness. A rhythm
@@ -106,7 +106,7 @@ Program never reads Schedule. Schedule never reads Planning.
   exercises. A side quest of Program without days has no entry. The view shows
   every side quest of Program, with its habits from Program and its days.
   Schedule holds no dose.
-- Cycle: the interval in weeks, the weekday, the exercise that the re-test
+- Cycle: the interval in weeks, the weekday, the exercise that the test
   replaces, and the review. The weekday is a weekday that the weekly routine
   marks as test. The exercise is an exercise of the Catalog.
 - Schedule owns the when. A Strategy rule that names a time stays text; the
