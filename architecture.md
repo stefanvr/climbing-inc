@@ -98,15 +98,8 @@ slice later. Each item is `open`. Lines are from the working tree at commit
    - `catalog-view.ts:50-53` level sort in `renderTraining`. The Fitness card
      order and the type filter are in the domain: `ladderOrder` and
      `exercisesOfType` in `catalog.ts`.
-   - `today-view.ts:95` Session link for climbing only; `:203`, `:214` and
-     `:232` the rule when a "Not saved" problem clears or retries.
-   - `session-view.ts:88` and `:176` an empty location chip selects the base
-     location and its gym.
 2. Scenario IDs proven at two layers (the same assertion in a `-data` check
    and in a view or full check). Guide rule: the lowest truthful layer.
-   - S4, S7, S14, S15, S16, S19
-   - T2, T6, T18, T19, T20, T22, T24, T35, T37, T38, T39, T41, T43
-   - N3, N6, N8, N14
    - Scenario rules V5 (no horizontal scroll at 375 px) and V6 (dark tokens)
      run in six checks: `basecamp`, `catalog`, `gym-routes-view`,
      `measure-view`, `plan` and `planning-view`.
