@@ -172,7 +172,7 @@ await check("AN18", "the tiles show 3 to a row on a wide page and 2 to a row at 
   await narrow.context.close();
 });
 for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
-  await check("AN19", `at ${width} px, ${scheme}: no horizontal scroll of the page, the chart and the table scroll in their boxes, the dark tokens in dark, the button is at least 32 px high`, async () => {
+  await check("AN19", `at ${width} px, ${scheme}: no horizontal scroll of the page, nothing is wider than the chart or the table box and neither scrolls, the dark tokens in dark, the button is at least 32 px high`, async () => {
     const { p, context } = await view({ width, scheme });
     await state(p, "ready");
     eq(await overflow(p), 0, "overflow");
@@ -183,6 +183,19 @@ for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
     const fills = await p.evaluate(() => [...document.querySelectorAll(".chart rect")].map((r) => getComputedStyle(r).fill));
     eq(fills.every((f) => f && f !== "none" && f !== "rgb(0, 0, 0)"), true, "bars have a token fill");
     eq(await p.evaluate(() => Math.round(document.querySelector(".legend button").getBoundingClientRect().height) >= 32), true, "button height");
+    // The fit (AN19): nothing is wider than its box, neither box scrolls, the drawing has the width of its box at scale 1 (the text keeps its size), and the eight columns stay.
+    const fit = await p.evaluate(() => {
+      const bad = [];
+      for (const box of document.querySelectorAll(".chart, .scroll")) {
+        const b = box.getBoundingClientRect();
+        if (box.scrollWidth > box.clientWidth) bad.push(`${box.className} scrolls ${box.scrollWidth} > ${box.clientWidth}`);
+        for (const e of box.querySelectorAll("*")) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.right > b.right + 0.5) bad.push(`${e.tagName}.${e.textContent.slice(0, 8)} right ${Math.round(r.right)} > ${Math.round(b.right)}`); }
+      }
+      const svg = document.querySelector(".chart svg"), ctm = svg.getScreenCTM();
+      const ch = document.querySelector(".chart"), cs = getComputedStyle(ch), inner = ch.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return { bad, scale: Math.round(ctm.a * 100) / 100, wide: Math.abs(svg.getBoundingClientRect().width - inner) < 1, cols: document.querySelectorAll("table.grades thead th").length };
+    });
+    eq(fit, { bad: [], scale: 1, wide: true, cols: 8 }, "fit");
     if (width === 375) await shot(p, `stats-${scheme}.png`);
     await context.close();
   });

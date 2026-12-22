@@ -32,11 +32,12 @@ const NAME: Record<Kind, string> = { os: "OS", fl: "FL", rp: "RP", att: "attempt
 const KEYS: [Kind, string][] = [["os", "OS"], ["fl", "FL"], ["rp", "RP"], ["att", "Attempt"]];
 
 // The pyramid of the style guide: one row for each grade, hardest on top; lead bars run left from the middle, top-rope bars run
-// right; each bar is stacked from the middle outward; the number after a bar counts its sends. One scale for both sides.
-function pyramid(rows: PyramidRow[]): SVGElement {
-  const W = 560, MID = 280, GAP = 24, ROW = 24, TOP = 22;
+// right; each bar is stacked from the middle outward; the number after a bar counts its sends. One scale for both sides. The drawing
+// is `W` px wide, the width of its box (AN19), so the text keeps its size and the bars take the width that is left.
+function pyramid(rows: PyramidRow[], W: number): SVGElement {
+  const MID = W / 2, GAP = 20, ROW = 24, TOP = 22;
   const widest = Math.max(1, ...rows.flatMap((r) => [r.lead, r.top]).map((b) => (b ? b.segments.reduce((a, s) => a + s.n, 0) : 0)));
-  const unit = Math.floor(((MID - GAP - 30) / widest) * 10) / 10; // 30 px keep the number after the bar
+  const unit = Math.max(1, Math.floor(((MID - GAP - 30) / widest) * 10) / 10); // 30 px keep the number after the bar
   const kids: SVGElement[] = [
     svg("text", { x: MID - GAP, y: 14, "text-anchor": "end", class: "mute" }, ["Lead"]),
     svg("text", { x: MID + GAP, y: 14, class: "mute" }, ["Top-rope"]),
@@ -63,7 +64,7 @@ function pyramid(rows: PyramidRow[]): SVGElement {
     side(row.lead, "lead");
     side(row.top, "top");
   });
-  return svg("svg", { viewBox: `0 0 ${W} ${TOP + rows.length * ROW}`, focusable: "false" }, kids);
+  return svg("svg", { viewBox: `0 0 ${W} ${TOP + rows.length * ROW}`, width: W, height: TOP + rows.length * ROW, focusable: "false" }, kids);
 }
 
 export function renderStats(o: StatsOptions): El[] {
@@ -78,6 +79,12 @@ export function renderStats(o: StatsOptions): El[] {
     const toggle = el("button", { type: "button", class: "ghost mini" });
     const chart = el("div", { class: "chart" });
     const tbody = el("tbody");
+    // The width that the drawing has: the box without its padding; a box that is not on the page yet gives the width of the style guide.
+    let drawnAt = 0;
+    const inner = () => {
+      const cs = getComputedStyle(chart), w = chart.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return w > 0 ? Math.floor(w) : 560;
+    };
     const draw = () => {
       const st = computeStats(routes, hide) as Stats;
       toggle.textContent = repeatsLabel(hide);
@@ -88,7 +95,8 @@ export function renderStats(o: StatsOptions): El[] {
       } else {
         chart.setAttribute("role", "img");
         chart.setAttribute("aria-label", "Ascents per grade and style: lead to the left, top-rope to the right. The table below holds the numbers.");
-        chart.replaceChildren(pyramid(pyramidRows(st.rows)));
+        drawnAt = inner();
+        chart.replaceChildren(pyramid(pyramidRows(st.rows), drawnAt));
       }
       tbody.replaceChildren(...st.rows.map((r) => el("tr", {}, [
         el("th", {}, [r.grade]), el("td", {}, [r.rope === "lead" ? "Lead" : "TR"]),
@@ -97,6 +105,8 @@ export function renderStats(o: StatsOptions): El[] {
     };
     toggle.addEventListener("click", () => { hide = !hide; draw(); });
     draw();
+    // A box that changes its width (a turned phone) gets a new drawing.
+    new ResizeObserver(() => { if (drawnAt && inner() !== drawnAt) draw(); }).observe(chart);
     const legend = el("ul", { class: "legend", "aria-label": "Legend" }, [
       ...KEYS.map(([k, text]) => el("li", {}, [el("i", { style: `background:var(${COLOUR[k]})` }), text])),
       el("li", { class: "legend-tool" }, [toggle]),

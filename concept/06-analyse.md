@@ -54,6 +54,11 @@ When y is 0, the two percent values show "–".
   a grade. The pyramid keeps the hardest grade on top. Sends is the number of sends of the row, and First the number of first sends.
   A row counts an attempt in Att. only. A route without a result has no row.
 
+### Fit to the phone
+
+- The chart and the table fit 375 px and 320 px with no sideways scroll. The chart is drawn as wide as its box, and its text keeps its
+  size. The table keeps all eight columns; a header cell breaks over lines when the space is short.
+
 ### Out of this step
 
 - Boulders do not count.
