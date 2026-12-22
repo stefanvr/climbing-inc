@@ -55,7 +55,7 @@ await test("M1", "the rows are the test values of Program in plan order; the tex
 await test("M2", "a ladder row offers the steps of the set of its side quest, in set order, with their titles", () => {
   const steps = (id) => ROWS.find((r) => r.id === id).steps.map((s) => s.id);
   eq(steps("test-a"), ["exercise-a", "exercise-b", "exercise-c", "exercise-d"], "test-a");
-  eq(steps("test-b"), cat.side_quest_sets.find((s) => s.id === "set-b").steps, "pull-up set");
+  eq(steps("test-b"), cat.side_quest_sets.find((s) => s.id === "set-b").steps, "set B");
   eq(steps("test-c"), cat.side_quest_sets.find((s) => s.id === "set-c").steps, "balance set");
   eq(ROWS[0].steps[0], { id: "exercise-a", title: "Exercise A" }, "a step has its title");
   eq(ROWS.filter((r) => r.kind === "own").map((r) => r.steps), [[], []], "an own measure has no step");
@@ -63,7 +63,7 @@ await test("M2", "a ladder row offers the steps of the set of its side quest, in
 await test("M3", "the unit and the sides of a ladder row come from the exercise of the chosen step; no step gives one field and no unit", () => {
   const [push, , slack] = ROWS;
   eq([M.unitFor(push, "exercise-a", cat), M.sidesFor(push, "exercise-a", cat)], ["reps", [null]], "test-a");
-  eq([M.unitFor(slack, "exercise-g", cat), M.sidesFor(slack, "exercise-g", cat)], ["seconds", ["left", "right"]], "slackline");
+  eq([M.unitFor(slack, "exercise-g", cat), M.sidesFor(slack, "exercise-g", cat)], ["seconds", ["left", "right"]], "sided step");
   eq([M.unitFor(slack, "exercise-h", cat), M.sidesFor(slack, "exercise-h", cat)], ["reps", [null]], "another step of the set");
   eq([M.unitFor(push, null, cat), M.sidesFor(push, null, cat)], [null, [null]], "no step");
 });
@@ -127,7 +127,7 @@ await test("M10", "an empty field keeps its stored result; an empty note keeps t
 await test("M11", "the form of a date that holds a measure shows its steps and values; a date without a measure gives the empty form", () => {
   const f = M.formOf({ ...BASE, note: "n" }, ROWS, cat);
   eq(f.rows["test-a"], { step: "exercise-a", values: { single: "7", left: "", right: "" } }, "test-a");
-  eq(f.rows["test-c"], { step: "exercise-g", values: { single: "", left: "3", right: "4" } }, "slackline");
+  eq(f.rows["test-c"], { step: "exercise-g", values: { single: "", left: "3", right: "4" } }, "sided step");
   eq(f.rows["test-e"], { step: null, values: { single: "70.5", left: "", right: "" } }, "test-e");
   eq(f.rows["test-d"].values, { single: "", left: "", right: "" }, "grip is empty");
   eq(f.note, "n", "note");

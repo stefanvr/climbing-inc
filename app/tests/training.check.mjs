@@ -141,7 +141,7 @@ await check("N19", "a second note, a change and a delete store what they show; a
   eq(await p.locator("#n-list article").count(), 1, "after a reload");
 });
 await check("N17", "the delete of a route in Session takes it out of the note that links it; a note with no route and no text goes", async () => {
-  await noteDoc(`${DAY}-app-3`).set({ id: `${DAY}-app-3`, date: DAY, text: "", tags: ["MOV-003"], routes: [`${DAY}-app-1`], created: "2026-12-17T10:03:00.000Z", skill: null, origin: "app", chips: [] });
+  await noteDoc(`${DAY}-app-3`).set({ id: `${DAY}-app-3`, date: DAY, text: "", tags: [SKILL.id], routes: [`${DAY}-app-1`], created: "2026-12-17T10:03:00.000Z", skill: null, origin: "app", chips: [] });
   await noteDoc(`${DAY}-app-4`).set({ id: `${DAY}-app-4`, date: DAY, text: "Keep", tags: [], routes: [`${DAY}-app-1`, `${DAY}-app-2`], created: "2026-12-17T10:04:00.000Z", skill: null, origin: "app", chips: [] });
   await open(p, "session");
   await p.locator(`#r-list li[data-id="${DAY}-app-1"] .rdel`).click();

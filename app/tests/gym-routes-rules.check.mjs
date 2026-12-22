@@ -10,8 +10,8 @@ const env = await initializeTestEnvironment({
   projectId: "demo-climbing-inc",
   firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
 });
-const GYM = "nl-ivy-climbing-sittard";
-const route = (id) => ({ id, kind: "rope", name: `Test ${id}`, grade: "4a", sector: null, wall: "Dak", colour: "#FFFFFF", colour2: null, card_label: "1.1", set_at: null, expires_at: null, height: 15 });
+const GYM = "nl-gym-a-city-a";
+const route = (id) => ({ id, kind: "rope", name: `Test ${id}`, grade: "4a", sector: null, wall: "Wall 3", colour: "#FFFFFF", colour2: null, card_label: "1.1", set_at: null, expires_at: null, height: 15 });
 const list = (n = 3, extracted_at = "2026-12-19T17:50:11Z", over = {}) => ({ source: "8a.nu", gym: GYM, extracted_at, gym_routes: Array.from({ length: n }, (_, i) => route(i + 1)), ...over });
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async (ctx) => {

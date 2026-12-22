@@ -15,10 +15,13 @@ import { signIn } from "./lib/signin.mjs";
 
 const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
-const fixtureText = readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8");
-const fixture = JSON.parse(fixtureText);
+// The app bundles the real gym list of the Catalog, so the list is imported under the first real gym that has a slug8a. The check names no gym:
+// slug, name and slug8a come from the data (limit, architecture P1).
+const REAL_GYM = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url), "utf8")).find((g) => g.slug8a);
+const fixture = { ...JSON.parse(readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8")), gym: REAL_GYM.slug8a };
+const fixtureText = JSON.stringify(fixture);
 const TODAY = "2026-12-20"; // the test hook of B2: ?today=YYYY-MM-DD
-const GYM = "nl-ivy-climbing-sittard";
+const GYM = REAL_GYM.slug;
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   console.error("gym routes check refused: run it through npm test (it needs both emulators).");
   process.exit(1);
@@ -110,13 +113,13 @@ await check("G4", "an import stores the list under the Catalog gym, shows the co
   await show(p, "#menu");
   await p.getByText("No gym route list yet.", { exact: true }).waitFor(T);
   await paste(p, fixtureText);
-  await p.locator(".gr-status", { hasText: "Imported IVY Climbing: 6 ropes and 4 boulders (2 hidden after their end date)." }).waitFor(T);
-  eq(await p.locator(".gr-sum").textContent(), "IVY Climbing · list of 19 Dec 2026 · 6 ropes · 4 boulders", "list shows");
+  await p.locator(".gr-status", { hasText: `Imported ${REAL_GYM.name}: 6 ropes and 4 boulders (2 hidden after their end date).` }).waitFor(T);
+  eq(await p.locator(".gr-sum").textContent(), `${REAL_GYM.name} · list of 19 Dec 2026 · 6 ropes · 4 boulders`, "list shows");
   const snap = await listDoc(me.uid).get();
   if (!snap.exists) throw new Error("no document under the Catalog gym");
   await show(p, "#menu");
   await p.locator(".gr-sum").waitFor(T);
-  eq(await p.locator(".gr-sum").textContent(), "IVY Climbing · list of 19 Dec 2026 · 6 ropes · 4 boulders", "after reload");
+  eq(await p.locator(".gr-sum").textContent(), `${REAL_GYM.name} · list of 19 Dec 2026 · 6 ropes · 4 boulders`, "after reload");
   eq(await p.locator(".gr-rows > details .gr-name").allTextContents(), ["Test Alpha", "Test Bravo", "Test Charlie", "Test Delta", "Test Foxtrot", "Test Golf"], "rows");
 });
 
@@ -147,7 +150,7 @@ await check("G5", "an import replaces the whole list of the gym", async () => {
   d.extracted_at = "2026-12-19T18:00:00Z"; // a fixed date in the past: after the fixture (19 Dec 17:50:11), never later than the real clock
   d.routes = d.routes.slice(0, 3);
   await paste(p, JSON.stringify(d));
-  await p.locator(".gr-status", { hasText: "Imported IVY Climbing: 3 ropes and 0 boulders." }).waitFor(T);
+  await p.locator(".gr-status", { hasText: `Imported ${REAL_GYM.name}: 3 ropes and 0 boulders.` }).waitFor(T);
   eq((await listDoc(me.uid).get()).data().gym_routes.length, 3, "stored rows");
   eq(await p.locator(".gr-rows > details .gr-name").allTextContents(), ["Test Alpha", "Test Bravo", "Test Charlie"], "rows");
 });

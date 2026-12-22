@@ -135,13 +135,13 @@ await check("M3", "a chosen step gives the unit and the fields of its exercise: 
   await select(p, "test-a").selectOption("exercise-a");
   eq([await inputs(p, "test-a").count(), await row(p, "test-a").locator(".m-unit").allInnerTexts()], [1, ["reps"]], "test-a");
   await select(p, "test-c").selectOption("exercise-g");
-  eq([await inputs(p, "test-c").count(), await row(p, "test-c").locator(".m-unit").allInnerTexts(), await row(p, "test-c").locator(".m-side").allInnerTexts()], [2, ["seconds", "seconds"], ["left", "right"]], "slackline");
+  eq([await inputs(p, "test-c").count(), await row(p, "test-c").locator(".m-unit").allInnerTexts(), await row(p, "test-c").locator(".m-side").allInnerTexts()], [2, ["seconds", "seconds"], ["left", "right"]], "sided step");
   eq(await inputs(p, "test-c").evaluateAll((l) => l.map((i) => i.getAttribute("aria-label"))), ["Test c, left, seconds", "Test c, right, seconds"], "names of the fields");
   await select(p, "test-c").selectOption("exercise-h");
   eq([await inputs(p, "test-c").count(), await row(p, "test-c").locator(".m-unit").allInnerTexts()], [1, ["reps"]], "another step of the set: one field in reps");
   await context.close();
 });
-await check("M4", "grip strength has a field for each hand in kg and weight one field in kg; neither has a step select", async () => {
+await check("M4", "test-d has a field for each hand in kg and test-e one field in kg; neither has a step select", async () => {
   const { p, context } = await view();
   await ready(p);
   eq([await select(p, "test-d").count(), await select(p, "test-e").count()], [0, 0], "no select");
@@ -212,7 +212,7 @@ await check("M11", "a date that holds a measure shows its stored steps and value
   await ready(p);
   eq(await select(p, "test-a").inputValue(), "exercise-a", "step");
   eq(await inputs(p, "test-a").inputValue(), "7", "test-a");
-  eq(await inputs(p, "test-c").evaluateAll((l) => l.map((i) => i.value)), ["3", "4"], "slackline sides");
+  eq(await inputs(p, "test-c").evaluateAll((l) => l.map((i) => i.value)), ["3", "4"], "sides of test-c");
   eq(await inputs(p, "test-e").inputValue(), "70.5", "test-e");
   eq(await inputs(p, "test-d").evaluateAll((l) => l.map((i) => i.value)), ["", ""], "grip is empty");
   eq(await p.locator("#m-note").inputValue(), "Felt strong", "note");

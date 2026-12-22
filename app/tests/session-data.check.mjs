@@ -80,8 +80,8 @@ test("S15", "a stored location that Basecamp lacks keeps its location and gym on
   const form = S.readSession(stored, "2026-12-22");
   eq([form.location, form.gym], ["gone-loc", "nl-gym-b-city-b"], "read as a pair");
   for (const bc of [basecamp, null, { ...basecamp, setup: { ...basecamp.setup, locations: [{ id: "gone-loc", name: "Gone", activities: ["fitness"] }] } }]) eq(S.toStored(form, "2026-12-22", bc), stored, "kept");
-  const ivy = S.defaultForm("2026-12-22", real, basecamp);
-  eq([ivy.location, ivy.gym], ["location-a", "nl-gym-a-city-a"], "the default holds the gym of the base location");
+  const base = S.defaultForm("2026-12-22", real, basecamp);
+  eq([base.location, base.gym], ["location-a", "nl-gym-a-city-a"], "the default holds the gym of the base location");
 });
 test("S16", "a malformed stored record shows what can be read and the rest as empty, and writes a console error", () => {
   const good = { date: "2026-12-22", location: "location-a", gym_slug: null, focus: "technique", intensity: "easy", additions: ["lead"], feel: 4, lead_confidence: 3, symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "none" }, note: "n" };
