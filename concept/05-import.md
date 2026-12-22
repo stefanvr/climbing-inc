@@ -49,6 +49,8 @@ data/
   are the only source of the history. `locked`
 - The classification mapping is `8a-classify.csv`: the top-rope rows of 8a.nu with the pick of the
   climber. The code mappings (`8a.json`, `toplogger.json`) hold the gyms, colours and walls. `locked`
+- The raw TopLogger file holds two hand corrections: the grades of Series k and Series L of 2026-12-11 are 5c, as
+  the day file of that date holds them (`decisions.md`). `locked`
 - The checks use small fixture files. `locked`
 
 ## Normalize

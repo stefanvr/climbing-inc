@@ -115,3 +115,4 @@ log before you propose a change. A deferred row names the condition to revisit i
 | 2026-12-21 | A Node port of the v1 normalize step in `app/scripts/import-history.mjs` | proposed | Proposed by the director. |
 | 2026-12-21 | The route seed stops, writes nothing and names the id when a route id is in both `routes-history.json` and `routes.json` | accepted | Given by the user. |
 | 2026-12-22 | The Node port of the v1 normalize step is locked, and the term Old-app export goes | accepted | Given by the user (2026-12-22). |
+| 2026-12-22 | The two TopLogger grades of 2026-12-11 (Series k, Series L) are corrected to 5c in the raw file itself | accepted | Given by the user. It carries the hand fix of the v1 file (commit 91127cf) into the raw source. |
