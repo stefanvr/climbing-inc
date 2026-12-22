@@ -494,6 +494,28 @@ test("P48", "drillGroup: the items of the drill entries of a week in data order 
   eq(f(pl, FXT, "2027-03-22"), null, "no entry");
 });
 
+test("P23", "routineRows: the cell text and span of each weekday: the session of week A and week B, a spanned cell for week A only, a test day, no activity, no session and no rhythm", () => {
+  const routine = { monday: null, tuesday: "climbing", wednesday: "fitness", thursday: "climbing", friday: "test", saturday: "fitness", sunday: "climbing" };
+  const rhythms = [
+    { id: "c", activity_type: "climbing", from: "2031-01-06", weeks: [
+      { id: "wa", week: "A", sessions: { tuesday: { focus: "alpha" }, thursday: { focus: "beta" } } },
+      { id: "wb", week: "B", sessions: { tuesday: { focus: "gamma" } } }] },
+    { id: "f", activity_type: "fitness", from: "2031-01-06", weeks: [{ id: "wa", week: "A", sessions: { wednesday: { focus: "Focus X" } } }] }];
+  const sched = { weekly_routine: routine, rhythms, side_quests: [], cycle: {} };
+  const show = (sc) => fn("routineRows")(sc).map((r) => [r.day, r.cells.map((c) => `${c.text}|${c.span}`)]);
+  eq(show(sched), [
+    ["Mon", ["No activity|2"]],
+    ["Tue", ["Climbing: Alpha|1", "Climbing: Gamma|1"]],
+    ["Wed", ["Fitness: Focus X|2"]],
+    ["Thu", ["Climbing: Beta|1", "Climbing: –|1"]],
+    ["Fri", ["Test|2"]],
+    ["Sat", ["Fitness: –|2"]],
+    ["Sun", ["Climbing: –|1", "Climbing: –|1"]],
+  ], "rows");
+  const noRhythm = show({ ...sched, rhythms: rhythms.slice(1) });
+  eq([noRhythm[1], noRhythm[2]], [["Tue", ["Climbing: –|2"]], ["Wed", ["Fitness: Focus X|2"]]], "activity type without a rhythm");
+});
+
 await Promise.all(pending);
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);
