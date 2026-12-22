@@ -143,7 +143,7 @@ The form has the legend "Add route", and these fields in this order: Kind, Name
   tries; `name` is the name of the route; `comment` is the free text of the route;
   `gym_slug` is the slug of the gym; `extra` holds the fields that the app does not
   use; `drills` and `tags` hold the drills and the tags that an import derives from a
-  comment. `PROVISIONAL: wording`
+  comment.
 - `wall` holds the pressed wall chip or the typed text, and `wall_chip` is null.
   `colour_chip` holds the hold colour, and the hex fields `colour` and `colour2`
   are null. An empty text is null. Texts are trimmed.

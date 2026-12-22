@@ -124,7 +124,7 @@ Drills, Routes, Drill chip, and Text, then the button "Add" with a status line.
   of the first save, an ISO time, never changed), `skill` (null for a manual note),
   `origin` ("app" for a manual note, "auto" for an automatic note) and `chips` (a list
   of "warmup" and "ex", in this order). `id` is the id of the document and `date` is
-  the date of the note. `PROVISIONAL: wording`
+  the date of the note.
 - The security rules let only the signed-in owner read, create, update and delete a
   note. They check that the keys are exactly the nine above, that `date` is a valid date
   that is not later than tomorrow in the time zone UTC+14 and that the id starts with
