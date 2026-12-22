@@ -130,7 +130,7 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
       const days = sc.side_quests.find((x) => x.side_quest === q.side_quest)?.micro_exercise_days ?? [];
       return [sets[q.side_quest].title, lines(q.habits.map((h) => title[h.exercise])), days.length ? dayList(days) : DASH];
     })),
-    el("h2", {}, ["Cycle"]),
+    el("h2", {}, ["Cycle test"]),
     headless([
       ["Every", `${c.test_every_weeks} weeks`],
       ["Day", cap(c.test_day)],

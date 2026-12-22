@@ -123,7 +123,7 @@ is the field `schedule` of the plan record. Each table shows no dose.
   as a comma list, such as "Wed, Fri, Sun". Example: the days Tue, Wed, Thu and
   Fri show "Tue–Fri"; the days Wed, Fri and Sun show "Wed, Fri, Sun"; the days
   Wed and Sun show "Wed, Sun"; the day Fri shows "Fri". `locked`
-- **P27** Given the cycle. When Schedule shows, then the sub-heading "Cycle"
+- **P27** Given the cycle. When Schedule shows, then the sub-heading "Cycle test"
   has a table with four rows, label and value: "Every" and "<n> weeks";
   "Day" and the weekday of the cycle, with a capital letter; "Note" and
   "Replaces <exercise title>" (the title of the Catalog exercise that the cycle

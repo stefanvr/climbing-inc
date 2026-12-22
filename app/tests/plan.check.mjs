@@ -494,7 +494,7 @@ await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness 
     await show(p, "#schedule");
     await waitSchedule(p);
     const heads = await p.locator("#app > h2, #app > h3").allTextContents();
-    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
     for (const [name, type, last] of [["Climbing", "climbing", "Focus"], ["Fitness", "fitness", "Focus"]]) {
       const t = sub(p, name);
       const head = await t.locator("thead th").allTextContents();
@@ -531,7 +531,7 @@ await check("P27", "Cycle: four rows, Every, Day, Note and Review, no column hea
     const p = page();
     await show(p, "#schedule");
     await waitSchedule(p);
-    const t = await tableAfter(p, "Cycle");
+    const t = await tableAfter(p, "Cycle test");
     if (t.head.length) throw new Error(`column heads: ${t.head}`);
     if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).cycle)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
   }
@@ -553,7 +553,7 @@ await check("P29", "Schedule shows the seeded record read-only: four headings in
   await show(p, "#schedule");
   await waitSchedule(p);
   const heads = await p.locator("#app > h2").allTextContents();
-  if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Side quests", "Cycle"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+  if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Schedule");
 });
 
