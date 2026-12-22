@@ -110,9 +110,8 @@ is the field `schedule` of the plan record. Each table shows no dose.
   that week shows "–". When the routine marks a weekday with an activity type
   that has no rhythm, one cell across both week columns shows "–". For a
   weekday that the routine marks as test, or that has no activity, one empty
-  cell spans Week A and Week B. `PROVISIONAL: the empty week cell of a test
-  day or a day without activity is a director default.` The table shows no
-  rope, no title, no addition, no intensity and no dose. `locked`
+  cell spans Week A and Week B. The table shows no rope, no title, no
+  addition, no intensity and no dose. `locked`
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
   columns Side quest, Habits and Micro exercise days. It has one row per side
