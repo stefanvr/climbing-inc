@@ -279,7 +279,7 @@ the plan data and a current date that the check sets.
   the real plan. Then the search for the day of the signed-in Today checks runs
   from the first date of the plan up to tomorrow of the clock, and finds that
   day. When no day fits, it throws an error that names the missing condition and
-  the window searched. `PROVISIONAL: wording`
+  the window searched. `locked`
 
 ## Day record and rules
 
