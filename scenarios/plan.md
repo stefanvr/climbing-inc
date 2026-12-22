@@ -6,10 +6,13 @@ from `data/maintained/plan.json`. Plan is private: signed out, it shows the sign
 screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
 system asks for dark) hold for Strategy, Program, Schedule and Planning. The checks use the Firestore emulator.
+The checks name items of the fixture `app/tests/fixtures/plan/` (architecture, P1); the real data passes the
+structure rules only. The app bundles the real Catalog, so the signed-in views check the seeded real record
+and work out the expected rows from the data and the Catalog, with no literal item.
 The checks are `app/tests/plan.check.mjs` (views),
 `app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46, P47), `app/tests/plan-rules.check.mjs`
-(P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
+(P11 to P13) and `app/tests/seed-plan.check.mjs` (P14). `PROVISIONAL: wording.`
 
 ## Shell
 
@@ -51,7 +54,7 @@ doses. The data of Program is the field `program` of the plan record.
   letter capital). The side quest shows its title from the Catalog, or "–"
   when the test value has none. A ladder test shows the unit "Per step". An
   own measure shows its own unit, followed by " per leg" or " per hand" when
-  it has a side ("kg per hand" for grip strength, "kg" for weight).
+  it has a side ("kg per hand" with a side, "kg" without). `PROVISIONAL: wording.`
 - **P16** Given the program. When Program shows, then the sub-heading "Side
   quests in use" has a table with the columns Side quest, Habits and Micro
   exercises. It has one row per side quest in use (habits or a set), in data
@@ -65,7 +68,7 @@ doses. The data of Program is the field `program` of the plan record.
   Exercise cell shows the title of the exercise. The Dose cell shows the dose
   that applies on the current date (P44). Without a warm-up assignment of
   Planning it shows the suggested dose of that exercise from the Catalog,
-  followed by " (suggested)", such as "10 per side (suggested)". `PROVISIONAL:
+  followed by " (suggested)", such as "1 min (suggested)". `PROVISIONAL:
   the mark " (suggested)" is a default.`
 - **P44** Given warm-up assignments in Planning and the current date. When
   Program shows a warm-up item, then its Dose cell shows the dose of the latest
@@ -74,7 +77,7 @@ doses. The data of Program is the field `program` of the plan record.
   latest in data order applies. An item without a change on or before the
   current date shows its suggested dose with " (suggested)". A record without
   Planning data, or without the list `warmup_doses`, shows the suggested dose
-  for every item. Example: a change of "ankle-circles" on 2026-12-14 to 3 reps
+  for every item. Example: a change of the item `item-a` on 2026-12-14 to 3 reps
   and one on 2027-01-04 to 5 reps. On 2026-12-20 the Dose cell shows "3 reps"; on 2027-01-04 it
   shows "5 reps"; on 2026-12-13 it shows the suggested dose with " (suggested)".
   The Program data holds no dose; only the view reads Planning.
@@ -106,7 +109,7 @@ is the field `schedule` of the plan record. Each table shows no dose.
   The Focus cell of the Climbing table shows the focus with a capital letter:
   Endurance, Technique, Projecting or Strength. The Fitness table has the
   columns Week, Day and Focus, with the same rows rule; its Focus cell shows
-  the focus as it is, such as "PT program" on Wed and "Spinning" on Sun, in
+  the focus as it is, such as "Focus A" on Wed and "Focus B" on Sun, in
   week A. The tables show no addition, no intensity and no dose.
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
@@ -117,13 +120,15 @@ is the field `schedule` of the plan record. Each table shows no dose.
   has none. The table shows no dose.
 - **P26** Given a list of days. When Schedule shows it, then each run of 3 or
   more consecutive days shows as a range, such as "Tue–Fri". Other days show
-  as a comma list, such as "Wed, Fri, Sun". Example: Balance shows "Tue–Fri",
-  Push-up "Wed, Fri, Sun", Pull-up "Wed, Sun" and Grip strength "Fri".
+  as a comma list, such as "Wed, Fri, Sun". Example: the days Tue, Wed, Thu and
+  Fri show "Tue–Fri"; the days Wed, Fri and Sun show "Wed, Fri, Sun"; the days
+  Wed and Sun show "Wed, Sun"; the day Fri shows "Fri". `PROVISIONAL: wording.`
 - **P27** Given the cycle. When Schedule shows, then the sub-heading "Cycle"
-  has a table with four rows, label and value: "Every" and "4 weeks";
-  "Day" and "Friday"; "Note" and "Replaces Weighted fingerboard" (the title of the
-  Catalog exercise the cycle names); "Review" and "The weekend after the
-  re-test". The table has no column heads.
+  has a table with four rows, label and value: "Every" and "<n> weeks";
+  "Day" and the weekday of the cycle, with a capital letter; "Note" and
+  "Replaces <exercise title>" (the title of the Catalog exercise that the cycle
+  names); "Review" and the review text of the cycle. The table has no column
+  heads. `PROVISIONAL: wording.`
 - **P28** Given a signed-in user who has no plan record, or a record without
   a schedule. When Schedule shows, then the page shows "No Schedule data yet."
   and no table.
@@ -139,7 +144,7 @@ quests) and the Catalog (titles, units, sides). The data of Planning is the
 field `planning` of the plan record. The check sets the current date with the
 test hook `?today=YYYY-MM-DD`. Week letters follow the rhythm rule of
 `concept/03-plan.md` › Schedule: week A is an odd ISO week, week B an even one.
-The example data is `data/maintained/plan.json` › `planning`. The checks of
+The example data is the fixture `app/tests/fixtures/plan/plan.json` › `planning`. The checks of
 P33 to P38 also run on a fixture page without sign-in
 (`app/tests/planning-view.check.mjs`).
 
@@ -151,12 +156,12 @@ P33 to P38 also run on a fixture page without sign-in
   holds a table with the columns Day and Change. The table has one row per
   item of the week, in date order. On one date the activations come first,
   then the notes, then the tests and skips together, each in data order. Example: the week of
-  Mon 14 Dec (A) has the rows Mon | "Start Dead hang in Pull-up, 3 reps", Mon |
-  "Baseline test.", Tue | "Start One leg while brushing teeth (habit)", Tue |
-  "Start Plank (habit), 1 × 30 s" and Fri | "Start Weighted fingerboard in
-  Grip strength, 3 reps". The week of Mon 18 Jan has no card. With the
-  example data the view has 7 cards; the first, the week of Mon 7 Dec, has
-  the group "Drills" only (P48).
+  Mon 14 Dec (A) has the rows Mon | "Start Exercise A in Set B, 3 reps", Mon |
+  "Test text A.", Tue | "Start Exercise G (habit)", Tue |
+  "Start Exercise H (habit), 1 × 30 s" and Fri | "Start Exercise B in
+  Set A, 3 reps". The week of Mon 18 Jan has no card. With the
+  fixture the view has 7 cards; the first, the week of Mon 7 Dec, has
+  the group "Drills" only (P48). `PROVISIONAL: wording.`
 - **P34** Given the current date. When Planning shows, then the card of the
   week of the current date has `aria-current="date"` and the tag "this week"
   in its heading. No other card has the tag. A current date in a week without
@@ -174,10 +179,9 @@ P33 to P38 also run on a fixture page without sign-in
   the day number and the month. A test or a skip shows its text with a final
   period; a test with no text shows "Test.".
   A test and a skip have one date, so their Day cell is the weekday. The text of a note, a test, a skip or
-  a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Deep squat (habit),
-  1 × 60 s"; Mon | "Holiday minimum: 2 climbing sessions a week, until Sun 3
-  Jan."; Fri | "Monthly review, no re-test. It makes January final." (a skip)
-  Titles come from the Catalog.
+  a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Exercise I (habit),
+  1 × 60 s"; Mon | "Note text A, until Sun 3 Jan."; Fri | "Skip reason A." (a
+  skip). Titles come from the Catalog. `PROVISIONAL: wording.`
 - **P36** Given a dose. When Planning shows it, then it shows "<reps> reps"
   ("1 rep" for one), or "<reps> × <target> <unit>" with the unit short form
   s, reps or kg when the dose has a target. An edge adds ", <n> mm edge". A
@@ -197,15 +201,16 @@ P33 to P38 also run on a fixture page without sign-in
   with a capital first letter and a final period. An entry with no items shows
   only its text. A week with only drill entries has a card with the group and no
   table. A week without a drill entry has no group.
-  Example: the week of Mon 7 Dec shows "Silent feet (FOOT-001)", "Watch your feet
-  (FOOT-002)", then "Done before the plan."; the week of Mon 14 Dec shows its
-  table, then the four items of its two entries, from "Edging (inside and outside edge) (FOOT-005)".
+  Example: the week of Mon 7 Dec shows "Skill A (SKILL-001)", "Skill B
+  (SKILL-002)", then "Drills text A."; the week of Mon 14 Dec shows its
+  table, then the two items of its two entries, "Drill A (DRILL-001)" and
+  "Drill B (DRILL-002)". `PROVISIONAL: wording.`
 - **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
   title being the title of the exercise of the item. On one date the activations
   come first, then the warm-up assignments, then the notes, then the tests and skips.
-  Example: Wed | "Ankle circles: 3 reps (warm-up)". `PROVISIONAL: the row ends
+  Example: Wed | "Warm-up A: 3 reps (warm-up)". `PROVISIONAL: the row ends
   with no period, as an action.`
 
 ## Data
@@ -259,13 +264,6 @@ P33 to P38 also run on a fixture page without sign-in
   as test, an exercise that is not in the Catalog, or no review. It fails when
   the schedule holds a rope, a title or a dose in the weekly routine. The
   record still passes the rules of Strategy and Program (P8, P9, P20 to P22).
-- **P32** Given the Strategy rules. When the data check reads them, then the
-  rule `bouldering-optional` has exactly the text "Bouldering: optional,
-  20–30 minutes in one session every 2 weeks. Low problems only; climb down
-  instead of jumping off. Skip it at any symptom of the ankle or the knee.
-  Low-intensity movement only, never a second hard part of the session." and
-  the rule `retest-every-4-weeks` has its text unchanged: "Test and review
-  every 4 weeks. The numbers show progress, not targets."
 - **P14** Given `data/maintained/plan.json` and the email of an account that signed
   in once. When the seed script runs with that email, then it writes the record
   (with its field `planning`) under the uid of that account in `plans`, and no other record. It exits 1
@@ -292,8 +290,9 @@ P33 to P38 also run on a fixture page without sign-in
   units has a `target`. It fails when `edge_mm` is set and the exercise has no
   unit mm-edge, when `kg` is set and it has no unit kg, and when the dose holds
   another key, such as `seconds` (the climber logs seconds; Planning never plans
-  them). `reps` defaults to 1 when absent. Example: `{ "reps": 3 }` for the
-  weighted fingerboard passes, and so does `{ "reps": 3, "edge_mm": 20, "kg": 10 }`.
+  them). `reps` defaults to 1 when absent. Example: `{ "reps": 3 }` passes for an
+  exercise with a unit, and so does `{ "reps": 3, "edge_mm": 20, "kg": 10 }` for
+  an exercise with the units mm-edge and kg. `PROVISIONAL: wording.`
 - **P47** Given the drill entries of `planning.entries` and the Training catalog.
   When the data check reads them, then it fails when `week` is missing, is not
   a date or is not a Monday, when `items` is present and is not a list, when an
@@ -319,17 +318,11 @@ P33 to P38 also run on a fixture page without sign-in
   when `from` is not a date, when the `until` of a note is not a date or is
   before `from`, or when the text of a note is empty.
 - **P42** Given `data/maintained/plan.json`. When the data check reads it, then
-  `planning` holds the 8 starts of the example data (the weighted fingerboard
-  start with the dose `{ "reps": 3 }`), 2 notes, 2 tests, 1 skip and 3 drill entries, and no week picks.
-  The tests are `2026-12-14-baseline-test` (2026-12-14, text "Baseline test") and
-  `2027-01-29-test` (2027-01-29, no text). The skip is `2027-01-01-skip`
-  (2027-01-01, text "Monthly review, no re-test. It makes January final."). The
-  notes are the holiday minimum and `2027-01-01-full-logging` ("Full logging
-  starts"). The drill entries are `2026-12-13-before-plan` (week 2026-12-07,
-  FOOT-001, FOOT-002, text "Done before the plan"),
-  `2026-12-15-drills` (week 2026-12-14, FOOT-005, MOV-002) and
-  `2026-12-17-drills` (week 2026-12-14, BODY-001, MOV-003). Schedule keeps the
-  cycle (every 4 weeks, on Friday). No entry has the kind `event` or the marker `retest`.
+  `planning` holds the lists `activations` and `entries`, may hold
+  `warmup_doses`, and holds no week picks. No entry has the kind `event` or the
+  marker `retest`, and a drill entry holds no field `date`. The fixture plan
+  holds every kind of entry: start, note, test, skip and drills. Schedule keeps
+  the cycle (the interval and the weekday). `PROVISIONAL: wording.`
 - **P43** Given a test or a skip in Planning. When the data check reads it, then
   a test is one date in `from` and has no `until`; a skip is one date in `from`
   with no `until`, and its `text` is the reason and must not be empty. The
@@ -337,6 +330,20 @@ P33 to P38 also run on a fixture page without sign-in
   test or a skip need not be the weekday `retest_day` of the cycle of Schedule.
   The data check computes no test date from the cycle. `PROVISIONAL: the text of
   a test is optional; the date of a test or a skip need not be the cycle weekday.`
+
+- **P49** Given the specs and scenarios of the Plan area (`concept/03-plan.md`
+  and `scenarios/plan.md`). Then none names an item of `data/maintained/plan.json`
+  or of the catalogs that the plan uses: a rule id or text, a goal id or text,
+  the id of a test value, a side quest, a habit or a warm-up item, a focus label
+  of the fitness rhythm, the review text of the cycle, the id or text of an
+  activation or an entry, the id or title of an exercise, a skill, a drill or a
+  side quest set. A scenario that needs such an item names an item of the
+  fixture `app/tests/fixtures/plan/`. The check reads the names from the data at
+  run time, with the rule of C36 for what counts as a name. A focus label of the
+  fitness rhythm counts at any length, because it is free text. An id of the
+  form `SKILL-<n>` or `DRILL-<n>` does not count: the fixture uses such ids. The title of a
+  warm-up routine does not count: it is the common term "Warm-up routine".
+  `PROVISIONAL: wording.`
 
 ## Access
 

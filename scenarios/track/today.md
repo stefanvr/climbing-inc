@@ -2,8 +2,9 @@
 
 Today shows the planned work of one date and holds its log
 (`concept/04-track/today.md`). The dates below are fixed, and no check
-depends on the real date. The expected rows use the data of
-`data/maintained/plan.json`. The log scenarios (T17 and up) use a current date that
+depends on the real date. The expected rows use the fixture plan
+`app/tests/fixtures/plan/` (architecture, P1): its items have generic names, and
+the real plan passes the structure rules only. `PROVISIONAL: wording.` The log scenarios (T17 and up) use a current date that
 the check sets; a date up to the current date has the log.
 
 - **T1** Given a signed-in climber. When the climber opens Track, then the group
@@ -12,30 +13,29 @@ the check sets; a date up to the current date has the log.
   "Sun 20 Dec 2026". Today has no heading or text for Measure, Session or
   Training and no placeholder "comes in a later version".
 - **T2** Given Sunday 2026-12-20 (week A). Then Activity shows "Fitness" with the
-  focus "Spinning". Habits show "One leg while brushing teeth" and "Plank" with
-  "1 × 30 s", and no "Deep squat". Micro exercises show one row: "Dead hang" in
-  "Pull-up", "3 reps".
+  focus "Focus B". Habits show "Exercise G" and "Exercise H" with
+  "1 × 30 s", and no "Exercise I". Micro exercises show one row: "Exercise A" in
+  "Set B", "3 reps".
 - **T3** Given Tuesday 2026-12-22 (week B). Then Activity shows "Climbing" with
-  the focus "Technique". Habits show the same two habits and "Deep squat" with
+  the focus "Technique". Habits show the same two habits and "Exercise I" with
   "1 × 60 s". Micro exercises say "No micro exercises.".
 - **T4** Given Friday 2026-12-25. Then Activity says "No activity", although
   the weekly routine holds the kind test. Habits show the three habits. Micro
-  exercises show one row: "Weighted fingerboard" in "Grip strength", "3 reps".
+  exercises show one row: "Exercise B" in "Set A", "3 reps".
 - **T5** Given Wednesday 2027-01-06 (week A). Then Activity shows "Fitness" with
-  the focus "PT program". Habits show the three habits. Micro exercises show
-  three rows, in this order: "Balance board squat" in "Balance", "Slackline —
-  standing" in "Balance", "Dead hang" in "Pull-up" with "3 reps". Two active
+  the focus "Focus A". Habits show the three habits. Micro exercises show
+  three rows, in this order: "Exercise E" in "Set C", "Exercise F" in "Set C",
+  "Exercise A" in "Set B" with "3 reps". Two active
   micro exercises of one side quest are two rows. The view has no pick list and
   no preselection.
 - **T6** Given the test date Friday 2027-01-29. Then Activity says "Re-test".
-  Habits show the three habits. Micro exercises show "Balance board squat" and
-  "Slackline — standing" in "Balance" and "Knee push-ups" in "Push-up", and no
-  "Weighted fingerboard", because the re-test replaces it. Planning notes, tests and
-  skips do not show on Today: not the holiday minimum, not "Full logging
-  starts", not the reason of the skip.
+  Habits show the three habits. Micro exercises show "Exercise E" and
+  "Exercise F" in "Set C" and "Exercise J" in "Set D", and no
+  "Exercise B", because the re-test replaces it. Planning notes, tests and
+  skips do not show on Today: not the text of a note, not the reason of the skip.
 - **T7** Given a dose with an edge and a weight, a dose change and a stop. Then a
   row shows the dose of the date, as Planning shows it: "3 reps, 20 mm edge, 10
-  kg per hand" for the weighted fingerboard, the new dose from the date of a
+  kg per hand" for an exercise with an edge and a weight, the new dose from the date of a
   dose change, and no row from the date of a stop. A habit or a micro exercise
   without a dose shows no dose.
 - **T8** Given a date before the start of an item. Then the item has no row. The
@@ -67,8 +67,8 @@ the check sets; a date up to the current date has the log.
   tokens show (V6).
 - **T14** Given any date. Then Today shows no rope, no additions, no intensity,
   no week pick, no label "Recovery day", no stopwatch and no notes field.
-- **T15** Given the plan data. Then Today treats every `test` entry of Planning
-  as a re-test date: the baseline test (2026-12-14, a Monday) and the test of
+- **T15** Given the fixture plan. Then Today treats every `test` entry of Planning
+  as a re-test date: the test of 2026-12-14 (a Monday) and the test of
   2027-01-29 say "Re-test", and the exercise that the cycle replaces has no
   row. A `skip` entry is no test day: Friday 2027-01-01 says "No activity". A
   test date need not be the cycle weekday. Given a plan whose Planning has no
@@ -102,12 +102,13 @@ the Firestore emulator (on the signed-in page). A "day record" is
   the dose of the date: "3 reps" gives three fields, "1 × 30 s" gives one, no
   dose gives one. An exercise per side has a left and a right field for each
   rep. An exercise without a unit has a tick only. An activity has a tick only.
-- **T20** Given the weighted fingerboard. Then it has the seconds fields for each
+- **T20** Given an exercise with the units seconds, mm-edge and kg, per hand
+  ("Exercise B"). Then it has the seconds fields for each
   rep and each hand (three reps: six fields), one field for the edge in mm and
   one for the added weight in kg. The fields group by hand: left, right, and
   the edge with the weight. When the plan fills the edge or the weight in the
   dose of the date and the day has no log of the item, then the field starts
-  with that value, and the first save of the item stores it. The real plan
+  with that value, and the first save of the item stores it. The fixture plan
   fills neither, so both start empty.
 - **T21** Given today and an earlier date. Then both have ticks and fields. Given
   a date later than the current date. Then it shows the plan only: no tick and
@@ -156,11 +157,11 @@ the Firestore emulator (on the signed-in page). A "day record" is
   without a value is not shown when the plan does not ask it.
 - **T29** Given the log on a phone. Then a checkbox is named after its row; a field
   is named "<title>, <side>, rep <n> (<unit>)" without the parts that do not
-  apply, for example "Weighted fingerboard, left, rep 2 (seconds)" and "Weighted
-  fingerboard (kg)"; the sides and the unit have a visible short label; each
+  apply, for example "Exercise B, left, rep 2 (seconds)" and "Exercise B
+  (kg)"; the sides and the unit have a visible short label; each
   control is at least 44 px high; each input has text of at least 16 px. At 375 px
   and at 320 px, light and dark, the page has no horizontal scroll and no label
-  is cut off, also for the fingerboard with six seconds fields.
+  is cut off, also for "Exercise B" with six seconds fields.
 
 - **T32** Given a save of a date that still runs. When the climber steps to
   another date and back, or leaves Today and comes back, then the read of that
@@ -171,7 +172,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
 - **T33** Given a row with fields at 375 px and at 320 px, light and dark. Then
   the lines of fields start at the same left edge as the title, and the first
   fields of all lines (left, right, edge, weight) start at one left edge. With
-  three reps the fingerboard has one line for each hand at 375 px. The dose never
+  three reps "Exercise B" has one line for each hand at 375 px. The dose never
   starts left of the title. A line of fields names its unit in its label.
 - **T34** Given a save that fails after the climber left the date, or left Today
   and came back. Then the next view shows the alert with the date, for example
@@ -200,23 +201,23 @@ the plan data and a current date that the check sets.
   with the mark "Added" and a button "Remove <type>", after the planned row. The
   page saves at once. An added Climbing has the link "Session".
 - **T38** Given Mon 2026-12-14, which plans no habit. When the climber presses
-  "Add habit", then the choice lists "One leg while brushing teeth", "Plank" and
-  "Deep squat", in the order of Program. When the climber picks "Plank", then
-  Habits show an added "Plank", unticked, with the mark, the button "Remove
-  Plank", the field "Plank (seconds)" and no dose.
+  "Add habit", then the choice lists "Exercise G", "Exercise H" and
+  "Exercise I", in the order of Program. When the climber picks "Exercise H", then
+  Habits show an added "Exercise H", unticked, with the mark, the button "Remove
+  Exercise H", the field "Exercise H (seconds)" and no dose.
 - **T39** Given Mon 2026-12-21. When the climber presses "Add micro exercise", then
-  the choice lists groups in the order of Program: "Balance" with its five
-  steps in the order of the set, "Push-up", "Pull-up" and "Grip strength". The
-  weekday and the activation do not limit it. When the climber picks "Balance
-  board squat", then Micro exercises show an added "Balance board squat" with
-  the note "Balance", unticked, with the mark, a remove button and the field
-  "Balance board squat (reps)". The row has no select and no pick list. An
+  the choice lists groups in the order of Program: "Set C" with its
+  steps in the order of the set, "Set D", "Set B" and "Set A". The
+  weekday and the activation do not limit it. When the climber picks "Exercise
+  E", then Micro exercises show an added "Exercise E" with
+  the note "Set C", unticked, with the mark, a remove button and the field
+  "Exercise E (reps)". The row has no select and no pick list. An
   added item of a planned exercise shows the dose of the date, "3 reps" for
-  "Dead hang" on Sun 2026-12-20.
-- **T40** Given Tue 2026-12-22, which plans "Plank". When the climber adds
-  "Plank", then Habits show the planned "Plank", then an added "Plank", after
+  "Exercise A" on Sun 2026-12-20.
+- **T40** Given Tue 2026-12-22, which plans "Exercise H". When the climber adds
+  "Exercise H", then Habits show the planned "Exercise H", then an added "Exercise H", after
   all planned habits. Each has its own tick and its own field: a value in one
-  does not change the other. In the choice the item "Plank" is then disabled, so
+  does not change the other. In the choice the item "Exercise H" is then disabled, so
   each item is added once per date. A planned micro exercise added again is a
   second round in the same way.
 - **T41** Given an added habit or micro exercise. Then it starts unticked. A value
@@ -265,6 +266,15 @@ the plan data and a current date that the check sets.
   reload does not show it. The alert says "Not saved. Try again later." A save of
   a planned key that the server does not hold still creates it. An add keeps an
   item that the server holds.
+
+- **T50** Given the specs and scenarios of Today (`concept/04-track/today.md`
+  and `scenarios/track/today.md`). Then none names an item of
+  `data/maintained/plan.json` or of the catalogs that the plan uses: a focus
+  label, the id or text of a plan item, the id or title of an exercise, a side
+  quest set, a skill or a drill. A scenario that needs such an item names an item
+  of the fixture `app/tests/fixtures/plan/`. The check reads the names from the
+  data at run time, with the rule of P49 for what counts as a name.
+  `PROVISIONAL: wording.`
 
 ## Day record and rules
 

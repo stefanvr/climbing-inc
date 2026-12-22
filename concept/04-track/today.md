@@ -48,9 +48,9 @@ exercises. Each part has a heading.
 - On a re-test date the exercise that the cycle of Schedule replaces has no
   micro exercise row, because the re-test replaces it.
 - The dose is the dose of the newest start or dose change on or before the
-  date, shown as Planning shows it: "3 reps", "1 × 30 s", and for the
-  weighted fingerboard "3 reps, 20 mm edge, 10 kg per hand" when the plan
-  fills the edge and the weight. An item without a dose shows none.
+  date, shown as Planning shows it: "3 reps", "1 × 30 s", and for an
+  exercise with an edge and a weight "3 reps, 20 mm edge, 10 kg per hand" when
+  the plan fills the edge and the weight. An item without a dose shows none.
 - A part without a row says "No habits." or "No micro exercises.".
 - Planning notes, tests and skips do not show on Today. The re-test shows only as the
   activity.
@@ -74,9 +74,9 @@ date has the log; a later date has none.
 - The first unit of an exercise is logged for each rep: one field for each rep
   of the dose of the date, and for an exercise per side, a left and a right
   field for each rep. Without a dose, there is one rep. A further unit is
-  logged once for the whole exercise. The weighted fingerboard (seconds,
-  mm-edge, kg, per hand) has seconds fields for each rep and each hand, one
-  edge field and one weight field. The edge and the weight start with the
+  logged once for the whole exercise. An exercise with the units
+  seconds, mm-edge and kg, per hand, has seconds fields for each rep and each
+  hand, one edge field and one weight field. The edge and the weight start with the
   value of the dose, when the plan fills them and the day has no log of the
   item.
 - A value is a number of 0 or more, with a decimal point or a decimal comma.
@@ -112,7 +112,8 @@ date has the log; a later date has none.
   not apply: a rep number shows only when the item has more than one rep. The
   fields show short visible labels for left, right and the unit. A touch target
   is at least 44 px high, and the text of an input is at least 16 px.
-- The fingerboard fields group by hand: a line for the left hand, a line for the
+- The fields of an exercise with the units seconds, mm-edge and kg, per hand,
+  group by hand: a line for the left hand, a line for the
   right hand, and a line each for the edge and the weight. The fields start on
   the line of the title, and the fields of all lines line up in columns, because
   the labels Left, Right, Edge and Weight have one width. A line of fields names
@@ -212,16 +213,16 @@ that the climber adds again is a second round of it.
   the item keys, the units and the values, and the day is the owner's own data.
   `climbers/{uid}` and `plans/{uid}` stay read-only for clients.
 
-Example:
+Example (with the items of the fixture `app/tests/fixtures/plan/`; `PROVISIONAL: wording.`):
 
 ```
 climbers/{uid}/days/2026-12-18
 { date: "2026-12-18",
   items: {
-    "habit:core-plank": { done: true, exercise: "plank",
+    "habit:habit-b": { done: true, exercise: "exercise-h",
       values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] },
-    "added:habit:core-plank": { done: false, exercise: "plank", values: [], added: 1766059200000 },
-    "exercise:grip-strength:fingerboard": { done: true, exercise: "fingerboard",
+    "added:habit:habit-b": { done: false, exercise: "exercise-h", values: [], added: 1766059200000 },
+    "exercise:set-a:exercise-b": { done: true, exercise: "exercise-b",
       values: [{ unit: "seconds", rep: 1, side: "left", value: 7 },
                { unit: "seconds", rep: 1, side: "right", value: 6.5 },
                { unit: "mm-edge", rep: null, side: null, value: 20 },
