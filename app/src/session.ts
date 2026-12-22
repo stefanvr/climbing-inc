@@ -55,12 +55,35 @@ export const climbingLocations = (b: Basecamp | null | undefined): Location[] =>
 // A gym that a Basecamp location has (its field `gym`) is that location.
 export const locationOfGym = (b: Basecamp | null | undefined, slug: string): string | null => climbingLocations(b).find((l) => l.gym === slug)?.id ?? null;
 
+// The records that the shell gives the Session view: nothing (null) while the plan record or the Basecamp record loads. A failed record
+// gives no default focus, or no Location chip: the form still works.
+export const sessionRecords = (p: Plan | null | "failed" | undefined, b: Basecamp | null | "failed" | undefined): { plan: Plan | null; basecamp: Basecamp | null } | null =>
+  (p === undefined || b === undefined ? null : { plan: p === "failed" ? null : p, basecamp: b === "failed" ? null : b });
+// S4: the base location of Basecamp, when it is a location with climbing.
+export const baseLocation = (b: Basecamp | null | undefined): Location | null => climbingLocations(b).find((l) => l.id === b?.setup.base_location_id) ?? null;
+// S15: a Location chip pressed gives its location and its gym (the field `gym`, or none).
+export const pressLocation = (b: Basecamp | null | undefined, id: string): { location: string; gym: string | null } => ({ location: id, gym: climbingLocations(b).find((l) => l.id === id)?.gym ?? null });
+// S15: a Location chip is pressed when the form holds a location with climbing.
+export const onLocationChip = (b: Basecamp | null | undefined, location: string | null): boolean => climbingLocations(b).some((l) => l.id === location);
+// S15: a choice in the gym select. An empty choice, with no chip pressed, selects the base location and its gym; with a chip pressed it
+// changes nothing. A gym that a Basecamp location has selects that location too.
+export function chooseGym(b: Basecamp | null | undefined, cur: { location: string | null; gym: string | null }, slug: string): { location: string | null; gym: string | null } {
+  if (slug !== "") return { location: locationOfGym(b, slug), gym: slug };
+  if (onLocationChip(b, cur.location)) return { location: cur.location, gym: cur.gym };
+  const base = baseLocation(b);
+  return { location: base?.id ?? null, gym: base?.gym ?? null };
+}
+// S15: the select shows the gym when no chip is pressed, and nothing otherwise.
+export const gymSelectValue = (b: Basecamp | null | undefined, cur: { location: string | null; gym: string | null }): string => (onLocationChip(b, cur.location) ? "" : cur.gym ?? "");
+// S15: a stored gym that the gym list lacks shows as one extra option, with the slug as its text. Gives the slug, or null.
+export const unknownGym = (gyms: Gym[], gym: string | null): string | null => (gym !== null && !gyms.some((g) => g.slug === gym) ? gym : null);
+
 const noSymptoms = (): Record<Symptom, Level> => ({ fingers: "none", ankle: "none", knee: "none", fatigue: "none" });
 const emptyForm = (): SessionForm => ({ location: null, gym: null, focus: null, intensity: null, additions: [], feel: null, lead: null, symptoms: noSymptoms(), note: "" });
 
 // S4: the base location is pressed, and the focus of the plan is the only other default.
 export function defaultForm(date: string, plan: Plan | null | undefined, basecamp: Basecamp | null | undefined): SessionForm {
-  const base = climbingLocations(basecamp).find((l) => l.id === basecamp?.setup.base_location_id);
+  const base = baseLocation(basecamp);
   const focus = plannedClimbingFocus(plan, date);
   return { ...emptyForm(), location: base?.id ?? null, gym: base?.gym ?? null, focus: focus && FOCI.includes(focus) ? focus : null };
 }

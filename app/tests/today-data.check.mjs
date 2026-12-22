@@ -174,5 +174,19 @@ test("T50", "the Today specs and scenarios name no rule, focus, plan item, exerc
   if (hits.length) throw new Error(`${hits.length} hits: ${hits.join("; ")}`);
 });
 
+test("T11", "todayGate shows nothing while the plan loads or after a failed read, the line for a record that lacks a part, and Today otherwise", () => {
+  eq(T.todayGate(undefined), { show: "nothing" }, "loading");
+  eq(T.todayGate("failed"), { show: "nothing" }, "failed read");
+  eq(T.todayGate(null), { show: "no-data" }, "no record");
+  for (const part of ["program", "schedule", "planning"]) {
+    const plan = fresh();
+    delete plan[part];
+    eq(T.todayGate(plan), { show: "no-data" }, `no ${part}`);
+  }
+  const g = T.todayGate(real);
+  eq(g.show, "view", "a full record");
+  eq(g.plan === real, true, "the record itself");
+});
+
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

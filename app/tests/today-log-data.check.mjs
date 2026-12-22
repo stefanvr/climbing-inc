@@ -267,5 +267,48 @@ await (async () => {
   });
 })();
 
+test("S19", "showsSessionLink is true for the climbing activity, planned or added, and false for every other key and for none", () => {
+  eq(L.showsSessionLink(L.activityKey("climbing")), true, "climbing");
+  eq(L.showsSessionLink(L.addedKey(L.activityKey("climbing"))), true, "added climbing");
+  eq(["fitness", "test"].map((k) => L.showsSessionLink(L.activityKey(k))), [false, false], "fitness and test");
+  eq(L.showsSessionLink(L.addedKey(L.activityKey("fitness"))), false, "added fitness");
+  eq([L.showsSessionLink("habit:habit-a"), L.showsSessionLink("exercise:set-a:exercise-b"), L.showsSessionLink(null), L.showsSessionLink(undefined)], [false, false, false, false], "habit, micro, none");
+});
+test("T36", "partOfKey puts an added item in the part of its kind; an item of the plan without prefix is a micro exercise", () => {
+  eq(L.partOfKey("added:activity:climbing"), "activity", "added activity");
+  eq(L.partOfKey("added:habit:habit-a"), "habits", "added habit");
+  eq(L.partOfKey("added:exercise:set-a:exercise-b"), "micro", "added micro exercise");
+  eq(L.partOfKey("exercise:set-a:exercise-b"), "micro", "planned micro exercise");
+});
+test("T25", "clearsNotSaved: a problem clears only when it is Not saved and the server holds the text of the field", () => {
+  const f = fields("exercise-a", { reps: 1 })[0];
+  const item = { done: true, exercise: "exercise-a", values: [{ unit: f.unit, rep: f.rep, side: f.side, value: 12.5 }] };
+  eq(L.NOT_SAVED, "Not saved", "the text of the problem");
+  eq(L.clearsNotSaved("Not saved", "12.5", item, f), true, "the server holds the text");
+  eq(L.clearsNotSaved("Not saved", "12", item, f), false, "the text differs");
+  eq(L.clearsNotSaved("Not saved", "", { ...item, values: [] }, f), true, "an empty field and no stored value");
+  eq(L.clearsNotSaved("Enter a number from 0 to 3600.", "12.5", item, f), false, "another problem stays");
+  eq(L.clearsNotSaved(undefined, "12.5", item, f), false, "no problem");
+});
+test("T25", "needsCommit: a changed text commits; a retry (Enter) of a Not saved field commits the same text; leaving the field does not", () => {
+  eq(L.needsCommit("12", "12", false, undefined), false, "same text");
+  eq(L.needsCommit("13", "12", false, undefined), true, "changed text");
+  eq(L.needsCommit("12", "12", true, undefined), false, "Enter on a saved field");
+  eq(L.needsCommit("12", "12", true, "Not saved"), true, "Enter retries a Not saved field");
+  eq(L.needsCommit("12", "12", false, "Not saved"), false, "leaving a Not saved field does not retry");
+  eq(L.needsCommit("12", "12", true, "Enter a number from 0 to 3600."), false, "Enter on another problem");
+  eq(L.needsCommit("12", undefined, false, undefined), true, "no committed text");
+});
+test("T25", "notSavedFields: a valid text that the server lacks is Not saved; not an equal text, an invalid text or a field that still holds the dose", () => {
+  const specs = fields("exercise-a", { reps: 3 });
+  const [a, b, c] = specs;
+  const confirmed = { done: false, exercise: "exercise-a", values: [{ unit: a.unit, rep: a.rep, side: a.side, value: 10 }] };
+  const texts = { [a.id]: "10", [b.id]: "20", [c.id]: "x" };
+  eq(L.notSavedFields(specs, texts, confirmed, new Set()), [b.id], "only the valid text that differs");
+  eq(L.notSavedFields(specs, texts, confirmed, new Set([b.id])), [], "a prefilled field is no change");
+  eq(L.notSavedFields(specs, { ...texts, [a.id]: "", [b.id]: "" }, confirmed, new Set()), [a.id], "an empty text drops a stored value");
+  eq(L.notSavedFields(specs, { ...texts, [a.id]: "10,0" }, confirmed, new Set()), [b.id], "10,0 is the number 10");
+});
+
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

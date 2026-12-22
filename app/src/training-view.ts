@@ -7,8 +7,8 @@ import { fullDayLabel, isLaterDate } from "./plan-logic";
 import { readRoutes, type RouteRow, type RouteStore } from "./route-log";
 import { routeSpans } from "./route-log-view";
 import {
-  CHIPS, CHIP_TEXT, LATER, READ_FAILED, applyChanges, byCreation, changesOf, describeNoteError, emptyNoteForm, emptyProblem, firstProblem, formOf, isStartForm,
-  newNote, nextNumber, noteProblems, readNote, readNotes, sameNoteForm, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
+  CHIPS, CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, emptyNoteForm, emptyProblem, extraTags, firstProblem, formOf, isStartForm,
+  newNote, nextNumber, noteProblems, readNote, readNotes, sameNoteForm, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
 } from "./training-notes";
 
 type El = HTMLElement;
@@ -81,7 +81,7 @@ export function renderNotes(o: NotesOptions): El[] {
     };
     const toggleTag = (v: string) => { f.tags = f.tags.includes(v) ? f.tags.filter((t) => t !== v) : [...f.tags, v]; };
     // A tag that the form holds and that the catalog lacks shows as one extra chip in Skills, pressed (N6).
-    const extra = f.tags.filter((t) => !order.includes(t)).map((t) => ({ value: t, text: t }));
+    const extra = extraTags(f.tags, order).map((t) => ({ value: t, text: t }));
     const skillG = chipGroup("Skills", [...skills.map((s) => ({ value: s.id, text: s.title })), ...extra], (v) => f.tags.includes(v), toggleTag);
     const drillG = chipGroup("Drills", drills.map((d) => ({ value: d.id, text: d.title })), (v) => f.tags.includes(v), toggleTag);
     const chipG = chipGroup("Drill chip", [...CHIPS.map((c) => ({ value: c, text: CHIP_TEXT[c] })), { value: "none", text: "None" }], (v) => (f.chip ?? "none") === v, (v) => { f.chip = v === "none" ? null : v; });
@@ -280,7 +280,7 @@ export function renderNotes(o: NotesOptions): El[] {
         if (mine !== shown) return;
         syncBusy();
         if (nr) {
-          rows = [...rows.filter((r) => r.id !== nr.id), nr].sort(byCreation);
+          rows = withNote(rows, nr);
           const after = rows[rows.findIndex((r) => r.id === nr.id) + 1];
           const card = makeCard(nr);
           cards.set(nr.id, card);

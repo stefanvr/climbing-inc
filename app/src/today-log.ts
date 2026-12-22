@@ -52,6 +52,11 @@ export const activityKey = (kind: ActivityKind): string => `activity:${kind}`;
 // An item that the climber adds has the key of its planned kind with the prefix "added:" (concept/04-track/today.md, Day record).
 export const ADDED_PREFIX = "added:";
 export const addedKey = (key: string): string => `${ADDED_PREFIX}${key}`;
+// S19: the row of a climbing activity, planned or added, links to Session. No other row does.
+export const showsSessionLink = (key: string | null | undefined): boolean => key === activityKey("climbing") || key === addedKey(activityKey("climbing"));
+// The part of Today that an added item belongs to, by its key.
+export type TodayPart = "activity" | "habits" | "micro";
+export const partOfKey = (key: string): TodayPart => (key.startsWith("added:activity:") ? "activity" : key.startsWith("added:habit:") ? "habits" : "micro");
 const ACTIVITY_LABEL: Record<string, string> = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
 
 const UNITS: Unit[] = ["seconds", "reps", "kg", "mm-edge"];
@@ -103,6 +108,23 @@ export function plannedValue(dose: Dose | undefined, f: { unit: Unit }): number 
   if (f.unit === "mm-edge") return dose?.edge_mm ?? null;
   if (f.unit === "kg") return dose?.kg ?? null;
   return null;
+}
+
+// T20, T22: the value of a field in a stored item, and the text that a field shows for it.
+export const storedValue = (it: StoredItem, f: { unit: Unit; rep: number | null; side: Side | null }): number | undefined => it.values.find((v) => v.unit === f.unit && v.rep === f.rep && v.side === f.side)?.value;
+export const valueText = (v: number | undefined): string => (v === undefined ? "" : String(v));
+// T22, F6: the problem of a field whose save failed. It clears when the server confirms the text of the field, and a retry of that
+// field (Enter) saves again even when the text did not change.
+export const NOT_SAVED = "Not saved";
+export const clearsNotSaved = (why: string | undefined, text: string, confirmed: StoredItem, f: { unit: Unit; rep: number | null; side: Side | null }): boolean => why === NOT_SAVED && text === valueText(storedValue(confirmed, f));
+export const needsCommit = (text: string, committed: string | undefined, retry: boolean, why: string | undefined): boolean => text !== committed || (retry && why === NOT_SAVED);
+// T22, T24: after a failed save, the fields that hold a valid text that the server does not hold show "Not saved". A field that still
+// starts with the value of the dose (`prefilled`) is not a change of the climber, and an invalid text has its own message.
+export function notSavedFields(specs: FieldSpec[], texts: Record<string, string>, confirmed: StoredItem, prefilled: ReadonlySet<string>): string[] {
+  return specs.filter((f) => {
+    const t = parseValue(texts[f.id] ?? "", f.unit);
+    return t.ok && (t.value ?? undefined) !== storedValue(confirmed, f) && !prefilled.has(f.id);
+  }).map((f) => f.id);
 }
 
 // T22: "12", "12.5" and "12,5" are numbers; an empty text clears the value. Anything else is refused with a reason.

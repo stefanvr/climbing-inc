@@ -23,6 +23,10 @@ export interface TodayModel {
 export type TodayPlan = Required<Pick<Plan, "program" | "schedule" | "planning">>;
 
 export const hasTodayData = (p: Plan | null | undefined): p is Plan & TodayPlan => !!p && !!p.program && !!p.schedule && !!p.planning;
+// T11: what the shell shows for the plan record. Nothing while it loads or after a failed read; the line "No Plan data yet." for a record
+// that lacks Schedule, Program or Planning; Today otherwise.
+export type TodayGate = { show: "nothing" } | { show: "no-data" } | { show: "view"; plan: Plan & TodayPlan };
+export const todayGate = (p: Plan | null | "failed" | undefined): TodayGate => (p === undefined || p === "failed" ? { show: "nothing" } : hasTodayData(p) ? { show: "view", plan: p } : { show: "no-data" });
 
 // The focus text of a rhythm on a date, as the plan holds it. A date before the `from` date of the rhythm has none. A rhythm with
 // only one week runs every week.

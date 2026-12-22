@@ -6,7 +6,7 @@ import type { FitnessCatalog } from "./catalog";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Program } from "./plan";
 import {
-  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, UNSAVED, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sameForm, sideKey, sidesFor,
+  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, UNSAVED, extraStep, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sameForm, sideKey, sidesFor,
   testRows, unitFor, valueKey, type MeasureForm, type MeasureStore, type Side, type StoredMeasure, type TestRow,
 } from "./measure";
 import { describeSaveError } from "./today-log";
@@ -111,7 +111,8 @@ export function renderMeasure(o: MeasureOptions): El[] {
         const select = el("select", { "data-id": row.id, "aria-label": `${row.label}, step`, "aria-describedby": msg(`step:${row.id}`).id }) as HTMLSelectElement;
         select.append(el("option", { value: "" }, ["Step"]), ...row.steps.map((s) => el("option", { value: s.id }, [s.title])));
         // A stored step that the set lacks (the set changed) shows as one extra option with its id.
-        if (rf.step !== null && !row.steps.some((s) => s.id === rf.step)) select.append(el("option", { value: rf.step }, [rf.step]));
+        const extra = extraStep(row, rf.step);
+        if (extra !== null) select.append(el("option", { value: extra }, [extra]));
         select.value = rf.step ?? "";
         select.addEventListener("change", () => { rf.step = select.value === "" ? null : select.value; clear(`step:${row.id}`); drawValues(); changed(); });
         kids.push(select, msg(`step:${row.id}`));

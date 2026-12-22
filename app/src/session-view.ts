@@ -8,8 +8,8 @@ import type { Gym } from "./gym";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Plan } from "./plan";
 import {
-  ADDITIONS, FOCI, INTENSITIES, LEVELS, SYMPTOMS, climbingLocations, defaultForm, gymGroups, locationOfGym, noteProblem, readSession, sameForm,
-  sectionStartsOpen, sessionSummary, summaryKind, toStored, type SessionForm, type SessionStore,
+  ADDITIONS, FOCI, INTENSITIES, LEVELS, SYMPTOMS, chooseGym, climbingLocations, defaultForm, gymGroups, gymSelectValue, noteProblem, pressLocation, readSession,
+  sameForm, sectionStartsOpen, sessionSummary, summaryKind, toStored, unknownGym, type SessionForm, type SessionStore,
 } from "./session";
 import { describeSaveError } from "./today-log";
 import { READ_FAILED as ROUTES_READ_FAILED, type RouteDraft, type RouteStore } from "./route-log";
@@ -85,7 +85,6 @@ export function renderSession(o: SessionOptions): El[] {
     });
   };
   const locations = climbingLocations(o.basecamp);
-  const baseLocation = o.basecamp && locations.some((l) => l.id === o.basecamp!.setup.base_location_id) ? o.basecamp.setup.base_location_id : null;
 
   // The form of one date. `base` is the form that the stored session (or the defaults) gives; `cur` is what the climber means.
   // `enabled` false shows the form disabled, while the session loads.
@@ -113,8 +112,7 @@ export function renderSession(o: SessionOptions): El[] {
       if (enabled) routesPart.setGym(cur.gym); // R2: the routes follow the location that the form shows, also before its Save
     };
     // The select shows the gym when no Location chip is pressed (also for a stored location that Basecamp lacks).
-    const onChip = () => locations.some((l) => l.id === cur.location);
-    const sync = () => { for (const g of groups) g.sync(); sel.value = onChip() ? "" : cur.gym ?? ""; };
+    const sync = () => { for (const g of groups) g.sync(); sel.value = gymSelectValue(o.basecamp, cur); };
     const press = (after: () => void) => () => { after(); sync(); changed(); };
 
     // A chip group: one button for each option, with a group name and a pressed state. The buttons change in place, so the
@@ -158,25 +156,19 @@ export function renderSession(o: SessionOptions): El[] {
     const sel = gymSel;
     const optgroup = (label: string, gs: Gym[]) => el("optgroup", { label }, gs.map((g) => el("option", { value: g.slug }, [g.name])));
     // S15: a stored gym that the gym list lacks shows as one extra option with the slug as its text.
-    const unknownGym = start.gym !== null && !o.gyms.some((g) => g.slug === start.gym) ? [el("option", { value: start.gym }, [start.gym])] : [];
-    gymSel.append(el("option", { value: "" }, [""]), ...unknownGym);
+    const unknown = unknownGym(o.gyms, start.gym);
+    gymSel.append(el("option", { value: "" }, [""]), ...(unknown !== null ? [el("option", { value: unknown }, [unknown])] : []));
     // The groups fill now, and again when the visited gyms arrive. The select stays, so the choice and the focus stay.
     const fillGroups = (v: string[]) => {
       const parts = gymGroups(o.gyms, v);
       for (const g of [...gymSel.querySelectorAll("optgroup")]) g.remove();
       gymSel.append(...(parts.visited.length ? [optgroup("Visited gyms", parts.visited)] : []), ...(parts.more.length ? [optgroup("More gyms", parts.more)] : []));
-      sel.value = onChip() ? "" : cur.gym ?? "";
+      sel.value = gymSelectValue(o.basecamp, cur);
     };
     if (enabled) fillVisited = fillGroups;
     fillGroups(visited);
-    gymSel.addEventListener("change", press(() => {
-      const slug = gymSel.value;
-      const mapped = slug === "" ? null : locationOfGym(o.basecamp, slug);
-      if (slug === "") {
-        if (!onChip()) { const base = locations.find((l) => l.id === baseLocation); cur.location = base?.id ?? null; cur.gym = base?.gym ?? null; }
-      } else { cur.location = mapped; cur.gym = slug; }
-    }));
-    const locGroup = chipGroup("Location", locations.map((l) => l.id), (v) => cur.location === v, (v) => { cur.location = v; cur.gym = locations.find((l) => l.id === v)?.gym ?? null; });
+    gymSel.addEventListener("change", press(() => { Object.assign(cur, chooseGym(o.basecamp, cur, gymSel.value)); }));
+    const locGroup = chipGroup("Location", locations.map((l) => l.id), (v) => cur.location === v, (v) => { Object.assign(cur, pressLocation(o.basecamp, v)); });
     // The chip shows the name of the location; its id is the value.
     for (const c of locGroup.children) c.textContent = locations.find((l) => l.id === c.getAttribute("data-value"))?.name ?? "";
 

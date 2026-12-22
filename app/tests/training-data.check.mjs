@@ -171,5 +171,20 @@ await test("N11", "a read waits for the saves of its date, good or failed, and n
   eq(seen, [[D, "save"]], "kept for the next view");
 });
 
+await test("N6", "extraTags gives the tags that the catalog lacks, in the order of the form", () => {
+  eq(N.extraTags(["TEST-104", "X-2", "TEST-001", "X-1"], ORDER), ["X-2", "X-1"], "unknown tags");
+  eq(N.extraTags(["TEST-104", "TEST-001"], ORDER), [], "all known");
+  eq(N.extraTags([], ORDER), [], "no tags");
+});
+await test("N4", "withNote puts a saved row in the order of creation, replaces the row of the same id, and does not change the list that came in", () => {
+  const row = (n, created) => ({ ...N.readNote(`${D}-app-${n}`, N.newNote(form(), D, `${D}-app-${n}`, created, [R1], ORDER)) });
+  const a = row(1, "2026-12-22T09:00:00.000Z"), b = row(2, "2026-12-22T10:00:00.000Z"), c = row(3, "2026-12-22T11:00:00.000Z");
+  const rows = [a, c];
+  eq(N.withNote(rows, b).map((r) => r.id), [a.id, b.id, c.id], "a new row between");
+  eq(rows.map((r) => r.id), [a.id, c.id], "the list that came in");
+  eq(N.withNote([a, b, c], { ...a, text: "changed" }).map((r) => [r.id, r.text]), [[a.id, "changed"], [b.id, "Note text A"], [c.id, "Note text A"]], "a replaced row");
+  eq(N.withNote([a, b], { ...c, created: "2026-12-22T08:00:00.000Z" }).map((r) => r.id), [c.id, a.id, b.id], "an earlier creation goes first");
+});
+
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);
