@@ -168,18 +168,19 @@ the director.`
   table. Both hashes mark Location as the current view.
 
 - **C14** Given the gym list. When Location shows, then it shows a table with the
-  columns Name, City, Country and Disciplines, and one row per gym. Country
-  shows the two-letter code. Disciplines show as text joined by ", ". A gym
+  columns Name, Place and Disciplines, and one row per gym. Place shows the
+  two-letter country code, a comma and the city: "NL, Amsterdam"; a gym
+  without a city shows the code only: "NL". Disciplines show as text joined by ", ". A gym
   without a city or disciplines shows empty cells. There is no website column.
 - **C15** Given a gym with a website. When Location shows, then its name is a link
   to the website that opens in a new tab (`rel` has `noopener`). A gym without
   a website shows its name as plain text.
 - **C16** Given Gyms (in Location) at the start. When it shows, then the rows are sorted by
   name, ascending, without regard to case. The Name header carries the mark
-  ▴ and `aria-sort="ascending"`. The Name and Country headers are buttons.
-- **C17** Given Gyms (in Location). When the climber activates the Country header, then the
+  ▴ and `aria-sort="ascending"`. The Name and Place headers are buttons.
+- **C17** Given Gyms (in Location). When the climber activates the Place header, then the
   rows are sorted by country, then by name within a country, and the mark and
-  `aria-sort` move to Country. When the climber activates Name, then the rows
+  `aria-sort` move to Place. When the climber activates Name, then the rows
   sort by name again.
 - **C18** Given Gyms (in Location) at the start. When it shows, then above the table is a
   check box for each discipline that the data holds, none is checked, and
@@ -189,7 +190,8 @@ the director.`
 - **C20** Given a gym without disciplines. When one or more disciplines are
   checked, then the gym does not show. When none is checked, it shows again.
 - **C21** Given Location at 375 px. When it shows, then the page has no horizontal
-  scroll: a wide table scrolls inside its own container. Location is public like
+  scroll, and the gym table has none either: its three columns fit the width.
+  The table stays in a scroll container as a guard. Location is public like
   the other Catalog views.
 - **C38** Given Gyms (in Location) and a signed-in climber. When it shows, then a
   filter "Visited gyms" sits with the filters above the table, unchecked, and

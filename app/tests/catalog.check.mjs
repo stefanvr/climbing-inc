@@ -507,7 +507,7 @@ const byName = (a, b) => coll.compare(a.name, b.name);
 const byCountry = (a, b) => coll.compare(a.country, b.country) || byName(a, b);
 const discOrder = [...new Set(gyms.flatMap((g) => g.discipline ?? []))];
 const gymRows = () => page.locator("table.gyms tbody tr").evaluateAll((rs) => rs.map((r) => [...r.cells].map((c) => c.textContent)));
-const rowOf = (g) => [g.name, g.city ?? "", g.country, (g.discipline ?? []).join(", ")];
+const rowOf = (g) => [g.name, g.city ? `${g.country}, ${g.city}` : g.country, (g.discipline ?? []).join(", ")];
 const sameRows = async (list, what) => {
   const got = await gymRows();
   const want = list.map(rowOf);
@@ -518,13 +518,13 @@ const sameRows = async (list, what) => {
 };
 const sortMarks = () => page.evaluate(() => [...document.querySelectorAll("table.gyms thead th")].map((th) => [th.textContent.trim(), th.getAttribute("aria-sort"), th.querySelector("button")?.textContent.includes("▴") ?? false]));
 
-await check("C14", "Gyms (in Location) is a table with the columns Name, City, Country, Disciplines and one row per gym; empty cells for a missing city or disciplines", async () => {
+await check("C14", "Gyms (in Location) is a table with the columns Name, Place, Disciplines and one row per gym; empty cells for a missing city or disciplines", async () => {
   await open("#location");
   const heads = await page.locator("table.gyms thead th").evaluateAll((ths) => ths.map((t) => t.textContent.replace("▴", "").trim()));
-  if (JSON.stringify(heads) !== JSON.stringify(["Name", "City", "Country", "Disciplines"])) throw new Error(`columns: ${heads}`);
+  if (JSON.stringify(heads) !== JSON.stringify(["Name", "Place", "Disciplines"])) throw new Error(`columns: ${heads}`);
   await sameRows([...gyms].sort(byName), "rows");
   if (!gyms.some((g) => !g.city) || !gyms.some((g) => !g.discipline)) throw new Error("the data has no gym without city or disciplines");
-  const empty = await page.locator("table.gyms tbody tr").evaluateAll((rs) => rs.filter((r) => r.cells[1].textContent === "" && r.cells[3].textContent === "").length);
+  const empty = await page.locator("table.gyms tbody tr").evaluateAll((rs) => rs.filter((r) => !r.cells[1].textContent.includes(",") && r.cells[2].textContent === "").length);
   if (empty !== gyms.filter((g) => !g.city && !g.discipline).length) throw new Error(`rows with empty city and disciplines: ${empty}`);
   const w = await page.evaluate(() => document.querySelector("table.gyms").textContent.includes("http"));
   if (w) throw new Error("a website address shows as text");
@@ -546,7 +546,7 @@ await check("C16", "the default sort is by name, ascending, case-insensitive; th
   await open("#location");
   await sameRows([...gyms].sort(byName), "default order");
   const m = await sortMarks();
-  if (JSON.stringify(m) !== JSON.stringify([["Name ▴", "ascending", true], ["City", null, false], ["Country", null, false], ["Disciplines", null, false]])) throw new Error(JSON.stringify(m));
+  if (JSON.stringify(m) !== JSON.stringify([["Name ▴", "ascending", true], ["Place", null, false], ["Disciplines", null, false]])) throw new Error(JSON.stringify(m));
   const names = await page.locator("table.gyms thead th button").allInnerTexts();
   if (names.length !== 2) throw new Error(`header buttons: ${names}`);
 });
@@ -562,16 +562,16 @@ await check("C16", "the name sort ignores case (fixture)", async () => {
   await p.close();
 });
 
-await check("C17", "Country sorts by country, then by name within a country; Name sorts by name again; the mark and aria-sort follow", async () => {
+await check("C17", "Place sorts by country, then by name within a country; Name sorts by name again; the mark and aria-sort follow", async () => {
   await open("#location");
-  await page.getByRole("button", { name: "Country" }).click();
+  await page.getByRole("button", { name: "Place" }).click();
   await sameRows([...gyms].sort(byCountry), "country order");
   let m = await sortMarks();
-  if (JSON.stringify(m.map((x) => x.slice(1))) !== JSON.stringify([[null, false], [null, false], ["ascending", true], [null, false]])) throw new Error(JSON.stringify(m));
+  if (JSON.stringify(m.map((x) => x.slice(1))) !== JSON.stringify([[null, false], ["ascending", true], [null, false]])) throw new Error(JSON.stringify(m));
   await page.getByRole("button", { name: "Name" }).click();
   await sameRows([...gyms].sort(byName), "name order");
   m = await sortMarks();
-  if (m[0][1] !== "ascending" || m[2][1] !== null) throw new Error(JSON.stringify(m));
+  if (m[0][1] !== "ascending" || m[1][1] !== null) throw new Error(JSON.stringify(m));
 });
 
 await check("C18", "at the start no discipline is checked and every gym shows; the check boxes are the disciplines of the data", async () => {
@@ -605,7 +605,7 @@ await check("C38", "signed out, Location shows no Visited gyms filter; with a re
     box().click(); out.visited = rows();
     document.querySelector('.gymfilter input[value="lead"]').click(); out.visitedLead = rows();
     document.querySelector('.gymfilter input[value="lead"]').click();
-    [...document.querySelectorAll("button.sortbtn")].find((b) => b.textContent.startsWith("Country")).click(); out.byCountry = rows();
+    [...document.querySelectorAll("button.sortbtn")].find((b) => b.textContent.startsWith("Place")).click(); out.byCountry = rows();
     box().click(); out.off = rows();
     document.getElementById("m").replaceChildren(...window.GymView.renderGyms(gyms, () => Promise.reject(new Error("x"))));
     await new Promise((r) => setTimeout(r, 50));
@@ -631,7 +631,7 @@ await check("C19", "with one or more disciplines checked, a gym shows when it ha
   const both = gyms.filter((g) => g.discipline?.some((d) => d === dA || d === dB));
   if (both.length <= one.length) throw new Error("the second discipline adds no gym");
   await sameRows([...both].sort(byName), `${dA} or ${dB}`);
-  await page.getByRole("button", { name: "Country" }).click();
+  await page.getByRole("button", { name: "Place" }).click();
   await sameRows([...both].sort(byCountry), `${dA} or ${dB}, by country`);
   await page.getByLabel(dA, { exact: true }).uncheck();
   await page.getByLabel(dB, { exact: true }).uncheck();
@@ -649,11 +649,13 @@ await check("C20", "a gym without disciplines does not show while a filter is on
   if (await page.locator("table.gyms tbody tr").count() !== gyms.length) throw new Error("not every gym shows again");
 });
 
-await check("C21", "Location is public and has no horizontal page scroll at 375 px; the table scrolls inside its own container", async () => {
+await check("C21", "Location is public and has no horizontal page scroll at 375 px; the table fits its container with no scroll of its own", async () => {
   await page.setViewportSize({ width: 375, height: 740 });
   await open("#location");
   const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (o > 0) throw new Error(`overflows by ${o}px`);
+  const tw = await page.evaluate(() => { const s = document.querySelector("table.gyms").parentElement; return s.scrollWidth - s.clientWidth; });
+  if (tw > 0) throw new Error(`the gym table scrolls inside its container by ${tw}px`);
   const inside = await page.evaluate(() => document.querySelector("table.gyms").parentElement.matches(".scroll"));
   if (!inside) throw new Error("the table is not in a scroll container");
 });

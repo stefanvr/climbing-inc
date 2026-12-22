@@ -637,6 +637,9 @@ fieldset { scroll-margin-top: 144px; }
 table.gyms td a { color: var(--accent); }
 button.sortbtn, button.sortbtn:hover:not(:disabled):not([aria-disabled="true"]) { background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; padding: 0; min-height: 44px; border-radius: 0; box-shadow: none; }
 table.gyms th { vertical-align: middle; }
+table.gyms { font-size: 14px; }
+table.gyms th { font-size: 12px; letter-spacing: .02em; }
+table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /* three columns fit 375 px with no scroll of their own (C21) */
 
 /* The update bar (scenarios/app-shell.md, A35): the alert surface with an accent line, fixed above the safe area. */
 .update-bar { position: fixed; z-index: 10; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); max-width: 880px; margin: 0 auto;
