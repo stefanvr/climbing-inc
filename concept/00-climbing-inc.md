@@ -15,3 +15,7 @@ Four modes bring your training together:
 * Analyse — Turn your training history into insights about performance, consistency and progress
 
 
+## Parts
+
+Each part of the concept has its own file: `01-catalog.md`, `02-basecamp.md`, `03-plan.md`, `04-track/`, `05-import.md` and
+`06-analyse.md` (Analyse, with Stats). `glossary.md` holds the terms and `decisions.md` the decisions.

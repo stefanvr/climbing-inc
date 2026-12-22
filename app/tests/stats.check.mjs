@@ -1,0 +1,94 @@
+// Drives AN20 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
+// emulator (emulators:exec sets the hosts): Analyse › Stats of a signed-in climber reads the logged routes of the Firestore record
+// across all dates and shows the tiles, the chart and the table of the fixture (tests/lib/stats-fixture.mjs), and the button Hide
+// repeats works. The numbers come from the fixture, written out there. The view on a fixture page is in stats-view.check.mjs.
+import { spawn } from "node:child_process";
+import { previewPort } from "../scripts/ports.mjs";
+import { createRequire } from "node:module";
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
+import { signIn } from "./lib/signin.mjs";
+import { ROUTES, ROWS, ROWS_NO_REPEATS, TILES } from "./lib/stats-fixture.mjs";
+
+const PORT = previewPort(4176);
+const URL_ = `http://127.0.0.1:${PORT}/`;
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+  console.error("stats check refused: run it through npm test (it needs both emulators).");
+  process.exit(1);
+}
+let failed = 0;
+const check = async (id, msg, fn) => {
+  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+};
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const T = { timeout: 8000 };
+
+const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+process.on("exit", () => preview.kill());
+for (let i = 0; i < 50; i++) {
+  try { if ((await fetch(URL_)).ok) break; } catch {}
+  await sleep(200);
+}
+const admin = initializeApp({ projectId: "demo-climbing-inc" });
+const adminAuth = getAuth(admin);
+const adminDb = getFirestore(admin);
+const browser = await launchOffline(chromium);
+const context = await browser.newContext({ viewport: { width: 375, height: 900 } });
+context.setDefaultTimeout(8000);
+const p = await context.newPage();
+const errors = [];
+p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+await p.goto(URL_);
+await signIn(p, "Stats Climber", "stats@example.com");
+const uid = (await adminAuth.getUserByEmail("stats@example.com")).uid;
+let loads = 0;
+const open = async (hash) => {
+  await p.goto(`${URL_}?load=${++loads}${hash}`); // a new query makes a full load
+  await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
+  await p.waitForFunction(() => ["ready", "empty", "failed"].includes(document.querySelector("#app .analyse")?.dataset.state ?? ""), null, T);
+};
+const tiles = () => p.locator("#stats .stat").evaluateAll((l) => l.map((e) => [e.querySelector("b").textContent, e.querySelector("span").textContent]));
+const table = () => p.locator("table.grades tbody tr").evaluateAll((l) => l.map((r) => [...r.children].map((c, i) => (i > 1 ? Number(c.textContent) : c.textContent))));
+
+await check("AN20", "Analyse holds the view Stats; a climber without a logged route sees the line \"No stats yet. They appear here once routes are logged.\"", async () => {
+  await open("#stats");
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats"], "views of Analyse");
+  eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Stats", "current");
+  eq(await p.locator("nav.top .row.main a.in-group").innerText(), "Analyse", "group");
+  eq(await p.locator("#app .empty").innerText(), "No stats yet. They appear here once routes are logged.", "line");
+  eq(await p.locator("#app").getByText("comes in a later version").count(), 0, "no placeholder");
+});
+await check("AN20", "with routes on several dates the view shows the six tiles, the chart and the table of the fixture; the alias #analyse opens it too", async () => {
+  for (const r of ROUTES) await adminDb.doc(`climbers/${uid}/routes/${r.id}`).set(r);
+  await open("#analyse");
+  eq(await tiles(), TILES, "tiles");
+  eq(await table(), ROWS, "rows");
+  eq(await p.locator(".chart svg rect").count(), 6, "six segments");
+  eq(await p.title(), "Stats · climbing-inc", "title");
+});
+await check("AN20", "Hide repeats works in the app and the choice goes when the climber leaves the view", async () => {
+  await p.getByRole("button", { name: "Hide repeats" }).click();
+  eq(await table(), ROWS_NO_REPEATS, "rows");
+  eq(await tiles(), TILES, "tiles");
+  await p.evaluate(() => { location.hash = "#profile"; });
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#stats"; });
+  await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
+  await p.getByRole("button", { name: "Hide repeats" }).waitFor(T);
+  eq(await table(), ROWS, "rows again");
+});
+await check("AN20", "a route that the climber logs later shows when the view opens again", async () => {
+  await adminDb.doc(`climbers/${uid}/routes/2026-05-01-app-1`).set({ ...ROUTES[0], id: "2026-05-01-app-1", date: "2026-05-01", grade: "6b", rope: "lead", result: "flash" });
+  await p.evaluate(() => { location.hash = "#profile"; });
+  await p.evaluate(() => { location.hash = "#stats"; });
+  await p.waitForFunction(() => document.querySelector("#stats .stat:nth-child(3) b")?.textContent === "6b", null, T);
+  eq((await tiles())[3], ["5", "Ascents logged"], "ascents");
+});
+eq(errors.filter((e) => !/Failed to load resource/.test(e)), [], "console errors");
+await browser.close();
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);

@@ -102,10 +102,9 @@ No open points.
 
 - **Map terms outside the glossary.** The map and this file use these terms.
   The glossary has no entry for "Measure", "Day file", "Cleaned
-  log", "Translation lists", "Processing", "Stats", "Analyse", "classify list"
+  log", "Translation lists", "Processing", "classify list"
   and "classification". Each term enters the glossary with its own spec:
-  Measure for Measure, the import job for the import terms,
-  the Analyse spec for Stats and Analyse.
+  Measure for Measure, the import job for the import terms.
 
 ## Spec and data
 
@@ -117,7 +116,6 @@ No open points.
   `03-plan.md`). The app shows the current step read-only. Measure results reach the progressions only through
   Evaluation; the map has no Measure to Progression edge. `04-track/measure.md`
   defers the current step; `04-track/training.md` defers the skill status.
-  Analyse › Stats is an empty view (`app/src/main.ts`).
-- **Analyse** (gap). The concept has no `analyse.md`. Stats appears only as
-  deferred in `decisions.md`. The map shows Analyse as a zone with Stats and
-  Progress.
+- **Analyse** (partly closed). `06-analyse.md` holds Stats, computed from the
+  logged routes. Progress markers and periods are not built. The map shows
+  Analyse as a zone with Stats and Progress.

@@ -20,6 +20,9 @@ import { showSession, type SessionInstance } from "./session-view";
 import { sessionStore } from "./session-store";
 import { routeStore } from "./route-log-store";
 import { showMeasure, type MeasureInstance } from "./measure-view";
+import { showStats, type StatsInstance } from "./stats-view";
+import { statsStore } from "./stats-store";
+import type { StatsStore } from "./stats";
 import { measureStore } from "./measure-store";
 import { measureGate, type MeasureForm, type MeasureStore } from "./measure";
 import { showNotes, type NotesInstance } from "./training-view";
@@ -89,11 +92,14 @@ const state = {
   sessionStore: null as { uid: string; store: SessionStore; drafts: Map<string, SessionForm>; routes: RouteStore; routeDrafts: Map<string, RouteDraft>; notes: NoteStore; noteDrafts: Map<string, DateDraft>; measures: MeasureStore; measureDrafts: Map<string, MeasureForm> } | null,
   training: null as NotesInstance | null,
   measure: null as MeasureInstance | null,
+  // Analyse › Stats: its nodes and the store of the signed-in user. The nodes live while the view shows.
+  stats: null as StatsInstance | null,
+  statsStore: null as { uid: string; store: StatsStore } | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.sessionStore = null; state.trackDate = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -211,6 +217,13 @@ function measureView(user: User): El[] {
   const now = today();
   state.measure = showMeasure(state.measure, { program: gate.program, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: userStores(user).measures, drafts: userStores(user).measureDrafts, onDate: (d) => { state.trackDate = d; } });
   return state.measure.kids;
+}
+
+// Stats: the logged routes of the climber, across all dates. It needs no plan and no Basecamp record.
+function statsView(user: User): El[] {
+  if (state.statsStore?.uid !== user.uid) state.statsStore = { uid: user.uid, store: statsStore(db, user.uid) };
+  state.stats = showStats(state.stats, { store: state.statsStore.store });
+  return state.stats.kids;
 }
 
 // The record part of Menu: nothing while the lists load. The import is the one client write of the app (G4).
@@ -353,9 +366,6 @@ function viewProfile(user: User): El[] {
   ];
 }
 
-function viewEmpty(label: string): El[] {
-  return [el("h1", { class: "view-title" }, [label]), el("p", { class: "empty" }, [`${label} comes in a later version.`])];
-}
 
 // C38: the visited gyms of the signed-in climber, read from the stored sessions and the stored routes.
 function visitedReader(user: User): () => Promise<string[]> {
@@ -363,7 +373,7 @@ function visitedReader(user: User): () => Promise<string[]> {
   return () => Promise.all([s.store.visited(), s.routes.gyms()]).then((lists) => visitedSlugs(...lists));
 }
 
-// The catalog data is bundled into the build (scenarios/catalog.md). The Basecamp and Plan records come from Firestore. Other views are empty for now.
+// The catalog data is bundled into the build (scenarios/catalog.md). The Basecamp and Plan records come from Firestore.
 function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training") return [el("h1", { class: "view-title" }, ["Training"]), ...renderTraining(trainingCatalog as TrainingCatalog)];
   // Fitness brings its own h1, the hero title (C27); the name Fitness stays in the tab title.
@@ -378,8 +388,9 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
   if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
   if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
+  if (route === "stats" && user) return [el("h1", { class: "view-title" }, ["Stats"]), ...statsView(user)];
   if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[], user ? visitedReader(user) : undefined)];
-  return viewEmpty(viewLabel(route));
+  return [el("h1", { class: "view-title" }, [viewLabel(route)])];
 }
 
 function renderSignedIn(user: User): void {
@@ -390,6 +401,7 @@ function renderSignedIn(user: User): void {
   if (route !== "session") state.session = null;
   if (route !== "training-log") state.training = null;
   if (route !== "measure") state.measure = null;
+  if (route !== "stats") state.stats = null;
   if (groupOf(route).id !== "track") state.trackDate = null;
   // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus. Today builds new
   // nodes: the date control with the same data-keep takes the focus.

@@ -222,13 +222,15 @@ td.n, th.n { text-align: right; }
 .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 14px; }
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--fg); }
 .chart { border: 1px solid var(--line); background: var(--surface); padding: 10px; overflow-x: auto; margin: 0 0 16px; }
-.chart svg { display: block; width: 100%; min-width: 560px; height: auto; } /* the style guide has 320px; at 375px the diagram scrolls in its box (A7), so the text keeps its size */
+.chart svg { display: block; width: 100%; height: auto; } /* the view draws the svg as wide as the box (AN19), so the text keeps its size and nothing scrolls */
 svg text { fill: var(--fg); font: 400 12px var(--mono); }
 svg .mute { fill: var(--muted); }
 table.tiles td { width: 33.33%; }
 table.tiles .label { display: block; font-size: 13px; }
 table.tiles b { display: block; font: 600 20px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
 table.grades tbody th { text-transform: none; letter-spacing: 0; font: 400 15px var(--mono); color: var(--fg); } /* the grade is a name: 6c+ stays lower case */
+/* AN19: the eight columns of the Stats table fit 320 px. Header cells break over lines (L16); the cells keep their padding small, as table.gyms does. */
+@media (max-width: 400px) { table.grades th, table.grades td { padding: 8px 3px; } table.grades th { font-size: 11px; letter-spacing: 0; overflow-wrap: anywhere; } table.grades tbody th { font-size: 14px; } }
 @media (max-width: 400px) { table.tiles td { padding: 8px 6px; } table.tiles b { font-size: 15px; } }
 /* Today (design/style-guide.html, sections "Date bar", "Tick list"). */
 .tag { display: inline-block; font: 500 11px var(--mono); border: 1px solid var(--fg); padding: 0 4px; margin-left: 4px; }

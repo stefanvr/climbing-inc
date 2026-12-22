@@ -87,3 +87,14 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Classification | The result that the climber picks for an imported top-rope route: os, fl, rp or att (onsight, flash, redpoint, attempt) (`concept/05-import.md`, Result of a route). | locked |
 | Day file | The output of a bookmarklet that logs one day of 8a.nu or TopLogger: `{source, date, rows}`. It is a sample output; Import does not read it (`concept/05-import.md`, Folders). | locked |
 | Test date | A date with a `test` entry of Planning. Today shows the test as the activity of that date. | locked |
+
+## Analyse
+| term | meaning | status |
+|---|---|---|
+| Analyse | The group of views that turn the logged routes into numbers. So far it holds Stats (`concept/06-analyse.md`). | locked |
+| Stats | The Analyse view with six tiles, the pyramid chart and a table of the logged routes, for all dates (`concept/06-analyse.md`). | locked |
+| Send | A logged route with the result onsight, flash or redpoint (`concept/06-analyse.md`, Which routes count). | locked |
+| Repeat | A logged route that the climber marked as a repeat (`concept/06-analyse.md`, Which routes count). | locked |
+| First send | A send that is not a repeat (`concept/06-analyse.md`, Which routes count). | locked |
+| Lead share | The lead sends as a share of all sends (`concept/06-analyse.md`, Which routes count). | locked |
+| Pyramid chart | The chart "Ascents by grade and style": one row for each grade, hardest on top, lead bars left and top-rope bars right (`design/style-guide.html`, Grade pyramid chart). | locked |
