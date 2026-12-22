@@ -93,8 +93,6 @@ slice later. Each item is `open`. Lines are from the working tree at commit
 
 1. Domain decisions in render code. Guide rule: a decision lives in a pure
    function. No check can call these without a browser.
-   - `gym-routes-view.ts:78` default kind; `:112-118` wall list, grade
-     order and filter.
    - `basecamp-view.ts:16` `today()` reads the clock, not passed in; `:48`
      newest-first sort; `:62-66` base-location mark in `renderSetup`.
    - `catalog-view.ts:50-53` level sort in `renderTraining`. The Fitness card
@@ -104,15 +102,8 @@ slice later. Each item is `open`. Lines are from the working tree at commit
      `:232` the rule when a "Not saved" problem clears or retries.
    - `session-view.ts:88` and `:176` an empty location chip selects the base
      location and its gym.
-   - `route-log-view.ts:159` and `:252` a boulder clears the rope (the rule
-     `ropeOf` of `route-log.ts` exists); `:312` rows sort by number (`byNumber`
-     of `route-log.ts` exists).
-   - `gym-view.ts:25-28` `visibleGyms`: discipline filter, visited filter and
-     the country or name sort, in a view module. `disciplinesOf` (`:18`) too.
 2. Scenario IDs proven at two layers (the same assertion in a `-data` check
    and in a view or full check). Guide rule: the lowest truthful layer.
-   - G6, G10
-   - R6, R7, R8, R12, R13, R19
    - S4, S7, S14, S15, S16, S19
    - T2, T6, T18, T19, T20, T22, T24, T35, T37, T38, T39, T41, T43
    - N3, N6, N8, N14
