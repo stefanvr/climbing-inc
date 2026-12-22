@@ -22,6 +22,7 @@ const chain = [
   ["route-log-data", false],
   ["training-data", false],
   ["measure-data", false],
+  ["stopwatch-data", false],
   ["gym-routes-data", false],
   ["import-data", false],
   ["basecamp-rules", false],
