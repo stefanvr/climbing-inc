@@ -136,9 +136,14 @@ The form has the legend "Add route", and these fields in this order: Kind, Name
   attempt or null), `repeat` (a boolean), `tries`, `name`, `wall`, `colour`,
   `colour2`, `comment`, `gym` (the name of the gym), `gym_slug`, `extra`
   (`{project: false, zlaggable_id: null}`), `wall_chip`, `colour_chip`,
-  `colour2_chip`, `drills` (an empty list) and `tags` (an empty map). The
-  shape is the shape of the records of the old app, so that a later import fills the
-  same fields.
+  `colour2_chip`, `drills` (an empty list) and `tags` (an empty map).
+  Meaning of the keys that the text above and below does not state: `id` is the id of
+  the document; `date` is the date of the route; `source` names where the record
+  came from and `source_id` is the id of the route in that source; `tries` is the number of
+  tries; `name` is the name of the route; `comment` is the free text of the route;
+  `gym_slug` is the slug of the gym; `extra` holds the fields that the app does not
+  use; `drills` and `tags` hold the drills and the tags that an import derives from a
+  comment. `PROVISIONAL: wording`
 - `wall` holds the pressed wall chip or the typed text, and `wall_chip` is null.
   `colour_chip` holds the hold colour, and the hex fields `colour` and `colour2`
   are null. An empty text is null. Texts are trimmed.
