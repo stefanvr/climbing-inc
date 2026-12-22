@@ -197,8 +197,12 @@
             "exercise": "wrist-circles"
           },
           {
-            "id": "finger-warm-up",
-            "exercise": "finger-warm-up"
+            "id": "finger-open-close",
+            "exercise": "finger-open-close"
+          },
+          {
+            "id": "tendon-glides",
+            "exercise": "tendon-glides"
           },
           {
             "id": "squat-to-stand-lateral-squat-shift-squat-circles",
