@@ -2,7 +2,7 @@
 
 Measure shows the test values of Program for one date in Track: an entry form, and
 the history of the measures, newest first. A measure is one test day. This part holds
-the first slice. The stopwatch, the current step and the progression log come later.
+the first slice. The stopwatch comes later. The current step is part of Plan (Fitness progression).
 
 ## Scope
 
@@ -119,5 +119,6 @@ The steps of dead-hang (dead-hang) and slackline-stand (slackline-board-standing
 
 ## Later
 
-The stopwatch, the current step of a side quest and the progression log come later
-(`decisions.md`; `domain-map/open-points.md`, Progression).
+The stopwatch comes later (`decisions.md`). The current step of a side quest is the
+Fitness progression of Plan, set in an Evaluation (`glossary.md`, Fitness
+progression; `domain-map/open-points.md`, Progression).

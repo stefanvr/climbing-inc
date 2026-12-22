@@ -4,6 +4,9 @@ The plan says how the climber trains. The app shows the plan read-only. This
 file holds the parts that the app has moved in so far: the data of the plan,
 Strategy, Program, Schedule and Planning.
 
+Later parts of Plan: the Fitness progression and the Climbing progression, both
+set in an Evaluation (`glossary.md`). `proposed`
+
 ## Data
 
 - The plan of one climber is one record in Cloud Firestore (project

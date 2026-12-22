@@ -15,6 +15,9 @@ No open points.
 
 ### Track
 
+- **Menu on the concept map.** `open` The domain map is a concept map. The Menu
+  view and its gym route list are not on it. The user decides whether and how
+  they belong there. Details of the Menu stay in `04-track/menu.md`.
 - **Track views.** The map lists Measure, Today, Climbing session and Training
   session. The app has Measure, Today, Menu, Session and Training
   (`app/src/routes.ts`). The map has no Menu view. The map calls the last two
@@ -106,13 +109,15 @@ No open points.
 
 ## Spec and data
 
-- **Progression** (gap). Progression is part of Measure. It belongs to the
-  measure and evaluation cycle. The coach sets the current step of a side
-  quest in a chat session, based on the Measure results. The app shows that
-  step read-only. Measure has a spec for its first slice (`04-track/measure.md`);
-  the current step and the progression log come later. Analyse ›
-  Stats is an empty view (`app/src/main.ts`). The decision log defers the skill
-  status in Training.
+- **Progression** (gap). Progression is part of Plan, not of Track or Measure.
+  There are two: the fitness progression (the climber's current step on the
+  ladder of each side quest) and the climbing progression (the climber's
+  status of each skill). An Evaluation sets both and may change the
+  planning. The coach does it in chat now (`glossary.md`, Evaluation;
+  `03-plan.md`). The app shows the current step read-only. Measure results reach the progressions only through
+  Evaluation; the map has no Measure to Progression edge. `04-track/measure.md`
+  defers the current step; `04-track/training.md` defers the skill status.
+  Analyse › Stats is an empty view (`app/src/main.ts`).
 - **Analyse** (gap). The concept has no `analyse.md`. Stats appears only as
   deferred in `decisions.md`. The map shows Analyse as a zone with Stats and
   Progress.
