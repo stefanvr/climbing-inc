@@ -113,6 +113,7 @@ export function renderStats(o: StatsOptions): El[] {
     ]);
     const head = el("thead", {}, [el("tr", {}, ["Grade", "Rope", "OS", "FL", "RP", "Att.", "Sends", "First"].map((h, i) => el("th", i > 1 ? { class: "n" } : {}, [h])))]);
     paint("ready", [tiles, el("h2", {}, ["Ascents by grade and style"]), legend, chart, el("h2", {}, ["Table"]), el("div", { class: "scroll" }, [el("table", { class: "grades" }, [head, tbody])])]);
+    if (inner() !== drawnAt) draw(); // the box is on the page now: draw again at its real width, before the first paint of the screen
   }
 
   o.store.all().then((items) => ready(statRoutes(items)), (e) => {
