@@ -1,0 +1,56 @@
+{
+  "profile": {
+    "birth_date": "1990-06-15",
+    "health": [
+      {
+        "id": "health-a",
+        "name": "Health item A",
+        "start": "2025-11",
+        "end": "2026-02",
+        "treatment": "Treatment A.",
+        "current_state": "State A.",
+        "next_step": "Step A."
+      },
+      {
+        "id": "health-b",
+        "name": "Health item B",
+        "start": "2026-04",
+        "end": "2026-09",
+        "treatment": "Treatment B.",
+        "current_state": "State B.",
+        "next_step": "Step B."
+      }
+    ]
+  },
+  "setup": {
+    "base_location_id": "location-a",
+    "locations": [
+      {
+        "id": "location-a",
+        "name": "Location A",
+        "activities": [
+          "climbing",
+          "fitness"
+        ],
+        "equipment": [
+          "Equipment 1",
+          "Equipment 2"
+        ],
+        "gym": "nl-no-such-gym"
+      },
+      {
+        "id": "location-b",
+        "name": "Location B",
+        "activities": [
+          "fitness"
+        ],
+        "equipment": [
+          "Equipment 1"
+        ],
+        "walls": [
+          "Wall 1"
+        ]
+      }
+    ]
+  }
+}

@@ -78,7 +78,7 @@ the Gym list for climbing gyms.
   `locked`
 - Fitness view: Fitness shows these parts in this order. `locked`
   1. The intro: the hero
-     title "Climbing fitness catalogue" as the visible heading of the view,
+     title of the catalog as the visible heading of the view,
      then the tagline and the how-to-use list. The view title "Fitness"
      stays in the browser tab only.
      The content gaps of a warm-up exercise show on its card, in the amber

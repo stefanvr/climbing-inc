@@ -1,0 +1,16 @@
+{
+  "hero": { "title": "Fixture catalogue", "tagline": "Tagline of the fixture." },
+  "how_to_use": ["Point 1.", "Point 2."],
+  "footer": "Footer of the fixture.",
+  "exercises": [
+    { "id": "exercise-a", "title": "Exercise A", "type": "core", "unit": "seconds", "how": "How text A.", "coaching_note": "Coaching note A.", "safety_note": "Safety note A." },
+    { "id": "exercise-b", "title": "Exercise B", "type": "strength", "unit": ["seconds", "mm-edge", "kg"], "per_side": "hand", "how": "How text B.", "look_at": ["Look at B."], "common_errors": ["Error B."], "stop": "Pain.", "coaching_note": "Coaching note B.", "safety_note": "Safety note B." },
+    { "id": "exercise-c", "title": "Exercise C", "type": "strength", "how": "How text C.", "coaching_note": "Coaching note C.", "safety_note": "Safety note C." },
+    { "id": "exercise-d", "title": "Exercise D", "type": "balance", "draft": true, "how": "How text D.", "coaching_note": "Draft entry: confirm the equipment.", "safety_note": "Missing source instructions. Record the source.", "picture": { "alt": "Alt text of picture D.", "caption": "Caption of picture D." } },
+    { "id": "warm-up-a", "title": "Warm-up A", "type": "warmup", "how": "How text of the warm-up.", "suggested_dose": "1 min", "content_gaps": ["Gap 1."], "coaching_note": "Coaching note W.", "safety_note": "Safety note W." }
+  ],
+  "side_quest_sets": [
+    { "id": "set-a", "title": "Set A", "form": "ladder", "steps": ["exercise-c", "exercise-b"] },
+    { "id": "set-b", "title": "Set B", "form": "ladder", "steps": ["exercise-a", "exercise-d"] }
+  ]
+}

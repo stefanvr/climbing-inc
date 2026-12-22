@@ -81,7 +81,6 @@ const unitsOf = (e) => (Array.isArray(e.unit) ? e.unit : [e.unit]).map((u) => UN
 const chipOf = (label) => page.locator("#app .chips.types button.chip", { hasText: new RegExp("^" + label + "$") });
 const pressChip = async (label) => { await chipOf(label).click(); await page.locator(`#app .chips.types button.chip[aria-pressed="true"]`).filter({ hasText: label }).waitFor(T); };
 const shownIds = () => page.locator("#app article.ex").evaluateAll((as) => as.map((a) => a.id.replace("ex-", "")));
-const DRAFTS = ["balance-board", "dead-bug", "hollow-hold", "incline-push-ups", "lower-incline-push-ups", "floor-push-ups", "slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping"];
 const SIDE = { leg: "per leg", hand: "per hand" };
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 
@@ -190,9 +189,23 @@ await check("C7", "an exercise card shows title, type, How, Look at, Common erro
     else { none++; if (text.includes("Log unit")) throw new Error(`${e.id}: unit line without a unit`); }
     if (e.suggested_dose) { doses++; if (!text.includes("Suggested dose: " + e.suggested_dose)) throw new Error(`${e.id}: dose`); }
     else if (text.includes("Suggested dose")) throw new Error(`${e.id}: dose line without a dose`);
-    if (e.id === "fingerboard" && !text.includes("Log unit: Seconds, Edge mm, Kg per hand")) throw new Error("fingerboard unit line");
   }
   if (!units || !none || !sides || !doses || !several) throw new Error(`data does not cover every case: ${units} ${none} ${sides} ${doses}`);
+});
+
+await check("C7", "an exercise with several units and a side shows them joined with commas, then the side (fixture)", async () => {
+  const p = await bundlePage();
+  const out = await p.evaluate(() => {
+    const ex = (id, unit, per_side) => ({ id, title: id, type: "strength", how: "x", coaching_note: "c", safety_note: "s", unit, per_side });
+    document.getElementById("m").append(...window.CatalogView.renderFitness({ hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex("a", ["seconds", "mm-edge", "kg"], "hand"), ex("b", "seconds", "hand"), ex("c")], side_quest_sets: [] }));
+    const chip = [...document.querySelectorAll(".chips.types button")].find((b) => b.textContent === "Strength");
+    chip.click();
+    return [...document.querySelectorAll("article.ex")].map((a) => a.innerText.replace(/\s+/g, " "));
+  });
+  if (!out[0].includes("Log unit: Seconds, Edge mm, Kg per hand")) throw new Error(out[0]);
+  if (!out[1].includes("Log unit: Seconds per hand")) throw new Error(out[1]);
+  if (out[2].includes("Log unit")) throw new Error(out[2]);
+  await p.close();
 });
 
 await check("C7", "a card of an exercise without Look at, Common errors and Stop shows none of them and no empty label (fixture)", async () => {
@@ -260,9 +273,9 @@ await check("C13", "the Fitness headings (Progression ladders, Exercise entries)
 });
 
 // Draft tag (C24).
-await check("C24", "the nine exercises with the property draft show the muted tag Draft beside the type; no How text starts with Draft", async () => {
+await check("C24", "each exercise with the property draft shows the muted tag Draft beside the type; no How text starts with Draft", async () => {
   const flagged = fitness.exercises.filter((e) => e.draft === true).map((e) => e.id).sort();
-  if (JSON.stringify(flagged) !== JSON.stringify([...DRAFTS].sort())) throw new Error(`data draft flags: ${flagged}`);
+  if (!flagged.length) throw new Error("the data has no Draft exercise");
   for (const e of fitness.exercises) if (e.how?.startsWith("Draft")) throw new Error(`${e.id}: How starts with Draft`);
   await open("#fitness");
   const tagged = [];
@@ -275,18 +288,19 @@ await check("C24", "the nine exercises with the property draft show the muted ta
       else if (c.meta !== TYPE_LABEL[e.type] || c.tag.length) throw new Error(`${c.id}: meta "${c.meta}"`);
     }
   }
-  if (JSON.stringify(tagged.sort()) !== JSON.stringify([...DRAFTS].sort())) throw new Error(`tagged cards: ${tagged}`);
+  if (JSON.stringify(tagged.sort()) !== JSON.stringify(flagged)) throw new Error(`tagged cards: ${tagged}`);
 });
 
 // Order of the cards (C25): the literal order of today's data, from the side quest ladders.
 await check("C25", "cards follow the side quest ladders, then the exercises on no ladder in data order; Warm-up keeps the data order", async () => {
-  const WANT = {
-    Core: ["dead-bug", "hollow-hold", "plank"],
-    Mobility: ["deep-squat"],
-    Strength: ["knee-push-ups", "incline-push-ups", "lower-incline-push-ups", "floor-push-ups", "dead-hang", "scapular-pulls", "band-assisted-pull-up", "slow-lowering", "one-pull-up", "fingerboard"],
-    Balance: ["balance-board", "balance-board-squat", "slackline-board-standing", "slackline-board-weight-transfer", "slackline-board-stepping", "one-leg-while-brushing-teeth"],
-  };
+  // The expected order follows the rule of C25 and is computed from the data: the sets in data order, each set in the order of its steps, then the rest in data order.
+  const ladderIds = fitness.side_quest_sets.flatMap((q) => (q.form === "levels" ? [] : q.steps ?? []));
+  const ordered = [...new Set(ladderIds), ...fitness.exercises.map((e) => e.id)];
+  const rank = [...new Set(ordered)];
+  const WANT = {};
+  for (const t of TYPE_ORDER.slice(1)) WANT[TYPE_LABEL[t]] = rank.filter((id) => exById[id].type === t);
   await open("#fitness");
+  if (!ladderIds.length) throw new Error("no ladder in the data");
   for (const [k, want] of Object.entries(WANT)) { await pressChip(k); const got = await shownIds(); if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${k}: ${got}`); }
   const warm = fitness.exercises.filter((e) => e.type === "warmup").map((e) => e.id);
   await pressChip("Warm-up");
@@ -314,12 +328,14 @@ await check("C27", "the intro shows no eyebrow, the title as the visible heading
     return { kids: [...i.children].map((e) => e.tagName + ":" + e.className), eyebrow: i.querySelectorAll(".eyebrow").length, h1: h.textContent, w: b.width, hh: b.height, h1s: document.querySelectorAll("#app h1").length, tag: i.querySelector(".tagline").textContent, items: [...i.querySelectorAll("ul.howto > li")].map((l) => l.textContent), tab: document.title };
   });
   if (JSON.stringify(r.kids) !== JSON.stringify(["H1:hero-title", "P:tagline", "UL:howto"])) throw new Error(`intro: ${r.kids}`);
-  if (r.eyebrow !== 0 || r.h1 !== "Climbing fitness catalogue" || r.tag !== fitness.hero.tagline) throw new Error(JSON.stringify(r));
+  if (r.eyebrow !== 0 || r.h1 !== fitness.hero.title || r.tag !== fitness.hero.tagline) throw new Error(JSON.stringify(r));
   if (r.w < 100 || r.hh < 20 || r.h1s !== 1) throw new Error(`title not visible or not alone: ${r.w}x${r.hh}, ${r.h1s} h1`);
   if (JSON.stringify(r.items) !== JSON.stringify(fitness.how_to_use)) throw new Error(`how-to-use: ${r.items}`);
   if (!r.tab.startsWith("Fitness")) throw new Error(`tab title: ${r.tab}`);
   const body = norm(await page.locator("#app").innerText());
-  for (const k of ["Log date, exercise variation", "Confirm the exact equipment"]) if (body.includes(k)) throw new Error(`work note shown: ${k}`);
+  const intro = norm(await page.locator("#app > header.intro").innerText());
+  if (/\bdraft\b|missing source/i.test(intro)) throw new Error(`work note in the intro: ${intro}`);
+  if (/tracking notes|items to resolve/i.test(body)) throw new Error("the view names tracking notes or items to resolve");
 });
 
 await check("C28", "the footer text of the catalog is the last part of the view, after the cards", async () => {
@@ -415,12 +431,14 @@ await check("C32", "a card with a picture loads the file with the card, gives it
   if (seen !== withPic.length) throw new Error(`cards with a picture: ${seen}`);
   if (await page.locator("dialog[open]").count()) throw new Error("a full size picture is open at the start");
   // The picture sits under the text: below the Stop line of the card.
-  await pressChip("Core");
-  const under = await page.evaluate(() => { const a = document.getElementById("ex-hollow-hold"); const last = [...a.querySelectorAll("p")].pop(); return a.querySelector("img").getBoundingClientRect().top >= last.getBoundingClientRect().bottom - 1; });
+  const pic = withPic[0];
+  await pressChip(TYPE_LABEL[pic.type]);
+  const sel = "#ex-" + pic.id;
+  const under = await page.evaluate((sel) => { const a = document.querySelector(sel); const last = [...a.querySelectorAll("p")].pop(); return a.querySelector("img").getBoundingClientRect().top >= last.getBoundingClientRect().bottom - 1; }, sel);
   if (!under) throw new Error("the picture is not under the text");
-  const open1 = async () => { await page.locator("#ex-hollow-hold img").first().click(); await page.locator("dialog[open] img").waitFor({ state: "visible", ...T }); };
+  const open1 = async () => { await page.locator(sel + " img").first().click(); await page.locator("dialog[open] img").waitFor({ state: "visible", ...T }); };
   await open1();
-  const full = await page.evaluate(() => { const i = document.querySelector("dialog[open] img"); const t = document.querySelector("#ex-hollow-hold img"); return { alt: i.alt, w: i.getBoundingClientRect().width, tw: t.getBoundingClientRect().width }; });
+  const full = await page.evaluate((sel) => { const i = document.querySelector("dialog[open] img"); const t = document.querySelector(sel + " img"); return { alt: i.alt, w: i.getBoundingClientRect().width, tw: t.getBoundingClientRect().width }; }, sel);
   if (!full.alt || full.w <= full.tw) throw new Error(`full size picture: ${JSON.stringify(full)}`);
   await page.locator("dialog[open] img").click();
   await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
@@ -428,7 +446,7 @@ await check("C32", "a card with a picture loads the file with the card, gives it
   await page.keyboard.press("Escape");
   await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
   // Keyboard access: the picture is a button; Enter opens it.
-  await page.locator("#ex-hollow-hold button.pic").focus();
+  await page.locator(sel + " button.pic").focus();
   await page.keyboard.press("Enter");
   await page.locator("dialog[open] img").waitFor({ state: "visible", ...T });
   await page.keyboard.press("Escape");
@@ -528,24 +546,29 @@ await check("C18", "at the start no discipline is checked and every gym shows; t
   await open("#location");
   const boxes = await page.locator(".gymfilter input[type=checkbox]").evaluateAll((bs) => bs.map((b) => [b.parentElement.textContent.trim(), b.checked]));
   if (JSON.stringify(boxes) !== JSON.stringify(discOrder.map((d) => [d, false]))) throw new Error(JSON.stringify(boxes));
-  if (JSON.stringify(discOrder) !== JSON.stringify(["boulder", "toprope", "lead", "speed"])) throw new Error(`disciplines: ${discOrder}`);
+  if (!discOrder.length) throw new Error("the data holds no discipline");
   if (await page.locator("table.gyms tbody tr").count() !== gyms.length) throw new Error("not every gym shows");
 });
 
+// Two disciplines of the data for C19 and C20: the first has gyms; the second has a gym without the first.
+const [dA, dB] = (() => {
+  for (const a of discOrder) for (const b of discOrder) if (a !== b && gyms.some((g) => g.discipline?.includes(a)) && gyms.some((g) => g.discipline?.includes(b) && !g.discipline.includes(a))) return [a, b];
+  return [undefined, undefined];
+})();
 await check("C19", "with one or more disciplines checked, a gym shows when it has at least one of them; the sort holds", async () => {
   await open("#location");
-  await page.getByLabel("speed").check();
-  const speed = gyms.filter((g) => g.discipline?.includes("speed"));
-  if (!speed.length) throw new Error("no speed gym in the data");
-  await sameRows([...speed].sort(byName), "speed");
-  await page.getByLabel("lead").check();
-  const both = gyms.filter((g) => g.discipline?.some((d) => d === "speed" || d === "lead"));
-  if (both.length <= speed.length) throw new Error("the data has no lead gym without speed");
-  await sameRows([...both].sort(byName), "speed or lead");
+  if (!dA) throw new Error("the data has no two disciplines where one has a gym without the other");
+  await page.getByLabel(dA, { exact: true }).check();
+  const one = gyms.filter((g) => g.discipline?.includes(dA));
+  await sameRows([...one].sort(byName), dA);
+  await page.getByLabel(dB, { exact: true }).check();
+  const both = gyms.filter((g) => g.discipline?.some((d) => d === dA || d === dB));
+  if (both.length <= one.length) throw new Error("the second discipline adds no gym");
+  await sameRows([...both].sort(byName), `${dA} or ${dB}`);
   await page.getByRole("button", { name: "Country" }).click();
-  await sameRows([...both].sort(byCountry), "speed or lead, by country");
-  await page.getByLabel("speed").uncheck();
-  await page.getByLabel("lead").uncheck();
+  await sameRows([...both].sort(byCountry), `${dA} or ${dB}, by country`);
+  await page.getByLabel(dA, { exact: true }).uncheck();
+  await page.getByLabel(dB, { exact: true }).uncheck();
   await sameRows([...gyms].sort(byCountry), "all again, by country");
 });
 
@@ -553,10 +576,10 @@ await check("C20", "a gym without disciplines does not show while a filter is on
   await open("#location");
   const none = gyms.filter((g) => !g.discipline);
   if (!none.length) throw new Error("no gym without disciplines in the data");
-  await page.getByLabel("boulder").check();
+  await page.getByLabel(discOrder[0], { exact: true }).check();
   const shown = await page.locator("table.gyms tbody tr").evaluateAll((rs) => rs.map((r) => r.cells[0].textContent));
   for (const g of none) if (shown.includes(g.name)) throw new Error(`${g.name} shows`);
-  await page.getByLabel("boulder").uncheck();
+  await page.getByLabel(discOrder[0], { exact: true }).uncheck();
   if (await page.locator("table.gyms tbody tr").count() !== gyms.length) throw new Error("not every gym shows again");
 });
 

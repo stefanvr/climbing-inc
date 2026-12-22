@@ -6,8 +6,10 @@ build. Catalog is public: signed out, its views open directly
 (`app-shell.md`, A24). The scenarios are numbered C1 and up. The shell rules
 V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
 asks for dark) hold for all three views. The check is
-`app/tests/catalog.check.mjs`; C11, C22, C33 (work notes) and C35 are
-`app/tests/catalog-data.check.mjs`.
+`app/tests/catalog.check.mjs`; C11, C22, C33 (work notes), C35 and C36 are
+`app/tests/catalog-data.check.mjs`. The checks name items of the fixture
+`app/tests/fixtures/catalog/` (architecture, P1); the real data passes the
+structure rules only.
 
 ## Shell
 
@@ -41,9 +43,9 @@ asks for dark) hold for all three views. The check is
   it; a card without them shows no label for them. The unit line
   has the label "Log unit" and shows Reps, Seconds, Kg or Edge mm. An
   exercise with several units shows them joined with ", ", with "per leg" or
-  "per hand" after them when the exercise is per side. The fingerboard shows
-  "Log unit: Seconds, Edge mm, Kg per hand"; one unit shows as before, such
-  as "Seconds per hand". An exercise without a unit shows no unit line. A warm-up exercise also shows
+  "per hand" after them when the exercise is per side. Example: the units
+  seconds, edge mm and kg, per hand, show as "Log unit: Seconds, Edge mm, Kg
+  per hand"; one unit shows as "Seconds per hand". An exercise without a unit shows no unit line. A warm-up exercise also shows
   its suggested dose. `locked`
 - **C13** Given Fitness. When it shows, then its section headings (the
   headings of the ladders and of the exercise filter) are small, muted and uppercase, with no rule above
@@ -54,7 +56,7 @@ asks for dark) hold for all three views. The check is
   points. It shows no done or current step: that is climber data.
 - **C10** Given a side quest set with form levels. When Fitness shows, then
   it shows the exercises in groups: beginner, intermediate, advanced. (The
-  data has no such set now; the check uses a fixture.)
+  check uses a fixture.) `locked`
 
 - **C24** Given an exercise with the property draft. When Fitness shows, then
   the type line of its card reads the type, " · " and the muted tag "Draft",
@@ -96,8 +98,7 @@ asks for dark) hold for all three views. The check is
   card loads the picture file with the card and gives it the alt text of the
   data. When the climber clicks the picture, then it opens at full size. When
   the climber clicks the full size picture or presses Escape, then it closes.
-  A picture with a caption shows it, such as the hollow-hold caption "Shows
-  the full version; start tucked, as the text says." An exercise without a
+  A picture with a caption shows it. An exercise without a
   picture shows none. The picture is wide, under the text, up to the card width.
   `locked`
 - **C34** Given a production build. Then the service worker precaches the WebP
@@ -132,6 +133,18 @@ asks for dark) hold for all three views. The check is
   The rules on the program data (a test value, a habit, a set or a warm-up
   item names something that does not exist) are `plan.md`, P20 to P22.
   The checks of the unit and the side of an exercise come with Track.
+
+- **C36** Given the specs and scenarios of the Catalog area
+  (`concept/01-catalog.md`, `scenarios/catalog.md` and G25 of
+  `scenarios/track/menu.md`). Then none names an item of the content data of
+  `data/catalog/`: the id or title of an exercise, a skill, a drill or a side
+  quest set, the hero title, or the name, slug or `slug8a` of a gym. A
+  scenario that needs such an item names an item of the fixture
+  `app/tests/fixtures/catalog/`. The check reads the names from the data at run
+  time. A name counts when it holds a space, a hyphen or a digit, or has at
+  least nine letters; a gym name counts from three letters. A shorter single
+  word, such as "Plank" or "Core", is a common word, not an item.
+  `locked`
 
 ## Location
 

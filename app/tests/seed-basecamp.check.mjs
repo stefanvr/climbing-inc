@@ -52,7 +52,7 @@ await test("B21", "the seed script exits 1 without an email", async () => {
 });
 await test("B21", "the seed script refuses when the data check fails, and writes nothing", async () => {
   await db.doc(`climbers/${other.uid}`).delete();
-  const bad = new URL("./fixtures/basecamp-bad-reference.json", import.meta.url).pathname;
+  const bad = new URL("./fixtures/basecamp/bad-reference.json", import.meta.url).pathname;
   const r = seed("other@example.com", bad);
   if (r.status !== 1) throw new Error(`exit ${r.status}`);
   if (!r.stderr.includes("no location")) throw new Error(`no message: ${r.stderr}`);
