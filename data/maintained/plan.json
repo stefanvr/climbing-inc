@@ -201,12 +201,12 @@
             "exercise": "finger-warm-up"
           },
           {
-            "id": "feet-assisted-hangs",
-            "exercise": "feet-assisted-hangs"
-          },
-          {
             "id": "squat-to-stand-lateral-squat-shift-squat-circles",
             "exercise": "squat-to-stand-lateral-squat-shift-squat-circles"
+          },
+          {
+            "id": "feet-assisted-hangs",
+            "exercise": "feet-assisted-hangs"
           }
         ]
       }
