@@ -11,7 +11,7 @@ read-only.
   climber.
 - Only the signed-in climber reads their own record. Later the coach reads it
   too. The security rules enforce this.
-- The source of the record is `data/basecamp/basecamp.json`. A local seed
+- The source of the record is `data/maintained/basecamp.json`. A local seed
   script writes the record once from this file.
 
 ## Profile

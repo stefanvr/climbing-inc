@@ -3,7 +3,7 @@
 Today shows the planned work of one date and holds its log
 (`concept/04-track/today.md`). The dates below are fixed, and no check
 depends on the real date. The expected rows use the data of
-`data/plan/plan.json`. The log scenarios (T17 and up) use a current date that
+`data/maintained/plan.json`. The log scenarios (T17 and up) use a current date that
 the check sets; a date up to the current date has the log.
 
 - **T1** Given a signed-in climber. When the climber opens Track, then the group

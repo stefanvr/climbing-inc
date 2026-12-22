@@ -17,7 +17,7 @@ const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
 const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = new URL("../../agent-work/runs/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
 const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   console.error("plan check refused: run it through npm test (it needs both emulators).");

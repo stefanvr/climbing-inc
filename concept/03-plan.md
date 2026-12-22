@@ -14,7 +14,7 @@ set in an Evaluation (`glossary.md`). `proposed`
   climber. The record is separate from the Basecamp record.
 - Only the signed-in climber reads their own record. Later the coach reads it
   too. The security rules enforce this.
-- The source of the record is `data/plan/plan.json`. A local seed script
+- The source of the record is `data/maintained/plan.json`. A local seed script
   writes the record once from this file.
 - Each part of the plan is one field of the record. Strategy is the field
   `strategy`, Schedule is the field `schedule`, Program is the field

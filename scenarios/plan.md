@@ -2,7 +2,7 @@
 
 The Plan group shows the views of `concept/03-plan.md`, read-only. So far
 Strategy, Program, Schedule and Planning have moved in. The data of a climber is one record in Cloud Firestore,
-from `data/plan/plan.json`. Plan is private: signed out, it shows the sign-in
+from `data/maintained/plan.json`. Plan is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
 system asks for dark) hold for Strategy, Program, Schedule and Planning. The checks use the Firestore emulator.
@@ -139,7 +139,7 @@ quests) and the Catalog (titles, units, sides). The data of Planning is the
 field `planning` of the plan record. The check sets the current date with the
 test hook `?today=YYYY-MM-DD`. Week letters follow the rhythm rule of
 `concept/03-plan.md` › Schedule: week A is an odd ISO week, week B an even one.
-The example data is `data/plan/plan.json` › `planning`. The checks of
+The example data is `data/maintained/plan.json` › `planning`. The checks of
 P33 to P38 also run on a fixture page without sign-in
 (`app/tests/planning-view.check.mjs`).
 
@@ -210,7 +210,7 @@ P33 to P38 also run on a fixture page without sign-in
 
 ## Data
 
-- **P8** Given `data/plan/plan.json`. When the data check reads it, then the
+- **P8** Given `data/maintained/plan.json`. When the data check reads it, then the
   strategy has a theme, a year plan with a year, a year goal and at least one
   quarter, and at least one rule. The check fails when one is missing.
 - **P9** Given the quarters, the goals and the rules. Then each has an id and
@@ -218,7 +218,7 @@ P33 to P38 also run on a fixture page without sign-in
   unique within their list. The check fails when an id is missing or repeats.
 - **P10** Given the data check finds an error. When `npm test`, `npm run
   build` or `npm run deploy` runs, then the run stops before the build.
-- **P20** Given `data/plan/plan.json`. When the data check reads it, then the
+- **P20** Given `data/maintained/plan.json`. When the data check reads it, then the
   program is required, and the check fails when it has no test value, no side
   quest or no warm-up routine, or when a routine has no title or no item. The
   check fails when an id is missing or repeats within its list, in the test
@@ -241,7 +241,7 @@ P33 to P38 also run on a fixture page without sign-in
   that is not reps, seconds or kg, holds a per side that is not leg or hand,
   or holds a with step field. The check fails when the program holds
   `rep_schemes`.
-- **P30** Given `data/plan/plan.json`. When the data check reads it, then the
+- **P30** Given `data/maintained/plan.json`. When the data check reads it, then the
   schedule is required. The check fails when a weekday of the weekly routine
   is missing or has a kind other than climbing, fitness or test (no activity
   is `null`). It fails when there is no rhythm, when a rhythm has an activity
@@ -266,12 +266,12 @@ P33 to P38 also run on a fixture page without sign-in
   Low-intensity movement only, never a second hard part of the session." and
   the rule `retest-every-4-weeks` has its text unchanged: "Test and review
   every 4 weeks. The numbers show progress, not targets."
-- **P14** Given `data/plan/plan.json` and the email of an account that signed
+- **P14** Given `data/maintained/plan.json` and the email of an account that signed
   in once. When the seed script runs with that email, then it writes the record
   (with its field `planning`) under the uid of that account in `plans`, and no other record. It exits 1
   and writes nothing when the data check fails, when the email has no account,
   or when the email is missing.
-- **P39** Given `data/plan/plan.json`, the program and the Catalog. When the
+- **P39** Given `data/maintained/plan.json`, the program and the Catalog. When the
   data check reads them, then `planning` is required, and `activations` and `entries` are lists (an empty list passes). The check fails when
   either is missing or is not a list, and when an
   activation or a note, a test or a skip has no id, or an id repeats within `planning`.
@@ -318,7 +318,7 @@ P33 to P38 also run on a fixture page without sign-in
   kind), when an entry has no date in `from` (a `drills` entry follows P47),
   when `from` is not a date, when the `until` of a note is not a date or is
   before `from`, or when the text of a note is empty.
-- **P42** Given `data/plan/plan.json`. When the data check reads it, then
+- **P42** Given `data/maintained/plan.json`. When the data check reads it, then
   `planning` holds the 8 starts of the example data (the weighted fingerboard
   start with the dose `{ "reps": 3 }`), 2 notes, 2 tests, 1 skip and 3 drill entries, and no week picks.
   The tests are `2026-12-14-baseline-test` (2026-12-14, text "Baseline test") and

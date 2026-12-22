@@ -7,7 +7,7 @@ Authentication. Stack: Vite and TypeScript, no UI framework.
 
 - `app/`: the web app (Vite project, tests, scripts, Firebase config). Run
   every command from `app/`. Build outputs and `node_modules/` live there.
-- `data/`: the catalog data, the Basecamp record (`data/basecamp/`) and the plan record (`data/plan/`). The app bundles the catalog; `app/vite.config.ts`
+- `data/`: the catalog data, the chat-maintained Basecamp and plan records (`data/maintained/`). The app bundles the catalog; `app/vite.config.ts`
   lets the dev server read it from outside `app/`.
 - `concept/`: the concept, `glossary.md` and the decision log `decisions.md`.
 - `scenarios/`: the executable specs, one file per area.
@@ -56,7 +56,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
 
 - Basecamp data check (B13 to B17; also part of `npm run build` and `npm test`):
   `node scripts/check-basecamp.mjs`
-- Basecamp seed: writes `data/basecamp/basecamp.json` as the record of one
+- Basecamp seed: writes `data/maintained/basecamp.json` as the record of one
   climber, `climbers/{uid}` in Cloud Firestore. The climber is chosen by the
   email of the Google account; the account must have signed in once. The
   script refuses to run when the data check fails.
@@ -67,7 +67,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   writes to the emulators instead (`npm test` checks this).
 - Plan data check (P8 and P9; also part of `npm run build`, `npm test` and `npm run deploy`):
   `node scripts/check-plan.mjs`
-- Plan seed: writes `data/plan/plan.json` as the plan record of one climber,
+- Plan seed: writes `data/maintained/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `node scripts/seed-plan.mjs <email>`
 - Days seed (T48): writes the five days of the old app (`data/seed/track/track_daily.json`, a fixed snapshot file: 13, 15,
@@ -113,7 +113,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `npm run smoke`
 - Live data check (W8 to W12, `scenarios/live.md`): reads the Basecamp and plan records
   of one climber and the deployed Firestore rules, and compares them with
-  `data/basecamp/basecamp.json`, `data/plan/plan.json` and `app/firestore.rules`. It exits 1 on a
+  `data/maintained/basecamp.json`, `data/maintained/plan.json` and `app/firestore.rules`. It exits 1 on a
   difference and never writes. It needs the application default credentials
   (`gcloud auth application-default login`).
   `npm run live-data -- <email>`

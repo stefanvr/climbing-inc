@@ -1,4 +1,4 @@
-// Writes data/plan/plan.json as the record of one climber: plans/{uid} in Cloud Firestore.
+// Writes data/maintained/plan.json as the record of one climber: plans/{uid} in Cloud Firestore.
 // Usage: node scripts/seed-plan.mjs <email> [plan.json]
 // With FIRESTORE_EMULATOR_HOST set (and FIREBASE_AUTH_EMULATOR_HOST for the lookup) it writes to the emulators.
 // Otherwise it writes to the real project of .firebaserc, with the application default credentials
@@ -14,7 +14,7 @@ const email = process.argv[2];
 if (!email) fail("usage: node scripts/seed-plan.mjs <email> [plan.json]");
 
 const data = new URL("../../data/", import.meta.url).pathname;
-const file = process.argv[3] ?? `${data}plan/plan.json`;
+const file = process.argv[3] ?? `${data}maintained/plan.json`;
 let record, fitness, training;
 try {
   record = JSON.parse(readFileSync(file, "utf8"));

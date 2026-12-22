@@ -1,4 +1,4 @@
-// B13 to B17 (scenarios/basecamp.md): the data rules for data/basecamp/basecamp.json. Each rule fails on its fixture; the real data passes.
+// B13 to B17 (scenarios/basecamp.md): the data rules for data/maintained/basecamp.json. Each rule fails on its fixture; the real data passes.
 // The check step is scripts/check-basecamp.mjs; it exits 1 with a message.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { validateBasecamp } from "../scripts/basecamp-rules.mjs";
 
 const ROOT = new URL("../../data/", import.meta.url).pathname;
 const real = () => ({
-  basecamp: JSON.parse(readFileSync(ROOT + "basecamp/basecamp.json", "utf8")),
+  basecamp: JSON.parse(readFileSync(ROOT + "maintained/basecamp.json", "utf8")),
   gyms: JSON.parse(readFileSync(ROOT + "catalog/gyms.json", "utf8")),
 });
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));

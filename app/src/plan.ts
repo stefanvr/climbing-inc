@@ -1,4 +1,4 @@
-// The types of the plan record (data/plan/plan.json). Domain module: no DOM.
+// The types of the plan record (data/maintained/plan.json). Domain module: no DOM.
 export interface Goal { id: string; text: string }
 export interface QuarterGoals { id: string; quarter: string; goals: Goal[] }
 export interface Rule { id: string; text: string }

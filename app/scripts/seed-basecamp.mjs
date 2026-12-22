@@ -1,4 +1,4 @@
-// Writes data/basecamp/basecamp.json as the record of one climber: climbers/{uid} in Cloud Firestore.
+// Writes data/maintained/basecamp.json as the record of one climber: climbers/{uid} in Cloud Firestore.
 // Usage: node scripts/seed-basecamp.mjs <email> [basecamp.json]
 // With FIRESTORE_EMULATOR_HOST set (and FIREBASE_AUTH_EMULATOR_HOST for the lookup) it writes to the emulators.
 // Otherwise it writes to the real project of .firebaserc, with the application default credentials
@@ -14,7 +14,7 @@ const email = process.argv[2];
 if (!email) fail("usage: node scripts/seed-basecamp.mjs <email> [basecamp.json]");
 
 const data = new URL("../../data/", import.meta.url).pathname;
-const file = process.argv[3] ?? `${data}basecamp/basecamp.json`;
+const file = process.argv[3] ?? `${data}maintained/basecamp.json`;
 let record, gyms;
 try {
   record = JSON.parse(readFileSync(file, "utf8"));

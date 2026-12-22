@@ -18,7 +18,7 @@ if (!email) fail("usage: node scripts/seed-measures.mjs <email> [--overwrite]");
 const data = new URL("../../data/", import.meta.url).pathname;
 let plan, catalog, records;
 try {
-  plan = JSON.parse(readFileSync(`${data}plan/plan.json`, "utf8"));
+  plan = JSON.parse(readFileSync(`${data}maintained/plan.json`, "utf8"));
   catalog = JSON.parse(readFileSync(`${data}catalog/fitness-catalog.json`, "utf8"));
   records = JSON.parse(readFileSync(`${data}seed/track/measures.json`, "utf8"));
 } catch (e) {

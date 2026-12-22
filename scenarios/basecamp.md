@@ -2,7 +2,7 @@
 
 The Basecamp group shows the Profile and Setup views of
 `concept/02-basecamp.md`, read-only. The data of a climber is one record in
-Cloud Firestore, from `data/basecamp/basecamp.json`. Basecamp is private: signed
+Cloud Firestore, from `data/maintained/basecamp.json`. Basecamp is private: signed
 out, it shows the sign-in screen (`app-shell.md`, A25). The scenarios are
 numbered B1 and up. The shell rules V5 (no horizontal scroll at 375 px) and V6
 (the dark tokens when the system asks for dark) hold for both views. The
@@ -55,7 +55,7 @@ checks use the Firestore emulator. The checks are `app/tests/basecamp.check.mjs`
 - **B12** Given a signed-in user and a Basecamp record that the seed script
   wrote. When Basecamp shows, then it shows that record, and the page has no
   control that changes it.
-- **B13** Given `data/basecamp/basecamp.json`. When the data check reads it,
+- **B13** Given `data/maintained/basecamp.json`. When the data check reads it,
   then every location and every health item has an id, and the base location
   refers to a location by id. The check fails when a reference points to no
   record, when a location has no activity, or when the base location has no
@@ -69,7 +69,7 @@ checks use the Firestore emulator. The checks are `app/tests/basecamp.check.mjs`
   location. The check fails when a slug repeats.
 - **B17** Given the base location. Then it has a gym. The check fails when the
   base location has no gym.
-- **B21** Given `data/basecamp/basecamp.json` and the email of an account that signed in once. When the seed script runs with that email, then it writes the record under the uid of that account, and no other record. It exits 1 and writes nothing when the data check fails, when the email has no account, or when the email is missing.
+- **B21** Given `data/maintained/basecamp.json` and the email of an account that signed in once. When the seed script runs with that email, then it writes the record under the uid of that account, and no other record. It exits 1 and writes nothing when the data check fails, when the email has no account, or when the email is missing.
 
 ## Access
 
