@@ -45,7 +45,7 @@ structure rules only.
   exercise with several units shows them joined with ", ", with "per leg" or
   "per hand" after them when the exercise is per side. Example: the units
   seconds, edge mm and kg, per hand, show as "Log unit: Seconds, Edge mm, Kg
-  per hand"; one unit shows as "Seconds per hand". `PROVISIONAL: wording` An exercise without a unit shows no unit line. A warm-up exercise also shows
+  per hand"; one unit shows as "Seconds per hand". An exercise without a unit shows no unit line. A warm-up exercise also shows
   its suggested dose. `locked`
 - **C13** Given Fitness. When it shows, then its section headings (the
   headings of the ladders and of the exercise filter) are small, muted and uppercase, with no rule above
@@ -56,7 +56,7 @@ structure rules only.
   points. It shows no done or current step: that is climber data.
 - **C10** Given a side quest set with form levels. When Fitness shows, then
   it shows the exercises in groups: beginner, intermediate, advanced. (The
-  check uses a fixture.) `PROVISIONAL: wording`
+  check uses a fixture.) `locked`
 
 - **C24** Given an exercise with the property draft. When Fitness shows, then
   the type line of its card reads the type, " · " and the muted tag "Draft",
@@ -98,7 +98,7 @@ structure rules only.
   card loads the picture file with the card and gives it the alt text of the
   data. When the climber clicks the picture, then it opens at full size. When
   the climber clicks the full size picture or presses Escape, then it closes.
-  A picture with a caption shows it. `PROVISIONAL: wording` An exercise without a
+  A picture with a caption shows it. An exercise without a
   picture shows none. The picture is wide, under the text, up to the card width.
   `locked`
 - **C34** Given a production build. Then the service worker precaches the WebP
@@ -144,7 +144,7 @@ structure rules only.
   time. A name counts when it holds a space, a hyphen or a digit, or has at
   least nine letters; a gym name counts from three letters. A shorter single
   word, such as "Plank" or "Core", is a common word, not an item.
-  `PROVISIONAL: wording`
+  `locked`
 
 ## Location
 

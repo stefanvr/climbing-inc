@@ -23,7 +23,7 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
 
 - **B2** Given a birth date. When Profile shows, then it shows the age in
   whole years on the current date. Example: the birth date 1990-06-15 gives 36 on 2026-12-15 and 35 on
-  2026-06-14. `PROVISIONAL: wording`
+  2026-06-14. `locked`
 - **B3** Given health items. When Profile shows, then a health timeline lists
   them newest first, by start month. Each has the header "period · name", and
   the lines Treatment, Current state and Next step. The timeline sits under
@@ -73,7 +73,7 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
 - **B17** Given the base location. Then it has a gym. The check fails when the
   base location has no gym.
 - **B21** Given `data/maintained/basecamp.json` and the email of an account that signed in once. When the seed script runs with that email, then it writes the record under the uid of that account, and no other record. It exits 1 and writes nothing when the data check fails, when the email has no account, or when the email is missing.
-- **B22** Given the specs and scenarios of Basecamp (`concept/02-basecamp.md` and `scenarios/basecamp.md`). Then none names an item of `data/maintained/basecamp.json` or of the gym list: a location id or name, a health item id or name, the birth date, or the name, slug or `slug8a` of a gym. A scenario that needs such an item names an item of the fixture `app/tests/fixtures/basecamp/`. The check reads the names from the data at run time, with the same rule for what counts as a name as C36. `PROVISIONAL: wording`
+- **B22** Given the specs and scenarios of Basecamp (`concept/02-basecamp.md` and `scenarios/basecamp.md`). Then none names an item of `data/maintained/basecamp.json` or of the gym list: a location id or name, a health item id or name, the birth date, or the name, slug or `slug8a` of a gym. A scenario that needs such an item names an item of the fixture `app/tests/fixtures/basecamp/`. The check reads the names from the data at run time, with the same rule for what counts as a name as C36. `locked`
 
 ## Access
 
