@@ -136,7 +136,7 @@ await check("N1", "the date bar, the heading, the empty line and the form with t
   eq(await p.locator(".daynav .datetext").innerText(), "Tue 22 Dec 2026", "date bar");
   eq(await p.locator("#n-empty").innerText(), "No training notes on this date.", "empty line");
   eq(await form(p).locator("legend").innerText(), "Add training note", "legend");
-  eq(await form(p).locator(".field > .lab, .field > label").allInnerTexts(), ["Skills", "Drills", "Routes", "Drill chip", "Text"], "groups in order");
+  eq(await form(p).locator(".field > .lab, .field > label").allInnerTexts(), ["Text", "Routes", "Drill chip", "Skills", "Drills"], "groups in order");
   eq(await group(form(p), "Skills").getByRole("button").allInnerTexts(), SK, "the skills in catalog order");
   eq(await group(form(p), "Drills").getByRole("button").allInnerTexts(), DR, "the drills in catalog order");
   eq(SK[0] + "|" + DR[0], "Skill A|Drill A", "the first of each");
@@ -323,7 +323,7 @@ await check("N7", "Delete removes the note after the server confirms; the focus 
   await p.evaluate(() => { window.__nfail.remove = null; });
   await cardOf(p, `${NOW}-app-1`).locator(".ndel").click();
   await p.waitForFunction(() => document.querySelectorAll("#n-list article").length === 0, null, T);
-  eq(await p.evaluate(() => document.activeElement?.className), "chip", "no card is left: the first control of the form");
+  eq(await p.evaluate(() => document.activeElement?.id), "n-text", "no card is left: the first control of the form (the Text box)");
   eq(await p.locator("#n-empty").isVisible(), true, "the empty line is back");
   await context.close();
 });
