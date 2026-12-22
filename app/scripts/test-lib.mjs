@@ -65,6 +65,7 @@ const chain = [
   ["route-log", true],
   ["training", true],
   ["measure", true],
+  ["stopwatch", true],
   ["style", true],
   ["app-update", true],
 ];
