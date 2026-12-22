@@ -11,6 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { realToday } from "./lib/real-today.mjs";
 
 const PORT = previewPort(4178);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -27,8 +28,9 @@ const check = async (id, msg, fn) => {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
-const DAY = "2026-12-18", PREV = "2026-12-17"; // Friday with the weighted fingerboard, and the Thursday before
-const PLANK = "habit:core-plank", ONE = "habit:balance-one-leg-while-brushing-teeth", FB = "exercise:grip-strength:fingerboard";
+// P1: the real plan record is seeded, so the day and the items are worked out from the data (lib/real-today.mjs), not named here.
+const R = await realToday();
+const DAY = R.day, PREV = R.prev; // a day with no activity and habits (the added Climbing is not planned), and the day before
 
 const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
@@ -66,7 +68,7 @@ const field = (page, key, id) => row(page, key).locator(`input.val[data-field="$
 const until = async (fn, what) => { for (let i = 0; i < 40; i++) { if (await fn()) return; await sleep(150); } throw new Error(`timeout: ${what}`); };
 const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 
-const FIT = "added:activity:fitness", PLANK_A = "added:habit:core-plank", SQ = "added:exercise:balance:balance-board-squat";
+const PLANK_A = `added:${R.one.key}`, PLANK_T = R.one.title; // an added habit with a unit
 const addBtn = (name) => p.getByRole("button", { name, exact: true });
 const option = (key) => p.locator(`#app .add-panel:not([hidden]) button.choice[data-key="${key}"]`);
 
@@ -92,7 +94,7 @@ await check("T42", "a remove through the real store deletes the key from the rec
   await field(p, PLANK_A, "seconds:1:-").fill("40");
   await field(p, PLANK_A, "seconds:1:-").press("Enter");
   await until(async () => (await stored(DAY)).items[PLANK_A].values.length === 1, "value");
-  await row(p, PLANK_A).getByRole("button", { name: "Remove Plank" }).click();
+  await row(p, PLANK_A).getByRole("button", { name: `Remove ${PLANK_T}` }).click();
   await until(async () => !(PLANK_A in (await stored(DAY)).items), "removed");
   eq(Object.keys((await stored(DAY)).items), ["added:activity:climbing"], "the other item stays");
   await show(p, DAY);

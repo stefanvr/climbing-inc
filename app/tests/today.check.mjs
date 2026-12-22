@@ -11,6 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { realToday } from "./lib/real-today.mjs";
 
 const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -61,6 +62,13 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
 // location.hash changes before the hashchange event renders the page: wait for the marked link, not for the hash.
 const marked = (p, name) => p.getByRole("navigation").locator('.row.sub a[aria-current="page"]', { hasText: name });
 
+// P1: the seeded record is the real plan, so the expected rows are worked out from the data with plannedWork (lib/real-today.mjs); no item is named here.
+const R = await realToday();
+const wantRows = (d) => {
+  const w = R.work(d);
+  return { activity: [[w.activity.label, w.activity.focus, null]], habits: w.habits.map((h) => h.title), micro: w.micro.map((m) => [m.title, m.sideQuest, m.dose]) };
+};
+
 const me = await session("Today Climber", "today-real@example.com", { viewport: { width: 375, height: 740 } });
 const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "today-real@example.com"], { cwd: ROOT, encoding: "utf8" });
 if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
@@ -81,24 +89,32 @@ await check("T1", "Track opens on Today; Today shows the heading, the date bar o
   if (await p.getByText("Today comes in a later version.").count()) throw new Error("the placeholder shows");
 });
 
-await check("T2", "Sunday 2026-12-20: Fitness, Spinning; two habits; Dead hang in Pull-up (the seeded record)", async () => {
-  await show(p, "2026-12-20");
-  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
-  eq(await rows(p, "Activity"), [["Fitness", "Spinning", null]], "activity");
-  eq((await rows(p, "Habits")).map((r) => r[0]), ["One leg while brushing teeth", "Plank"], "habits");
-  eq(await rows(p, "Micro exercises"), [["Dead hang", "Pull-up", "3 reps"]], "micro");
+await check("T2", "2026-12-20 and 2026-12-22: the activity, the habits and the micro exercises of the seeded record, as the data gives them", async () => {
+  for (const d of ["2026-12-20", "2026-12-22"]) {
+    await show(p, d);
+    await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+    const want = wantRows(d);
+    eq(await rows(p, "Activity"), want.activity, `${d} activity`);
+    eq((await rows(p, "Habits")).map((r) => r[0]), want.habits, `${d} habits`);
+    eq(await rows(p, "Micro exercises"), want.micro, `${d} micro`);
+  }
 });
 
-await check("T6", "the re-test date 2027-01-29 shows Re-test and no weighted fingerboard", async () => {
-  await show(p, "2027-01-29");
+await check("T6", "a re-test date of the data shows Re-test and no row of the exercise that the cycle replaces; the notes, tests and skips of Planning do not show; a Friday of the routine shows No activity", async () => {
+  const test = R.plan.planning.entries.find((e) => e.kind === "test" && e.from > "2026-12-20");
+  if (!test) throw new Error("the real plan has no later test date");
+  await show(p, test.from);
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
   eq(await rows(p, "Activity"), [["Re-test", null, null]], "activity");
-  eq((await rows(p, "Micro exercises")).map((r) => r[0]), ["Balance board squat", "Slackline — standing", "Knee push-ups"], "micro");
+  const micro = await rows(p, "Micro exercises");
+  eq(micro, wantRows(test.from).micro, "micro");
+  const replaced = R.cat.exercises.find((e) => e.id === R.plan.schedule.cycle.retest_replaces).title;
+  if (micro.some((r) => r[0] === replaced)) throw new Error(`the replaced exercise "${replaced}" has a row`);
   const t = await p.locator("#app").innerText();
-  for (const w of ["Holiday minimum", "Full logging", "Monthly review"]) if (t.includes(w)) throw new Error(`a note, test or skip shows: "${w}"`);
-  await show(p, "2026-12-25");
+  for (const e of R.plan.planning.entries) if (e.text && t.includes(e.text)) throw new Error(`a note, test or skip shows: "${e.text}"`);
+  await show(p, R.day);
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
-  eq(await rows(p, "Activity"), [["No activity", null, null]], "Friday");
+  eq(await rows(p, "Activity"), [["No activity", null, null]], "a day without activity");
 });
 
 await check("T9", "Next day, Previous day and Today change the date and keep the focus on the pressed button", async () => {
@@ -107,7 +123,7 @@ await check("T9", "Next day, Previous day and Today change the date and keep the
   await p.getByRole("button", { name: "Next day" }).click();
   eq(await dateText(p), "Mon 21 Dec 2026", "next");
   eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "next", "focus");
-  eq(await rows(p, "Activity"), [["No activity", null, null]], "Monday");
+  eq(await rows(p, "Activity"), wantRows("2026-12-21").activity, "Monday");
   await p.getByRole("button", { name: "Previous day" }).click();
   eq(await dateText(p), "Sun 20 Dec 2026", "previous");
   await p.getByRole("button", { name: "Next day" }).click();

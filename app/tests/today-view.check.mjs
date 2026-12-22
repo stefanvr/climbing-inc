@@ -10,8 +10,11 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
-const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+import { fixtureCatalog, fixturePlan } from "./lib/plan-fixture.mjs";
+
+// P1 (architecture.md): the checks run on the plan fixture, with generic items (fixtures/plan/), not on the content data.
+const real = fixturePlan();
+const cat = fixtureCatalog();
 const SHOTS = process.env.TODAY_SHOTS;
 
 let failed = 0;
@@ -73,13 +76,13 @@ const parts = (p) => p.locator("#app > h2").evaluateAll((hs) => hs.map((h) => {
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `today-show-${name}.png`), fullPage: true }); } };
 
-const ONE = ["One leg while brushing teeth", null, null], PLANK = ["Plank", null, "1 × 30 s"], SQUAT = ["Deep squat", null, "1 × 60 s"];
+const ONE = ["Exercise G", null, null], PLANK = ["Exercise H", null, "1 × 30 s"], SQUAT = ["Exercise I", null, "1 × 60 s"];
 const WANT = {
-  "2026-12-20": [["Activity", [["Fitness", "Spinning", null]], null], ["Habits", [ONE, PLANK], null], ["Micro exercises", [["Dead hang", "Pull-up", "3 reps"]], null]],
+  "2026-12-20": [["Activity", [["Fitness", "Focus B", null]], null], ["Habits", [ONE, PLANK], null], ["Micro exercises", [["Exercise A", "Set B", "3 reps"]], null]],
   "2026-12-22": [["Activity", [["Climbing", "Technique", null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [], "No micro exercises."]],
-  "2026-12-25": [["Activity", [["No activity", null, null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Weighted fingerboard", "Grip strength", "3 reps"]], null]],
-  "2027-01-06": [["Activity", [["Fitness", "PT program", null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Balance board squat", "Balance", null], ["Slackline — standing", "Balance", null], ["Dead hang", "Pull-up", "3 reps"]], null]],
-  "2027-01-29": [["Activity", [["Re-test", null, null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Balance board squat", "Balance", null], ["Slackline — standing", "Balance", null], ["Knee push-ups", "Push-up", null]], null]],
+  "2026-12-25": [["Activity", [["No activity", null, null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Exercise B", "Set A", "3 reps"]], null]],
+  "2027-01-06": [["Activity", [["Fitness", "Focus A", null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Exercise E", "Set C", null], ["Exercise F", "Set C", null], ["Exercise A", "Set B", "3 reps"]], null]],
+  "2027-01-29": [["Activity", [["Re-test", null, null]], null], ["Habits", [ONE, PLANK, SQUAT], null], ["Micro exercises", [["Exercise E", "Set C", null], ["Exercise F", "Set C", null], ["Exercise J", "Set D", null]], null]],
 };
 
 await check("T1", "Today has the heading, the date bar and the parts Activity, Habits and Micro exercises on the current date; no placeholder", async () => {
@@ -149,11 +152,11 @@ await check("T11", 'without a plan the page says "No Plan data yet." and has no 
   if (await none.p.locator(".daynav, #app button").count()) throw new Error("a date bar without a plan");
   await none.context.close();
   const c = structuredClone(cat);
-  c.exercises = c.exercises.filter((e) => e.id !== "dead-hang");
+  c.exercises = c.exercises.filter((e) => e.id !== "exercise-a");
   const { p, context } = await view(real, "2026-12-20", {}, c);
-  eq((await parts(p))[2][1], [["dead-hang", "Pull-up", "3 reps"]], "micro");
-  eq((await parts(p))[0][1], [["Fitness", "Spinning", null]], "activity");
-  if (!p.errors.some((e) => e.includes("dead-hang"))) throw new Error(`no console error: ${JSON.stringify(p.errors)}`);
+  eq((await parts(p))[2][1], [["exercise-a", "Set B", "3 reps"]], "micro");
+  eq((await parts(p))[0][1], [["Fitness", "Focus B", null]], "activity");
+  if (!p.errors.some((e) => e.includes("exercise-a"))) throw new Error(`no console error: ${JSON.stringify(p.errors)}`);
   await context.close();
 });
 
@@ -166,9 +169,9 @@ await check("T12", "a date with no habit and no micro exercise says so under the
 await check("T13", "no horizontal scroll at 375 and 320 px, with the longest titles; in dark the dark tokens show", async () => {
   const c = structuredClone(cat);
   const long = "A very long exercise title that has to wrap inside the row on a narrow phone screen";
-  c.exercises.find((e) => e.id === "dead-hang").title = long;
-  c.exercises.find((e) => e.id === "plank").title = long;
-  c.side_quest_sets.find((x) => x.id === "pull-up").title = "Pull-up with a long name of the side quest";
+  c.exercises.find((e) => e.id === "exercise-a").title = long;
+  c.exercises.find((e) => e.id === "exercise-h").title = long;
+  c.side_quest_sets.find((x) => x.id === "set-b").title = "Set B with a long name of the side quest";
   for (const width of [375, 320]) {
     for (const plan of [cat, c]) {
       for (const date of Object.keys(WANT)) {
@@ -180,6 +183,15 @@ await check("T13", "no horizontal scroll at 375 and 320 px, with the longest tit
         await context.close();
       }
     }
+  }
+  // The real plan and the real Catalog only have to render without overflow (structure, no literal row).
+  const realPlan = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
+  const realCat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+  for (const width of [375, 320]) for (const date of Object.keys(WANT)) {
+    const r = await view(realPlan, date, {}, realCat, width);
+    const o = await overflow(r.p);
+    if (o > 0) throw new Error(`real data, ${date} at ${width}: overflows by ${o}px`);
+    await r.context.close();
   }
   const { p, context } = await view(real, "2027-01-06", { colorScheme: "dark" });
   const r = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, row: getComputedStyle(document.querySelector("#app ul.ticks")).backgroundColor }));

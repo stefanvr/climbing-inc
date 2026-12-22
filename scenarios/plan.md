@@ -144,7 +144,7 @@ quests) and the Catalog (titles, units, sides). The data of Planning is the
 field `planning` of the plan record. The check sets the current date with the
 test hook `?today=YYYY-MM-DD`. Week letters follow the rhythm rule of
 `concept/03-plan.md` › Schedule: week A is an odd ISO week, week B an even one.
-The example data is the fixture `app/tests/fixtures/plan/plan.json` › `planning`. The checks of
+The example data is the fixture `app/tests/fixtures/plan/fixture-plan.json` › `planning`. The checks of
 P33 to P38 also run on a fixture page without sign-in
 (`app/tests/planning-view.check.mjs`).
 

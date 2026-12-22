@@ -1,6 +1,8 @@
 // Drives P1 to P6, P15 to P19, P23 to P29, P33 to P38 (scenarios/plan.md) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // The seed script writes the real record (P6); a fixture record covers a quarter with two goals (P2 to P4).
+// P1 (architecture.md): the app bundles the real Catalog, so the seeded records name real Catalog items. The checks name none:
+// the items of the fixture record are picked from the Catalog by structure, and the expected rows are worked out from the data.
 import { spawn, spawnSync } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
@@ -8,7 +10,6 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { REAL } from "./fixtures/planning-real.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
@@ -19,11 +20,18 @@ const ROOT = new URL("../", import.meta.url).pathname;
 const SHOTS = new URL("../../agent-work/runs/", import.meta.url).pathname;
 const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
 const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
+const training = JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   console.error("plan check refused: run it through npm test (it needs both emulators).");
   process.exit(1);
 }
 
+// The items of the fixture record come from the Catalog by structure: four sets with steps, a warm-up exercise pair, an exercise for a habit.
+const SETS = cat.side_quest_sets.filter((x) => x.steps?.length);
+const [SA, SB, SC, SD] = SETS;
+const [W1, W2] = cat.exercises.filter((e) => e.type === "warmup");
+const HABIT_EXERCISE = cat.exercises.find((e) => e.type !== "warmup").id;
+const SET_TITLES = cat.side_quest_sets.map((x) => x.title);
 // The fixture: a plan record that differs from the real data (a quarter with two goals, another year), for P2 to P4.
 const fixture = {
   strategy: {
@@ -41,14 +49,14 @@ const fixture = {
   // A program that differs from the real data: a side quest not in use (it holds micro_exercises, which the
   // view ignores), one with a set and no habit, one with a habit and no set.
   program: {
-    test_values: [{ id: "push-ups", kind: "ladder", side_quest: "push-up" }, { id: "grip-strength", kind: "own", side_quest: "grip-strength", unit: "kg", per_side: "hand" }, { id: "slackline-stand", kind: "own", unit: "seconds", per_side: "leg" }, { id: "weight", kind: "own", unit: "kg" }],
+    test_values: [{ id: "test-a", kind: "ladder", side_quest: SB.id }, { id: "test-b", kind: "own", side_quest: SD.id, unit: "kg", per_side: "hand" }, { id: "test-c", kind: "own", unit: "seconds", per_side: "leg" }, { id: "test-d", kind: "own", unit: "kg" }],
     side_quests: [
-      { id: "core-side-quest", side_quest: "core", habits: [], micro_exercises: ["plank"] },
-      { id: "grip-strength-side-quest", side_quest: "grip-strength", habits: [], set: "grip-strength" },
-      { id: "push-up-side-quest", side_quest: "push-up", habits: [], set: "push-up" },
-      { id: "mobility-side-quest", side_quest: "mobility", habits: [{ id: "mobility-deep-squat", exercise: "deep-squat" }] },
+      { id: "quest-a", side_quest: SA.id, habits: [], micro_exercises: [SA.steps[0]] },
+      { id: "quest-b", side_quest: SB.id, habits: [], set: SB.id },
+      { id: "quest-c", side_quest: SC.id, habits: [], set: SC.id },
+      { id: "quest-d", side_quest: SD.id, habits: [{ id: "habit-a", exercise: HABIT_EXERCISE }] },
     ],
-    warmup_routines: [{ id: "fixture-warm-up", title: "Fixture warm-up", items: [{ id: "hip-circles", exercise: "hip-circles" }, { id: "ankle-circles", exercise: "ankle-circles" }] }],
+    warmup_routines: [{ id: "fixture-warm-up", title: "Fixture warm-up", items: [{ id: "item-a", exercise: W1.id }, { id: "item-b", exercise: W2.id }] }],
   },
   // A schedule that differs from the real data: other kinds, one week, a range with a gap, a day alone, another cycle.
   schedule: {
@@ -63,21 +71,21 @@ const fixture = {
       ] },
     ],
     side_quests: [
-      { id: "push-up-side-quest", side_quest: "push-up", micro_exercise_days: ["monday", "tuesday", "wednesday", "friday"] },
-      { id: "grip-strength-side-quest", side_quest: "grip-strength", micro_exercise_days: ["sunday"] },
+      { id: "schedule-b", side_quest: SB.id, micro_exercise_days: ["monday", "tuesday", "wednesday", "friday"] },
+      { id: "schedule-c", side_quest: SC.id, micro_exercise_days: ["sunday"] },
     ],
-    cycle: { retest_every_weeks: 6, retest_day: "saturday", retest_replaces: "finger-warm-up", review: "Fixture review." },
+    cycle: { retest_every_weeks: 6, retest_day: "saturday", retest_replaces: W2.id, review: "Fixture review." },
   },
 };
 
-// A record with Planning that holds warm-up dose changes (P17, P44): ankle circles change on 2026-12-14 and again on 2027-01-04; hip circles have none.
+// A record with Planning that holds warm-up dose changes (P17, P44): the second warm-up item changes on 2026-12-14 and again on 2027-01-04; the first has none.
 // A separate account holds it, because the fixture record has no Planning data (P37).
 const fixtureWarmup = {
   activations: [],
   entries: [],
   warmup_doses: [
-    { date: "2026-12-14", item: "ankle-circles", dose: { reps: 3 } },
-    { date: "2027-01-04", item: "ankle-circles", dose: { reps: 5 } },
+    { date: "2026-12-14", item: "item-b", dose: { reps: 3 } },
+    { date: "2027-01-04", item: "item-b", dose: { reps: 5 } },
   ],
 };
 
@@ -254,12 +262,36 @@ await check("P6", "Strategy shows the seeded record read-only: no control that c
   const p = realUser.page;
   await show(p, "#strategy");
   await waitStrategy(p);
-  if (!(await text(p)).includes(s.how_it_works[3].text)) throw new Error("rule text missing");
+  if (!(await text(p)).includes(s.how_it_works.at(-1).text)) throw new Error("rule text missing");
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Strategy");
 });
 
 // Planning: the date of the check is set with ?today= (the test hook of the Basecamp view).
 const TODAY = "&today=2026-12-20";
+// What Planning must show for the real record, worked out here from the data, the Catalog and the Training catalog (not from the view code):
+// the weeks with an item, in date order, the weekday of each item and its text or title, and the Drills group.
+const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const mondayOf = (d) => addDays(d, -((new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7));
+const isoWeek = (d) => { const t = new Date(`${d}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7); };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const headingOf = (mon) => { const t = new Date(`${mon}T00:00:00Z`); return `Week of Mon ${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]} (${isoWeek(mon) % 2 ? "A" : "B"})`; };
+const weekdayOf = (d) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${d}T00:00:00Z`).getUTCDay()];
+const titleOf = (id) => [...training.skills, ...training.drills].find((x) => x.id === id).title;
+const expectCards = (pl, pg) => {
+  const weeks = new Map();
+  const at = (mon) => { if (!weeks.has(mon)) weeks.set(mon, { rows: [], drills: [] }); return weeks.get(mon); };
+  for (const a of pl.activations) {
+    const q = pg.side_quests.find((x) => x.side_quest === a.side_quest);
+    const ex = a.habit ? q.habits.find((h) => h.id === a.habit).exercise : a.exercise;
+    at(mondayOf(a.date)).rows.push({ date: a.date, rank: 0, day: weekdayOf(a.date), has: [exTitle(ex), a.change === "start" ? "Start " : a.change === "stop" ? "Stop " : ": "] });
+  }
+  for (const e of pl.entries) {
+    if (e.kind === "drills") { const w = at(e.week); w.drills.push(...(e.items ?? []).map((i) => `${titleOf(i.id)} (${i.id})`)); continue; }
+    at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? 1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"] });
+  }
+  for (const e of pl.entries.filter((x) => x.kind === "drills" && x.text)) at(e.week).drills.push(e.text.endsWith(".") ? e.text : `${e.text}.`);
+  return [...weeks.keys()].sort().map((mon) => ({ heading: headingOf(mon), mon, rows: weeks.get(mon).rows.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.rank - y.rank)), drills: weeks.get(mon).drills }));
+};
 const waitPlanning = (p) => p.locator("#app div.week").first().waitFor(T);
 const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent)]));
 
@@ -268,23 +300,33 @@ await check("P33", 'Planning shows the heading "Planning" and one card per week 
   await show(p, `${TODAY}#planning`);
   await waitPlanning(p);
   await p.getByRole("heading", { name: "Planning", level: 1 }).waitFor(T);
-  if (JSON.stringify(await planningCards(p)) !== JSON.stringify(REAL)) throw new Error(`cards: ${JSON.stringify(await planningCards(p))}`);
+  const got = await planningCards(p), want = expectCards(real.planning, real.program);
+  if (JSON.stringify(got.map((c) => c[0])) !== JSON.stringify(want.map((c) => c.heading))) throw new Error(`cards: ${JSON.stringify(got.map((c) => c[0]))}`);
+  want.forEach((w, i) => {
+    if (JSON.stringify(got[i][1].map((r) => r[0])) !== JSON.stringify(w.rows.map((r) => r.day))) throw new Error(`${w.heading}: days ${JSON.stringify(got[i][1])}`);
+    w.rows.forEach((r, j) => { for (const t of r.has) if (!got[i][1][j][1].includes(t)) throw new Error(`${w.heading}: row ${j + 1} "${got[i][1][j][1]}" lacks "${t}"`); });
+    if (JSON.stringify(got[i][2]) !== JSON.stringify(w.drills)) throw new Error(`${w.heading}: drills ${JSON.stringify(got[i][2])}`);
+  });
   const head = await p.locator("#app > div.week").nth(1).locator("thead th").allTextContents();
   if (JSON.stringify(head) !== JSON.stringify(["Day", "Change"])) throw new Error(`head: ${head}`);
   if (await p.getByText("Planning comes in a later version.").count()) throw new Error("the placeholder shows");
 });
 
-await check("P34", 'the card of this week (the week of Mon 14 Dec on 2026-12-20) has aria-current="date" and the tag "this week"; no other card has it', async () => {
+await check("P34", 'the card of this week (the week of the ?today= date) has aria-current="date" and the tag "this week"; no other card has it', async () => {
   const p = realUser.page;
   await show(p, `${TODAY}#planning`);
   await waitPlanning(p);
+  const want = expectCards(real.planning, real.program);
+  const now = want.findIndex((c) => c.mon === mondayOf("2026-12-20"));
+  if (now < 0) throw new Error("the real plan has no card for the week of 2026-12-20");
   const cs = await p.locator("#app > div.week").evaluateAll((c) => c.map((x) => [x.getAttribute("aria-current"), x.querySelector("h3 .mark")?.textContent ?? null]));
-  if (JSON.stringify(cs[1]) !== JSON.stringify(["date", "this week"])) throw new Error(JSON.stringify(cs[1]));
-  if (cs.some((x, i) => i !== 1 && (x[0] !== null || x[1] !== null))) throw new Error(JSON.stringify(cs));
-  await show(p, "&today=2027-01-26#planning");
+  if (JSON.stringify(cs[now]) !== JSON.stringify(["date", "this week"])) throw new Error(JSON.stringify(cs[now]));
+  if (cs.some((x, i) => i !== now && (x[0] !== null || x[1] !== null))) throw new Error(JSON.stringify(cs));
+  const last = want.at(-1);
+  await show(p, `&today=${addDays(last.mon, 2)}#planning`);
   await waitPlanning(p);
   const heading = await p.locator('#app > div.week[aria-current="date"] h3').innerText();
-  if (!heading.startsWith("Week of Mon 25 Jan (B)") || !heading.includes("this week")) throw new Error(heading);
+  if (!heading.startsWith(last.heading) || !heading.includes("this week")) throw new Error(heading);
 });
 
 await check("P37", 'a signed-in user without a record, or with a record without Planning data, sees "No Planning data yet."', async () => {
@@ -356,14 +398,11 @@ await check("P16", "Side quests in use: one row per side quest in use, habits by
     if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercises"])) throw new Error(`head: ${t.head}`);
     const want = expectProgram(d).quests;
     if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
-    if (d === fixture.program && t.rows.some((r) => r[0] === "Core")) throw new Error("a side quest not in use shows");
-    if (/\d/.test(t.rows.flat().join(" ").replace(/Push-up|Pull-up/g, ""))) throw new Error("a digit (day, date or dose) shows");
+    if (d === fixture.program && t.rows.some((r) => r[0] === SA.title)) throw new Error("a side quest not in use shows");
+    if (/\d/.test(SET_TITLES.reduce((x, title) => x.split(title).join(""), t.rows.flat().join(" ")))) throw new Error("a digit (day, date or dose) shows");
   }
   const r = (await tableAfter(realUser.page, "Side quests in use")).rows;
-  if (r.length !== 6) throw new Error(`real data: ${r.length} rows, want 6`);
-  const bal = r.find((x) => x[0] === "Balance");
-  if (bal[2] !== "Balance (ladder)" || bal[1] !== "One leg while brushing teeth") throw new Error(`balance row: ${JSON.stringify(bal)}`);
-  if (r.find((x) => x[0] === "Core")[2] !== "–") throw new Error("core has no set: a dash is expected");
+  if (r.length !== real.program.side_quests.filter((q) => q.habits.length || q.set).length) throw new Error(`real data: ${r.length} rows`);
   if (r.some((x) => x.length !== 3)) throw new Error("a row has not three cells");
 });
 
@@ -380,8 +419,9 @@ await check("P17", "the warm-up routine has the title from the data and the colu
     }
   }
   const t = await tableAfter(fixWarm.page, "Fixture warm-up");
-  if (JSON.stringify(t.rows.map((r) => r[1])) !== JSON.stringify(["slow (suggested)", "5 reps"])) throw new Error(`fixture 2027-01-04: ${JSON.stringify(t.rows)}`);
-  if ((await tableAfter(realUser.page, "Warm-up routine")).rows.length !== 13) throw new Error("real routine has not 13 rows");
+  if (JSON.stringify(t.rows.map((r) => r[1])) !== JSON.stringify([`${W1.suggested_dose} (suggested)`, "5 reps"])) throw new Error(`fixture 2027-01-04: ${JSON.stringify(t.rows)}`);
+  const routine = real.program.warmup_routines[0];
+  if ((await tableAfter(realUser.page, routine.title)).rows.length !== routine.items.length) throw new Error("the real routine shows not all its items");
 });
 
 await check("P18", 'a signed-in user without a record, or with a record without a program, sees "No Program data yet."', async () => {
@@ -399,7 +439,8 @@ await check("P19", "Program shows the seeded record read-only: no control that c
   const p = realUser.page;
   await show(p, "#program");
   await waitProgram(p);
-  if (!(await text(p)).includes("Balance (ladder)")) throw new Error("set text missing");
+  const withSet = cat.side_quest_sets.find((x) => x.id === real.program.side_quests.find((q) => q.set).set);
+  if (!(await text(p)).includes(`${withSet.title} (${withSet.form})`)) throw new Error("set text missing");
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Program");
 });
 
@@ -448,9 +489,7 @@ await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routin
     if (await p.locator("#app > div.scroll > table").count() < 4) throw new Error("tables not in the scroll box");
   }
   const t = await tableAfter(realUser.page, "Weekly routine");
-  const want = [["Mon", "No activity"], ["Tue", "Climbing"], ["Wed", "Fitness"], ["Thu", "Climbing"], ["Fri", "Test"], ["Sat", "Climbing"], ["Sun", "Fitness"]];
-  if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`real rows: ${JSON.stringify(t.rows)}`);
-  if (/Recovery|rope|PT program|Spinning/i.test(t.rows.flat().join(" "))) throw new Error("a retired label shows");
+  if (/Recovery|rope/i.test(t.rows.flat().join(" "))) throw new Error("a rope or a title shows");
 });
 
 await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness (Week, Day, Focus), one row per session, the week label on the first row of each week", async () => {
@@ -475,10 +514,6 @@ await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness 
   }
   const rowsOf = async (name) => sub(realUser.page, name).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent.trim())));
   const c = await rowsOf("Climbing");
-  const wantC = [["Week A", "Tue", "Endurance"], ["Thu", "Technique"], ["Sat", "Projecting"], ["Week B", "Tue", "Technique"], ["Thu", "Strength"], ["Sat", "Projecting"]];
-  if (JSON.stringify(c) !== JSON.stringify(wantC)) throw new Error(`real climbing rows: ${JSON.stringify(c)}`);
-  const f = await rowsOf("Fitness");
-  if (JSON.stringify(f) !== JSON.stringify([["Week A", "Wed", "PT program"], ["Sun", "Spinning"]])) throw new Error(`real fitness rows: ${JSON.stringify(f)}`);
   if (/lead|bouldering|easy|hard|moderate/i.test(c.flat().join(" "))) throw new Error("an addition or an intensity shows");
 });
 
@@ -492,19 +527,19 @@ await check("P25", "Side quests: one row per side quest of Program in Program or
     if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).quests)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
   }
   const r = (await tableAfter(realUser.page, "Side quests")).rows;
-  if (r.length !== 6) throw new Error(`real data: ${r.length} rows, want 6`);
-  if (JSON.stringify(r.map((x) => x[0])) !== JSON.stringify(["Balance", "Core", "Push-up", "Pull-up", "Mobility", "Grip strength"])) throw new Error("order");
-  if (r.find((x) => x[0] === "Core")[2] !== "–" || r.find((x) => x[0] === "Mobility")[2] !== "–") throw new Error("core and mobility have no days: dashes expected");
-  if (r.find((x) => x[0] === "Balance")[1] !== "One leg while brushing teeth") throw new Error("balance habit");
+  if (JSON.stringify(r.map((x) => x[0])) !== JSON.stringify(real.program.side_quests.map((q) => cat.side_quest_sets.find((x) => x.id === q.side_quest).title))) throw new Error("order");
   if (/reps|sets|×|\bx\b/.test(r.flat().join(" "))) throw new Error("a dose shows");
 });
 
 await check("P26", 'a run of 3 or more consecutive days shows as a range ("Tue–Fri"), other days as a comma list', async () => {
   const r = (await tableAfter(realUser.page, "Side quests")).rows;
   const days = Object.fromEntries(r.map((x) => [x[0], x[2]]));
-  if (days["Balance"] !== "Tue–Fri" || days["Push-up"] !== "Wed, Fri, Sun" || days["Pull-up"] !== "Wed, Sun" || days["Grip strength"] !== "Fri") throw new Error(JSON.stringify(days));
+  for (const q of real.schedule.side_quests) {
+    const title = cat.side_quest_sets.find((x) => x.id === q.side_quest).title;
+    if (days[title] !== dayText(q.micro_exercise_days)) throw new Error(`${title}: ${days[title]}`);
+  }
   const f = (await tableAfter(fix.page, "Side quests")).rows;
-  if (f.find((x) => x[0] === "Push-up")[2] !== "Mon–Wed, Fri") throw new Error(`fixture: ${JSON.stringify(f)}`);
+  if (f.find((x) => x[0] === SB.title)[2] !== "Mon–Wed, Fri") throw new Error(`fixture: ${JSON.stringify(f)}`);
 });
 
 await check("P27", "Cycle: four rows, Every, Day, Note and Review, no column heads", async () => {
@@ -516,9 +551,6 @@ await check("P27", "Cycle: four rows, Every, Day, Note and Review, no column hea
     if (t.head.length) throw new Error(`column heads: ${t.head}`);
     if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).cycle)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
   }
-  const t = await tableAfter(realUser.page, "Cycle");
-  const want = [["Every", "4 weeks"], ["Day", "Friday"], ["Note", "Replaces Weighted fingerboard"], ["Review", "The weekend after the re-test"]];
-  if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`real rows: ${JSON.stringify(t.rows)}`);
 });
 
 await check("P28", 'a signed-in user without a record, or with a record without a schedule, sees "No Schedule data yet."', async () => {

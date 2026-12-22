@@ -1,0 +1,17 @@
+{
+  "exercises": [
+    { "id": "exercise-e", "title": "Exercise E", "type": "balance", "unit": "reps", "how": "How text E.", "coaching_note": "Coaching note E.", "safety_note": "Safety note E." },
+    { "id": "exercise-f", "title": "Exercise F", "type": "balance", "unit": "seconds", "per_side": "leg", "how": "How text F.", "coaching_note": "Coaching note F.", "safety_note": "Safety note F." },
+    { "id": "exercise-g", "title": "Exercise G", "type": "mobility", "how": "How text G.", "coaching_note": "Coaching note G.", "safety_note": "Safety note G." },
+    { "id": "exercise-h", "title": "Exercise H", "type": "core", "unit": "seconds", "how": "How text H.", "coaching_note": "Coaching note H.", "safety_note": "Safety note H." },
+    { "id": "exercise-i", "title": "Exercise I", "type": "mobility", "unit": "seconds", "how": "How text I.", "coaching_note": "Coaching note I.", "safety_note": "Safety note I." },
+    { "id": "exercise-j", "title": "Exercise J", "type": "strength", "unit": "reps", "how": "How text J.", "coaching_note": "Coaching note J.", "safety_note": "Safety note J." },
+    { "id": "warm-up-b", "title": "Warm-up B", "type": "warmup", "how": "How text of the warm-up B.", "suggested_dose": "10 per side", "coaching_note": "Coaching note W2.", "safety_note": "Safety note W2." }
+  ],
+  "side_quest_sets": [
+    { "id": "set-c", "title": "Set C", "form": "ladder", "steps": ["exercise-e", "exercise-f"] },
+    { "id": "set-d", "title": "Set D", "form": "ladder", "steps": ["exercise-j"] },
+    { "id": "set-e", "title": "Set E", "form": "ladder", "steps": ["exercise-h"] },
+    { "id": "set-f", "title": "Set F", "form": "ladder", "steps": ["exercise-i"] }
+  ]
+}

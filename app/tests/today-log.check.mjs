@@ -1,7 +1,7 @@
 // Drives T17, T18, T21, T23, T25 and T26 (scenarios/track/) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The ?today= hook fixes the
 // current date of the page. The rules use the real clock, so every logged date is in the past of any later day
-// (2026-12-17 and 2026-12-18); no assertion reads the clock. The view itself is checked in today-log-view.check.mjs.
+// (the first week of the plan); no assertion reads the clock. The view itself is checked in today-log-view.check.mjs.
 import { spawn, spawnSync } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
 import { createRequire } from "node:module";
@@ -11,6 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { realToday } from "./lib/real-today.mjs";
 
 const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -27,8 +28,11 @@ const check = async (id, msg, fn) => {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
-const DAY = "2026-12-18", PREV = "2026-12-17"; // Friday with the weighted fingerboard, and the Thursday before
-const PLANK = "habit:core-plank", ONE = "habit:balance-one-leg-while-brushing-teeth", FB = "exercise:grip-strength:fingerboard";
+// P1: the real plan record is seeded, so the day and the items are worked out from the data (lib/real-today.mjs), not named here.
+const R = await realToday();
+const DAY = R.day, PREV = R.prev; // a day with no activity, a habit without a unit, a habit with a unit and a micro exercise with several units; and the day before
+const PLANK = R.one.key, ONE = R.none.key, FB = R.multi.key;
+const PLANK_T = R.one.title, ONE_T = R.none.title, FB_T = R.multi.title;
 
 const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
@@ -66,20 +70,21 @@ const field = (page, key, id) => row(page, key).locator(`input.val[data-field="$
 const until = async (fn, what) => { for (let i = 0; i < 40; i++) { if (await fn()) return; await sleep(150); } throw new Error(`timeout: ${what}`); };
 const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 
-await check("T17", "the day shows the plan with a tick for each row; Friday: No activity has none; the fingerboard has its own tick and fields", async () => {
+await check("T17", "the day shows the plan with a tick for each row; the day with no activity has none; the micro exercise with several units has its own tick and fields", async () => {
   await show(p);
   eq(await p.locator("#app li[data-key]").evaluateAll((ls) => ls.map((l) => l.dataset.key)), [ONE, PLANK, FB], "keys");
   eq(await p.getByRole("checkbox").count(), 3, "three ticks");
-  eq(await row(p, FB).locator("input.val").count(), 8, "six seconds fields, edge and weight");
+  eq(await row(p, FB).locator("input.val").count(), R.multiFields, "the fields of the micro exercise with several units");
   eq(await p.locator("#app .alert").innerText(), "", "no alert");
 });
 await check("T18", "a tick saves at once; after a reload the row is ticked; the record holds the date and the one item", async () => {
-  await tick(p, "Plank").check();
+  await tick(p, PLANK_T).check();
   await until(async () => (await stored(DAY))?.items?.[PLANK]?.done === true, "the tick is stored");
-  eq(await stored(DAY), { date: DAY, items: { [PLANK]: { done: true, exercise: "plank", values: [] } } }, "record");
+  eq(await stored(DAY), { date: DAY, items: { [PLANK]: { done: true, exercise: R.one.exercise, values: [] } } }, "record");
   await show(p);
-  eq(await tick(p, "Plank").isChecked(), true, "ticked after reload");
-  eq(await tick(p, "Deep squat").count(), 0, "not planned yet");
+  eq(await tick(p, PLANK_T).isChecked(), true, "ticked after reload");
+  const notPlanned = R.work(DAY).habits.length;
+  eq(await p.locator("#app li[data-key^='habit:']").count(), notPlanned, "only the planned habits have a row");
 });
 await check("T18", "a value saves on Enter and ticks its item; the value shows after a reload; emptying keeps the tick", async () => {
   await field(p, FB, "seconds:2:right").fill("7,5");
@@ -87,12 +92,12 @@ await check("T18", "a value saves on Enter and ticks its item; the value shows a
   await field(p, FB, "kg:-:-").fill("10");
   await p.mouse.click(2, 2); // leaving the field saves it (the page margin: the hidden view title takes no click, L3)
   await until(async () => (await stored(DAY))?.items?.[FB]?.values?.length === 2, "the values are stored");
-  eq((await stored(DAY)).items[FB], { done: true, exercise: "fingerboard", values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "item");
+  eq((await stored(DAY)).items[FB], { done: true, exercise: R.multi.exercise, values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "item");
   eq((await stored(DAY)).items[PLANK].done, true, "the other item is untouched");
   await show(p);
   eq(await field(p, FB, "seconds:2:right").inputValue(), "7.5", "value");
   eq(await field(p, FB, "kg:-:-").inputValue(), "10", "kg");
-  eq(await tick(p, "Weighted fingerboard").isChecked(), true, "ticked by a value");
+  eq(await tick(p, FB_T).isChecked(), true, "ticked by a value");
   await field(p, FB, "seconds:2:right").fill("");
   await field(p, FB, "seconds:2:right").press("Enter");
   await until(async () => (await stored(DAY)).items[FB].values.length === 1, "the value is gone");
@@ -106,8 +111,8 @@ await check("T21", "a later date shows its plan only; an earlier date has ticks 
   await p.getByRole("button", { name: "Previous day" }).click();
   await p.getByRole("button", { name: "Previous day" }).click();
   await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready", null, T);
-  eq(await p.locator("#app .datetext").innerText(), "Thu 17 Dec 2026", "date");
-  eq(await tick(p, "Plank").isChecked(), false, "the log of another day is not shown");
+  eq(await p.locator("#app .datetext").innerText(), R.dateText(PREV), "date");
+  eq(await tick(p, PLANK_T).isChecked(), false, "the log of another day is not shown");
   eq(await p.locator("#app input.val").count() > 0, true, "fields on an earlier date");
 });
 await check("T23", "two sessions that touch different items of one day: both items are in the record, and the key is the date", async () => {
@@ -115,8 +120,8 @@ await check("T23", "two sessions that touch different items of one day: both ite
   const q = await context.newPage();
   await show(p, PREV);
   await show(q, PREV);
-  await tick(p, "One leg while brushing teeth").check();
-  await tick(q, "Plank").check();
+  await tick(p, ONE_T).check();
+  await tick(q, PLANK_T).check();
   await until(async () => { const d = await stored(PREV); return d && d.items[ONE]?.done && d.items[PLANK]?.done; }, "both items");
   const d = await stored(PREV);
   eq([d.date, Object.keys(d.items).sort()], [PREV, [ONE, PLANK].sort()], "record");
@@ -128,10 +133,10 @@ await check("T25", "without a network a tick shows the message within 15 seconds
   const before = await stored(PREV);
   await context.route(FIRESTORE, (r) => r.abort());
   const t0 = Date.now();
-  await tick(p, "Plank").uncheck();
+  await tick(p, PLANK_T).uncheck();
   await p.locator("#app .t-alert", { hasText: "Not saved. Check the connection and try again." }).waitFor({ timeout: 15000 });
   if (Date.now() - t0 > 15000) throw new Error("the message came too late");
-  eq(await tick(p, "Plank").isChecked(), true, "back to the stored state");
+  eq(await tick(p, PLANK_T).isChecked(), true, "back to the stored state");
   await field(p, PLANK, "seconds:1:-").fill("30");
   await field(p, PLANK, "seconds:1:-").press("Enter");
   await p.locator("#app .t-msg", { hasText: "Not saved" }).waitFor({ timeout: 15000 });
@@ -142,12 +147,12 @@ await check("T25", "without a network a tick shows the message within 15 seconds
 });
 await check("T26", "a step to another date during a save keeps the save for its date", async () => {
   await show(p, DAY);
-  await tick(p, "Plank").uncheck();
+  await tick(p, PLANK_T).uncheck();
   await p.getByRole("button", { name: "Previous day" }).click(); // at once, while the save runs
   await until(async () => (await stored(DAY))?.items?.[PLANK]?.done === false, "the save lands on its own date");
   await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready", null, T);
-  eq(await p.locator("#app .datetext").innerText(), "Thu 17 Dec 2026", "the browsed date");
-  eq(await tick(p, "Plank").isChecked(), true, "the log of the 17th, from the server");
+  eq(await p.locator("#app .datetext").innerText(), R.dateText(PREV), "the browsed date");
+  eq(await tick(p, PLANK_T).isChecked(), true, "the log of the 17th, from the server");
   eq((await stored(PREV)).items[PLANK].done, true, "the 17th is untouched by the save of the 18th");
   eq(await p.locator("#app .t-alert").innerText(), "", "no alert");
 });
