@@ -155,7 +155,7 @@ P33 to P38 also run on a fixture page without sign-in
   skip). A card starts with the heading "Week of <Mon d Mon> (<A or B>)" and
   holds a table with the columns Day and Change. The table has one row per
   item of the week, in date order; the notes stand first in the week (P50). On one date the activations come first,
-  then the tests and skips together, each in data order. `PROVISIONAL: wording` Example: the week of
+  then the tests and skips together, each in data order. Example: the week of
   Mon 14 Dec (A) has the rows Mon | "Start Exercise A in Set B, 3 reps", Mon |
   "Test text A.", Tue | "Start Exercise G (habit)", Tue |
   "Start Exercise H (habit), 1 × 30 s" and Fri | "Start Exercise B in
@@ -212,8 +212,7 @@ P33 to P38 also run on a fixture page without sign-in
   highlighted: the 4px left border in `--tr` of the note box (`style.md`, L14)
   and the fill `--tint`. A row that is no note has neither. Example: in a week
   with a start on Mon, a note on Wed and a skip on Sat, the rows run Wed note,
-  Mon start, Sat skip. `PROVISIONAL: the notes are the first rows of the table
-  (not a block above it); the highlight is the note border and the tint.`
+  Mon start, Sat skip. `locked`
 - **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the

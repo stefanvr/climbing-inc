@@ -239,7 +239,7 @@ Planning may read Program, Schedule, the Catalog
   item. The notes stand first, in date order, and are highlighted. The other rows
   follow in date order. On one date the activations come first, then the warm-up
   dose changes, then the tests and skips, each in data order.
-  `PROVISIONAL: notes are the first rows of the table, highlighted with the note border and the tint.`
+  `locked`
 - A row shows the weekday of its date, not the day number or the month, because
   the heading gives the week. A date in another week keeps its day number and month.
 - An activation shows as the change: "Start <title>", "Stop <title>" or

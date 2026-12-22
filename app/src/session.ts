@@ -132,7 +132,7 @@ export function gymGroups(gyms: Gym[], visited: string[]): { visited: Gym[]; mor
 }
 
 // S23, S24: the summary line of a closed form. The current date shows four fields; an earlier date shows every field that is not
-// empty. An empty field is left out. The view shows the text and decides nothing. PROVISIONAL: wording (labels, order, separator).
+// empty. An empty field is left out. The view shows the text and decides nothing. The labels, the order and the separator are decided by the user.
 // S22: only an earlier date starts closed; the current date and a later date start open (a later date shows no form, S12).
 export const sectionStartsOpen = (date: string, now: string): boolean => date >= now;
 export const summaryKind = (date: string, now: string): "today" | "past" => (date < now ? "past" : "today");

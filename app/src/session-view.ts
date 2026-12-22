@@ -55,7 +55,7 @@ export function renderSession(o: SessionOptions): El[] {
   const alertBox = el("div", { class: "alert s-alert", role: "alert" });
   const { bar, live, show: showDate } = dateBar({ date, now: o.now, onStep: (d) => { show(d); o.onDate(d); } });
   const body = el("div", { class: "s-body" });
-  // S22: the state of the section by date. PROVISIONAL: the state of a date is kept while the view lives. Not set: closed on an earlier date, open otherwise.
+  // S22: the state of the section by date. The state of a date is kept while the view lives. Not set: closed on an earlier date, open otherwise.
   const foldOpen = new Map<string, boolean>();
   // A failed read of the session or of the routes stands in the alert at the top, one message for each; an empty alert shows them
   // again, so that a save does not hide a failed read (R16).

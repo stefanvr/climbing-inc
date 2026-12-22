@@ -5,7 +5,7 @@
 - **G1** Given a signed-in user on Track. When the page shows the group, then
   the second row shows Measure, Today, Session, Training and Menu, in this
   order. Menu is the hash `#menu`. The group still opens on Today. At 375 px and
-  at 320 px no label is cut off and the row has no horizontal overflow. `PROVISIONAL: wording`
+  at 320 px no label is cut off and the row has no horizontal overflow. `locked`
 
 ## Menu
 

@@ -95,7 +95,7 @@ the Gym list for climbing gyms.
   ladder comes after them, in data order. One chip is always
   pressed, and Warm-up is pressed first; there is no chip for all types.
   The chips stay in view under the top bar while the climber scrolls down the
-  cards (C37). `PROVISIONAL: wording`
+  cards (C37). `locked`
 - Picture on a card: the app caches the picture files at install, so they show offline. The card loads the picture with it, and a click on the
   picture opens it at full size. The picture is wide, under
   the text, up to the card width. A click on the full size picture or the key
@@ -133,8 +133,7 @@ the Gym list for climbing gyms.
 - Visited filter: for a signed-in climber, Location shows a check box
   "Visited gyms" with the discipline check boxes. Checked, it shows only the
   visited gyms (see Glossary: Visited gyms), together with the discipline
-  filter. Signed out, the filter does not show (C38). `PROVISIONAL: wording; the
-  reading of "visited" and the check box form are defaults of the builder.`
+  filter. Signed out, the filter does not show (C38). `locked`
 - The import mapping of gym ids comes with Track › Import.
 - The climbing session uses the name. The other fields stay for later use.
 - The Catalog group shows the gym list in the view Location. Location is the

@@ -3,7 +3,7 @@
 Session answers one question: what did the climbing of this date feel like? It
 shows the form of the climbing session of one date. It is the view `#session` in
 the group Track, directly after Today in the row of views (Measure, Today,
-Session, Training, Menu). `PROVISIONAL: wording`
+Session, Training, Menu). `locked`
 
 A climbing session is the climbing of one date. A date has at most one climbing
 session. A session has a location, a focus, an intensity, additions, a feel, a
@@ -73,14 +73,14 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   session"; the fields are inside. A press on the summary line opens and closes
   the section. The Routes below stay outside it.
 - On the current date and on a later date the section starts open. Only an
-  earlier date starts closed (a later date shows no form, S12). The state of a date stays while the view lives. `PROVISIONAL: wording; the state of a date is kept while the view lives.`
+  earlier date starts closed (a later date shows no form, S12). The state of a date stays while the view lives. `locked`
 - On the current date, a closed section shows a short summary after the title:
   the focus, the intensity, the feel and the lead confidence, each with its label.
 - On an earlier date, a closed section shows every field that is not empty:
   location (or gym), focus, intensity, additions, feel, lead confidence, each
   symptom that is not none, and the note.
 - A summary leaves out an empty field. An open section shows no summary. The
-  domain module decides the summary text; the view shows it. `PROVISIONAL: wording; the labels, the order and the separator of the summary.`
+  domain module decides the summary text; the view shows it. `locked`
 
 ### Defaults
 

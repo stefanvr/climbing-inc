@@ -83,7 +83,7 @@ structure rules only.
   the card lists each gap in the amber warn style, under the label "Content
   gaps". A card without gaps shows no list. No other card has gaps. The intro
   shows no gaps. The Fitness data holds no content gap now; the field stays
-  supported. `PROVISIONAL: wording`
+  supported. `locked`
 - **C30** Given Fitness. When it shows, then the exercise filter sits between
   the ladders and the cards, under a small muted heading, with one chip for each type in the order Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is pressed, and the cards of
@@ -96,7 +96,7 @@ structure rules only.
   under the top bar at its real height (at 320, 375 and 1280 px), and its chips keep working: the pressed chip shows the
   current type, and a press changes the type without scrolling back. The chips
   hide no card text above the top bar, and the page has no horizontal scroll at
-  375 px. The choice is still not saved (C30). `PROVISIONAL: wording`
+  375 px. The choice is still not saved (C30). `locked`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
   "Safety note". The safety note has the style of Stop. Every card shows both
@@ -199,9 +199,7 @@ the director.`
   the sort stays. When the climber unchecks it, then every gym shows again. When
   the read fails, then the filter stays off and a message says that the visited
   gyms could not be read. Signed out, Location shows no such filter: the Catalog
-  is public and the visited gyms are personal. `PROVISIONAL: wording; "visited"
-  is read as the glossary reads it (sessions and routes); the filter is a
-  check box next to the discipline check boxes.`
+  is public and the visited gyms are personal. `locked`
 - **C22** Given `data/catalog/gyms.json`. When the build step reads it, then it
   stops with a message when:
   - a gym has no slug, name or country, or a slug repeats;

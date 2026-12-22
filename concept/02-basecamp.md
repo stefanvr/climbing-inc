@@ -27,11 +27,11 @@ read-only.
   - Health is optional.
 - The account block (`scenarios/app-shell.md`, A9) shows first, above the
   profile. The account block, the age and the health timeline are cards.
-  `PROVISIONAL: wording`
+  `locked`
 
 ## Setup
 
-- A list of locations, under one header "Locations". `PROVISIONAL: wording`
+- A list of locations, under one header "Locations". `locked`
 - One climbing location is the base location: the default location of a
   climbing session.
 - Each location has a name, its activities and its equipment.

@@ -79,7 +79,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
   let rows: RouteRow[] = [];
   const busyDates = new Set<string>(); // the dates with an add, a change or a delete that runs: a step to another date keeps them
   let ui: Ui | null = null; // the form and the list that are on the page
-  // R24: the state of the Add route section by date; not set means closed. PROVISIONAL: wording; Add, Save and Cancel leave it as it is.
+  // R24: the state of the Add route section by date; not set means closed. Add, Save and Cancel leave it as it is.
   const addOpen = new Map<string, boolean>();
   // The walls of a gym route list, by gym slug; null when the read failed. One read for each gym while the view lives.
   const walls = new Map<string, string[] | null>();

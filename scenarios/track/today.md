@@ -32,7 +32,7 @@ the check sets; a date up to the current date has the log.
   Habits show the three habits. Micro exercises show "Exercise E" and
   "Exercise F" in "Set C" and "Exercise J" in "Set D", and no
   "Exercise B", because the test replaces it. Planning notes, tests and
-  skips do not show on Today: not the text of a note, not the reason of the skip. `PROVISIONAL: wording`
+  skips do not show on Today: not the text of a note, not the reason of the skip. `locked`
 - **T7** Given a dose with an edge and a weight, a dose change and a stop. Then a
   row shows the dose of the date, as Planning shows it: "3 reps, 20 mm edge, 10
   kg per hand" for an exercise with an edge and a weight, the new dose from the date of a
@@ -73,7 +73,7 @@ the check sets; a date up to the current date has the log.
   row. A `skip` entry is no test day: Friday 2027-01-01 says "No activity". A
   test date need not be the cycle weekday. Given a plan whose Planning has no
   test entry, then Today still works, and a Friday shows "No activity".
-  `PROVISIONAL: every test date, the baseline included, is a test date.` `PROVISIONAL: wording`
+  `PROVISIONAL: every test date, the baseline included, is a test date.`
 - **T16** Given a row. Then a row is a list item that wraps: the tick with the
   name and the note stand in the first element, the dose in its own element, and
   the value fields in their own element below. At 320 px the item wraps to more
@@ -90,7 +90,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
   row "Test" has a tick. Habits and micro exercises have their own tick
   each: two micro exercises of one side quest are two rows with two ticks. There
   is no pick list and no preselection. Given the day of a later date, then
-  Today shows its plan and no checkbox and no field. `PROVISIONAL: wording`
+  Today shows its plan and no checkbox and no field. `locked`
 - **T18** Given a row. When the climber ticks it, then the tick saves at once,
   and after a reload the row is ticked. A value in a field ticks its item. When
   the climber unticks an item, then its values stay. When the climber empties a
@@ -199,7 +199,7 @@ the plan data and a current date that the check sets.
   both. When the climber picks one, then the choice closes and the focus stays
   on the button. Then the date shows an added activity of that type, ticked,
   with the mark "Added" and a button "Remove <type>", after the planned row. The
-  page saves at once. An added Climbing has the link "Session". `PROVISIONAL: wording`
+  page saves at once. An added Climbing has the link "Session". `locked`
 - **T38** Given Mon 2026-12-14, which plans no habit. When the climber presses
   "Add habit", then the choice lists "Exercise G", "Exercise H" and
   "Exercise I", in the order of Program. When the climber picks "Exercise H", then

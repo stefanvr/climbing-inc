@@ -52,7 +52,7 @@ The heading "Routes" and the list of the routes of the date always show. The for
 is a collapsible section with the title "Add route" in its summary line. It starts
 closed. A press on the summary line opens it. A press on a route line, to change
 the route, opens it too. Add, Save and Cancel leave it as it is. The state of a
-date stays while the view lives. `PROVISIONAL: wording; Add, Save and Cancel leave the section as it is.`
+date stays while the view lives. `locked`
 
 - Kind: the chips "route" and "boulder". Route is pressed. A boulder has no rope: Rope
   does not show for a boulder and the stored rope is null.

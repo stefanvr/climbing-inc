@@ -40,7 +40,7 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
 - **B7** Given a signed-in user on Profile. When the page shows it, then the
   account block ("Signed in as <display name>", the email, the button "Sign
   out"; `app-shell.md`, A9) shows first, above the age and the health list
-  (B23). `PROVISIONAL: wording`
+  (B23). `locked`
 - **B8** Given a signed-in user who has no Basecamp record yet. When Basecamp
   shows, then the page shows "No Basecamp data yet."
 
@@ -48,7 +48,7 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
   account block is the first item below the title and is a card (the
   catalogue card of `style.md`, L1). The age and the health timeline each sit
   in a card of their own. The heading "Health" stands above the card of the
-  timeline. `PROVISIONAL: wording`
+  timeline. `locked`
 
 ## Setup
 
@@ -58,7 +58,7 @@ structure rules only. The checks are `app/tests/basecamp.check.mjs`
 - **B24** Given locations. When Setup shows, then one header "Locations"
   stands above the list, styled as the Fitness section headings (`catalog.md`,
   C13). Each location shows its name as bold text, with no heading of its own.
-  Without a Basecamp record the header does not show. `PROVISIONAL: wording`
+  Without a Basecamp record the header does not show. `locked`
 - **B10** Given a location without equipment or walls. When Setup shows, then
   that label and its content do not show.
 - **B11** Given the base location. When Setup shows, then that location

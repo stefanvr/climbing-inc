@@ -53,7 +53,7 @@ Climbing progression of Plan (`glossary.md`, Climbing progression).
 
 The form has the legend "Add training note" and these groups in this order: Text,
 Routes, Drill chip, Skills and Drills, then the button "Add" with a status line.
-The editor of a card shows the same groups in the same order. `PROVISIONAL: wording`
+The editor of a card shows the same groups in the same order. `locked`
 
 - Skills and Drills: one chip for each skill and each drill of the training
   catalog, in catalog order, with the title as text. A chip has the state

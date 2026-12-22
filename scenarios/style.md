@@ -62,4 +62,4 @@ renders yet.
   name (a header cell) breaks over lines. No header cell holds its text on one
   line. The wording of the headers does not change. Example: at 375 px, the
   column names of a table with long names stand on two lines and the table
-  stays inside its box. `PROVISIONAL: wording`
+  stays inside its box. `locked`

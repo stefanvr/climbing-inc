@@ -150,7 +150,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   press closes it. When the climber presses a route line to change it, the section
   opens and shows the route. Add, Save and Cancel leave the section as it is. A
   section that the climber opened stays open while the date shows.
-  `PROVISIONAL: wording; Add, Save and Cancel leave the section as it is.`
+  `locked`
 
 ## Layout
 
