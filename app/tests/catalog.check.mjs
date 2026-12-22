@@ -472,16 +472,17 @@ await check("C32", "a card with a picture loads the file with the card, gives it
   const full = await page.evaluate((sel) => { const i = document.querySelector("dialog[open] img"); const t = document.querySelector(sel + " img"); return { alt: i.alt, w: i.getBoundingClientRect().width, tw: t.getBoundingClientRect().width }; }, sel);
   if (!full.alt || full.w <= full.tw) throw new Error(`full size picture: ${JSON.stringify(full)}`);
   await page.locator("dialog[open] img").click();
-  await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
+  // Wait for the dialog element itself: it leaves the DOM in its close event, which comes after the open attribute goes. A wait on dialog[open] let the next open run before that event removed the dialog again.
+  await page.locator("dialog").waitFor({ state: "detached", ...T });
   await open1();
   await page.keyboard.press("Escape");
-  await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
+  await page.locator("dialog").waitFor({ state: "detached", ...T });
   // Keyboard access: the picture is a button; Enter opens it.
   await page.locator(sel + " button.pic").focus();
   await page.keyboard.press("Enter");
   await page.locator("dialog[open] img").waitFor({ state: "visible", ...T });
   await page.keyboard.press("Escape");
-  await page.locator("dialog[open]").waitFor({ state: "detached", ...T });
+  await page.locator("dialog").waitFor({ state: "detached", ...T });
   const focus = await page.evaluate(() => document.activeElement?.className);
   if (focus !== "pic") throw new Error(`focus after closing: ${focus}`);
 });
