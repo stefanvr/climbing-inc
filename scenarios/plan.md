@@ -69,7 +69,7 @@ doses. The data of Program is the field `program` of the plan record.
   that applies on the current date (P44). Without a warm-up assignment of
   Planning it shows the suggested dose of that exercise from the Catalog,
   followed by " (suggested)", such as "1 min (suggested)". `PROVISIONAL:
-  the mark " (suggested)" is a default.`
+  the mark " (suggested)" is a default.` `PROVISIONAL: wording.`
 - **P44** Given warm-up assignments in Planning and the current date. When
   Program shows a warm-up item, then its Dose cell shows the dose of the latest
   change of that item on or before the current date, as dose text (P36), with
@@ -80,7 +80,7 @@ doses. The data of Program is the field `program` of the plan record.
   for every item. Example: a change of the item `item-a` on 2026-12-14 to 3 reps
   and one on 2027-01-04 to 5 reps. On 2026-12-20 the Dose cell shows "3 reps"; on 2027-01-04 it
   shows "5 reps"; on 2026-12-13 it shows the suggested dose with " (suggested)".
-  The Program data holds no dose; only the view reads Planning.
+  The Program data holds no dose; only the view reads Planning. `PROVISIONAL: wording.`
 - **P18** Given a signed-in user who has no plan record, or a record without
   a program. When Program shows, then the page shows "No Program data yet."
   and no table.
@@ -110,7 +110,7 @@ is the field `schedule` of the plan record. Each table shows no dose.
   Endurance, Technique, Projecting or Strength. The Fitness table has the
   columns Week, Day and Focus, with the same rows rule; its Focus cell shows
   the focus as it is, such as "Focus A" on Wed and "Focus B" on Sun, in
-  week A. The tables show no addition, no intensity and no dose.
+  week A. The tables show no addition, no intensity and no dose. `PROVISIONAL: wording.`
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
   columns Side quest, Habits and Micro exercise days. It has one row per side
@@ -211,7 +211,7 @@ P33 to P38 also run on a fixture page without sign-in
   title being the title of the exercise of the item. On one date the activations
   come first, then the warm-up assignments, then the notes, then the tests and skips.
   Example: Wed | "Warm-up A: 3 reps (warm-up)". `PROVISIONAL: the row ends
-  with no period, as an action.`
+  with no period, as an action.` `PROVISIONAL: wording.`
 
 ## Data
 

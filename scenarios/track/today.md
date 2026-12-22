@@ -15,29 +15,29 @@ the check sets; a date up to the current date has the log.
 - **T2** Given Sunday 2026-12-20 (week A). Then Activity shows "Fitness" with the
   focus "Focus B". Habits show "Exercise G" and "Exercise H" with
   "1 × 30 s", and no "Exercise I". Micro exercises show one row: "Exercise A" in
-  "Set B", "3 reps".
+  "Set B", "3 reps". `PROVISIONAL: wording.`
 - **T3** Given Tuesday 2026-12-22 (week B). Then Activity shows "Climbing" with
   the focus "Technique". Habits show the same two habits and "Exercise I" with
-  "1 × 60 s". Micro exercises say "No micro exercises.".
+  "1 × 60 s". Micro exercises say "No micro exercises.". `PROVISIONAL: wording.`
 - **T4** Given Friday 2026-12-25. Then Activity says "No activity", although
   the weekly routine holds the kind test. Habits show the three habits. Micro
-  exercises show one row: "Exercise B" in "Set A", "3 reps".
+  exercises show one row: "Exercise B" in "Set A", "3 reps". `PROVISIONAL: wording.`
 - **T5** Given Wednesday 2027-01-06 (week A). Then Activity shows "Fitness" with
   the focus "Focus A". Habits show the three habits. Micro exercises show
   three rows, in this order: "Exercise E" in "Set C", "Exercise F" in "Set C",
   "Exercise A" in "Set B" with "3 reps". Two active
   micro exercises of one side quest are two rows. The view has no pick list and
-  no preselection.
+  no preselection. `PROVISIONAL: wording.`
 - **T6** Given the test date Friday 2027-01-29. Then Activity says "Re-test".
   Habits show the three habits. Micro exercises show "Exercise E" and
   "Exercise F" in "Set C" and "Exercise J" in "Set D", and no
   "Exercise B", because the re-test replaces it. Planning notes, tests and
-  skips do not show on Today: not the text of a note, not the reason of the skip.
+  skips do not show on Today: not the text of a note, not the reason of the skip. `PROVISIONAL: wording.`
 - **T7** Given a dose with an edge and a weight, a dose change and a stop. Then a
   row shows the dose of the date, as Planning shows it: "3 reps, 20 mm edge, 10
   kg per hand" for an exercise with an edge and a weight, the new dose from the date of a
   dose change, and no row from the date of a stop. A habit or a micro exercise
-  without a dose shows no dose.
+  without a dose shows no dose. `PROVISIONAL: wording.`
 - **T8** Given a date before the start of an item. Then the item has no row. The
   date of its start has the row. A date before the `from` date of the rhythm
   shows the activity without a focus. A rhythm with only week A gives its focus
@@ -73,7 +73,7 @@ the check sets; a date up to the current date has the log.
   row. A `skip` entry is no test day: Friday 2027-01-01 says "No activity". A
   test date need not be the cycle weekday. Given a plan whose Planning has no
   test entry, then Today still works, and a Friday shows "No activity".
-  `PROVISIONAL: every test date, the baseline included, is a re-test date.`
+  `PROVISIONAL: every test date, the baseline included, is a re-test date.` `PROVISIONAL: wording.`
 - **T16** Given a row. Then a row is a list item that wraps: the tick with the
   name and the note stand in the first element, the dose in its own element, and
   the value fields in their own element below. At 320 px the item wraps to more
@@ -109,7 +109,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
   the edge with the weight. When the plan fills the edge or the weight in the
   dose of the date and the day has no log of the item, then the field starts
   with that value, and the first save of the item stores it. The fixture plan
-  fills neither, so both start empty.
+  fills neither, so both start empty. `PROVISIONAL: wording.`
 - **T21** Given today and an earlier date. Then both have ticks and fields. Given
   a date later than the current date. Then it shows the plan only: no tick and
   no field, also for a date that holds a stored day record.
@@ -161,7 +161,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
   (kg)"; the sides and the unit have a visible short label; each
   control is at least 44 px high; each input has text of at least 16 px. At 375 px
   and at 320 px, light and dark, the page has no horizontal scroll and no label
-  is cut off, also for "Exercise B" with six seconds fields.
+  is cut off, also for "Exercise B" with six seconds fields. `PROVISIONAL: wording.`
 
 - **T32** Given a save of a date that still runs. When the climber steps to
   another date and back, or leaves Today and comes back, then the read of that
@@ -173,7 +173,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
   the lines of fields start at the same left edge as the title, and the first
   fields of all lines (left, right, edge, weight) start at one left edge. With
   three reps "Exercise B" has one line for each hand at 375 px. The dose never
-  starts left of the title. A line of fields names its unit in its label.
+  starts left of the title. A line of fields names its unit in its label. `PROVISIONAL: wording.`
 - **T34** Given a save that fails after the climber left the date, or left Today
   and came back. Then the next view shows the alert with the date, for example
   "Fri 25 Dec 2026: Not saved. Check the connection and try again.", and the
@@ -204,7 +204,7 @@ the plan data and a current date that the check sets.
   "Add habit", then the choice lists "Exercise G", "Exercise H" and
   "Exercise I", in the order of Program. When the climber picks "Exercise H", then
   Habits show an added "Exercise H", unticked, with the mark, the button "Remove
-  Exercise H", the field "Exercise H (seconds)" and no dose.
+  Exercise H", the field "Exercise H (seconds)" and no dose. `PROVISIONAL: wording.`
 - **T39** Given Mon 2026-12-21. When the climber presses "Add micro exercise", then
   the choice lists groups in the order of Program: "Set C" with its
   steps in the order of the set, "Set D", "Set B" and "Set A". The
@@ -213,13 +213,13 @@ the plan data and a current date that the check sets.
   the note "Set C", unticked, with the mark, a remove button and the field
   "Exercise E (reps)". The row has no select and no pick list. An
   added item of a planned exercise shows the dose of the date, "3 reps" for
-  "Exercise A" on Sun 2026-12-20.
+  "Exercise A" on Sun 2026-12-20. `PROVISIONAL: wording.`
 - **T40** Given Tue 2026-12-22, which plans "Exercise H". When the climber adds
   "Exercise H", then Habits show the planned "Exercise H", then an added "Exercise H", after
   all planned habits. Each has its own tick and its own field: a value in one
   does not change the other. In the choice the item "Exercise H" is then disabled, so
   each item is added once per date. A planned micro exercise added again is a
-  second round in the same way.
+  second round in the same way. `PROVISIONAL: wording.`
 - **T41** Given an added habit or micro exercise. Then it starts unticked. A value
   ticks it. When the climber unticks it, then the row stays, unticked, with its
   values. An added activity starts ticked. The tick of an added item saves as
