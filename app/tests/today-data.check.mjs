@@ -119,11 +119,10 @@ test("T14", "the model holds no rope, additions, intensity or Recovery day", () 
     for (const w of ["rope", "addition", "intensity", "Recovery day", "pick"]) if (s.toLowerCase().includes(w.toLowerCase())) throw new Error(`${d} holds "${w}"`);
   }
 });
-test("T15", "the fixture has the test dates 2026-12-14 and 2027-01-29, and one skip on 2027-01-01; the real data holds no marker retest", () => {
+test("T15", "the fixture has the test dates 2026-12-14 and 2027-01-29, and one skip on 2027-01-01", () => {
   const e = real.planning.entries;
   eq(e.filter((x) => x.kind === "test").map((x) => x.from), ["2026-12-14", "2027-01-29"], "tests");
   eq(e.filter((x) => x.kind === "skip").map((x) => x.from), ["2027-01-01"], "skips");
-  eq(e.some((x) => x.retest !== undefined) || realPlan.planning.entries.some((x) => x.retest !== undefined), false, "marker");
 });
 test("T15", "every test date shows Test and has no replaced exercise, the baseline included", () => {
   eq(act(work("2026-12-14")), ["Test", null], "baseline");

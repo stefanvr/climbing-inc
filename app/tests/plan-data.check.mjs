@@ -137,11 +137,11 @@ expectProblem("P31", (d) => { sc(d).side_quests[1].id = sc(d).side_quests[0].id;
 expectProblem("P31", (d) => { sd(d, "set-c").micro_exercise_days[0] = "someday"; }, "day \"someday\"");
 expectProblem("P31", (d) => { sd(d, "set-c").micro_exercise_days.push("tuesday"); }, "repeated day");
 expectProblem("P31", (d) => { sd(d, "set-c").dose = "3 x 5"; }, "holds a dose");
-expectProblem("P31", (d) => { sc(d).cycle.retest_every_weeks = 0; }, "interval must be a whole number of weeks");
-expectProblem("P31", (d) => { sc(d).cycle.retest_every_weeks = 2.5; }, "interval must be a whole number of weeks");
-expectProblem("P31", (d) => { sc(d).cycle.retest_day = "someday"; }, "cycle: day must be a weekday");
-expectProblem("P31", (d) => { sc(d).cycle.retest_day = "monday"; }, "does not hold the test");
-expectProblem("P31", (d) => { sc(d).cycle.retest_replaces = "nope"; }, "exercise \"nope\" is not in the catalog");
+expectProblem("P31", (d) => { sc(d).cycle.test_every_weeks = 0; }, "interval must be a whole number of weeks");
+expectProblem("P31", (d) => { sc(d).cycle.test_every_weeks = 2.5; }, "interval must be a whole number of weeks");
+expectProblem("P31", (d) => { sc(d).cycle.test_day = "someday"; }, "cycle: day must be a weekday");
+expectProblem("P31", (d) => { sc(d).cycle.test_day = "monday"; }, "does not hold the test");
+expectProblem("P31", (d) => { sc(d).cycle.test_replaces = "nope"; }, "exercise \"nope\" is not in the catalog");
 expectProblem("P31", (d) => { delete sc(d).cycle.review; }, "review is required");
 expectProblem("P31", (d) => { delete sc(d).cycle; }, "cycle is required");
 // P39: the activations (the planning field)
@@ -259,11 +259,11 @@ test("P42", "the fixture planning holds starts, notes, tests, a skip and drill e
   if (!keys.includes("activations") || !keys.includes("entries")) throw new Error(`keys: ${keys}`);
   if (keys.some((k) => !["activations", "entries", "warmup_doses"].includes(k))) throw new Error(`keys: ${keys} (no week picks)`);
 });
-test("P42", "a drill entry holds no field date; no entry has the kind event or the marker retest (fixture and real data)", () => {
+test("P42", "a drill entry holds no field date; no entry has the kind event (fixture and real data)", () => {
   for (const d of [plan(), realPlan()]) {
     const es = pl(d).entries;
     if (es.some((e) => e.kind === "drills" && e.date !== undefined)) throw new Error("a drill entry holds a date");
-    if (es.some((e) => e.retest !== undefined || e.kind === "event")) throw new Error("a marker or an event is left");
+    if (es.some((e) => e.kind === "event")) throw new Error("an event is left");
   }
 });
 

@@ -110,7 +110,7 @@ const typeIn = async (loc, text) => { await loc.fill(text); await loc.press("Ent
 await check("T17", "every row has a checkbox named after its row, except No activity; two micro rows have two ticks; Test has one", async () => {
   const { p, context } = await view({ now: "2027-01-29", date: "2027-01-29" });
   await ready(p);
-  eq(await p.locator("#app li[data-key]").evaluateAll((ls) => ls.map((l) => l.dataset.key)), ["activity:retest", ONE, PLANK, SQ, "exercise:set-c:exercise-e", "exercise:set-c:exercise-f", "exercise:set-d:exercise-j"], "keys");
+  eq(await p.locator("#app li[data-key]").evaluateAll((ls) => ls.map((l) => l.dataset.key)), ["activity:test", ONE, PLANK, SQ, "exercise:set-c:exercise-e", "exercise:set-c:exercise-f", "exercise:set-d:exercise-j"], "keys");
   eq(await p.getByRole("checkbox").count(), 7, "7 ticks");
   for (const n of ["Test", "Exercise H", "Exercise E", "Exercise F", "Exercise J"]) await p.getByRole("checkbox", { name: n }).first().waitFor(T);
   await context.close();

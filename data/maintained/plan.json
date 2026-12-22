@@ -317,9 +317,9 @@
       }
     ],
     "cycle": {
-      "retest_every_weeks": 4,
-      "retest_day": "friday",
-      "retest_replaces": "fingerboard",
+      "test_every_weeks": 4,
+      "test_day": "friday",
+      "test_replaces": "fingerboard",
       "review": "The weekend after the test"
     }
   },

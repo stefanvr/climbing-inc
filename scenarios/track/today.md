@@ -147,7 +147,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
   and a read or a save that ends late never lands in the wrong day: a step
   during a save keeps the save for its own date.
 - **T27** Given the model. Then the item key of the activity is `activity:climbing`,
-  `activity:fitness` or `activity:retest`; of a habit `habit:{habit}`; of a micro
+  `activity:fitness` or `activity:test`; of a habit `habit:{habit}`; of a micro
   exercise `exercise:{side quest}:{exercise}`. A key with a dot or another special
   character is written and read back without a change.
 - **T28** Given a stored day and the planned work of the date. Then the merge shows

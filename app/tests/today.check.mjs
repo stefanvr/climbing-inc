@@ -108,7 +108,7 @@ await check("T6", "a test date of the data shows Test and no row of the exercise
   eq(await rows(p, "Activity"), [["Test", null, null]], "activity");
   const micro = await rows(p, "Micro exercises");
   eq(micro, wantRows(test.from).micro, "micro");
-  const replaced = R.cat.exercises.find((e) => e.id === R.plan.schedule.cycle.retest_replaces).title;
+  const replaced = R.cat.exercises.find((e) => e.id === R.plan.schedule.cycle.test_replaces).title;
   if (micro.some((r) => r[0] === replaced)) throw new Error(`the replaced exercise "${replaced}" has a row`);
   const t = await p.locator("#app").innerText();
   for (const e of R.plan.planning.entries) if (e.text && t.includes(e.text)) throw new Error(`a note, test or skip shows: "${e.text}"`);

@@ -327,15 +327,15 @@ P33 to P38 also run on a fixture page without sign-in
   before `from`, or when the text of a note is empty.
 - **P42** Given `data/maintained/plan.json`. When the data check reads it, then
   `planning` holds the lists `activations` and `entries`, may hold
-  `warmup_doses`, and holds no week picks. No entry has the kind `event` or the
-  marker `retest`, and a drill entry holds no field `date`. The fixture plan
+  `warmup_doses`, and holds no week picks. No entry has the kind `event`, and a
+  drill entry holds no field `date`. The fixture plan
   holds every kind of entry: start, note, test, skip and drills. Schedule keeps
   the cycle (the interval and the weekday). `locked`
 - **P43** Given a test or a skip in Planning. When the data check reads it, then
   a test is one date in `from` and has no `until`; a skip is one date in `from`
   with no `until`, and its `text` is the reason and must not be empty. The
   text of a test is optional; when present it must not be empty. The date of a
-  test or a skip need not be the weekday `retest_day` of the cycle of Schedule.
+  test or a skip need not be the weekday `test_day` of the cycle of Schedule.
   The data check computes no test date from the cycle. `PROVISIONAL: the text of
   a test is optional; the date of a test or a skip need not be the cycle weekday.`
 

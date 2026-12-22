@@ -45,17 +45,13 @@ test("A37", "no live file names concept/00-training-inc.md, concept/style-guide.
   if (!existsSync(join(repo, "concept/00-climbing-inc.md")) || existsSync(join(repo, "concept/00-training-inc.md"))) throw new Error("the concept file is not concept/00-climbing-inc.md");
 });
 
-// A38: the climber says "test", never "re-test". Code names stay: `retest_day`, the key `activity:retest`, a name in backticks, and
-// a variable or field in source code (only the hyphen form and a capitalised label count in .ts and .mjs files).
-// The word is built from parts, so that this file does not hold it. The log and the import area are out of scope (skipFile, skipDir).
+// A38: the climber says "test", never "re-test". The joined form is also out of every live file: no word, no part of an identifier,
+// no field, key or variable. The word is built from parts, so that this file does not hold it. The log and the import area are out of scope (skipFile, skipDir).
 const re = (s) => `re${s}`;
-const textWord = new RegExp([`${re("-test")}`, `(?<![\\w:\`])${re("test")}(?!\\w)`].join("|"), "i");
-const codeWord = new RegExp([`${re("-test")}`, `\\b${re("test")[0].toUpperCase()}${re("test").slice(1)}\\b`].join("|"), "i");
+const secondTest = new RegExp(`${re("-?test")}`, "i");
 const wordLine = /^- \*\*A38\*\*/;
-test("A38", "no live spec, scenario, source label, glossary or data file says the hyphen or the joined form of the second test", () => {
-  const code = files.filter((f) => /\.(ts|mjs)$/.test(f));
-  const prose = files.filter((f) => !code.includes(f));
-  const h = [...hitsIn(prose, textWord, wordLine), ...hitsIn(code, new RegExp(`${re("-test")}|"${re("test")[0].toUpperCase()}${re("test").slice(1)}"`), wordLine)];
+test("A38", "no live spec, scenario, source, script, test, glossary or data file says the hyphen or the joined form of the second test, as a word or as part of a name", () => {
+  const h = hits(secondTest, wordLine);
   if (h.length) throw new Error(`${h.length} lines, first: ${h.slice(0, 5).join(", ")}`);
 });
 

@@ -36,14 +36,14 @@ const names = (fs) => fs.map((f) => f.name);
 test("T27", "the item keys: activity, habit and micro exercise", () => {
   eq(L.activityKey("climbing"), "activity:climbing", "climbing");
   eq(L.activityKey("fitness"), "activity:fitness", "fitness");
-  eq(L.activityKey("retest"), "activity:retest", "retest");
+  eq(L.activityKey("test"), "activity:test", "test");
   const w = T.plannedWork(real, cat, "2026-12-25");
   eq(w.habits.map((h) => h.key), ["habit:habit-a", "habit:habit-b", "habit:habit-c"], "habits");
   eq(w.micro.map((m) => m.key), ["exercise:set-a:exercise-b"], "micro");
   eq(w.activity.key, null, "no activity has no key");
   eq(T.plannedWork(real, cat, "2026-12-20").activity.key, "activity:fitness", "fitness");
   eq(T.plannedWork(real, cat, "2026-12-22").activity.key, "activity:climbing", "climbing");
-  eq(T.plannedWork(real, cat, "2027-01-29").activity.key, "activity:retest", "test");
+  eq(T.plannedWork(real, cat, "2027-01-29").activity.key, "activity:test", "test");
 });
 test("T27", "a row carries the exercise id and the raw dose", () => {
   const w = T.plannedWork(real, cat, "2026-12-25");

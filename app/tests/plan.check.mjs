@@ -74,7 +74,7 @@ const fixture = {
       { id: "schedule-b", side_quest: SB.id, micro_exercise_days: ["monday", "tuesday", "wednesday", "friday"] },
       { id: "schedule-c", side_quest: SC.id, micro_exercise_days: ["sunday"] },
     ],
-    cycle: { retest_every_weeks: 6, retest_day: "saturday", retest_replaces: W2.id, review: "Fixture review." },
+    cycle: { test_every_weeks: 6, test_day: "saturday", test_replaces: W2.id, review: "Fixture review." },
   },
 };
 
@@ -197,7 +197,7 @@ const expectSchedule = (sc, pg) => ({
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
     (() => { const e = sc.side_quests.find((x) => x.side_quest === q.side_quest); return e && e.micro_exercise_days.length ? dayText(e.micro_exercise_days) : "–"; })(),
   ]),
-  cycle: [["Every", `${sc.cycle.retest_every_weeks} weeks`], ["Day", sc.cycle.retest_day[0].toUpperCase() + sc.cycle.retest_day.slice(1)], ["Note", `Replaces ${exTitle(sc.cycle.retest_replaces)}`], ["Review", sc.cycle.review]],
+  cycle: [["Every", `${sc.cycle.test_every_weeks} weeks`], ["Day", sc.cycle.test_day[0].toUpperCase() + sc.cycle.test_day.slice(1)], ["Note", `Replaces ${exTitle(sc.cycle.test_replaces)}`], ["Review", sc.cycle.review]],
 });
 const cases = [[() => realUser.page, real.schedule, real.program], [() => fix.page, fixture.schedule, fixture.program]];
 

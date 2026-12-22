@@ -184,7 +184,7 @@ that the climber adds again is a second round of it.
   `items` is a map by item key. The record for a date exists after the first
   save of that date.
 - The item key names the item: `activity:climbing`, `activity:fitness`,
-  `activity:retest`, `habit:{habit}`, and `exercise:{side quest}:{exercise}`.
+  `activity:test`, `habit:{habit}`, and `exercise:{side quest}:{exercise}`.
   An item that the climber adds has the key of its planned kind with the
   prefix `added:`: `added:activity:climbing`, `added:activity:fitness`,
   `added:habit:{habit}` and `added:exercise:{side quest}:{exercise}`. The kind

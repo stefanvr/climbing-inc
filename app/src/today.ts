@@ -57,9 +57,9 @@ export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string):
   const row = (key: string, id: string, a: { dose?: Dose }, sideQuest: string | null): TodayRow => ({ title: exTitle(id), dose: dose(a, id), sideQuest, key, exercise: id, doseRaw: a.dose ?? null });
 
   // A test date is a date with a test entry of Planning, the baseline included. A skip date is no test day.
-  const retest = planning.entries.some((e) => e.kind === "test" && e.from === date);
+  const test = planning.entries.some((e) => e.kind === "test" && e.from === date);
   const kind = schedule.weekly_routine[weekday];
-  const activity = retest ? { label: "Test", focus: null, key: activityKey("retest") }
+  const activity = test ? { label: "Test", focus: null, key: activityKey("test") }
     : kind === "climbing" || kind === "fitness" ? { label: KIND_LABEL[kind], focus: focusOf(schedule.rhythms.find((r) => r.activity_type === kind), date), key: activityKey(kind) }
     : { label: "No activity", focus: null, key: null }; // no activity, or a test day that is not a test date
 
@@ -80,7 +80,7 @@ export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string):
     const order = (id: string) => { const i = steps.indexOf(id); return i < 0 ? steps.length : i; };
     ids.sort((a, b) => order(a) - order(b)); // the sort is stable: ids that the set lacks keep their order
     for (const id of ids) {
-      if (retest && id === schedule.cycle.retest_replaces) continue; // the test replaces this exercise
+      if (test && id === schedule.cycle.test_replaces) continue; // the test replaces this exercise
       micro.push(row(exerciseKey(q.side_quest, id), id, active.get(exerciseKey(q.side_quest, id))!, setTitle(q.side_quest)));
     }
   }
