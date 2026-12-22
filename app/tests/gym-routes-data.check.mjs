@@ -1,10 +1,11 @@
-// G6, G7, G10, G16 to G18 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
+// G6, G7, G10, G16 to G18, G27 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
 // src/gym-routes.ts is bundled with Vite and imported here. Set GYM_ROUTES_REAL=<snapshot.json> to also run the
 // parser on a real snapshot (it holds the names of setters: never commit it); the counts print and nothing is stored.
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { findHits, SPEC_FILES, trackNames } from "./lib/content-names.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8"));
@@ -215,6 +216,12 @@ if (process.env.GYM_ROUTES_REAL) {
     console.log(`     real snapshot: ${count("rope")} ropes, ${count("boulder")} boulders, ${hidden} hidden on ${today}, stored size ${JSON.stringify(r.list).length} bytes`);
   });
 }
+
+// G27 (P1): the Track specs and scenarios (Today has T50) name no item of the real content data. The names are read from the data.
+test("G27", "the Track specs and scenarios name no gym, location, skill, drill, exercise, wall or route of the data", () => {
+  const hits = findHits(SPEC_FILES.track, trackNames());
+  if (hits.length) throw new Error(`${hits.length} hits: ${hits.join("; ")}`);
+});
 
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

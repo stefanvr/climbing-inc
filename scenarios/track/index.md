@@ -93,7 +93,7 @@ The checks of Measure (`measure.md`) are:
 The checks of Menu are:
 
 - `app/tests/gym-routes-data.check.mjs`: G6 to G7 (the refusals and the
-  colour), G16 to G18 and G25, the pure parser and the data rules, without a
+  colour), G16 to G18, G25 and G27, the pure parser, the data rules and the guard of the Track specs, without a
   browser;
 - `app/tests/gym-routes-view.check.mjs`: G2, G7, G9 to G15 and G19 on a fixture
   page, without sign-in;
