@@ -1,4 +1,4 @@
-// Drives AN1, AN14 to AN19 (scenarios/analyse.md) on a fixture page: the view function of src/stats-view.ts with a fake store that the
+// Drives AN1, AN14 to AN19 and AN21 to AN28 (scenarios/analyse.md) on a fixture page: the view function of src/stats-view.ts with a fake store that the
 // check controls, rendered with the stylesheet of the app, without sign-in and without the emulators. The decisions (which routes
 // count, the tiles, the rows, the repeats filter) are proved in stats-data; this check proves that the view calls them and shows the
 // result, and that the layout holds. Set STATS_SHOTS to a folder to write screenshots.
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
-import { ONLY_REPEATS, ROUTES, ROWS, ROWS_NO_REPEATS, TILES, items } from "./lib/stats-fixture.mjs";
+import { ONLY_REPEATS, PERIOD_NOW, PERIOD_PLAN, PERIOD_ROUTES, ROUTES, ROWS, ROWS_NO_REPEATS, TILES, items } from "./lib/stats-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const SHOTS = process.env.STATS_SHOTS;
@@ -31,7 +31,7 @@ const modelJs = await bundle("stats.ts", "Stats", "sm");
 const browser = await launchOffline(chromium);
 // A page as the app has it. The fake store answers with `routes` (the stored items) at once, unless the check holds the read
 // (`__hold`) or makes it fail (`__fail`). `__reads` counts the reads.
-const view = async ({ routes = items(), width = 375, height = 900, scheme = "light", hold = false, fail = false } = {}) => {
+const view = async ({ routes = items(), plan = null, now = "2026-04-02", width = 375, height = 900, scheme = "light", hold = false, fail = false, failPlan = false } = {}) => {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
   const p = await context.newPage();
   p.errors = [];
@@ -39,9 +39,12 @@ const view = async ({ routes = items(), width = 375, height = 900, scheme = "lig
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, modelJs]) await p.addScriptTag({ path: f });
-  await p.evaluate(([rs, h, f]) => {
-    window.__items = rs; window.__reads = 0; window.__release = null;
-    window.__store = { all: () => {
+  await p.evaluate(([rs, h, f, pl, fp, nw]) => {
+    window.__items = rs; window.__reads = 0; window.__planReads = 0; window.__release = null;
+    window.__store = { plan: () => {
+      window.__planReads++;
+      return fp ? Promise.reject(Object.assign(new Error("read failed"), { code: "unavailable" })) : Promise.resolve(structuredClone(pl));
+    }, all: () => {
       window.__reads++;
       if (f) return Promise.reject(Object.assign(new Error("read failed"), { code: "unavailable" }));
       if (h) return new Promise((res) => { window.__release = () => res(structuredClone(window.__items)); });
@@ -49,12 +52,12 @@ const view = async ({ routes = items(), width = 375, height = 900, scheme = "lig
     } };
     window.__inst = null;
     window.__show = () => {
-      window.__inst = window.StatsView.showStats(window.__inst, { store: window.__store });
+      window.__inst = window.StatsView.showStats(window.__inst, { store: window.__store, now: nw });
       const h1 = Object.assign(document.createElement("h1"), { className: "view-title", textContent: "Stats" });
       document.getElementById("app").replaceChildren(h1, ...window.__inst.kids);
     };
     window.__show();
-  }, [routes, hold, fail]);
+  }, [routes, hold, fail, plan, failPlan, now]);
   return { p, context };
 };
 const state = (p, s) => p.waitForFunction((x) => document.querySelector("#app .analyse")?.dataset.state === x, s, T);
@@ -173,11 +176,17 @@ await check("AN18", "the tiles show 3 to a row on a wide page and 2 to a row at 
 });
 for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
   await check("AN19", `at ${width} px, ${scheme}: no horizontal scroll of the page, nothing is wider than the chart or the table box and neither scrolls, the dark tokens in dark, the button is at least 32 px high`, async () => {
-    const { p, context } = await view({ width, scheme });
+    const { p, context } = await view({ width, scheme, routes: items(PERIOD_ROUTES), plan: PERIOD_PLAN, now: PERIOD_NOW });
     await state(p, "ready");
     eq(await overflow(p), 0, "overflow");
     const boxes = await p.evaluate(() => [".chart", ".scroll"].map((s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return r.right <= window.innerWidth + 0.5 && r.left >= -0.5; }));
     eq(boxes, [true, true], "boxes inside the page");
+    // The period rows (AN19): the chips wrap inside the page, the stepper stays on one line inside the page.
+    const rowsFit = await p.evaluate(() => [".chips.period", ".daynav.period-nav"].map((q) => {
+      const e = document.querySelector(q), r = e.getBoundingClientRect();
+      return r.left >= -0.5 && r.right <= window.innerWidth + 0.5 && e.scrollWidth <= e.clientWidth && [...e.querySelectorAll("button, .datepick")].every((c) => { const b = c.getBoundingClientRect(); return b.right <= window.innerWidth + 0.5 && b.left >= -0.5 && b.height >= 44; });
+    }));
+    eq(rowsFit, [true, true], "period rows inside the page, controls at least 44 px high");
     const dark = await p.evaluate(() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return m[0] + m[1] + m[2] < 300; });
     eq(dark, scheme === "dark", "dark tokens");
     const fills = await p.evaluate(() => [...document.querySelectorAll(".chart rect")].map((r) => getComputedStyle(r).fill));
@@ -212,6 +221,117 @@ await check("AN19", "a side with 300 routes at 320 px: the bar and its number st
   eq(g, { inside: true, boxScroll: 0, bars: 2 }, "300 routes");
   eq((await tiles(p))[3], ["300", "Ascents logged"], "ascents");
   await context.close();
+});
+// The periods on the fixture page: PERIOD_ROUTES, the plan record PERIOD_PLAN and "today" 22 Dec 2026.
+const periodPage = (o = {}) => view({ routes: items(PERIOD_ROUTES), plan: PERIOD_PLAN, now: PERIOD_NOW, ...o });
+const chip = (p, name) => p.locator(".chips.period").getByRole("button", { name, exact: true });
+const label = (p) => p.locator(".period-nav .datetext").innerText();
+const arrow = (p, which) => p.getByRole("button", { name: which === "prev" ? "Previous period" : "Next period" });
+const pressed = (p) => p.locator(".chips.period .chip[aria-pressed=true]").allInnerTexts();
+const TILES_CYCLE = [["Dec 2026", "Start"], ["5c+", "Highest: top-rope"], ["6c", "Highest: lead"], ["3", "Ascents logged"], ["67%", "First sends (2 of 3)"], ["67%", "Lead share (2 of 3)"]];
+const TILES_Q3 = [["Sep 2026", "Start"], ["6b", "Highest: top-rope"], ["6b+", "Highest: lead"], ["2", "Ascents logged"], ["100%", "First sends (2 of 2)"], ["50%", "Lead share (1 of 2)"]];
+await check("AN21", "Stats opens on the Cycle chip with the current cycle: the five chips, one pressed, the label with the dates, and the tiles, chart and table of its routes only", async () => {
+  const { p, context } = await periodPage();
+  await state(p, "ready");
+  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Year to date", "Cycle", "Quarter", "Year"], "chips");
+  eq(await p.locator(".chips.period").getAttribute("aria-label"), "Period", "group name");
+  eq(await pressed(p), ["Cycle"], "pressed");
+  eq(await label(p), "14 Dec – 22 Dec", "label");
+  eq(await tiles(p), TILES_CYCLE, "tiles");
+  eq(await table(p), [["5c+", "TR", 1, 0, 0, 0, 1, 1], ["6b", "Lead", 0, 0, 1, 0, 1, 0], ["6c", "Lead", 1, 0, 0, 0, 1, 1]], "rows");
+  eq(await bars(p), ["6c lead os 1", "6b lead rp 1", "5c+ top os 1"], "the chart follows the period");
+  eq(await p.evaluate(() => [window.__reads, window.__planReads]), [1, 1], "one read of the routes and one of the plan");
+  await context.close();
+});
+await check("AN28", "a chip changes the period: Quarter shows Q4 2026, Year shows 2026, Year to date and All time have no stepper; the tiles follow", async () => {
+  const { p, context } = await periodPage();
+  await state(p, "ready");
+  await chip(p, "Quarter").click();
+  eq([await pressed(p), await label(p)], [["Quarter"], "Q4 2026"], "quarter");
+  await chip(p, "Year").click();
+  eq([await pressed(p), await label(p), (await tiles(p))[0], (await tiles(p))[3]], [["Year"], "2026", ["Jan 2026", "Start"], ["8", "Ascents logged"]], "year");
+  await chip(p, "Year to date").click();
+  eq([await pressed(p), await p.locator(".period-nav").count(), (await tiles(p))[0], (await tiles(p))[3]], [["Year to date"], 0, ["Jan 2026", "Start"], ["8", "Ascents logged"]], "year to date");
+  await chip(p, "All time").click();
+  eq([await pressed(p), await p.locator(".period-nav").count(), (await tiles(p))[0], (await tiles(p))[3]], [["All time"], 0, ["Nov 2025", "Start"], ["9", "Ascents logged"]], "all time");
+  await chip(p, "Cycle").click();
+  eq([await label(p), await tiles(p)], ["14 Dec – 22 Dec", TILES_CYCLE], "back on the current cycle");
+  eq(await p.evaluate(() => [window.__reads, window.__planReads]), [1, 1], "no new read");
+  await context.close();
+});
+await check("AN28", "the arrows step the period: previous goes back, next goes forward and is disabled at the current period, previous is disabled at the first period with a route; the pressed arrow keeps the focus", async () => {
+  const { p, context } = await periodPage();
+  await state(p, "ready");
+  await chip(p, "Quarter").click();
+  eq([await arrow(p, "next").isDisabled(), await arrow(p, "prev").isDisabled()], [true, false], "at the current quarter");
+  await arrow(p, "prev").focus();
+  await arrow(p, "prev").click();
+  eq([await label(p), await tiles(p), await arrow(p, "next").isDisabled()], ["Q3 2026", TILES_Q3, false], "Q3");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Previous period", "focus stays");
+  eq(await p.locator("#app [role=status]").innerText(), "Q3 2026", "announced");
+  await arrow(p, "next").click();
+  eq([await label(p), await arrow(p, "next").isDisabled()], ["Q4 2026", true], "back at Q4");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Previous period", "next became disabled: the focus moves to previous");
+  for (let i = 0; i < 4; i++) await arrow(p, "prev").click();
+  eq([await label(p), await arrow(p, "prev").isDisabled(), (await tiles(p))[3]], ["Q4 2025", true, ["1", "Ascents logged"]], "first quarter with a route");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Next period", "previous became disabled: the focus moves to next");
+  await chip(p, "Year").click();
+  await arrow(p, "prev").click();
+  eq([await label(p), await arrow(p, "prev").isDisabled(), await arrow(p, "next").isDisabled()], ["2025", true, false], "year");
+  await chip(p, "Cycle").click();
+  for (let i = 0; i < 3; i++) await arrow(p, "prev").click();
+  eq([await label(p), await arrow(p, "prev").isDisabled(), (await tiles(p))[0]], ["3 Nov – 19 Apr", true, ["Nov 2025", "Start"]], "first cycle");
+  await arrow(p, "next").click();
+  eq(await label(p), "20 Apr – 6 Sep", "next cycle");
+  await context.close();
+});
+await check("AN28", "the repeats button works inside the period and its choice stays when the period changes", async () => {
+  const { p, context } = await periodPage();
+  await state(p, "ready");
+  await button(p).click();
+  eq(await table(p), [["5c+", "TR", 1, 0, 0, 0, 1, 1], ["6c", "Lead", 1, 0, 0, 0, 1, 1]], "the repeat is out");
+  eq((await tiles(p))[3], ["3", "Ascents logged"], "the tiles keep the repeats");
+  await chip(p, "Quarter").click();
+  await arrow(p, "prev").click();
+  eq([await button(p).innerText(), await table(p)], ["Show repeats", [["6b", "TR", 0, 1, 0, 0, 1, 1], ["6b+", "Lead", 0, 1, 0, 0, 1, 1]]], "still hidden in Q3");
+  await context.close();
+});
+await check("AN26", "PROVISIONAL: a period without a route shows the line \"No routes in this period.\" with the chips and the arrows, and no tiles, chart, table or button; stepping back brings the routes", async () => {
+  const { p, context } = await periodPage({ now: "2027-01-03" });
+  await state(p, "ready");
+  eq([await label(p), (await tiles(p))[0]], ["14 Dec – 3 Jan", ["Dec 2026", "Start"]], "the cycle goes on");
+  await chip(p, "Quarter").click();
+  eq(await label(p), "Q1 2027", "label");
+  eq(await p.locator("#app .empty").innerText(), "No routes in this period.", "line");
+  eq(await p.locator("#stats, .chart, table, .legend button").count(), 0, "no body");
+  eq([await p.locator(".chips.period .chip").count(), await arrow(p, "prev").isDisabled(), await arrow(p, "next").isDisabled()], [5, false, true], "chips and arrows stay");
+  await arrow(p, "prev").click();
+  eq([await label(p), (await tiles(p))[3]], ["Q4 2026", ["3", "Ascents logged"]], "Q4 2026 has its routes");
+  await context.close();
+});
+await check("AN23", "PROVISIONAL: with no plan record the cycle runs from the first logged route", async () => {
+  const { p, context } = await periodPage({ plan: null });
+  await state(p, "ready");
+  eq([await label(p), await arrow(p, "prev").isDisabled(), (await tiles(p))[0], (await tiles(p))[3]], ["3 Nov – 22 Dec", true, ["Nov 2025", "Start"], ["9", "Ascents logged"]], "one cycle");
+  await context.close();
+});
+await check("AN27", "a plan record that cannot be read gives the failed line and no stats", async () => {
+  const { p, context } = await periodPage({ failPlan: true });
+  await state(p, "failed");
+  eq(await p.locator("#app .err").innerText(), "The stats did not load. Try again later.", "line");
+  eq(await p.locator("#stats, .chart, table, .chips").count(), 0, "no stats");
+  await context.close();
+});
+await check("AN19", "screenshots of the periods: Cycle and Quarter at 375 px and on a wide page", async () => {
+  for (const [width, tag] of [[375, "375"], [1100, "desktop"]]) {
+    const { p, context } = await periodPage({ width });
+    await state(p, "ready");
+    await shot(p, `stats-periods-cycle-${tag}.png`);
+    await chip(p, "Quarter").click();
+    await arrow(p, "prev").click();
+    await shot(p, `stats-periods-quarter-${tag}.png`);
+    await context.close();
+  }
 });
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");

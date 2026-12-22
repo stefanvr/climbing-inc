@@ -34,3 +34,28 @@ export const ROWS = [
 // The same with the repeats hidden: the repeat of 5a is out of the table.
 export const ROWS_NO_REPEATS = ROWS.map((x) => (x[0] === "5a" ? ["5a", "TR", 1, 0, 0, 0, 1, 1] : x));
 export const ONLY_REPEATS = [r("2026-03-02-app-2", "5a", "top_rope", "redpoint", true)];
+
+// The periods (AN21 to AN28): nine routes on fixed dates, and the plan record of the same climber with test entries. "Today" is
+// given to the code, so no check reads the clock. The expected labels and bounds are written out in the checks.
+export const PERIOD_NOW = "2026-12-22";
+export const PERIOD_ROUTES = [
+  r("2025-11-03-app-1", "5c", "lead", "redpoint"),
+  r("2026-01-10-app-1", "5a", "top_rope", "onsight"),
+  r("2026-04-19-app-1", "6a", "lead", "flash"), // the day before the test of 20 Apr: the first cycle
+  r("2026-04-20-app-1", "6a+", "lead", "redpoint"), // on the day of the test: the second cycle
+  r("2026-09-06-app-1", "6b", "top_rope", "flash"),
+  r("2026-09-07-app-1", "6b+", "lead", "flash"), // on the day of the test of 7 Sep
+  r("2026-12-14-app-1", "5c+", "top_rope", "onsight"), // on the day of the latest test: the current cycle
+  r("2026-12-20-app-1", "6c", "lead", "onsight"),
+  r("2026-12-21-app-1", "6b", "lead", "redpoint", true),
+];
+// The plan record: three tests, a skip, a note and a test in the future of PERIOD_NOW. Only a test is a test date.
+export const PERIOD_PLAN = { strategy: {}, planning: { activations: [], entries: [
+  { id: "t-1", kind: "test", from: "2026-09-07" },
+  { id: "t-0", kind: "test", from: "2026-04-20", text: "First test" },
+  { id: "s-1", kind: "skip", from: "2026-10-05", text: "Away" },
+  { id: "t-2", kind: "test", from: "2026-12-14" },
+  { id: "n-1", kind: "note", from: "2026-11-02", text: "A note" },
+  { id: "t-3", kind: "test", from: "2027-01-04" },
+] } };
+export const PERIOD_TESTS = ["2026-04-20", "2026-09-07", "2026-12-14"]; // the test dates that count at PERIOD_NOW, in order

@@ -1,8 +1,8 @@
-// Analyse › Stats (scenarios/analyse.md): renders the stats of the logged routes (stats.ts): the six tiles, the chart "Ascents by
-// grade and style", the button that hides the repeats, and the table. It reads the routes once through the store; a render that
+// Analyse › Stats (scenarios/analyse.md): renders the stats of the logged routes (stats.ts): the chips and the arrows of the period, the six
+// tiles, the chart "Ascents by grade and style", the button that hides the repeats, and the table. It reads the routes once through the store; a render that
 // comes from another read gives the same nodes back (showStats), so that the choice of the button stays. The look is the style guide:
 // Stat tiles, Grade pyramid chart, Tables.
-import { EMPTY, ONLY_REPEATS, READ_FAILED, computeStats, pyramidRows, repeatsLabel, statRoutes, type Bar, type Kind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
+import { DEFAULT_PERIOD, EMPTY, NO_ROUTES, ONLY_REPEATS, PERIODS, READ_FAILED, computeStats, period, pyramidRows, repeatsLabel, routesIn, statRoutes, testDates, type Bar, type Kind, type PeriodKind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (Node | string)[] = []): El {
@@ -19,7 +19,8 @@ function svg(tag: string, attrs: Record<string, string | number> = {}, kids: (No
   return n;
 }
 
-export interface StatsOptions { store: StatsStore }
+// `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date.
+export interface StatsOptions { store: StatsStore; now: string }
 export interface StatsInstance { store: StatsStore; kids: El[] }
 // A render that comes from another read asks again with the same store and gets the same nodes.
 export function showStats(prev: StatsInstance | null, o: StatsOptions): StatsInstance {
@@ -71,53 +72,96 @@ export function renderStats(o: StatsOptions): El[] {
   const node = el("div", { class: "analyse", "data-state": "loading" });
   const paint = (state: string, kids: El[]) => { node.dataset.state = state; node.replaceChildren(...kids); };
 
-  function ready(routes: StatRoute[]) {
-    let hide = false;
-    const first = computeStats(routes, false);
-    if (!first) { paint("empty", [el("p", { class: "empty" }, [EMPTY])]); return; }
-    const tiles = el("div", { class: "stats", id: "stats" }, first.tiles.map((t) => el("div", { class: "stat" }, [el("b", {}, [t.value]), el("span", {}, [t.label])])));
-    const toggle = el("button", { type: "button", class: "ghost mini" });
-    const chart = el("div", { class: "chart" });
-    const tbody = el("tbody");
-    // The width that the drawing has: the box without its padding; a box that is not on the page yet gives the width of the style guide.
-    let drawnAt = 0;
-    const inner = () => {
-      const cs = getComputedStyle(chart), w = chart.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      return w > 0 ? Math.floor(w) : 560;
-    };
-    const draw = () => {
-      const st = computeStats(routes, hide) as Stats;
-      toggle.textContent = repeatsLabel(hide);
-      toggle.setAttribute("aria-pressed", String(hide));
-      if (st.onlyRepeats) {
-        chart.removeAttribute("role"); chart.removeAttribute("aria-label");
-        chart.replaceChildren(el("p", { class: "prov" }, [ONLY_REPEATS]));
-      } else {
-        chart.setAttribute("role", "img");
-        chart.setAttribute("aria-label", "Ascents per grade and style: lead to the left, top-rope to the right. The table below holds the numbers.");
-        drawnAt = inner();
-        chart.replaceChildren(pyramid(pyramidRows(st.rows), drawnAt));
-      }
-      tbody.replaceChildren(...st.rows.map((r) => el("tr", {}, [
-        el("th", {}, [r.grade]), el("td", {}, [r.rope === "lead" ? "Lead" : "TR"]),
-        ...[r.os, r.fl, r.rp, r.att, r.sends, r.first].map((n) => el("td", { class: "n" }, [String(n)])),
-      ])));
-    };
-    toggle.addEventListener("click", () => { hide = !hide; draw(); });
-    draw();
-    // A box that changes its width (a turned phone) gets a new drawing.
-    new ResizeObserver(() => { if (drawnAt && inner() !== drawnAt) draw(); }).observe(chart);
-    const legend = el("ul", { class: "legend", "aria-label": "Legend" }, [
-      ...KEYS.map(([k, text]) => el("li", {}, [el("i", { style: `background:var(${COLOUR[k]})` }), text])),
-      el("li", { class: "legend-tool" }, [toggle]),
-    ]);
-    const head = el("thead", {}, [el("tr", {}, ["Grade", "Rope", "OS", "FL", "RP", "Att.", "Sends", "First"].map((h, i) => el("th", i > 1 ? { class: "n" } : {}, [h])))]);
-    paint("ready", [tiles, el("h2", {}, ["Ascents by grade and style"]), legend, chart, el("h2", {}, ["Table"]), el("div", { class: "scroll" }, [el("table", { class: "grades" }, [head, tbody])])]);
-    if (inner() !== drawnAt) draw(); // the box is on the page now: draw again at its real width, before the first paint of the screen
+  function ready(routes: StatRoute[], tests: string[]) {
+    if (!routes.length) { paint("empty", [el("p", { class: "empty" }, [EMPTY])]); return; }
+    let hide = false, kind: PeriodKind = DEFAULT_PERIOD, back = 0;
+    let observer: ResizeObserver | null = null;
+    const body = el("div", { class: "period-body" });
+    const chips = el("div", { class: "chips period", role: "group", "aria-label": "Period" });
+    const slot = el("div", { class: "period-slot" });
+    const live = el("p", { class: "sr-only", role: "status" });
+    const chipOf = new Map<PeriodKind, El>();
+    const current = () => period(kind, back, { now: o.now, tests, routes });
+
+    // The body of the period: the tiles, the chart, the legend with the button, and the table; or the line of an empty period.
+    function drawBody() {
+      observer?.disconnect();
+      const inPeriod = routesIn(routes, current());
+      const first = computeStats(inPeriod, false);
+      if (!first) { body.replaceChildren(el("p", { class: "empty" }, [NO_ROUTES])); return; }
+      const tiles = el("div", { class: "stats", id: "stats" }, first.tiles.map((t) => el("div", { class: "stat" }, [el("b", {}, [t.value]), el("span", {}, [t.label])])));
+      const toggle = el("button", { type: "button", class: "ghost mini" });
+      const chart = el("div", { class: "chart" });
+      const tbody = el("tbody");
+      // The width that the drawing has: the box without its padding; a box that is not on the page yet gives the width of the style guide.
+      let drawnAt = 0;
+      const inner = () => {
+        const cs = getComputedStyle(chart), w = chart.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return w > 0 ? Math.floor(w) : 560;
+      };
+      const draw = () => {
+        const st = computeStats(inPeriod, hide) as Stats;
+        toggle.textContent = repeatsLabel(hide);
+        toggle.setAttribute("aria-pressed", String(hide));
+        if (st.onlyRepeats) {
+          chart.removeAttribute("role"); chart.removeAttribute("aria-label");
+          chart.replaceChildren(el("p", { class: "prov" }, [ONLY_REPEATS]));
+        } else {
+          chart.setAttribute("role", "img");
+          chart.setAttribute("aria-label", "Ascents per grade and style: lead to the left, top-rope to the right. The table below holds the numbers.");
+          drawnAt = inner();
+          chart.replaceChildren(pyramid(pyramidRows(st.rows), drawnAt));
+        }
+        tbody.replaceChildren(...st.rows.map((r) => el("tr", {}, [
+          el("th", {}, [r.grade]), el("td", {}, [r.rope === "lead" ? "Lead" : "TR"]),
+          ...[r.os, r.fl, r.rp, r.att, r.sends, r.first].map((n) => el("td", { class: "n" }, [String(n)])),
+        ])));
+      };
+      toggle.addEventListener("click", () => { hide = !hide; draw(); });
+      draw();
+      const legend = el("ul", { class: "legend", "aria-label": "Legend" }, [
+        ...KEYS.map(([k, text]) => el("li", {}, [el("i", { style: `background:var(${COLOUR[k]})` }), text])),
+        el("li", { class: "legend-tool" }, [toggle]),
+      ]);
+      const head = el("thead", {}, [el("tr", {}, ["Grade", "Rope", "OS", "FL", "RP", "Att.", "Sends", "First"].map((h, i) => el("th", i > 1 ? { class: "n" } : {}, [h])))]);
+      body.replaceChildren(tiles, el("h2", {}, ["Ascents by grade and style"]), legend, chart, el("h2", {}, ["Table"]), el("div", { class: "scroll" }, [el("table", { class: "grades" }, [head, tbody])]));
+      if (inner() !== drawnAt) draw(); // the box is on the page now: draw again at its real width, before the first paint of the screen
+      // A box that changes its width (a turned phone) gets a new drawing.
+      observer = new ResizeObserver(() => { if (drawnAt && inner() !== drawnAt) draw(); });
+      observer.observe(chart);
+    }
+
+    // The row of the arrows: ‹ label ›. It stays while the chip steps, so that the pressed arrow keeps the focus.
+    const prev = el("button", { type: "button", class: "arrow ghost", "aria-label": "Previous period" }, ["‹"]) as HTMLButtonElement;
+    const next = el("button", { type: "button", class: "arrow ghost", "aria-label": "Next period" }, ["›"]) as HTMLButtonElement;
+    const text = el("span", { class: "datetext" });
+    const nav = el("div", { class: "daynav period-nav" }, [prev, el("div", { class: "datepick" }, [text]), next]);
+
+    function show(announce: boolean, focus?: El) {
+      const p = current(), steps = PERIODS.find((x) => x.kind === kind)?.steps ?? false;
+      for (const [k, c] of chipOf) c.setAttribute("aria-pressed", String(k === kind));
+      if (steps) { if (slot.firstChild !== nav) slot.replaceChildren(nav); text.textContent = p.label; } else slot.replaceChildren();
+      prev.disabled = !p.hasPrev; next.disabled = !p.hasNext;
+      if (announce && steps) live.textContent = p.label;
+      drawBody();
+      // A pressed arrow that is now disabled gives the focus to the other one.
+      if (focus === prev && prev.disabled && !next.disabled) next.focus();
+      else if (focus === next && next.disabled && !prev.disabled) prev.focus();
+    }
+    for (const x of PERIODS) {
+      const c = el("button", { type: "button", class: "chip", "aria-pressed": "false" }, [x.label]);
+      c.addEventListener("click", () => { kind = x.kind; back = 0; show(false); });
+      chipOf.set(x.kind, c);
+      chips.append(c);
+    }
+    prev.addEventListener("click", () => { back++; show(true, prev); });
+    next.addEventListener("click", () => { back--; show(true, next); });
+    paint("ready", [chips, slot, live, body]);
+    show(false);
   }
 
-  o.store.all().then((items) => ready(statRoutes(items)), (e) => {
-    console.error("Reading the logged routes for Stats failed:", e);
+  Promise.all([o.store.all(), o.store.plan()]).then(([items, plan]) => ready(statRoutes(items), testDates(plan)), (e) => {
+    console.error("Reading the routes or the plan record for Stats failed:", e);
     paint("failed", [el("p", { class: "err" }, [READ_FAILED])]);
   });
   return [node];
