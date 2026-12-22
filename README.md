@@ -41,7 +41,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   through the app shell, catalog and style scenarios):
   `npm test`
   The scenarios are in
-  `scenarios/app-shell.md`, `scenarios/catalog.md`, `scenarios/track/` and `scenarios/style.md`. The catalog data
+  `scenarios/app-shell.md`, `scenarios/catalog.md`, `scenarios/track/`, `scenarios/analyse.md` and `scenarios/style.md`. The catalog data
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
