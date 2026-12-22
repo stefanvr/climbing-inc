@@ -161,8 +161,6 @@ await check("G6", "a refused import shows its reason and leaves the stored list"
   const before = (await listDoc(me.uid).get()).data();
   await paste(p, "not json");
   await p.locator(".gr-alert", { hasText: "The text is not JSON." }).waitFor(T);
-  await paste(p, JSON.stringify({ ...fixture, extracted_at: "2026-12-01T00:00:00Z" }));
-  await p.locator(".gr-alert", { hasText: "older than the stored list" }).waitFor(T);
   eq((await listDoc(me.uid).get()).data(), before, "stored list");
 });
 
