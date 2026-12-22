@@ -1,4 +1,4 @@
-// Drives T1, T2, T6, T9 to T11 and T13 (scenarios/track/) in Chromium against `vite preview` of the production
+// Drives T1, T2, T6, T9 to T11, T13 and T52 (scenarios/track/) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The seed script writes the real
 // plan record. Every date is fixed with the ?today= hook of the app: no check reads the real clock. The view itself
 // is checked on a fixture page in today-view.check.mjs.
@@ -130,6 +130,21 @@ await check("T9", "Next day, Previous day and Today change the date and keep the
   await p.getByRole("button", { name: "Today", exact: true }).click();
   eq(await dateText(p), "Sun 20 Dec 2026", "today");
   eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "today", "focus on Today");
+});
+
+await check("T52", "a pick in the date input shows the date and its planned work; the date shows on Session too", async () => {
+  await show(p, "2026-12-20");
+  await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
+  await p.getByLabel("Choose a date", { exact: true }).fill("2026-12-22");
+  eq(await dateText(p), "Tue 22 Dec 2026", "picked");
+  eq(await rows(p, "Activity"), wantRows("2026-12-22").activity, "work of the picked date");
+  await p.getByRole("navigation").getByRole("link", { name: "Session", exact: true }).click();
+  await marked(p, "Session").waitFor(T);
+  await p.locator(".daynav .datetext").waitFor(T);
+  eq(await dateText(p), "Tue 22 Dec 2026", "on Session");
+  eq(await p.getByLabel("Choose a date", { exact: true }).inputValue(), "2026-12-22", "input on Session");
+  await p.getByLabel("Choose a date", { exact: true }).fill("");
+  eq(await dateText(p), "Tue 22 Dec 2026", "empty pick");
 });
 
 await check("T10", "a render of the real page keeps the browsed date; moving to another view of Track keeps the date and leaving the group Track shows the current date (the focus after a render from another read: today-view.check.mjs T10)", async () => {

@@ -1,5 +1,5 @@
-// The date bar of Track (concept/04-track/index.md, Track date), shared by Today and Session: the date as "Sun 20 Dec 2026"
-// with the buttons "Previous day", "Next day" and "Today", and a live region that announces the new date. A press changes the
+// The date bar of Track (concept/04-track/index.md, Track date), shared by Today, Session, Training and Measure: the date as "Sun 20 Dec 2026"
+// with the buttons "Previous day", "Next day" and "Today", and a date input over the date text (a press opens the native picker), and a live region that announces the new date. A press changes the
 // bar in place, so the pressed button keeps the keyboard focus. `onStep` tells the view which date the climber chose.
 import { addDays, fullDayLabel } from "./plan-logic";
 
@@ -19,16 +19,21 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (HTMLElement 
 export function dateBar(o: { date: string; now: string; onStep: (date: string) => void }): DateBar {
   let date = o.date;
   const dateText = el("span", { class: "datetext" });
-  const datepick = el("div", { class: "datepick" }, [dateText]);
+  const input = el("input", { type: "date", "aria-label": "Choose a date", "data-keep": "date" }) as HTMLInputElement;
+  const datepick = el("div", { class: "datepick" }, [dateText, input]);
   const live = el("p", { class: "sr-only", role: "status" }); // announces the new date, empty at the start
   const show = (d: string): void => {
     date = d;
     dateText.textContent = fullDayLabel(d);
+    input.value = d;
     if (d === o.now) datepick.setAttribute("aria-current", "date"); else datepick.removeAttribute("aria-current");
   };
+  const go = (d: string): void => { show(d); live.textContent = fullDayLabel(d); o.onStep(d); };
+  // A pick opens the native picker of the device (T52). An empty value keeps the date: the input shows it again.
+  input.addEventListener("change", () => { if (input.value) go(input.value); else input.value = date; });
   const button = (keep: string, text: string, label: string | null, cls: string, to: () => string): HTMLElement => {
     const b = el("button", { type: "button", class: cls, "data-keep": keep, ...(label ? { "aria-label": label } : {}) }, [text]);
-    b.addEventListener("click", () => { const d = to(); show(d); live.textContent = fullDayLabel(d); o.onStep(d); });
+    b.addEventListener("click", () => go(to()));
     return b;
   };
   const bar = el("div", { class: "daynav t-nav" }, [

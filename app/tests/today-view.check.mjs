@@ -1,4 +1,4 @@
-// Drives T1, T9 to T13, T16 and S19 (scenarios/track/) on a fixture page: the Today view function from
+// Drives T1, T9 to T13, T16, T52 and S19 (scenarios/track/) on a fixture page: the Today view function from
 // src/today-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // Every date is fixed: no check reads the real clock. The planned work itself is checked in today-data.check.mjs.
 // The signed-in run is in today.check.mjs. Set TODAY_SHOTS to a folder to write screenshots (375 px, light and dark).
@@ -105,11 +105,12 @@ for (const [id, date] of [["T3", "2026-12-22"], ["T4", "2026-12-25"], ["T5", "20
   });
 }
 
-await check("T9", "Previous day, Next day and Today go to the date; the pressed button keeps the focus; no date picker and no select (without a store: no tick, no field)", async () => {
+await check("T9", "Previous day, Next day and Today go to the date; the pressed button keeps the focus; no checkbox, no select and no other field than the date input (without a store: no tick, no field)", async () => {
   const { p, context } = await view(real, "2026-12-20");
   eq(await p.locator("#app button:visible").allTextContents(), ["‹", "›", "Today"], "buttons");
   eq(await p.locator("#app button:visible").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label"))), ["Previous day", "Next day", null], "labels");
-  if (await p.locator("#app input, #app select, #app textarea, #app a, #app [contenteditable]").count()) throw new Error("another control");
+  if (await p.locator("#app input:not(.datepick input), #app select, #app textarea, #app a, #app [contenteditable]").count()) throw new Error("another control");
+  eq(await p.locator("#app input").evaluateAll((is) => is.map((i) => i.type)), ["date"], "the one input");
   const focused = () => p.evaluate(() => document.activeElement?.getAttribute("data-keep"));
   await p.getByRole("button", { name: "Next day" }).click();
   eq(await dateText(p), "Mon 21 Dec 2026", "next");
@@ -129,6 +130,32 @@ await check("T9", "Previous day, Next day and Today go to the date; the pressed 
   await p.getByRole("button", { name: "Next day" }).focus();
   await p.keyboard.press("Enter");
   eq(await dateText(p), "Mon 21 Dec 2026", "Enter");
+  await context.close();
+});
+
+await check("T52", "a press on the date opens the native picker: the date input lies over the date text; a pick shows the date and its work, keeps the focus and announces it; an empty pick changes nothing", async () => {
+  const { p, context } = await view(real, "2026-12-20");
+  const input = p.getByLabel("Choose a date", { exact: true });
+  eq(await input.getAttribute("type"), "date", "type");
+  eq(await input.inputValue(), "2026-12-20", "value");
+  const box = await input.boundingBox(), pick = await p.locator(".datepick").boundingBox();
+  eq([box.x, box.y, box.width, box.height], [pick.x, pick.y, pick.width, pick.height], "the input covers .datepick");
+  await input.fill("2026-12-22");
+  eq(await dateText(p), "Tue 22 Dec 2026", "picked");
+  eq((await parts(p))[0][1], [["Climbing", "Technique", null]], "work of the picked date");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "date", "focus stays on the date control");
+  eq(await p.locator("[role=status]").first().innerText(), "Tue 22 Dec 2026", "announced");
+  await input.fill("2027-03-01"); // a future date
+  eq(await dateText(p), "Mon 1 Mar 2027", "future");
+  await input.fill("2026-12-22");
+  await input.fill(""); // the empty pick
+  eq(await dateText(p), "Tue 22 Dec 2026", "empty pick keeps the date");
+  eq(await input.inputValue(), "2026-12-22", "the input shows the kept date again");
+  await p.evaluate(() => window.__show()); // a render from another read
+  eq(await dateText(p), "Tue 22 Dec 2026", "after the render");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "date", "focus after the render");
+  await p.getByRole("button", { name: "Next day" }).click();
+  eq(await input.inputValue(), "2026-12-23", "a button step moves the input");
   await context.close();
 });
 

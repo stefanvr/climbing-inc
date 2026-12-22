@@ -20,10 +20,13 @@ Track date. The date bar sets it.
 - The date bar shows the date as "Sun 20 Dec 2026", with a button "Previous
   day", a button "Next day" and a button "Today". "Today" returns to the
   current date. A button keeps the keyboard focus after it is used.
-- After a press of one of the three buttons a live region announces the new
-  date, for a screen reader. The focus stays on the pressed button.
-- The date bar has no date picker. The climber can go to any date, past or
-  future.
+- A press on the date opens the native date picker of the device. The picked
+  date becomes the Track date and shows on all four views. The climber can go
+  to any date, past or future. The date control has the accessible name "Choose a date".
+- After a press of one of the three buttons, or after a pick, a live region
+  announces the new date, for a screen reader. The focus stays on the pressed
+  button, or on the date control after a pick. A pick that clears the value
+  keeps the current date. `PROVISIONAL: the announcement and the focus after a pick, and the empty pick, are director defaults.`
 - The Track date starts as the current date. It stays when the climber goes to
   another view of Track. Leaving the group Track sets it back to the current
   date.

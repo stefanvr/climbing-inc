@@ -349,7 +349,7 @@ await check("T45", "a read of the date waits for the add that still runs", async
   await p.getByRole("button", { name: "Today", exact: true }).click();
   await p.waitForTimeout(200);
   eq(await state(p), "loading", "waits");
-  eq(await p.locator("#app input:not(:disabled)").count(), 0, "ticks and fields stay disabled");
+  eq(await p.locator("#app input:not(:disabled):not([type=date])").count(), 0, "ticks and fields stay disabled");
   await p.evaluate(() => { window.__hold.save = false; window.__settle("save"); });
   await ready(p);
   eq(await row(p, PLANK_ADD).count(), 1, "the saved add shows after the wait");

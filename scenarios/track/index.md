@@ -17,7 +17,7 @@ The checks of Today are:
 - `app/tests/today-log-data.check.mjs`: T18 to T20, T22, T24, T27, T28, T32, T34 and T35,
   the pure model and the order of saves and reads of the log (keys, fields, merge, number parsing), without a
   browser;
-- `app/tests/today-view.check.mjs`: T1, T2, T9 to T13 and T16 on a fixture
+- `app/tests/today-view.check.mjs`: T1, T2, T9 to T13, T16 and T52 on a fixture
   page, without sign-in, with fixed dates;
 - `app/tests/today-log-view.check.mjs`: T17 to T26, T29 and T32 to T35 on a fixture page
   with a fake store, without sign-in, with fixed dates;
@@ -34,7 +34,7 @@ The checks of Today are:
   both emulators;
 - `app/tests/seed-days.check.mjs`: T48, the seed script of the days, on both
   emulators;
-- `app/tests/today.check.mjs`: T1, T9 to T11 and T13 on the signed-in page,
+- `app/tests/today.check.mjs`: T1, T9 to T11, T13 and T52 on the signed-in page,
   with both emulators, with the `?today=` hook of the app;
 - `app/tests/today-log.check.mjs`: T17, T18, T21, T23, T25 and T26 on the
   signed-in page, with both emulators.

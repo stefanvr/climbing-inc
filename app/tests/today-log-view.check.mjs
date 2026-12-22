@@ -126,7 +126,7 @@ await check("T17", "a later date shows its plan only: no checkbox, no field, no 
   await p.getByRole("button", { name: "Next day" }).click();
   eq(await dateText(p), "Sat 26 Dec 2026", "date");
   eq(await state(p), "none", "state");
-  eq(await p.locator("#app input, #app select, #app textarea").count(), 0, "no control");
+  eq(await p.locator("#app input:not([type=date]), #app select, #app textarea").count(), 0, "no control");
   eq((await calls(p, "read")).map((c) => c[0]), [NOW], "only the current date was read");
   eq(await p.locator("#app li").count() > 3, true, "the plan shows");
   await p.getByRole("button", { name: "Today", exact: true }).click();
@@ -324,13 +324,13 @@ await check("T26", "while the day loads the planned rows show at once with disab
   await p.evaluate(() => { window.__hold.read = true; window.__state.date = null; window.__inst = null; window.__show(); });
   eq(await state(p), "loading", "state");
   eq(await p.locator("#app li[data-key]").count() >= 4, true, "planned rows show");
-  eq(await p.locator("#app input").evaluateAll((is) => is.every((i) => i.disabled)), true, "disabled");
+  eq(await p.locator("#app input:not([type=date])").evaluateAll((is) => is.every((i) => i.disabled)), true, "disabled");
   const before = await p.locator("#app > ul.ticks").last().boundingBox();
   await p.evaluate(() => window.__settle("read"));
   await ready(p);
   const after = await p.locator("#app > ul.ticks").last().boundingBox();
   eq([before.y, before.height], [after.y, after.height], "no jump");
-  eq(await p.locator("#app input").evaluateAll((is) => is.some((i) => i.disabled)), false, "enabled");
+  eq(await p.locator("#app input:not([type=date])").evaluateAll((is) => is.some((i) => i.disabled)), false, "enabled");
   await context.close();
 });
 await check("T26", "a failed read shows an alert and no tick and no field; the next date still reads", async () => {
@@ -340,7 +340,7 @@ await check("T26", "a failed read shows an alert and no tick and no field; the n
   await p.getByRole("button", { name: "Previous day" }).click();
   await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "failed", null, T);
   eq(await alertText(p), "The log of this day did not load. Try again later.", "alert");
-  eq(await p.locator("#app input").count(), 0, "no control that logs");
+  eq(await p.locator("#app input:not([type=date])").count(), 0, "no control that logs");
   eq(await p.locator("#app li").count() > 3, true, "the plan shows");
   await p.evaluate(() => { window.__fail.read = null; });
   await p.getByRole("button", { name: "Today", exact: true }).click();
@@ -417,7 +417,7 @@ await check("T32", "a read waits for the saves of its date that still run, also 
   await ready(p);
   await p.getByRole("button", { name: "Next day" }).click(); // back to the day with the slow save
   eq(await state(p), "loading", "the read waits");
-  eq(await p.locator("#app input").evaluateAll((is) => is.every((i) => i.disabled)), true, "disabled while it waits");
+  eq(await p.locator("#app input:not([type=date])").evaluateAll((is) => is.every((i) => i.disabled)), true, "disabled while it waits");
   eq((await calls(p, "read")).filter((c) => c[0] === NOW).length, 1, "no second read of the day yet");
   await p.evaluate(() => { window.__hold.save = false; window.__settle("save"); });
   await ready(p);
@@ -520,7 +520,7 @@ await check("T35", "a stored item with missing or malformed values does not lock
   });
   const { p, context } = await view({ db });
   await ready(p);
-  eq(await p.locator("#app input").evaluateAll((is) => is.some((i) => i.disabled)), false, "controls enabled");
+  eq(await p.locator("#app input:not([type=date])").evaluateAll((is) => is.some((i) => i.disabled)), false, "controls enabled");
   const t = await p.locator("#app").evaluate((e) => e.innerText + [...e.querySelectorAll("[aria-label]")].map((x) => x.getAttribute("aria-label")).join(" "));
   if (t.includes("undefined")) throw new Error("the word undefined shows");
   if (!p.errors.length) throw new Error("no console error");
@@ -671,7 +671,7 @@ await check("T14", "no stopwatch, no notes field, no rope, additions, intensity 
   await ready(p);
   const t = (await p.locator("#app").innerText()).toLowerCase();
   for (const w of ["stopwatch", "notes", "rope", "addition", "intensity", "recovery"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
-  eq(await p.locator("#app textarea, #app select, #app input[type=date]").count(), 0, "no other control");
+  eq(await p.locator("#app textarea, #app select").count(), 0, "no other control");
   await context.close();
 });
 
