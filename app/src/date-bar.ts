@@ -19,7 +19,7 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (HTMLElement 
 export function dateBar(o: { date: string; now: string; onStep: (date: string) => void }): DateBar {
   let date = o.date;
   const dateText = el("span", { class: "datetext" });
-  const input = el("input", { type: "date", "aria-label": "Date", "data-keep": "date" }) as HTMLInputElement;
+  const input = el("input", { type: "date", "aria-label": "Choose a date", "data-keep": "date" }) as HTMLInputElement;
   const datepick = el("div", { class: "datepick" }, [dateText, input]);
   const live = el("p", { class: "sr-only", role: "status" }); // announces the new date, empty at the start
   const show = (d: string): void => {

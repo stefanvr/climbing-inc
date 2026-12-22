@@ -135,7 +135,7 @@ await check("T9", "Previous day, Next day and Today go to the date; the pressed 
 
 await check("T52", "a press on the date opens the native picker: the date input lies over the date text; a pick shows the date and its work, keeps the focus and announces it; an empty pick changes nothing", async () => {
   const { p, context } = await view(real, "2026-12-20");
-  const input = p.getByLabel("Date", { exact: true });
+  const input = p.getByLabel("Choose a date", { exact: true });
   eq(await input.getAttribute("type"), "date", "type");
   eq(await input.inputValue(), "2026-12-20", "value");
   const box = await input.boundingBox(), pick = await p.locator(".datepick").boundingBox();

@@ -135,15 +135,15 @@ await check("T9", "Next day, Previous day and Today change the date and keep the
 await check("T52", "a pick in the date input shows the date and its planned work; the date shows on Session too", async () => {
   await show(p, "2026-12-20");
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
-  await p.getByLabel("Date", { exact: true }).fill("2026-12-22");
+  await p.getByLabel("Choose a date", { exact: true }).fill("2026-12-22");
   eq(await dateText(p), "Tue 22 Dec 2026", "picked");
   eq(await rows(p, "Activity"), wantRows("2026-12-22").activity, "work of the picked date");
   await p.getByRole("navigation").getByRole("link", { name: "Session", exact: true }).click();
   await marked(p, "Session").waitFor(T);
   await p.locator(".daynav .datetext").waitFor(T);
   eq(await dateText(p), "Tue 22 Dec 2026", "on Session");
-  eq(await p.getByLabel("Date", { exact: true }).inputValue(), "2026-12-22", "input on Session");
-  await p.getByLabel("Date", { exact: true }).fill("");
+  eq(await p.getByLabel("Choose a date", { exact: true }).inputValue(), "2026-12-22", "input on Session");
+  await p.getByLabel("Choose a date", { exact: true }).fill("");
   eq(await dateText(p), "Tue 22 Dec 2026", "empty pick");
 });
 

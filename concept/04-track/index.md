@@ -22,7 +22,7 @@ Track date. The date bar sets it.
   current date. A button keeps the keyboard focus after it is used.
 - A press on the date opens the native date picker of the device. The picked
   date becomes the Track date and shows on all four views. The climber can go
-  to any date, past or future. The date control has the accessible name "Date".
+  to any date, past or future. The date control has the accessible name "Choose a date".
 - After a press of one of the three buttons, or after a pick, a live region
   announces the new date, for a screen reader. The focus stays on the pressed
   button, or on the date control after a pick. A pick that clears the value

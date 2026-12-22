@@ -48,7 +48,7 @@ the check sets; a date up to the current date has the log.
   keyboard focus, and the parts show the planned work of the new date. Today has
   no checkbox, no select and no field, apart from the date input of the date
   bar (T52).
-- **T52** Given the date bar. Then a date input with the name "Date" lies over
+- **T52** Given the date bar. Then a date input with the name "Choose a date" lies over
   the date text, with the same box as the date field, at 375 px. When the climber
   picks another date (past or future), then the bar shows that date, the parts
   show its planned work, a live region announces it, the focus stays on the
