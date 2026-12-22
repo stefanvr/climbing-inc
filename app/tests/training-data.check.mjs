@@ -36,7 +36,7 @@ await test("N1", "the form starts with no tag, no route, no chip and no text; th
   eq(N.isStartForm(form()), false, "input");
   eq(N.sortTags(["DRILL-004", "MOV-003", "FOOT-001", "X-1", "DRILL-001"], ORDER), ["FOOT-001", "MOV-003", "DRILL-001", "DRILL-004", "X-1"], "skills, drills, unknown last");
 });
-await test("N3", "a new record has the nine keys of the old app, the id, trimmed text, sorted tags and the chip as a list", () => {
+await test("N3", "a new record has the nine keys of the note record, the id, trimmed text, sorted tags and the chip as a list", () => {
   const r = N.newNote(form(), D, R1, CREATED, [R1, R2], ORDER);
   eq(r, { id: R1, date: D, text: "Heel hook", tags: ["FOOT-001", "DRILL-004"], routes: [R1], created: CREATED, skill: null, origin: "app", chips: ["ex"] }, "record");
   eq(Object.keys(r).sort(), [...N.NOTE_KEYS].sort(), "the nine keys");

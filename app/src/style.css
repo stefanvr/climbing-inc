@@ -1,4 +1,4 @@
-/* The look is Elevated Airy (scenarios/style.md, design/style-guide.html). Order: tokens, base elements and the shell, catalog views, the elements of the proof of concept that no view uses yet, then the Airy layer. */
+/* The look is Elevated Airy (scenarios/style.md, design/style-guide.html). Order: tokens, base elements and the shell, catalog views, the elements that no view uses yet, then the Airy layer. */
 /* Tokens. Layout: one 880px column; sticky nav; sections as ruled blocks; wide tables scroll in their own box. */
 :root {
   --bg: #f5f7fa; --surface: #ffffff; --fg: #1a1a1a; --muted: #69707e; --line: #d9dee5;
@@ -104,7 +104,7 @@ h1:focus, .alert:focus { outline: none; }
 .see { margin: -12px 0 24px; font-weight: 500; }
 nav.top .row.sub.no-items { min-height: 41px; }
 
-/* Catalog views (copied from the inbox app, app/style.css). */
+/* Catalog views. */
 .skill, .ex, .ncard { border: 1px solid var(--line); background: var(--surface); padding: 16px; margin: 0 0 16px; min-width: 0; overflow-wrap: anywhere; }
 @media (min-width: 600px) { .skill { padding: 20px; } }
 .skill h2, .ncard h2, .ex h3, .ncard h3 { font: 600 20px/1.2 var(--display); margin: 0 0 4px; padding: 0; border: 0; text-transform: none; letter-spacing: 0; color: var(--fg); }
@@ -115,7 +115,7 @@ nav.top .row.sub.no-items { min-height: 41px; }
 .skill ul, .ex ul { margin: 0 0 8px; padding-left: 22px; }
 .skill ul a { color: var(--accent); }
 .skill p.desc { margin: 0 0 4px; }
-/* The Fitness headings above the ladders and the chips (h2), and the heading of a fold in Menu, look like the PoC h3: small, muted, uppercase, no rule. The title (h1) has no rule above it either (L3, C13). */
+/* The Fitness headings above the ladders and the chips (h2), and the heading of a fold in Menu, are small, muted and uppercase, with no rule. The title (h1) has no rule above it either (L3, C13). */
 #app > h2, #app > details.fold > summary > h2 { font: 600 16px/1.3 var(--display); margin: 24px 0 8px; padding: 0; border: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 #app > h1.view-title + h2, #app > h1.view-title + details.fold > summary > h2 { margin-top: 0; }
 details.fold > summary { cursor: pointer; list-style: none; }
@@ -162,7 +162,7 @@ ul.lgrid ol.lsteps li::before { content: ""; position: absolute; left: 4px; top:
 ul.lgrid ol.lsteps li:last-child::before { display: none; }
 ul.lgrid ol.lsteps li::after { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
 
-/* Elements of the proof of concept that no view uses yet (copied from the v1 stylesheet; the Airy layer below restyles them). */
+/* Elements that no view uses yet (the Airy layer below restyles them). */
 section { padding-block: 32px 8px; min-width: 0; }
 #app { padding-block-start: 0; } /* the gap between the top bar and the view is the 12px of .wrap (L15) */
 .num, td.n, .stat b { font-variant-numeric: tabular-nums; font-family: var(--mono); }
@@ -179,14 +179,14 @@ ul.setup > li { margin-bottom: 12px; }
 ul.setup p { margin: 0 0 2px; }
 ul.setup ul.equipment { list-style: disc; margin: 0 0 2px; padding-left: 36px; }
 .mark { display: inline-block; font: 400 12px/1.4 var(--body); color: var(--muted); border: 1px solid var(--muted); border-radius: 4px; padding: 0 5px; margin-left: 4px; letter-spacing: 0; }
-/* Tables and Schedule tables, copied from concept/style-guide.html (sections "Tables", "Schedule tables"). */
+/* Tables and Schedule tables (design/style-guide.html, sections "Tables", "Schedule tables"). */
 .scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); background: var(--surface); margin: 0 0 16px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
 tbody tr:last-child td, tbody tr:last-child th, th.end { border-bottom: 0; } /* the style guide names td only; the row headers of the last row and a week header that spans to it need the same */
 td ul.items { margin: 0; padding: 0; list-style: none; } /* Program: one exercise per line */
-/* Forms and inputs, copied from concept/style-guide.html (section "Forms and inputs"). */
+/* Forms and inputs (design/style-guide.html, section "Forms and inputs"). */
 fieldset { border: 1px solid var(--line); background: var(--surface); padding: 14px; margin: 0 0 16px; min-width: 0; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -212,7 +212,7 @@ td.num { white-space: nowrap; }
 /* A history row opens an edit (style guide, Tables: tr.row). */
 tr.row { cursor: pointer; } @media (hover: hover) { tr.row:hover td { background: var(--tint); } }
 fieldset { scroll-margin-top: 112px; } /* below the sticky nav */
-/* Stats (scenarios/v1-analyse.md), from concept/style-guide.html (Grade pyramid chart, Tables). */
+/* Stats (design/style-guide.html: Grade pyramid chart, Tables). */
 td.n, th.n { text-align: right; }
 .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 14px; }
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--fg); }
@@ -225,7 +225,7 @@ table.tiles .label { display: block; font-size: 13px; }
 table.tiles b { display: block; font: 600 20px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
 table.grades tbody th { text-transform: none; letter-spacing: 0; font: 400 15px var(--mono); color: var(--fg); } /* the grade is a name: 6c+ stays lower case */
 @media (max-width: 400px) { table.tiles td { padding: 8px 6px; } table.tiles b { font-size: 15px; } }
-/* Today, from concept/style-guide.html (sections "Date bar", "Tick list"). */
+/* Today (design/style-guide.html, sections "Date bar", "Tick list"). */
 .tag { display: inline-block; font: 500 11px var(--mono); border: 1px solid var(--fg); padding: 0 4px; margin-left: 4px; }
 button.ghost { background: var(--surface); color: var(--fg); border: 1px solid var(--fg); }
 button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
@@ -299,7 +299,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-width: 48px; min-height: 48px; padding: 8px 14px; background: var(--surface); color: var(--fg); border: 1px solid var(--fg); font: 500 17px var(--mono); }
 @media (hover: hover) { button:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--accent-fill-hover); } .chip:hover:not(:disabled) { background: var(--tint); color: var(--fg); } }
-/* Climbing session, from concept/style-guide.html (sections "Chips", "Feel scale"). */
+/* Climbing session (design/style-guide.html, sections "Chips", "Feel scale"). */
 .feel { background: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; border: 0; padding: 0; margin: 0; }
 .feel label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; border: 1px solid var(--fg); background: var(--bg); font: 500 20px var(--mono); cursor: pointer; }
 .feel input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; cursor: pointer; }
@@ -318,7 +318,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 #datebar[hidden] { display: none; }
 #datebar .daynav { margin: 0; }
 .fields.session { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); } /* a feel scale needs the width */
-/* Routes, from concept/style-guide.html (sections "Result dots", "Chips"). */
+/* Routes (design/style-guide.html, sections "Result dots", "Chips"). */
 .gymrow { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 0; }
 .gymrow label { flex: none; } .gymrow select { flex: 1 1 auto; min-width: 0; width: auto; }
 .fields.session .field.loc { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; } /* the gym select sits on the Location line; below the chips on a narrow viewport */
@@ -373,7 +373,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .week .scroll { margin-bottom: 8px; }
 .week p { margin: 0 0 8px; }
 
-/* Parts of the proof of concept that only its style guide showed (copied from the guide stylesheet, without the guide page chrome): stats, health cards, calendar blocks, step cards, tools, dock, stopwatch dialog, tags and lists. The Airy layer below restyles them. */
+/* Parts that only the style guide shows: stats, health cards, calendar blocks, step cards, tools, dock, stopwatch dialog, tags and lists. The Airy layer below restyles them. */
 header.hero { padding-block: 28px 8px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--surface); }
 .stat { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }

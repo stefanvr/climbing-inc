@@ -1,4 +1,4 @@
-// T48 (scenarios/track/today.md): the seed script of the days writes the five days of the old app as day records of one climber.
+// T48 (scenarios/track/today.md): the seed script of the days writes the five days of 13 to 18 Dec 2026 as day records of one climber.
 // Runs against the Auth and Firestore emulators (emulators:exec sets the hosts).
 import { spawnSync } from "node:child_process";
 import { initializeApp } from "firebase-admin/app";
@@ -60,7 +60,7 @@ await test("T48", "an old tick of a type that the plan holds is the planned item
 });
 await test("T48", "the script prints the notes of the values that do not map cleanly", async () => {
   const r = seed("days-climber@example.com", "--overwrite");
-  if (r.status !== 0 || !/note: 2026-12-15 balance-one-leg-while-brushing-teeth: added in the old app/.test(r.stdout)) throw new Error(r.stdout + r.stderr);
+  if (r.status !== 0 || !/note: 2026-12-15 balance-one-leg-while-brushing-teeth: added in the seed day/.test(r.stdout)) throw new Error(r.stdout + r.stderr);
 });
 await test("T48", "the script writes no day of another climber", async () => {
   eq((await db.collection(`climbers/${other.uid}/days`).get()).size, 0, "none");

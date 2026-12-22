@@ -17,7 +17,7 @@ export const WALL_LIMIT = 200;
 export const COMMENT_LIMIT = 1000;
 export const TRIES_MAX = 999;
 export const GRADE = /^([2-7])([abc]\+?)?$/;
-export const NO_GYM = "Routes belong to a gym. Pick a gym location."; // PROVISIONAL: the wording is the wording of v1
+export const NO_GYM = "Routes belong to a gym. Pick a gym location.";
 export const READ_FAILED = "The routes of this day did not load. Try again later.";
 
 // What the form holds. The texts are as typed; `tries` is the text of the field. `editing` is the id of the stored route that
@@ -38,7 +38,7 @@ export const gradeOf = (f: Pick<RouteForm, "num" | "letter">): string | null => 
 // A boulder has no rope.
 export const ropeOf = (f: Pick<RouteForm, "kind" | "rope">): string | null => (f.kind === "boulder" ? null : f.rope);
 
-// The record: climbers/{uid}/routes/{id}. The keys are the keys of the records of the old app.
+// The record: climbers/{uid}/routes/{id}. The keys are listed in concept/04-track/routes.md, Route record.
 export interface StoredRoute {
   id: string; date: string; source: string; source_id: string | null; kind: string; grade: string; rope: string | null; result: string | null;
   repeat: boolean; tries: number; name: string | null; wall: string | null; colour: string | null; colour2: string | null; comment: string | null;

@@ -21,7 +21,7 @@ export const emptyNoteForm = (): NoteForm => ({ tags: [], routes: [], chip: null
 export const sameNoteForm = (a: NoteForm, b: NoteForm): boolean => JSON.stringify(a) === JSON.stringify(b);
 export const isStartForm = (f: NoteForm): boolean => sameNoteForm(f, emptyNoteForm());
 
-// The record: climbers/{uid}/notes/{id}. The keys are the keys of the notes of the old app.
+// The record: climbers/{uid}/notes/{id}. The keys are listed in concept/04-track/training.md, Note record.
 export interface StoredNote {
   id: string; date: string; text: string; tags: string[]; routes: string[]; created: string; skill: string | null; origin: string; chips: string[];
 }
@@ -160,7 +160,7 @@ export function storable(rec: Record<string, unknown>): boolean {
     && typeof rec.created === "string" && /^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/.test(rec.created) && rec.created.length <= 40
     && (rec.skill === null || (typeof rec.skill === "string" && rec.skill.length <= 100)) && (rec.origin === "app" || rec.origin === "auto");
 }
-// N17: what a deleted route does to a note of its date: the note keeps its place, loses the route, or goes (no route and no text, as v1).
+// N17: what a deleted route does to a note of its date: the note keeps its place, loses the route, or goes (no route and no text).
 // A note that the app cannot write back stays as it is, with the dead route id.
 export type Unlink = { kind: "keep" } | { kind: "delete" } | { kind: "set"; rec: StoredNote };
 export function unlinkRoute(stored: unknown, routeId: string, id: string): Unlink {

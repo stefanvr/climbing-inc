@@ -305,7 +305,7 @@ await check("C25", "cards follow the side quest ladders, then the exercises on n
   await p.close();
 });
 
-// The v2 parts of Fitness (C27-C33).
+// The parts of Fitness C27 to C33.
 await check("C27", "the intro shows no eyebrow, the title as the visible heading of the view, the tagline and one list item per how-to-use point; no tracking notes, no items to resolve; the tab title stays Fitness", async () => {
   await open("#fitness");
   const r = await page.evaluate(() => {

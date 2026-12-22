@@ -450,7 +450,7 @@ await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routin
   const t = await tableAfter(realUser.page, "Weekly routine");
   const want = [["Mon", "No activity"], ["Tue", "Climbing"], ["Wed", "Fitness"], ["Thu", "Climbing"], ["Fri", "Test"], ["Sat", "Climbing"], ["Sun", "Fitness"]];
   if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`real rows: ${JSON.stringify(t.rows)}`);
-  if (/Recovery|rope|PT program|Spinning/i.test(t.rows.flat().join(" "))) throw new Error("a v1 label shows");
+  if (/Recovery|rope|PT program|Spinning/i.test(t.rows.flat().join(" "))) throw new Error("a retired label shows");
 });
 
 await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness (Week, Day, Focus), one row per session, the week label on the first row of each week", async () => {

@@ -1,4 +1,4 @@
-// Writes the days of the old app (data/seed/track/track_daily.json) as the day records of one climber: climbers/{uid}/days/{date}.
+// Writes the days of the seed file (data/seed/track/track_daily.json) as the day records of one climber: climbers/{uid}/days/{date}.
 // Usage: node scripts/seed-days.mjs <email> [track_daily.json] [--overwrite]
 // With FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST set it writes to the emulators. Otherwise it writes to the real
 // project of .firebaserc, with the application default credentials. A day that exists is refused, unless --overwrite is given.
@@ -16,16 +16,16 @@ const [email, fileArg] = args.filter((a) => a !== "--overwrite");
 if (!email) fail("usage: node scripts/seed-days.mjs <email> [track_daily.json] [--overwrite]");
 
 const data = new URL("../../data/", import.meta.url).pathname;
-let v1, plan, catalog;
+let snapshot, plan, catalog;
 try {
-  v1 = JSON.parse(readFileSync(fileArg ?? `${data}seed/track/track_daily.json`, "utf8"));
+  snapshot = JSON.parse(readFileSync(fileArg ?? `${data}seed/track/track_daily.json`, "utf8"));
   plan = JSON.parse(readFileSync(`${data}maintained/plan.json`, "utf8"));
   catalog = JSON.parse(readFileSync(`${data}catalog/fitness-catalog.json`, "utf8"));
 } catch (e) {
   fail(`cannot read the data: ${e.message}`);
 }
-if (!Array.isArray(v1.today)) fail("the data has no `today` list");
-const { days, notes } = mapDays(v1, plan, catalog);
+if (!Array.isArray(snapshot.today)) fail("the data has no `today` list");
+const { days, notes } = mapDays(snapshot, plan, catalog);
 
 const hosts = [process.env.FIRESTORE_EMULATOR_HOST, process.env.FIREBASE_AUTH_EMULATOR_HOST].filter(Boolean);
 if (hosts.length === 1) fail("set both FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST, or neither; nothing written");

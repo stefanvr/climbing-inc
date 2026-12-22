@@ -30,7 +30,7 @@ await test("R3", "the form starts as route, no grade, rope or result, no repeat,
   eq(R.gradeOf({ num: "6", letter: "a+" }), "6a+", "6a+"); eq(R.gradeOf({ num: "4", letter: null }), "4", "4"); eq(R.gradeOf({ num: null, letter: "a" }), null, "a letter alone");
   eq(R.ropeOf({ kind: "boulder", rope: "lead" }), null, "boulder");
 });
-await test("R6", "a new record has the 23 keys of the old app, the id, the gym of the form, trimmed texts and empty values as null", () => {
+await test("R6", "a new record has the 23 keys of the route record, the id, the gym of the form, trimmed texts and empty values as null", () => {
   const r = R.newRoute(form(), D, `${D}-app-1`, GYM);
   eq(r, { id: "2026-12-22-app-1", date: D, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: "Series A", wall: "Sharma", colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: "nl-ivy-climbing-sittard", extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {} }, "record");
   eq(Object.keys(r).length, 23, "23 keys");
@@ -100,7 +100,7 @@ await test("R19", "a malformed stored route shows what can be read, writes one c
   eq(quiet(() => R.readRoute("x", null))[1].length, 1, "null is no route and says so");
   eq(JSON.stringify(R.readRoute(bad.id, { ...bad, name: undefined })).includes("undefined"), false, "no undefined");
 });
-await test("R6", "a boulder row has no rope; a wall chip of the old app shows as the wall", () => {
+await test("R6", "a boulder row has no rope; a wall chip shows as the wall", () => {
   const row = R.readRoute("a", { ...R.newRoute(form(), D, "a", GYM), kind: "boulder", rope: "lead", wall_chip: "Dak", wall: "x" });
   eq([row.rope, row.wall], [null, "Dak"], "row");
 });

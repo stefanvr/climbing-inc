@@ -13,6 +13,7 @@ const chain = [
   ["basecamp-data", false],
   ["plan-data", false],
   ["layers-data", false],
+  ["traces-data", false],
   ["today-data", false],
   ["today-log-data", false],
   ["today-added-data", false],

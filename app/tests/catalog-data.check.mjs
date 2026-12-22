@@ -33,7 +33,7 @@ test("C11", "the real data passes", () => {
   if (problems.length) throw new Error(JSON.stringify(problems));
 });
 
-// Fitness catalog v2 (C11, C24, C27, C29, C31, C32, C33): what the real data holds.
+// The Fitness catalog (C11, C24, C27, C29, C31, C32, C33): what the real data holds.
 const DRAFTS = ["balance-board", "dead-bug", "hollow-hold", "incline-push-ups", "lower-incline-push-ups", "floor-push-ups"];
 test("C24", "exactly the six exercises of the Draft rule carry the property draft, and the data has no draft_fields", () => {
   const { fitness } = real();

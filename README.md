@@ -70,14 +70,14 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
 - Plan seed: writes `data/maintained/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `node scripts/seed-plan.mjs <email>`
-- Days seed (T48): writes the five days of the old app (`data/seed/track/track_daily.json`, a fixed snapshot file: 13, 15,
+- Days seed (T48): writes the five days (`data/seed/track/track_daily.json`, a fixed snapshot file: 13, 15,
   16, 17 and 18 Dec 2026) as the day records of one climber, `climbers/{uid}/days/{date}`, mapped
   onto the day record with its added items (`app/scripts/days-map.mjs`). It works like the
   Basecamp seed, prints a note for each value that does not map cleanly, and refuses a day that
   exists unless `--overwrite` is given. Run it against the emulators first; the run against the
   real project waits for the approval of the user.
   `node scripts/seed-days.mjs <email> [--overwrite]`
-- Measures seed (M17): writes the measures of `data/seed/track/measures.json` (a fixed snapshot file; the v1 baseline of 2026-12-14: push-ups 13 on knee-push-ups,
+- Measures seed (M17): writes the measures of `data/seed/track/measures.json` (a fixed snapshot file; the baseline of 2026-12-14: push-ups 13 on knee-push-ups,
   dead-hang 22 s, slackline-stand left 5 s and right 10 s, weight 91.6 kg) as the measure records of one climber, `climbers/{uid}/measures/{date}`
   (`app/scripts/seed-measures.mjs`). It works like the Basecamp seed. A second run changes nothing, and a measure of a date that
   differs from the seed data is refused unless `--overwrite` is given. Run it against the emulators first; the run against the real
@@ -98,8 +98,8 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `routes-history.json` and `routes.json` together; an id that is in both stops it, it writes nothing and names the id. They work like the
   Measures seed. Run them against the emulators first; the run against the real project waits for the approval of the user.
   `node scripts/seed-routes.mjs <email> [--overwrite]`, `node scripts/seed-sessions.mjs <email> [--overwrite]` and `node scripts/seed-notes.mjs <email> [--overwrite]`
-- Dev seed (`app/tests/seed-dev.check.mjs`): `data/seed/` holds all data that is seeded until the live release (`data/seed/track/`: the days
-  the measures and the notes of the old app). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
+- Dev seed (`app/tests/seed-dev.check.mjs`): `data/seed/` holds all data that is seeded until the live release (`data/seed/track/`: the days,
+  the measures and the notes). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
   starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator (sign in with it) and writes its basecamp, plan, days, measures, routes, sessions and notes
   by the seed scripts above. It refuses to run unless both emulator hosts are set, so it never writes to live Firebase. The emulators keep
   no data between starts (no import or export), so each start begins from the seed.
