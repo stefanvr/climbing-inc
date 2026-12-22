@@ -1,5 +1,5 @@
 // P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46 and P47 (scenarios/plan.md): the data rules for data/maintained/plan.json. Each rule fails on its mutation; the real data passes.
-// The decisions of the Plan views live in pure functions of src/plan-logic.ts (bundled and called here, no browser): P16, P26, P33 to P36, P44, P45, P48, P50.
+// The decisions of the Plan views live in pure functions of src/plan-logic.ts (bundled and called here, no browser): P16, P23, P26, P33 to P36, P44, P45, P48, P50.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";

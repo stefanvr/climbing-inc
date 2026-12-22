@@ -11,7 +11,7 @@ structure rules only. The app bundles the real Catalog, so the signed-in views c
 and work out the expected rows from the data and the Catalog, with no literal item.
 The checks are `app/tests/plan.check.mjs` (views),
 `app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48, P50 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P23, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell

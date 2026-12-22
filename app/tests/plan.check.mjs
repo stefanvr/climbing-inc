@@ -184,7 +184,16 @@ const dayText = (days) => {
   }
   return out.join(", ");
 };
+const KIND = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
 const expectSchedule = (sc, pg) => ({
+  routine: DAYS.map((d) => {
+    const kind = sc.weekly_routine[d];
+    if (!kind || kind === "test") return [short(d), kind ? KIND[kind] : "No activity", [["", 2]]];
+    const r = sc.rhythms.find((x) => x.activity_type === kind);
+    if (!r) return [short(d), KIND[kind], [["–", 2]]];
+    const text = (w) => { const f = r.weeks.find((x) => x.week === w)?.sessions[d]?.focus; return f ? (kind === "climbing" ? f[0].toUpperCase() + f.slice(1) : f) : "–"; };
+    return [short(d), KIND[kind], r.weeks.some((x) => x.week === "B") ? [[text("A"), 1], [text("B"), 1]] : [[text("A"), 2]]];
+  }),
   quests: pg.side_quests.map((q) => [
     setOf(q.side_quest).title,
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
@@ -470,7 +479,7 @@ await check("V6", "with a dark system, Program uses the dark tokens", async () =
 });
 
 await check("P23", 'Schedule shows the heading "Schedule" and one "Weekly routine" table (Day, Activity, Week A, Week B): seven rows Mon to Sun, a spanned cell fills both week columns, no "Rhythm" heading', async () => {
-  for (const [page] of cases) {
+  for (const [page, sc, pg] of cases) {
     const p = page();
     await show(p, "#schedule");
     await waitSchedule(p);
@@ -481,6 +490,8 @@ await check("P23", 'Schedule shows the heading "Schedule" and one "Weekly routin
     if (JSON.stringify(t.head) !== JSON.stringify(["Day", "Activity", "Week A", "Week B"])) throw new Error(`head: ${t.head}`);
     if (JSON.stringify(t.rows.map((r) => r[0])) !== JSON.stringify(DAYS.map(short))) throw new Error(`days: ${JSON.stringify(t.rows)}`);
     const tr = p.locator("#app > h2", { hasText: "Weekly routine" }).locator("xpath=following-sibling::div[1]/table/tbody/tr");
+    const cellsOf = await tr.evaluateAll((rows) => rows.map((r) => [r.children[0].textContent.trim(), r.children[1].textContent.trim(), [...r.children].slice(2).map((c) => [c.textContent.trim(), Number(c.getAttribute("colspan") || 1)])]));
+    if (JSON.stringify(cellsOf) !== JSON.stringify(expectSchedule(sc, pg).routine)) throw new Error(`rows: ${JSON.stringify(cellsOf)}`);
     const widths = await tr.evaluateAll((rows) => rows.map((r) => [...r.children].reduce((n, c) => n + (c.tagName === "TD" && c !== r.children[1] ? Number(c.getAttribute("colspan") || 1) : 0), 0)));
     if (widths.some((w) => w !== 2)) throw new Error(`a row does not fill two week columns: ${widths}`);
     const spans = await tr.locator("td[colspan]").evaluateAll((tds) => tds.map((d) => d.getAttribute("colspan")));
