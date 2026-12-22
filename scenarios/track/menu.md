@@ -125,7 +125,7 @@
   `extracted_at` older than the stored one, and refuse a delete.
 - **G24** Given the records `climbers/{uid}` and `plans/{uid}`. Then they stay
   read-only for a client (`basecamp.md` B18 to B20, `plan.md` P11 to P13).
-- **G25** Given `data/catalog/gyms.json`. Then the IVY gym has `slug8a` `ivy-nl`
-  (`catalog.md`, C22 holds the rule of the field).
+- **G25** Given a gym with `slug8a`. Then the gym is linked to the gym of that slug on 8a.nu
+  (`catalog.md`, C22 holds the rule of the field). `PROVISIONAL: wording`
 - **G26** Given a signed-in climber who imports a list. Then the stored document
   holds the fields of G16 and no setter.
