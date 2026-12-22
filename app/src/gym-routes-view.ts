@@ -1,6 +1,6 @@
 // The Menu view (scenarios/track/, G2 to G15). Pure DOM functions: the lists and the Catalog gyms come in as
 // arguments, and the write goes out through `save`. Menu holds one fold so far: Gym routes.
-import { MAX_GYM_ROUTES, colourName, describeSaveError, gradeKey, isShown, parseImport, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
+import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, parseImport, routeListView, shownRoutes, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
 import type { Gym } from "./gym";
 
 type El = HTMLElement;
@@ -73,9 +73,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
   let wall: string | null = null;
   let maxGrade: string | null = null;
 
-  const shownOf = (l: GymRouteList): GymRoute[] => l.gym_routes.filter((g) => isShown(g, o.now));
   const current = (): GymRouteList | undefined => lists.find((l) => l.gym === gym);
-  const defaultKind = (l: GymRouteList): Kind => (shownOf(l).some((g) => g.kind === "rope") ? "rope" : "boulder");
 
   const empty = el("p", { class: "empty gr-empty" }, ["No gym route list yet."]);
   const pick = el("div", { class: "field gr-pick" });
@@ -108,14 +106,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
     empty.hidden = !!l;
     pick.hidden = lists.length < 2;
     if (!l) { body.replaceChildren(); return; }
-    const shown = shownOf(l);
-    const ofKind = shown.filter((g) => g.kind === kind);
-    const ropes = shown.filter((g) => g.kind === "rope").length, boulders = shown.length - ropes;
-    const walls: string[] = [];
-    for (const g of ofKind) if (g.wall && !walls.includes(g.wall)) walls.push(g.wall);
-    const grades = [...new Set(ofKind.map((g) => g.grade))].filter((g) => gradeKey(g) !== null).sort((a, b) => gradeKey(a)! - gradeKey(b)!);
-    const limit = maxGrade !== null ? gradeKey(maxGrade) : null;
-    const visible = ofKind.filter((g) => (wall === null || g.wall === wall) && (limit === null || (gradeKey(g.grade) !== null && gradeKey(g.grade)! <= limit)));
+    const { ropes, boulders, walls, grades, visible } = routeListView(l.gym_routes, o.now, kind, wall, maxGrade);
 
     const chip = (label: string, on: boolean, click: () => void): El => {
       const b = el("button", { type: "button", class: "chip", "aria-pressed": String(on) }, [label]);
@@ -147,7 +138,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
     if (lists.length < 2) { pick.replaceChildren(); return; }
     const select = el("select", { id: "gr-gym" }, lists.map((l) => el("option", { value: l.gym }, [gymName(o.gyms, l.gym)]))) as HTMLSelectElement;
     select.value = gym ?? "";
-    select.onchange = () => { gym = select.value; const l = current(); kind = l ? defaultKind(l) : "rope"; wall = null; maxGrade = null; renderBody(); };
+    select.onchange = () => { gym = select.value; const l = current(); kind = l ? defaultKind(l.gym_routes, o.now) : "rope"; wall = null; maxGrade = null; renderBody(); };
     pick.replaceChildren(el("label", { for: "gr-gym" }, ["Gym"]), select);
   }
 
@@ -171,9 +162,9 @@ function gymRoutesBody(o: MenuOptions): El[] {
     }
     lists = lists.some((l) => l.gym === r.list.gym) ? lists.map((l) => (l.gym === r.list.gym ? r.list : l)) : [...lists, r.list];
     if (gym !== r.list.gym) { gym = r.list.gym; wall = null; maxGrade = null; }
-    kind = defaultKind(r.list);
+    kind = defaultKind(r.list.gym_routes, o.now);
     text.value = "";
-    const shown = shownOf(r.list);
+    const shown = shownRoutes(r.list.gym_routes, o.now);
     const ropes = shown.filter((g) => g.kind === "rope").length;
     const hidden = r.list.gym_routes.length - shown.length;
     statusEl.textContent = `Imported ${gymName(o.gyms, r.list.gym)}: ${plural(ropes, "rope", "ropes")} and ${plural(shown.length - ropes, "boulder", "boulders")}${hidden ? ` (${hidden} hidden after their end date)` : ""}.`;
@@ -187,7 +178,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
     statusEl.scrollIntoView?.({ block: "start" });
   };
 
-  if (lists.length) { kind = defaultKind(lists[0]); }
+  if (lists.length) { kind = defaultKind(lists[0].gym_routes, o.now); }
   panel.open = lists.length === 0;
   placePanel();
   renderPick();

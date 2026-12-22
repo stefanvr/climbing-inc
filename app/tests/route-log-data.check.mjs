@@ -55,6 +55,18 @@ await test("R8", "the number of the next route is one more than the highest, as 
   eq(ids.slice().sort(R.byNumber), [`${D}-app-2`, `${D}-app-9`, `${D}-app-10`, `${D}-8aa`, `${D}-tlz`], "order");
   eq(R.readRoutes(ids.map((id) => ({ id, data: R.newRoute(form(), D, id, GYM) }))).map((r) => r.id), [`${D}-app-2`, `${D}-app-9`, `${D}-app-10`, `${D}-8aa`, `${D}-tlz`], "readRoutes");
 });
+await test("R8", "withRow puts a saved row in the order of adding and replaces the row of the same id", () => {
+  const row = (id, name = "x") => ({ ...R.readRoute(id, R.newRoute(form({ name }), D, id, GYM)) });
+  const rows = [row(`${D}-app-2`), row(`${D}-app-10`)];
+  eq(R.withRow(rows, row(`${D}-app-3`)).map((r) => r.id), [`${D}-app-2`, `${D}-app-3`, `${D}-app-10`], "a new row goes by its number, not as text");
+  const same = R.withRow(rows, row(`${D}-app-2`, "changed"));
+  eq([same.map((r) => r.id), same[0].name], [[`${D}-app-2`, `${D}-app-10`], "changed"], "the same id is replaced");
+  eq(R.withRow(rows, row(`${D}-tlz`)).map((r) => r.id), [`${D}-app-2`, `${D}-app-10`, `${D}-tlz`], "a row without a number comes after them");
+  eq(rows.length, 2, "the list that came in is not changed");
+});
+await test("R8", "a boulder clears the rope; a route keeps it (ropeOf)", () => {
+  eq([R.ropeOf({ kind: "boulder", rope: "lead" }), R.ropeOf({ kind: "route", rope: "lead" }), R.ropeOf({ kind: "route", rope: null })], [null, "lead", null], "ropeOf");
+});
 await test("R12", "a change takes only the fields that the climber changed: the gym, the id, a name with a trailing space and the hex colours stay", () => {
   const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), name: "Route A ", colour: "#008000", colour2: "#FFFFFF", wall_chip: "Wall B", wall: null, extra: { project: true, zlaggable_id: "z1" }, drills: ["d1"], tags: { x: 1 } };
   const row = R.readRoute(stored.id, stored);

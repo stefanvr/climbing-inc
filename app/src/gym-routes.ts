@@ -126,6 +126,12 @@ export function isShown(r: Pick<GymRoute, "expires_at">, today: string): boolean
   return r.expires_at === null || r.expires_at.slice(0, 10) >= today;
 }
 
+// G10: the gym routes of a list that show today.
+export const shownRoutes = (routes: GymRoute[], today: string): GymRoute[] => routes.filter((r) => isShown(r, today));
+
+// G10: the kind that shows first: rope when any shown gym route is a rope, else boulder.
+export const defaultKind = (routes: GymRoute[], today: string): Kind => (shownRoutes(routes, today).some((r) => r.kind === "rope") ? "rope" : "boulder");
+
 // G18: a sort key for a French or Font grade: 4a < 4b < 4c < 5a < 5a+; 5 < 5+ < 6A < 6A+. null when unknown.
 export function gradeKey(grade: string | null | undefined): number | null {
   const m = /^(\d)([a-cA-C]?)(\+?)$/.exec(grade ?? "");
@@ -148,4 +154,21 @@ export function colourName(hex: string): string {
     if (d < bestD) { best = p; bestD = d; }
   }
   return best[0];
+}
+
+// G10, G13, G18: what the list of one gym shows. `ropes` and `boulders` count the shown gym routes. `walls` are the walls of the
+// chosen kind in the order of their first appearance. `grades` are the known grades of the chosen kind, lowest first. `visible` are
+// the shown gym routes of the kind that match the wall (null: all walls) and stay at or below the max grade (null: any; a gym route
+// with an unknown grade does not pass a max grade).
+export interface RouteListView { ropes: number; boulders: number; walls: string[]; grades: string[]; visible: GymRoute[] }
+export function routeListView(routes: GymRoute[], today: string, kind: Kind, wall: string | null, maxGrade: string | null): RouteListView {
+  const shown = shownRoutes(routes, today);
+  const ofKind = shown.filter((g) => g.kind === kind);
+  const ropes = shown.filter((g) => g.kind === "rope").length;
+  const walls: string[] = [];
+  for (const g of ofKind) if (g.wall && !walls.includes(g.wall)) walls.push(g.wall);
+  const grades = [...new Set(ofKind.map((g) => g.grade))].filter((g) => gradeKey(g) !== null).sort((a, b) => gradeKey(a)! - gradeKey(b)!);
+  const limit = maxGrade !== null ? gradeKey(maxGrade) : null;
+  const visible = ofKind.filter((g) => (wall === null || g.wall === wall) && (limit === null || (gradeKey(g.grade) !== null && gradeKey(g.grade)! <= limit)));
+  return { ropes, boulders: shown.length - ropes, walls, grades, visible };
 }

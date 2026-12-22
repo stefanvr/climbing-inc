@@ -4,8 +4,8 @@
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Gym } from "./gym";
 import {
-  COLOURS, LETTERS, MORE_COLOURS, NO_GYM, NUMBERS, READ_FAILED, RESULTS, ROPES, applyChanges, byNumber, changesOf, describeRouteError, emptyRouteForm,
-  firstProblem, formOf, gradeOf, isStartForm, newRoute, nextNumber, readRoutes, routeProblems, sameRouteForm, type RouteFailure, type RouteDraft, type RouteForm, type RouteRow,
+  COLOURS, LETTERS, MORE_COLOURS, NO_GYM, NUMBERS, READ_FAILED, RESULTS, ROPES, applyChanges, changesOf, describeRouteError, emptyRouteForm,
+  firstProblem, formOf, gradeOf, isStartForm, newRoute, nextNumber, readRoutes, ropeOf, routeProblems, sameRouteForm, withRow, type RouteFailure, type RouteDraft, type RouteForm, type RouteRow,
   type RouteStore, type StoredRoute, readRoute,
 } from "./route-log";
 
@@ -156,7 +156,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     const after = () => { refresh(); changed(); };
     const toggle = (key: "num" | "letter" | "rope" | "result") => (v: string) => { rf[key] = rf[key] === v ? null : v; after(); };
 
-    const kindG = chipGroup("Kind", ["route", "boulder"].map((v) => ({ value: v, text: v })), (v) => rf.kind === v, (v) => { rf.kind = v; if (v === "boulder") rf.rope = null; after(); });
+    const kindG = chipGroup("Kind", ["route", "boulder"].map((v) => ({ value: v, text: v })), (v) => rf.kind === v, (v) => { rf.kind = v; rf.rope = ropeOf(rf); after(); });
     const numG = chipGroup("Grade number", NUMBERS.map((v) => ({ value: v, text: v })), (v) => rf.num === v, toggle("num"));
     const letG = chipGroup("Grade letter", LETTERS.map((v) => ({ value: v, text: v })), (v) => rf.letter === v, toggle("letter"));
     const gradeVal = el("p", { class: "gradeval num", id: "r-grade-val", "aria-live": "polite" });
@@ -249,7 +249,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     form.addEventListener("toggle", () => { addOpen.set(forDate, form.open); });
 
     function refresh(): void {
-      if (rf.kind === "boulder") rf.rope = null; // a boulder has no rope
+      rf.rope = ropeOf(rf); // a boulder has no rope
       for (const g of [kindG, numG, letG, ropeG, resG, repG]) g.sync();
       wallSync?.(); colourSync?.();
       ropeField.hidden = rf.kind === "boulder";
@@ -309,7 +309,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
         const d = o.drafts.get(forDate);
         if (d && sameRouteForm(d.form, snapshot)) o.drafts.delete(forDate); // input that the climber changed during the save stays
         const row = readRoute(rec.id, rec);
-        if (mine === shown && row) rows = [...rows.filter((r) => r.id !== row.id), row].sort((a, b) => byNumber(a.id, b.id));
+        if (mine === shown && row) rows = withRow(rows, row);
         if (mine === shown) ui?.settle(snapshot, edit, rec);
       }, (e) => {
         busyDates.delete(forDate);
