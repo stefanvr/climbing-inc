@@ -44,6 +44,10 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Warm-up assignment | A dated dose that Planning assigns to a warm-up item. It is an entry of the list `warmup_doses` (`concept/03-plan.md`, Warm-up assignment). | locked |
 | Side quest assignment | The dated doses that Planning assigns to a habit or a micro exercise of a side quest, through its activations: start, dose change and stop. | locked |
 | Drill entry | A Planning entry that plans skills and drills of the Training catalog for one week (`concept/03-plan.md`, Drill entries). | locked |
+| Progression | The state of the climber's advancement that the plan holds. There are two: the Fitness progression and the Climbing progression. Both belong to Plan, and an Evaluation sets them. | proposed |
+| Fitness progression | The current step of each side quest ladder. It belongs to Plan and an Evaluation sets it. The Today view reads it. PROVISIONAL: the wording. | proposed |
+| Climbing progression | The status of each skill. It belongs to Plan and an Evaluation sets it. PROVISIONAL: the wording. | proposed |
+| Evaluation | The coaching step between Track and Plan. The coach reads Track (measures, sessions, notes) and Analyse (the numbers from the log), then writes Plan updates: progression steps and planning changes. Chat sessions do it now; the app may edit it later. PROVISIONAL: the wording. | proposed |
 | Planning note | A dated text in Planning, such as a holiday minimum. It explains a deviation; it does not change the schedule. | locked |
 | Test entry | A Planning entry of the kind `test`: a test date, one date, with an optional text (`concept/03-plan.md`, Notes, tests and skips). | locked |
 | Skip entry | A Planning entry of the kind `skip`: a skipped test, one date, with its reason as text (`concept/03-plan.md`, Notes, tests and skips). | locked |
@@ -72,8 +76,8 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Gym route list | All gym routes of one gym, from one import. | locked |
 | Today | The Track view that shows the planned work of one date: the activity, the habits and the micro exercises. It holds the log of the date (`concept/04-track/today.md`). | locked |
 | Day record | The document of one date in the data of the climber, `climbers/{uid}/days/{date}`: the ticks and values of that day, by item (`concept/04-track/today.md`, Day record). | locked |
-| Training session | The training of one date, with its training notes. | locked |
-| Climbing session | The climbing of one date: its location, focus, intensity, additions, feel, lead confidence, symptoms and note. A date has at most one (`concept/04-track/session.md`). | locked |
+| Training session | The training of one date, with its training notes. The app shows the short view label "Training". | locked |
+| Climbing session | The climbing of one date: its location, focus, intensity, additions, feel, lead confidence, symptoms and note. A date has at most one (`concept/04-track/session.md`). The app shows the short view label "Session". | locked |
 | Logged route | One route or boulder that the climber climbed on a date, with its result. It is a record of its own, `climbers/{uid}/routes/{id}` (`concept/04-track/routes.md`). It is not a Gym route. | locked |
 | Training note | A dated text of the climber with tags (skills and drills of the training catalog), linked logged routes and drill chips. It is a record of its own, `climbers/{uid}/notes/{id}` (`concept/04-track/training.md`). A manual note has origin "app"; an automatic note comes with the import. | locked |
 | Visited gyms | The gyms of the climbing sessions and of the logged routes that the app stores for the climber. Session lists them as the group "Visited gyms" of its gym select (`concept/04-track/session.md`, `concept/04-track/routes.md`). | locked |

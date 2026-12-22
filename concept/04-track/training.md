@@ -3,7 +3,8 @@
 Training shows the training notes of one date in Track: a card for each note, and
 a form to add a manual note. A training note is a record of its own and never sits
 in the session record or in a route record. This part holds manual notes only.
-Automatic notes, the import, comment tags and skill status come later.
+Automatic notes, the import and comment tags come later. The skill status is the
+Climbing progression of Plan (`glossary.md`, Climbing progression).
 
 ## Scope
 
