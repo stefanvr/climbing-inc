@@ -44,7 +44,7 @@ the Gym list for climbing gyms.
 - Type: Warm-up, Core, Mobility, Strength or Balance.
 - How.
 - Look at, Common errors and Stop: optional for every exercise. The card
-  shows each one only when the exercise has it. `PROVISIONAL: wording`
+  shows each one only when the exercise has it. `locked`
 - Coaching note: a short text on how to run the exercise. The note shows on
   every card, under the label "Coaching note". `locked`
 - Safety note: a short text on the safety of the exercise. The note shows on
@@ -67,9 +67,8 @@ the Gym list for climbing gyms.
   stays until the climber approves the text. The work notes in the notes
   (coaching note, safety note) of a Draft exercise stay there, under Draft.
   An exercise without the tag holds no work notes. `locked`
-  `PROVISIONAL: wording` of the sentences on work notes.
 - No coach, PT or physio: the text of the Fitness catalog names no coach,
-  PT or physio. `PROVISIONAL: wording`
+  PT or physio. `locked`
 - Review status: only the property Draft and the content gaps of a warm-up
   exercise carry review status. All other catalog data carries none. The
   content gaps show on the Fitness view. `locked`

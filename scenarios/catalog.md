@@ -44,7 +44,7 @@ asks for dark) hold for all three views. The check is
   "per hand" after them when the exercise is per side. The fingerboard shows
   "Log unit: Seconds, Edge mm, Kg per hand"; one unit shows as before, such
   as "Seconds per hand". An exercise without a unit shows no unit line. A warm-up exercise also shows
-  its suggested dose. `PROVISIONAL: wording` of the optional fields.
+  its suggested dose. `locked`
 - **C13** Given Fitness. When it shows, then its section headings (the
   headings of the ladders and of the exercise filter) are small, muted and uppercase, with no rule above
   them, as in the proof of concept. The view title has no rule above it
@@ -105,10 +105,10 @@ asks for dark) hold for all three views. The check is
   `locked`
 - **C33** Given Fitness. When it shows, then it shows no tracking notes and no
   items to resolve, and the data holds neither. Work notes are allowed only in
-  an exercise with the property draft. `PROVISIONAL: wording`
+  an exercise with the property draft. `locked`
 - **C35** Given the Fitness catalog data. Then no text of it holds the word
   PT, physio or coach. The field name `coaching_note` is not text.
-  `PROVISIONAL: wording`
+  `locked`
 
 ## Data
 
@@ -123,9 +123,9 @@ asks for dark) hold for all three views. The check is
   - the Fitness catalog holds tracking notes or items to resolve, or a hero
     eyebrow;
   - a text of the Fitness catalog holds the word PT, physio or coach (C35);
-  - an exercise without the property draft holds a work note in its coaching
-    note or safety note (C33). `PROVISIONAL: how the check recognises a work
-    note: a note that holds the word "draft" or "missing source".`
+  - an exercise without the property draft holds a work note (C33). A
+    coaching note or safety note that holds the word "draft" or "missing
+    source" is a work note.
   - a skill type, level or exercise type is not in the concept;
   - a gym breaks a rule of `gyms.json` (see Gyms, C22).
 
