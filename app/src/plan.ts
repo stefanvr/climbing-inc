@@ -18,7 +18,7 @@ export interface Session { focus?: string }
 export interface RhythmWeek { id: string; week: string; sessions: Partial<Record<Weekday, Session>> }
 export interface Rhythm { id: string; activity_type: "climbing" | "fitness"; from: string; weeks: RhythmWeek[] }
 export interface ScheduleSideQuest { id: string; side_quest: string; micro_exercise_days: Weekday[] }
-export interface Cycle { retest_every_weeks: number; retest_day: Weekday; retest_replaces: string; review: string }
+export interface Cycle { test_every_weeks: number; test_day: Weekday; test_replaces: string; review: string }
 export interface Schedule {
   weekly_routine: Record<Weekday, ActivityKind | null>;
   rhythms: Rhythm[];

@@ -47,12 +47,12 @@ export function orderedStore(inner: DayStore): DayStore {
   };
 }
 
-export type ActivityKind = "climbing" | "fitness" | "retest";
+export type ActivityKind = "climbing" | "fitness" | "test";
 export const activityKey = (kind: ActivityKind): string => `activity:${kind}`;
 // An item that the climber adds has the key of its planned kind with the prefix "added:" (concept/04-track/today.md, Day record).
 export const ADDED_PREFIX = "added:";
 export const addedKey = (key: string): string => `${ADDED_PREFIX}${key}`;
-const ACTIVITY_LABEL: Record<string, string> = { climbing: "Climbing", fitness: "Fitness", retest: "Test" };
+const ACTIVITY_LABEL: Record<string, string> = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
 
 const UNITS: Unit[] = ["seconds", "reps", "kg", "mm-edge"];
 const isUnit = (u: string): u is Unit => (UNITS as string[]).includes(u);

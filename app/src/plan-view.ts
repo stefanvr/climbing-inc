@@ -153,9 +153,9 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
     })),
     el("h2", {}, ["Cycle"]),
     headless([
-      ["Every", `${c.retest_every_weeks} weeks`],
-      ["Day", cap(c.retest_day)],
-      ["Note", `Replaces ${title[c.retest_replaces]}`],
+      ["Every", `${c.test_every_weeks} weeks`],
+      ["Day", cap(c.test_day)],
+      ["Note", `Replaces ${title[c.test_replaces]}`],
       ["Review", c.review],
     ]),
   ];

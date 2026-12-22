@@ -53,7 +53,7 @@
       { "id": "schedule-b", "side_quest": "set-b", "micro_exercise_days": ["wednesday", "sunday"] },
       { "id": "schedule-a", "side_quest": "set-a", "micro_exercise_days": ["friday"] }
     ],
-    "cycle": { "retest_every_weeks": 4, "retest_day": "friday", "retest_replaces": "exercise-b", "review": "Review text A." }
+    "cycle": { "test_every_weeks": 4, "test_day": "friday", "test_replaces": "exercise-b", "review": "Review text A." }
   },
   "planning": {
     "activations": [

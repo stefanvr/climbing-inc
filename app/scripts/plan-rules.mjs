@@ -241,10 +241,10 @@ function validateSchedule(sc, program, fitness) {
   const c = sc.cycle;
   if (!c || typeof c !== "object") problems.push("cycle is required");
   else {
-    if (!Number.isInteger(c.retest_every_weeks) || c.retest_every_weeks < 1) problems.push("cycle: interval must be a whole number of weeks above zero");
-    if (!WEEKDAYS.includes(c.retest_day)) problems.push("cycle: day must be a weekday");
-    else if (routine[c.retest_day] !== "test") problems.push(`cycle: ${c.retest_day} does not hold the test in the weekly routine`);
-    if (!list(fitness?.exercises).some((e) => e.id === c.retest_replaces)) problems.push(`cycle: exercise "${c.retest_replaces}" is not in the catalog`);
+    if (!Number.isInteger(c.test_every_weeks) || c.test_every_weeks < 1) problems.push("cycle: interval must be a whole number of weeks above zero");
+    if (!WEEKDAYS.includes(c.test_day)) problems.push("cycle: day must be a weekday");
+    else if (routine[c.test_day] !== "test") problems.push(`cycle: ${c.test_day} does not hold the test in the weekly routine`);
+    if (!list(fitness?.exercises).some((e) => e.id === c.test_replaces)) problems.push(`cycle: exercise "${c.test_replaces}" is not in the catalog`);
     if (!isText(c.review)) problems.push("cycle: review is required");
   }
   return problems;
