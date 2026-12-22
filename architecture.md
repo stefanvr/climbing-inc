@@ -95,10 +95,6 @@ slice later. Each item is `open`. Lines are from the working tree at commit
    function. No check can call these without a browser.
    - `gym-routes-view.ts:78` default kind; `:112-118` wall list, grade
      order and filter.
-   - `plan-view.ts:55` `warmupDoseOn` (private); `:81` side quests in use;
-     `:103` `dayList` (private); `:170-220` in `renderPlanning`: event labels
-     (`:177-183`), date order (`:199`), week start dates (`:200`), drill group
-     (`:206`) and "this week" (`:217`).
    - `basecamp-view.ts:16` `today()` reads the clock, not passed in; `:48`
      newest-first sort; `:62-66` base-location mark in `renderSetup`.
    - `catalog-view.ts:50-53` level sort in `renderTraining`. The Fitness card

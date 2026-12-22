@@ -1,8 +1,7 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
-import type { Cycle, Dose, DrillEntry, Plan, Planning, PlanningEntry, Program, Rhythm, Schedule, Session, Strategy, TestEntry, WarmupDose, Weekday } from "./plan";
+import type { Plan, Planning, Program, Rhythm, Schedule, Session, Weekday } from "./plan";
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import { KIND_LABEL, WEEKDAYS, cap, dayLabel, doseText, mondayOf, shortDay, testLabel, weekLabel, weekdayOf } from "./plan-logic";
-
+import { KIND_LABEL, WEEKDAYS, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, planningRows, rowsOfWeek, shortDay, sideQuestsInUse, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -51,13 +50,6 @@ export function renderNoPlanning(): El {
 
 const DASH = "–";
 const SUGGESTED = " (suggested)";
-// The dose of the latest warm-up dose change of an item on or before `now`; on one date the later in data order wins.
-function warmupDoseOn(planning: Planning | undefined, item: string, now?: string): Dose | undefined {
-  if (!now) return undefined;
-  let best: WarmupDose | undefined;
-  for (const c of planning?.warmup_doses ?? []) if (c.item === item && c.date <= now && (!best || c.date >= best.date)) best = c;
-  return best?.dose;
-}
 const table = (head: string[], rows: (El | string)[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
     el("thead", {}, [el("tr", {}, head.map((h) => el("th", {}, [h])))]),
@@ -78,7 +70,7 @@ export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planni
     return suggested ? `${suggested}${SUGGESTED}` : DASH;
   };
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
-  const inUse = g.side_quests.filter((q) => q.habits.length || q.set);
+  const inUse = sideQuestsInUse(g);
   return [
     el("h2", {}, ["Test values"]),
     table(["Test value", "Side quest", "Unit"], g.test_values.map((t) => [
@@ -99,19 +91,6 @@ export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planni
   ];
 }
 
-// P26: a run of 3 or more consecutive days is a range ("Tue–Fri"); other days are a comma list ("Wed, Fri, Sun").
-function dayList(days: Weekday[]): string {
-  const idx = days.map((d) => WEEKDAYS.indexOf(d)).sort((a, b) => a - b);
-  const out: string[] = [];
-  for (let i = 0; i < idx.length;) {
-    let j = i;
-    while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
-    if (j - i >= 2) out.push(`${shortDay(WEEKDAYS[idx[i]])}–${shortDay(WEEKDAYS[idx[j]])}`);
-    else for (let k = i; k <= j; k++) out.push(shortDay(WEEKDAYS[idx[k]]));
-    i = j + 1;
-  }
-  return out.join(", ");
-}
 // A table without column heads: the first cell of each row is a row head.
 const headless = (rows: string[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
@@ -163,65 +142,28 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
 
 // P33 to P36, P48: the timeline of Planning. One card per week that has an item: a table of Day and Change in date order.
 // Planning reads the habits of Program and the titles, the units and the sides of the Catalog. `now` is the current date (YYYY-MM-DD).
-const sentence = (t: string) => (/\.$/.test(t) ? t : `${t}.`);
-// A day in the week of the card shows the weekday only; a day in another week keeps its date.
-const dayIn = (monday: string, d: string) => (mondayOf(d) === monday ? shortDay(weekdayOf(d)) : dayLabel(d));
-
 export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatalog, now: string, training: TrainingCatalog): El[] {
-  const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
-  const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
-  const warmupExercise = Object.fromEntries(program.warmup_routines.flatMap((r) => r.items.map((i) => [i.id, i.exercise])));
-  const habitExercise = Object.fromEntries(program.side_quests.flatMap((q) => q.habits.map((h) => [h.id, h.exercise])));
-  type Row = { date: string; day: (monday: string) => string; text: string; note?: boolean };
-  const rows: Row[] = [];
-  pl.activations.forEach((a) => {
-    const e = ex[a.habit ? habitExercise[a.habit] : a.exercise!];
-    const name = e.title + (a.habit ? " (habit)" : ` in ${sets[a.side_quest].title}`);
-    const text = a.change === "start" ? `Start ${name}${a.dose ? `, ${doseText(a.dose, e)}` : ""}` : a.change === "stop" ? `Stop ${name}` : `${name}: ${doseText(a.dose!, e)}`;
-    rows.push({ date: a.date, day: (m) => dayIn(m, a.date), text });
-  });
-  // A warm-up dose change is an action, so it ends with no period: "<exercise title>: <dose> (warm-up)"
-  (pl.warmup_doses ?? []).forEach((c) => {
-    const e = ex[warmupExercise[c.item]];
-    rows.push({ date: c.date, day: (m) => dayIn(m, c.date), text: `${e.title}: ${doseText(c.dose, e)} (warm-up)` });
-  });
-  const notes = pl.entries.filter((e): e is PlanningEntry => e.kind === "note");
-  const tests = pl.entries.filter((e): e is TestEntry => e.kind === "test" || e.kind === "skip");
-  const drills = pl.entries.filter((e): e is DrillEntry => e.kind === "drills");
-  notes.forEach((e) => rows.push({
-    date: e.from, day: (m) => dayIn(m, e.from), note: true,
-    text: e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text),
-  }));
-  // A test with no text shows "Test."
-  tests.forEach((e) => rows.push({ date: e.from, day: (m) => dayIn(m, e.from), text: sentence(e.text ?? "Test") }));
-  // P50: the notes of a week stand first, in date order. The other rows follow in date order; on one date the starts, changes and stops
-  // come first, then the warm-up dose changes, then the tests and skips (the order of the list above).
-  const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => (Number(!!b.r.note) - Number(!!a.r.note)) || (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
-  const mondays = [...new Set([...ordered.map((r) => mondayOf(r.date)), ...drills.map((e) => e.week)])].sort();
-  // P48: the group "Drills" of a week: the items of its drill entries in data order, entry by entry, then the texts. An entry with no items shows only its text.
-  const titleOf = Object.fromEntries([...training.skills, ...training.drills].map((x) => [x.id, x.title]));
-  const drillGroup = (m: string): El | null => {
-    const es = drills.filter((e) => e.week === m);
-    if (!es.length) return null;
-    const texts = es.filter((e) => e.text).map((e) => { const t = sentence(e.text!); return t.charAt(0).toUpperCase() + t.slice(1); });
-    const lines = es.flatMap((e) => (e.items ?? []).map((it) => el("li", {}, [`${titleOf[it.id]} (${it.id})`])));
+  const ordered = planningRows(pl, program, cat);
+  const drillList = (m: string): El | null => {
+    const g = drillGroup(pl, training, m);
+    if (!g) return null;
     return el("div", { class: "drills" }, [
       el("h4", {}, ["Drills"]),
-      ...(lines.length ? [el("ul", { class: "items" }, lines)] : []),
-      ...texts.map((t) => el("p", {}, [t])),
+      ...(g.items.length ? [el("ul", { class: "items" }, g.items.map((t) => el("li", {}, [t])))] : []),
+      ...g.texts.map((t) => el("p", {}, [t])),
     ]);
   };
-  const thisWeek = mondayOf(now);
-  return mondays.map((m) => {
+  return weekStarts(ordered, pl).map((m) => {
+    const thisWeek = isThisWeek(m, now);
     const head: (El | string)[] = [`Week of ${dayLabel(m)} (${weekLabel(m)})`];
-    if (m === thisWeek) head.push(" ", el("span", { class: "mark" }, ["this week"]));
-    const inWeek = ordered.filter((r) => mondayOf(r.date) === m);
-    const group = drillGroup(m);
-    return el("div", { class: "week ex", ...(m === thisWeek ? { "aria-current": "date" } : {}) }, [
+    if (thisWeek) head.push(" ", el("span", { class: "mark" }, ["this week"]));
+    const inWeek = rowsOfWeek(ordered, m);
+    const group = drillList(m);
+    return el("div", { class: "week ex", ...(thisWeek ? { "aria-current": "date" } : {}) }, [
       el("h3", {}, head),
       ...(inWeek.length ? [el("div", { class: "scroll" }, [el("table", {}, [
         el("thead", {}, [el("tr", {}, ["Day", "Change"].map((h) => el("th", {}, [h])))]),
-        el("tbody", {}, inWeek.map((r) => el("tr", r.note ? { class: "note" } : {}, [el("td", { class: "when" }, [r.day(m)]), el("td", {}, [r.text])]))),
+        el("tbody", {}, inWeek.map((r) => el("tr", r.note ? { class: "note" } : {}, [el("td", { class: "when" }, [r.day]), el("td", {}, [r.text])]))),
       ])])] : []),
       ...(group ? [group] : []),
     ]);

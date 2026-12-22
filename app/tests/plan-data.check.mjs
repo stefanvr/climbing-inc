@@ -1,7 +1,11 @@
 // P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46 and P47 (scenarios/plan.md): the data rules for data/maintained/plan.json. Each rule fails on its mutation; the real data passes.
+// The decisions of the Plan views live in pure functions of src/plan-logic.ts (bundled and called here, no browser): P16, P26, P33 to P36, P44, P45, P48, P50.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { validatePlan } from "../scripts/plan-rules.mjs";
 import { findHits, planNames, SPEC_FILES } from "./lib/content-names.mjs";
 
@@ -14,8 +18,9 @@ const realTraining = () => JSON.parse(readFileSync(new URL("../../data/catalog/t
 const realCatalog = () => JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
 
 let failed = 0;
+const pending = [];
 const test = (id, msg, fn) => {
-  try { fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e.message}`); }
+  try { const r = fn(); if (r?.then) { pending.push(r.then(() => console.log(`PASS ${id} ${msg}`), (e) => { failed++; console.log(`FAIL ${id} ${msg}: ${e.message}`); })); return; } console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e.message}`); }
 };
 const expectProblem = (id, mutate, word) => test(id, `fails on: ${word}`, () => {
   const d = plan();
@@ -358,5 +363,138 @@ test("P49", "the Plan specs and scenarios name no rule, focus, plan item, exerci
   if (hits.length) throw new Error(`${hits.length} hits: ${hits.join("; ")}`);
 });
 
+// The decisions of the Plan views, called on the module that the views call (architecture.md › Layers of the code).
+const { build } = await import("vite");
+const outDir = mkdtempSync(join(tmpdir(), "plan-data-"));
+await build({ configFile: false, logLevel: "silent", build: { outDir, emptyOutDir: true, minify: false, lib: { entry: APP + "src/plan-logic.ts", formats: ["es"], fileName: "p" } } });
+const L = await import(pathToFileURL(join(outDir, "p.js")).href);
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
+const fn = (name) => { if (typeof L[name] !== "function") throw new Error(`plan-logic.ts exports no ${name}`); return L[name]; };
+const fixPlan = plan();
+const FXP = fixPlan.program, FXC = catalog(), FXT = training();
+// The Planning of the view check: every kind of change, notes that end in the same and in another week, a test with no text, a skip.
+const fx = {
+  activations: [
+    { id: "a1", date: "2027-03-01", change: "start", side_quest: "set-b", exercise: "exercise-a", dose: { reps: 3 } },
+    { id: "a2", date: "2027-03-02", change: "start", side_quest: "set-e", habit: "habit-b", dose: { reps: 1, target: 30 } },
+    { id: "a3", date: "2027-03-03", change: "start", side_quest: "set-a", exercise: "exercise-b", dose: { reps: 3, edge_mm: 20, kg: 10 } },
+    { id: "a4", date: "2027-03-04", change: "dose", side_quest: "set-e", habit: "habit-b", dose: { reps: 2, target: 45 } },
+    { id: "a5", date: "2027-03-05", change: "dose", side_quest: "set-a", exercise: "exercise-b", dose: { reps: 4, kg: 12 } },
+    { id: "a6", date: "2027-03-06", change: "stop", side_quest: "set-b", exercise: "exercise-a" },
+    { id: "a7", date: "2027-03-15", change: "start", side_quest: "set-c", habit: "habit-a" },
+    { id: "a8", date: "2027-03-16", change: "start", side_quest: "set-d", exercise: "exercise-j", dose: { reps: 1 } },
+  ],
+  entries: [
+    { id: "n1", kind: "note", from: "2027-03-03", until: "2027-03-04", text: "Short note" },
+    { id: "n2", kind: "note", from: "2027-03-05", until: "2027-03-10", text: "Long note" },
+    { id: "n3", kind: "note", from: "2027-03-07", text: "Open note." },
+    { id: "e1", kind: "skip", from: "2027-03-06", text: "Weekend skip" },
+    { id: "e2", kind: "test", from: "2027-03-05" },
+  ],
+};
+const FX_WEEK1 = [
+  ["Wed", "Short note, until Thu."], ["Fri", "Long note, until Wed 10 Mar."], ["Sun", "Open note."],
+  ["Mon", "Start Exercise A in Set B, 3 reps"], ["Tue", "Start Exercise H (habit), 1 × 30 s"],
+  ["Wed", "Start Exercise B in Set A, 3 reps, 20 mm edge, 10 kg per hand"], ["Thu", "Exercise H (habit): 2 × 45 s"],
+  ["Fri", "Exercise B in Set A: 4 reps, 12 kg per hand"], ["Fri", "Test."], ["Sat", "Stop Exercise A in Set B"], ["Sat", "Weekend skip."],
+];
+const cell = (rows) => rows.map((r) => [r.day, r.text]);
+const rowsOf = (pl, monday) => L.rowsOfWeek(fn("planningRows")(pl, FXP, FXC), monday);
+
+test("P44", "warmupDoseOn: the latest warm-up dose change on or before the date; on one date the later in data order wins; none without a date or a change", () => {
+  const wd = [{ date: "2027-03-03", item: "item-a", dose: { reps: 3 } }, { date: "2027-03-15", item: "item-a", dose: { reps: 5 } }, { date: "2027-03-15", item: "item-a", dose: { reps: 1 } }];
+  const pl = { activations: [], entries: [], warmup_doses: wd };
+  const f = fn("warmupDoseOn");
+  eq([f(pl, "item-a", "2027-03-02"), f(pl, "item-a", "2027-03-03"), f(pl, "item-a", "2027-03-14"), f(pl, "item-a", "2027-03-15")], [undefined, { reps: 3 }, { reps: 3 }, { reps: 1 }], "doses by date");
+  eq([f(pl, "item-b", "2027-03-15"), f(pl, "item-a"), f(undefined, "item-a", "2027-03-15"), f({ activations: [], entries: [] }, "item-a", "2027-03-15")], [undefined, undefined, undefined, undefined], "no dose");
+});
+
+test("P16", "sideQuestsInUse: the side quests with a habit or a set, in Program order", () => {
+  const program = { side_quests: [{ id: "q1", habits: [] }, { id: "q2", habits: [], set: "s" }, { id: "q3", habits: [{ id: "h", exercise: "e" }] }, { id: "q4", habits: [{ id: "h2", exercise: "e" }], set: "s2" }] };
+  eq(fn("sideQuestsInUse")(program).map((q) => q.id), ["q2", "q3", "q4"], "in use");
+  eq(fn("sideQuestsInUse")({ side_quests: [{ id: "q1", habits: [] }] }), [], "none in use");
+});
+
+test("P26", "dayList: a run of 3 or more consecutive days is a range, other days are a comma list", () => {
+  const f = fn("dayList");
+  eq([f(["monday", "tuesday", "wednesday", "friday"]), f(["friday", "thursday", "wednesday", "tuesday"]), f(["wednesday", "friday", "sunday"]), f(["monday", "tuesday"]), f(["saturday", "sunday", "monday"]), f([])],
+    ["Mon–Wed, Fri", "Tue–Fri", "Wed, Fri, Sun", "Mon, Tue", "Mon, Sat, Sun", ""], "day lists");
+});
+
+test("P35", "planningRows: the lines for a start, a dose change, a stop, a note, a test with no text and a skip, with the doses (P36)", () => {
+  eq(cell(rowsOf(fx, "2027-03-01")), FX_WEEK1, "week 1");
+  eq(cell(rowsOf(fx, "2027-03-15")), [["Mon", "Start Exercise G (habit)"], ["Tue", "Start Exercise J in Set D, 1 rep"]], "week 3");
+  eq(cell(rowsOf({ activations: [{ id: "x", date: "2027-03-01", change: "start", side_quest: "set-a", exercise: "exercise-b", dose: { reps: 2, edge_mm: 15 } }], entries: [] }, "2027-03-01")), [["Mon", "Start Exercise B in Set A, 2 reps, 15 mm edge"]], "edge only");
+  const rows = rowsOf(fx, "2027-03-01");
+  const acts = rows.filter((r) => !r.note && !/\.$/.test(r.text));
+  eq(acts.length, 6, "action lines with no final period");
+  eq(rows.filter((r) => /note|skip|test/i.test(r.text)).every((r) => r.text.endsWith(".")), true, "a sentence line ends with a period");
+});
+
+test("P36", "planningRows: a start without a dose shows no dose", () => {
+  const r = fn("planningRows")(fx, FXP, FXC).find((x) => x.date === "2027-03-15");
+  eq(r.text, "Start Exercise G (habit)", "no dose");
+});
+
+test("P50", "planningRows: the notes of a week stand first, in date order; the other rows follow in date order; only the notes are marked", () => {
+  const rows = rowsOf(fx, "2027-03-01");
+  eq(rows.map((r) => r.note), [true, true, true, false, false, false, false, false, false, false, false], "note marks");
+  eq(rows.slice(0, 3).map((r) => r.date), ["2027-03-03", "2027-03-05", "2027-03-07"], "notes in date order");
+  eq(rowsOf(fx, "2027-03-15").some((r) => r.note), false, "no note in the other week");
+});
+
+test("P45", "planningRows: a warm-up dose change shows as \"<title>: <dose> (warm-up)\" after the activations of its date", () => {
+  const wd = [{ date: "2027-03-03", item: "item-a", dose: { reps: 3 } }, { date: "2027-03-15", item: "item-a", dose: { reps: 5 } }, { date: "2027-03-15", item: "item-a", dose: { reps: 1 } }];
+  const pl = { activations: fx.activations, entries: fx.entries, warmup_doses: wd };
+  const program = { ...FXP, warmup_routines: [{ id: "w", title: "Warm-up", items: [{ id: "item-b", exercise: "warm-up-b" }, { id: "item-a", exercise: "warm-up-a" }] }] };
+  const rows = L.rowsOfWeek(fn("planningRows")(pl, program, FXC), "2027-03-01");
+  const i = rows.findIndex((r) => r.text === "Warm-up A: 3 reps (warm-up)");
+  eq([rows[i].day, rows[i - 1].text, rows[0].text], ["Wed", FX_WEEK1[5][1], "Short note, until Thu."], "position");
+  eq(L.rowsOfWeek(fn("planningRows")(pl, program, FXC), "2027-03-15").map((r) => r.text).filter((t) => t.includes("(warm-up)")), ["Warm-up A: 5 reps (warm-up)", "Warm-up A: 1 rep (warm-up)"], "second week");
+  eq(fn("weekStarts")(fn("planningRows")({ activations: [], entries: [], warmup_doses: [wd[0]] }, program, FXC), { activations: [], entries: [] }), ["2027-03-01"], "a warm-up dose change makes a card");
+});
+
+test("P33", "weekStarts: one Monday per week with a row or a drill entry, in date order; a week without either has none", () => {
+  const rows = fn("planningRows")(fx, FXP, FXC);
+  eq(fn("weekStarts")(rows, fx), ["2027-03-01", "2027-03-15"], "weeks");
+  const withDrill = { ...fx, entries: [...fx.entries, { id: "d", kind: "drills", week: "2027-03-08", text: "x" }, { id: "d0", kind: "drills", week: "2027-02-01", text: "y" }] };
+  eq(fn("weekStarts")(rows, withDrill), ["2027-02-01", "2027-03-01", "2027-03-08", "2027-03-15"], "weeks with drills");
+});
+
+test("P33", "the fixture plan: the weeks, the rows of each week and the drills match the expected cards", async () => {
+  const { EXPECTED } = await import("./fixtures/plan/planning-rows.mjs");
+  const pl = fixPlan.planning;
+  const rows = fn("planningRows")(pl, FXP, FXC);
+  const got = fn("weekStarts")(rows, pl).map((m) => {
+    const g = fn("drillGroup")(pl, FXT, m);
+    return [`Week of ${L.dayLabel(m)} (${L.weekLabel(m)})`, cell(L.rowsOfWeek(rows, m)), g ? [...g.items, ...g.texts] : []];
+  });
+  eq(got, EXPECTED, "cards");
+});
+
+test("P34", "isThisWeek: true for the Monday of the week of the date only", () => {
+  const f = fn("isThisWeek");
+  const on = (now) => ["2027-03-01", "2027-03-08", "2027-03-15"].map((m) => f(m, now));
+  eq([on("2027-03-03"), on("2027-03-07"), on("2027-03-08"), on("2027-03-10"), on("2027-03-15"), on("2027-04-05")],
+    [[true, false, false], [true, false, false], [false, true, false], [false, true, false], [false, false, true], [false, false, false]], "this week");
+});
+
+test("P48", "drillGroup: the items of the drill entries of a week in data order with their ids, then the texts with a capital and a period; null without an entry", () => {
+  const pl = { activations: [], entries: [
+    { id: "d2", kind: "drills", week: "2027-03-01", items: [{ id: "TEST-101" }, { id: "TEST-102" }], text: "later entry" },
+    { id: "d1", kind: "drills", week: "2027-03-01", items: [{ id: "TEST-001" }], text: "First entry." },
+    { id: "d3", kind: "drills", week: "2027-03-08", items: [{ id: "TEST-001" }, { id: "TEST-101" }] },
+    { id: "d5", kind: "drills", week: "2027-03-08", items: [], text: "text only entry" },
+    { id: "d6", kind: "drills", week: "2027-03-15", text: "Week with no items list" },
+    { id: "d4", kind: "drills", week: "2027-03-01", items: [{ id: "TEST-002" }] },
+  ] };
+  const f = fn("drillGroup");
+  eq(f(pl, FXT, "2027-03-01"), { items: ["Drill A (TEST-101)", "Drill B (TEST-102)", "Skill A (TEST-001)", "Skill B (TEST-002)"], texts: ["Later entry.", "First entry."] }, "week 1");
+  eq(f(pl, FXT, "2027-03-08"), { items: ["Skill A (TEST-001)", "Drill A (TEST-101)"], texts: ["Text only entry."] }, "week 2");
+  eq(f(pl, FXT, "2027-03-15"), { items: [], texts: ["Week with no items list."] }, "week 3");
+  eq(f(pl, FXT, "2027-03-22"), null, "no entry");
+});
+
+await Promise.all(pending);
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);
