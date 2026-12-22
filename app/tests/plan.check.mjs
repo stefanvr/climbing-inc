@@ -1,4 +1,4 @@
-// Drives P1 to P6, P15 to P19, P23 to P25, P27 to P29, P33 to P38 (scenarios/plan.md; the rules P26, P35, P36, P45, P48 and P50 are proven in plan-data.check.mjs) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
+// Drives P1 to P6, P15 to P19, P23, P25, P27 to P29, P33 to P38 (scenarios/plan.md; the rules P26, P35, P36, P45, P48 and P50 are proven in plan-data.check.mjs) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // The seed script writes the real record (P6); a fixture record covers a quarter with two goals (P2 to P4).
 // P1 (architecture.md): the app bundles the real Catalog, so the seeded records name real Catalog items. The checks name none:
@@ -172,7 +172,6 @@ const waitSchedule = (p) => p.locator("#app table").first().waitFor(T);
 // What Schedule must show, worked out here from the data, Program and the Catalog (not from the view code).
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const short = (d) => d[0].toUpperCase() + d.slice(1, 3);
-const KIND = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
 const dayText = (days) => {
   const idx = days.map((d) => DAYS.indexOf(d)).sort((a, b) => a - b);
   const out = [];
@@ -185,13 +184,16 @@ const dayText = (days) => {
   }
   return out.join(", ");
 };
+const KIND = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
 const expectSchedule = (sc, pg) => ({
-  routine: DAYS.map((d) => [short(d), sc.weekly_routine[d] ? KIND[sc.weekly_routine[d]] : "No activity"]),
-  rhythm: Object.fromEntries(sc.rhythms.map((r) => [r.activity_type, r.weeks.flatMap((w) => Object.keys(w.sessions).sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b)).map((d, i) => {
-    const x = w.sessions[d];
-    const text = r.activity_type === "climbing" ? x.focus[0].toUpperCase() + x.focus.slice(1) : x.focus;
-    return [...(i === 0 ? [`Week ${w.week}`] : []), short(d), text];
-  }))])),
+  routine: DAYS.map((d) => {
+    const kind = sc.weekly_routine[d];
+    if (!kind || kind === "test") return [short(d), kind ? KIND[kind] : "No activity", [["", 2]]];
+    const r = sc.rhythms.find((x) => x.activity_type === kind);
+    if (!r) return [short(d), KIND[kind], [["–", 2]]];
+    const text = (w) => { const f = r.weeks.find((x) => x.week === w)?.sessions[d]?.focus; return f ? (kind === "climbing" ? f[0].toUpperCase() + f.slice(1) : f) : "–"; };
+    return [short(d), KIND[kind], r.weeks.some((x) => x.week === "B") ? [[text("A"), 1], [text("B"), 1]] : [[text("A"), 2]]];
+  }),
   quests: pg.side_quests.map((q) => [
     setOf(q.side_quest).title,
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
@@ -476,44 +478,28 @@ await check("V6", "with a dark system, Program uses the dark tokens", async () =
   await c.close();
 });
 
-await check("P23", 'Schedule shows the heading "Schedule" and the "Weekly routine" table (Day, Activity): Mon to Sun with the activity kind or "No activity"', async () => {
+await check("P23", 'Schedule shows the heading "Schedule" and one "Weekly routine" table (Day, Activity, Week A, Week B): seven rows Mon to Sun, a spanned cell fills both week columns, no "Rhythm" heading', async () => {
   for (const [page, sc, pg] of cases) {
     const p = page();
     await show(p, "#schedule");
     await waitSchedule(p);
     await p.getByRole("heading", { name: "Schedule", level: 1 }).waitFor(T);
+    const heads = await p.locator("#app > h2, #app > h3").allTextContents();
+    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
     const t = await tableAfter(p, "Weekly routine");
-    if (JSON.stringify(t.head) !== JSON.stringify(["Day", "Activity"])) throw new Error(`head: ${t.head}`);
-    if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).routine)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
-    if (await p.locator("#app > div.scroll > table").count() < 4) throw new Error("tables not in the scroll box");
+    if (JSON.stringify(t.head) !== JSON.stringify(["Day", "Activity", "Week A", "Week B"])) throw new Error(`head: ${t.head}`);
+    if (JSON.stringify(t.rows.map((r) => r[0])) !== JSON.stringify(DAYS.map(short))) throw new Error(`days: ${JSON.stringify(t.rows)}`);
+    const tr = p.locator("#app > h2", { hasText: "Weekly routine" }).locator("xpath=following-sibling::div[1]/table/tbody/tr");
+    const cellsOf = await tr.evaluateAll((rows) => rows.map((r) => [r.children[0].textContent.trim(), r.children[1].textContent.trim(), [...r.children].slice(2).map((c) => [c.textContent.trim(), Number(c.getAttribute("colspan") || 1)])]));
+    if (JSON.stringify(cellsOf) !== JSON.stringify(expectSchedule(sc, pg).routine)) throw new Error(`rows: ${JSON.stringify(cellsOf)}`);
+    const widths = await tr.evaluateAll((rows) => rows.map((r) => [...r.children].reduce((n, c) => n + (c.tagName === "TD" && c !== r.children[1] ? Number(c.getAttribute("colspan") || 1) : 0), 0)));
+    if (widths.some((w) => w !== 2)) throw new Error(`a row does not fill two week columns: ${widths}`);
+    const spans = await tr.locator("td[colspan]").evaluateAll((tds) => tds.map((d) => d.getAttribute("colspan")));
+    if (!spans.length || spans.some((x) => x !== "2")) throw new Error(`colspan: ${spans}`);
+    if (await p.locator("#app > div.scroll > table").count() < 3) throw new Error("tables not in the scroll box");
   }
   const t = await tableAfter(realUser.page, "Weekly routine");
-  if (/Recovery|rope/i.test(t.rows.flat().join(" "))) throw new Error("a rope or a title shows");
-});
-
-await check("P24", "Rhythm: two tables, Climbing (Week, Day, Focus) and Fitness (Week, Day, Focus), one row per session, the week label on the first row of each week", async () => {
-  const sub = (p, name) => p.locator("#app > h3", { hasText: name }).locator("xpath=following-sibling::div[1]/table");
-  for (const [page, sc, pg] of cases) {
-    const p = page();
-    await show(p, "#schedule");
-    await waitSchedule(p);
-    const heads = await p.locator("#app > h2, #app > h3").allTextContents();
-    if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Climbing", "Fitness", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
-    for (const [name, type, last] of [["Climbing", "climbing", "Focus"], ["Fitness", "fitness", "Focus"]]) {
-      const t = sub(p, name);
-      const head = await t.locator("thead th").allTextContents();
-      if (JSON.stringify(head) !== JSON.stringify(["Week", "Day", last])) throw new Error(`${name} head: ${head}`);
-      const rows = await t.locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent.trim())));
-      const want = expectSchedule(sc, pg).rhythm[type];
-      if (JSON.stringify(rows) !== JSON.stringify(want)) throw new Error(`${name} rows: ${JSON.stringify(rows)}`);
-      const spans = await t.locator("tbody tr th[rowspan]").evaluateAll((ths) => ths.map((h) => h.getAttribute("rowspan")));
-      const rh = sc.rhythms.find((r) => r.activity_type === type);
-      if (JSON.stringify(spans) !== JSON.stringify(rh.weeks.map((w) => String(Object.keys(w.sessions).length)))) throw new Error(`${name} rowspans: ${spans}`);
-    }
-  }
-  const rowsOf = async (name) => sub(realUser.page, name).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent.trim())));
-  const c = await rowsOf("Climbing");
-  if (/lead|bouldering|easy|hard|moderate/i.test(c.flat().join(" "))) throw new Error("an addition or an intensity shows");
+  if (/rope|lead|bouldering|easy|hard|moderate|reps/i.test(t.rows.flat().join(" "))) throw new Error("a rope, an addition, an intensity or a dose shows");
 });
 
 await check("P25", "Side quests: one row per side quest of Program in Program order, habits by exercise title, days, dashes, no dose", async () => {
@@ -552,12 +538,12 @@ await check("P28", 'a signed-in user without a record, or with a record without 
   await noSchedule.context.close();
 });
 
-await check("P29", "Schedule shows the seeded record read-only: four headings in order, no control that changes it", async () => {
+await check("P29", "Schedule shows the seeded record read-only: three headings in order, no control that changes it", async () => {
   const p = realUser.page;
   await show(p, "#schedule");
   await waitSchedule(p);
   const heads = await p.locator("#app > h2").allTextContents();
-  if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Rhythm", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
+  if (JSON.stringify(heads) !== JSON.stringify(["Weekly routine", "Side quests", "Cycle test"])) throw new Error(`headings: ${JSON.stringify(heads)}`);
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable]").count()) throw new Error("a control on Schedule");
 });
 

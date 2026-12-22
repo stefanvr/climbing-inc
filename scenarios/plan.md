@@ -11,7 +11,7 @@ structure rules only. The app bundles the real Catalog, so the signed-in views c
 and work out the expected rows from the data and the Catalog, with no literal item.
 The checks are `app/tests/plan.check.mjs` (views),
 `app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48, P50 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P23, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
@@ -97,23 +97,21 @@ Schedule says when (`concept/03-plan.md` › Schedule). It reads Program (the
 side quests and their habits) and the Catalog (titles). The data of Schedule
 is the field `schedule` of the plan record. Each table shows no dose.
 
-- **P23** Given the weekly routine. When Schedule shows, then the view has the
-  heading "Schedule" and the sub-heading "Weekly routine" with a table. It has
-  one row per weekday, Monday to Sunday, with the short day (Mon to Sun) and
-  the activity kind: "Climbing", "Fitness" or "Test", or "No activity" for a
-  weekday without activity. The row shows no rope, no title and no dose. The
-  columns are Day and Activity.
-- **P24** Given the rhythms. When Schedule shows, then the sub-heading
-  "Rhythm" has two tables, each under its own small heading: "Climbing" and
-  "Fitness", in that order. The Climbing table has the columns Week, Day and
-  Focus. It has one row per session, week A first, then week B, each week in
-  weekday order. The Week cell shows "Week A" or "Week B" on the first row of
-  that week and spans the rows of the week. The Day cell shows the short day.
-  The Focus cell of the Climbing table shows the focus with a capital letter:
-  Endurance, Technique, Projecting or Strength. The Fitness table has the
-  columns Week, Day and Focus, with the same rows rule; its Focus cell shows
-  the focus as it is, such as "Focus A" on Wed and "Focus B" on Sun, in
-  week A. The tables show no addition, no intensity and no dose. `locked`
+- **P23** Given the weekly routine and the rhythms. When Schedule shows, then
+  the view has the heading "Schedule" and the sub-heading "Weekly routine"
+  with one table. The columns are Day, Activity, Week A and Week B. The table
+  has one row per weekday, Monday to Sunday, with the short day (Mon to Sun).
+  The Activity cell shows the activity kind: "Climbing", "Fitness" or "Test",
+  or "No activity" for a weekday without activity. The Week A and Week B
+  cells show the focus of the session on that weekday in that week, without
+  the activity. A climbing focus shows with a capital letter; a fitness focus
+  shows as it is. When the rhythm of the activity has week A only, one cell
+  spans Week A and Week B and shows the focus. A weekday without a session in
+  that week shows "–". When the routine marks a weekday with an activity type
+  that has no rhythm, one cell across both week columns shows "–". For a
+  weekday that the routine marks as test, or that has no activity, one empty
+  cell spans Week A and Week B. The table shows no rope, no title, no
+  addition, no intensity and no dose. `locked`
 - **P25** Given the side quests of Program and the days of Schedule. When
   Schedule shows, then the sub-heading "Side quests" has a table with the
   columns Side quest, Habits and Micro exercise days. It has one row per side
@@ -372,6 +370,7 @@ P33 to P38 also run on a fixture page without sign-in
 
 ## Retired
 
-The check of P32 pinned the exact text of two Strategy rules of the real data, which P1 forbids. No id is used again.
+The check of P32 pinned the exact text of two Strategy rules of the real data, which P1 forbids. The combined Weekly routine table of P23 replaces the Rhythm tables of P24. No id is used again.
 
+- **P24**. `retired`
 - **P32**. `retired`

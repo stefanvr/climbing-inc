@@ -1,7 +1,7 @@
 // Logic that the Plan views and Track share: dates and weeks, the dose text and the active state of an item.
 // Plan reads no Track. Track (today.ts) reads this file.
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import type { ActivityKind, Activation, Dose, DrillEntry, Planning, PlanningEntry, Program, ProgramSideQuest, TestEntry, WarmupDose, Weekday } from "./plan";
+import type { ActivityKind, Activation, Dose, DrillEntry, Planning, PlanningEntry, Program, ProgramSideQuest, Schedule, TestEntry, WarmupDose, Weekday } from "./plan";
 
 export const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -88,6 +88,27 @@ export function dayList(days: Weekday[]): string {
     i = j + 1;
   }
   return out.join(", ");
+}
+
+// P23: the rows of the weekly routine table. Each row has the short day, the activity and one or two week cells.
+// A cell with `span` 2 fills the columns Week A and Week B.
+export interface RoutineCell { text: string; span: 1 | 2 }
+export interface RoutineRow { day: string; activity: string; cells: RoutineCell[] }
+export function routineRows(sc: Schedule): RoutineRow[] {
+  return WEEKDAYS.map((d) => {
+    const kind = sc.weekly_routine[d];
+    const day = shortDay(d);
+    if (!kind || kind === "test") return { day, activity: kind ? KIND_LABEL[kind] : "No activity", cells: [{ text: "", span: 2 }] };
+    const activity = KIND_LABEL[kind];
+    const rhythm = sc.rhythms.find((r) => r.activity_type === kind);
+    if (!rhythm) return { day, activity, cells: [{ text: "–", span: 2 }] };
+    const text = (week: string) => {
+      const focus = rhythm.weeks.find((w) => w.week === week)?.sessions[d]?.focus;
+      return focus ? (kind === "climbing" ? cap(focus) : focus) : "–";
+    };
+    const hasB = rhythm.weeks.some((w) => w.week === "B");
+    return { day, activity, cells: hasB ? [{ text: text("A"), span: 1 }, { text: text("B"), span: 1 }] : [{ text: text("A"), span: 2 }] };
+  });
 }
 
 const sentence = (t: string) => (/\.$/.test(t) ? t : `${t}.`);

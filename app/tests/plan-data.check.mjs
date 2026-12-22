@@ -1,5 +1,5 @@
 // P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46 and P47 (scenarios/plan.md): the data rules for data/maintained/plan.json. Each rule fails on its mutation; the real data passes.
-// The decisions of the Plan views live in pure functions of src/plan-logic.ts (bundled and called here, no browser): P16, P26, P33 to P36, P44, P45, P48, P50.
+// The decisions of the Plan views live in pure functions of src/plan-logic.ts (bundled and called here, no browser): P16, P23, P26, P33 to P36, P44, P45, P48, P50.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -492,6 +492,28 @@ test("P48", "drillGroup: the items of the drill entries of a week in data order 
   eq(f(pl, FXT, "2027-03-08"), { items: ["Skill A (TEST-001)", "Drill A (TEST-101)"], texts: ["Text only entry."] }, "week 2");
   eq(f(pl, FXT, "2027-03-15"), { items: [], texts: ["Week with no items list."] }, "week 3");
   eq(f(pl, FXT, "2027-03-22"), null, "no entry");
+});
+
+test("P23", "routineRows: the day, the activity and the week cells of each weekday: the focus of week A and week B, one spanned cell for week A only, an empty spanned cell for a test day or no activity, a dash for no session and for no rhythm", () => {
+  const routine = { monday: null, tuesday: "climbing", wednesday: "fitness", thursday: "climbing", friday: "test", saturday: "fitness", sunday: "climbing" };
+  const rhythms = [
+    { id: "c", activity_type: "climbing", from: "2031-01-06", weeks: [
+      { id: "wa", week: "A", sessions: { tuesday: { focus: "alpha" }, thursday: { focus: "beta" } } },
+      { id: "wb", week: "B", sessions: { tuesday: { focus: "gamma" } } }] },
+    { id: "f", activity_type: "fitness", from: "2031-01-06", weeks: [{ id: "wa", week: "A", sessions: { wednesday: { focus: "Focus X" } } }] }];
+  const sched = { weekly_routine: routine, rhythms, side_quests: [], cycle: {} };
+  const show = (sc) => fn("routineRows")(sc).map((r) => [r.day, r.activity, r.cells.map((c) => `${c.text}|${c.span}`)]);
+  eq(show(sched), [
+    ["Mon", "No activity", ["|2"]],
+    ["Tue", "Climbing", ["Alpha|1", "Gamma|1"]],
+    ["Wed", "Fitness", ["Focus X|2"]],
+    ["Thu", "Climbing", ["Beta|1", "–|1"]],
+    ["Fri", "Test", ["|2"]],
+    ["Sat", "Fitness", ["–|2"]],
+    ["Sun", "Climbing", ["–|1", "–|1"]],
+  ], "rows");
+  const noRhythm = show({ ...sched, rhythms: rhythms.slice(1) });
+  eq([noRhythm[1], noRhythm[2]], [["Tue", "Climbing", ["–|2"]], ["Wed", "Fitness", ["Focus X|2"]]], "activity type without a rhythm");
 });
 
 await Promise.all(pending);
