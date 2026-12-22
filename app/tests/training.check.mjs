@@ -13,6 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { realTraining } from "./lib/real-training.mjs";
 
 const PORT = previewPort(4177);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -31,7 +32,8 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 const DAY = "2026-12-17";
-const GYM = "nl-ivy-climbing-sittard";
+const GYM = "nl-gym-a-city-a"; // a route record of the fixture gym A: the check names no real gym
+const { skill: SKILL, drill: DRILL } = realTraining(); // the first skill and the first drill of the real Catalog (the app bundles it)
 
 const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
@@ -63,7 +65,7 @@ const stored = async (id) => { const s = await noteDoc(id).get(); return s.exist
 const allNotes = async () => (await adminDb.collection(`climbers/${uid}/notes`).get()).docs.map((d) => d.id).sort();
 const seedRoute = (date, n, over = {}) => routeDoc(`${date}-app-${n}`).set({
   id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a", rope: "top_rope", result: "redpoint", repeat: false, tries: 1, name: null, wall: null,
-  colour: null, colour2: null, comment: null, gym: "IVY Climbing", gym_slug: GYM, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null,
+  colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null,
   colour2_chip: null, drills: [], tags: {}, ...over,
 });
 let loads = 0;
@@ -90,7 +92,7 @@ const shot = async (name) => {
   await p.emulateMedia({ colorScheme: "light" });
 };
 
-await seedRoute(DAY, 1, { grade: "6a+", name: "Series A" });
+await seedRoute(DAY, 1, { grade: "6a+", name: "Route A" });
 await seedRoute(DAY, 2, { grade: "5c", result: "attempt" });
 await check("N1", "Training shows the heading, the empty line and the form on the signed-in page", async () => {
   await open(p);
@@ -100,20 +102,20 @@ await check("N1", "Training shows the heading, the empty line and the form on th
   await shot("empty");
 });
 await check("N19", "Add stores the record of training.md; it is still there after a reload; the session and the routes are not touched", async () => {
-  await chip(form, "Skills", "Silent feet").click();
-  await chip(form, "Drills", "Eyes-on-feet warm-up").click();
+  await chip(form, "Skills", SKILL.title).click();
+  await chip(form, "Drills", DRILL.title).click();
   await form.locator('input[type="checkbox"]').first().check();
   await chip(form, "Drill chip", "Ex").click();
-  await p.locator("#n-text").fill(" Heel hook ");
+  await p.locator("#n-text").fill(" Note text A ");
   await p.locator("#n-add").click();
   await p.getByText("Added.", { exact: true }).waitFor(T);
   const r = await stored(`${DAY}-app-1`);
   const created = r.created; delete r.created;
-  eq(r, { id: `${DAY}-app-1`, date: DAY, text: "Heel hook", tags: ["FOOT-001", "DRILL-004"], routes: [`${DAY}-app-1`], skill: null, origin: "app", chips: ["ex"] }, "record");
+  eq(r, { id: `${DAY}-app-1`, date: DAY, text: "Note text A", tags: [SKILL.id, DRILL.id], routes: [`${DAY}-app-1`], skill: null, origin: "app", chips: ["ex"] }, "record");
   eq(new Date(created).toISOString(), created, "created is an ISO time");
   eq((await adminDb.collection(`climbers/${uid}/sessions`).get()).size, 0, "no session stored");
   await open(p);
-  eq(await card(`${DAY}-app-1`).locator(".ntext").innerText(), "Heel hook", "after a reload");
+  eq(await card(`${DAY}-app-1`).locator(".ntext").innerText(), "Note text A", "after a reload");
   eq(await card(`${DAY}-app-1`).getAttribute("data-state"), "collapsed", "collapsed");
   eq(await card(`${DAY}-app-1`).locator(".nroutes .rtitle").innerText(), "6a+ top-rope", "the route line");
 });
@@ -124,13 +126,13 @@ await check("N19", "a second note, a change and a delete store what they show; a
   await p.getByText("Added.", { exact: true }).waitFor(T);
   eq((await stored(`${DAY}-app-2`)).chips, ["warmup"], "second note");
   await card(`${DAY}-app-1`).locator(".nedit").click();
-  await card(`${DAY}-app-1`).locator("textarea").fill("Heel hook, better");
-  await chip(card(`${DAY}-app-1`), "Skills", "Silent feet").click();
+  await card(`${DAY}-app-1`).locator("textarea").fill("Note text B");
+  await chip(card(`${DAY}-app-1`), "Skills", SKILL.title).click();
   if (SHOTS) await shot("cards");
   await card(`${DAY}-app-1`).locator(".nsave").click();
   await p.waitForFunction(() => document.querySelector('#n-list article[data-state="open"]') === null, null, T);
   const r = await stored(`${DAY}-app-1`);
-  eq([r.text, r.tags, r.routes, r.chips, r.origin], ["Heel hook, better", ["DRILL-004"], [`${DAY}-app-1`], ["ex"], "app"], "changed");
+  eq([r.text, r.tags, r.routes, r.chips, r.origin], ["Note text B", [DRILL.id], [`${DAY}-app-1`], ["ex"], "app"], "changed");
   await card(`${DAY}-app-2`).locator(".nedit").click();
   await card(`${DAY}-app-2`).locator(".ndel").click();
   await p.waitForFunction(() => document.querySelectorAll("#n-list article").length === 1, null, T);
@@ -186,7 +188,7 @@ await check("N19", "an offline delete of a route keeps the route and the notes a
   eq([(await routeDoc(`${DAY}-app-7`).get()).exists, (await stored(`${DAY}-app-6`))?.routes], [true, [`${DAY}-app-7`]], "the route and the note stay");
 });
 await check("N18", "an earlier date shows its own notes; at 320 px nothing scrolls sideways", async () => {
-  await noteDoc("2026-12-15-app-1").set({ id: "2026-12-15-app-1", date: "2026-12-15", text: "Earlier", tags: ["FOOT-001"], routes: [], created: "2026-12-15T10:00:00.000Z", skill: null, origin: "app", chips: ["warmup"] });
+  await noteDoc("2026-12-15-app-1").set({ id: "2026-12-15-app-1", date: "2026-12-15", text: "Earlier", tags: [SKILL.id], routes: [], created: "2026-12-15T10:00:00.000Z", skill: null, origin: "app", chips: ["warmup"] });
   await open(p, "training-log", "2026-12-15");
   eq(await p.locator("#n-list .ntext").allInnerTexts(), ["Earlier"], "the notes of that date only");
   await p.setViewportSize({ width: 320, height: 740 });

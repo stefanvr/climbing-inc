@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { trackTraining } from "./lib/track-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 let failed = 0;
@@ -18,7 +19,8 @@ const { build } = await import("vite");
 const out = mkdtempSync(join(tmpdir(), "training-data-"));
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "n"), emptyOutDir: true, minify: false, lib: { entry: SRC + "training-notes.ts", formats: ["es"], fileName: "n" } } });
 const N = await import(pathToFileURL(join(out, "n", "n.js")).href);
-const catalog = JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
+const catalog = trackTraining();
+const MANY = Array.from({ length: 16 }, (_, i) => `TEST-9${String(i).padStart(2, "0")}`); // 16 tags of the same shape
 const ORDER = [...catalog.skills, ...catalog.drills].map((x) => x.id);
 
 const errors = [];
@@ -27,18 +29,18 @@ const quiet = (fn) => { errors.length = 0; const r = fn(); return [r, errors.sli
 const D = "2026-12-22";
 const R1 = `${D}-app-1`, R2 = `${D}-app-2`, R3 = `${D}-app-3`;
 const CREATED = "2026-12-22T18:30:12.345Z";
-const form = (over = {}) => ({ ...N.emptyNoteForm(), tags: ["DRILL-004", "FOOT-001"], routes: [R1], chip: "ex", text: " Heel hook ", ...over });
+const form = (over = {}) => ({ ...N.emptyNoteForm(), tags: ["TEST-104", "TEST-001"], routes: [R1], chip: "ex", text: " Note text A ", ...over });
 const stored = (over = {}) => ({ ...N.newNote(form(), D, `${D}-app-1`, CREATED, [R1, R2], ORDER), ...over });
 
 await test("N1", "the form starts with no tag, no route, no chip and no text; the catalog order sorts the tags, skills first", () => {
   eq(N.emptyNoteForm(), { tags: [], routes: [], chip: null, text: "", editing: null }, "start");
   eq(N.isStartForm(N.emptyNoteForm()), true, "start form");
   eq(N.isStartForm(form()), false, "input");
-  eq(N.sortTags(["DRILL-004", "MOV-003", "FOOT-001", "X-1", "DRILL-001"], ORDER), ["FOOT-001", "MOV-003", "DRILL-001", "DRILL-004", "X-1"], "skills, drills, unknown last");
+  eq(N.sortTags(["TEST-104", "TEST-003", "TEST-001", "X-1", "TEST-101"], ORDER), ["TEST-001", "TEST-003", "TEST-101", "TEST-104", "X-1"], "skills, drills, unknown last");
 });
 await test("N3", "a new record has the nine keys of the note record, the id, trimmed text, sorted tags and the chip as a list", () => {
   const r = N.newNote(form(), D, R1, CREATED, [R1, R2], ORDER);
-  eq(r, { id: R1, date: D, text: "Heel hook", tags: ["FOOT-001", "DRILL-004"], routes: [R1], created: CREATED, skill: null, origin: "app", chips: ["ex"] }, "record");
+  eq(r, { id: R1, date: D, text: "Note text A", tags: ["TEST-001", "TEST-104"], routes: [R1], created: CREATED, skill: null, origin: "app", chips: ["ex"] }, "record");
   eq(Object.keys(r).sort(), [...N.NOTE_KEYS].sort(), "the nine keys");
   eq(N.NOTE_KEYS.length, 9, "nine");
   eq(N.newNote(form({ chip: null, text: "", tags: [], routes: [] }), D, R2, CREATED, [], ORDER).chips, [], "no chip is an empty list");
@@ -47,12 +49,12 @@ await test("N3", "a new record has the nine keys of the note record, the id, tri
 await test("N8", "a note needs a text, a tag or a route; the text has 5000 characters, a note 16 tags and 50 routes", () => {
   eq(N.emptyProblem(N.emptyNoteForm()), "Add text, a tag or a route first.", "empty");
   eq(N.emptyProblem({ ...N.emptyNoteForm(), text: "  \n " }), "Add text, a tag or a route first.", "white space is no text");
-  for (const f of [{ text: "x" }, { tags: ["FOOT-001"] }, { routes: [R1] }]) eq(N.emptyProblem({ ...N.emptyNoteForm(), ...f }), null, JSON.stringify(f));
+  for (const f of [{ text: "x" }, { tags: ["TEST-001"] }, { routes: [R1] }]) eq(N.emptyProblem({ ...N.emptyNoteForm(), ...f }), null, JSON.stringify(f));
   eq(N.noteProblems(form({ text: "a".repeat(5000) })), {}, "5000 passes");
   eq(N.noteProblems(form({ text: `  ${"a".repeat(5000)}  ` })), {}, "white space does not count");
   eq(N.noteProblems(form({ text: "a".repeat(5001) })), { text: "The text is too long: 5001 of 5000 characters." }, "5001");
-  eq(N.noteProblems(form({ tags: ORDER.slice(0, 16) })), {}, "16 tags");
-  eq(N.noteProblems(form({ tags: [...ORDER.slice(0, 16), "X-1"] })), { tags: "A note holds at most 16 tags." }, "17 tags");
+  eq(N.noteProblems(form({ tags: MANY })), {}, "16 tags");
+  eq(N.noteProblems(form({ tags: [...MANY, "X-1"] })), { tags: "A note holds at most 16 tags." }, "17 tags");
   eq(N.noteProblems(form({ tags: ["a".repeat(21)] })), { tags: "A tag is no longer than 20 characters." }, "a long tag");
   eq(N.noteProblems(form({ routes: Array.from({ length: 50 }, (_, i) => `r${i}`) })), {}, "50 routes");
   eq(N.noteProblems(form({ routes: Array.from({ length: 51 }, (_, i) => `r${i}`) })), { routes: "A note links at most 50 routes." }, "51 routes");
@@ -61,12 +63,12 @@ await test("N8", "a note needs a text, a tag or a route; the text has 5000 chara
 await test("N15", "the number of the next note is one more than the highest; the cards are in the order of creation", () => {
   eq(N.nextNumber([]), 1, "none");
   eq(N.nextNumber([`${D}-app-2`, `${D}-app-10`, `${D}-app-9`]), 11, "10 is above 9");
-  eq(N.nextNumber([`${D}-auto-FOOT-001`]), 1, "an automatic note has no number");
+  eq(N.nextNumber([`${D}-auto-TEST-001`]), 1, "an automatic note has no number");
   const items = [
     { id: `${D}-app-10`, data: { ...stored({ id: `${D}-app-10` }), created: "2026-12-22T10:00:00.000Z" } },
     { id: `${D}-app-2`, data: { ...stored({ id: `${D}-app-2` }), created: "2026-12-22T10:00:00.000Z" } },
     { id: `${D}-app-3`, data: { ...stored({ id: `${D}-app-3` }), created: "2026-12-22T09:00:00.000Z" } },
-    { id: `${D}-auto-FOOT-001`, data: { ...stored({ id: `${D}-auto-FOOT-001`, origin: "auto", skill: "FOOT-001" }) } },
+    { id: `${D}-auto-TEST-001`, data: { ...stored({ id: `${D}-auto-TEST-001`, origin: "auto", skill: "TEST-001" }) } },
   ];
   eq(N.readNotes(items).map((n) => n.id), [`${D}-app-3`, `${D}-app-2`, `${D}-app-10`], "created, then the number; only notes of origin app");
 });
@@ -75,46 +77,46 @@ await test("N5", "a change takes only the fields that the climber changed: the i
   const row = N.readNote(s.id, s);
   const exist = new Set([R1, R2]);
   eq(N.changesOf(N.formOf(row, exist), row, ORDER, [R1, R2]), {}, "an untouched form changes nothing");
-  const f = { ...N.formOf(row, exist), tags: ["DRILL-001"], chip: "warmup" };
+  const f = { ...N.formOf(row, exist), tags: ["TEST-101"], chip: "warmup" };
   const ch = N.changesOf(f, row, ORDER, [R1, R2]);
-  eq(ch, { tags: ["DRILL-001"] }, "the chip Warmup of a note with both chips is no change");
+  eq(ch, { tags: ["TEST-101"] }, "the chip Warmup of a note with both chips is no change");
   const next = N.applyChanges(s, ch, s.id, D);
-  eq([next.id, next.created, next.origin, next.text, next.chips, next.tags, next.routes], [s.id, CREATED, "app", "Keep  ", ["warmup", "ex"], ["DRILL-001"], [R1]], "kept");
+  eq([next.id, next.created, next.origin, next.text, next.chips, next.tags, next.routes], [s.id, CREATED, "app", "Keep  ", ["warmup", "ex"], ["TEST-101"], [R1]], "kept");
   eq("junk" in next, false, "an unknown key is dropped");
   eq(Object.keys(next).sort(), [...N.NOTE_KEYS].sort(), "the nine keys");
   eq(N.changesOf({ ...N.formOf(row, exist), chip: "ex", text: "New " }, row, ORDER, [R1, R2]), { text: "New", chips: ["ex"] }, "text and chip");
   eq(N.changesOf({ ...N.formOf(row, exist), chip: null }, row, ORDER, [R1, R2]), { chips: [] }, "None clears the chips");
 });
 await test("N6", "a tag that the catalog lacks and a route that is gone: untouched tags stay, a dead route is dropped by the next change", () => {
-  const s = stored({ tags: ["FOOT-001", "ZZZ-9"], routes: [R1, "gone-1"] });
+  const s = stored({ tags: ["TEST-001", "ZZZ-9"], routes: [R1, "gone-1"] });
   const row = N.readNote(s.id, s);
   const exist = new Set([R1]);
   const f = N.formOf(row, exist);
   eq(f.routes, [R1], "the form shows the routes that exist");
-  eq(f.tags, ["FOOT-001", "ZZZ-9"], "the form holds the tag that no chip offers");
+  eq(f.tags, ["TEST-001", "ZZZ-9"], "the form holds the tag that no chip offers");
   const ch = N.changesOf({ ...f, text: "Changed" }, row, ORDER, [R1]);
   eq(ch, { text: "Changed", routes: [R1] }, "the dead route goes, the tags stay");
-  eq(N.applyChanges(s, ch, s.id, D).tags, ["FOOT-001", "ZZZ-9"], "the unknown tag is kept");
-  eq(N.changesOf({ ...f, tags: ["ZZZ-9", "FOOT-001"] }, row, ORDER, [R1]).tags, undefined, "the same tags in another order are no change");
+  eq(N.applyChanges(s, ch, s.id, D).tags, ["TEST-001", "ZZZ-9"], "the unknown tag is kept");
+  eq(N.changesOf({ ...f, tags: ["ZZZ-9", "TEST-001"] }, row, ORDER, [R1]).tags, undefined, "the same tags in another order are no change");
 });
 await test("N12", "a change applies to the document that the transaction reads: a field that another device changed meanwhile stays", () => {
   const s = stored();
   const row = N.readNote(s.id, s);
   const ch = N.changesOf({ ...N.formOf(row, new Set([R1])), chip: "warmup" }, row, ORDER, [R1]);
-  const newer = { ...s, text: "other device", tags: ["MOV-003"] };
+  const newer = { ...s, text: "other device", tags: ["TEST-003"] };
   const next = N.applyChanges(newer, ch, s.id, D);
-  eq([next.chips, next.text, next.tags], [["warmup"], "other device", ["MOV-003"]], "newer values stay");
+  eq([next.chips, next.text, next.tags], [["warmup"], "other device", ["TEST-003"]], "newer values stay");
   eq(N.applyChanges(null, {}, R1, D).origin, "app", "no document gives the empty record");
 });
 await test("N14", "a malformed stored note shows what can be read, writes one console error, never says undefined; a change keeps what it cannot read", () => {
-  const bad = { ...stored(), text: 5, chips: ["kayak", "ex"], tags: ["FOOT-001", 7], routes: "r" };
+  const bad = { ...stored(), text: 5, chips: ["kayak", "ex"], tags: ["TEST-001", 7], routes: "r" };
   delete bad.created;
   const [row, errs] = quiet(() => N.readNote(bad.id, bad));
-  eq([row.text, row.chips, row.tags, row.routes, row.created], ["", ["ex"], ["FOOT-001"], [], ""], "unreadable values are empty");
+  eq([row.text, row.chips, row.tags, row.routes, row.created], ["", ["ex"], ["TEST-001"], [], ""], "unreadable values are empty");
   eq(row.bad.sort(), ["chips", "routes", "tags", "text"], "bad keys");
   eq(errs.length, 1, "one console error");
   const next = N.applyChanges(bad, { chips: ["warmup"] }, bad.id, D);
-  eq([next.text, next.tags, next.routes, next.chips], [5, ["FOOT-001", 7], "r", ["warmup"]], "an unreadable value stays as stored");
+  eq([next.text, next.tags, next.routes, next.chips], [5, ["TEST-001", 7], "r", ["warmup"]], "an unreadable value stays as stored");
   eq(typeof next.created, "string", "a missing key is empty");
   eq(quiet(() => N.readNote("x", "text"))[0], null, "no object");
   eq(quiet(() => N.readNote("x", [1]))[0], null, "an array");
