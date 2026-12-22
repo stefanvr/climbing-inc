@@ -37,8 +37,12 @@ import gymList from "../../data/catalog/gyms.json";
 const pictureUrls = import.meta.glob("../../data/catalog/pictures/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const pictureUrl = (id: string): string => pictureUrls[`../../data/catalog/pictures/${id}.webp`];
 import { startUpdates } from "./update";
+import { mountStopwatch } from "./stopwatch-view";
 
 startUpdates();
+
+// The dock with the stopwatch (concept/04-track/index.md, Stopwatch): one for the whole app, outside the views. It shows on Today and Measure.
+const stopwatch = mountStopwatch();
 
 const APP_NAME = "climbing-inc";
 const TAGLINE = "A climbing training companion that helps you build, follow and understand your training.";
@@ -391,12 +395,14 @@ function renderSignedIn(user: User): void {
   // nodes: the date control with the same data-keep takes the focus.
   replaceKeepingFocus(app, route === "profile" ? viewProfile(user) : viewFor(route, user));
   document.title = `${viewLabel(route)} · ${APP_NAME}`;
+  stopwatch.show(route === "today" || route === "measure");
 }
 
 function render(focus: Focus = null): void {
   document.title = APP_NAME;
   if (focus) pendingFocus = focus;
   setTimeout(applyLive, 0);
+  if (!(state.authKnown && state.redirectKnown && state.user)) stopwatch.show(false); // renderSignedIn shows it on Today and Measure
   if (!state.authKnown || !state.redirectKnown) {
     // S1
     renderBarPlain();

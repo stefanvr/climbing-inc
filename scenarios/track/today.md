@@ -73,7 +73,8 @@ the check sets; a date up to the current date has the log.
   scroll (V5), also with the longest titles, and with a dark system the dark
   tokens show (V6).
 - **T14** Given any date. Then Today shows no rope, no additions, no intensity,
-  no week pick, no label "Recovery day", no stopwatch and no notes field.
+  no week pick, no label "Recovery day" and no notes field. The view holds no stopwatch: it sits in
+  the dock (T54).
 - **T15** Given the fixture plan. Then Today treats every `test` entry of Planning
   as a test date: the test of 2026-12-14 (a Monday) and the test of
   2027-01-29 say "Test", and the exercise that the cycle replaces has no
@@ -300,3 +301,24 @@ the plan data and a current date that the check sets.
   delete. A date of the past passes. The rules cannot check the keys and the
   values of the items (a rule cannot loop over a map): the app checks them. The
   records `climbers/{uid}` and `plans/{uid}` stay read-only for a client.
+
+## Stopwatch
+
+The stopwatch of Today and Measure (`concept/04-track/index.md`, Stopwatch). Measure points here (M24).
+
+- **T54** Given Today, signed in. Then the dock holds the button "Stopwatch". The button opens the modal dialog "Stopwatch": the
+  digits "0:00", the line "0 s", the hint "Starts after 5 seconds. Close copies the seconds.", and the buttons "Start" and
+  "Close". A button of the page behind the dialog takes no focus. The dock shows on Today and Measure only: on no other view of
+  Track and not on the profile. After Close of a stopwatch that was never started the dock shows no line.
+- **T55** Given a stopwatch with a clock that the check sets. Then Start gives the lead-in: the digits read 5, 4, 3, 2, 1 each
+  second and the line reads "Get ready", and Stop is disabled and does nothing. After 5 s the digits count up as m:ss ("0:00",
+  "0:01", "1:05") and the line reads "<n> s". Stop freezes the time; then the buttons are "Restart" and "−1 s". "−1 s" takes one
+  second off and stops at 0, where it is disabled. Restart gives a new lead-in and a new count from 0.
+- **T56** Given a stopwatch. When the climber presses Close, or Esc, then a stopped time is copied to the clipboard as a plain
+  number and the dock shows "Copied <n> s" for a few seconds; when copying fails, the dock shows "<n> s (copy failed)". A stopped
+  time of 0 is copied too. Close without a stopped time (not started, in the lead-in, or running) copies nothing, discards the
+  time, leaves the clipboard as it is and shows no line. The stopwatch is idle after Close, and the next opening shows 0:00. A
+  few seconds is 6 s.
+- **T57** Given the stopwatch in use on Today or Measure. Then it writes nothing to the database (no request of the write
+  channel, no changed record) and the date bar stays usable. The screen wake lock is requested when Start is pressed and
+  released at Stop or Close. A browser without a wake lock, or a refusal of the lock, gives no error.

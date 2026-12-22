@@ -12,6 +12,8 @@ The parts of this document, one for each view:
 - `training.md`: Training, the training notes of one date: the note cards and the form of a manual note.
 - `measure.md`: Measure, the test values of one date: the entry form, the history of the measures and the measure record.
 
+The stopwatch (below) belongs to Today and Measure together.
+
 ## Track date
 
 Today, Session, Training and Measure each show one date. The four views share one browsed date, the
@@ -34,6 +36,30 @@ Track date. The date bar sets it.
   render that comes from another read.
 - Today, Session, Training and Measure show the same date bar. A step on one shows the same date
   on the others.
+
+## Stopwatch
+
+The stopwatch times a hold. Today and Measure show it; no other view does. The scenarios are T54 to T57 in
+`scenarios/track/today.md`; Measure points to them (M24).
+
+- A dock, a bar fixed at the bottom of the page, holds the button "Stopwatch" and the line of the last copy. It shows on
+  Today and on Measure, in each state of the view, also when the view shows "No Plan data yet." or a line of Program.
+- The button opens the modal dialog "Stopwatch". The page behind it is inert. The dialog shows the time in big digits (m:ss,
+  "0:00" at the start), the seconds below it ("0 s"), the buttons "Start" and "Close", and the hint "Starts after 5 seconds.
+  Close copies the seconds." Each opening starts at 0:00.
+- Start gives a lead-in of 5 s: the digits count 5, 4, 3, 2, 1 and the line below reads "Get ready". The button Stop is disabled
+  during the lead-in. Then the time counts up in m:ss and the line shows "<n> s".
+- Stop freezes the time. Then the dialog offers "Restart" and "−1 s". Restart starts a new lead-in and a new count from 0. "−1 s"
+  takes one second off the stopped time and stops at 0 (the button is then disabled).
+- Close, and Esc in the same way, copies the seconds of a stopped time to the clipboard as a plain number ("45") and closes the
+  dialog. The dock shows "Copied <n> s" for a few seconds, or "<n> s (copy failed)" when copying fails.
+  A few seconds is 6 s.
+- Close, and Esc, without a stopped time (not started, in the lead-in, or running) copies nothing, discards the time and the dock
+  shows no line.
+- The screen stays on while the stopwatch runs, where the browser allows it. A browser without that feature runs the stopwatch
+  with no error.
+- The stopwatch writes nothing to the database and does not lock the date bar. The climber types the seconds into a field: Close
+  fills no field, on Measure too (`decisions.md`).
 
 ## Common log rules
 
