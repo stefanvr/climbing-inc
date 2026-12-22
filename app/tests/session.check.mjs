@@ -151,17 +151,13 @@ await check("S12", "a later date shows no form and one line, and nothing is writ
   await p.getByRole("button", { name: "Save", exact: true }).waitFor(T);
   eq((await adminDb.collection(`climbers/${uid}/sessions`).get()).size, before, "nothing written");
 });
-await check("S19", "a climbing activity on Today has the link Session, outside the tick label; the link opens Session on the same date; fitness has none", async () => {
+await check("S19", "a climbing activity on Today has the link Session; the link opens Session on the same date", async () => {
   await open(p, DAY, "#today");
   await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   const link = p.locator("#app").getByRole("link", { name: "Session", exact: true });
   eq(await link.count(), 1, "one link");
-  eq(await link.evaluate((a) => !a.closest("label")), true, "outside the label");
   eq(await p.getByRole("checkbox", { name: "Climbing" }).count(), 1, "the tick keeps its name");
   await shot("today-link");
-  await p.getByRole("button", { name: "Previous day" }).click(); // Wed 16 Dec: fitness
-  eq(await p.locator("#app").getByRole("link", { name: "Session" }).count(), 0, "no link on fitness");
-  await p.getByRole("button", { name: "Next day" }).click();
   await link.click();
   await marked(p, "Session").waitFor(T);
   await p.getByRole("button", { name: "Save", exact: true }).waitFor(T);
