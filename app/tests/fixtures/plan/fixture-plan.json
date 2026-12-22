@@ -72,9 +72,9 @@
       { "id": "note-entry-b", "kind": "note", "from": "2027-01-01", "text": "Note text B" },
       { "id": "skip-entry-a", "kind": "skip", "from": "2027-01-01", "text": "Skip reason A." },
       { "id": "test-entry-b", "kind": "test", "from": "2027-01-29" },
-      { "id": "drills-entry-a", "kind": "drills", "week": "2026-12-07", "items": [{ "id": "SKILL-001" }, { "id": "SKILL-002" }], "text": "Drills text A" },
-      { "id": "drills-entry-b", "kind": "drills", "week": "2026-12-14", "items": [{ "id": "DRILL-001" }] },
-      { "id": "drills-entry-c", "kind": "drills", "week": "2026-12-14", "items": [{ "id": "DRILL-002" }] }
+      { "id": "drills-entry-a", "kind": "drills", "week": "2026-12-07", "items": [{ "id": "TEST-001" }, { "id": "TEST-002" }], "text": "Drills text A" },
+      { "id": "drills-entry-b", "kind": "drills", "week": "2026-12-14", "items": [{ "id": "TEST-101" }] },
+      { "id": "drills-entry-c", "kind": "drills", "week": "2026-12-14", "items": [{ "id": "TEST-102" }] }
     ]
   }
 }

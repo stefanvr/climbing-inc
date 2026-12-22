@@ -352,10 +352,10 @@
         "week": "2026-12-07",
         "items": [
           {
-            "id": "SKILL-001"
+            "id": "TEST-001"
           },
           {
-            "id": "SKILL-002"
+            "id": "TEST-002"
           }
         ],
         "text": "Drills text A"
@@ -366,7 +366,7 @@
         "week": "2026-12-14",
         "items": [
           {
-            "id": "DRILL-001"
+            "id": "TEST-101"
           }
         ]
       },
@@ -376,7 +376,7 @@
         "week": "2026-12-14",
         "items": [
           {
-            "id": "DRILL-002"
+            "id": "TEST-102"
           }
         ]
       }

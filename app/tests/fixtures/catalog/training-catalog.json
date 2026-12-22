@@ -1,30 +1,30 @@
 {
   "skills": [
     {
-      "id": "SKILL-001",
+      "id": "TEST-001",
       "title": "Skill A",
       "type": "feet",
       "level": "beginner",
       "description": "Description of skill A.",
       "look_at": ["Look at point 1."],
-      "drills": ["DRILL-001", "DRILL-002"],
+      "drills": ["TEST-101", "TEST-102"],
       "common_errors": ["Error 1."],
       "sources": [{ "title": "Source A", "url": "https://example.com/source-a" }, { "title": "Source B" }]
     },
     {
-      "id": "SKILL-002",
+      "id": "TEST-002",
       "title": "Skill B",
       "type": "body",
       "level": "advanced",
       "description": "Description of skill B.",
       "look_at": ["Look at point 2."],
-      "drills": ["DRILL-002"],
+      "drills": ["TEST-102"],
       "common_errors": ["Error 2."],
       "sources": []
     }
   ],
   "drills": [
-    { "id": "DRILL-001", "title": "Drill A", "short_description": "Short text of drill A.", "complete_description": ["Step 1.", "Step 2."], "check": "Check text of drill A." },
-    { "id": "DRILL-002", "title": "Drill B", "short_description": "Short text of drill B.", "complete_description": ["Step 1."], "check": "Check text of drill B." }
+    { "id": "TEST-101", "title": "Drill A", "short_description": "Short text of drill A.", "complete_description": ["Step 1.", "Step 2."], "check": "Check text of drill A." },
+    { "id": "TEST-102", "title": "Drill B", "short_description": "Short text of drill B.", "complete_description": ["Step 1."], "check": "Check text of drill B." }
   ]
 }

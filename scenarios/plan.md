@@ -201,10 +201,10 @@ P33 to P38 also run on a fixture page without sign-in
   with a capital first letter and a final period. An entry with no items shows
   only its text. A week with only drill entries has a card with the group and no
   table. A week without a drill entry has no group.
-  Example: the week of Mon 7 Dec shows "Skill A (SKILL-001)", "Skill B
-  (SKILL-002)", then "Drills text A."; the week of Mon 14 Dec shows its
-  table, then the two items of its two entries, "Drill A (DRILL-001)" and
-  "Drill B (DRILL-002)". `PROVISIONAL: wording.`
+  Example: the week of Mon 7 Dec shows "Skill A (TEST-001)", "Skill B
+  (TEST-002)", then "Drills text A."; the week of Mon 14 Dec shows its
+  table, then the two items of its two entries, "Drill A (TEST-101)" and
+  "Drill B (TEST-102)". `PROVISIONAL: wording.`
 - **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
@@ -340,8 +340,7 @@ P33 to P38 also run on a fixture page without sign-in
   side quest set. A scenario that needs such an item names an item of the
   fixture `app/tests/fixtures/plan/`. The check reads the names from the data at
   run time, with the rule of C36 for what counts as a name. A focus label of the
-  fitness rhythm counts at any length, because it is free text. An id of the
-  form `SKILL-<n>` or `DRILL-<n>` does not count: the fixture uses such ids. The title of a
+  fitness rhythm counts at any length, because it is free text. The title of a
   warm-up routine does not count: it is the common term "Warm-up routine".
   `PROVISIONAL: wording.`
 

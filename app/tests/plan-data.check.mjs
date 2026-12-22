@@ -310,29 +310,29 @@ expectProblem("P47", (d) => { drill(d, D1).week = "2026-12-15"; }, "is not a Mon
 expectProblem("P47", (d) => { drill(d, D1).week = "soon"; }, "week is required");
 expectProblem("P47", (d) => { drill(d, D1).date = "2026-12-15"; }, "holds \"date\"");
 expectProblem("P47", (d) => { drill(d, "drills-entry-a").date = "2026-12-13"; }, "holds \"date\"");
-expectProblem("P47", (d) => { drill(d, D1).items = "DRILL-001"; }, "items must be a list");
+expectProblem("P47", (d) => { drill(d, D1).items = "TEST-101"; }, "items must be a list");
 expectProblem("P47", (d) => { drill(d, D1).items = []; }, "no items and no text");
 expectProblem("P47", (d) => { delete drill(d, D1).items; }, "no items and no text");
 expectProblem("P47", (d) => { drill(d, D1).items = [{}]; }, "item id is required");
 expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "NOPE-001" }]; }, "\"NOPE-001\" is not a skill or a drill of the Training catalog");
 expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "NOPE-002" }]; }, "\"NOPE-002\" is not a skill or a drill of the Training catalog");
-expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "DRILL-001", title: "Title A" }]; }, "holds \"title\"");
+expectProblem("P47", (d) => { drill(d, D1).items = [{ id: "TEST-101", title: "Title A" }]; }, "holds \"title\"");
 expectProblem("P47", (d) => { drill(d, D1).text = " "; }, "text must not be empty");
 expectProblem("P47", (d) => { drill(d, D1).id = "drills-entry-c"; }, "repeated id");
 expectProblem("P47", (d) => { drill(d, D1).from = "2026-12-14"; }, "holds \"from\"");
 // Once: one week holds an item id at most once, across its drill entries (also inside one entry).
-expectProblem("P47", (d) => { drill(d, "drills-entry-c").items.push({ id: "DRILL-001" }); }, "\"DRILL-001\" is more than once in the week of 2026-12-14");
-expectProblem("P47", (d) => { drill(d, D1).items.push({ id: "DRILL-001" }); }, "\"DRILL-001\" is more than once in the week of 2026-12-14");
+expectProblem("P47", (d) => { drill(d, "drills-entry-c").items.push({ id: "TEST-101" }); }, "\"TEST-101\" is more than once in the week of 2026-12-14");
+expectProblem("P47", (d) => { drill(d, D1).items.push({ id: "TEST-101" }); }, "\"TEST-101\" is more than once in the week of 2026-12-14");
 const ok = (name, mut) => test("P47", name, () => {
   const d = plan();
   mut(d);
   const p = validatePlan(d, catalog(), training());
   if (p.length) throw new Error(JSON.stringify(p));
 });
-ok("a drill entry with a skill, a drill of the Training catalog and no text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-28", items: [{ id: "SKILL-001" }, { id: "DRILL-001" }] }));
+ok("a drill entry with a skill, a drill of the Training catalog and no text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-28", items: [{ id: "TEST-001" }, { id: "TEST-101" }] }));
 ok("an entry with an empty items list and a text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-07", items: [], text: "Text A" }));
 ok("an entry with no items list and a text passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-07", text: "Text A" }));
-ok("the same item id in two different weeks passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-21", items: [{ id: "DRILL-001" }] }));
+ok("the same item id in two different weeks passes", (d) => pl(d).entries.push({ id: "x", kind: "drills", week: "2026-12-21", items: [{ id: "TEST-101" }] }));
 
 // P10: the check step exits 1 on bad data
 const runStep = (file) => spawnSync("node", ["scripts/check-plan.mjs", ...(file ? [file] : [])], { cwd: APP, encoding: "utf8" });

@@ -13,9 +13,7 @@ export const MIN_NAME = 3;
 export const COMMON = new Set(["home"]);
 export const counts = (name, proper = false) => typeof name === "string" && (/[\s\-\d]/.test(name) || name.length >= (proper ? MIN_NAME : MIN_WORD)) && !(proper && COMMON.has(name.toLowerCase()));
 
-// An id of the form SKILL-<n> or DRILL-<n> is a pattern, not a name: the spec fixtures use such ids.
-const PATTERN = /^(SKILL|DRILL)-\d+$/;
-const adder = (names) => (kind, v, proper = false) => { if (counts(v, proper) && !PATTERN.test(v) && !names.has(v.toLowerCase())) names.set(v.toLowerCase(), `${kind} "${v}"`); };
+const adder = (names) => (kind, v, proper = false) => { if (counts(v, proper) && !names.has(v.toLowerCase())) names.set(v.toLowerCase(), `${kind} "${v}"`); };
 
 // The names of the catalogs: ids and titles of the exercises, the side quest sets, the skills and the drills, the hero title.
 export function catalogNames(names = new Map()) {
