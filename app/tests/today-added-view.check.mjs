@@ -180,10 +180,10 @@ await check("T37", "Add activity lists the types that the date does not plan; a 
   await row(m.p, "added:activity:climbing").waitFor(T);
   eq(await row(m.p, "added:activity:climbing").getByRole("link", { name: "Session" }).count(), 1, "an added Climbing has the Session link");
   await m.context.close();
-  const r = await at("2027-01-29"); // a re-test date
+  const r = await at("2027-01-29"); // a test date
   await ready(r.p);
   await addBtn(r.p, "Add activity").click();
-  eq(await choiceTexts(r.p), ["Climbing", "Fitness"], "a re-test date offers both");
+  eq(await choiceTexts(r.p), ["Climbing", "Fitness"], "a test date offers both");
   await r.context.close();
 });
 await check("T38", "Add habit lists the habits of Program in order, on a date that plans none; a pick adds an unticked row with the mark, remove, its field and no dose", async () => {

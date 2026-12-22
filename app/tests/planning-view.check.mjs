@@ -1,4 +1,4 @@
-// Drives P33 to P38, P44, P45 and P48 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
+// Drives P33 to P38, P44, P45, P48 and P50 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
 // bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // The signed-in run of the same view is in plan.check.mjs. Set PLANNING_SHOTS to a folder to write screenshots.
 import { createRequire } from "node:module";
@@ -80,18 +80,19 @@ const fx = {
     { id: "e2", kind: "test", from: "2027-03-05" },
   ],
 };
+// P50: the notes stand first in the week (date order among them), then the other rows in date order.
 const FX_WEEK1 = [
+  ["Wed", "Short note, until Thu."],
+  ["Fri", "Long note, until Wed 10 Mar."],
+  ["Sun", "Open note."],
   ["Mon", "Start Exercise A in Set B, 3 reps"],
   ["Tue", "Start Exercise H (habit), 1 × 30 s"],
   ["Wed", "Start Exercise B in Set A, 3 reps, 20 mm edge, 10 kg per hand"],
-  ["Wed", "Short note, until Thu."],
   ["Thu", "Exercise H (habit): 2 × 45 s"],
   ["Fri", "Exercise B in Set A: 4 reps, 12 kg per hand"],
-  ["Fri", "Long note, until Wed 10 Mar."],
   ["Fri", "Test."],
   ["Sat", "Stop Exercise A in Set B"],
   ["Sat", "Weekend skip."],
-  ["Sun", "Open note."],
 ];
 
 
@@ -155,6 +156,39 @@ await check("P36", "dose text: \"3 reps\", \"1 × 30 s\", with an edge and a wei
   await r.context.close();
 });
 
+await check("P50", "the notes stay in their week card, stand first in the week and are highlighted; a week without a note has no highlighted row", async () => {
+  const { p, context } = await view(fx, "2027-03-03");
+  const info = await p.locator("#app > div.week").first().locator("tbody tr").evaluateAll((trs) => trs.map((r) => {
+    const td = r.children[0], c = getComputedStyle(td), t = getComputedStyle(r.children[1]);
+    return { text: r.children[1].textContent, note: r.classList.contains("note"), border: c.borderLeftWidth, bc: c.borderLeftColor, bg: t.backgroundColor };
+  }));
+  const notes = info.filter((r) => /note/i.test(r.text));
+  if (notes.length !== 3 || info.slice(0, 3).some((r) => !r.note) || info.slice(3).some((r) => r.note)) throw new Error(`notes first: ${JSON.stringify(info.map((r) => [r.text, r.note]))}`);
+  const probe = await p.evaluate(() => { const d = document.createElement("div"); d.style.cssText = "color:var(--tr);background:var(--tint)"; document.body.append(d); const c = getComputedStyle(d); const r = { tr: c.color, tint: c.backgroundColor }; d.remove(); return r; });
+  for (const r of notes) if (r.border !== "4px" || r.bc !== probe.tr || r.bg !== probe.tint) throw new Error(`not highlighted: ${JSON.stringify(r)} want ${JSON.stringify(probe)}`);
+  const plain = info.find((r) => !r.note);
+  if (plain.border !== "0px" || plain.bg === probe.tint) throw new Error(`a plain row looks highlighted: ${JSON.stringify(plain)}`);
+  // The notes stay in the card of their week: the table of the second week holds none of them.
+  const second = (await cards(p))[1].rows.map((r) => r[1]);
+  if (second.some((t) => /note/i.test(t))) throw new Error(`a note in the other card: ${second}`);
+  const dark = await browser.newContext({ viewport: { width: 375, height: 740 }, colorScheme: "dark" });
+  const dp = await dark.newPage();
+  await dp.setContent('<!doctype html><main id="app"></main>');
+  await dp.addStyleTag({ path: SRC + "style.css" });
+  await dp.addScriptTag({ path: bundle });
+  await dp.evaluate(([pl, prog, c, d, t]) => document.getElementById("app").replaceChildren(...window.PlanView.renderPlanning(pl, prog, c, d, t)), [fx, real.program, cat, "2027-03-03", training]);
+  const dk = await dp.locator("tr.note").first().evaluate((r) => ({ b: getComputedStyle(r.children[0]).borderLeftWidth, bg: getComputedStyle(r.children[1]).backgroundColor }));
+  if (dk.b !== "4px" || dk.bg !== "rgb(22, 48, 48)") throw new Error(`dark: ${JSON.stringify(dk)}`);
+  await dark.close();
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-notes-375.png"), fullPage: true }); }
+  await context.close();
+  if (SHOTS) {
+    const w = await view(fx, "2027-03-03", { viewport: { width: 1280, height: 800 } });
+    await w.p.screenshot({ path: join(SHOTS, "planning-notes-desktop.png"), fullPage: true });
+    await w.context.close();
+  }
+});
+
 // P44 and P45: the warm-up dose changes. Warm-up A change on Wed 2027-03-03 (week 1) and on Mon 2027-03-15; Warm-up B has none.
 const wd = [
   { date: "2027-03-03", item: "item-a", dose: { reps: 3 } },
@@ -196,15 +230,15 @@ await check("P44", "Program shows the latest Planning warm-up dose on or before 
   if (JSON.stringify(real.program).includes("dose") || JSON.stringify(realPlan.program).includes("dose")) throw new Error("Program data holds a dose");
 });
 
-await check("P45", "Planning shows a warm-up dose change in its week, after the activations and before the notes, as \"<title>: <dose> (warm-up)\"", async () => {
+await check("P45", "Planning shows a warm-up dose change in its week, after the activations of its date, as \"<title>: <dose> (warm-up)\"", async () => {
   const { p, context } = await view(warmup, "2027-03-03");
   const cs = await cards(p);
   const rows = cs[0].rows;
   const i = rows.findIndex((r) => r[1] === "Warm-up A: 3 reps (warm-up)");
   if (i < 0) throw new Error(`no row: ${JSON.stringify(rows)}`);
   if (rows[i][0] !== "Wed") throw new Error(`day: ${rows[i][0]}`);
-  // Wed holds the start of Exercise B, the warm-up change, then the short note.
-  if (rows[i - 1][1] !== FX_WEEK1[2][1] || rows[i + 1][1] !== "Short note, until Thu.") throw new Error(`order: ${JSON.stringify(rows.slice(i - 1, i + 2))}`);
+  // Wed holds the start of Exercise B, then the warm-up change; the short note stands first in the week (P50).
+  if (rows[i - 1][1] !== FX_WEEK1[5][1] || rows[0][1] !== "Short note, until Thu.") throw new Error(`order: ${JSON.stringify(rows.slice(i - 1, i + 2))}`);
   const second = cs[1].rows.map((r) => r[1]);
   if (!second.includes("Warm-up A: 5 reps (warm-up)") || !second.includes("Warm-up A: 1 rep (warm-up)")) throw new Error(`second: ${JSON.stringify(second)}`);
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-warmup.png"), fullPage: true }); }

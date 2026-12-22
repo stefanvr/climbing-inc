@@ -82,7 +82,8 @@ structure rules only.
 - **C29** Given a warm-up exercise with content gaps. When its card shows, then
   the card lists each gap in the amber warn style, under the label "Content
   gaps". A card without gaps shows no list. No other card has gaps. The intro
-  shows no gaps. `locked`
+  shows no gaps. The Fitness data holds no content gap now; the field stays
+  supported. `locked`
 - **C30** Given Fitness. When it shows, then the exercise filter sits between
   the ladders and the cards, under a small muted heading, with one chip for each type in the order Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is pressed, and the cards of
@@ -90,6 +91,12 @@ structure rules only.
   is pressed, the others are not, and only the cards of that type show. The
   state is not saved. One chip is always pressed, Warm-up is
   pressed first, and no chip shows all types. `locked`
+- **C37** Given Fitness with more cards than the screen holds. When the climber
+  scrolls down the cards, then the exercise filter (C30) stays in view, directly
+  under the top bar at its real height (at 320, 375 and 1280 px), and its chips keep working: the pressed chip shows the
+  current type, and a press changes the type without scrolling back. The chips
+  hide no card text above the top bar, and the page has no horizontal scroll at
+  375 px. The choice is still not saved (C30). `locked`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
   "Safety note". The safety note has the style of Stop. Every card shows both
@@ -149,7 +156,7 @@ structure rules only.
 ## Location
 
 Location is the Catalog view of known places (`concept/01-catalog.md`). Its
-sub section Gyms holds the gym list; C14 to C21 describe Gyms. The view hash
+sub section Gyms holds the gym list; C14 to C21 and C38 describe Gyms. The view hash
 is `#location`; `#gyms` is an alias (like `#plan` and `#analyse`).
 `PROVISIONAL: the hash #location, the alias #gyms, and the sub heading "Gyms"
 above the filter and the table, styled like other sub headings, are defaults of
@@ -184,6 +191,15 @@ the director.`
 - **C21** Given Location at 375 px. When it shows, then the page has no horizontal
   scroll: a wide table scrolls inside its own container. Location is public like
   the other Catalog views.
+- **C38** Given Gyms (in Location) and a signed-in climber. When it shows, then a
+  filter "Visited gyms" sits with the filters above the table, unchecked, and
+  every gym shows. The filter waits for the read of the visited gyms: the gyms
+  of the climber's stored sessions and stored routes. When the climber checks
+  it, then only the visited gyms show, together with the discipline filter, and
+  the sort stays. When the climber unchecks it, then every gym shows again. When
+  the read fails, then the filter stays off and a message says that the visited
+  gyms could not be read. Signed out, Location shows no such filter: the Catalog
+  is public and the visited gyms are personal. `locked`
 - **C22** Given `data/catalog/gyms.json`. When the build step reads it, then it
   stops with a message when:
   - a gym has no slug, name or country, or a slug repeats;

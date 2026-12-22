@@ -50,7 +50,7 @@ const withHome = () => { const b = structuredClone(basecamp); b.setup.locations.
 // A page as the app has it. The fake stores keep the sessions in `__db` and the routes in `__rdb` (by id), record every call in
 // `__calls` and `__rcalls`, and settle a call at once unless the check holds it (`__hold`, `__rhold`) or makes it fail (`__fail`,
 // `__rfail`, an error code). `__walls` gives the walls of a gym.
-const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW, date = null, visited = [], routeGyms = [], opts = {}, width = 375 } = {}) => {
+const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW, date = null, visited = [], routeGyms = [], opts = {}, width = Number(process.env.SHOT_WIDTH) || 375, auto = true } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 740 }, ...opts });
   const p = await context.newPage();
   p.errors = [];
@@ -58,6 +58,8 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
+  // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
+  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__db = structuredClone(d);
@@ -138,11 +140,34 @@ const alertText = (p) => p.locator("#app .s-alert").innerText();
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const inView = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
 const focused = (p) => p.evaluate(() => { const a = document.activeElement; return a ? (a.getAttribute("data-value") ?? a.id ?? a.textContent) + "|" + (a.closest("li")?.dataset.id ?? "") : null; });
-const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `route-log-view-${name}.png`) }); } };
+const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `route-log-view-${name}${process.env.SHOT_WIDTH ? "-w" + process.env.SHOT_WIDTH : ""}.png`) }); } };
 const press = async (p, g, ...names) => { for (const n of names) await chip(p, g, n).click(); };
 const fillGrade = async (p) => { await press(p, "Grade number", "6"); await press(p, "Grade letter", "a+"); };
 const add = async (p) => { await btn(p).click(); };
 
+await check("R24", "the heading and the list always show; the Add route form is a collapsible section that starts closed; a press opens and closes it; a route line opens it; Add leaves it open", async () => {
+  const { p, context } = await view({ auto: false, routes: [route(NOW, 1)] });
+  await ready(p);
+  const fold = p.locator("#app details.r-fold");
+  const open = () => fold.evaluate((d) => d.open);
+  eq(await open(), false, "starts closed");
+  eq([await p.locator("#app .routes h2").isVisible(), await p.locator("#r-list").isVisible()], [true, true], "heading and list show");
+  eq(await fold.locator("> summary").innerText(), "Add route", "title");
+  eq(await chip(p, "Kind", "route").isVisible(), false, "fields hidden");
+  await shot(p, "add-closed-375");
+  await fold.locator("> summary").click();
+  eq(await open(), true, "opened by a press");
+  eq(await chip(p, "Kind", "route").isVisible(), true, "fields show");
+  await shot(p, "add-open-375");
+  await fold.locator("> summary").click();
+  eq(await open(), false, "closed by a second press");
+  await p.locator("#r-list .rsel").first().click();
+  eq(await open(), true, "a route line opens it");
+  eq(await pressed(p, "Grade number"), ["6"], "the route is in the form");
+  await p.locator("#r-cancel").click();
+  eq(await open(), true, "Cancel leaves it open");
+  await context.close();
+});
 await check("R1", "below the session form: the heading Routes, the empty line and the form with the legend, the fields in order and the button Add", async () => {
   const { p, context } = await view();
   await ready(p);

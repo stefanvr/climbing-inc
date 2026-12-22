@@ -107,12 +107,12 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `today-log-${name}.png`), fullPage: true }); } };
 const typeIn = async (loc, text) => { await loc.fill(text); await loc.press("Enter"); };
 
-await check("T17", "every row has a checkbox named after its row, except No activity; two micro rows have two ticks; Re-test has one", async () => {
+await check("T17", "every row has a checkbox named after its row, except No activity; two micro rows have two ticks; Test has one", async () => {
   const { p, context } = await view({ now: "2027-01-29", date: "2027-01-29" });
   await ready(p);
   eq(await p.locator("#app li[data-key]").evaluateAll((ls) => ls.map((l) => l.dataset.key)), ["activity:retest", ONE, PLANK, SQ, "exercise:set-c:exercise-e", "exercise:set-c:exercise-f", "exercise:set-d:exercise-j"], "keys");
   eq(await p.getByRole("checkbox").count(), 7, "7 ticks");
-  for (const n of ["Re-test", "Exercise H", "Exercise E", "Exercise F", "Exercise J"]) await p.getByRole("checkbox", { name: n }).first().waitFor(T);
+  for (const n of ["Test", "Exercise H", "Exercise E", "Exercise F", "Exercise J"]) await p.getByRole("checkbox", { name: n }).first().waitFor(T);
   await context.close();
   const n = await view({ now: "2026-12-21", date: "2026-12-21" }); // Monday: no activity
   await ready(n.p);

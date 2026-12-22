@@ -1,4 +1,4 @@
-// Drives P1 to P6, P15 to P19, P23 to P29, P33 to P38 (scenarios/plan.md) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
+// Drives P1 to P6, P15 to P19, P23 to P29, P33 to P38, P50 (scenarios/plan.md) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // The seed script writes the real record (P6); a fixture record covers a quarter with two goals (P2 to P4).
 // P1 (architecture.md): the app bundles the real Catalog, so the seeded records name real Catalog items. The checks name none:
@@ -287,10 +287,10 @@ const expectCards = (pl, pg) => {
   }
   for (const e of pl.entries) {
     if (e.kind === "drills") { const w = at(e.week); w.drills.push(...(e.items ?? []).map((i) => `${titleOf(i.id)} (${i.id})`)); continue; }
-    at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? 1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"] });
+    at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? -1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"] });
   }
   for (const e of pl.entries.filter((x) => x.kind === "drills" && x.text)) at(e.week).drills.push(e.text.endsWith(".") ? e.text : `${e.text}.`);
-  return [...weeks.keys()].sort().map((mon) => ({ heading: headingOf(mon), mon, rows: weeks.get(mon).rows.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.rank - y.rank)), drills: weeks.get(mon).drills }));
+  return [...weeks.keys()].sort().map((mon) => ({ heading: headingOf(mon), mon, rows: weeks.get(mon).rows.sort((x, y) => (x.rank < 0 || y.rank < 0 ? (y.rank < 0) - (x.rank < 0) : 0) || (x.date < y.date ? -1 : x.date > y.date ? 1 : x.rank - y.rank)), drills: weeks.get(mon).drills }));
 };
 const waitPlanning = (p) => p.locator("#app div.week").first().waitFor(T);
 const planningCards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => [c.querySelector("h3").firstChild.textContent.trim(), [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((x) => x.textContent)), [...c.querySelectorAll(".drills li, .drills p")].map((x) => x.textContent)]));

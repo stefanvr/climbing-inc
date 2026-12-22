@@ -1,5 +1,5 @@
 // What Planning must show for fixtures/plan/fixture-plan.json: one card per week with an item, the heading and the rows (Day, Change), and the Drills group.
-// Worked out by hand from the data, the fixture catalogs and the ISO week parity; it does not come from the view code.
+// The notes of a week stand first (P50). Worked out by hand from the data, the fixture catalogs and the ISO week parity; it does not come from the view code.
 export const EXPECTED = [
   ["Week of Mon 7 Dec (B)", [], ["Skill A (TEST-001)", "Skill B (TEST-002)", "Drills text A."]],
   ["Week of Mon 14 Dec (A)", [
@@ -14,8 +14,8 @@ export const EXPECTED = [
     ["Tue", "Start Exercise I (habit), 1 × 60 s"],
   ], []],
   ["Week of Mon 28 Dec (A)", [
-    ["Tue", "Start Exercise F in Set C"],
     ["Fri", "Note text B."],
+    ["Tue", "Start Exercise F in Set C"],
     ["Fri", "Skip reason A."],
   ], []],
   ["Week of Mon 4 Jan (A)", [["Tue", "Start Exercise E in Set C"]], []],

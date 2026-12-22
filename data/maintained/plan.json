@@ -57,7 +57,7 @@
         "text": "The quarterly goals are possible outcomes, not expectations. They follow when the period before goes well."
       },
       {
-        "id": "retest-every-4-weeks",
+        "id": "test-every-4-weeks",
         "text": "Test and review every 4 weeks. The numbers show progress, not targets."
       },
       {
@@ -201,12 +201,12 @@
             "exercise": "finger-warm-up"
           },
           {
-            "id": "feet-assisted-hangs",
-            "exercise": "feet-assisted-hangs"
-          },
-          {
             "id": "squat-to-stand-lateral-squat-shift-squat-circles",
             "exercise": "squat-to-stand-lateral-squat-shift-squat-circles"
+          },
+          {
+            "id": "feet-assisted-hangs",
+            "exercise": "feet-assisted-hangs"
           }
         ]
       }
@@ -320,7 +320,7 @@
       "retest_every_weeks": 4,
       "retest_day": "friday",
       "retest_replaces": "fingerboard",
-      "review": "The weekend after the re-test"
+      "review": "The weekend after the test"
     }
   },
   "planning": {
@@ -420,7 +420,7 @@
         "id": "2027-01-01-skip",
         "kind": "skip",
         "from": "2027-01-01",
-        "text": "Monthly review, no re-test. It makes January final."
+        "text": "Monthly review, no test. It makes January final."
       },
       {
         "id": "2027-01-29-test",

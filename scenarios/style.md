@@ -58,3 +58,8 @@ renders yet.
   tail, the `--shell` fill with a 1px rule above on the dock.
   A stat tile shows its figure (26px) on its own line above its caption.
 - **L15** Given any view below the top bar. Then its first visible element starts 12px below the bottom of the top bar. `PROVISIONAL: the 12px.`
+- **L16** Given a table in any view. When the space is short, then a column
+  name (a header cell) breaks over lines. No header cell holds its text on one
+  line. The wording of the headers does not change. Example: at 375 px, the
+  column names of a table with long names stand on two lines and the table
+  stays inside its box. `locked`

@@ -111,9 +111,9 @@ export function renderNotes(o: NotesOptions): El[] {
     const wide = (label: string, kids: El[]) => el("div", { class: "field wide" }, [el("span", { class: "lab" }, [label]), ...kids]);
     sync(); showProblems();
     return {
-      nodes: [wide("Skills", [skillG]), wide("Drills", [drillG, msgs.tags]), wide("Routes", [routeList, msgs.routes]), wide("Drill chip", [chipG]),
-        el("div", { class: "field wide" }, [el("label", { for: textId }, ["Text"]), text, msgs.text])],
-      sync, showProblems, text, first: skillG.querySelector("button") as El,
+      nodes: [el("div", { class: "field wide" }, [el("label", { for: textId }, ["Text"]), text, msgs.text]),
+        wide("Routes", [routeList, msgs.routes]), wide("Drill chip", [chipG]), wide("Skills", [skillG]), wide("Drills", [drillG, msgs.tags])],
+      sync, showProblems, text, first: text,
       readInputs() { f.text = text.value; }, // a value typed directly before the press
     };
   }

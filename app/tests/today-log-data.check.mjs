@@ -43,7 +43,7 @@ test("T27", "the item keys: activity, habit and micro exercise", () => {
   eq(w.activity.key, null, "no activity has no key");
   eq(T.plannedWork(real, cat, "2026-12-20").activity.key, "activity:fitness", "fitness");
   eq(T.plannedWork(real, cat, "2026-12-22").activity.key, "activity:climbing", "climbing");
-  eq(T.plannedWork(real, cat, "2027-01-29").activity.key, "activity:retest", "re-test");
+  eq(T.plannedWork(real, cat, "2027-01-29").activity.key, "activity:retest", "test");
 });
 test("T27", "a row carries the exercise id and the raw dose", () => {
   const w = T.plannedWork(real, cat, "2026-12-25");

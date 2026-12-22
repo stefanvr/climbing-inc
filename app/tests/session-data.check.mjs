@@ -128,5 +128,26 @@ test("S13", "two forms are the same when their values are the same, and a note d
   eq(S.sameForm(a, { ...a, note: "  " }), true, "white space is no note");
   eq(S.sameForm(a, { ...a, additions: ["lead"] }), false, "additions");
 });
+const names = { location: (id) => (id === "location-a" ? "Location A" : null), gym: (slug) => gyms.find((g) => g.slug === slug)?.name ?? null };
+test("S22", "the section starts open on the current date and on a later date, and closed only on an earlier date; the summary kind follows the same line", () => {
+  eq(S.sectionStartsOpen("2026-12-22", "2026-12-22"), true, "current date");
+  eq(S.sectionStartsOpen("2026-12-23", "2026-12-22"), true, "later date");
+  eq(S.sectionStartsOpen("2026-12-21", "2026-12-22"), false, "earlier date");
+  eq([S.summaryKind("2026-12-22", "2026-12-22"), S.summaryKind("2026-12-23", "2026-12-22"), S.summaryKind("2026-12-21", "2026-12-22")], ["today", "today", "past"], "kind");
+});
+test("S23", "the summary of the current date holds focus, intensity, feel and lead confidence, with labels, and leaves out the empty ones", () => {
+  const f = { ...S.defaultForm("2026-12-22", real, basecamp), intensity: "easy", feel: 4, lead: 3, note: "Felt light", additions: ["lead"] };
+  eq(S.sessionSummary(f, "today", names), "Focus technique \u00b7 Intensity easy \u00b7 Feel 4 \u00b7 Lead confidence 3", "four fields");
+  eq(S.sessionSummary({ ...f, intensity: null, lead: null }, "today", names), "Focus technique \u00b7 Feel 4", "empty left out");
+  eq(S.sessionSummary({ ...f, focus: null, intensity: null, feel: null, lead: null }, "today", names), "", "nothing to show");
+});
+test("S24", "the summary of an earlier date holds every field that is not empty, in the order of the form, and no symptom that is none", () => {
+  const f = { ...S.defaultForm("2026-12-22", real, basecamp), intensity: "easy", feel: 4, lead: 3, additions: ["lead"], note: " Felt light on the slab. ", symptoms: { fingers: "mild", ankle: "none", knee: "none", fatigue: "strong" } };
+  eq(S.sessionSummary(f, "past", names), "Location A \u00b7 Focus technique \u00b7 Intensity easy \u00b7 Additions lead \u00b7 Feel 4 \u00b7 Lead confidence 3 \u00b7 Fingers mild \u00b7 Fatigue strong \u00b7 Note: Felt light on the slab.", "all fields");
+  const g = { ...S.defaultForm("2026-12-21", real, basecamp), location: null, gym: "nl-gym-b-city-b" };
+  eq(S.sessionSummary(g, "past", names), "Gym B", "another gym shows its name");
+  eq(S.sessionSummary({ ...g, gym: "nl-gym-zz" }, "past", names), "nl-gym-zz", "a gym that the list lacks shows its slug");
+  eq(S.sessionSummary({ ...g, location: null, gym: null }, "past", names), "", "nothing to show");
+});
 console.error = origError;
 process.exit(failed ? 1 : 0);

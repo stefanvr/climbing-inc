@@ -94,7 +94,7 @@ section { padding-block: 32px 8px; min-width: 0; }
 .scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
 td.n, th.n { text-align: right; }
 tbody tr:last-child td { border-bottom: 0; }
 .legend .legend-tool { margin-left: auto; }
@@ -433,6 +433,18 @@ fieldset > legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font
 fieldset > legend + * { clear: both; }
 :is(.tech, .ex, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll { border-radius: 0; box-shadow: none; background: transparent; }
 :is(.tech, .ex, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll:last-child { margin-bottom: 0; }
+/* Session and Routes (S22 to S24, R24): a collapsible card. The summary line is the title and, when closed, a short summary; the fieldset inside
+   keeps its fields but loses its own card, and its legend stays for screen readers only. */
+details.fold-card { background: var(--surface); border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin: 0 0 16px; padding: 0; min-width: 0; }
+details.fold-card > summary { cursor: pointer; list-style: none; display: block; min-height: 44px; padding: 12px 14px; font: 600 16px/1.3 var(--display); overflow-wrap: anywhere; }
+details.fold-card > summary::-webkit-details-marker { display: none; }
+details.fold-card > summary::before { content: "\25B8"; display: inline-block; width: 1.2em; color: var(--muted); }
+details.fold-card[open] > summary::before { content: "\25BE"; }
+details.fold-card > summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+details.fold-card > summary .fold-sum { display: block; margin: 2px 0 0 1.2em; font: 400 14px/1.4 var(--body); color: var(--muted); }
+details.fold-card > summary .fold-sum:empty, details.fold-card[open] > summary .fold-sum { display: none; }
+details.fold-card > fieldset { border: 0; border-radius: 0; box-shadow: none; background: transparent; margin: 0; padding: 0 14px 14px; }
+details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; float: none; }
 </style>
 </head>
 <body>
@@ -712,6 +724,14 @@ fieldset > legend + * { clear: both; }
   </div>
 </div>
 <div class="sg-el">
+  <div class="sg-note"><h3>Collapsible card</h3>
+    <p><code>details.fold-card</code>: a card (surface, 18px radius, soft shadow) with a summary line as its title (16px, weight 600, at least 44px high, a marker that turns from right to down). A closed card may show a short summary in muted 14px text under the title (<code>.fold-sum</code>); an open card hides it. The fieldset inside has no card of its own, and its legend is for screen readers only. Used by Session (Climbing session) and Routes (Add route).</p>
+    <p class="sg-tok">Tokens: --surface, --muted, --warn.</p></div>
+  <div class="demo">
+    <details class="fold-card"><summary>Climbing session<span class="fold-sum">Focus technique · Intensity easy · Feel 4</span></summary><fieldset><legend>Climbing session</legend><p>Fields</p></fieldset></details>
+  </div>
+</div>
+<div class="sg-el">
   <div class="sg-note"><h3>Feel scale</h3>
     <p><code>.feel</code>: five equal cells, 52px high, mono 20px, pill cells with no border, a soft shadow and a 1px inset ring in <code>--muted</code> (L4). The checked cell is <code>--accent-fill</code> with an accent shadow. A radio input lies over each cell.</p></div>
   <div class="demo">
@@ -737,7 +757,7 @@ fieldset > legend + * { clear: both; }
 <h2 id="tables">Tables</h2>
 <div class="sg-el">
   <div class="sg-note"><h3>Table</h3>
-    <p><code>.scroll</code> wraps a table in a card box that scrolls sideways when the table is wider than the screen. On the page the box has the card surface; inside a card (<code>.ex</code>, <code>.tech</code>, <code>fieldset</code>, <code>.lcard</code>) the box is flat: no radius, shadow or fill (L8). 15px text, cells with 12px by 14px padding and a hairline (<code>--line</code> at 50%) below; the last row has none. Header cells: 13px, uppercase, muted, no wrap. Number columns (<code>.n</code>) align right in mono with tabular figures. A row that opens an edit (<code>tr.row</code>) takes <code>--tint</code> on hover.</p></div>
+    <p><code>.scroll</code> wraps a table in a card box that scrolls sideways when the table is wider than the screen. On the page the box has the card surface; inside a card (<code>.ex</code>, <code>.tech</code>, <code>fieldset</code>, <code>.lcard</code>) the box is flat: no radius, shadow or fill (L8). 15px text, cells with 12px by 14px padding and a hairline (<code>--line</code> at 50%) below; the last row has none. Header cells: 13px, uppercase, muted; a column name breaks over lines when space is short. Number columns (<code>.n</code>) align right in mono with tabular figures. A row that opens an edit (<code>tr.row</code>) takes <code>--tint</code> on hover.</p></div>
   <div class="demo"><div class="scroll"><table><thead><tr><th>Grade</th><th>Rope</th><th class="n">OS</th><th class="n">FL</th><th class="n">RP</th><th class="n">Att.</th><th class="n">Sends</th><th class="n">Unique</th></tr></thead><tbody>
     <tr><th>5b</th><td>Lead</td><td class="n">3</td><td class="n">1</td><td class="n">2</td><td class="n">1</td><td class="n">6</td><td class="n">5</td></tr>
     <tr><th>5c</th><td>TR</td><td class="n">4</td><td class="n">2</td><td class="n">0</td><td class="n">0</td><td class="n">6</td><td class="n">6</td></tr>

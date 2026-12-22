@@ -10,7 +10,7 @@ The checks name items of the fixture `app/tests/fixtures/plan/` (architecture, P
 structure rules only. The app bundles the real Catalog, so the signed-in views check the seeded real record
 and work out the expected rows from the data and the Catalog, with no literal item.
 The checks are `app/tests/plan.check.mjs` (views),
-`app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48 on a fixture page, without sign-in),
+`app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48, P50 on a fixture page, without sign-in),
 `app/tests/plan-data.check.mjs` (P8 to P10, P20 to P22, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
@@ -154,8 +154,8 @@ P33 to P38 also run on a fixture page without sign-in
   belongs to the week of its date (of its "from" date for a note, a test or a
   skip). A card starts with the heading "Week of <Mon d Mon> (<A or B>)" and
   holds a table with the columns Day and Change. The table has one row per
-  item of the week, in date order. On one date the activations come first,
-  then the notes, then the tests and skips together, each in data order. Example: the week of
+  item of the week, in date order; the notes stand first in the week (P50). On one date the activations come first,
+  then the tests and skips together, each in data order. Example: the week of
   Mon 14 Dec (A) has the rows Mon | "Start Exercise A in Set B, 3 reps", Mon |
   "Test text A.", Tue | "Start Exercise G (habit)", Tue |
   "Start Exercise H (habit), 1 × 30 s" and Fri | "Start Exercise B in
@@ -205,11 +205,19 @@ P33 to P38 also run on a fixture page without sign-in
   (TEST-002)", then "Drills text A."; the week of Mon 14 Dec shows its
   table, then the two items of its two entries, "Drill A (TEST-101)" and
   "Drill B (TEST-102)". `locked`
+- **P50** Given a week with one or more notes. When Planning shows the card of
+  that week, then each note stays in the card of the week of its "from" date.
+  The notes are the first rows of the table, in date order (data order on one
+  date), and the other rows follow in the order of P33. A note row is
+  highlighted: the 4px left border in `--tr` of the note box (`style.md`, L14)
+  and the fill `--tint`. A row that is no note has neither. Example: in a week
+  with a start on Mon, a note on Wed and a skip on Sat, the rows run Wed note,
+  Mon start, Sat skip. `locked`
 - **P45** Given a warm-up assignment in Planning. When Planning shows the
   rows, then the change is a row in the week of its date, with the Day cell as
   for any item and the Change cell "<exercise title>: <dose> (warm-up)" with no final period, the
   title being the title of the exercise of the item. On one date the activations
-  come first, then the warm-up assignments, then the notes, then the tests and skips.
+  come first, then the warm-up assignments, then the tests and skips; the notes stand first in the week (P50).
   Example: Wed | "Warm-up A: 3 reps (warm-up)". `PROVISIONAL: the row ends
   with no period, as an action.`
 

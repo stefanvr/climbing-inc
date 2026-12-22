@@ -74,11 +74,11 @@ const paste = async (p, t) => {
 const me = await session("Menu Climber", "gym-menu@example.com", { viewport: { width: 375, height: 740 } });
 const p = me.page;
 
-await check("G1", "Track shows Measure, Today, Menu, Session, Training in this order; Menu is #menu; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
+await check("G1", "Track shows Measure, Today, Session, Training, Menu in this order; Menu is #menu; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
   await show(p, "#today");
   const nav = p.getByRole("navigation");
-  eq(await nav.locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Menu", "Session", "Training"], "second row");
-  eq(await nav.locator(".row.sub a").evaluateAll((as) => as.map((a) => a.getAttribute("href"))), ["#measure", "#today", "#menu", "#session", "#training-log"], "hrefs");
+  eq(await nav.locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training", "Menu"], "second row");
+  eq(await nav.locator(".row.sub a").evaluateAll((as) => as.map((a) => a.getAttribute("href"))), ["#measure", "#today", "#session", "#training-log", "#menu"], "hrefs");
   // location.hash changes before the hashchange event renders the bar: wait for the marked link, not for the hash.
   const marked = (name) => nav.locator('.row.sub a[aria-current="page"]', { hasText: name });
   await nav.getByRole("link", { name: "Basecamp" }).click();

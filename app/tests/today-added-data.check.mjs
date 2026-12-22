@@ -34,7 +34,7 @@ test("T37", "Add activity offers the types that the date does not plan", () => {
   eq(choices("2026-12-22").activity.map((c) => c.key), ["added:activity:fitness"], "Tuesday plans climbing");
   eq(choices("2026-12-20").activity.map((c) => c.key), ["added:activity:climbing"], "Sunday plans fitness");
   eq(choices("2026-12-21").activity.map((c) => [c.key, c.title]), [["added:activity:climbing", "Climbing"], ["added:activity:fitness", "Fitness"]], "Monday plans none");
-  eq(choices("2027-01-29").activity.map((c) => c.key), ["added:activity:climbing", "added:activity:fitness"], "a re-test date plans neither type");
+  eq(choices("2027-01-29").activity.map((c) => c.key), ["added:activity:climbing", "added:activity:fitness"], "a test date plans neither type");
 });
 test("T38", "Add habit lists each habit of Program by exercise title, in Program order, on any date", () => {
   const want = [["added:habit:habit-a", "Exercise G", "exercise-g"], ["added:habit:habit-b", "Exercise H", "exercise-h"], ["added:habit:habit-c", "Exercise I", "exercise-i"]];

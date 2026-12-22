@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34, C37, C38 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
@@ -344,19 +344,28 @@ await check("C28", "the footer text of the catalog is the last part of the view,
   if (r.text !== fitness.footer || r.cls !== "foot" || !r.after) throw new Error(JSON.stringify(r));
 });
 
-await check("C29", "a warm-up card lists its content gaps in the amber warn style under the label Content gaps; no other card has a list; the intro has none", async () => {
-  await open("#fitness");
-  const warnColor = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--warn)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
-  for (const e of fitness.exercises.filter((x) => x.type === "warmup")) {
-    const g = page.locator(`#ex-${e.id} .gaps`);
-    if (await g.count() !== 1) throw new Error(`${e.id}: gap blocks ${await g.count()}`);
-    const r = await g.evaluate((n) => ({ label: n.querySelector(".label").textContent, items: [...n.querySelectorAll("li")].map((l) => l.textContent), color: getComputedStyle(n.querySelector("li")).color, shadow: getComputedStyle(n).boxShadow }));
-    if (r.label !== "Content gaps:" && r.label !== "Content gaps") throw new Error(`${e.id}: label ${r.label}`);
-    if (JSON.stringify(r.items) !== JSON.stringify(e.content_gaps)) throw new Error(`${e.id}: items ${r.items}`);
-    if (r.color !== warnColor || !r.shadow.includes(warnColor)) throw new Error(`${e.id}: not amber: ${r.color} ${r.shadow}`);
+await check("C29", "a warm-up card lists its content gaps in the amber warn style under the label Content gaps; no other card has a list; the intro has none (fixture)", async () => {
+  const fx = JSON.parse(readFileSync(new URL("./fixtures/catalog/fitness-catalog.json", import.meta.url).pathname, "utf8"));
+  const gapped = fx.exercises.filter((x) => x.content_gaps);
+  if (!gapped.length || gapped.some((x) => x.type !== "warmup")) throw new Error("the fixture needs warm-up gaps only");
+  const pf = await bundlePage();
+  await pf.addStyleTag({ path: new URL("../src/style.css", import.meta.url).pathname });
+  await pf.evaluate((f) => { document.getElementById("m").append(...window.CatalogView.renderFitness(f)); }, fx);
+  const warnColor = await pf.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--warn)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
+  if (await pf.locator("header.intro .gaps").count()) throw new Error("gaps in the intro");
+  for (const t of TYPE_ORDER) {
+    await pf.locator(`button.chip[data-type="${t}"]`).click();
+    const cards = await pf.evaluate(() => [...document.querySelectorAll("article.ex")].map((a) => { const g = a.querySelector(".gaps"); return { id: a.id.replace("ex-", ""), gaps: !!g, label: g?.querySelector(".label")?.textContent, items: g ? [...g.querySelectorAll("li")].map((l) => l.textContent) : [], color: g ? getComputedStyle(g.querySelector("li")).color : "", shadow: g ? getComputedStyle(g).boxShadow : "" }; }));
+    for (const c of cards) {
+      const e = fx.exercises.find((x) => x.id === c.id);
+      if (!e.content_gaps) { if (c.gaps) throw new Error(`${c.id}: list without gaps`); continue; }
+      if (!c.gaps) throw new Error(`${c.id}: no gap block`);
+      if (c.label !== "Content gaps:" && c.label !== "Content gaps") throw new Error(`${c.id}: label ${c.label}`);
+      if (JSON.stringify(c.items) !== JSON.stringify(e.content_gaps)) throw new Error(`${c.id}: items ${c.items}`);
+      if (c.color !== warnColor || !c.shadow.includes(warnColor)) throw new Error(`${c.id}: not amber: ${c.color} ${c.shadow}`);
+    }
   }
-  for (const t of TYPE_ORDER.slice(1)) { await pressChip(TYPE_LABEL[t]); if (await page.locator("article.ex .gaps").count()) throw new Error(`${t}: a card has gaps`); }
-  if (await page.locator("header.intro .gaps").count()) throw new Error("gaps in the intro");
+  await pf.close();
   const p = await bundlePage();
   const n = await p.evaluate(() => {
     const ex = { id: "w", title: "W", type: "warmup", suggested_dose: "1" };
@@ -386,6 +395,28 @@ await check("C30", "the exercise filter sits between the ladders and the cards u
   await page.reload();
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
   if (JSON.stringify(await chips()) !== JSON.stringify(want("Warm-up"))) throw new Error("the state was kept after a reload");
+});
+
+await check("C37", "the exercise filter stays in view under the top bar while the climber scrolls down the cards, and a press still changes the type", async () => {
+  for (const width of [320, 375, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 740 } });
+    const pg = await ctx.newPage();
+    await pg.goto(URL_ + "#fitness"); await pg.reload();
+    await pg.getByRole("heading", { level: 1 }).first().waitFor(T);
+    const geo = () => pg.evaluate(() => { const c = document.querySelector(".chips.types").getBoundingClientRect(); const n = document.querySelector("nav.top, header.top").getBoundingClientRect(); return { top: c.top, bottom: c.bottom, navBottom: n.bottom, h: innerHeight, sw: document.documentElement.scrollWidth - innerWidth, y: scrollY }; });
+    await pg.evaluate(() => { const l = document.querySelector(".ex-list"); for (let i = 0; i < 12; i++) l.append(l.firstElementChild.cloneNode(true)); });
+    await pg.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await pg.waitForTimeout(300);
+    const g = await geo();
+    if (g.y < 500) throw new Error(`${width}: page did not scroll (${g.y})`);
+    if (g.top < g.navBottom - 1 || g.bottom > g.h) throw new Error(`${width}: chips out of view ${JSON.stringify(g)}`);
+    if (Math.abs(g.top - g.navBottom) > 2) throw new Error(`${width}: chips not under the top bar ${JSON.stringify(g)}`);
+    if (g.sw > 0) throw new Error(`${width}: horizontal scroll ${g.sw}`);
+    if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/fitness-chips-w${width}.png` });
+    await pg.locator("#app .chips.types button.chip", { hasText: /^Core$/ }).click();
+    await pg.locator('#app .chips.types button.chip[aria-pressed="true"]').filter({ hasText: "Core" }).waitFor(T);
+    await ctx.close();
+  }
 });
 
 await check("C31", "every card shows the coaching note under Coaching note and the safety note under Safety note, in the style of Stop", async () => {
@@ -555,6 +586,40 @@ const [dA, dB] = (() => {
   for (const a of discOrder) for (const b of discOrder) if (a !== b && gyms.some((g) => g.discipline?.includes(a)) && gyms.some((g) => g.discipline?.includes(b) && !g.discipline.includes(a))) return [a, b];
   return [undefined, undefined];
 })();
+await check("C38", "signed out, Location shows no Visited gyms filter; with a reader of the visited gyms the filter waits, filters with the disciplines, keeps the sort, and a failed read keeps it off", async () => {
+  await open("#location");
+  if (await page.getByLabel("Visited gyms").count()) throw new Error("the filter shows signed out");
+  const p = await gymPage();
+  const state = await p.evaluate(async () => {
+    const g = (name, discipline) => ({ slug: "nl-" + name.toLowerCase(), name, country: "NL", discipline });
+    const gyms = [g("Delta", ["boulder"]), g("Alpha", ["boulder", "lead"]), g("Charlie", ["lead"]), g("Bravo", ["boulder"])];
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    document.getElementById("m").append(...window.GymView.renderGyms(gyms, () => gate.then(() => ["nl-delta", "nl-alpha", "nl-delta", "nl-zzz"])));
+    const rows = () => [...document.querySelectorAll("tbody tr")].map((r) => r.cells[0].textContent);
+    const box = () => document.querySelector(".visitedfilter input");
+    const out = { before: { disabled: box().disabled, checked: box().checked, rows: rows() } };
+    release(); await new Promise((r) => setTimeout(r, 50));
+    out.ready = box().disabled;
+    box().click(); out.visited = rows();
+    document.querySelector('.gymfilter input[value="lead"]').click(); out.visitedLead = rows();
+    document.querySelector('.gymfilter input[value="lead"]').click();
+    [...document.querySelectorAll("button.sortbtn")].find((b) => b.textContent.startsWith("Country")).click(); out.byCountry = rows();
+    box().click(); out.off = rows();
+    document.getElementById("m").replaceChildren(...window.GymView.renderGyms(gyms, () => Promise.reject(new Error("x"))));
+    await new Promise((r) => setTimeout(r, 50));
+    out.failed = { disabled: box().disabled, text: document.querySelector(".visitedfilter [role=status]").textContent, rows: rows() };
+    return out;
+  });
+  const want = JSON.stringify({
+    before: { disabled: true, checked: false, rows: ["Alpha", "Bravo", "Charlie", "Delta"] }, ready: false,
+    visited: ["Alpha", "Delta"], visitedLead: ["Alpha"], byCountry: ["Alpha", "Delta"], off: ["Alpha", "Bravo", "Charlie", "Delta"],
+    failed: { disabled: true, text: "Your visited gyms could not be read.", rows: ["Alpha", "Bravo", "Charlie", "Delta"] },
+  });
+  if (JSON.stringify(state) !== want) throw new Error(JSON.stringify(state));
+  await p.close();
+});
+
 await check("C19", "with one or more disciplines checked, a gym shows when it has at least one of them; the sort holds", async () => {
   await open("#location");
   if (!dA) throw new Error("the data has no two disciplines where one has a gym without the other");

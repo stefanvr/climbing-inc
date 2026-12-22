@@ -28,11 +28,11 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Test value | What the climber measures to show progress. A ladder test measures the climber's step on the ladder of its side quest at test time. An own measure has its own unit and side, and may name the side quest it shows progress for. | locked |
 | Warm-up routine | The warm-up exercises before an activity, in order. Each shows the suggested dose of its exercise. | locked |
 | Schedule | Says when: the weekly routine, the rhythm, the days of the micro exercises of each side quest, and the cycle. It may read Program and the Catalog. Program never reads it. | locked |
-| Activity kind | What a weekday holds: climbing, fitness or test. Test is the re-test. A weekday may hold no activity. | locked |
+| Activity kind | What a weekday holds: climbing, fitness or test. Test is the periodic test of the cycle. A weekday may hold no activity. | locked |
 | Weekly routine | The activity kind of each weekday, Monday to Sunday. | locked |
 | Focus | What an activity theme is, e.g. for climbing activity: endurance, technique, projecting or strength. | locked |
 | Rhythm | What each day of the weekly routine holds in a week A and a week B, for each activity type: a focus. Week A is an odd ISO week; week B is an even ISO week. A rhythm with only week A runs every week. | locked |
-| Cycle | The re-test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | locked |
+| Cycle | The test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | locked |
 | Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes, the test entries and the skip entries. It may read Program, Schedule and the Catalog. Program and Schedule never read it. Read-only in the app. | locked |
 | Activation | A dated change of a habit or a micro exercise in Planning: a start, a dose change or a stop. A side quest assignment is made of activations. | locked |
 | Start | The activation that turns a habit or a micro exercise on, from its date, with an optional dose. | locked |
@@ -86,4 +86,4 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Seed data | Data in `data/seed` that a seed script writes into the data of the climber, until the live release. It also serves local testing (`concept/05-import.md`). | locked |
 | Classification | The result that the climber picks for an imported top-rope route: os, fl, rp or att (onsight, flash, redpoint, attempt) (`concept/05-import.md`, Result of a route). | locked |
 | Day file | The output of a bookmarklet that logs one day of 8a.nu or TopLogger: `{source, date, rows}`. It is a sample output; Import does not read it (`concept/05-import.md`, Folders). | locked |
-| Re-test date | A date with a `test` entry of Planning. Today shows the re-test as the activity of that date. | locked |
+| Test date | A date with a `test` entry of Planning. Today shows the test as the activity of that date. | locked |

@@ -12,7 +12,7 @@ real catalog passes the structure rules only.
 - **N1** Given Training on a date without a note and without a route. Then the date
   bar, the heading "Training notes", the line "No training notes on this date." and a
   form with the legend "Add training note" show. The form has, in this order, the groups
-  Skills, Drills, Routes, Drill chip and Text, and the button "Add". Skills has one chip for each
+  Text, Routes, Drill chip, Skills and Drills, and the button "Add". Skills has one chip for each
   skill and Drills one for each drill, in catalog order, none pressed. Routes shows "No routes on this date."
   Drill chip has Warmup, Ex and None, with None pressed. `locked`
 - **N2** Given a date later than the current date. Then Training shows the date bar and
@@ -48,8 +48,8 @@ real catalog passes the structure rules only.
   tags and saves, then the text with its trailing space stays.
 - **N7** Given a stored note. When the climber presses "Delete", then the note leaves the list
   and the store after the server confirms, without a question. The focus goes to the "Edit" button
-  of the next card, else of the previous card, else the first control of the add form. Given a
-  failed delete. Then the card stays and "Not deleted. Try again later." shows in the card.
+  of the next card, else of the previous card, else the first control of the add form (the Text box). Given a
+  failed delete. Then the card stays and "Not deleted. Try again later." shows in the card. `locked`
 - **N8** Given a form without text, tag and route. When the climber presses "Add", then nothing
   is stored and the status line says "Add text, a tag or a route first." Given a text of 5001
   characters. Then a message names the length ("The text is too long: 5001 of 5000

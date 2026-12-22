@@ -42,25 +42,25 @@ function line(label: string, text: string): El {
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// B2, B3: the age and the health timeline, newest start first.
+// B2, B3, B23: the age and the health timeline, newest start first. Each sits in a card.
 export function renderProfile(b: Basecamp, now: string = today()): El[] {
-  const out: El[] = [el("dl", { class: "facts" }, [el("dt", {}, ["Age"]), el("dd", {}, [String(age(b.profile.birth_date, now))])])];
+  const out: El[] = [el("div", { class: "ex" }, [el("dl", { class: "facts" }, [el("dt", {}, ["Age"]), el("dd", {}, [String(age(b.profile.birth_date, now))])])])];
   const health = [...(b.profile.health ?? [])].sort((x, y) => (x.start < y.start ? 1 : x.start > y.start ? -1 : 0));
   if (health.length) {
     out.push(el("h2", {}, ["Health"]));
-    out.push(el("ol", { class: "timeline" }, health.map((h) => el("li", {}, [
+    out.push(el("div", { class: "ex" }, [el("ol", { class: "timeline" }, health.map((h) => el("li", {}, [
       el("p", { class: "event" }, [`${period(h)} · ${h.name}`]),
       line("Treatment", h.treatment),
       line("Current state", h.current_state),
       line("Next step", h.next_step),
-    ]))));
+    ])))]));
   }
   return out;
 }
 
-// B9-B11: each location; empty parts stay out; the base location carries a mark.
+// B9-B11, B24: the header "Locations", then each location; empty parts stay out; the base location carries a mark.
 export function renderSetup(b: Basecamp): El[] {
-  return [el("ul", { class: "setup" }, b.setup.locations.map((l) => {
+  return [el("h2", {}, ["Locations"]), el("ul", { class: "setup" }, b.setup.locations.map((l) => {
     const kids: El[] = [el("b", {}, [l.name])];
     if (l.id === b.setup.base_location_id) kids.push(el("span", { class: "mark" }, ["Base location"]));
     kids.push(line("Activities", l.activities.map(cap).join(", ")));

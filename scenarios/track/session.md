@@ -12,11 +12,11 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
 
 - **S1** Given a signed-in climber on Track. When the climber opens Session, then
   the page has the heading "Session", the date bar and a form with the legend
-  "Climbing session". The form has, in this order: Location, Focus, Intensity,
+  "Climbing session" (a collapsible section, S22). The form has, in this order: Location, Focus, Intensity,
   Additions, Feel, Lead confidence, Symptoms, Note (optional), and the button
-  "Save". The row of views shows Measure, Today, Menu, Session and Training,
+  "Save". The row of views shows Measure, Today, Session, Training and Menu,
   and Session has `aria-current="page"`. Below the form, Routes shows
-  (`routes.md`, R1). Session shows no import.
+  (`routes.md`, R1). Session shows no import. `locked`
 - **S2** Given the Basecamp fixture. Then Location shows the chip "Location A",
   pressed, and not "Location B", which holds no climbing. Given a
   Basecamp record with two climbing locations, then both show in Basecamp
@@ -104,6 +104,31 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
   <n> of 5000 characters." at the note and in the status line next to "Save", and "Save" stores nothing. A note of 5000 characters
   saves.
 
+- **S22** Given Session on a date that the form shows on. Then the
+  form of the climbing session is a collapsible section with the title "Climbing
+  session" in a summary line, and its fields inside. A press on the summary line,
+  or Space or Enter on it, opens and closes the section. On the current date the
+  section starts open. On a later date it starts open too (S12: a later date shows
+  no form, so only the rule holds there). Only an earlier date starts closed. The state of a date
+  stays while the climber steps to other dates and back. The routes below stay outside the
+  section and show in both states (R24).
+  `locked`
+- **S23** Given Session on the current date, with the section closed. Then the
+  summary line shows the focus, the intensity, the feel and the lead confidence of
+  the form, such as "Focus technique · Intensity easy · Feel 4 · Lead confidence 3",
+  and leaves out a field that is empty. A form with none of the four shows no
+  summary text. The summary follows the form (the stored session, the defaults or
+  the unsaved input). With the section open, the summary text does not show. The Today view shows no
+  such summary. `locked`
+- **S24** Given Session on an earlier date, with the section closed. Then the
+  summary line shows every field that is not empty: the location (or the gym), the
+  focus, the intensity, the additions, the feel, the lead confidence, each symptom
+  that is not none, and the note, such as "Location A · Focus technique ·
+  Intensity easy · Additions lead · Feel 4 · Lead confidence 3 · Fingers mild ·
+  Note: Felt light on the slab." A session with nothing to show gives no summary
+  text. The summary text is the decision of the domain module (`-data` check); the
+  view shows it. `locked`
+
 ## Data and rules
 
 - **S15** Given the model. Then a stored session has exactly the keys `date`,
@@ -139,7 +164,7 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
 - **S19** Given Today on a date with a climbing activity. Then its row has the link
   "Session", outside the label of the tick. When the climber follows the link,
   then Session shows the same date, also when the climber had stepped to it
-  before. A row of fitness, a re-test and "No activity" have no link.
+  before. A row of fitness, a test and "No activity" have no link. `locked`
 - **S20** Given the Track date. When the climber steps to a date on Today and opens
   Session, then Session shows that date; a step on Session shows the same date on
   Today. The date stays when the climber moves between Today, Menu and Session.

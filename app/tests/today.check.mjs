@@ -100,12 +100,12 @@ await check("T2", "2026-12-20 and 2026-12-22: the activity, the habits and the m
   }
 });
 
-await check("T6", "a re-test date of the data shows Re-test and no row of the exercise that the cycle replaces; the notes, tests and skips of Planning do not show; a Friday of the routine shows No activity", async () => {
+await check("T6", "a test date of the data shows Test and no row of the exercise that the cycle replaces; the notes, tests and skips of Planning do not show; a Friday of the routine shows No activity", async () => {
   const test = R.plan.planning.entries.find((e) => e.kind === "test" && e.from > "2026-12-20");
   if (!test) throw new Error("the real plan has no later test date");
   await show(p, test.from);
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
-  eq(await rows(p, "Activity"), [["Re-test", null, null]], "activity");
+  eq(await rows(p, "Activity"), [["Test", null, null]], "activity");
   const micro = await rows(p, "Micro exercises");
   eq(micro, wantRows(test.from).micro, "micro");
   const replaced = R.cat.exercises.find((e) => e.id === R.plan.schedule.cycle.retest_replaces).title;

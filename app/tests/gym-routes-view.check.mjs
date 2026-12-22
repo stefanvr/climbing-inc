@@ -65,7 +65,7 @@ const paste = async (p, t) => { if (!(await p.locator("#gr-text").isVisible())) 
 
 // The top bar of the app, built as renderNav in main.ts builds it, from GROUPS in routes.ts, with the stylesheet of the app.
 // The signed-in run of the same bar is in gym-routes.check.mjs.
-await check("G1", "the Track row shows Measure, Today, Menu, Session, Training; Menu is #menu; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
+await check("G1", "the Track row shows Measure, Today, Session, Training, Menu; Menu is #menu; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
   for (const width of [375, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 740 } });
     const p = await context.newPage();
@@ -88,8 +88,8 @@ await check("G1", "the Track row shows Measure, Today, Menu, Session, Training; 
         cut, rowOver: sub.scrollWidth - sub.clientWidth, over: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
-    eq(r.labels, ["Measure", "Today", "Menu", "Session", "Training"], "labels");
-    eq(r.hrefs, ["#measure", "#today", "#menu", "#session", "#training-log"], "hrefs");
+    eq(r.labels, ["Measure", "Today", "Session", "Training", "Menu"], "labels");
+    eq(r.hrefs, ["#measure", "#today", "#session", "#training-log", "#menu"], "hrefs");
     eq([r.first, r.menu], ["today", "menu"], "first view and #menu");
     if (r.cut.length || r.rowOver > 0 || r.over > 0) throw new Error(`at ${width}px: cut ${r.cut}, row overflow ${r.rowOver}, page overflow ${r.over}`);
     if (SHOTS && width === 375) await p.screenshot({ path: join(SHOTS, "gym-routes-nav-375.png") });

@@ -5,7 +5,7 @@ import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLa
 import { describeSignInError, type SignInProblem } from "./signin-error";
 import type { FitnessCatalog, TrainingCatalog } from "./catalog";
 import { renderFitness, renderTraining } from "./catalog-view";
-import type { Gym } from "./gym";
+import { visitedSlugs, type Gym } from "./gym";
 import { renderGyms } from "./gym-view";
 import type { Basecamp } from "./basecamp";
 import { renderNoRecord, renderProfile, renderSetup, today } from "./basecamp-view";
@@ -300,8 +300,19 @@ function startSignOut(): void {
   );
 }
 
+// C37: the sticky parts under the top bar read its real height from --top-bar-h. The observer follows the bar that shows now.
+const barSize = new ResizeObserver((entries) => {
+  for (const e of entries) document.documentElement.style.setProperty("--top-bar-h", `${(e.target as HTMLElement).offsetHeight}px`);
+});
+function watchBar(): void {
+  barSize.disconnect();
+  const top = bar.firstElementChild;
+  if (top) barSize.observe(top);
+}
+
 function renderBarPlain(): void {
   bar.replaceChildren(el("header", { class: "top" }, [el("span", { class: "brand" }, [APP_NAME])]));
+  watchBar();
 }
 
 // A null route marks nothing and shows no sub-row: the signed-out start page.
@@ -319,24 +330,32 @@ function renderNav(route: string | null, emptySub = false): void {
     return a;
   }));
   bar.replaceChildren(el("nav", { class: "top", "aria-label": "Views" }, cur ? [main, sub] : [main]));
+  watchBar();
 }
 
 function viewProfile(user: User): El[] {
   return [
     el("h1", { class: "view-title" }, ["Profile"]),
-    ...recordView("profile"),
-    el("div", { class: "profile" }, [
+    // B7, B23: the account block is the first item, a card; the record parts follow.
+    el("div", { class: "profile ex" }, [
       el("p", {}, [`Signed in as ${user.displayName || user.email}`]),
       el("p", { class: "email" }, [user.email ?? ""]),
       alertEl,
       statusEl,
       Object.assign(el("button", {}, ["Sign out"]), { onclick: startSignOut }),
     ]),
+    ...recordView("profile"),
   ];
 }
 
 function viewEmpty(label: string): El[] {
   return [el("h1", { class: "view-title" }, [label]), el("p", { class: "empty" }, [`${label} comes in a later version.`])];
+}
+
+// C38: the visited gyms of the signed-in climber, read from the stored sessions and the stored routes.
+function visitedReader(user: User): () => Promise<string[]> {
+  const s = userStores(user);
+  return () => Promise.all([s.store.visited(), s.routes.gyms()]).then((lists) => visitedSlugs(...lists));
 }
 
 // The catalog data is bundled into the build (scenarios/catalog.md). The Basecamp and Plan records come from Firestore. Other views are empty for now.
@@ -354,7 +373,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
   if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
   if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
-  if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[])];
+  if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[], user ? visitedReader(user) : undefined)];
   return viewEmpty(viewLabel(route));
 }
 

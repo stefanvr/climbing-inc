@@ -57,13 +57,13 @@ test("T5", "Wednesday 2027-01-06 (week A): Fitness, Focus A; two rows in Set C, 
   eq(habits(w), [ONE, PLANK, SQUAT], "habits");
   eq(micro(w), [["Exercise E", "Set C", null], ["Exercise F", "Set C", null], ["Exercise A", "Set B", "3 reps"]], "micro");
 });
-test("T6", "re-test date Friday 2027-01-29: Re-test; no Exercise B; Exercise J", () => {
+test("T6", "test date Friday 2027-01-29: Test; no Exercise B; Exercise J", () => {
   const w = work("2027-01-29");
-  eq(act(w), ["Re-test", null], "activity");
+  eq(act(w), ["Test", null], "activity");
   eq(habits(w), [ONE, PLANK, SQUAT], "habits");
   eq(micro(w), [["Exercise E", "Set C", null], ["Exercise F", "Set C", null], ["Exercise J", "Set D", null]], "micro");
 });
-test("T6", "the replaced exercise has a row on the Friday before the re-test", () => {
+test("T6", "the replaced exercise has a row on the Friday before the test", () => {
   eq(micro(work("2027-01-22")).map((m) => m[0]).includes("Exercise B"), true, "row");
 });
 test("T6", "a plain Monday shows No activity", () => {
@@ -125,9 +125,9 @@ test("T15", "the fixture has the test dates 2026-12-14 and 2027-01-29, and one s
   eq(e.filter((x) => x.kind === "skip").map((x) => x.from), ["2027-01-01"], "skips");
   eq(e.some((x) => x.retest !== undefined) || realPlan.planning.entries.some((x) => x.retest !== undefined), false, "marker");
 });
-test("T15", "every test date is a re-test date, the baseline included: Re-test, and no replaced exercise", () => {
-  eq(act(work("2026-12-14")), ["Re-test", null], "baseline");
-  eq(act(work("2027-01-29")), ["Re-test", null], "re-test");
+test("T15", "every test date shows Test and has no replaced exercise, the baseline included", () => {
+  eq(act(work("2026-12-14")), ["Test", null], "baseline");
+  eq(act(work("2027-01-29")), ["Test", null], "test");
 });
 test("T15", "a live plan without test entries still works: the 2027-01-29 date shows No activity and the Exercise B row", () => {
   const plan = fresh();
@@ -140,10 +140,10 @@ test("T15", "a live plan without test entries still works: the 2027-01-29 date s
 test("T15", "a skip date is no test day: Friday 2027-01-01 shows No activity", () => {
   eq(act(work("2027-01-01")), ["No activity", null], "activity");
 });
-test("T15", "a test on a date that is not the cycle weekday is a re-test date", () => {
+test("T15", "a test entry on a date that is not the cycle weekday still makes a test date", () => {
   const plan = fresh();
   plan.planning.entries.push({ id: "2027-02-03-test", kind: "test", from: "2027-02-03" });
-  eq(act(work("2027-02-03", plan)), ["Re-test", null], "Wednesday");
+  eq(act(work("2027-02-03", plan)), ["Test", null], "Wednesday");
 });
 
 test("T2", "the real plan gives the three parts for each date (no literal expectation: the real data passes the structure only)", () => {

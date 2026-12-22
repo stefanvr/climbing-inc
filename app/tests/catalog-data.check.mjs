@@ -77,11 +77,12 @@ for (const [what, get] of [["fixture", fx], ["real data", real]]) {
     const { fitness } = get();
     for (const e of fitness.exercises) if (!e.coaching_note || !e.safety_note) throw new Error(`${e.id}: notes`);
   });
-  test("C29", `${what}: every warm-up exercise holds content gaps; no other exercise does`, () => {
+  test("C29", `${what}: content gaps are a non-empty list on a warm-up exercise only`, () => {
     const { fitness } = get();
-    const w = fitness.exercises.filter((e) => e.type === "warmup");
-    if (!w.length || !w.every((e) => Array.isArray(e.content_gaps) && e.content_gaps.length)) throw new Error("warm-up gaps");
-    if (fitness.exercises.some((e) => e.type !== "warmup" && "content_gaps" in e)) throw new Error("gaps on another exercise");
+    for (const e of fitness.exercises) {
+      if (!("content_gaps" in e)) continue;
+      if (e.type !== "warmup" || !Array.isArray(e.content_gaps) || !e.content_gaps.length) throw new Error(`${e.id}: content gaps`);
+    }
   });
   test("C32", `${what}: each exercise with a picture has alt text; the files are pictures/<id>.webp and nothing else`, () => {
     const { fitness, files } = get();
@@ -91,6 +92,9 @@ for (const [what, get] of [["fixture", fx], ["real data", real]]) {
     for (const e of fitness.exercises) if (e.picture && !e.picture.alt) throw new Error(`${e.id}: alt`);
   });
 }
+test("C29", "the real Fitness data holds no content gap now; the field stays supported", () => {
+  if (real().fitness.exercises.some((e) => "content_gaps" in e)) throw new Error("content gaps in the data");
+});
 test("C33", "a Draft exercise may hold work notes; no other exercise does (fixture)", () => {
   const d = fx();
   const draft = d.fitness.exercises.filter((e) => e.draft === true && /draft|missing source/i.test(`${e.coaching_note} ${e.safety_note}`));
