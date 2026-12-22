@@ -64,10 +64,9 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19 on a fixture page
 - **AN18** Given a page 1100 px wide. Then the tiles show 3 in a row. Given a page 375 px wide. Then they show 2 in a row, filled
   by column: the first three tiles stand in the left column. `locked`
 - **AN19** Given a page 375 or 320 px wide, in light and in dark. Then the page has no horizontal scroll, and neither the chart box
-  nor the table box scrolls: no element is wider than its box. The pyramid is drawn as wide as its box, at scale 1, so that the grade
-  labels and the counts keep their size (12 px) and the bars take the width that is left. The table keeps its eight columns with
-  their names (Grade, Rope, OS, FL, RP, Att., Sends, First); a header cell may break over lines (`style.md`, L16). The dark tokens
-  show in dark, and the button is at least 32 px high. `locked` (user decision 2026-12-22)
+  nor the table box scrolls: no element is wider than its box (`concept/06-analyse.md`, Fit to the phone). The pyramid scales to its
+  box, however many routes a side holds. The dark tokens show in dark, and the button is at least 32 px high. `locked` (user
+  decision 2026-12-22)
 
 ## App
 

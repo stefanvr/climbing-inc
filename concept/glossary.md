@@ -93,8 +93,8 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 |---|---|---|
 | Analyse | The group of views that turn the logged routes into numbers. So far it holds Stats (`concept/06-analyse.md`). | locked |
 | Stats | The Analyse view with six tiles, the pyramid chart and a table of the logged routes, for all dates (`concept/06-analyse.md`). | locked |
-| Send | A logged route that Stats counts and whose result is not an attempt. The tile "Ascents logged" counts sends (`concept/06-analyse.md`, Which routes count). | locked |
-| Repeat | A logged route that the climber marked as a repeat of a route that the climber climbed before (`concept/04-track/routes.md`). | locked |
-| First send | A send that is not a repeat. | locked |
-| Lead share | The lead sends as a share of all sends, with their count. | locked |
+| Send | A logged route with the result onsight, flash or redpoint (`concept/06-analyse.md`, Which routes count). | locked |
+| Repeat | A logged route that the climber marked as a repeat (`concept/06-analyse.md`, Which routes count). | locked |
+| First send | A send that is not a repeat (`concept/06-analyse.md`, Which routes count). | locked |
+| Lead share | The lead sends as a share of all sends (`concept/06-analyse.md`, Which routes count). | locked |
 | Pyramid chart | The chart "Ascents by grade and style": one row for each grade, hardest on top, lead bars left and top-rope bars right (`design/style-guide.html`, Grade pyramid chart). | locked |
