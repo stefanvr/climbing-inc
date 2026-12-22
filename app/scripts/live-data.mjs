@@ -24,14 +24,14 @@ const report = (name, ok) => {
 
 const uid = (await getAuth().getUserByEmail(email)).uid;
 const snap = await getFirestore().doc(`climbers/${uid}`).get();
-const file = JSON.parse(readFileSync("../data/basecamp/basecamp.json", "utf8"));
+const file = JSON.parse(readFileSync("../data/maintained/basecamp.json", "utf8"));
 report("W8 the climber record exists", snap.exists);
-report("W9 the record equals data/basecamp/basecamp.json", snap.exists && isDeepStrictEqual(snap.data(), file));
+report("W9 the record equals data/maintained/basecamp.json", snap.exists && isDeepStrictEqual(snap.data(), file));
 
 const planSnap = await getFirestore().doc(`plans/${uid}`).get();
-const planFile = JSON.parse(readFileSync("../data/plan/plan.json", "utf8"));
+const planFile = JSON.parse(readFileSync("../data/maintained/plan.json", "utf8"));
 report("W11 the plan record exists", planSnap.exists);
-report("W12 the record equals data/plan/plan.json", planSnap.exists && isDeepStrictEqual(planSnap.data(), planFile));
+report("W12 the record equals data/maintained/plan.json", planSnap.exists && isDeepStrictEqual(planSnap.data(), planFile));
 
 const ruleset = await getSecurityRules().getFirestoreRuleset();
 const local = readFileSync("firestore.rules", "utf8");

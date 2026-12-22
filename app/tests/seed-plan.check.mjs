@@ -10,7 +10,7 @@ const app = initializeApp({ projectId: "demo-climbing-inc" });
 const auth = getAuth(app);
 const db = getFirestore(app);
 const cwd = new URL("..", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
 const BOTH = ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST"];
 // The check runs only against the emulators: it refuses to start without both hosts.
 if (!BOTH.every((k) => process.env[k])) {

@@ -86,14 +86,14 @@ check("D3 bundle sets no Firestore emulator host", bundle.includes("VITE_FIRESTO
 
 // (4) the Basecamp data check stops the deploy
 const goodEnv = { VITE_FIREBASE_PROJECT_ID: "climbing-inc", VITE_FIREBASE_API_KEY: "test-key", VITE_FIREBASE_AUTH_DOMAIN: "climbing-inc.firebaseapp.com", VITE_FIREBASE_APP_ID: "test-app" };
-const bcFile = join(root, "data/basecamp/basecamp.json");
+const bcFile = join(root, "data/maintained/basecamp.json");
 const bcGood = readFileSync(bcFile, "utf8");
 writeFileSync(bcFile, JSON.stringify({ ...JSON.parse(bcGood), setup: { base_location_id: "none", locations: [] } }));
 const bad = deploy(goodEnv);
 check("D4 refuses when the Basecamp data check fails", bad.status !== 0 && bad.calls === "", `status=${bad.status} calls=${bad.calls}`);
 writeFileSync(bcFile, bcGood);
 // (5) the plan data check stops the deploy
-const planFile = join(root, "data/plan/plan.json");
+const planFile = join(root, "data/maintained/plan.json");
 const planGood = readFileSync(planFile, "utf8");
 writeFileSync(planFile, JSON.stringify({ strategy: { ...JSON.parse(planGood).strategy, how_it_works: [] } }));
 const badPlan = deploy(goodEnv);

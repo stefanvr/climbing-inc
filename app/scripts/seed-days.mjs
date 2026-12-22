@@ -19,7 +19,7 @@ const data = new URL("../../data/", import.meta.url).pathname;
 let v1, plan, catalog;
 try {
   v1 = JSON.parse(readFileSync(fileArg ?? `${data}seed/track/track_daily.json`, "utf8"));
-  plan = JSON.parse(readFileSync(`${data}plan/plan.json`, "utf8"));
+  plan = JSON.parse(readFileSync(`${data}maintained/plan.json`, "utf8"));
   catalog = JSON.parse(readFileSync(`${data}catalog/fitness-catalog.json`, "utf8"));
 } catch (e) {
   fail(`cannot read the data: ${e.message}`);

@@ -84,6 +84,8 @@ data changes only after an approved seed run. A retired id is never used again. 
   on the emulator stores them, and a second load changes nothing. `locked`
 - **I50** Given the snapshot notes. Then each passes the security rules of notes, and the seed load of the notes on the
   emulator stores them, and a second load changes nothing. `locked`
+- **I51** Given the repository. Then `data/maintained/` holds `basecamp.json` and `plan.json`, the old folders of the two files
+  do not exist, and no live script, source, test, spec or scenario names them. `PROVISIONAL: wording`
 
 ## Retired
 

@@ -18,7 +18,7 @@ const { build } = await import("vite");
 const out = mkdtempSync(join(tmpdir(), "measure-data-"));
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "m"), emptyOutDir: true, minify: false, lib: { entry: SRC + "measure.ts", formats: ["es"], fileName: "m" } } });
 const M = await import(pathToFileURL(join(out, "m", "m.js")).href);
-const plan = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const plan = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
 const cat = JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
 const ROWS = M.testRows(plan.program, cat);
 const ORDER = ROWS.map((r) => r.id);

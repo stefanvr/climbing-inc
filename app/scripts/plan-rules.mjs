@@ -1,4 +1,4 @@
-// P8, P9, P20 to P22, P30 to P32 and P39 to P43, P46 and P47 (scenarios/plan.md): the rules for data/plan/plan.json.
+// P8, P9, P20 to P22, P30 to P32 and P39 to P43, P46 and P47 (scenarios/plan.md): the rules for data/maintained/plan.json.
 // `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program and schedule rules read it.
 // `training` is the Training catalog (data/catalog/training-catalog.json); the drill entries of Planning read it.
 // Returns the list of problems; an empty list means the data is valid.

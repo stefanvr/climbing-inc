@@ -1,11 +1,11 @@
-// P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46 and P47 (scenarios/plan.md): the data rules for data/plan/plan.json. Each rule fails on its mutation; the real data passes.
+// P8 to P10, P20 to P22, P30 to P32, P39 to P43, P46 and P47 (scenarios/plan.md): the data rules for data/maintained/plan.json. Each rule fails on its mutation; the real data passes.
 // The check step is scripts/check-plan.mjs; it exits 1 with a message. P10 is the stop in npm test, npm run build and npm run deploy.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { validatePlan } from "../scripts/plan-rules.mjs";
 
 const APP = new URL("..", import.meta.url).pathname;
-const real = () => JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
+const real = () => JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
 const training = () => JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
 const catalog = () => JSON.parse(readFileSync(new URL("../../data/catalog/fitness-catalog.json", import.meta.url), "utf8"));
 

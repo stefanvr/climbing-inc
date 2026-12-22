@@ -1,4 +1,4 @@
-// The dev seed: fills the emulators with the data of one dev climber, from data/basecamp, data/plan and data/seed (README.md › Dev seed).
+// The dev seed: fills the emulators with the data of one dev climber, from data/maintained and data/seed (README.md › Dev seed).
 // `npm run dev` runs it at each start, inside `firebase emulators:exec`. It refuses to run unless both emulator hosts are set,
 // so it never reaches live Firebase. It reuses the seed scripts, which write to the emulators when the hosts are set.
 import { spawnSync } from "node:child_process";

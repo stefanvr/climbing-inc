@@ -9,7 +9,7 @@ const env = await initializeTestEnvironment({
   projectId: "demo-climbing-inc",
   firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
 });
-const record = JSON.parse(readFileSync(new URL("../../data/basecamp/basecamp.json", import.meta.url), "utf8"));
+const record = JSON.parse(readFileSync(new URL("../../data/maintained/basecamp.json", import.meta.url), "utf8"));
 await env.clearFirestore();
 await env.withSecurityRulesDisabled(async (ctx) => {
   await setDoc(doc(ctx.firestore(), "climbers/alice"), record);

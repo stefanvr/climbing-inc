@@ -22,7 +22,7 @@ the first slice. The stopwatch comes later. The current step is part of Plan (Fi
 ## Form
 
 - The form shows one row for each test value of Program, in the order of the plan data
-  (`data/plan/plan.json` › `program.test_values`; `concept/03-plan.md`, Program). `locked`
+  (`data/maintained/plan.json` › `program.test_values`; `concept/03-plan.md`, Program). `locked`
 - A ladder test (push-ups, dead-hang, slackline-stand) has a step select and a value
   field. The select offers the steps of the set of its side quest, in set order, each shown as the
   title of its exercise in the Catalog ("Knee push-ups"), with the empty choice "Step". The record stores the id of the

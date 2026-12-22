@@ -10,8 +10,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const real = JSON.parse(readFileSync(new URL("../../data/plan/plan.json", import.meta.url), "utf8"));
-const basecamp = JSON.parse(readFileSync(new URL("../../data/basecamp/basecamp.json", import.meta.url), "utf8"));
+const real = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
+const basecamp = JSON.parse(readFileSync(new URL("../../data/maintained/basecamp.json", import.meta.url), "utf8"));
 const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url), "utf8"));
 const SHOTS = process.env.SESSION_VIEW_SHOTS;
 const NOW = "2026-12-22"; // a Tuesday of week B: the climbing rhythm gives technique

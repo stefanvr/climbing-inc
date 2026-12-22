@@ -36,8 +36,8 @@ await test("the dev seed writes basecamp, plan, the days, the measures, the rout
   const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stdout}${r.stderr}`);
   const user = await auth.getUserByEmail("dev-climber@example.com");
-  eq((await db.doc(`climbers/${user.uid}`).get()).data(), json("data/basecamp/basecamp.json"), "basecamp");
-  eq((await db.doc(`plans/${user.uid}`).get()).data(), json("data/plan/plan.json"), "plan");
+  eq((await db.doc(`climbers/${user.uid}`).get()).data(), json("data/maintained/basecamp.json"), "basecamp");
+  eq((await db.doc(`plans/${user.uid}`).get()).data(), json("data/maintained/plan.json"), "plan");
   eq((await db.collection(`climbers/${user.uid}/days`).get()).size, json("data/seed/track/track_daily.json").today.length, "days");
   eq((await db.collection(`climbers/${user.uid}/measures`).get()).docs.map((d) => d.data()), json("data/seed/track/measures.json"), "measures");
   // Routes: the count, plus a full compare by id.

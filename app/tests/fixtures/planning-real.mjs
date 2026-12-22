@@ -1,4 +1,4 @@
-// What Planning must show for data/plan/plan.json: one card per week with an item, the heading and the rows (Day, Change).
+// What Planning must show for data/maintained/plan.json: one card per week with an item, the heading and the rows (Day, Change).
 // Worked out by hand from the data, the Catalog titles and the ISO week parity; it does not come from the view code.
 export const REAL = [
   ["Week of Mon 7 Dec (B)", [], ["Silent feet (FOOT-001)", "Watch your feet (FOOT-002)", "Done before the plan."]],

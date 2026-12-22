@@ -1,4 +1,4 @@
-// I1 to I15, I33, I38, I40 to I44 and I46 to I48 of scenarios/import.md: the import script turns the raw history files of data/import into
+// I1 to I15, I33, I38, I40 to I44 and I46 to I48 and I51 of scenarios/import.md: the import script turns the raw history files of data/import into
 // data/seed/track/routes-history.json. Runs the script on the small fixture files of tests/fixtures/import (a copy per case, changed where a
 // case needs it) and on the real inputs. No emulator, no browser.
 import { spawnSync } from "node:child_process";
@@ -261,6 +261,23 @@ await test("I46", "data/import holds only raw and mapping; the day files are sam
   eq(readdirSync(join(repo, "data/import/mapping")).sort(), ["8a-classify.csv", "8a.json", "comment-tags.json", "exercises.json", "toplogger.json"], "mapping");
   eq(readdirSync(join(repo, "data/samples/logged")).length, 5, "day files");
   for (const p of ["data/import/oldapp", "data/import/v1", "data/import/given-results.json", "data/import/logged"]) if (existsSync(join(repo, p))) throw new Error(`${p} still exists`);
+});
+await test("I51", "the chat-maintained files are data/maintained/basecamp.json and plan.json; no live script, source, test, spec or scenario names the old folders", () => {
+  for (const f of ["basecamp.json", "plan.json"]) if (!existsSync(join(repo, "data/maintained", f))) throw new Error(`data/maintained/${f} is missing`);
+  for (const d of ["basecamp", "plan"]) if (existsSync(join(repo, "data", d))) throw new Error(`data/${d} still exists`);
+  // The old names are built from parts, so this file does not name them itself.
+  const old = new RegExp([`${"da"}ta/(basecamp|plan)\\b`, "\\b(basecamp|plan)/(basecamp|plan)\\.json", "\\}(basecamp|plan)/", "ROOT \\+ \"(basecamp|plan)/"].join("|"));
+  const files = [];
+  const walk = (d) => {
+    for (const e of readdirSync(join(repo, d), { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) { if (e.name !== "node_modules" && p !== "app/tests/fixtures/import") walk(p); } else if (/\.(mjs|ts|md|html|json|css)$/.test(e.name)) files.push(p);
+    }
+  };
+  for (const d of ["app/scripts", "app/src", "app/tests", "concept", "scenarios"]) walk(d);
+  files.push("README.md", "architecture.md", "AGENTS.md");
+  const hits = files.filter((f) => f !== "concept/decisions.md" && f !== "app/tests/import-data.check.mjs" && old.test(readFileSync(join(repo, f), "utf8")));
+  eq(hits, [], "files that name an old data folder");
 });
 await test("I48", "the snapshot holds only records from 2026-12-12 on: routes, sessions, days, measures and notes", () => {
   const seed = (f) => json(join(repo, "data/seed/track", f));

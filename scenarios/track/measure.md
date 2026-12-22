@@ -3,7 +3,7 @@
 Measure shows the test values of Program for one date (`concept/04-track/measure.md`). The
 scenarios are numbered M1 and up. The dates are fixed, and no check depends on the real date.
 A "measure record" is `climbers/{uid}/measures/{date}`. The test values are those of
-`data/plan/plan.json` › `program.test_values`: push-ups, dead-hang and slackline-stand (ladder
+`data/maintained/plan.json` › `program.test_values`: push-ups, dead-hang and slackline-stand (ladder
 tests), and grip-strength and weight (own measures). The steps come from
 `data/catalog/fitness-catalog.json`.
 

@@ -1,10 +1,10 @@
 // Build step: stops the build (exit code 1) with a message when the Basecamp data breaks a rule of B13 to B17.
-// Usage: node scripts/check-basecamp.mjs [basecamp.json]; the default is data/basecamp/basecamp.json. The gym list is data/catalog/gyms.json.
+// Usage: node scripts/check-basecamp.mjs [basecamp.json]; the default is data/maintained/basecamp.json. The gym list is data/catalog/gyms.json.
 import { readFileSync } from "node:fs";
 import { validateBasecamp } from "./basecamp-rules.mjs";
 
 const data = new URL("../../data/", import.meta.url).pathname;
-const file = process.argv[2] ?? `${data}basecamp/basecamp.json`;
+const file = process.argv[2] ?? `${data}maintained/basecamp.json`;
 let problems;
 try {
   problems = validateBasecamp(JSON.parse(readFileSync(file, "utf8")), JSON.parse(readFileSync(`${data}catalog/gyms.json`, "utf8")));

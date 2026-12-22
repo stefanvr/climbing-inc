@@ -3,7 +3,7 @@
 Session shows the form of the climbing session of one date
 (`concept/04-track/session.md`). The scenarios are numbered S1 and up. The dates
 are fixed, and no check depends on the real date. The expected defaults use the
-data of `data/plan/plan.json` and `data/basecamp/basecamp.json`. A "session
+data of `data/maintained/plan.json` and `data/maintained/basecamp.json`. A "session
 record" is `climbers/{uid}/sessions/{date}`.
 
 ## Form
