@@ -53,7 +53,7 @@ the check sets; a date up to the current date has the log.
   picks another date (past or future), then the bar shows that date, the parts
   show its planned work, a live region announces it, the focus stays on the
   date control and the other Track views show the same date. When the pick
-  clears the value, then the date stays. `PROVISIONAL: the announcement and the focus after a pick, and the empty pick, are director defaults.`
+  clears the value, then the date stays. When the value has a year before 1000, then the date stays. `PROVISIONAL: the announcement and the focus after a pick, and the empty pick, are director defaults.`
 - **T10** Given a browsed date. When a render comes from another read (the plan or
   the record ends), then Today keeps the browsed date and the focus on the
   date control. Given a half-typed value in a field with the focus, then the

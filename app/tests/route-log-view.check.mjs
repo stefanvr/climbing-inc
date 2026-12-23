@@ -59,7 +59,7 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
   // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
-  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
+  if (auto) await p.evaluate(() => { const seen = new WeakSet(); const open = () => document.querySelectorAll("details.fold-card").forEach((d) => { if (!seen.has(d)) { seen.add(d); d.open = true; } }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__db = structuredClone(d);

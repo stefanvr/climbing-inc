@@ -59,7 +59,7 @@ doses. The data of Program is the field `program` of the plan record.
   own measure shows its own unit, followed by " per leg" or " per hand" when
   it has a side ("kg per hand" with a side, "kg" without). `locked`
 - **P16** Given the program. When Program shows, then the sub-heading "Side
-  quests in use" has a table with the columns Side quest, Habits and Micro
+  quests" has a table with the columns Side quest, Habits and Micro
   exercises. It has one row per side quest in use (habits or a set), in data
   order. Habits show one per line, by the title of their exercise. Micro
   exercises shows the title and the form of the set of the side quest, such
@@ -178,7 +178,7 @@ P33 to P38 also run on a fixture page without sign-in
   a final period, and ", until <day>." when it has an "until" date. The
   <day> is the weekday when it falls in the same week, else the weekday with
   the day number and the month. A test or a skip shows its text with a final
-  period; a test with no text shows "Test.".
+  period; a test with no text shows "Test", with no final period.
   A test and a skip have one date, so their Day cell is the weekday. The text of a note, a test, a skip or
   a drill entry is not doubled when it already ends in a period. Examples: Tue | "Start Exercise I (habit),
   1 × 60 s"; Mon | "Note text A, until Sun 3 Jan."; Fri | "Skip reason A." (a

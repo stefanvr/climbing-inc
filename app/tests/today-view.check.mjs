@@ -151,6 +151,9 @@ await check("T52", "a press on the date opens the native picker: the date input 
   await input.fill(""); // the empty pick
   eq(await dateText(p), "Tue 22 Dec 2026", "empty pick keeps the date");
   eq(await input.inputValue(), "2026-12-22", "the input shows the kept date again");
+  await input.fill("0002-12-23"); // a half-typed year
+  eq(await dateText(p), "Tue 22 Dec 2026", "a year before 1000 keeps the date");
+  eq(await input.inputValue(), "2026-12-22", "the input shows the kept date after a year before 1000");
   await p.evaluate(() => window.__show()); // a render from another read
   eq(await dateText(p), "Tue 22 Dec 2026", "after the render");
   eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "date", "focus after the render");

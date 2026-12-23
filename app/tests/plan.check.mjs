@@ -396,17 +396,17 @@ await check("P15", 'Program shows the heading "Program" and the "Test values" ta
   }
 });
 
-await check("P16", "Side quests in use: one row per side quest in use, habits by exercise title, the set with its form under Micro exercises, dashes, no dose", async () => {
+await check("P16", "Side quests: one row per side quest in use, habits by exercise title, the set with its form under Micro exercises, dashes, no dose", async () => {
   for (const [p, d] of [[realUser.page, real.program], [fix.page, fixture.program]]) {
     await show(p, "#program");
     await waitProgram(p);
-    const t = await tableAfter(p, "Side quests in use");
+    const t = await tableAfter(p, "Side quests");
     if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercises"])) throw new Error(`head: ${t.head}`);
     const want = expectProgram(d).quests;
     if (JSON.stringify(t.rows) !== JSON.stringify(want)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
     if (/\d/.test(SET_TITLES.reduce((x, title) => x.split(title).join(""), t.rows.flat().join(" ")))) throw new Error("a digit (day, date or dose) shows");
   }
-  const r = (await tableAfter(realUser.page, "Side quests in use")).rows;
+  const r = (await tableAfter(realUser.page, "Side quests")).rows;
   if (r.length !== real.program.side_quests.filter((q) => q.habits.length || q.set).length) throw new Error(`real data: ${r.length} rows`);
   if (r.some((x) => x.length !== 3)) throw new Error("a row has not three cells");
 });

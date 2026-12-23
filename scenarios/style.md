@@ -14,12 +14,11 @@ renders yet.
   result list). Then it has no border, a radius of 18px and a soft shadow
   (`0 6px 20px`, black at 6%).
 - **L2** Given the top bar, with a menu or without (the signed-out start
-  bar is the same). Then it floats: 8px below the top of the window (in a
-  normal tab; with a device safe area it sits 8px below that area:
-  `top` and the top margin add `env(safe-area-inset-top)`, and the side margins
-  are at least the side insets), with a margin at its sides, no border, a radius of
-  20px and a shadow. It stays at the top of the window when the page scrolls
-  (A18).
+  bar is the same). Then it is flush with the top and the side edges of the window:
+  top 0, the full width, no margin, no gap, no border and square corners, with a
+  shadow. Its content keeps the 856px column, and the padding adds the device
+  safe-area insets (`env(safe-area-inset-top)` above, the side insets at the
+  sides). It stays at the top of the window when the page scrolls (A18).
 - **L3** Given a view title (`h1.view-title`) of any view. Then it is hidden from view: it takes no space, and a screen reader still reads it. Focus still moves to it when the view changes (A21). Exception: Fitness shows its hero title as a visible h1, with no `view-title` class (`catalog.md`, C27).
 - **L4** Given an input, a select or a textarea. Then it has no border, a
   radius of 12px, and a 1px inset ring in `--muted`. An unpressed chip and an

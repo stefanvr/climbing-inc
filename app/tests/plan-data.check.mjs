@@ -395,7 +395,7 @@ const fx = {
 const FX_WEEK1 = [
   ["Mon", "Start Exercise A in Set B, 3 reps"], ["Tue", "Start Exercise H (habit), 1 × 30 s"],
   ["Wed", "Start Exercise B in Set A, 3 reps, 20 mm edge, 10 kg per hand"], ["Thu", "Exercise H (habit): 2 × 45 s"],
-  ["Fri", "Exercise B in Set A: 4 reps, 12 kg per hand"], ["Fri", "Test."], ["Sat", "Stop Exercise A in Set B"], ["Sat", "Weekend skip."],
+  ["Fri", "Exercise B in Set A: 4 reps, 12 kg per hand"], ["Fri", "Test"], ["Sat", "Stop Exercise A in Set B"], ["Sat", "Weekend skip."],
 ];
 const cell = (rows) => rows.map((r) => [r.day, r.text]);
 const rowsOf = (pl, monday) => L.rowsOfWeek(fn("planningRows")(pl, FXP, FXC), monday);
@@ -426,8 +426,8 @@ test("P35", "planningRows: the lines for a start, a dose change, a stop, a note,
   eq(cell(rowsOf({ activations: [{ id: "x", date: "2027-03-01", change: "start", side_quest: "set-a", exercise: "exercise-b", dose: { reps: 2, edge_mm: 15 } }], entries: [] }, "2027-03-01")), [["Mon", "Start Exercise B in Set A, 2 reps, 15 mm edge"]], "edge only");
   const rows = rowsOf(fx, "2027-03-01");
   const acts = rows.filter((r) => !r.note && !/\.$/.test(r.text));
-  eq(acts.length, 6, "action lines with no final period");
-  eq(rows.filter((r) => /note|skip|test/i.test(r.text)).every((r) => r.text.endsWith(".")), true, "a sentence line ends with a period");
+  eq(acts.length, 7, "action lines and the test with no text have no final period");
+  eq(rows.filter((r) => /note|skip|test/i.test(r.text) && r.text !== "Test").every((r) => r.text.endsWith(".")), true, "a sentence line ends with a period");
 });
 
 test("P36", "planningRows: a start without a dose shows no dose", () => {

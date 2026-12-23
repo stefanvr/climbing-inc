@@ -78,7 +78,7 @@ export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planni
       t.side_quest ? sets[t.side_quest].title : DASH,
       t.kind === "ladder" ? "Per step" : `${t.unit ?? DASH}${t.per_side ? ` per ${t.per_side}` : ""}`,
     ])),
-    el("h2", {}, ["Side quests in use"]),
+    el("h2", {}, ["Side quests"]),
     table(["Side quest", "Habits", "Micro exercises"], inUse.map((q) => [
       sets[q.side_quest].title,
       lines(q.habits.map((h) => title[h.exercise])),

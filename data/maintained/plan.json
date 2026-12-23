@@ -408,6 +408,12 @@
         "text": "Baseline test"
       },
       {
+        "id": "2026-12-07-before-plan",
+        "kind": "note",
+        "from": "2026-12-07",
+        "text": "Done before the plan"
+      },
+      {
         "id": "2026-12-21-holiday-minimum",
         "kind": "note",
         "from": "2026-12-21",
@@ -415,9 +421,9 @@
         "text": "Holiday minimum: 2 climbing sessions a week"
       },
       {
-        "id": "2027-01-01-full-logging",
+        "id": "2027-01-04-full-logging",
         "kind": "note",
-        "from": "2027-01-01",
+        "from": "2027-01-04",
         "text": "Full logging starts"
       },
       {
@@ -442,8 +448,7 @@
           {
             "id": "FOOT-002"
           }
-        ],
-        "text": "Done before the plan"
+        ]
       },
       {
         "id": "2026-12-15-drills",

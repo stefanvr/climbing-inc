@@ -28,7 +28,7 @@ Track date. The date bar sets it.
 - After a press of one of the three buttons, or after a pick, a live region
   announces the new date, for a screen reader. The focus stays on the pressed
   button, or on the date control after a pick. A pick that clears the value
-  keeps the current date. `PROVISIONAL: the announcement and the focus after a pick, and the empty pick, are director defaults.`
+  keeps the current date. A value with a year before 1000, such as a half-typed year, also keeps the current date. `PROVISIONAL: the announcement and the focus after a pick, and the empty pick, are director defaults.`
 - The Track date starts as the current date. It stays when the climber goes to
   another view of Track. Leaving the group Track sets it back to the current
   date.

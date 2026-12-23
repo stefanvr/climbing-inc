@@ -18,5 +18,5 @@ export const EXPECTED = [
   ], [], ["Note text B."]],
   ["Week of Mon 4 Jan (A)", [["Tue", "Start Exercise E in Set C"]], [], []],
   ["Week of Mon 11 Jan (B)", [["Wed", "Start Exercise J in Set D"]], [], []],
-  ["Week of Mon 25 Jan (B)", [["Fri", "Test."]], [], []],
+  ["Week of Mon 25 Jan (B)", [["Fri", "Test"]], [], []],
 ];
