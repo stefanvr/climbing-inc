@@ -139,7 +139,7 @@ The paste box of Session > Routes (`04-track/routes.md`) reads day data (`glossa
 preview, and saves the ticked routes. The data is `{source, date, rows}`: one row per route or boulder, with the fields that
 `tools/8a-day.md` and `tools/toplogger-day.md` give. Another shape is no day data. A row needs a `source_id` and a `kind` (`route`;
 `boulder` only for TopLogger). The bookmarklets that make the day data are in `tools/` (Day bookmarklets). The rules are in
-`app/src/route-import.ts`; the scenarios are I54 to I66.
+`app/src/route-import.ts`; the scenarios are I54 to I70.
 
 - The tab "Import" of the route logging card (`04-track/routes.md`, Import) shows one paste box for the day data of both sources. The source of the data tells them apart
   (`source`). The box holds a text area and the button "Read". A paste alone saves nothing. `locked`
@@ -178,14 +178,15 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   a line says "Pick a result for each route (<n> left)." The routes are written one after another in climbing order. The result line
   is "Saved <n> routes." or "Saved <k> of <n> routes. Save again to retry." A good save closes and clears the box, and the list
   shows the routes. `locked`, `PROVISIONAL: the wording of the pick line and of the singular`
-- The import writes no session record and no training note. The security rules of the routes accept the records; they need no
-  change. `locked`
+- The import writes no session record. A good save of routes that the date did not hold before also creates or extends the
+  automatic training notes of the date (`04-track/training.md`, Automatic notes), through the note store, after the routes. A failed
+  note write adds "The training notes are not all written." to the result line. `locked` (the notes), `PROVISIONAL: the wording of
+  the failure line`. The security rules of the routes accept the records; they need no change. The rules of the notes already accept
+  origin "auto". `locked`
+- The exercise mapping reads "edge inside" as "edge outside": drill DRILL-006, skill "Edging (inside and outside edge)". `locked`
+- The domain rules (the skill of a drill, the merge into a stored note) are in `app/src/training-notes.ts`; the view calls them. `locked`
 - The structure follows `architecture.md`: the module `route-import.ts` parses and maps (domain), `route-import-view.ts` draws, and
   `route-log-store.ts` writes through the route store (`put`). `locked`
-
-## Later
-
-The automatic training notes come later (`decisions.md`).
 
 ## Open questions
 

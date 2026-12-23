@@ -97,6 +97,25 @@ real catalog passes the structure rules only.
   a tag that is no text or has 21 characters, 51 routes, a chip out of its list, a text that is no text, and a `created` that is no ISO time. They pass the
   limits (5000, 16, 50). An update that changes the date, the origin, the skill or `created` is refused.
 
+## Automatic notes
+
+The automatic notes come from a saved day import (`concept/04-track/training.md`, Automatic notes). The fixture catalog gives
+TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST-003 the drills TEST-103 and TEST-104.
+
+- **N20** Given saved routes with drills and chips. Then the domain gives one automatic note for each skill that lists one of their
+  drills, with the id `<date>-auto-<skill>`, origin "auto", the skill, the tags (the skill, then its drills of those routes, in catalog
+  order), the routes that carry one of those drills, in the order of the import, the chips of their comments (Warmup, Ex or both, in
+  this order), the text "" and the nine keys. A route without a drill adds no note. Given a stored note of the same skill and date.
+  Then the new routes, drills and chips join it, a route and a drill that it holds stay once, and its text, `created`, `skill` and
+  `origin` stay. A second merge of the same routes changes nothing. A note of another date and a manual note are not touched. `locked`
+- **N21** Given an automatic note and a manual note on a date. Then both cards show, in the order of creation, and the card of the
+  automatic note has the mark "Automatic" after its chips. "Edit" opens an editor with the Text box, "Save", "Cancel" and "Delete",
+  and no group of routes, chips, skills or drills. "Save" writes the text and keeps the tags, routes and chips; "Delete" removes the
+  note as for a manual note. `locked`, `PROVISIONAL: the mark and its place; the editor with the Text box only.`
+- **N22** Given a stored automatic note and the note store. When a merge runs on its id, then the transaction reads the stored
+  document and writes the merged record; with no stored document it writes the new record. The rules accept both. A merge on
+  a date and a skill of a deleted note writes a new note. `locked`
+
 ## Deleted routes
 
 - **N17** Given two notes on a date that link the route A and the route B, a third note that links only A

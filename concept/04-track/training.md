@@ -2,9 +2,9 @@
 
 Training shows the training notes of one date in Track: a card for each note, and
 a form to add a manual note. A training note is a record of its own and never sits
-in the session record or in a route record. This part holds manual notes only.
-Automatic notes, the import and comment tags come later. The skill status is the
-Climbing progression of Plan (`glossary.md`, Climbing progression).
+in the session record or in a route record. The day import creates the automatic
+notes (Automatic notes). The skill status is the Climbing progression of Plan
+(`glossary.md`, Climbing progression).
 
 ## Scope
 
@@ -95,7 +95,38 @@ The editor of a card shows the same groups in the same order. `locked`
   what the app can read, shows the rest as empty, and writes one console error for the
   note. A change keeps the values that the app cannot read. A value that is no object
   is no note.
-- Only notes with origin "app" show. `PROVISIONAL: notes with origin "auto" show with the import.`
+- Notes of both origins show, in the same order (`created`, then the number at the end of the id; an
+  automatic note has no number and comes after the manual notes of the same `created`).
+
+## Automatic notes
+
+Saving a day import (`05-import.md`, Day import) creates the automatic notes of its date. `locked`
+(2026-12-23, `decisions.md`), except where a line says `PROVISIONAL`.
+
+- One automatic note for each skill of the drills of the saved routes. The skill of a drill is the skill
+  of the training catalog that lists it. A route without a drill adds nothing: the mapping entries "free"
+  and "fast" name no drill, and "fast" stays in the comment of the route. The comments CL and FFL stay on
+  the route, not in the note.
+- A date holds at most one automatic note for each skill. A later import adds its routes, drills and chips
+  to that note.
+- An automatic note holds the skill in `skill`, `origin` "auto", the id `<date>-auto-<skill id>`, and the
+  tags: the skill and its drills of the saved routes, in catalog order. Its `routes` are the saved routes
+  that carry one of its drills, in the order of the import. Its `chips` are Warmup for the prefix
+  `Warmup:` or `Warm-up:` of the comment of such a route and Ex for the prefix `Ex:`; the note holds each
+  chip that one of its routes gives. It starts with the text "".
+- The climber edits only the text of an automatic note. Its editor shows the Text box with "Save",
+  "Cancel" and "Delete", and no group of routes, chips, skills or drills. "Delete" works as for a manual note.
+- The card of an automatic note has the title "Training note" and the mark "Automatic" after its chips.
+  `PROVISIONAL: the mark "Automatic" and its place; the editor with the Text box only.`
+- Only a route that the date did not hold before the save adds to a note. A re-import of a route that the
+  date holds adds nothing, so after the climber deletes an automatic note, a re-import of the same routes
+  creates no new note. A new route creates or extends the note of its skill, also after a delete.
+  `PROVISIONAL: as v1, not yet confirmed by the user.`
+- The add form and a change of a route create no note and change no note. `PROVISIONAL: as v1.`
+- A deleted route leaves each note that links it, an automatic note too (Deleted routes).
+- The notes are written after the routes of the save, one write for each skill. A failed note write says
+  so in the result line of the import (`05-import.md`, Day import); the routes stay saved. A later
+  save of the same routes does not repair it (the routes are not new). `PROVISIONAL: the failure line.`
 
 ## Unsaved input
 
