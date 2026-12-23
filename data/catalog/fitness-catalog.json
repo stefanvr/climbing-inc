@@ -714,8 +714,8 @@
     {
       "id": "mobility",
       "title": "Mobility",
-      "form": "ladder",
-      "steps": [
+      "form": "set",
+      "exercises": [
         "deep-squat"
       ]
     },

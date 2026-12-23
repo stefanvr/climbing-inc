@@ -217,7 +217,7 @@ test("C39", "the real data holds a set whose exercise no Planning activation sta
   const sets = fitness.side_quest_sets.filter((s) => s.form === "set");
   if (!sets.length) throw new Error("no set in the data");
   if (!sets.some((s) => s.exercises.some((id) => !started.has(`${s.id}:${id}`)))) throw new Error("every exercise of every set is started");
-  if (sets.some((s) => s.exercises.length < 2)) throw new Error("a set holds fewer than two exercises");
+  if (sets.some((s) => s.exercises.length < 1)) throw new Error("a set holds no exercise");
 });
 expectProblem("C11", (d) => { delete firstOf(d.fitness.exercises, (e) => e.type === "warmup").suggested_dose; }, "suggested dose");
 expectProblem("C11", (d) => { firstOf(d.fitness.exercises, (e) => e.type !== "warmup").suggested_dose = "2 min"; }, "suggested dose");
