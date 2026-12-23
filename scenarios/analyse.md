@@ -100,10 +100,9 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   Hide repeats works inside it. A route without a date is in All time only. Given a period with no counted route. Then the line "No
   routes in this period." shows in place of the tiles, the chart, the table and the button, and the chips and the arrows stay.
   `locked` (user decision, backlog #26; the empty-period line 2026-12-23)
-- **AN27** Given the plan record. Then the test dates are the `from` dates of its test entries, in order, without a double; a record that
-  is no map, entries that are no list and a test without a date give none. The store reads `plans/{uid}` from the server, and gives null
-  when there is none. The owner reads it with the existing rules, which do not change. Given a read of the plan record that fails.
-  Then Stats shows the line "The stats did not load. Try again later." `locked`
+- **AN27** Given the plan record. Then the test dates follow `concept/06-analyse.md` › Periods; a record that is no map, entries that are no list
+  and a test without a date give none, and a date that two tests share counts once. The store reads `plans/{uid}` from the server, and gives null
+  when there is none. Given a read of the plan record that fails. Then Stats shows the line "The stats did not load. Try again later." `locked`
 - **AN28** Given the view. When the climber presses a chip, then it is pressed and shows its current period. When the climber presses
   Previous or Next, then the label and the numbers change, a repeat choice of Hide repeats stays, the label is announced, and the keyboard
   focus stays on the pressed arrow; when that arrow becomes disabled, the focus moves to the other arrow. The view reads the routes and
