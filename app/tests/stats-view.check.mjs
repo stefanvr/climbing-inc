@@ -296,7 +296,7 @@ await check("AN28", "the repeats button works inside the period and its choice s
   eq([await button(p).innerText(), await table(p)], ["Show repeats", [["6b", "TR", 0, 1, 0, 0, 1, 1], ["6b+", "Lead", 0, 1, 0, 0, 1, 1]]], "still hidden in Q3");
   await context.close();
 });
-await check("AN26", "PROVISIONAL: a period without a route shows the line \"No routes in this period.\" with the chips and the arrows, and no tiles, chart, table or button; stepping back brings the routes", async () => {
+await check("AN26", "a period without a route shows the line \"No routes in this period.\" with the chips and the arrows, and no tiles, chart, table or button; stepping back brings the routes", async () => {
   const { p, context } = await periodPage({ now: "2027-01-03" });
   await state(p, "ready");
   eq([await label(p), (await tiles(p))[0]], ["14 Dec – 3 Jan", ["Dec 2026", "Start"]], "the cycle goes on");
@@ -309,7 +309,7 @@ await check("AN26", "PROVISIONAL: a period without a route shows the line \"No r
   eq([await label(p), (await tiles(p))[3]], ["Q4 2026", ["3", "Ascents logged"]], "Q4 2026 has its routes");
   await context.close();
 });
-await check("AN23", "PROVISIONAL: with no plan record the cycle runs from the first logged route", async () => {
+await check("AN23", "with no plan record the cycle runs from the first logged route", async () => {
   const { p, context } = await periodPage({ plan: null });
   await state(p, "ready");
   eq([await label(p), await arrow(p, "prev").isDisabled(), (await tiles(p))[0], (await tiles(p))[3]], ["3 Nov – 22 Dec", true, ["Nov 2025", "Start"], ["9", "Ascents logged"]], "one cycle");

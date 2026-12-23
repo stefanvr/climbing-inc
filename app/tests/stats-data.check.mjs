@@ -139,7 +139,7 @@ await test("AN22", "a cycle runs from a test entry up to the day before the next
   eq(P("cycle", 0, { tests: fromPlan }), P("cycle", 0), "a test after today starts no cycle");
   eq(P("cycle", 0, { tests: [...PERIOD_TESTS, "2026-12-22"] })[0], "2026-12-22", "a test today starts the current cycle today");
 });
-await test("AN23", "PROVISIONAL cycle: before the first test entry the cycle starts at the first logged route; with no test the one cycle runs from the first route", () => {
+await test("AN23", "cycle: before the first test entry the cycle starts at the first logged route; with no test the one cycle runs from the first route", () => {
   eq(P("cycle", 3), ["2025-11-03", "2026-04-19", "3 Nov – 19 Apr", false, true], "before the first test");
   eq(P("cycle", 0, { tests: [] }), ["2025-11-03", "2026-12-22", "3 Nov – 22 Dec", false, false], "no test");
   eq(P("cycle", 0, { tests: ["2025-10-01"] }), ["2025-10-01", "2026-12-22", "1 Oct – 22 Dec", false, false], "a test before the first route");
@@ -155,13 +155,13 @@ await test("AN24", "Quarter and Year are calendar periods, Year to date runs fro
   eq(P("all"), [null, null, null, false, false], "all time");
   eq(P("quarter", 0, { now: "2027-01-10" })[2], "Q1 2027", "a quarter across the year change");
 });
-await test("AN25", "PROVISIONAL limits: next is disabled at the current period; prev is disabled at the first period with a logged route", () => {
+await test("AN25", "limits: next is disabled at the current period; prev is disabled at the first period with a logged route", () => {
   for (const k of ["cycle", "quarter", "year"]) eq(P(k, 0)[4], false, `${k}: next at the current period`);
   for (const k of ["cycle", "quarter", "year"]) eq(P(k, 1)[4], true, `${k}: next one back`);
   eq([P("quarter", 3)[3], P("quarter", 4)[3], P("year", 0)[3], P("year", 1)[3], P("cycle", 3)[3]], [true, false, true, false, false], "prev");
   eq(P("quarter", 0, { routes: [] })[3], false, "no route, no prev");
 });
-await test("AN26", "everything follows the period: the routes in it, Start is its first route, the repeats filter works inside it; PROVISIONAL an empty period has no routes", () => {
+await test("AN26", "everything follows the period: the routes in it, Start is its first route, the repeats filter works inside it; an empty period has no routes", () => {
   const all = counted(PERIOD_ROUTES), inP = (k, b = 0, o = {}) => S.routesIn(all, S.period(k, b, ctxOf(o))).map((x) => x.date);
   eq(inP("cycle", 0), ["2026-12-14", "2026-12-20", "2026-12-21"], "current cycle");
   eq(inP("cycle", 1), ["2026-09-07"], "the test day belongs to the new cycle");

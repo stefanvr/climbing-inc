@@ -77,7 +77,7 @@ routes of the period. Start is the first counted route in the period.
   "Next period" (›), in the look of the date bar (`design/style-guide.html`, Date bar). The label is announced when it changes.
   "All time" and "Year to date" have no row.
 - Next is disabled at the current period. Previous is disabled at the first period with a logged route: no period that starts
-  before the first counted route has a ‹ step. `PROVISIONAL: previous is disabled at the first period with a logged route.`
+  before the first counted route has a ‹ step.
 - Year to date runs from 1 January of the current year up to today. All time has no bounds, and counts a route without a date.
   A route without a date belongs to no other period.
 - Quarter and Year are calendar periods. The label of a quarter is "Q4 2026"; the label of a year is "2026".
@@ -85,10 +85,10 @@ routes of the period. Start is the first counted route in the period.
   after today starts no cycle yet. A cycle runs from a test date up to the day before the next test date; the day of a test is the
   first day of the new cycle. The current cycle runs from the latest test date up to today.
 - Before the first test date, the cycle starts at the first counted route. With no test date, the one cycle runs from the first
-  counted route up to today. `PROVISIONAL: before the first test entry the cycle starts at the first logged route.`
-- The label of a cycle shows its dates as day and month: "15 Dec – 11 Jan". `PROVISIONAL: the cycle label shows its dates.`
+  counted route up to today.
+- The label of a cycle shows its dates as day and month: "15 Dec – 11 Jan".
 - A period without a counted route shows the line "No routes in this period." in place of the tiles, the chart, the table and
-  the button; the chips and the period row stay. `PROVISIONAL: an empty period shows "No routes in this period."`
+  the button; the chips and the period row stay.
 - The button "Hide repeats" works inside the period, and its choice stays when the period changes.
 - Analyse reads the plan record (`plans/{uid}`, the field `planning`) only for the test dates. The rules of Firestore let the owner
   read it; they do not change.

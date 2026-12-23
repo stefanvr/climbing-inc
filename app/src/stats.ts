@@ -154,7 +154,7 @@ export function period(kind: PeriodKind, back: number, ctx: PeriodContext): Peri
     const next = q === 3 ? `${y + 1}-01-01` : `${y}-${pad(3 * (q + 1) + 1)}-01`;
     return made(`${y}-${pad(3 * q + 1)}-01`, addDays(next, -1), `Q${q + 1} ${y}`, true);
   }
-  // A cycle starts at a test date up to today. PROVISIONAL: before the first test date the cycle starts at the first counted route.
+  // A cycle starts at a test date up to today. Before the first test date the cycle starts at the first counted route.
   const starts = ctx.tests.filter((t) => t <= now).sort();
   if (first !== null && (starts.length === 0 || first < starts[0])) starts.unshift(first);
   if (starts.length === 0) starts.push(now);

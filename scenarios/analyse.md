@@ -88,18 +88,17 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   the latest test date up to today: 14 Dec to 22 Dec 2026, 7 Sep to 13 Dec, 20 Apr to 6 Sep. A route on the day of a test is in the new
   cycle. A skip, a note and a test after today start no cycle. The label shows the dates: "14 Dec – 22 Dec". `locked` (user decision, backlog #26)
 - **AN23** Given a test date after the first route. Then the cycle before it starts at the first counted route: 3 Nov to 19 Apr. Given
-  no test date. Then one cycle runs from the first counted route up to today. Given no plan record. Then the same. `PROVISIONAL: before the
-  first test entry the cycle starts at the first logged route.` `PROVISIONAL: the cycle label shows its dates.`
+  no test date. Then one cycle runs from the first counted route up to today. Given no plan record. Then the same. `locked` (user
+  decision 2026-12-23)
 - **AN24** Given today, 22 Dec 2026. Then Quarter is the calendar quarter, labelled "Q4 2026", and Year the calendar year, labelled
   "2026"; Year to date runs from 1 Jan up to today; All time has no bounds. The previous quarter is "Q3 2026", and a year back from a
   quarter is "Q4 2025". `locked` (user decision, backlog #26)
 - **AN25** Given the arrows. Then next is disabled at the current period. Previous is disabled at the first period with a logged
-  route: 3 Nov to 19 Apr for the cycle, Q4 2025 for the quarter, 2025 for the year. `locked` for the next arrow (user decision);
-  `PROVISIONAL: previous is disabled at the first period with a logged route.`
+  route: 3 Nov to 19 Apr for the cycle, Q4 2025 for the quarter, 2025 for the year. `locked` (user decision, backlog #26; the previous limit 2026-12-23)
 - **AN26** Given a period. Then the tiles, the chart and the table count only its routes, Start is its first counted route, and
   Hide repeats works inside it. A route without a date is in All time only. Given a period with no counted route. Then the line "No
   routes in this period." shows in place of the tiles, the chart, the table and the button, and the chips and the arrows stay.
-  `locked` for the filter (user decision, backlog #26); `PROVISIONAL: an empty period shows "No routes in this period."`
+  `locked` (user decision, backlog #26; the empty-period line 2026-12-23)
 - **AN27** Given the plan record. Then the test dates are the `from` dates of its test entries, in order, without a double; a record that
   is no map, entries that are no list and a test without a date give none. The store reads `plans/{uid}` from the server, and gives null
   when there is none. The owner reads it with the existing rules, which do not change. Given a read of the plan record that fails.
