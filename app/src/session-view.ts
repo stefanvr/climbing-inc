@@ -93,8 +93,9 @@ export function renderSession(o: SessionOptions): El[] {
 
   // The form of one date. `base` is the form that the stored session (or the defaults) gives; `cur` is what the climber means.
   // `enabled` false shows the form disabled, while the session loads.
-  function buildForm(forDate: string, mine: number, base: SessionForm, start: SessionForm, visited: string[], enabled: boolean): El {
+  function buildForm(forDate: string, mine: number, base: SessionForm, start: SessionForm, visited: string[], enabled: boolean, hadStored: boolean): El {
     let saved = base;
+    let stored = hadStored; // a good Save stores the session
     const cur: SessionForm = structuredClone(start);
     let saving = false;
     const groups: { sync(): void }[] = [];
@@ -108,7 +109,8 @@ export function renderSession(o: SessionOptions): El[] {
     sumEl.append(sumText, savedEl);
     const refreshSum = () => { sumEl.classList.toggle("none", !sumText.data && !savedEl.textContent); };
     const names = { location: (id: string) => locations.find((l) => l.id === id)?.name ?? null, gym: (slug: string) => o.gyms.find((g) => g.slug === slug)?.name ?? null };
-    const summarise = () => { sumText.data = sessionSummary(cur, summaryKind(forDate, o.now), names); refreshSum(); };
+    // While the session of an earlier date loads, the summary shows no text: it is not yet known whether a session is stored.
+    const summarise = () => { sumText.data = !enabled && forDate < o.now ? "" : sessionSummary(cur, summaryKind(forDate, o.now, stored), names); refreshSum(); };
     const clearSaved = () => { savedEl.textContent = ""; refreshSum(); };
     const status = el("p", { id: "s-status", role: "status" });
     const noteMsg = el("p", { class: "err", id: "s-notemsg" });
@@ -208,13 +210,14 @@ export function renderSession(o: SessionOptions): El[] {
       if (alertDate === forDate) setAlert("", null);
       if (mine !== shown) return;
       saved = snapshot;
+      stored = true;
       const dirty = !sameForm(cur, saved);
       unsaved.textContent = dirty ? UNSAVED : "";
       say("");
       foldOpen.set(forDate, false);
       card.open = false;
       savedEl.textContent = " Saved.";
-      refreshSum();
+      summarise(); // the session is stored now: the summary shows its fields
       (card.querySelector("summary") as HTMLElement).focus();
     };
     // S9: a press does nothing while a save runs. The button stays enabled for the keyboard: `aria-disabled` keeps the focus.
@@ -288,13 +291,14 @@ export function renderSession(o: SessionOptions): El[] {
     // S11: the form shows at once, disabled, with the unsaved input or the defaults; the session comes from the server.
     set("loading");
     const defaults = defaultForm(d, o.plan, o.basecamp);
-    body.replaceChildren(buildForm(d, mine, defaults, o.drafts.get(d) ?? defaults, visitedNow ?? [], false));
+    body.replaceChildren(buildForm(d, mine, defaults, o.drafts.get(d) ?? defaults, visitedNow ?? [], false, true));
     ensureVisited();
     o.store.read(d).then((raw) => {
       if (mine !== shown) return;
-      const base = readSession(raw, d) ?? defaults;
+      const stored = readSession(raw, d);
+      const base = stored ?? defaults;
       set("ready");
-      body.replaceChildren(buildForm(d, mine, base, o.drafts.get(d) ?? base, visitedNow ?? [], true));
+      body.replaceChildren(buildForm(d, mine, base, o.drafts.get(d) ?? base, visitedNow ?? [], true, stored !== null));
     }, (e) => {
       if (mine !== shown) return;
       console.error("Reading the session failed:", e);
