@@ -44,10 +44,12 @@ never sits in the session record.
 
 ## Import
 
-Below the list stands a row of two chips, "Add" and "Import", one pressed, as in L10: a switch between two panels of the route logging card.
-"Add" is pressed first. "Add" shows the form (`## Form`); "Import" shows the paste box of the day import and hides the form. The choice
-stays while the view lives. A press on a route line, to change the route, presses "Add". A saved import presses "Add". `../05-import.md`,
-Day import, owns every rule of the paste box. `locked`, `PROVISIONAL: the labels, "Add" first, and that the choice stays`
+Below the list stands a row of two chips, "Add" and "Import", as in L10: a switch between two panels of the route logging card.
+At the start (each show of the view) neither chip is pressed, and only the two chips show. "Add" shows the form (`## Form`) at once, with
+no fold inside the tab; "Import" shows the paste box of the day import and hides the form. A press on the pressed chip unpresses it and
+hides its panel. The choice stays while the view lives. A press on a route line, to change the route, presses "Add". A saved import
+returns to no chip pressed. `../05-import.md`, Day import, owns every rule of the paste box. `locked`,
+`PROVISIONAL: at the start no form shows; a press on the pressed chip unpresses it; a saved import returns to no chip pressed.`
 
 ## Form
 
@@ -56,10 +58,9 @@ The form has the legend "Add route", and these fields in this order: Kind, Name
 (optional), Comment (optional), and the button "Add" with a status line.
 
 The heading "Routes" and the list of the routes of the date always show. The form
-is a collapsible section with the title "Add route" in its summary line. It starts
-closed. A press on the summary line opens it. A press on a route line, to change
-the route, opens it too. Add, Save and Cancel leave it as it is. The state of a
-date stays while the view lives. `locked`
+is no fold: it has no summary line, and its fields show at once whenever the form
+shows (`## Import`: the tab "Add" shows it). A press on a route line, to change the
+route, shows the form with the route. Add, Save and Cancel leave it as it is. `locked`
 
 - Kind: the chips "route" and "boulder". Route is pressed. A boulder has no rope: Rope
   does not show for a boulder and the stored rope is null.

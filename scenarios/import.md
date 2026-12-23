@@ -144,11 +144,13 @@ I63 and I67.
   and 5 (19 Dec), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
   tags, the drills and the tag of the row). `locked`
 
-- **I67** Given Session on a date at a gym location. Then below the list a row of two chips, "Add" and "Import", has "Add" pressed
-  and the form shown. A press on "Import" makes it the only pressed chip, shows the paste box and hides the form; a press on "Add"
-  shows the form and hides the paste box. A press on a route line to change it presses "Add" and shows the route in the form. A
-  saved import presses "Add". The choice stays while the view lives. Both chips are 44 px high, and at 375 px and 320 px the page has
-  no horizontal scroll. `locked`, `PROVISIONAL: the labels, "Add" first, and that the choice stays`
+- **I67** Given Session on a date at a gym location. Then below the list a row of two chips, "Add" and "Import", has neither
+  pressed at the start, and no form and no paste box show. A press on "Add" makes it pressed and shows the form fields at once, with
+  no fold button "Add route"; a second press on "Add" unpresses it and hides the form. A press on "Import" makes it the only pressed
+  chip, shows the paste box and hides the form. A press on a route line to change it presses "Add" and shows the route in the form.
+  A saved import leaves no chip pressed. The choice stays while the view lives. Both chips are 44 px high, and at 375 px and 320 px
+  the page has no horizontal scroll. `locked`,
+  `PROVISIONAL: at the start no form shows; a press on the pressed chip unpresses it; a saved import returns to no chip pressed.`
 
 ## Retired
 

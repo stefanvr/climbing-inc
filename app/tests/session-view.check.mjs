@@ -48,7 +48,7 @@ const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = nul
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
   // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open each one once, as it appears.
-  if (auto) await p.evaluate(() => { const seen = new WeakSet(); const open = () => document.querySelectorAll("details.fold-card").forEach((d) => { if (!seen.has(d)) { seen.add(d); d.open = true; } }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
+  if (auto) await p.evaluate(() => { const seen = new WeakSet(); const open = () => document.querySelectorAll("details.fold-card").forEach((d) => { if (!seen.has(d)) { seen.add(d); d.open = true; } }); const t = document.getElementById("r-tab-add"); if (t && t.getAttribute("aria-pressed") !== "true") t.click(); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([pl, b, g, n, d, v, dt]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     const track = window.Routes.GROUPS.find((x) => x.id === "track");

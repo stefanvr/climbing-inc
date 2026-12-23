@@ -83,32 +83,30 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
   let rows: RouteRow[] = [];
   const busyDates = new Set<string>(); // the dates with an add, a change or a delete that runs: a step to another date keeps them
   let ui: Ui | null = null; // the form and the list that are on the page
-  // R24: the state of the Add route section by date; not set means closed. Add, Save and Cancel leave it as it is.
-  const addOpen = new Map<string, boolean>();
   // The walls of a gym route list, by gym slug; null when the read failed. One read for each gym while the view lives.
   const walls = new Map<string, string[] | null>();
   const wallLoads = new Map<string, Promise<void>>();
   // The day import (concept/05-import.md, Day import): its state stays while the date changes.
   const imp: ImportPart | null = o.importMaps && o.goTo
-    ? renderImport({ store: o.store, maps: o.importMaps, date: () => date, stored: () => rows, goTo: o.goTo, reload: () => part.show(date), close: () => setTab("add") })
+    ? renderImport({ store: o.store, maps: o.importMaps, date: () => date, stored: () => rows, goTo: o.goTo, reload: () => part.show(date), close: () => setTab(null) })
     : null;
-  // The tabs "Add" and "Import" of the card (L10): "Add" is pressed first; the choice stays while the view lives. PROVISIONAL: the labels, the start tab and that the choice stays.
-  let tab: "add" | "import" = "add";
+  // The tabs "Add" and "Import" of the card (L10): At the start no chip is pressed and no form shows; a press on the pressed chip unpresses it. PROVISIONAL: at the start no form shows; a press on the pressed chip unpresses it; a saved import returns to no chip pressed.
+  let tab: "add" | "import" | null = null;
   let formNode: El | null = null;
   const tabs = el("div", { class: "chips r-tabs", id: "r-tabs", role: "group", "aria-label": "Route logging" });
   const tabButtons = (["add", "import"] as const).map((t) => {
     const b = el("button", { type: "button", class: "chip", id: `r-tab-${t}`, "data-value": t }, [t === "add" ? "Add" : "Import"]);
-    b.addEventListener("click", () => setTab(t));
+    b.addEventListener("click", () => setTab(tab === t ? null : t));
     return b;
   });
   tabs.append(...tabButtons);
-  function setTab(t: "add" | "import"): void {
+  function setTab(t: "add" | "import" | null): void {
     tab = t;
     tabButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === t)));
-    if (formNode) formNode.hidden = t !== "add";
+    if (formNode) formNode.hidden = !!imp && t !== "add"; // without the tabs the form always shows
     imp?.setOpen(t === "import");
   }
-  setTab("add");
+  setTab(null);
   const gymName = (slug: string) => o.gyms.find((g) => g.slug === slug)?.name ?? slug;
 
   const loadWalls = (slug: string): Promise<void> => {
@@ -270,10 +268,8 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
       ]),
       actions,
     ]);
-    // R24: the form is a collapsible section; it starts closed, a route line that the climber presses to change it opens it.
-    const form = el("details", { class: "fold-card r-fold" }, [el("summary", {}, ["Add route"]), fieldset]) as HTMLDetailsElement;
-    form.open = addOpen.get(forDate) ?? false;
-    form.addEventListener("toggle", () => { addOpen.set(forDate, form.open); });
+    // The form shows under the pressed tab "Add" (I68); a route line that the climber presses to change it presses "Add".
+    const form = el("div", { class: "r-card" }, [fieldset]);
 
     function refresh(): void {
       rf.rope = ropeOf(rf); // a boulder has no rope
@@ -305,7 +301,6 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     function load(r: RouteRow): void {
       if (busyNow()) return;
       rf = formOf(r); editing = r; more = !!r.colour && MORE_COLOURS.includes(r.colour);
-      form.open = true;
       setTab("add");
       paint(); changed();
     }
