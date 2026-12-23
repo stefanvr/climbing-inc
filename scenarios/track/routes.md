@@ -150,6 +150,11 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   the whole form). When the climber presses a route line to change it, the form
   shows the route. Add, Save and Cancel leave the form as it is. `locked`
 
+- **R25** Given routes of the date whose comments are a text, a drill comment (`Ex:`), tags only, and none. Then the line of
+  a text comment shows the note as a muted middle column between the text of the line and "Delete", at most two lines, with the full
+  text as its title; the other lines show no column and keep their layout. At 375 px the page has no horizontal scroll.
+  `locked`, `PROVISIONAL: the two-line limit; a comment typed in the form counts as a note.`
+
 ## Layout
 
 - **R22** At 375, 360 and 320 px, in light and in dark, the page has no horizontal

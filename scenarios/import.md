@@ -163,6 +163,9 @@ I63 and I67.
   each for MOV-002 (DRILL-007) and BODY-001 (DRILL-008), chip Warmup; 19 Dec FOOT-005 (DRILL-006, routes 9193462 and 9193463, chip Ex, "edge
   inside" and "edge outside") and MOV-003 (DRILL-009); the TopLogger day gives a note with its routes and no tags. The mapping reads
   "edge inside" as DRILL-006. `locked`
+- **I71** Given a row whose comment, with its tags stripped, is text that does not start with `Warmup:`, `Warm-up:` or `Ex:`. Then
+  the hint line of the row says "note: <text>", after the tag if any, and joined with " · " to the other hints. A comment of tags
+  only, an empty comment and a drill comment give no note. At 375 px the page has no horizontal scroll. `locked`
 
 ## Retired
 
