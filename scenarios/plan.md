@@ -122,8 +122,8 @@ is the field `schedule` of the plan record. Each table shows no dose.
   title of each micro exercise of that side quest that is active in Planning
   on the current date (started on or before it and not stopped), joined with
   ", " in data order. When none is active, or Planning is absent, it shows the
-  title of the side quest set instead, such as "Tue, Thu: Dead hang" or
-  "Tue, Thu: Pull-up". A side quest without days shows "–". The table shows no
+  title of the side quest set instead, such as "Tue, Thu: <step title>" or
+  "Tue, Thu: <set title>". A side quest without days shows "–". The table shows no
   dose.
 - **P26** Given a list of days. When Schedule shows it, then each run of 3 or
   more consecutive days shows as a range, such as "Tue–Fri". Other days show
