@@ -408,6 +408,12 @@
         "text": "Baseline test"
       },
       {
+        "id": "2026-12-07-before-plan",
+        "kind": "note",
+        "from": "2026-12-07",
+        "text": "Done before the plan"
+      },
+      {
         "id": "2026-12-21-holiday-minimum",
         "kind": "note",
         "from": "2026-12-21",
@@ -442,8 +448,7 @@
           {
             "id": "FOOT-002"
           }
-        ],
-        "text": "Done before the plan"
+        ]
       },
       {
         "id": "2026-12-15-drills",
