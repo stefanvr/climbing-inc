@@ -65,10 +65,10 @@ for (const scheme of ["light", "dark"]) {
     }
   });
 
-  await check("L2", "the top bar floats: 8px down, side margin, no border, 20px radius, shadow, stays on scroll", async () => {
+  await check("L2", "the top bar is flush with the top and side edges: top 0, full width, no margin, no border, square corners, shadow, stays on scroll", async () => {
     const want = async (p, sel) => {
-      const s = await p.evaluate((q) => { const e = document.querySelector(q); const c = getComputedStyle(e); return { pos: c.position, top: c.top, b: c.borderTopWidth, r: c.borderRadius, sh: c.boxShadow, left: Math.round(e.getBoundingClientRect().left) }; }, sel);
-      must(s.pos === "sticky" && s.top === "8px" && s.b === "0px" && s.r === "20px" && s.sh.includes("0px 10px 28px") && s.left >= 8, `${sel}: ${JSON.stringify(s)}`);
+      const s = await p.evaluate((q) => { const e = document.querySelector(q); const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { pos: c.position, top: c.top, b: c.borderTopWidth, r: c.borderRadius, m: c.margin, sh: c.boxShadow, left: Math.round(r.left), right: Math.round(window.innerWidth - r.right), y: Math.round(r.top) }; }, sel);
+      must(s.pos === "sticky" && s.top === "0px" && s.b === "0px" && s.r === "0px" && s.m === "0px" && s.sh.includes("0px 10px 28px") && s.left === 0 && s.right <= 1, `${sel}: ${JSON.stringify(s)}`);
     };
     await open("#training");
     await want(app, "nav.top");
@@ -76,10 +76,10 @@ for (const scheme of ["light", "dark"]) {
     await app.evaluate(() => { document.getElementById("app").style.minHeight = "3000px"; window.scrollTo(0, 1200); });
     await sleep(300);
     const top = await app.evaluate(() => Math.round(document.querySelector("nav.top").getBoundingClientRect().top));
-    must(top === 8, `after scrolling the bar is at ${top}px`);
+    must(top === 0, `after scrolling the bar is at ${top}px`);
     // The safe-area insets cannot be set in Chromium; the check reads the rule as written.
-    const rule = await app.evaluate(() => { let found = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) if (r.selectorText === "nav.top, header.top" && r.style.getPropertyValue("top")) found = { top: r.style.getPropertyValue("top"), margin: r.style.getPropertyValue("margin") }; } return found; });
-    must(rule && rule.top.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-top") && rule.margin.includes("env(safe-area-inset-left") && rule.margin.includes("env(safe-area-inset-right"), `safe-area rule: ${JSON.stringify(rule)}`);
+    const rule = await app.evaluate(() => { let found = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) if (r.selectorText === "nav.top, header.top" && r.style.getPropertyValue("top")) found = { top: r.style.getPropertyValue("top"), padding: r.style.getPropertyValue("padding") }; } return found; });
+    must(rule && rule.top === "0px" && rule.padding.includes("env(safe-area-inset-top") && rule.padding.includes("env(safe-area-inset-left") && rule.padding.includes("env(safe-area-inset-right"), `safe-area rule: ${JSON.stringify(rule)}`);
   });
 
   await check("L3", "the view title is hidden from view: no space, still read by a screen reader; Fitness is the exception and shows its hero title as a visible h1 (C27)", async () => {

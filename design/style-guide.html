@@ -394,7 +394,7 @@ code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
 .hint { font-size: 13px; color: var(--muted); }
 /* Look: Elevated Airy (applied). Borderless floating surfaces, generous radii, soft shadows, pill buttons and chips. The tokens above do not change. The nav keeps the rounded box main selector (8px, filled when active) and the underline in the sub row. This block follows the end of app/src/style.css. */
 h2 { border-top: 0; padding-top: 0; letter-spacing: -0.02em; }
-nav.top { position: sticky; top: 8px; margin: 8px max(8px, calc((100% - 880px) / 2)) 0; border: 0; border-radius: 20px; padding: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
+nav.top { position: sticky; top: 0; margin: 0; border: 0; border-radius: 0; padding: 12px max(12px, calc((100% - 856px) / 2)); box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
 nav.top .row.main { padding-bottom: 8px; }
 nav.top .row.sub { border-top-color: color-mix(in srgb, var(--shell-line) 50%, transparent); }
 button, a.btn { border-radius: 999px; padding: 10px 22px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-fill) 32%, transparent); }
@@ -504,7 +504,7 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
     <ul class="plain">
       <li>One column, 880px at most, centred. Gutter 16px (8px under 400px). The nav and the dock keep the same column.</li>
       <li>Gaps: 4px (nav rows, results), 6px, 8px (chips, button rows), 12px (action rows, stacked blocks), 14px (field grids), 16px (card grids), 24px (columns).</li>
-      <li>Surfaces float: <code>--surface</code> fill, no border, 18px radius, a soft shadow (<code>0 6px 20px</code>, black at 6%). The floating nav has 20px, inputs 12px. Hairlines inside a surface (table rows, list rows, a rule below a title) use <code>--line</code> at 50%.</li>
+      <li>Surfaces float: <code>--surface</code> fill, no border, 18px radius, a soft shadow (<code>0 6px 20px</code>, black at 6%). Inputs have 12px; the top bar is flush with the window edges, with square corners. Hairlines inside a surface (table rows, list rows, a rule below a title) use <code>--line</code> at 50%.</li>
       <li>Controls are pills (999px radius): buttons, chips, the feel scale, tags, marks, health meter cells. Buttons and the feel scale have no border. A chip is also borderless; see the ring rule below. A button has a shadow in <code>--accent-fill</code> at 32%; a chip, ghost button and feel cell a shadow in black at 7 to 8%; a pressed chip a shadow in <code>--accent-fill</code> at 40%. Inputs have no border.</li>
       <li>Ring (L4): input, select, textarea and an unpressed chip have a 1px inset ring in <code>--muted</code>, in both themes, so the edge shows on <code>--surface</code> and on <code>--bg</code>. A pressed chip has no ring: the accent fill marks it.</li>
       <li>A table inside a card is flat: no radius, shadow or fill, and its rows keep their hairlines (L8). A table directly on the page keeps the card surface.</li>
@@ -525,7 +525,7 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
 <h2 id="nav">Navigation</h2>
 <div class="sg-el">
   <div class="sg-note"><h3>Two-row nav</h3>
-    <p>Class <code>nav.top</code>. A floating bar, sticky 8px from the top, on <code>--shell</code>: no border, 20px radius, 12px padding, a shadow (<code>0 10px 28px</code>, black at 14%), 8px side margin inside the column. With a device safe area the bar sits 8px below it, and the side margins are at least the side insets (L2). The top row holds the four groups. The group of the current view has <code>.in-group</code>: <code>--accent-fill</code> fill, <code>--on-accent</code> text. The second row shows the views of that group under a hairline (<code>--shell-line</code> at 50%). Main links are rounded boxes (8px radius), not pills.</p>
+    <p>Class <code>nav.top</code>. A bar flush with the top and side edges, sticky at the top, on <code>--shell</code>: no border, no margin, square corners, 12px padding, a shadow (<code>0 10px 28px</code>, black at 14%). Its content keeps the 856px column. With a device safe area the padding adds the insets (L2). The top row holds the four groups. The group of the current view has <code>.in-group</code>: <code>--accent-fill</code> fill, <code>--on-accent</code> text. The second row shows the views of that group under a hairline (<code>--shell-line</code> at 50%). Main links are rounded boxes (8px radius), not pills.</p>
     <p>The current view link has <code>aria-current="page"</code> and an underline of 3px in <code>--accent-fill</code>; its text is <code>--on-shell</code>, others are <code>--on-shell-muted</code>. Main links are 16px bold; sub links 14px, weight 600. The underline stays under the active sub link; the sub row has no pill. Hover (pointer devices only) uses <code>--shell-lighter</code>. Under 400px the fonts shrink to 12px and 13px.</p>
     <p class="sg-tok">Tokens: --shell, --shell-lighter, --shell-line, --on-shell, --on-shell-muted, --accent-fill, --on-accent.</p></div>
   <div class="demo">
