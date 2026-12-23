@@ -58,6 +58,9 @@ export const testPorts = ports.test;
 export const hostOf = (emulator) => `${emulator.host}:${emulator.port}`;
 // The hosts that a Vite build or dev server reads (src/firebase.ts).
 export const viteEmulatorEnv = (kind) => ({ VITE_AUTH_EMULATOR_HOST: hostOf(ports[kind].auth), VITE_FIRESTORE_EMULATOR_HOST: hostOf(ports[kind].firestore) });
+// The environment of the dev server (npm run dev, the preview): the demo project and the dev emulator hosts. A value in the
+// process environment wins over .env.local in Vite, so the real web config there feeds the deploy build only.
+export const devEnv = { VITE_FIREBASE_PROJECT_ID: "demo-climbing-inc", ...viteEmulatorEnv("dev") };
 export const devUrl = `http://localhost:${viteDevPort}`;
 
 // The `firebase emulators:exec` arguments that choose the config of a kind. Offset 0: the file itself. Otherwise a copy with
@@ -88,7 +91,7 @@ export const devCommand = `node scripts/seed-dev.mjs && vite --port ${viteDevPor
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "dev") {
     console.log(`Dev server: ${devUrl}; Auth ${hostOf(devPorts.auth)}, Firestore ${hostOf(devPorts.firestore)}`);
-    process.exit(runInEmulators("dev", devCommand, viteEmulatorEnv("dev")));
+    process.exit(runInEmulators("dev", devCommand, devEnv));
   }
   console.error("usage: node scripts/ports.mjs dev");
   process.exit(2);

@@ -27,6 +27,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `npm run dev`
   Open the URL that Vite prints. The Auth emulator listens on
   `127.0.0.1:9099`, the Firestore emulator on `127.0.0.1:8080` (ports at offset 0, see Ports).
+  The dev server and the preview always use the demo project `demo-climbing-inc`, whatever `.env.local` holds; `.env.local` only feeds the deploy build.
 - Preview (hot reload, emulators, dev seed) at `http://localhost:5173` plus the offset of the machine (see Ports):
   `npm run preview:branch` shows the main checkout, `npm run preview:branch <slug>` shows the worktree of `work/<slug>`,
   `npm run preview:branch -- --stop` stops it and frees its ports.

@@ -36,7 +36,7 @@ check("PORT6 the shifted preview port", portsFor("200").previewPort(4175) === 43
 const probe = (env) => {
   const clean = { ...process.env };
   for (const k of ["CLIMBING_INC_PORT_OFFSET", "CLIMBING_INC_FIRESTORE_PORT", "CLIMBING_INC_AUTH_PORT", "FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST"]) delete clean[k];
-  const code = 'import("./scripts/ports.mjs").then((m) => console.log(JSON.stringify({ o: m.offset, v: m.viteDevPort, a: m.devPorts.auth.port, t: m.testPorts.firestore.port, h: m.viteEmulatorEnv("test"), p: m.previewPort(4173) })))';
+  const code = 'import("./scripts/ports.mjs").then((m) => console.log(JSON.stringify({ o: m.offset, v: m.viteDevPort, a: m.devPorts.auth.port, t: m.testPorts.firestore.port, h: m.viteEmulatorEnv("test"), p: m.previewPort(4173), d: m.devEnv })))';
   const r = spawnSync("node", ["-e", code], { encoding: "utf8", env: { ...clean, ...env } });
   return r.status === 0 ? JSON.parse(r.stdout) : { error: r.stderr };
 };
@@ -49,4 +49,7 @@ const bad = probe({ CLIMBING_INC_PORT_OFFSET: "abc" });
 check("PORT9 a bad value stops the module with a message", typeof bad.error === "string" && bad.error.includes("CLIMBING_INC_PORT_OFFSET"));
 const json = JSON.parse(readFileSync(new URL("../firebase.json", import.meta.url), "utf8"));
 check("PORT10 firebase.json holds the dev ports, hub and logging included", json.emulators.firestore.port === 8080 && json.emulators.auth.port === 9099 && json.emulators.hub.port === 4400 && json.emulators.logging.port === 4500);
+// The dev server always uses the demo project, whatever .env.local holds (README.md › Dev server).
+const devEnv = probe({}).d;
+check("PORT11 the dev environment sets the demo project id and the dev emulator hosts", devEnv?.VITE_FIREBASE_PROJECT_ID === "demo-climbing-inc" && devEnv?.VITE_AUTH_EMULATOR_HOST === "127.0.0.1:9099", JSON.stringify(devEnv));
 process.exit(failed ? 1 : 0);
