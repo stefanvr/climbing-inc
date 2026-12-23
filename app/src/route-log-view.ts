@@ -2,7 +2,7 @@
 // the gym list, the unsaved input and the alert of the Session view come in as arguments. The part shows a date, takes the gym of
 // the session form (`setGym`), and keeps its input by date. It never touches the session record.
 import { fullDayLabel, isLaterDate } from "./plan-logic";
-import type { ImportMaps } from "./route-import";
+import { isPlainComment, type ImportMaps } from "./route-import";
 import { renderImport, type ImportPart } from "./route-import-view";
 import type { AutoTarget } from "./training-notes";
 import type { Gym } from "./gym";
@@ -53,7 +53,8 @@ function swatch(name: string): El | null {
 
 // The text of a route line (R6): the dot of the result and the rope, the grade and the rope, the repeat sign, a second line. The
 // note cards of Training show the same text (training-view.ts).
-export function routeSpans(r: RouteRow): El[] {
+// `comment`: the raw comment as a further line (R25), only where the caller passes it.
+export function routeSpans(r: RouteRow, comment?: string): El[] {
   const rope = r.kind === "boulder" ? "boulder" : r.rope ? ROPE_TEXT[r.rope] : null;
   const label = (r.result ?? "no result") + (r.result && rope ? `, ${rope}` : "");
   const dot = el("span", { class: `dot ${r.result ? DOT_CLASS[r.result] : "none"}${r.rope === "lead" && r.kind !== "boulder" ? " lead" : ""}`, role: "img", "aria-label": label });
@@ -62,13 +63,14 @@ export function routeSpans(r: RouteRow): El[] {
   const second = [r.name.trim(), r.wall.trim(), r.colour?.trim() ?? ""].filter(Boolean).join(" · ");
   const text = [el("span", { class: "rl1" }, l1)];
   if (second) text.push(el("span", { class: "rl2" }, [second]));
+  if (comment) text.push(el("span", { class: "rcomment" }, [comment]));
   return text;
 }
 
 // One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete".
-function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
+function routeLine(r: RouteRow, select: () => void, remove: () => void, comment?: string): El {
   const li = el("li", { class: "routeli", "data-id": r.id });
-  const body = el("button", { type: "button", class: "routetext rsel" }, routeSpans(r));
+  const body = el("button", { type: "button", class: "routetext rsel" }, routeSpans(r, comment));
   body.addEventListener("click", select);
   const del = el("button", { type: "button", class: "ghost rdel" }, ["Delete"]);
   del.addEventListener("click", remove);
@@ -296,7 +298,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     };
     const renderList = () => {
       if (!rows.length) { list.replaceChildren(el("li", { class: "empty" }, ["No routes on this date."])); return; }
-      list.replaceChildren(...rows.map((r) => routeLine(r, () => load(r), () => remove(r))));
+      list.replaceChildren(...rows.map((r) => routeLine(r, () => load(r), () => remove(r), o.importMaps && isPlainComment(o.importMaps, r.comment) ? r.comment : undefined)));
       syncBusy();
     };
 

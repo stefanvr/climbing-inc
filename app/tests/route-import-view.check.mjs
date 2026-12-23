@@ -1,4 +1,4 @@
-// I64 to I66 and I69 (scenarios/import.md, Day import) on a fixture page, built like the page of route-log-view.check.mjs: the Session view function of
+// I64 to I66, I69 and R25 (scenarios/import.md, Day import) on a fixture page, built like the page of route-log-view.check.mjs: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set IMPORT_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -53,7 +53,7 @@ const withHome = () => { const b = structuredClone(basecamp); b.setup.locations.
 // A page as the app has it. The fake stores keep the sessions in `__db` and the routes in `__rdb` (by id), record every call in
 // `__calls` and `__rcalls`, and settle a call at once unless the check holds it (`__hold`, `__rhold`) or makes it fail (`__fail`,
 // `__rfail`, an error code). `__walls` gives the walls of a gym.
-const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW, date = null, visited = [], routeGyms = [], opts = {}, width = Number(process.env.SHOT_WIDTH) || 375, auto = true } = {}) => {
+const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW, date = null, visited = [], routeGyms = [], opts = {}, width = Number(process.env.SHOT_WIDTH) || 375, auto = true, noMaps = false } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 740 }, ...opts });
   const p = await context.newPage();
   p.errors = [];
@@ -63,7 +63,7 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs, notesJs]) await p.addScriptTag({ path: f });
   // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
   if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); const t = document.getElementById("r-tab-add"); if (t && t.getAttribute("aria-pressed") !== "true") t.click(); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
-  await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg, maps]) => {
+  await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg, maps, nm]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__db = structuredClone(d);
     window.__rdb = Object.fromEntries(rs.map((r) => [r.id, structuredClone(r)]));
@@ -126,18 +126,18 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
       },
     });
     window.__auto = { notes: window.__notes, skills: [{ id: "SKILL-X", drills: ["DRILL-001"] }, { id: "SKILL-Y", drills: ["DRILL-002"] }], order: ["SKILL-X", "SKILL-Y", "DRILL-001", "DRILL-002"] };
-    window.__maps = maps; window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__routeDrafts = new Map(); window.__inst = null; window.__bc = b; window.__gyms = g;
+    window.__maps = maps; window.__noMaps = nm; window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__routeDrafts = new Map(); window.__inst = null; window.__bc = b; window.__gyms = g;
     window.__show = () => {
       const h = mk("h1", { className: "view-title", textContent: "Session" });
       window.__inst = window.SessionView.showSession(window.__inst, {
         plan: null, basecamp: window.__bc, gyms: window.__gyms, date: window.__state.date ?? window.__now, now: window.__now, store: window.__store, drafts: window.__drafts,
-        routes: window.__routes, routeDrafts: window.__routeDrafts, importMaps: window.__maps, autoNotes: window.__auto, onDate: (x) => { window.__state.date = x; },
+        routes: window.__routes, routeDrafts: window.__routeDrafts, importMaps: window.__noMaps ? undefined : window.__maps, autoNotes: window.__auto, onDate: (x) => { window.__state.date = x; },
       });
       window.KeepFocus.replaceKeepingFocus(document.getElementById("app"), [h, ...window.__inst.kids]);
     };
     window.__leave = () => { window.__inst = null; document.getElementById("app").replaceChildren(); };
     window.__show();
-  }, [bc, gyms, now, db, visited, date, routes, walls, routeGyms, maps]);
+  }, [bc, gyms, now, db, visited, date, routes, walls, routeGyms, maps, noMaps]);
   return { p, context };
 };
 const ready = async (p) => { await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready", null, T); await p.waitForFunction(() => document.querySelector("#app .routes")?.dataset.state === "ready", null, T); };
@@ -344,6 +344,24 @@ await check("I69", "a save writes the routes, then one automatic note for each s
   eq((await ndb(p))[note].routes, ["2026-12-22-8a2200"], "a new route creates the note again, also after a delete");
   eq((await ndb(p))[note].chips, ["ex"], "its chip");
   await context.close();
+});
+
+await check("R25", "the route line shows the raw comment of a plain comment as a further line, as typed; a comment that gives a drill, no comment, and a view without a mapping show none", async () => {
+  const cs = { 1: "SLTBWI", 2: "Ex: silent feet", 3: "CL:3\nFFL:4", 4: null, 5: "Ex: fast" };
+  const routes = Object.entries(cs).map(([n, comment]) => route(NOW, Number(n), { comment }));
+  const { p, context } = await view({ routes, auto: false });
+  await ready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  eq(await li(1).locator(".rcomment").innerText(), "SLTBWI", "plain");
+  eq(await li(3).locator(".rcomment").innerText(), "CL:3\nFFL:4", "line breaks kept");
+  eq(await li(5).locator(".rcomment").innerText(), "Ex: fast", "no drill in the parse");
+  eq([await li(2).locator(".rcomment").count(), await li(4).locator(".rcomment").count()], [0, 0], "a drill, no comment");
+  await shot(p, "r25-comments");
+  await context.close();
+  const bare = await view({ routes, auto: false, noMaps: true });
+  await ready(bare.p);
+  eq(await bare.p.locator("#r-list .rcomment").count(), 0, "no mapping, no line");
+  await bare.context.close();
 });
 
 await check("I66", "a failed write says how many routes were saved and keeps the preview; a second save writes the same docs", async () => {
