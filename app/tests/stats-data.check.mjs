@@ -155,6 +155,12 @@ await test("AN24", "Quarter and Year are calendar periods, Year to date runs fro
   eq(P("all"), [null, null, null, false, false], "all time");
   eq(P("quarter", 0, { now: "2027-01-10" })[2], "Q1 2027", "a quarter across the year change");
 });
+await test("AN24", "Year to date on 1 Jan runs from 1 Jan up to 1 Jan and counts that day only; on 31 Dec it runs from 1 Jan of that year", () => {
+  const routes = counted([...PERIOD_ROUTES, stored("2027-01-01-app-1", { grade: "5a", rope: "lead", result: "flash" }), stored("2027-01-01-app-2", { grade: "5b", rope: "lead", result: "attempt" })]);
+  const ytd = (now) => { const x = S.period("ytd", 0, { now, tests: PERIOD_TESTS, routes }); return [x.from, x.to, S.routesIn(routes, x).map((r) => r.date)]; };
+  eq(ytd("2027-01-01"), ["2027-01-01", "2027-01-01", ["2027-01-01", "2027-01-01"]], "1 Jan");
+  eq(ytd("2026-12-31"), ["2026-01-01", "2026-12-31", ["2026-01-10", "2026-04-19", "2026-04-20", "2026-09-06", "2026-09-07", "2026-12-14", "2026-12-20", "2026-12-21"]], "31 Dec");
+});
 await test("AN25", "limits: next is disabled at the current period; prev is disabled at the first period with a logged route", () => {
   for (const k of ["cycle", "quarter", "year"]) eq(P(k, 0)[4], false, `${k}: next at the current period`);
   for (const k of ["cycle", "quarter", "year"]) eq(P(k, 1)[4], true, `${k}: next one back`);
