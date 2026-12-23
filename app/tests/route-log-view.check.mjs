@@ -184,6 +184,12 @@ await check("R26", "the scores CL and FFL show as two chips above the note in th
   eq(await overflow(p) <= 0, true, "no horizontal scroll");
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#r-list").screenshot({ path: join(SHOTS, "route-log-view-clffl-375.png") }); }
   await context.close();
+  if (SHOTS) { // the dark screenshot of the same lines
+    const d = await view({ routes: [route(NOW, 1, { comment: "Slippery start", tags: { lead_confidence: 3, fall_fear: 2 } }), route(NOW, 2, { tags: { lead_confidence: 4, fall_fear: 1 } })], opts: { colorScheme: "dark" } });
+    await ready(d.p); await rready(d.p);
+    await d.p.locator("#r-list").screenshot({ path: join(SHOTS, "route-log-view-clffl-375-dark.png") });
+    await d.context.close();
+  }
 });
 await check("R24", "the heading and the list always show; the Add route form is no fold: its fields show at once (the tab Add of I68 shows or hides the whole form); a route line shows the route in the form; Cancel leaves it", async () => {
   const { p, context } = await view({ auto: false, routes: [route(NOW, 1)] });

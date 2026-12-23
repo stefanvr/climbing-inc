@@ -358,7 +358,6 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .routeli { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; overflow-wrap: anywhere; }
 .routeli .routetext { flex: 1 1 auto; min-width: 0; }
 .routeli .rl1 { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.routeli .rcomment { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; white-space: pre-line; overflow-wrap: anywhere; } /* N25: PROVISIONAL: the look */
 /* N26 (layout A): the route lines of the automatic note. PROVISIONAL: the look. */
 .routeli .rl1 .appr { margin: 0 0 0 auto; }
 .routeli .rchips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 2px 24px; }
@@ -742,6 +741,11 @@ details.fold-card > fieldset > legend, .r-card > fieldset > legend { position: a
 /* Session › Routes (concept/04-track/routes.md): the section below the session form; a message in the line of a route. */
 .routes, .notes { margin-top: 24px; }
 .routes h2, .notes h2 { margin-bottom: 12px; }
+.nhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.nhead h2 { margin: 0; min-width: 0; }
+.nhead button.nrebuild { flex: 0 0 auto; width: 44px; min-width: 44px; padding: 0; font-size: 22px; line-height: 1; } /* N24: PROVISIONAL: the glyph */
+#n-rebuild-status { margin: 0 0 12px; font-weight: 500; }
+#n-rebuild-status:empty { display: none; }
 #r-list .routeli { flex-wrap: wrap; }
 #r-list .routeli > button.rsel { flex: 1 1 8em; }
 #r-list .routeli > button.rsel:has(+ .rnote) { flex: 0 1 auto; max-width: 60%; }
