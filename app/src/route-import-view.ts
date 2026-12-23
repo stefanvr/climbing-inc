@@ -4,8 +4,9 @@
 import { dayLabel, fullDayLabel } from "./plan-logic";
 import { routeSpans } from "./route-log-view";
 import { readRoute, ROPES, type RouteRow, type RouteStore } from "./route-log";
+import { autoId, autoNotes, mergeAuto, type AutoRoute, type AutoTarget } from "./training-notes";
 import {
-  DELETE_FAILED, RESULT_CHOICES, canTick, importRows, leftOut, leftOutLine, missingResults, otherDate, pickLine, pickOf, readDay, recordOf, replacedIds,
+  DELETE_FAILED, NOTES_FAILED, RESULT_CHOICES, canTick, drillChipOf, importRows, leftOut, leftOutLine, missingResults, otherDate, pickLine, pickOf, readDay, recordOf, replacedIds,
   replacesLine, saveLabel, savedLine, ticked, type Day, type ImportMaps, type ImportRow, type RowPick,
 } from "./route-import";
 
@@ -20,6 +21,7 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
 export interface ImportOptions {
   store: RouteStore;
   maps: ImportMaps;
+  autoNotes?: AutoTarget; // where a save writes the automatic training notes (concept/04-track/training.md); without it a save writes no note
   date: () => string; // the date that Session shows
   stored: () => RouteRow[]; // the routes that the date holds
   goTo: (date: string) => void; // "Go to <date>": Session and Today show that date
@@ -158,12 +160,13 @@ export function renderImport(o: ImportOptions): ImportPart {
     return li;
   }
 
-  // The writes run one after another, in climbing order. The 8a.nu routes that a TopLogger day replaces go after the writes, so that a failed
-  // write loses nothing.
+  // The writes run one after another, in climbing order. Then the automatic notes of the routes that the date did not hold before. The 8a.nu
+  // routes that a TopLogger day replaces go after the writes, so that a failed write loses nothing.
   async function doSave(d: Day): Promise<void> {
     const ps = list();
     const chosen = ticked(rows, ps);
-    const recs = rows.map((r, i) => [r, ps[i]] as const).filter(([r, p]) => canTick(r) && p.tick).map(([r, p]) => recordOf(r, p));
+    const picked = rows.map((r, i) => [r, ps[i]] as const).filter(([r, p]) => canTick(r) && p.tick);
+    const recs = picked.map(([r, p]) => recordOf(r, p));
     const ids = o.stored().map((r) => r.id);
     const gone = replacedIds(d, ids, chosen.filter((r) => r.kind === "route").length);
     saving = true; status = ""; render();
@@ -171,12 +174,20 @@ export function renderImport(o: ImportOptions): ImportPart {
     try { for (const rec of recs) { await o.store.put(d.date, rec); done++; } } catch (e) { console.error("Saving the imported routes failed:", e); }
     let line = savedLine(done, recs.length);
     let ok = done === recs.length;
+    const fresh: AutoRoute[] = picked.slice(0, done).filter(([r]) => !r.saved).map(([r], i) => ({ id: r.id, chip: drillChipOf(o.maps, recs[i].comment), drills: recs[i].drills.filter((x): x is string => typeof x === "string") }));
+    let notesBad = false;
+    if (o.autoNotes && fresh.length) {
+      const target = o.autoNotes, created = new Date().toISOString();
+      try {
+        for (const add of autoNotes(fresh, target.skills, target.order)) await target.notes.merge(d.date, autoId(d.date, add.skill), (old) => mergeAuto(old, add, d.date, created, target.order));
+      } catch (e) { console.error("Writing the automatic training notes failed:", e); notesBad = true; line = `${line} ${NOTES_FAILED}`; }
+    }
     if (ok && gone.length) {
       try { for (const id of gone) await o.store.remove(d.date, id); } catch (e) { console.error("Deleting the 8a.nu routes failed:", e); ok = false; line = `${line} ${DELETE_FAILED}`; }
     }
     saving = false;
     if (ok) { day = null; rows = []; picks.clear(); text = ""; error = ""; open = false; }
-    status = line; statusBad = !ok;
+    status = line; statusBad = !ok || notesBad;
     if (ok) o.close();
     render();
     o.reload();

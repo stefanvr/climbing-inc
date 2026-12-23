@@ -1,4 +1,4 @@
-// I64 to I66 (scenarios/import.md, Day import) on a fixture page, built like the page of route-log-view.check.mjs: the Session view function of
+// I64 to I66 and I69 (scenarios/import.md, Day import) on a fixture page, built like the page of route-log-view.check.mjs: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set IMPORT_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -22,7 +22,7 @@ const GYM_A = "nl-gym-a-city-a";
 
 let failed = 0;
 const check = async (id, msg, fn) => {
-  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); if (process.env.DBG) console.log(e?.stack); }
 };
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 
@@ -38,6 +38,7 @@ const routesJs = await bundle("routes.ts", "Routes", "rt");
 const maps = JSON.parse(dayFile("maps.json"));
 const sessionJs = await bundle("session.ts", "Session", "se");
 const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
+const notesJs = await bundle("training-notes.ts", "Notes", "nm");
 
 const browser = await launchOffline(chromium);
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
@@ -59,7 +60,7 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
   p.on("console", (m) => { if (m.type() === "error") p.errors.push(m.text()); });
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
-  for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
+  for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs, notesJs]) await p.addScriptTag({ path: f });
   // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
   if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); const t = document.getElementById("r-tab-add"); if (t && t.getAttribute("aria-pressed") !== "true") t.click(); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg, maps]) => {
@@ -112,12 +113,25 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
       change: (date, id, apply) => rcall("change", { date, id, apply }), remove: (date, id) => rcall("remove", { date, id }), put: (date, rec) => rcall("put", { date, rec }),
       walls: (slug) => rcall("walls", { slug }), gyms: () => Promise.resolve(window.__routeGyms),
     });
+    // The fake note store of the automatic notes (N20, I69): `__ndb` by id, `__ncalls` by id, and `__nfail` makes the merge fail.
+    window.__ndb = {}; window.__ncalls = []; window.__nfail = null;
+    window.__notes = window.Notes.orderedNoteStore({
+      read: async () => [], add: async () => ({}), change: async () => ({}), remove: async () => {},
+      merge: async (date, id, apply) => {
+        window.__ncalls.push(id);
+        if (window.__nfail) throw Object.assign(new Error("merge failed"), { code: window.__nfail });
+        const r = apply(window.__ndb[id] ? structuredClone(window.__ndb[id]) : null);
+        window.__ndb[id] = structuredClone(r);
+        return r;
+      },
+    });
+    window.__auto = { notes: window.__notes, skills: [{ id: "SKILL-X", drills: ["DRILL-001"] }, { id: "SKILL-Y", drills: ["DRILL-002"] }], order: ["SKILL-X", "SKILL-Y", "DRILL-001", "DRILL-002"] };
     window.__maps = maps; window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__routeDrafts = new Map(); window.__inst = null; window.__bc = b; window.__gyms = g;
     window.__show = () => {
       const h = mk("h1", { className: "view-title", textContent: "Session" });
       window.__inst = window.SessionView.showSession(window.__inst, {
         plan: null, basecamp: window.__bc, gyms: window.__gyms, date: window.__state.date ?? window.__now, now: window.__now, store: window.__store, drafts: window.__drafts,
-        routes: window.__routes, routeDrafts: window.__routeDrafts, importMaps: window.__maps, onDate: (x) => { window.__state.date = x; },
+        routes: window.__routes, routeDrafts: window.__routeDrafts, importMaps: window.__maps, autoNotes: window.__auto, onDate: (x) => { window.__state.date = x; },
       });
       window.KeepFocus.replaceKeepingFocus(document.getElementById("app"), [h, ...window.__inst.kids]);
     };
@@ -128,6 +142,7 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
 };
 const ready = async (p) => { await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready", null, T); await p.waitForFunction(() => document.querySelector("#app .routes")?.dataset.state === "ready", null, T); };
 const rdb = (p) => p.evaluate(() => structuredClone(window.__rdb));
+const ndb = (p) => p.evaluate(() => structuredClone(window.__ndb));
 const rcalls = (p, type) => p.evaluate((t) => window.__rcalls.filter((c) => c.type === t).length, type);
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#app .routes").screenshot({ path: join(SHOTS, `b7-route-import-${name}.png`) }); } };
@@ -286,6 +301,48 @@ await check("I66", "a row has a tick Import (on), a row without result has four 
   await paste(p, D8);
   eq([await rows(p).count(), await p.locator("#ri-leftout").innerText()], [0, "4 TopLogger routes of this date. The 8a.nu routes are left out."], "left out");
   eq(await overflow(p), 0, "no horizontal scroll");
+  await context.close();
+});
+
+await check("I69", "a save writes the routes, then one automatic note for each skill of the drills; a saved row adds nothing; a deleted note stays gone; a failed note write is said", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  await openImport(p);
+  await paste(p, D8);
+  await rows(p).nth(0).getByRole("button", { name: "Flash", exact: true }).click();
+  await p.locator('#ri-list input[type="checkbox"]').nth(6).uncheck();
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 4 routes.", null, T);
+  const note = "2026-12-22-auto-SKILL-X";
+  const n1 = (await ndb(p))[note];
+  eq(Object.keys(await ndb(p)), [note], "one note: the drill of 2001 only; fast and the routes without a drill add none");
+  eq({ ...n1, created: "x" }, { id: note, date: NOW, text: "", tags: ["SKILL-X", "DRILL-001"], routes: ["2026-12-22-8a2001"], created: "x", skill: "SKILL-X", origin: "auto", chips: ["warmup"] }, "the note");
+  // a re-import of the same routes adds nothing; a deleted note stays gone
+  await p.evaluate((id) => { delete window.__ndb[id]; window.__ncalls = []; }, note);
+  await p.waitForFunction(() => document.querySelectorAll("#r-list li.routeli").length === 4, null, T);
+  await openImport(p);
+  await paste(p, D8);
+  await p.locator('#ri-list input[type="checkbox"]').nth(6).uncheck();
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent?.startsWith("Saved"), null, T);
+  eq([await p.evaluate(() => window.__ncalls), await ndb(p)], [[], {}], "a saved row adds no note");
+  // a new route with a drill extends or creates, also after the delete; a failed note write is said
+  const more = JSON.parse(D8); more.rows = more.rows.filter((r) => ["2001", "2003"].includes(r.source_id)).map((r) => ({ ...r, source_id: String(Number(r.source_id) + 100), comment: "Ex: silent feet", result: "flash" }));
+  await openImport(p);
+  await p.evaluate(() => { window.__nfail = "unavailable"; });
+  await paste(p, JSON.stringify(more));
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent?.includes("The training notes are not all written."), null, T);
+  eq(await p.locator("#ri-done").getAttribute("class"), "err", "the failure style");
+  eq(Object.keys(await rdb(p)).filter((id) => id.endsWith("2101") || id.endsWith("2103")).length, 2, "the routes stay saved");
+  await p.evaluate(() => { window.__nfail = null; });
+  const again = JSON.parse(D8); again.rows = again.rows.filter((r) => r.source_id === "2003").map((r) => ({ ...r, source_id: "2200", comment: "Ex: silent feet", result: "flash" }));
+  await openImport(p);
+  await paste(p, JSON.stringify(again));
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 1 route.", null, T);
+  eq((await ndb(p))[note].routes, ["2026-12-22-8a2200"], "a new route creates the note again, also after a delete");
+  eq((await ndb(p))[note].chips, ["ex"], "its chip");
   await context.close();
 });
 

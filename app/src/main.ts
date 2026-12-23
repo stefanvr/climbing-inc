@@ -27,7 +27,7 @@ import { measureStore } from "./measure-store";
 import { measureGate, type MeasureForm, type MeasureStore } from "./measure";
 import { showNotes, type NotesInstance } from "./training-view";
 import { noteStore } from "./training-store";
-import type { DateDraft, NoteStore } from "./training-notes";
+import type { AutoTarget, DateDraft, NoteStore } from "./training-notes";
 import type { RouteDraft, RouteStore } from "./route-log";
 import { sessionRecords, type SessionForm, type SessionStore } from "./session";
 import { replaceKeepingFocus } from "./keep-focus";
@@ -42,6 +42,9 @@ import mapToplogger from "../../data/import/mapping/toplogger.json";
 import mapExercises from "../../data/import/mapping/exercises.json";
 import mapCommentTags from "../../data/import/mapping/comment-tags.json";
 import type { ImportMaps } from "./route-import";
+// The catalog that the automatic notes of a saved import use (concept/04-track/training.md, Automatic notes): the skills with their drills.
+const autoCatalog = trainingCatalog as { skills: { id: string; drills: string[] }[]; drills: { id: string }[] };
+const autoNotesOf = (notes: NoteStore): AutoTarget => ({ notes, skills: autoCatalog.skills.map((s) => ({ id: s.id, drills: s.drills })), order: [...autoCatalog.skills, ...autoCatalog.drills].map((x) => x.id) });
 const importMaps = { m8a: map8a, mtl: mapToplogger, exercises: mapExercises, commentTags: mapCommentTags } as unknown as ImportMaps;
 // The exercise pictures (data/catalog/pictures/<exercise-id>.webp) are served read-only as hashed files of the build (C32).
 const pictureUrls = import.meta.glob("../../data/catalog/pictures/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
@@ -188,7 +191,7 @@ function sessionView(user: User): El[] {
   state.session = showSession(state.session, {
     plan: records.plan, basecamp: records.basecamp, gyms: gymList as Gym[], date: state.trackDate ?? now, now,
     store: stores.store, drafts: stores.drafts,
-    routes: stores.routes, routeDrafts: stores.routeDrafts, onDate: (d) => { state.trackDate = d; }, importMaps,
+    routes: stores.routes, routeDrafts: stores.routeDrafts, onDate: (d) => { state.trackDate = d; }, importMaps, autoNotes: autoNotesOf(stores.notes),
   });
   return state.session.kids;
 }
