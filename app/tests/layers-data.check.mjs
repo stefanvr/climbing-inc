@@ -54,7 +54,7 @@ test("AR4", "the scripts take WEEKDAYS, weekdayOf and activeItems from plan-logi
     for (const m of src.matchAll(/^\s*(?:export\s+)?(?:const|let|var|function)\s+(WEEKDAYS|weekdayOf|activeItems|activeOn)\b/gm)) bad.push(`${f} defines ${m[1]}`);
   }
   eq(bad, [], "copies of plan-logic.ts rules in scripts");
-  for (const f of ["days-map.mjs", "plan-rules.mjs"]) {
+  for (const f of ["plan-rules.mjs"]) {
     if (!/^import\b[^;]*\bfrom\s+"\.\.\/src\/plan-logic\.ts"/m.test(readFileSync(SCRIPTS + f, "utf8"))) throw new Error(`${f} does not import plan-logic.ts`);
   }
 });

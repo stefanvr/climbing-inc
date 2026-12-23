@@ -112,7 +112,7 @@ records.
   `given-results.json` are not in `data/`. `locked`
 - The seed of routes loads `routes-history.json` and the snapshot routes together. When a route id is in
   both files, the seed stops, writes nothing and names the id. `locked`
-- The Days seed (`seed-days.mjs`) loads `track_daily.json` unchanged. `locked`
+- The Days seed (`seed-days.mjs`) loads `days.json`, the day records of the app, unchanged. `locked`
 
 ## The command
 

@@ -72,11 +72,9 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
 - Plan seed: writes `data/maintained/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `node scripts/seed-plan.mjs <email>`
-- Days seed (T48): writes the days of 13, 15, 16, 17 and 18 Dec 2026 (`data/seed/track/track_daily.json`, a fixed
-  snapshot file) as the day records of one climber, `climbers/{uid}/days/{date}`, mapped
-  onto the day record with its added items (`app/scripts/days-map.mjs`). It works like the
-  Basecamp seed, prints a note for each value that does not map cleanly, and refuses a day that
-  exists unless `--overwrite` is given. Run it against the emulators first; the run against the
+- Days seed (T48): writes the days of `data/seed/track/days.json` (a fixed snapshot file: the day records of the app for 13 Dec and
+  15 to 23 Dec 2026) as the day records of one climber, `climbers/{uid}/days/{date}`, as they are, with no mapping. It works like the
+  Routes seed below: a day that exists and differs is refused unless `--overwrite` is given. Run it against the emulators first; the run against the
   real project waits for the approval of the user.
   `node scripts/seed-days.mjs <email> [--overwrite]`
 - Measures seed (M17): writes the measures of `data/seed/track/measures.json` (a fixed snapshot file; the baseline of 2026-12-14) as the measure records of one climber, `climbers/{uid}/measures/{date}`

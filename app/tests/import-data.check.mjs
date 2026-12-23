@@ -279,7 +279,7 @@ await test("I48", "the snapshot holds only records from 2026-12-12 on: routes, s
   const seed = (f) => json(join(repo, "data/seed/track", f));
   eq(snapshot.filter((x) => x.date < CUT).length, 0, "routes before the cut");
   eq(seed("sessions.json").filter((x) => x.date < CUT).length, 0, "sessions before the cut");
-  eq(seed("track_daily.json").today.filter((x) => x.date < CUT).length, 0, "days before the cut");
+  eq(seed("days.json").filter((x) => x.date < CUT).length, 0, "days before the cut");
   eq(seed("measures.json").filter((x) => x.date < CUT).length, 0, "measures before the cut");
   eq(seed("notes.json").filter((x) => x.date < CUT).length, 0, "notes before the cut");
   const ids = new Set(snapshot.map((x) => x.id));
