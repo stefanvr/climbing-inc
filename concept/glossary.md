@@ -90,6 +90,8 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Classification | The result that the climber picks for an imported top-rope route: os, fl, rp or att (onsight, flash, redpoint, attempt) (`concept/05-import.md`, Result of a route). | locked |
 | Day file | The output of a bookmarklet that logs one day of 8a.nu or TopLogger: `{source, date, rows}`. It is a sample output; Import does not read it (`concept/05-import.md`, Folders). | locked |
 | Test date | A date with a `test` entry of Planning. Today shows the test as the activity of that date. | locked |
+| CL (confidence lead) | A score from 1 to 5 for the confidence while lead climbing a route. It is the tag `lead_confidence` of the route and shows as the chip "CL 3" on the saved route line (`concept/04-track/routes.md`). | locked |
+| FFL (fall fear lead) | A score from 1 to 5 for the fear of the fall while lead climbing a route. It is the tag `fall_fear` of the route and shows as the chip "FFL 2" on the saved route line (`concept/04-track/routes.md`). | locked |
 
 ## Analyse
 | term | meaning | status |
