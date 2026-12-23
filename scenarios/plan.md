@@ -69,20 +69,20 @@ doses. The data of Program is the field `program` of the plan record.
   sub-heading with the title of the routine from the data, and a table with
   the columns Exercise and Dose. It has one row per item, in data order. The
   Exercise cell shows the title of the exercise. The Dose cell shows the dose
-  that applies on the current date (P44). Without a warm-up assignment of
-  Planning it shows the suggested dose of that exercise from the Catalog,
-  followed by " (suggested)", such as "1 min (suggested)". `PROVISIONAL:
-  the mark " (suggested)" is a default.`
+  that applies on the current date (P44). A planned dose shows in bold (a
+  strong element), such as **10 reps**. Without a warm-up assignment of
+  Planning it shows the suggested dose of that exercise from the Catalog in
+  plain text, such as "20 reps", with no bold and no mark.
 - **P44** Given warm-up assignments in Planning and the current date. When
   Program shows a warm-up item, then its Dose cell shows the dose of the latest
-  change of that item on or before the current date, as dose text (P36), with
-  no mark. A change after the current date does not apply. On one date the
+  change of that item on or before the current date, as dose text (P36), in
+  bold (a strong element). A change after the current date does not apply. On one date the
   latest in data order applies. An item without a change on or before the
-  current date shows its suggested dose with " (suggested)". A record without
+  current date shows its suggested dose in plain text (no strong element). A record without
   Planning data, or without the list `warmup_doses`, shows the suggested dose
   for every item. Example: a change of the item `item-a` on 2026-12-14 to 3 reps
   and one on 2027-01-04 to 5 reps. On 2026-12-20 the Dose cell shows "3 reps"; on 2027-01-04 it
-  shows "5 reps"; on 2026-12-13 it shows the suggested dose with " (suggested)".
+  shows "5 reps", both in bold; on 2026-12-13 it shows the suggested dose in plain text.
   The Program data holds no dose; only the view reads Planning. `locked`
 - **P18** Given a signed-in user who has no plan record, or a record without
   a program. When Program shows, then the page shows "No Program data yet."

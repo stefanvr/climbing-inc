@@ -67,9 +67,9 @@ Track. One exception: the Program view reads the warm-up assignments of Planning
 - The Program view shows, for each warm-up item, the dose that applies on the
   current date: the latest warm-up assignment of Planning on or before that
   date (see Warm-up assignment in Planning). Without such a change it shows the
-  suggested dose of the exercise from the Catalog, followed by " (suggested)",
-  such as "3 reps (suggested)". `PROVISIONAL: the mark " (suggested)" is a
-  default of the builder.` This is the only read of Planning by Program, and
+  suggested dose of the exercise from the Catalog, in plain text, such as
+  "20 reps". A planned dose shows in bold; the bold marks a planned dose.
+  This is the only read of Planning by Program, and
   only by the view. The data stays one-way: Planning reads Program, and the
   Program record holds nothing of Planning.
 - Program holds no dose for a habit, and no `rep_schemes`. Doses come with
