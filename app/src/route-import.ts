@@ -46,6 +46,11 @@ export function drillsOf(maps: ImportMaps, comment: string | null | undefined, r
   }
   return out;
 }
+// The drill chip of a route comment: "warmup" for the prefix Warmup: or Warm-up:, "ex" for Ex:, else null (the comment tags go first).
+export function drillChipOf(maps: ImportMaps, comment: string | null | undefined): "warmup" | "ex" | null {
+  const m = /^(warm-?up|ex)\s*:/i.exec(parseComment(maps, comment).text);
+  return m ? (m[1].toLowerCase() === "ex" ? "ex" : "warmup") : null;
+}
 export const tagsOf = (maps: ImportMaps, comment: string | null | undefined, report?: Report) => parseComment(maps, comment, report).tags;
 
 // The slug of a gym by the gym id of the day data: the crag slug of 8a.nu or the gym id of TopLogger (the seed uses the same tables). Null when
@@ -209,4 +214,5 @@ export function recordOf(row: ImportRow, pick: RowPick): StoredRoute {
   return { ...row.record, rope: row.kind === "boulder" ? null : row.ropeChoice ? pick.rope : row.record.rope, result: row.needsResult ? pick.result : row.record.result };
 }
 export const savedLine = (saved: number, all: number) => (saved === all ? `Saved ${all} route${all === 1 ? "" : "s"}.` : `Saved ${saved} of ${all} routes. Save again to retry.`);
+export const NOTES_FAILED = "The training notes are not all written. Rebuild notes in Training repairs them."; // PROVISIONAL: the wording
 export const DELETE_FAILED = "The 8a.nu routes of this date are not all deleted. Save again to retry."; // PROVISIONAL: the wording

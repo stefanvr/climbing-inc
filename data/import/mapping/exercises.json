@@ -5,6 +5,12 @@
   ],
   "status": "locked"
  },
+ "edge inside": {
+  "drills": [
+   "DRILL-006"
+  ],
+  "status": "locked"
+ },
  "edge outside": {
   "drills": [
    "DRILL-006"

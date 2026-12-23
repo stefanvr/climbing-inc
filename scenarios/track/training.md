@@ -11,50 +11,46 @@ real catalog passes the structure rules only.
 
 - **N1** Given Training on a date without a note and without a route. Then the date
   bar, the heading "Training notes", the line "No training notes on this date." and a
-  form with the legend "Add training note" show. The form has, in this order, the groups
-  Text, Routes, Drill chip, Skills and Drills, and the button "Add". Skills has one chip for each
-  skill and Drills one for each drill, in catalog order, none pressed. Routes shows "No routes on this date."
-  Drill chip has Warmup, Ex and None, with None pressed. `locked`
+  form with the legend "Add training note" show. The form has the group Text and the button "Add", and
+  no group of routes, approach, skills or drills. `locked`
 - **N2** Given a date later than the current date. Then Training shows the date bar and
   the line "Training notes can be logged on the current date or an earlier date." It shows
   no form and no card, reads nothing and stores nothing.
-- **N3** Given the form on a date with two routes, with TEST-001 and TEST-104 pressed, the
-  first route checked, the chip Ex pressed and the text " Note text A ". When the climber
-  presses "Add", then one note record is stored with the fields and the example of
-  `training.md`: id `{date}-app-1`, text "Note text A", tags ["TEST-001", "TEST-104"],
-  routes with the id of that route, `skill` null, `origin` "app" and chips ["ex"]. `created`
+- **N3** Given the form on a date with the text " Note text A ". When the climber
+  presses "Add", then one note record is stored with the fields of
+  `training.md`: id `{date}-app-1`, text "Note text A", tags [], routes [],
+  `skill` null, `origin` "app" and chips []. `created`
   is an ISO time. The status line says "Added.", the card shows last in the list,
   collapsed, and the form returns to its start. The focus stays on the button "Add". A
   second note gets the number 2.
 - **N4** Given a stored note with tags, a route, the chip Warmup and a text. Then its card
   is collapsed and shows the title "Training note", the titles of its tags, the mark
-  "Warmup", the route line and the text. It has no text box, no checkbox and no Save. Its
+  "Warmup", the route line and the text. It has no text box and no Save. Its
   button "Edit" is at least 44 px high and wide and covers no title, tag, mark or route line,
   at 375 px and at 1200 px. A note without text shows no text. A tag that the catalog lacks
   shows its id. Notes show in the order of `created`.
 - **N5** Given the card of N4. When the climber presses "Edit", then the card shows the
-  editor with the stored values, plus "Save", "Cancel" and "Delete", and the focus is on
-  the Text box. Another card can be open at the same time. When the climber changes the text
-  and presses "Cancel", then the card is collapsed, the stored note is unchanged and the
-  focus is on "Edit". When the climber removes a tag, adds another, unchecks the route,
-  presses Warmup and None in turn, changes the text and presses "Save", then the record keeps
-  `id`, `created`, `date`, `origin` and `skill`, stores the new values, the card is
-  collapsed and shows them, and the focus is on "Edit".
+  editor with the Text box, "Save", "Cancel" and "Delete", and no group of routes, approach,
+  skills or drills, and the focus is on the Text box. Another card can be open at the same time.
+  When the climber changes the text and presses "Cancel", then the card is collapsed, the stored note
+  is unchanged and the focus is on "Edit". When the climber changes the text and presses "Save", then the
+  record keeps `id`, `created`, `date`, `origin`, `skill`, `tags`, `routes` and `chips`, stores the new
+  text, the card is collapsed and shows it, and the focus is on "Edit". `locked`,
+  `PROVISIONAL: the editor keeps the stored routes, tags and chips.`
 - **N6** Given a stored note with a text "Keep  " (trailing space), a tag that the catalog lacks,
-  a route that no longer exists and the chips ["warmup", "ex"]. When the climber changes only the
-  text of the editor and saves, then the tags and the chips stay as stored and the route that
-  no longer exists is dropped. When the climber presses a drill chip, the tag that the catalog
-  lacks shows as one extra chip, pressed, and a save keeps it. When the climber changes only the
-  tags and saves, then the text with its trailing space stays.
+  a route that no longer exists and the chips ["warmup", "ex"]. When the climber changes the
+  text of the editor and saves, then the tags, the routes (the route that no longer exists too) and
+  the chips stay as stored. When the climber opens the editor and saves with no change, then the text with
+  its trailing space stays.
 - **N7** Given a stored note. When the climber presses "Delete", then the note leaves the list
   and the store after the server confirms, without a question. The focus goes to the "Edit" button
   of the next card, else of the previous card, else the first control of the add form (the Text box). Given a
   failed delete. Then the card stays and "Not deleted. Try again later." shows in the card. `locked`
-- **N8** Given a form without text, tag and route. When the climber presses "Add", then nothing
-  is stored and the status line says "Add text, a tag or a route first." Given a text of 5001
+- **N8** Given a form without text. When the climber presses "Add", then nothing
+  is stored and the status line says "Add text first." Given a text of 5001
   characters. Then a message names the length ("The text is too long: 5001 of 5000
   characters.") at the field and nothing is stored; 5000 stores. Given 17 tags or 51 routes, as the
-  pure model checks them, the model gives a message and stores nothing.
+  pure model checks them, the model gives a message and stores nothing. `PROVISIONAL: the wording of the first line.`
 - **N9** Given a failed add (no connection, or another cause). Then the status line at the button
   says "Not saved. Check the connection and try again." or "Not saved. Try again later." in the
   error style, the alert at the top stays empty, the input stays, nothing is stored later and
@@ -97,6 +93,51 @@ real catalog passes the structure rules only.
   a tag that is no text or has 21 characters, 51 routes, a chip out of its list, a text that is no text, and a `created` that is no ISO time. They pass the
   limits (5000, 16, 50). An update that changes the date, the origin, the skill or `created` is refused.
 
+## Automatic notes
+
+The automatic note comes from a saved day import (`concept/04-track/training.md`, Automatic notes). The fixture catalog gives
+TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST-003 the drills TEST-103 and TEST-104.
+
+- **N20** Given saved routes with drills and approaches. Then the domain gives one automatic note for the date, with the id
+  `<date>-auto`, origin "auto", `skill` null, the routes (every saved route, also one without a drill, in the order of the import),
+  the tags (the drills of those routes and the skills that list them, in catalog order, at most 16), the approaches of their comments
+  (Warmup, Ex or both, in this order, as chips), the text "" and the nine keys. Given no route, then the domain gives no note. Given a stored
+  note of the same date. Then the new routes, tags and chips join it, a route and a tag that it holds stay once, and its text, `created`, `skill`
+  and `origin` stay. A second merge of the same routes changes nothing. A note of another date and a manual note are not touched. `locked`,
+  `PROVISIONAL: the id, the union of tags and chips, skill null, the cut at 16 tags.`
+- **N21** Given an automatic note and a manual note on a date. Then both cards show, in the order of `created`. The card of the
+  automatic note has the title "Training note" and the mark "Automatic", and no tag and no approach mark at note level. "Edit" opens
+  an editor with the Text box, "Save", "Cancel" and "Delete", and no group of routes, approach, skills or drills. "Save" writes the text and
+  keeps the tags, routes and chips; "Delete" removes the note as for a manual note. `locked`, `PROVISIONAL: the mark and its place.`
+- **N22** Given a stored automatic note and the note store. When a merge runs on its id, then the transaction reads the stored
+  document and writes the merged record; with no stored document it writes the new record. The rules accept both. A merge on
+  the date of a deleted note writes a new note. `locked`
+- **N23** Given routes with raw comments, the stored `drills` and `tags` of each, the notes of a date (manual, an automatic note
+  `<date>-auto` with text, one without, an automatic note for one skill with another id) and the mapping and catalog of the
+  fixture. Then the rebuild plan parses every comment again (drills, approach, tags). It writes the note `<date>-auto` with every route of
+  the date, in the order of the route list, the tags and chips of the new parse, and keeps its text; it writes a new note when the date
+  has none (also one that the climber deleted). A date without a route: the note is deleted when it has no text, and with text it is
+  written with no routes, tags or chips. A note with another id is deleted when it has no text and gets no step with text. A manual note gets no step. A route
+  whose parse differs from its stored `drills` or `tags` gets a patch; a route that agrees gets none. The note record of a write keeps
+  `text`, `created`, `skill` and `origin`, and a second write of the same step gives the same record. `locked`,
+  `PROVISIONAL: the note with text stays; the routes change too; the rule for a note with another id.`
+- **N24** Given Training on a date with routes and notes. Then the button "Rebuild notes" shows after the cards and before the form, 44 px
+  high; a later date shows none. A press with a changed mapping makes the card show the new routes, tags and chips, keeps the text,
+  says "Rebuilt." and writes the new `drills` and `tags` into the route records. A failed rebuild says "Not rebuilt. Try again later."
+  and leaves the cards. A press does nothing while a run goes. At 375 px the page has no horizontal scroll. `locked`,
+  `PROVISIONAL: the place, the look and the wording.`
+- **N25** Given an automatic note that links routes with and without a comment. Then its card shows under each route its raw comment, as
+  typed (line breaks kept), and nothing for a route without a comment; a manual note card shows none. `locked`
+- **N26** Given an automatic note that links four routes: one with the comment "Warmup: <a drill>", one with "Ex: <two drills>", one with a
+  plain comment and one with no comment, and the route records with their `drills`. Then each route line has: line 1 the result dot, the grade
+  and the rope, and the mark Warmup or Ex at the right end of the same line (none for a route with no approach); line 2 the name, wall and
+  colour; line 3 the skill chips of the drills of the route, then its drill chips (each skill and drill once, in catalog order; the skill chip has a solid
+  outline, the drill chip a dashed outline), and no line 3 for a route with no drill; then the raw comment (N25). The card holds no tag and no
+  approach mark at note level. At 375 px, in light and dark, the page has no horizontal scroll and no line sticks out of the card. `locked`,
+  `PROVISIONAL: the look of the lines.`
+- **N27** Given a manual note stored with tags, routes and chips. Then its card shows them as in N4, and its editor shows the Text box only; "Save"
+  keeps its routes, tags and chips. The add form of N1 stores a note with no tag, route and chip. `locked`
+
 ## Deleted routes
 
 - **N17** Given two notes on a date that link the route A and the route B, a third note that links only A
@@ -110,8 +151,8 @@ real catalog passes the structure rules only.
 ## Layout and the signed-in page
 
 - **N18** At 375, 360 and 320 px, in light and in dark, the page has no horizontal scroll, every control of
-  the form and of an open card is inside its card, and every button, chip and checkbox is at least 44 px high.
-  A chip group has a group name and a state, and works by keyboard. Every failure message of N9 is in the view
+  the form and of an open card is inside its card, and every button is at least 44 px high.
+  Every failure message of N9 is in the view
   at 375 px.
 - **N19** Given a signed-in climber with both emulators. When the climber adds, changes and deletes a note, then
   each stored document matches, and the note is still there after a reload of the page. When the climber deletes a

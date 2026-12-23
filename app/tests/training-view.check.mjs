@@ -1,4 +1,4 @@
-// Drives N1 to N14 and N18 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
+// Drives N1 to N14, N18, N21, N24 to N27 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
 // store and a fake route store that the check controls, rendered with the stylesheet of the app, without sign-in and without the
 // emulators. Every date is fixed: NOW is the current date of the page, and no check reads the real clock. Set TRAINING_SHOTS to a
 // folder to write screenshots (375 px light and dark: empty, cards; failed; 320 px).
@@ -48,7 +48,7 @@ const note = (date, n, over = {}) => ({
 // A page as the app has it. The fake stores keep the notes in `__ndb` and the routes in `__rdb` (by id), record every call in `__ncalls`
 // and `__rcalls`, and settle a call at once unless the check holds it (`__nhold`, `__rhold`) or makes it fail (`__nfail`, `__rfail`,
 // an error code).
-const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 375, height = 740, opts = {} } = {}) => {
+const view = async ({ maps = null, notes = [], routes = [], now = NOW, date = null, width = 375, height = 740, opts = {} } = {}) => {
   const context = await browser.newContext({ viewport: { width, height }, ...opts });
   const p = await context.newPage();
   p.errors = [];
@@ -56,12 +56,12 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, notesJs, routeJs]) await p.addScriptTag({ path: f });
-  await p.evaluate(([cat, n, rs, ns, dt]) => {
+  await p.evaluate(([cat, n, rs, ns, dt, maps]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__ndb = Object.fromEntries(ns.map((x) => [x.id, structuredClone(x)]));
     window.__rdb = Object.fromEntries(rs.map((r) => [r.id, structuredClone(r)]));
-    window.__ncalls = []; window.__rcalls = [];
-    window.__nhold = { read: false, add: false, change: false, remove: false }; window.__nfail = { read: null, add: null, change: null, remove: null };
+    window.__ncalls = []; window.__rcalls = []; window.__rchanged = [];
+    window.__nhold = { read: false, add: false, change: false, remove: false, merge: false }; window.__nfail = { read: null, add: null, change: null, remove: null, merge: null };
     window.__rhold = { read: false }; window.__rfail = { read: null };
     const nsettle = (c) => {
       const code = window.__nfail[c.type];
@@ -71,6 +71,7 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
       else if (c.type === "add") { let k = c.hint; while (db[`${c.date}-app-${k}`]) k++; const r = c.build(`${c.date}-app-${k}`); db[r.id] = structuredClone(r); c.res(r); }
       else if (c.type === "change") { if (!db[c.id]) { c.rej(Object.assign(new Error("gone"), { code: "note-gone" })); return; } const r = c.apply(structuredClone(db[c.id])); db[c.id] = structuredClone(r); c.res(r); }
       else if (c.type === "remove") { delete db[c.id]; c.res(undefined); }
+      else if (c.type === "merge") { const r = c.apply(db[c.id] ? structuredClone(db[c.id]) : null); db[r.id] = structuredClone(r); c.res(r); }
     };
     window.__nsettle = (type) => { for (const c of window.__ncalls.filter((x) => x.type === type && !x.done)) { c.done = true; nsettle(c); } };
     const ncall = (type, extra) => new Promise((res, rej) => {
@@ -81,6 +82,7 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
     window.__notes = window.Notes.orderedNoteStore({
       read: (date) => ncall("read", { date }), add: (date, hint, build) => ncall("add", { date, hint, build }),
       change: (date, id, apply) => ncall("change", { date, id, apply }), remove: (date, id) => ncall("remove", { date, id }),
+      merge: (date, id, apply) => ncall("merge", { date, id, apply }),
     });
     const rsettle = (c) => {
       const code = window.__rfail.read;
@@ -90,20 +92,20 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
     window.__rsettle = () => { for (const c of window.__rcalls.filter((x) => !x.done)) { c.done = true; rsettle(c); } };
     window.__routes = window.RouteLog.orderedRouteStore({
       read: (date) => new Promise((res, rej) => { const c = { type: "read", date, res, rej, done: false }; window.__rcalls.push(c); if (!window.__rhold.read) { c.done = true; rsettle(c); } }),
-      add: async () => ({}), change: async () => ({}), remove: async () => {}, walls: async () => [], gyms: async () => [],
+      add: async () => ({}), change: async (date, id, apply) => { const r = apply(structuredClone(window.__rdb[id])); window.__rdb[id] = structuredClone(r); window.__rchanged.push(id); return r; }, remove: async () => {}, walls: async () => [], gyms: async () => [],
     });
-    window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__inst = null; window.__cat = cat;
+    window.__maps = maps; window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__inst = null; window.__cat = cat;
     window.__show = () => {
       const h = mk("h1", { className: "view-title", textContent: "Training" });
       window.__inst = window.TrainingView.showNotes(window.__inst, {
-        catalog: window.__cat, date: window.__state.date ?? window.__now, now: window.__now, store: window.__notes, routes: window.__routes, drafts: window.__drafts,
+        catalog: window.__cat, date: window.__state.date ?? window.__now, now: window.__now, store: window.__notes, routes: window.__routes, drafts: window.__drafts, maps: window.__maps ?? undefined,
         onDate: (x) => { window.__state.date = x; },
       });
       window.KeepFocus.replaceKeepingFocus(document.getElementById("app"), [h, ...window.__inst.kids]);
     };
     window.__leave = () => { window.__inst = null; document.getElementById("app").replaceChildren(); };
     window.__show();
-  }, [catalog, now, routes, notes, date]);
+  }, [catalog, now, routes, notes, date, maps]);
   return { p, context };
 };
 const ready = (p) => p.waitForFunction(() => document.querySelector("#app .notes")?.dataset.state === "ready", null, T);
@@ -129,21 +131,15 @@ const inViewSoon = (p, selector) => p.waitForFunction((q) => { const r = documen
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, name), fullPage: true }); } };
 const D2 = "2026-12-21";
 
-await check("N1", "the date bar, the heading, the empty line and the form with the legend, the groups in order and the button Add; the chips follow the catalog", async () => {
+await check("N1", "the date bar, the heading, the empty line and the form with the legend, the group Text and the button Add", async () => {
   const { p, context } = await view();
   await ready(p);
   eq(await p.locator("#app .notes h2").innerText(), "Training notes", "heading");
   eq(await p.locator(".daynav .datetext").innerText(), "Tue 22 Dec 2026", "date bar");
   eq(await p.locator("#n-empty").innerText(), "No training notes on this date.", "empty line");
   eq(await form(p).locator("legend").innerText(), "Add training note", "legend");
-  eq(await form(p).locator(".field > .lab, .field > label").allInnerTexts(), ["Text", "Routes", "Drill chip", "Skills", "Drills"], "groups in order");
-  eq(await group(form(p), "Skills").getByRole("button").allInnerTexts(), SK, "the skills in catalog order");
-  eq(await group(form(p), "Drills").getByRole("button").allInnerTexts(), DR, "the drills in catalog order");
-  eq(SK[0] + "|" + DR[0], "Skill A|Drill A", "the first of each");
-  eq([await pressed(form(p), "Skills"), await pressed(form(p), "Drills")], [[], []], "none pressed");
-  eq(await group(form(p), "Drill chip").getByRole("button").allInnerTexts(), ["Warmup", "Ex", "None"], "drill chips");
-  eq(await pressed(form(p), "Drill chip"), ["None"], "None is pressed");
-  eq(await form(p).locator(".nroutepick").innerText(), "No routes on this date.", "no routes");
+  eq(await form(p).locator(".field > .lab, .field > label").allInnerTexts(), ["Text"], "the group Text only");
+  eq([await form(p).locator('[role="group"]').count(), await form(p).locator(".nroutepick, input[type=checkbox]").count()], [0, 0], "no group of approach, skills or drills, no route list");
   eq(await addBtn(p).innerText(), "Add", "button");
   eq(await form(p).locator(".s-unsaved").innerText(), "", "no unsaved hint");
   eq(p.errors, [], "console errors");
@@ -168,27 +164,22 @@ await check("N2", "a later date shows the line and no form, no card and no read;
   eq(await s.p.evaluate(() => [window.__ncalls.filter((c) => c.date === "2026-12-23").length, window.__state.date]), [0, "2026-12-23"], "no read of the later date; the Track date is set");
   await s.context.close();
 });
-await check("N3", "Add stores the record of training.md; Added.; the card shows last and collapsed; the form is at its start and the focus stays on Add; the second note has the number 2", async () => {
+await check("N3", "Add stores the record of training.md (text only); Added.; the card shows last and collapsed; the form is at its start and the focus stays on Add; the second note has the number 2", async () => {
   const { p, context } = await view({ routes: [route(NOW, 1), route(NOW, 2, { grade: "5c", name: "Second" })] });
   await ready(p);
-  eq(await form(p).locator(".nroutepick li").count(), 2, "two route checkboxes");
-  await chip(form(p), "Skills", "Skill A").click();
-  await chip(form(p), "Drills", DR[3]).click();
-  await form(p).locator('input[type="checkbox"]').first().check();
-  await chip(form(p), "Drill chip", "Ex").click();
   await p.locator("#n-text").fill(" Note text A ");
   eq(await form(p).locator(".s-unsaved").innerText(), "Not saved yet.", "the form says so");
   await addBtn(p).click();
   await p.getByText("Added.", { exact: true }).waitFor(T);
   const r = await nstored(p, `${NOW}-app-1`);
   const created = r.created;
-  eq([r.text, r.tags, r.routes, r.chips], ["Note text A", ["TEST-001", "TEST-104"], [`${NOW}-app-1`], ["ex"]], "the record of the form");
+  eq([r.text, r.tags, r.routes, r.chips, r.skill, r.origin], ["Note text A", [], [], [], null, "app"], "the record of the form");
   eq(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(created), true, "created is an ISO time");
   eq(await status(p), "Added.", "status");
   eq(await p.locator("#n-status").evaluate((s) => s.className), "good", "good style");
   eq([await cardIds(p), await states(p)], [[`${NOW}-app-1`], ["collapsed"]], "one collapsed card");
   eq(await p.locator("#n-empty").isHidden(), true, "the empty line is gone");
-  eq([await pressed(form(p), "Skills"), await pressed(form(p), "Drills"), await pressed(form(p), "Drill chip"), await p.locator("#n-text").inputValue(), await form(p).locator('input:checked').count()], [[], [], ["None"], "", 0], "the form is at its start");
+  eq(await p.locator("#n-text").inputValue(), "", "the form is at its start");
   eq(await form(p).locator(".s-unsaved").innerText(), "", "no unsaved hint");
   eq(await p.evaluate(() => document.activeElement?.id), "n-add", "the focus stays on Add");
   eq(await p.evaluate(() => window.__drafts.size), 0, "no input kept");
@@ -196,7 +187,6 @@ await check("N3", "Add stores the record of training.md; Added.; the card shows 
   await addBtn(p).click();
   await p.waitForFunction(() => Object.keys(window.__ndb).length === 2, null, T);
   eq(await cardIds(p), [`${NOW}-app-1`, `${NOW}-app-2`], "two cards in order");
-  eq((await nstored(p, `${NOW}-app-2`)).chips, [], "None stores no chip");
   eq(p.errors, [], "console errors");
   await context.close();
 });
@@ -232,14 +222,14 @@ await check("N4", "a collapsed card shows the title, the tags, the mark, the rou
     await context.close();
   }
 });
-await check("N5", "Edit opens the editor with the stored values and the focus on the Text box; another card can be open; Cancel keeps the note; Save writes the changes, keeps id and created, collapses and focuses Edit", async () => {
+await check("N5", "Edit opens the editor with the Text box only and the focus on it; another card can be open; Cancel keeps the note; Save writes the text, keeps id, created, tags, routes and chips, collapses and focuses Edit", async () => {
   const notes = [note(NOW, 1, { text: "Note text A", tags: ["TEST-001", "TEST-104"], routes: [`${NOW}-app-1`], chips: ["warmup"] }), note(NOW, 2, { text: "Other" })];
   const { p, context } = await view({ notes, routes: [route(NOW, 1), route(NOW, 2, { grade: "5c" })] });
   await ready(p);
   const c = cardOf(p, `${NOW}-app-1`), c2 = cardOf(p, `${NOW}-app-2`);
   await c.locator(".nedit").click();
   eq(await c.getAttribute("data-state"), "open", "open");
-  eq([await pressed(c, "Skills"), await pressed(c, "Drills"), await pressed(c, "Drill chip"), await c.locator("textarea").inputValue(), await c.locator("input:checked").count()], [["Skill A"], [DR[3]], ["Warmup"], "Note text A", 1], "stored values");
+  eq([await c.locator("textarea").inputValue(), await c.locator('[role="group"], input[type=checkbox]').count()], ["Note text A", 0], "the stored text and nothing else");
   eq(await c.locator("button.nsave, button.ncancel, button.ndel").allInnerTexts(), ["Save", "Cancel", "Delete"], "the buttons");
   eq(await p.evaluate(() => document.activeElement?.tagName + "|" + document.activeElement?.closest("article")?.dataset.id), `TEXTAREA|${NOW}-app-1`, "focus on the Text box");
   await c2.locator(".nedit").click();
@@ -250,42 +240,30 @@ await check("N5", "Edit opens the editor with the stored values and the focus on
   await c.locator(".ncancel").click();
   eq([await c.getAttribute("data-state"), (await nstored(p, `${NOW}-app-1`)).text, await c.locator(".ntext").innerText()], ["collapsed", "Note text A", "Note text A"], "Cancel keeps the note");
   await c.locator(".nedit").click();
-  await chip(c, "Skills", "Skill A").click();
-  await chip(c, "Skills", SK[1]).click();
-  await chip(c, "Drills", DR[3]).click();
-  await chip(c, "Drills", DR[0]).click();
-  await c.locator('input[type="checkbox"]').first().uncheck();
-  await c.locator('input[type="checkbox"]').nth(1).check();
-  await chip(c, "Drill chip", "Warmup").click(); // no change: the note had Warmup; a press on Warmup keeps it
-  await chip(c, "Drill chip", "Ex").click();
   await c.locator("textarea").fill("Note text B");
   eq(await c.locator(".s-unsaved").innerText(), "Not saved yet.", "the card says so");
   await c.locator(".nsave").click();
   await p.waitForFunction(() => document.querySelector('#n-list article[data-state="collapsed"] .ntext')?.textContent === "Note text B", null, T);
   const s = await nstored(p, `${NOW}-app-1`);
-  eq([s.id, s.date, s.created, s.origin, s.skill, s.text, s.tags, s.routes, s.chips], [`${NOW}-app-1`, NOW, `${NOW}T10:01:00.000Z`, "app", null, "Note text B", ["TEST-002", "TEST-101"], [`${NOW}-app-2`], ["ex"]], "the record");
+  eq([s.id, s.date, s.created, s.origin, s.skill, s.text, s.tags, s.routes, s.chips], [`${NOW}-app-1`, NOW, `${NOW}T10:01:00.000Z`, "app", null, "Note text B", ["TEST-001", "TEST-104"], [`${NOW}-app-1`], ["warmup"]], "the record");
   eq(await c.getAttribute("data-state"), "collapsed", "collapsed");
-  eq(await c.locator(".ntag").allInnerTexts(), ["Skill B", "Drill A"], "the card shows them");
+  eq(await c.locator(".ntag").allInnerTexts(), ["Skill A", "Drill D"], "the card shows the tags as stored");
   eq(await focusedInfo(p), `ghost nedit|${NOW}-app-1`, "Save: the focus is on Edit");
   eq(await p.evaluate(() => window.__drafts.size), 0, "no input kept");
   await context.close();
 });
-await check("N6", "a change keeps what the climber did not touch: a text with a trailing space, a chip list of two, an unknown tag (one extra chip) and drops a route that is gone", async () => {
+await check("N6", "a save keeps what the editor does not show: a text with a trailing space, a chip list of two, an unknown tag and a route that is gone", async () => {
   const notes = [note(NOW, 1, { text: "Keep  ", tags: ["TEST-001", "ZZZ-9"], routes: [`${NOW}-app-1`, `${NOW}-app-7`], chips: ["warmup", "ex"] })];
   const { p, context } = await view({ notes, routes: [route(NOW, 1)] });
   await ready(p);
   const c = cardOf(p, `${NOW}-app-1`);
   await c.locator(".nedit").click();
-  eq(await group(c, "Skills").getByRole("button").allInnerTexts(), [...SK, "ZZZ-9"], "one extra chip");
-  eq(await pressed(c, "Skills"), ["Skill A", "ZZZ-9"], "pressed");
-  eq(await c.locator("input:checked").count(), 1, "the route that is gone has no checkbox");
-  await chip(c, "Drills", DR[0]).click();
-  await chip(c, "Drills", DR[0]).click();
+  eq(await c.locator('[role="group"], input[type=checkbox]').count(), 0, "no chip and no checkbox");
   await c.locator("textarea").fill("Keep  ");
   await c.locator(".nsave").click();
   await p.waitForFunction(() => document.querySelector('#n-list article[data-state="collapsed"]'), null, T);
   const s = await nstored(p, `${NOW}-app-1`);
-  eq([s.text, s.tags, s.chips, s.routes], ["Keep  ", ["TEST-001", "ZZZ-9"], ["warmup", "ex"], [`${NOW}-app-1`]], "text, tags and chips as stored; the dead route dropped");
+  eq([s.text, s.tags, s.chips, s.routes], ["Keep  ", ["TEST-001", "ZZZ-9"], ["warmup", "ex"], [`${NOW}-app-1`, `${NOW}-app-7`]], "text, tags, chips and routes as stored");
   await context.close();
 });
 await check("N7", "Delete removes the note after the server confirms; the focus goes to the next Edit, else the previous, else the first control of the form; a failed delete stays in the card", async () => {
@@ -325,7 +303,7 @@ await check("N8", "an empty note says what is missing; the text limit is 5000 ch
   const { p, context } = await view({ routes: [route(NOW, 1)] });
   await ready(p);
   await addBtn(p).click();
-  eq(await status(p), "Add text, a tag or a route first.", "message");
+  eq(await status(p), "Add text first.", "message");
   eq(await p.locator("#n-status").evaluate((s) => s.className), "err", "error style");
   eq(Object.keys(await ndb(p)).length, 0, "nothing stored");
   await p.locator("#n-text").fill("a".repeat(5001));
@@ -338,17 +316,12 @@ await check("N8", "an empty note says what is missing; the text limit is 5000 ch
   await addBtn(p).click();
   await p.getByText("Added.", { exact: true }).waitFor(T);
   const n = await nstored(p, `${NOW}-app-1`);
-  await form(p).locator('input[type="checkbox"]').check();
-  await addBtn(p).click();
-  await p.getByText("Added.", { exact: true }).waitFor(T);
-  eq((await nstored(p, `${NOW}-app-2`)).routes, [`${NOW}-app-1`], "a note with a route and no text stores");
   eq(n.id, `${NOW}-app-1`, "first");
   await context.close();
 });
 await check("N9", "a failed add shows its message at the button, in the view at 375 px, with the alert empty; the input stays; nothing is stored later; the next press works; a failed save in a card shows in the card", async () => {
   const { p, context } = await view({ notes: [note(NOW, 1, { text: "x" })], height: 520 });
   await ready(p);
-  await chip(form(p), "Skills", "Skill A").click();
   await p.locator("#n-text").fill("Typed");
   await p.evaluate(() => { window.__nfail.add = "unavailable"; document.getElementById("n-add").scrollIntoView({ block: "end", behavior: "instant" }); }); // the button at the bottom edge: the message grows the line
   await addBtn(p).click();
@@ -357,7 +330,7 @@ await check("N9", "a failed add shows its message at the button, in the view at 
   eq(await p.locator("#n-status").evaluate((s) => s.className), "err", "error style");
   eq(await inViewSoon(p, "#n-status"), true, "the message is in the view");
   eq(await alertText(p), "", "the alert is empty");
-  eq([await p.locator("#n-text").inputValue(), await pressed(form(p), "Skills")], ["Typed", ["Skill A"]], "the input stays");
+  eq(await p.locator("#n-text").inputValue(), "Typed", "the input stays");
   await shot(p, "training-notes-failed-light.png");
   await p.evaluate(() => { window.__nfail.add = "internal"; });
   await addBtn(p).click();
@@ -468,19 +441,17 @@ await check("N12", "input stays by date: after a step, after leaving the view, a
   const notes = [note(NOW, 1, { text: "Note text C", tags: ["TEST-001"], chips: ["warmup"] })];
   const { p, context } = await view({ notes, routes: [route(NOW, 1)] });
   await ready(p);
-  await chip(form(p), "Skills", "Skill A").click();
   await p.locator("#n-text").fill("Draft add");
   const c = cardOf(p, `${NOW}-app-1`);
   await c.locator(".nedit").click();
-  await chip(c, "Drill chip", "Ex").click();
   await c.locator("textarea").fill("Draft card");
   await p.getByRole("button", { name: "Previous day" }).click();
   await settled(p, "ready");
   eq(await form(p).locator(".s-unsaved").innerText(), "", "another date: a clean form");
   await p.getByRole("button", { name: "Next day" }).click();
   await settled(p, "ready");
-  eq([await p.locator("#n-text").inputValue(), await pressed(form(p), "Skills"), await form(p).locator(".s-unsaved").innerText()], ["Draft add", ["Skill A"], "Not saved yet."], "the add form after a step");
-  eq([await c.getAttribute("data-state"), await c.locator("textarea").inputValue(), await pressed(c, "Drill chip"), await c.locator(".s-unsaved").innerText()], ["open", "Draft card", ["Ex"], "Not saved yet."], "the card after a step");
+  eq([await p.locator("#n-text").inputValue(), await form(p).locator(".s-unsaved").innerText()], ["Draft add", "Not saved yet."], "the add form after a step");
+  eq([await c.getAttribute("data-state"), await c.locator("textarea").inputValue(), await c.locator(".s-unsaved").innerText()], ["open", "Draft card", "Not saved yet."], "the card after a step");
   // leave the view and come back
   await p.evaluate(() => { window.__leave(); window.__show(); });
   await ready(p);
@@ -488,17 +459,16 @@ await check("N12", "input stays by date: after a step, after leaving the view, a
   // a render that comes from another read: the same nodes
   const same = await p.evaluate(() => { const a = window.__inst; window.__show(); return a === window.__inst; });
   eq(same, true, "the same instance");
-  // another device changed the chips and the text meanwhile: the climber's save of the chip keeps what they did not touch
-  await p.evaluate(() => { window.__ndb[`${window.__now}-app-1`].text = "Other device"; window.__ndb[`${window.__now}-app-1`].tags = ["TEST-003"]; });
+  // another device changed the tags meanwhile: the climber's save of the text keeps what they did not touch
+  await p.evaluate(() => { window.__ndb[`${window.__now}-app-1`].chips = ["ex"]; window.__ndb[`${window.__now}-app-1`].tags = ["TEST-003"]; });
   await p.evaluate(() => { window.__leave(); window.__show(); });
   await ready(p);
   const c2 = cardOf(p, `${NOW}-app-1`);
   eq(await c2.locator("textarea").inputValue(), "Draft card", "the restored text");
-  await c2.locator("textarea").fill("Note text C"); // back to the start text: the climber touches the chip only
   await c2.locator(".nsave").click();
-  await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].chips[0] === "ex", null, T);
+  await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].text === "Draft card", null, T);
   const s = await nstored(p, `${NOW}-app-1`);
-  eq([s.chips, s.text, s.tags], [["ex"], "Other device", ["TEST-003"]], "the field that the other device changed stays: the restored change compares against its own start");
+  eq([s.chips, s.text, s.tags], [["ex"], "Draft card", ["TEST-003"]], "the fields that the other device changed stay: the restored change compares against its own start");
   eq([await c2.getAttribute("data-state"), await p.evaluate(() => window.__drafts.get(window.__now)?.cards.size ?? 0)], ["collapsed", 0], "a good save clears the input of the card");
   // a good add clears the add input
   await addBtn(p).click();
@@ -562,16 +532,17 @@ await check("N14", "a stored note that the app never writes shows what can be re
   eq(await cardOf(p, `${NOW}-app-1`).locator(".ntag").allInnerTexts(), ["Skill A"], "what can be read");
   eq((await p.locator("#app").innerText()).includes("undefined"), false, "no undefined");
   await cardOf(p, `${NOW}-app-1`).locator(".nedit").click();
-  await chip(cardOf(p, `${NOW}-app-1`), "Drill chip", "Warmup").click();
+  await cardOf(p, `${NOW}-app-1`).locator("textarea").fill("Fixed");
   await cardOf(p, `${NOW}-app-1`).locator(".nsave").click();
-  await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].chips?.[0] === "warmup", null, T);
+  await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].text === "Fixed", null, T);
+  eq((await nstored(p, `${NOW}-app-1`)).chips, ["kayak", "ex"], "the unreadable value stays as stored");
   await p.locator("#n-text").fill("Works");
   await addBtn(p).click();
   await p.getByText("Added.", { exact: true }).waitFor(T);
   await context.close();
 });
 for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
-  await check("N18", `at ${width} px, ${scheme}: no horizontal scroll, controls at least 44 px, every control inside its card, groups with names`, async () => {
+  await check("N18", `at ${width} px, ${scheme}: no horizontal scroll, controls at least 44 px, every control inside its card, controls with names`, async () => {
     const notes = [
       note(NOW, 1, { text: "A long text for a note that wraps over several lines in the card ".repeat(4), tags: ["TEST-001", "TEST-104", "TEST-002", "ZZZ-LONG-TAG-9"], routes: [`${NOW}-app-1`, `${NOW}-app-2`], chips: ["warmup", "ex"] }),
       note(NOW, 2, { text: "Short" }), note(NOW, 3, { tags: ["TEST-003"], routes: [`${NOW}-app-3`] }),
@@ -597,10 +568,8 @@ for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
     eq(outside, [], "controls outside the content box of a card");
     const editOut = await p.evaluate(() => [...document.querySelectorAll("#n-list .nedit")].filter((e) => { const b = e.getBoundingClientRect(), c = e.closest("article").getBoundingClientRect(); return b.left < c.left || b.right > c.right || b.top < c.top; }).length);
     eq(editOut, 0, "Edit outside its card");
-    for (const g of ["Skills", "Drills", "Drill chip"]) if ((await group(form(p), g).count()) !== 1 || (await group(cardOf(p, `${NOW}-app-1`), g).count()) !== 1) throw new Error(`group ${g}`);
     const unnamed = await p.evaluate(() => [...document.querySelectorAll("#app .notes input, #app .notes textarea, #app .notes button")].filter((e) => !(e.textContent.trim() || e.labels?.length || e.getAttribute("aria-label"))).length);
     eq(unnamed, 0, "controls without a name");
-    eq(await p.locator("#app .notes input:checked").first().evaluate((e) => e.type), "checkbox", "a state on the checkboxes");
     const dark = await p.evaluate(() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return m[0] + m[1] + m[2] < 300; });
     eq(dark, scheme === "dark", "dark tokens");
     if (width === 375) await shot(p, `training-notes-cards-${scheme}.png`);
@@ -608,15 +577,142 @@ for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
     await context.close();
   });
 }
-await check("N18", "the groups work by keyboard: Tab reaches a chip, Enter and Space press it, the focus stays on it", async () => {
-  const { p, context } = await view();
+await check("N21", "the automatic note shows with a manual one, with the title and the mark Automatic and no chips at note level; its editor holds the Text box only; Save keeps tags, routes and chips; Delete removes it", async () => {
+  const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", tags: ["TEST-003", "TEST-104"], routes: [`${NOW}-8a1`], chips: ["warmup", "ex"], created: `${NOW}T08:00:00.000Z` });
+  const manual = note(NOW, 1, { text: "Mine", created: `${NOW}T09:00:00.000Z` });
+  const { p, context } = await view({ notes: [manual, auto], routes: [route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu" })] });
   await ready(p);
-  await chip(form(p), "Skills", "Skill A").focus();
-  await p.keyboard.press("Enter");
-  eq(await pressed(form(p), "Skills"), ["Skill A"], "Enter");
-  await p.keyboard.press("Tab"); await p.keyboard.press("Space");
-  eq(await pressed(form(p), "Skills"), ["Skill A", SK[1]], "Tab, then Space");
-  eq(await p.evaluate(() => document.activeElement?.textContent), SK[1], "the focus stays on the chip");
+  eq(await cardIds(p), [auto.id, manual.id], "both cards, in the order of created");
+  const c = cardOf(p, auto.id);
+  eq(await c.locator("h3").innerText(), "Training note", "title");
+  eq([await c.locator(".ntags .ntag").count(), await c.locator(".ntags .nchip").count(), await c.locator(".ntags .mark").allInnerTexts()], [0, 0, ["Automatic"]], "the mark only at note level");
+  eq(await cardOf(p, manual.id).locator(".mark").count(), 0, "a manual note has no mark");
+  await shot(p, "auto-notes-375-cards.png");
+  await c.locator(".nedit").click();
+  eq(await c.locator("textarea").count(), 1, "the Text box");
+  eq(await c.locator('[role="group"], .nroutepick').count(), 0, "no group of routes, approach, skills or drills");
+  eq(await c.locator("button").allInnerTexts(), ["Save", "Cancel", "Delete"], "buttons");
+  await c.locator("textarea").fill("Feet were quiet");
+  await c.locator(".nsave").click();
+  await p.waitForFunction((id) => document.querySelector(`article[data-id="${id}"]`)?.dataset.state === "collapsed", auto.id, T);
+  eq(await nstored(p, auto.id), { ...auto, text: "Feet were quiet" }, "only the text changed");
+  eq(await c.locator(".ntext").innerText(), "Feet were quiet", "text on the card");
+  await c.locator(".nedit").click();
+  await c.locator(".ndel").click();
+  await p.waitForFunction((id) => !document.querySelector(`article[data-id="${id}"]`), auto.id, T);
+  eq(await nstored(p, auto.id), null, "deleted");
+  await context.close();
+});
+const MAPS = {
+  m8a: { walls: {}, colours: {}, gyms: {}, crag_slugs: {} }, mtl: { colours: {}, gyms: {} },
+  exercises: { "drill a": { drills: ["TEST-101"] }, "drill d": { drills: ["TEST-104"] }, fast: { drills: [] } },
+  commentTags: { CL: { field: "lead_confidence", min: 1, max: 5 } },
+};
+const rdb = (p) => p.evaluate(() => structuredClone(window.__rdb));
+await check("N24", "Rebuild notes sits after the cards and before the form; a press re-parses the routes, rebuilds the one automatic note with every route, keeps its text, brings back a deleted one, patches the routes, says Rebuilt.; a failure says so and leaves the cards; a later date has none", async () => {
+  const r1 = route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nCL:3", drills: [] });
+  const r2 = route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", comment: "Ex: drill d", drills: ["TEST-104"] });
+  const r3 = route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu", comment: null });
+  const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", text: "Mine", tags: ["TEST-001", "TEST-102"], routes: [r2.id], chips: ["ex"], created: `${NOW}T08:00:00.000Z` });
+  const old = note(NOW, 2, { id: `${NOW}-auto-TEST-002`, skill: "TEST-002", origin: "auto", tags: ["TEST-002"], routes: [r2.id], chips: ["ex"], created: `${NOW}T08:01:00.000Z` });
+  const { p, context } = await view({ maps: MAPS, notes: [auto, old, note(NOW, 1, { text: "Manual", created: `${NOW}T09:00:00.000Z` })], routes: [r1, r2, r3] });
+  await ready(p);
+  const btn = p.getByRole("button", { name: "Rebuild notes", exact: true });
+  eq(await p.evaluate(() => { const b = [...document.querySelectorAll("#app button")].find((x) => x.textContent === "Rebuild notes"); return [b.compareDocumentPosition(document.getElementById("n-list")) & 2 ? "after" : "before", b.compareDocumentPosition(document.getElementById("n-form")) & 4 ? "before" : "after"]; }), ["after", "before"], "after the cards, before the form");
+  const box = await btn.boundingBox();
+  if (box.height < 44) throw new Error(`Rebuild is ${box.height} px high`);
+  await shot(p, "auto-notes-375-rebuild.png");
+  await p.evaluate(() => { window.__nfail.merge = "unavailable"; });
+  await btn.click();
+  await p.waitForFunction(() => /Not rebuilt/.test(document.getElementById("n-rebuild-status")?.textContent ?? ""), null, T);
+  eq(await p.locator("#n-rebuild-status").innerText(), "Not rebuilt. Check the connection and try again.", "failure");
+  eq((await nstored(p, auto.id)).routes, [r2.id], "the card stays as it was");
+  await p.evaluate(() => { window.__nfail.merge = null; });
+  await btn.click();
+  await p.waitForFunction(() => document.getElementById("n-rebuild-status")?.textContent === "Rebuilt.", null, T);
+  const a = await nstored(p, auto.id);
+  eq([a.text, a.created, a.skill, a.tags, a.routes, a.chips], ["Mine", auto.created, null, ["TEST-001", "TEST-003", "TEST-101", "TEST-104"], [r1.id, r2.id, r3.id], ["warmup", "ex"]], "the note: every route, new parse, text kept");
+  eq(await nstored(p, old.id), null, "an automatic note with another id and no text goes");
+  eq(await nstored(p, `${NOW}-app-1`).then((x) => x.text), "Manual", "the manual note stays");
+  const rs = await rdb(p);
+  eq([rs[r1.id].drills, rs[r1.id].tags, await p.evaluate(() => window.__rchanged)], [["TEST-101"], { lead_confidence: 3 }, [r1.id]], "the route that differed changed, the others did not");
+  eq((await cardIds(p)).includes(old.id), false, "the removed note has no card");
+  eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "no horizontal scroll");
+  await p.evaluate((id) => { delete window.__ndb[id]; }, auto.id);
+  await p.evaluate(() => { window.__leave(); window.__show(); });
+  await ready(p);
+  await btn.click();
+  await p.waitForFunction(() => document.getElementById("n-rebuild-status")?.textContent === "Rebuilt.", null, T);
+  eq([(await nstored(p, auto.id)).text, (await nstored(p, auto.id)).routes], ["", [r1.id, r2.id, r3.id]], "a deleted note comes back");
+  await context.close();
+  const later = await view({ maps: MAPS, now: NOW, date: "2026-12-25" });
+  await later.p.waitForFunction(() => document.querySelector("#app .notes")?.dataset.state === "none", null, T);
+  eq(await later.p.getByRole("button", { name: "Rebuild notes" }).count(), 0, "a later date has none");
+  await later.context.close();
+});
+await check("N25", "the card of the automatic note shows the raw comment under each linked route, line breaks kept; a manual note card shows none", async () => {
+  const r1 = route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nCL:3" }), r2 = route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu" });
+  const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", routes: [r1.id, r2.id], chips: ["warmup"] });
+  const manual = note(NOW, 1, { routes: [r1.id], created: `${NOW}T11:00:00.000Z` });
+  const { p, context } = await view({ notes: [auto, manual], routes: [r1, r2] });
+  await ready(p);
+  const lines = cardOf(p, auto.id).locator(".nroutes li");
+  eq(await lines.count(), 2, "two route lines");
+  eq(await lines.nth(0).locator(".rcomment").innerText(), "Warmup: drill a\nCL:3", "the raw comment");
+  eq(await lines.nth(1).locator(".rcomment").count(), 0, "no comment, no line");
+  eq(await cardOf(p, manual.id).locator(".rcomment").count(), 0, "a manual card shows none");
+  await context.close();
+});
+const lineCard = async (opts = {}) => {
+  const rs = [
+    route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", name: "Route 2001", wall: "Wall G", colour: "red", comment: "Warmup: drill a CL:3", drills: ["TEST-101"] }),
+    route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", grade: "6b", rope: "lead", result: "redpoint", name: "Edges", wall: "Wall F", comment: "Ex: drill a, drill d\nCL:4 FFL:2", drills: ["TEST-101", "TEST-104"] }),
+    route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu", grade: "6c", result: "attempt", name: "Third", wall: "Wall F", comment: "slippery start" }),
+    route(NOW, 4, { id: `${NOW}-8a4`, source: "8a.nu", grade: "5c", rope: "lead", result: "onsight", wall: "Wall F" }),
+  ];
+  const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", text: "Good session.", tags: ["TEST-001", "TEST-003", "TEST-101", "TEST-104"], routes: rs.map((r) => r.id), chips: ["warmup", "ex"] });
+  const v = await view({ maps: MAPS, notes: [auto], routes: rs, ...opts });
+  await ready(v.p);
+  return { ...v, auto, rs };
+};
+await check("N26", "a route line of the automatic note: the approach mark right-aligned on line 1, name and wall on line 2, the skill chips (solid) and the drill chips (dashed) on line 3, then the raw comment; no approach, no mark; no drill, no line 3", async () => {
+  const { p, context, auto } = await lineCard();
+  const li = (n) => cardOf(p, auto.id).locator(`.nroutes li[data-id="${NOW}-8a${n}"]`);
+  eq(await li(1).locator(".rl1 .rtitle").innerText(), "6a+ top-rope", "line 1");
+  eq(await li(1).locator(".rl1 .appr").innerText(), "Warmup", "the approach is on line 1");
+  eq(await li(2).locator(".rl1 .appr").innerText(), "Ex", "Ex");
+  eq([await li(3).locator(".appr").count(), await li(4).locator(".appr").count()], [0, 0], "no approach, no mark");
+  eq(await li(2).locator(".rl2").innerText(), "Edges · Wall F", "line 2");
+  eq([await li(1).locator(".rchips .ntag:not(.drill)").allInnerTexts(), await li(1).locator(".rchips .ntag.drill").allInnerTexts()], [["Skill A"], ["Drill A"]], "line 3 of route 1");
+  eq([await li(2).locator(".rchips .ntag:not(.drill)").allInnerTexts(), await li(2).locator(".rchips .ntag.drill").allInnerTexts()], [["Skill A", "Skill C"], ["Drill A", "Drill D"]], "line 3 of route 2: skills, then drills, in catalog order");
+  eq([await li(3).locator(".rchips").count(), await li(4).locator(".rchips").count()], [0, 0], "no drill, no line 3");
+  eq(await li(2).locator(".rcomment").innerText(), "Ex: drill a, drill d\nCL:4 FFL:2", "the raw comment");
+  eq(await li(1).evaluate((e) => [...e.querySelector(".routetext").children].map((c) => c.className.split(" ")[0])), ["rl1", "rl2", "rchips", "rcomment"], "the order of the lines");
+  eq([await li(1).locator(".rchips .ntag:not(.drill)").evaluate((e) => getComputedStyle(e).borderTopStyle), await li(1).locator(".rchips .ntag.drill").evaluate((e) => getComputedStyle(e).borderTopStyle)], ["solid", "dashed"], "skill solid, drill dashed");
+  const right = await li(1).evaluate((e) => { const m = e.querySelector(".appr").getBoundingClientRect(), r = e.querySelector(".rl1").getBoundingClientRect(); return r.right - m.right; });
+  if (right > 2) throw new Error(`the mark is ${right} px from the right end`);
+  eq(await cardOf(p, auto.id).locator(".ntags .ntag, .ntags .nchip").count(), 0, "no chip at note level");
+  eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "no horizontal scroll");
+  await shot(p, "auto-notes-r3-375-light.png");
+  eq(p.errors, [], "console errors");
+  await context.close();
+  const d = await lineCard({ opts: { colorScheme: "dark" } });
+  eq(await d.p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "dark: no horizontal scroll");
+  await shot(d.p, "auto-notes-r3-375-dark.png");
+  await d.context.close();
+});
+await check("N27", "a manual note stored with tags, routes and chips shows them and its editor holds the Text box only; Save keeps them", async () => {
+  const n = note(NOW, 1, { text: "Old", tags: ["TEST-001", "TEST-104"], routes: [`${NOW}-app-1`], chips: ["ex"] });
+  const { p, context } = await view({ notes: [n], routes: [route(NOW, 1)] });
+  await ready(p);
+  const c = cardOf(p, n.id);
+  eq([await c.locator(".ntag").allInnerTexts(), await c.locator(".nchip").allInnerTexts(), await c.locator(".nroutes li").count()], [["Skill A", "Drill D"], ["Ex"], 1], "the stored values show");
+  await c.locator(".nedit").click();
+  eq(await c.locator('[role="group"], input[type=checkbox]').count(), 0, "the editor holds the Text box only");
+  await c.locator("textarea").fill("New");
+  await c.locator(".nsave").click();
+  await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].text === "New", null, T);
+  eq(await nstored(p, n.id), { ...n, text: "New" }, "tags, routes and chips stay");
   await context.close();
 });
 await browser.close();

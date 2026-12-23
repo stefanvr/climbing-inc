@@ -38,6 +38,16 @@ export function noteStore(db: Firestore, uid: string): NoteStore {
         return r;
       }, { maxAttempts: 3 });
     },
+    // N22: the merge of an automatic note reads the stored document in its transaction, so that two devices that import at the same time
+    // lose no route. A missing document gives `null`.
+    async merge(_date, id, apply) {
+      return runTransaction(db, async (tx): Promise<StoredNote> => {
+        const snap = await tx.get(ref(id));
+        const r = apply(snap.exists() ? snap.data() : null);
+        tx.set(ref(id), r);
+        return r;
+      }, { maxAttempts: 3 });
+    },
     async remove(_date, id) {
       await runTransaction(db, async (tx) => {
         await tx.get(ref(id)); // the read makes the transaction need a server

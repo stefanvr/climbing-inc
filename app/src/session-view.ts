@@ -15,6 +15,7 @@ import { describeSaveError } from "./today-log";
 import { READ_FAILED as ROUTES_READ_FAILED, type RouteDraft, type RouteStore } from "./route-log";
 import { renderRoutes } from "./route-log-view";
 import type { ImportMaps } from "./route-import";
+import type { AutoTarget } from "./training-notes";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -36,6 +37,7 @@ export interface SessionOptions {
   routes: RouteStore; // the logged routes of the date, below the form (concept/04-track/routes.md)
   routeDrafts: Map<string, RouteDraft>; // the unsaved input of the route form by date
   onDate: (date: string) => void;
+  autoNotes?: AutoTarget; // where a saved day import writes the automatic training notes (concept/04-track/training.md); without it none is written
   importMaps?: ImportMaps; // the mapping files of the day import (concept/05-import.md); without them Routes shows no tabs
 }
 
@@ -69,7 +71,7 @@ export function renderSession(o: SessionOptions): El[] {
   };
   // R1: the routes of the date stand below the form. They follow the gym that the form shows and never touch the session record.
   const routesPart = renderRoutes({ store: o.routes, gyms: o.gyms, now: o.now, drafts: o.routeDrafts, alert: setAlert, readFailed: (f) => { readFails.routes = f; setAlert("", null); },
-    importMaps: o.importMaps, goTo: (d) => { showDate(d); show(d); o.onDate(d); } });
+    importMaps: o.importMaps, autoNotes: o.autoNotes, goTo: (d) => { showDate(d); show(d); o.onDate(d); } });
   // R21: the visited gyms (the gyms of the stored sessions and routes) are read once for each run of the app. The form does not
   // wait for them: the groups of the select fill when they arrive.
   let visitedNow: string[] | null = null;

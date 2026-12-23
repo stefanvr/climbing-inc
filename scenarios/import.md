@@ -152,6 +152,18 @@ I63 and I67.
   the page has no horizontal scroll. `locked`,
   `PROVISIONAL: at the start no form shows; a press on the pressed chip unpresses it; a saved import returns to no chip pressed.`
 
+- **I69** Given a preview whose rows carry drill comments, and the fake route store and note store. When the climber presses Save,
+  then the routes are written first, then the one automatic note of the date (N20) with every saved route, also a route without a drill
+  ("free", "fast"), the tags of the drills and the approaches of the comments. A row that the date held before ("saved") adds nothing to
+  the note, and a new route after a saved row keeps its own approach and drills. A second import of the date adds its routes to the same note. A failed note write adds "The training notes are not all written. Rebuild notes in Training repairs them." to the result line, and the routes stay
+  saved. The add form creates no note. `locked`, `PROVISIONAL: a saved row adds nothing to the note; the failure wording.`
+- **I70** Given the five day files of `data/samples/logged`, the real mapping files and the real training catalog. Then the note of each
+  date lists all its routes, with these tags and chips: 13 Dec routes 9182040 and 9182041, tags FOOT-001, DRILL-001, FOOT-002, DRILL-004 (in
+  catalog order), chip Warmup; 15 Dec routes 9187924 and 9187930, tag FOOT-001 and DRILL-001, chip Ex, none for "fast"; 17 Dec one route
+  each for MOV-002 (DRILL-007) and BODY-001 (DRILL-008), chip Warmup; 19 Dec FOOT-005 (DRILL-006, routes 9193462 and 9193463, chip Ex, "edge
+  inside" and "edge outside") and MOV-003 (DRILL-009); the TopLogger day gives a note with its routes and no tags. The mapping reads
+  "edge inside" as DRILL-006. `locked`
+
 ## Retired
 
 The ids below belonged to the old-app import, the day files and the generated sessions, days, measures and notes. The rules

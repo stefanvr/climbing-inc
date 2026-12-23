@@ -358,6 +358,12 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .routeli { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; overflow-wrap: anywhere; }
 .routeli .routetext { flex: 1 1 auto; min-width: 0; }
 .routeli .rl1 { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.routeli .rcomment { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; white-space: pre-line; overflow-wrap: anywhere; } /* N25: PROVISIONAL: the look */
+/* N26 (layout A): the route lines of the automatic note. PROVISIONAL: the look. */
+.routeli .rl1 .appr { margin: 0 0 0 auto; }
+.routeli .rchips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 2px 24px; }
+.routeli .rchips .ntag { margin: 0; font-size: 13px; padding: 1px 8px; }
+.ntag.drill { border-style: dashed; }
 .routeli .rl2 { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; }
 .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--c); background: transparent; }
 .dot.lead { background: var(--c); }

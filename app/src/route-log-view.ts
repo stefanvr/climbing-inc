@@ -4,6 +4,7 @@
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { ImportMaps } from "./route-import";
 import { renderImport, type ImportPart } from "./route-import-view";
+import type { AutoTarget } from "./training-notes";
 import type { Gym } from "./gym";
 import {
   COLOURS, LETTERS, MORE_COLOURS, NO_GYM, NUMBERS, READ_FAILED, RESULTS, ROPES, applyChanges, changesOf, describeRouteError, emptyRouteForm,
@@ -26,6 +27,7 @@ export interface RoutesOptions {
   drafts: Map<string, RouteDraft>; // the unsaved input by date: it lives as long as the app
   alert: (text: string, date: string | null) => void; // the alert at the top of Session
   readFailed: (failed: boolean) => void; // a failed read of the routes of the shown date shows in the alert at the top too
+  autoNotes?: AutoTarget; // where a saved day import writes the automatic training notes
   importMaps?: ImportMaps; // the mapping files of the day import; without them the part shows no tabs
   goTo?: (date: string) => void; // "Go to <date>" of the day import: Session shows that date
 }
@@ -88,7 +90,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
   const wallLoads = new Map<string, Promise<void>>();
   // The day import (concept/05-import.md, Day import): its state stays while the date changes.
   const imp: ImportPart | null = o.importMaps && o.goTo
-    ? renderImport({ store: o.store, maps: o.importMaps, date: () => date, stored: () => rows, goTo: o.goTo, reload: () => part.show(date), close: () => setTab(null) })
+    ? renderImport({ store: o.store, maps: o.importMaps, autoNotes: o.autoNotes, date: () => date, stored: () => rows, goTo: o.goTo, reload: () => part.show(date), close: () => setTab(null) })
     : null;
   // The tabs "Add" and "Import" of the card (L10): At the start no chip is pressed and no form shows; a press on the pressed chip unpresses it. PROVISIONAL: at the start no form shows; a press on the pressed chip unpresses it; a saved import returns to no chip pressed.
   let tab: "add" | "import" | null = null;

@@ -1,4 +1,4 @@
-// I67 (scenarios/import.md, Day import): the five day files of data/samples/logged are real outputs of the bookmarklets of tools/. Each one
+// I67 and I70 (scenarios/import.md, Day import): the five day files of data/samples/logged are real outputs of the bookmarklets of tools/. Each one
 // reads as day data and gives import rows with the real bundled mapping files. No browser, no emulator.
 import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,6 +17,8 @@ const { build } = await import("vite");
 const out = mkdtempSync(join(tmpdir(), "route-import-samples-"));
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "r"), emptyOutDir: true, minify: false, lib: { entry: join(app, "src/route-import.ts"), formats: ["es"], fileName: "r" } } });
 const R = await import(pathToFileURL(join(out, "r", "r.js")).href);
+await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "n"), emptyOutDir: true, minify: false, lib: { entry: join(app, "src/training-notes.ts"), formats: ["es"], fileName: "n" } } });
+const N = await import(pathToFileURL(join(out, "n", "n.js")).href);
 
 const json = (p) => JSON.parse(readFileSync(join(repo, p), "utf8"));
 const maps = {
@@ -61,7 +63,7 @@ const COMMENTS = [
   ["2026-12-17", "9191183", "Warmup: free", { lead_confidence: 5 }, [], "warm-up: free", true],
   ["2026-12-17", "9191241", "", { lead_confidence: 3 }, [], null, false],
   ["2026-12-17", "9191321", "", { lead_confidence: 3, fall_fear: 4 }, [], null, false],
-  ["2026-12-19", "9193462", "Ex: edge inside", {}, [], "exercise: edge inside", true],
+  ["2026-12-19", "9193462", "Ex: edge inside", {}, ["DRILL-006"], "exercise: edge inside", false],
   ["2026-12-19", "9193463", "Ex: edge outside", {}, ["DRILL-006"], "exercise: edge outside", false],
   ["2026-12-19", "9193465", "Ex: long arms", {}, ["DRILL-009"], "exercise: long arms", false],
 ];
@@ -75,6 +77,32 @@ await test("I67", "the comment of every sample row is parsed by the import: its 
     }
   }
   eq(got, COMMENTS, "the parsed comments");
+});
+
+// I70: the automatic notes of each sample day, with the real mapping and the real training catalog.
+const catalog = json("data/catalog/training-catalog.json");
+const ORDER = [...catalog.skills, ...catalog.drills].map((x) => x.id);
+const SKILLS = catalog.skills.map((s) => ({ id: s.id, drills: s.drills }));
+// The note of each day: the tags (skills, then drills, in catalog order) and the approaches. It lists every row of the day.
+const NOTES = {
+  "2026-12-11-toplogger.json": [[], []],
+  "2026-12-13.json": [["FOOT-001", "FOOT-002", "DRILL-001", "DRILL-004"], ["warmup"]],
+  "2026-12-15.json": [["FOOT-001", "DRILL-001"], ["ex"]],
+  "2026-12-17.json": [["MOV-002", "BODY-001", "DRILL-007", "DRILL-008"], ["warmup"]],
+  "2026-12-19.json": [["FOOT-005", "MOV-003", "DRILL-006", "DRILL-009"], ["ex"]],
+};
+await test("I70", "the mapping reads edge inside as DRILL-006, like edge outside", () => eq(maps.exercises["edge inside"], maps.exercises["edge outside"], "entry"));
+for (const [file, [tags, chips]] of Object.entries(NOTES)) {
+  await test("I70", `${file} gives one automatic note with every route, the tags of its drills and its approaches`, () => {
+    const day = R.readDay(readFileSync(join(dir, file), "utf8")).day;
+    const rows = R.importRows(day, maps, []);
+    const routes = rows.map((r) => ({ id: r.id, chip: R.drillChipOf(maps, r.record.comment), drills: r.record.drills }));
+    eq(N.autoNote(routes, SKILLS, ORDER), { tags, routes: rows.map((r) => r.id), chips }, "note");
+  });
+}
+await test("I70", "drillChipOf reads Warmup, Warm-up and Ex in any case, and no prefix as none", () => {
+  eq(["Warmup: free", "warm-up: free", "WARM-UP: x", "Ex: fast", "ex:silent", "Ex: silent\nCL:5", "CL:5\nWarmup: heavy feet", "SLTBWI", "", null].map((c) => R.drillChipOf(maps, c)),
+    ["warmup", "warmup", "warmup", "ex", "ex", "ex", "warmup", null, null, null], "chips");
 });
 
 process.exit(failed ? 1 : 0);

@@ -1,14 +1,15 @@
-// The Training view (scenarios/track/training.md, N1 to N14, N18): the training notes of one date, as cards, and the form of a manual
-// note. Pure DOM functions: the note store, the route store, the training catalog and the unsaved input come in as arguments. The date
+// The Training view (scenarios/track/training.md, N1 to N14, N18, N21 to N27): the training notes of one date, as cards, and the form of a manual
+// note (the text only). Pure DOM functions: the note store, the route store, the training catalog and the unsaved input come in as arguments. The date
 // bar is the one of Today (date-bar.ts). A render that comes from another read gives the same nodes back (showNotes), so that the
 // cards, the focus and the typed text stay.
 import { dateBar } from "./date-bar";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
-import { readRoutes, type RouteRow, type RouteStore } from "./route-log";
+import { readRoutes, type RouteRow, type RouteStore, type StoredRoute } from "./route-log";
 import { routeSpans } from "./route-log-view";
+import { drillChipOf, type ImportMaps } from "./route-import";
 import {
-  CHIPS, CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, emptyNoteForm, emptyProblem, extraTags, firstProblem, formOf, isStartForm,
-  newNote, nextNumber, noteProblems, readNote, readNotes, sameNoteForm, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
+  CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, describeRebuildError, emptyNoteForm, emptyProblem, firstProblem, formOf, isStartForm,
+  newNote, nextNumber, noteProblems, readNote, readNotes, rebuildAuto, rebuildPlan, routeChips, sameNoteForm, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
 } from "./training-notes";
 
 type El = HTMLElement;
@@ -19,16 +20,17 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   return n;
 }
 const UNSAVED = "Not saved yet."; // PROVISIONAL: the wording of this line (as in Session)
-export interface CatalogTags { skills: { id: string; title: string }[]; drills: { id: string; title: string }[] }
+export interface CatalogTags { skills: { id: string; title: string; drills?: string[] }[]; drills: { id: string; title: string }[] }
 
 export interface NotesOptions {
   catalog: CatalogTags; // the training catalog: the tags
   date: string; // the date to show
   now: string; // the current date (YYYY-MM-DD)
   store: NoteStore;
-  routes: RouteStore; // the logged routes of the date: the checkboxes and the route lines
+  routes: RouteStore; // the logged routes of the date: the route lines and the rebuild
   drafts: Map<string, DateDraft>; // the unsaved input by date: it lives as long as the app
   onDate: (date: string) => void;
+  maps?: ImportMaps; // the mapping files of the day import: the button "Rebuild notes" and the approach of a route line need them; without them neither shows
 }
 export interface NotesInstance { store: NoteStore; routes: RouteStore; now: string; kids: El[] }
 // A render that comes from another read asks again with the same stores and gets the same nodes.
@@ -53,6 +55,7 @@ export function renderNotes(o: NotesOptions): El[] {
   let readFailed = false;
   let rows: NoteRow[] = [];
   let routeRows: RouteRow[] = [];
+  let routeDrills = new Map<string, string[]>(); // the stored `drills` of each route of the date
   const busyDates = new Set<string>(); // the dates with an add, a change or a delete that runs: a step to another date keeps them
   const skills = o.catalog.skills, drills = o.catalog.drills;
   const order = [...skills, ...drills].map((x) => x.id);
@@ -67,52 +70,19 @@ export function renderNotes(o: NotesOptions): El[] {
   const draftOf = (d: string): DateDraft => { let x = o.drafts.get(d); if (!x) { x = { add: null, cards: new Map() }; o.drafts.set(d, x); } return x; };
   const tidy = (d: string) => { const x = o.drafts.get(d); if (x && !x.add && x.cards.size === 0) o.drafts.delete(d); };
 
-  // The fields of a note, shared by the add form and the editor of a card. `f` is the form that the fields show and change in place;
-  // `changed` tells the owner that the input changed.
-  function buildFields(f: NoteForm, idp: string, changed: () => void, routeIds: string[]): Fields {
-    const chipGroup = (label: string, opts: { value: string; text: string }[], isOn: (v: string) => boolean, onPress: (v: string) => void): El & { sync(): void } => {
-      const group = el("div", { class: "chips", role: "group", "aria-label": label }, opts.map((x) => {
-        const c = el("button", { type: "button", class: "chip", "data-value": x.value, "aria-pressed": "false" }, [x.text]);
-        c.addEventListener("click", () => { onPress(x.value); sync(); showProblems(); changed(); });
-        return c;
-      })) as El & { sync(): void };
-      group.sync = () => { for (const c of group.children) c.setAttribute("aria-pressed", isOn(c.getAttribute("data-value")!) ? "true" : "false"); };
-      return group;
-    };
-    const toggleTag = (v: string) => { f.tags = f.tags.includes(v) ? f.tags.filter((t) => t !== v) : [...f.tags, v]; };
-    // A tag that the form holds and that the catalog lacks shows as one extra chip in Skills, pressed (N6).
-    const extra = extraTags(f.tags, order).map((t) => ({ value: t, text: t }));
-    const skillG = chipGroup("Skills", [...skills.map((s) => ({ value: s.id, text: s.title })), ...extra], (v) => f.tags.includes(v), toggleTag);
-    const drillG = chipGroup("Drills", drills.map((d) => ({ value: d.id, text: d.title })), (v) => f.tags.includes(v), toggleTag);
-    const chipG = chipGroup("Drill chip", [...CHIPS.map((c) => ({ value: c, text: CHIP_TEXT[c] })), { value: "none", text: "None" }], (v) => (f.chip ?? "none") === v, (v) => { f.chip = v === "none" ? null : v; });
-
-    const boxes: HTMLInputElement[] = [];
-    const routeList = el("ul", { class: "recent nroutepick" });
-    for (const r of routeRows) {
-      const cb = el("input", { type: "checkbox", "data-id": r.id }) as HTMLInputElement;
-      cb.addEventListener("change", () => { const on = new Set(f.routes); if (cb.checked) on.add(r.id); else on.delete(r.id); f.routes = routeIds.filter((x) => on.has(x)); showProblems(); changed(); });
-      boxes.push(cb);
-      const rl = el("label", { class: "routetext rchk" }, [cb, el("span", { class: "rchk-text" }, routeSpans(r))]);
-      routeList.append(el("li", { class: "routeli", "data-id": r.id }, [rl]));
-    }
-    if (!boxes.length) routeList.append(el("li", { class: "empty" }, ["No routes on this date."]));
-
+  // The fields of a note, shared by the add form and the editor of a card: the Text box. `f` is the form that the field shows and changes in
+  // place; `changed` tells the owner that the input changed.
+  function buildFields(f: NoteForm, idp: string, changed: () => void): Fields {
     const textId = `${idp}-text`;
     const text = el("textarea", { id: textId, rows: "3", "aria-describedby": `${idp}-textmsg` }) as HTMLTextAreaElement;
     text.value = f.text;
     text.addEventListener("input", () => { f.text = text.value; showProblems(); changed(); });
-    const msgs = { text: el("p", { class: "err", id: `${idp}-textmsg` }), tags: el("p", { class: "err", id: `${idp}-tagsmsg` }), routes: el("p", { class: "err", id: `${idp}-routesmsg` }) };
-    function showProblems(): void { const p = noteProblems(f); for (const k of Object.keys(msgs) as (keyof typeof msgs)[]) msgs[k].textContent = p[k] ?? ""; }
-    function sync(): void {
-      for (const g of [skillG, drillG, chipG]) g.sync();
-      for (const b of boxes) b.checked = f.routes.includes(b.dataset.id!);
-      text.value = f.text;
-    }
-    const wide = (label: string, kids: El[]) => el("div", { class: "field wide" }, [el("span", { class: "lab" }, [label]), ...kids]);
+    const msg = el("p", { class: "err", id: `${idp}-textmsg` });
+    function showProblems(): void { msg.textContent = noteProblems(f).text ?? ""; }
+    function sync(): void { text.value = f.text; }
     sync(); showProblems();
     return {
-      nodes: [el("div", { class: "field wide" }, [el("label", { for: textId }, ["Text"]), text, msgs.text]),
-        wide("Routes", [routeList, msgs.routes]), wide("Drill chip", [chipG]), wide("Skills", [skillG]), wide("Drills", [drillG, msgs.tags])],
+      nodes: [el("div", { class: "field wide" }, [el("label", { for: textId }, ["Text"]), text, msg])],
       sync, showProblems, text, first: text,
       readInputs() { f.text = text.value; }, // a value typed directly before the press
     };
@@ -120,8 +90,6 @@ export function renderNotes(o: NotesOptions): El[] {
 
   // The cards and the form of one date. `forDate` and `mine` tell which date showed when they were built.
   function buildNotes(forDate: string, mine: number): El[] {
-    const exist = new Set(routeRows.map((r) => r.id));
-    const routeIds = routeRows.map((r) => r.id);
     const busyNow = () => busyDates.has(forDate);
     const list = el("div", { id: "n-list" });
     const empty = el("p", { id: "n-empty", class: "empty" }, ["No training notes on this date."]);
@@ -130,14 +98,26 @@ export function renderNotes(o: NotesOptions): El[] {
 
     const add = el("button", { type: "button", id: "n-add" }, ["Add"]);
     const syncBusy = () => {
-      for (const b of [add, ...list.querySelectorAll<El>("button.nedit, button.nsave, button.ncancel, button.ndel")]) { if (busyNow()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
+      for (const b of [add, ...list.querySelectorAll<El>("button.nedit, button.nsave, button.ncancel, button.ndel, button.nrebuild")]) { if (busyNow()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
     };
-    const routeLines = (ids: string[]): El | null => {
+    // The route lines of a note, in the order of its routes. A route that no longer exists shows nothing.
+    const routeLines = (ids: string[], auto: boolean): El | null => {
       const lines = ids.map((id) => routeRows.find((r) => r.id === id)).filter((r): r is RouteRow => !!r)
-        .map((r) => el("li", { class: "routeli", "data-id": r.id }, [el("span", { class: "routetext" }, routeSpans(r))]));
+        .map((r) => el("li", { class: "routeli", "data-id": r.id }, [el("span", { class: "routetext" }, auto ? autoSpans(r) : routeSpans(r))]));
       return lines.length ? el("ul", { class: "recent nroutes" }, lines) : null;
     };
-    const tagLine = (n: NoteRow): El => el("p", { class: "ntags" }, [
+    // N26: a route line of the automatic note: the line of Session, the approach at the right end of line 1, the skill chips and the drill chips, the raw comment.
+    const autoSpans = (r: RouteRow): El[] => {
+      const spans = routeSpans(r);
+      const approach = o.maps ? drillChipOf(o.maps, r.comment) : null;
+      if (approach) spans[0].append(el("span", { class: "mark nchip appr" }, [CHIP_TEXT[approach]]));
+      const c = routeChips(routeDrills.get(r.id) ?? [], o.catalog.skills.map((s) => ({ id: s.id, drills: s.drills ?? [] })), order);
+      if (c.skills.length || c.drills.length) spans.push(el("span", { class: "rchips" }, [...c.skills.map((t) => el("span", { class: "ntag" }, [titleOf(t)])), ...c.drills.map((t) => el("span", { class: "ntag drill" }, [titleOf(t)]))]));
+      if (r.comment) spans.push(el("span", { class: "rcomment" }, [r.comment])); // N25
+      return spans;
+    };
+    // An automatic note shows the mark only: its chips are on the route lines (N21). A manual note shows its tags and approaches.
+    const tagLine = (n: NoteRow): El => el("p", { class: "ntags" }, n.origin === "auto" ? [el("span", { class: "mark nauto" }, ["Automatic"])] : [ // N21, PROVISIONAL: the mark and its place
       ...n.tags.map((t) => el("span", { class: "ntag" }, [titleOf(t)])), ...n.chips.map((c) => el("span", { class: "mark nchip" }, [CHIP_TEXT[c]])),
     ]);
 
@@ -167,7 +147,7 @@ export function renderNotes(o: NotesOptions): El[] {
         art.setAttribute("data-state", "collapsed");
         const edit = el("button", { type: "button", class: "ghost nedit", "aria-label": "Edit" }, ["\u270E"]);
         edit.addEventListener("click", () => { if (!busyNow()) open(); });
-        const rl = routeLines(row.routes);
+        const rl = routeLines(row.routes, row.origin === "auto");
         art.append(el("h3", {}, ["Training note"]), edit, tagLine(row), ...(rl ? [rl] : []), ...(row.text ? [el("p", { class: "ntext" }, [row.text])] : []));
         syncBusy();
         if (focus) edit.focus();
@@ -175,8 +155,8 @@ export function renderNotes(o: NotesOptions): El[] {
       const closeCard = (focus: boolean) => { draftOf(forDate).cards.delete(row.id); tidy(forDate); showCollapsed(focus); };
       function open(restored?: { form: NoteForm; base: NoteRow }): void {
         let base = restored?.base ?? row;
-        let start = formOf(base, exist);
-        const form: NoteForm = restored ? { ...structuredClone(restored.form), routes: restored.form.routes.filter((x) => exist.has(x)) } : structuredClone(start);
+        let start = formOf(base);
+        const form: NoteForm = restored ? structuredClone(restored.form) : structuredClone(start);
         const unsaved = el("p", { class: "hint s-unsaved" });
         const status = el("p", { class: "nstatus", role: "status" });
         const say = (text: string, bad = false) => { status.textContent = text; status.className = `nstatus ${bad ? "err" : "good"}`; if (bad) status.scrollIntoView?.({ block: "nearest" }); }; // a failure message stays in sight
@@ -187,7 +167,7 @@ export function renderNotes(o: NotesOptions): El[] {
           unsaved.textContent = same ? "" : UNSAVED;
           status.textContent = "";
         };
-        const fields = buildFields(form, `n-${row.id}`, changed, routeIds);
+        const fields = buildFields(form, `n-${row.id}`, changed);
         const save = el("button", { type: "button", class: "nsave" }, ["Save"]);
         const cancel = el("button", { type: "button", class: "ghost ncancel" }, ["Cancel"]);
         const del = el("button", { type: "button", class: "ghost ndel" }, ["Delete"]);
@@ -201,12 +181,12 @@ export function renderNotes(o: NotesOptions): El[] {
         save.addEventListener("click", () => {
           if (busyNow()) return;
           fields.readInputs(); fields.showProblems();
-          const problem = emptyProblem(form) ?? firstProblem(noteProblems(form));
+          const problem = emptyProblem(form, base) ?? firstProblem(noteProblems(form));
           if (problem) { say(problem, true); return; }
           busyDates.add(forDate); syncBusy(); say("");
           const snapshot = structuredClone(form);
           const id = row.id;
-          const ch = changesOf(snapshot, base, order, routeIds);
+          const ch = changesOf(snapshot, base);
           o.store.change(forDate, id, (old) => applyChanges(old, ch, id, forDate)).then((rec) => {
             busyDates.delete(forDate);
             const d = o.drafts.get(forDate)?.cards.get(id);
@@ -216,7 +196,7 @@ export function renderNotes(o: NotesOptions): El[] {
             if (nr) { row = nr; rows = rows.map((r) => (r.id === nr.id ? nr : r)); }
             syncBusy();
             if (sameNoteForm(form, snapshot)) closeCard(true);
-            else if (nr) { base = nr; start = formOf(nr, exist); changed(); say("Saved."); }
+            else if (nr) { base = nr; start = formOf(nr); changed(); say("Saved."); }
           }, (e) => {
             busyDates.delete(forDate);
             console.error("Saving the note failed:", e);
@@ -250,7 +230,6 @@ export function renderNotes(o: NotesOptions): El[] {
 
     // The add form: its input lives in memory by date.
     const addF: NoteForm = { ...emptyNoteForm(), ...structuredClone(o.drafts.get(forDate)?.add ?? emptyNoteForm()) };
-    addF.routes = addF.routes.filter((x) => exist.has(x));
     const addUnsaved = el("p", { class: "hint s-unsaved", id: "n-unsaved" });
     const status = el("p", { id: "n-status", role: "status" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; if (bad) status.scrollIntoView?.({ block: "nearest" }); }; // a failure message stays in sight
@@ -261,7 +240,7 @@ export function renderNotes(o: NotesOptions): El[] {
       addUnsaved.textContent = start ? "" : UNSAVED;
       status.textContent = "";
     };
-    const fields = buildFields(addF, "n", changedAdd, routeIds);
+    const fields = buildFields(addF, "n", changedAdd);
     firstControl = fields.first;
     addUnsaved.textContent = isStartForm(addF) ? "" : UNSAVED;
 
@@ -272,7 +251,7 @@ export function renderNotes(o: NotesOptions): El[] {
       if (problem) { say(problem, true); return; }
       busyDates.add(forDate); syncBusy(); say("");
       const snapshot = structuredClone(addF);
-      o.store.add(forDate, nextNumber(rows.map((r) => r.id)), (id) => newNote(snapshot, forDate, id, new Date().toISOString(), routeIds, order)).then((rec) => {
+      o.store.add(forDate, nextNumber(rows.map((r) => r.id)), (id) => newNote(snapshot, forDate, id, new Date().toISOString())).then((rec) => {
         busyDates.delete(forDate);
         const d = o.drafts.get(forDate);
         if (d?.add && sameNoteForm(d.add, snapshot)) { d.add = null; tidy(forDate); } // input that the climber changed during the save stays
@@ -313,7 +292,46 @@ export function renderNotes(o: NotesOptions): El[] {
       addUnsaved,
     ]);
     syncBusy();
-    return [list, empty, form];
+    return [list, empty, ...rebuildPart(forDate, mine, busyNow, syncBusy), form];
+  }
+
+  // N24: the button "Rebuild notes" and its status line. PROVISIONAL: the place, the look and the wording.
+  let rebuilt = ""; // the status line that the next paint of the date shows
+  function rebuildPart(forDate: string, mine: number, busyNow: () => boolean, syncBusy: () => void): El[] {
+    const maps = o.maps;
+    if (!maps) return [];
+    const btn = el("button", { type: "button", id: "n-rebuild", class: "ghost nrebuild" }, ["Rebuild notes"]);
+    const status = el("p", { id: "n-rebuild-status", role: "status" }, [rebuilt]);
+    rebuilt = "";
+    const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; if (bad) status.scrollIntoView?.({ block: "nearest" }); };
+    if (status.textContent) status.className = "good";
+    btn.addEventListener("click", () => {
+      if (busyNow()) return;
+      busyDates.add(forDate); syncBusy(); say("");
+      void (async () => {
+        try {
+          const rr = await o.routes.read(forDate), nr = await o.store.read(forDate);
+          const raw = new Map(rr.map((x) => [x.id, x.data as Record<string, unknown> | null]));
+          const routesIn = readRoutes(rr).map((r) => { const d = raw.get(r.id); return { id: r.id, comment: typeof d?.comment === "string" ? d.comment : null, drills: d?.drills, tags: d?.tags }; });
+          const noteRows = readNotes(nr);
+          const plan = rebuildPlan(forDate, routesIn, noteRows.map((n) => ({ id: n.id, origin: n.origin, text: n.text })),
+            maps, skills.map((s) => ({ id: s.id, drills: s.drills ?? [] })), order);
+          const created = new Date().toISOString();
+          for (const p of plan.routes) await o.routes.change(forDate, p.id, (old) => ({ ...(old as StoredRoute), drills: p.drills, tags: p.tags }));
+          for (const st of plan.notes) {
+            if (st.kind === "delete") await o.store.remove(forDate, st.id);
+            else await o.store.merge(forDate, st.id, (old) => rebuildAuto(old, st, forDate, created, order));
+          }
+          busyDates.delete(forDate);
+          if (mine === shown) { rebuilt = "Rebuilt."; show(forDate); }
+        } catch (e) {
+          busyDates.delete(forDate);
+          console.error("Rebuilding the notes failed:", e);
+          if (mine === shown) { syncBusy(); say(describeRebuildError(e), true); }
+        }
+      })();
+    });
+    return [el("div", { class: "actions nrebuildrow" }, [btn, status])];
   }
 
   function show(d: string): void {
@@ -332,6 +350,7 @@ export function renderNotes(o: NotesOptions): El[] {
     }).then(([rr, nr]) => {
       if (mine !== shown) return;
       routeRows = readRoutes(rr);
+      routeDrills = new Map(rr.map((x) => [x.id, Array.isArray((x.data as { drills?: unknown } | null)?.drills) ? ((x.data as { drills: unknown[] }).drills).filter((d): d is string => typeof d === "string") : []]));
       rows = readNotes(nr);
       paint("ready", [heading, ...buildNotes(d, mine)]);
     }, (e) => {

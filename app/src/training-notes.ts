@@ -1,10 +1,11 @@
-// The training notes of one date (scenarios/track/training.md, N1 to N17): the form, the limits, the stored shape
+// The training notes of one date (scenarios/track/training.md, N1 to N17, N20 to N26): the form, the limits, the stored shape
 // (concept/04-track/training.md, Note record), the change of a stored record, the unlink of a deleted route, the reading of a stored
 // record that may be malformed, and the order of saves and reads. Pure functions, no DOM and no Firebase: the view
 // (training-view.ts) and the stores (training-store.ts, route-log-store.ts) use them.
 import { orderedRuns } from "./ordered-store";
+import { drillChipOf, drillsOf, tagsOf, type ImportMaps } from "./route-import";
 
-export const CHIPS = ["warmup", "ex"] as const; // the drill chips, in the order that a note stores them
+export const CHIPS = ["warmup", "ex"] as const; // the approaches (glossary: Approach), in the order that a note stores them in `chips`
 export const CHIP_TEXT: Record<string, string> = { warmup: "Warmup", ex: "Ex" };
 export const TEXT_LIMIT = 5000;
 export const TAGS_MAX = 16;
@@ -12,12 +13,12 @@ export const ROUTES_MAX = 50;
 export const TAG_ID_MAX = 20;
 export const READ_FAILED = "The training notes of this day did not load. Try again later.";
 export const LATER = "Training notes can be logged on the current date or an earlier date."; // PROVISIONAL: the wording of this line
-export const NOTE_EMPTY = "Add text, a tag or a route first.";
+export const NOTE_EMPTY = "Add text first."; // PROVISIONAL: the wording of this line
 
-// What the form holds. `chip` is the first chip of the note, or null. `text` is as typed. `editing` is the id of the stored note that the
-// form changes, or null for a new note.
-export interface NoteForm { tags: string[]; routes: string[]; chip: string | null; text: string; editing: string | null }
-export const emptyNoteForm = (): NoteForm => ({ tags: [], routes: [], chip: null, text: "", editing: null });
+// What the form holds: the text, and the id of the stored note that the form changes (null for a new note). Manual assignment of routes, tags
+// and approaches is backlog #64: the form holds none.
+export interface NoteForm { text: string; editing: string | null }
+export const emptyNoteForm = (): NoteForm => ({ text: "", editing: null });
 export const sameNoteForm = (a: NoteForm, b: NoteForm): boolean => JSON.stringify(a) === JSON.stringify(b);
 export const isStartForm = (f: NoteForm): boolean => sameNoteForm(f, emptyNoteForm());
 
@@ -40,30 +41,22 @@ export function sortTags(tags: string[], order: string[]): string[] {
   const at = (t: string) => { const i = order.indexOf(t); return i < 0 ? order.length : i; };
   return tags.slice().sort((a, b) => at(a) - at(b));
 }
-const byList = (list: string[]) => (a: string, b: string) => { const i = list.indexOf(a), j = list.indexOf(b); return (i < 0 ? list.length : i) - (j < 0 ? list.length : j); };
-const sameSet = (a: string[], b: string[]): boolean => a.length === b.length && a.every((x) => b.includes(x));
-const chipsOf = (c: string | null): string[] => (c ? [c] : []);
-
-// N8: the limits of the rules, with a message in plain words. The text is the text that a save stores (trimmed).
-export interface NoteProblems { text?: string; tags?: string; routes?: string }
+// N8: the limit of the text, with a message in plain words. The text is the text that a save stores (trimmed).
+export interface NoteProblems { text?: string }
 export function noteProblems(f: NoteForm): NoteProblems {
   const p: NoteProblems = {};
   const n = f.text.trim().length;
   if (n > TEXT_LIMIT) p.text = `The text is too long: ${n} of ${TEXT_LIMIT} characters.`;
-  if (f.tags.length > TAGS_MAX) p.tags = `A note holds at most ${TAGS_MAX} tags.`;
-  else if (f.tags.some((t) => t.length < 1 || t.length > TAG_ID_MAX)) p.tags = `A tag is no longer than ${TAG_ID_MAX} characters.`;
-  if (f.routes.length > ROUTES_MAX) p.routes = `A note links at most ${ROUTES_MAX} routes.`;
   return p;
 }
-export const firstProblem = (p: NoteProblems): string | null => p.text ?? p.tags ?? p.routes ?? null;
-// N8: a note with no text, no tag and no route is not saved.
-export const emptyProblem = (f: NoteForm): string | null => (f.text.trim() === "" && f.tags.length === 0 && f.routes.length === 0 ? NOTE_EMPTY : null);
+export const firstProblem = (p: NoteProblems): string | null => p.text ?? null;
+// N8: a note with no text is not saved, unless the stored note that the form changes holds a tag or a route.
+export const emptyProblem = (f: NoteForm, base?: NoteRow): string | null =>
+  f.text.trim() === "" && !(base && (base.tags.length > 0 || base.routes.length > 0)) ? NOTE_EMPTY : null;
 
-// N3: a new record. `routeOrder` is the ids of the route list, in order; `order` is the ids of the catalog.
-export function newNote(f: NoteForm, date: string, id: string, created: string, routeOrder: string[], order: string[] = []): StoredNote {
-  return {
-    id, date, text: f.text.trim(), tags: sortTags(f.tags, order), routes: f.routes.slice().sort(byList(routeOrder)), created, skill: null, origin: "app", chips: chipsOf(f.chip),
-  };
+// N3: a new record of a manual note: the text only; no tag, no route and no approach.
+export function newNote(f: NoteForm, date: string, id: string, created: string): StoredNote {
+  return { id, date, text: f.text.trim(), tags: [], routes: [], created, skill: null, origin: "app", chips: [] };
 }
 
 // The number at the end of the id of a manual note, or null.
@@ -111,29 +104,91 @@ export function byCreation(a: NoteRow, b: NoteRow): number {
 }
 // N4: the rows after a save: the saved row replaces the row of its id, or joins, and the order of creation holds.
 export const withNote = (rows: NoteRow[], row: NoteRow): NoteRow[] => [...rows.filter((r) => r.id !== row.id), row].sort(byCreation);
-// N6: a tag that the form holds and that the catalog lacks shows as one extra chip in Skills, pressed.
-export const extraTags = (tags: string[], order: string[]): string[] => tags.filter((t) => !order.includes(t));
-// N4: the cards of the date. Only notes of origin "app" show.
+// N4: the cards of the date: the notes of origin "app" and "auto"; a note with another origin does not show.
 export function readNotes(items: { id: string; data: unknown }[]): NoteRow[] {
-  return items.map((i) => readNote(i.id, i.data)).filter((r): r is NoteRow => r !== null && r.origin === "app").sort(byCreation);
+  return items.map((i) => readNote(i.id, i.data)).filter((r): r is NoteRow => r !== null && (r.origin === "app" || r.origin === "auto")).sort(byCreation);
 }
 
-// N5: the form that a stored note fills. `exist` is the ids of the routes of the date: a linked route that no longer exists is not in it.
-export const formOf = (r: NoteRow, exist: Set<string>): NoteForm => ({
-  tags: r.tags.slice(), routes: r.routes.filter((x) => exist.has(x)), chip: CHIPS.find((c) => r.chips.includes(c)) ?? null, text: r.text, editing: r.id,
-});
+// N20: the automatic note of a saved day import (concept/04-track/training.md, Automatic notes). A saved route as the note reads it: its id,
+// the approach of its comment (route-import.ts, drillChipOf) and its drills. `skills` is the skills of the training catalog with the drills that
+// each lists; `order` is the ids of the catalog.
+export interface AutoRoute { id: string; chip: string | null; drills: string[] }
+export interface AutoSkill { id: string; drills: string[] }
+// What one saved import adds to the note of the date.
+export interface AutoAdd { tags: string[]; routes: string[]; chips: string[] }
+// Where a saved import writes its automatic note: the note store and the catalog (`order`: the ids of its skills, then its drills).
+export interface AutoTarget { notes: NoteStore; skills: AutoSkill[]; order: string[] }
+export const autoId = (date: string): string => `${date}-auto`;
+// N26: the skills and the drills of the drills of one route, each once, in catalog order. A drill that no skill lists has no skill.
+export function routeChips(drills: string[], skills: AutoSkill[], order: string[]): { skills: string[]; drills: string[] } {
+  const ds = sortTags([...new Set(drills)], order);
+  return { skills: sortTags(skills.filter((s) => ds.some((d) => s.drills.includes(d))).map((s) => s.id), order), drills: ds };
+}
+export function autoNote(routes: AutoRoute[], skills: AutoSkill[], order: string[]): AutoAdd | null {
+  if (routes.length === 0) return null;
+  const tags = routes.map((r) => routeChips(r.drills, skills, order)).flatMap((c) => [...c.skills, ...c.drills]);
+  return { tags: sortTags([...new Set(tags)], order).slice(0, TAGS_MAX), routes: routes.map((r) => r.id), chips: CHIPS.filter((c) => routes.some((r) => r.chip === c)) };
+}
+// N23: the rebuild of the automatic note of a date from the raw comments of its routes (concept/04-track/training.md, Rebuild notes).
+// A route as stored: its comment, `drills` and `tags`. A note as stored: its id, origin and text. `routes` is in the order of the route list.
+export interface RebuildRoute { id: string; comment: string | null; drills: unknown; tags: unknown }
+export interface RebuildNote { id: string; origin: string; text: string }
+export type NoteStep = { kind: "write"; id: string; add: AutoAdd | null } | { kind: "delete"; id: string };
+export interface RoutePatch { id: string; drills: string[]; tags: Record<string, number> }
+export function rebuildPlan(date: string, routes: RebuildRoute[], notes: RebuildNote[], maps: ImportMaps, skills: AutoSkill[], order: string[]): { notes: NoteStep[]; routes: RoutePatch[] } {
+  const parsed = routes.map((r) => ({ r, drills: drillsOf(maps, r.comment), tags: tagsOf(maps, r.comment), chip: drillChipOf(maps, r.comment) }));
+  const patches: RoutePatch[] = parsed.filter((p) => JSON.stringify(p.r.drills) !== JSON.stringify(p.drills) || JSON.stringify(p.r.tags) !== JSON.stringify(p.tags))
+    .map((p) => ({ id: p.r.id, drills: p.drills, tags: p.tags }));
+  const add = autoNote(parsed.map((p) => ({ id: p.r.id, chip: p.chip, drills: p.drills })), skills, order);
+  const id = autoId(date);
+  const mine = notes.find((n) => n.origin === "auto" && n.id === id);
+  const steps: NoteStep[] = [];
+  if (add) steps.push({ kind: "write", id, add });
+  else if (mine) steps.push(mine.text === "" ? { kind: "delete", id } : { kind: "write", id, add: null });
+  // An automatic note with another id (for example a note for one skill): it goes when it has no text, and stays with text.
+  for (const n of notes) if (n.origin === "auto" && n.id !== id && n.text === "") steps.push({ kind: "delete", id: n.id });
+  return { notes: steps, routes: patches };
+}
+// N23: the record of a write step: the stored note with its routes, tags and chips replaced by the new parse (no route: none), or a new note.
+// The text, `created`, `skill` and `origin` of a stored note stay.
+export function rebuildAuto(stored: unknown, step: { add: AutoAdd | null }, date: string, created: string, order: string[]): StoredNote {
+  const fresh = !isObject(stored);
+  const rec = normalised(stored, autoId(date), date);
+  if (fresh) { rec.created = created; rec.skill = null; rec.origin = "auto"; }
+  rec.tags = step.add ? sortTags(step.add.tags, order).slice(0, TAGS_MAX) : [];
+  rec.routes = step.add ? step.add.routes.slice(0, ROUTES_MAX) : [];
+  rec.chips = step.add ? step.add.chips.slice() : [];
+  return rec as unknown as StoredNote;
+}
+// N24: the text of a failed rebuild.
+export function describeRebuildError(e: unknown): string {
+  const code = typeof e === "object" && e !== null && typeof (e as { code?: unknown }).code === "string" ? (e as { code: string }).code : "";
+  return code === "unavailable" || code === "deadline-exceeded" ? "Not rebuilt. Check the connection and try again." : "Not rebuilt. Try again later."; // PROVISIONAL: the wording
+}
 
-// N5, N6: the fields that the climber changed, against the row that the form started from. A field that the climber did not change is
-// not in it, so a stored value stays: also a text with a trailing space, a chip list that the form cannot show, a tag that no chip offers
-// and a value that another device changed meanwhile. A route that no longer exists is not in the form, so the next change drops it.
-export interface NoteChanges { text?: string; tags?: string[]; routes?: string[]; chips?: string[] }
-export function changesOf(f: NoteForm, base: NoteRow, order: string[], routeOrder: string[]): NoteChanges {
-  const c: NoteChanges = {};
-  if (f.text !== base.text) c.text = f.text.trim();
-  if (!sameSet(f.tags, base.tags)) c.tags = sortTags(f.tags, order);
-  if (!sameSet(f.routes, base.routes)) c.routes = f.routes.slice().sort(byList(routeOrder));
-  if (f.chip !== (CHIPS.find((x) => base.chips.includes(x)) ?? null)) c.chips = chipsOf(f.chip);
-  return c;
+// N20: the record after a merge: a new record, or the stored note with the routes, tags and chips of the import added. The text, `created`,
+// `skill` and `origin` of a stored note stay. A note keeps at most 16 tags (the rules).
+export function mergeAuto(stored: unknown, add: AutoAdd, date: string, created: string, order: string[]): StoredNote {
+  const fresh = !isObject(stored);
+  const rec = normalised(stored, autoId(date), date);
+  if (fresh) { rec.created = created; rec.skill = null; rec.origin = "auto"; }
+  const had = (v: unknown): string[] => (isTexts(v) ? v : []);
+  const join = (a: string[], b: string[]) => [...a, ...b.filter((x) => !a.includes(x))];
+  rec.tags = sortTags(join(had(rec.tags), add.tags), order).slice(0, TAGS_MAX);
+  rec.routes = join(had(rec.routes), add.routes).slice(0, ROUTES_MAX);
+  rec.chips = CHIPS.filter((c) => had(rec.chips).includes(c) || add.chips.includes(c));
+  return rec as unknown as StoredNote;
+}
+
+// N5: the form that a stored note fills: its text.
+export const formOf = (r: NoteRow): NoteForm => ({ text: r.text, editing: r.id });
+
+// N5: the fields that the climber changed, against the row that the form started from: the text only. A field that the climber did not change is
+// not in it, so a stored value stays: also a text with a trailing space, the tags, the routes and the chips, and a value that another device
+// changed meanwhile.
+export interface NoteChanges { text?: string }
+export function changesOf(f: NoteForm, base: NoteRow): NoteChanges {
+  return f.text !== base.text ? { text: f.text.trim() } : {};
 }
 // The record with every key of the note, a missing one empty, an unknown one dropped, because the rules allow exactly the known keys.
 function normalised(stored: unknown, id: string, date: string): Record<string, unknown> {
@@ -144,14 +199,11 @@ function normalised(stored: unknown, id: string, date: string): Record<string, u
   if (typeof rec.date !== "string") rec.date = date;
   return rec;
 }
-// N5: the record after a change. It starts from the stored document and takes the changed fields only. The id, the date, the origin, the
+// N5: the record after a change. It starts from the stored document and takes the changed text only. The id, the date, the origin, the
 // skill and `created` stay.
 export function applyChanges(stored: unknown, c: NoteChanges, id: string, date: string): StoredNote {
   const rec = normalised(stored, id, date);
   if (c.text !== undefined) rec.text = c.text;
-  if (c.tags !== undefined) rec.tags = c.tags;
-  if (c.routes !== undefined) rec.routes = c.routes;
-  if (c.chips !== undefined) rec.chips = c.chips;
   return rec as unknown as StoredNote;
 }
 
@@ -186,6 +238,8 @@ export interface NoteStore {
   add(date: string, hint: number, build: (id: string) => StoredNote): Promise<StoredNote>;
   change(date: string, id: string, apply: (stored: unknown) => StoredNote): Promise<StoredNote>;
   remove(date: string, id: string): Promise<void>;
+  // N22: the merge of an automatic note: `apply` gets the stored document that the transaction reads (null when there is none).
+  merge(date: string, id: string, apply: (stored: unknown) => StoredNote): Promise<StoredNote>;
   // A save whose view is gone reports its failure here; a view that is on the page listens (as the route store does).
   reportFailure?(date: string, failure: NoteFailure): void;
   onFailure?(listener: (date: string, failure: NoteFailure) => boolean): () => void;
@@ -200,6 +254,7 @@ export function orderedNoteStore(inner: NoteStore): NoteStore {
     add: (date, hint, build) => runs.after(date, () => inner.add(date, hint, build)),
     change: (date, id, apply) => runs.after(date, () => inner.change(date, id, apply)),
     remove: (date, id) => runs.after(date, () => inner.remove(date, id)),
+    merge: (date, id, apply) => runs.after(date, () => inner.merge(date, id, apply)),
     reportFailure: (date, failure) => runs.reportFailure(date, failure),
     onFailure: (listener) => runs.onFailure((date, failure) => listener(date, failure as NoteFailure)),
   };
