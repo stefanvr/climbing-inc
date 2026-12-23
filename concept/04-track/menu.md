@@ -123,16 +123,17 @@ alone is not a gym route: it means a logged climb.
   `PROVISIONAL: the count includes every log, as in the first version.`
 - The column Best shows a pill for each rope that was climbed. A pill holds
   the best result of that rope: onsight (OS) > flash (FL) > redpoint (RP) >
-  attempt (Att.). A rope pill reads the rope label and the result label, for
-  example "TR FL" and "Lead Att."; the pills stand one over the other. A
-  boulder has no rope: it has one pill with the result label alone. A log
-  without a result gives no pill. A gym route without a pill shows a dash.
-  `PROVISIONAL: the rope order is top-rope first, then lead. The rope labels
-  are "TR" and "Lead". The result labels are "OS", "FL", "RP" and "Att.". A
-  log of a rope gym route without a rope gives a pill with the result label
-  alone, after the rope pills.` A pill has a text alternative with the full
-  words, and its colour is the result colour of the style guide; colour never
-  carries the result alone.
+  attempt (Att.). A pill reads the result label alone; it never reads the
+  rope. The fill of the pill shows the rope, as the dot of the routes logged
+  does: a full pill means lead, an open pill means top-rope or no rope. The
+  pills stand one over the other. A boulder has no rope: it has one open pill.
+  A log without a result gives no pill. A gym route without a pill shows a
+  dash. `PROVISIONAL: the rope order is top-rope first, then lead. The result
+  labels are "OS", "FL", "RP" and "Att.". A log of a rope gym route without a
+  rope gives an open pill, after the rope pills.` A pill has a text
+  alternative with the full words and the rope, for example "Best result
+  top-rope flash". The line colour of the pill is the result colour of the
+  style guide. Colour never carries the result alone: the label carries it.
 - The filter "Not sent only" is a chip. Pressed, it hides each gym route that
   has the best result OS, FL or RP on any rope. A gym route with attempts only,
   or without logs, stays. It works with the kind, the wall and the maximum

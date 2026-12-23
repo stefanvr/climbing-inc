@@ -102,10 +102,11 @@
 
 - **G28** Given the logs of a rope gym route. Then Best shows one pill for
   each rope that was climbed, top-rope first. Each pill holds the best result
-  of its rope: OS beats FL, FL beats RP, RP beats Att. A pill reads for
-  example "TR FL" or "Lead Att.". A boulder has one pill with the result label
-  alone. A gym route without a pill shows a dash. A pill has a text
-  alternative with the full words. `PROVISIONAL: the labels and the rope order
+  of its rope: OS beats FL, FL beats RP, RP beats Att. A pill reads the result
+  label alone, for example "FL" or "Att.". A lead pill is full; a top-rope
+  pill is open. A boulder has one open pill. A gym route without a pill shows
+  a dash. A pill has a text alternative with the full words and the rope, for
+  example "Best result top-rope flash". `PROVISIONAL: the rope order
   (concept/04-track/menu.md).`
 - **G29** Given the chip "Not sent only" in the filters. When it is pressed,
   then each gym route with the best result OS, FL or RP on any rope is hidden;
