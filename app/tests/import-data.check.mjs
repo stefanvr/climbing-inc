@@ -255,7 +255,7 @@ await test("I47", "the raw files hold no header, cookie, token or e-mail address
 await test("I46", "data/import holds only raw and mapping; the day files are samples; no old-app export, given results or v1 folder is in data", () => {
   eq(readdirSync(join(repo, "data/import")).sort(), ["mapping", "raw"], "data/import");
   eq(readdirSync(join(repo, "data/import/mapping")).sort(), ["8a-classify.csv", "8a.json", "comment-tags.json", "exercises.json", "toplogger.json"], "mapping");
-  eq(readdirSync(join(repo, "data/samples/logged")).length, 5, "day files");
+  eq(readdirSync(join(repo, "data/samples/logged")).length, 6, "day files");
   for (const p of ["data/import/oldapp", "data/import/v1", "data/import/given-results.json", "data/import/logged"]) if (existsSync(join(repo, p))) throw new Error(`${p} still exists`);
 });
 await test("I51", "the chat-maintained files are data/maintained/basecamp.json and plan.json; no live script, source, test, spec or scenario names the old folders", () => {

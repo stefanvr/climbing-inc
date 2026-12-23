@@ -139,9 +139,9 @@ I63 and I67.
 - **I66** Given a preview. Then each row has the tick "Import" (on). Save writes the ticked routes one after another, says
   "Saved <n> routes.", closes the box and shows the routes in the list. A failed write says "Saved <k> of <n> routes. Save again
   to retry." and keeps the preview; a second save writes the same docs. At 375 px the page has no horizontal scroll. `locked`
-- **I67** Given the five day files of `data/samples/logged`, real outputs of the bookmarklets, and the real mapping files. Then Read
-  gives a day of each file with its source and date, and the rows are 5 (TopLogger, 2026-12-11), 7 (13 Dec), 7 (15 Dec), 5 (17 Dec)
-  and 5 (19 Dec), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
+- **I67** Given the six day files of `data/samples/logged`, real outputs of the bookmarklets, and the real mapping files. Then Read
+  gives a day of each file with its source and date, and the rows are 5 (TopLogger, 2026-12-11), 7 (13 Dec), 7 (15 Dec), 5 (17 Dec),
+  5 (19 Dec) and 9 (22 Dec, Alpamayo, no comments), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
   tags, the drills and the tag of the row). `locked`
 
 - **I68** Given Session on a date at a gym location. Then below the list a row of two chips, "Add" and "Import", has neither
@@ -157,11 +157,11 @@ I63 and I67.
   ("free", "fast"), the tags of the drills and the approaches of the comments. A row that the date held before ("saved") adds nothing to
   the note, and a new route after a saved row keeps its own approach and drills. A second import of the date adds its routes to the same note. A failed note write adds "The training notes are not all written. Rebuild notes in Training repairs them." to the result line, and the routes stay
   saved. The add form creates no note. `locked`, `PROVISIONAL: a saved row adds nothing to the note; the failure wording.`
-- **I70** Given the five day files of `data/samples/logged`, the real mapping files and the real training catalog. Then the note of each
+- **I70** Given the six day files of `data/samples/logged`, the real mapping files and the real training catalog. Then the note of each
   date lists all its routes, with these tags and chips: 13 Dec routes 9182040 and 9182041, tags FOOT-001, DRILL-001, FOOT-002, DRILL-004 (in
   catalog order), chip Warmup; 15 Dec routes 9187924 and 9187930, tag FOOT-001 and DRILL-001, chip Ex, none for "fast"; 17 Dec one route
   each for MOV-002 (DRILL-007) and BODY-001 (DRILL-008), chip Warmup; 19 Dec FOOT-005 (DRILL-006, routes 9193462 and 9193463, chip Ex, "edge
-  inside" and "edge outside") and MOV-003 (DRILL-009); the TopLogger day gives a note with its routes and no tags. The mapping reads
+  inside" and "edge outside") and MOV-003 (DRILL-009); the TopLogger day and the 22 Dec day give a note with their routes and no tags. The mapping reads
   "edge inside" as DRILL-006. `locked`
 - **I71** Given a row whose comment, with its tags stripped, is text that does not start with `Warmup:`, `Warm-up:` or `Ex:`. Then
   the hint line of the row says "note: <text>", after the tag if any, and joined with " · " to the other hints. A comment of tags

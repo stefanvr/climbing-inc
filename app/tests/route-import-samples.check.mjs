@@ -1,4 +1,4 @@
-// I67 and I70 (scenarios/import.md, Day import): the five day files of data/samples/logged are real outputs of the bookmarklets of tools/. Each one
+// I67 and I70 (scenarios/import.md, Day import): the six day files of data/samples/logged are real outputs of the bookmarklets of tools/. Each one
 // reads as day data and gives import rows with the real bundled mapping files. No browser, no emulator.
 import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,9 +32,10 @@ const EXPECTED = {
   "2026-12-15.json": ["8a.nu", "2026-12-15", 7],
   "2026-12-17.json": ["8a.nu", "2026-12-17", 5],
   "2026-12-19.json": ["8a.nu", "2026-12-19", 5],
+  "2026-12-22.json": ["8a.nu", "2026-12-22", 9],
 };
 
-await test("I67", "the sample files are exactly the five of the list", () => eq(readdirSync(dir).sort(), Object.keys(EXPECTED), "files"));
+await test("I67", "the sample files are exactly the six of the list", () => eq(readdirSync(dir).sort(), Object.keys(EXPECTED), "files"));
 for (const [file, [source, date, count]] of Object.entries(EXPECTED)) {
   await test("I67", `${file} reads as a day of ${source} on ${date} and gives ${count} rows that can import`, () => {
     const r = R.readDay(readFileSync(join(dir, file), "utf8"));
@@ -90,6 +91,7 @@ const NOTES = {
   "2026-12-15.json": [["FOOT-001", "DRILL-001"], ["ex"]],
   "2026-12-17.json": [["MOV-002", "BODY-001", "DRILL-007", "DRILL-008"], ["warmup"]],
   "2026-12-19.json": [["FOOT-005", "MOV-003", "DRILL-006", "DRILL-009"], ["ex"]],
+  "2026-12-22.json": [[], []],
 };
 await test("I70", "the mapping reads edge inside as DRILL-006, like edge outside", () => eq(maps.exercises["edge inside"], maps.exercises["edge outside"], "entry"));
 for (const [file, [tags, chips]] of Object.entries(NOTES)) {
