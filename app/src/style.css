@@ -133,8 +133,8 @@ header.intro ul.howto { margin: 0; padding-left: 22px; }
 header.intro ul.howto li { margin: 0 0 4px; }
 /* Fitness filter, cards, notes, gaps, pictures (C29-C32). */
 .chips.types { margin: 0 0 16px; }
-/* C37: the exercise filter sticks directly under the floating top bar while the cards scroll. --top-bar-h is the measured height of the bar (main.ts, watchBar); the bar sits 8px from the top. The chips keep 8px padding. */
-.chips.types { position: sticky; top: calc(8px + env(safe-area-inset-top, 0px) + var(--top-bar-h, 117px)); z-index: 4; background: var(--bg); padding: 8px 0; }
+/* C37: the exercise filter sticks directly under the top bar while the cards scroll. --top-bar-h is the measured height of the bar (main.ts, watchBar); the bar is flush with the top. The chips keep 8px padding. */
+.chips.types { position: sticky; top: var(--top-bar-h, 117px); z-index: 4; background: var(--bg); padding: 8px 0; }
 .ex-list { min-width: 0; }
 .ex .gaps { margin: 12px 0 0; padding: 8px 12px; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); border-radius: 12px; }
 .ex .gaps .label { color: var(--warn); font-weight: 600; }
@@ -583,7 +583,8 @@ code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
 .hint { font-size: 13px; color: var(--muted); }
 
 /* === Elevated Airy (design/style-guide.html): borderless floating surfaces, 18px radius, soft shadows, pill controls. The tokens do not change. The main nav keeps its rounded box links; the sub nav keeps its underline. === */
-nav.top, header.top { position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); margin: calc(8px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px), calc((100% - 880px) / 2)) 0 max(8px, env(safe-area-inset-left, 0px), calc((100% - 880px) / 2)); border: 0; border-radius: 20px; padding: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
+/* The top bar is flush with the top and side edges, so no scrolled text shows above or beside it. Its content keeps the 856px column. */
+nav.top, header.top { position: sticky; top: 0; margin: 0; border: 0; border-radius: 0; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px), calc((100% - 856px) / 2)) 12px max(12px, env(safe-area-inset-left, 0px), calc((100% - 856px) / 2)); box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
 nav.top .row.main { padding-bottom: 8px; }
 nav.top .row.sub { border-top-color: color-mix(in srgb, var(--shell-line) 50%, transparent); }
 button, a.btn { border-radius: 999px; padding: 10px 22px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-fill) 32%, transparent); }
@@ -623,7 +624,7 @@ fieldset > legend + * { clear: both; }
 /* L8: a table in a card is flat; its rows keep their hairlines. A table on the page keeps the surface above. */
 :is(.skill, .ex, .ncard, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll { border-radius: 0; box-shadow: none; background: transparent; }
 :is(.skill, .ex, .ncard, details.dr, ul.lgrid > li.lcard, fieldset, .stat, .hcard, .add-panel, .notice) .scroll:last-child { margin-bottom: 0; }
-/* The floating bar is taller (136px at 375px, with its margin): the scroll offsets below it grow with it. */
+/* The top bar of this look is taller: the scroll offsets below it grow with it. */
 html { scroll-padding-top: 144px; }
 #datebar { scroll-margin-top: 0; }
 fieldset { scroll-margin-top: 144px; }
