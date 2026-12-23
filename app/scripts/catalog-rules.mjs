@@ -61,8 +61,11 @@ export function validateCatalog(training, fitness, pictureFiles = []) {
     for (const f of ["coaching_note", "safety_note"]) if (/\bdraft\b|missing source/i.test(e[f] ?? "")) problems.push(`exercise ${e.id}: ${f} holds a work note, but the exercise is not a Draft`);
   }
   for (const q of fitness.side_quest_sets) {
-    const steps = q.form === "levels" ? Object.values(q.levels ?? {}).flat() : q.steps ?? [];
-    for (const x of steps) if (!exercises.has(x)) problems.push(`side quest ${q.id}: unknown exercise "${x}"`);
+    // C39: the form is ladder or set; a ladder lists steps, a set lists exercises.
+    if (q.form !== "ladder" && q.form !== "set") problems.push(`side quest ${q.id}: form "${q.form}" is not ladder or set`);
+    if (q.form === "ladder" && q.exercises !== undefined) problems.push(`side quest ${q.id}: a ladder lists steps only`);
+    if (q.form === "set" && q.steps !== undefined) problems.push(`side quest ${q.id}: a set lists exercises only`);
+    for (const x of q.steps ?? q.exercises ?? []) if (!exercises.has(x)) problems.push(`side quest ${q.id}: unknown exercise "${x}"`);
   }
   return problems;
 }

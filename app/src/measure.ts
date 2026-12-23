@@ -2,6 +2,7 @@
 // the refusals, the merge into the measure of the date, the stored shape (concept/04-track/measure.md, Measure record), the order of
 // the history, the reading of a stored record that may be malformed, and the order of saves and reads. Pure functions, no DOM and no
 // Firebase: the view (measure-view.ts) and the store (measure-store.ts) use them.
+import { setExercises } from "./catalog";
 import type { Exercise, FitnessCatalog } from "./catalog";
 import type { Plan, Program } from "./plan";
 import { testLabel } from "./plan-logic";
@@ -59,7 +60,7 @@ export function testRows(program: Program | null | undefined, cat: FitnessCatalo
     const set = cat.side_quest_sets.find((s) => s.id === program!.side_quests.find((q) => q.side_quest === t.side_quest)?.set);
     return {
       id: t.id, label: testLabel(t.id), kind: t.kind,
-      steps: t.kind === "ladder" ? (set?.steps ?? []).map((id) => ({ id, title: exercise(id)?.title ?? id })) : [],
+      steps: t.kind === "ladder" ? setExercises(set).map((id) => ({ id, title: exercise(id)?.title ?? id })) : [],
       unit: t.kind === "own" ? t.unit ?? null : null, perSide: t.kind === "own" && !!t.per_side,
     };
   });

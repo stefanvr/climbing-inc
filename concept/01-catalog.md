@@ -32,10 +32,11 @@ the Gym list for climbing gyms.
 - The catalog holds no tracking notes and no items to resolve. They are
   work notes about the catalog, not catalog content. `locked`
 - Side quest set: the exercises of one side quest. Each side quest has one
-  set. Its form is a ladder or levels.
-  - Ladder: the exercises in an ordered progression of difficulty.
-  - Levels: the exercises in groups per level: beginner, intermediate and
-    advanced.
+  set. Its form is a ladder or a set.
+  - Ladder: exercises of rising difficulty that the climber masters in
+    order. The data lists them as `steps`.
+  - Set: a group of exercises, with no order of difficulty. The data lists
+    them as `exercises`, in the order that the card shows.
   - Which exercises the climber uses is climber data, not catalog data.
 
 ### Exercise
@@ -83,17 +84,18 @@ the Gym list for climbing gyms.
      stays in the browser tab only.
      The content gaps of a warm-up exercise show on its card, in the amber
      warn style, not in the intro.
-  2. The side quest ladders, one card per set, in the current drawing: the
-     steps as points on one line.
+  2. The side quest cards, one card per set. A ladder card draws the steps as
+     points on one line. A set card lists its exercises as a plain list in
+     data order, with no step numbers and no arrows.
   3. The exercise cards of the chosen type, all open. Folds do not exist.
   4. The footer text, at the end of the view.
 
   The exercise filter is not a part of the page flow: it sits in the bottom
   dock of Fitness (below).
 
-  The exercise cards follow the side quest ladders: the sets in data order,
-  and in each set the exercises in the order of its steps. An exercise on no
-  ladder comes after them, in data order. The exercise filter is one chip for each type, in the order Warm-up,
+  The exercise cards follow the side quest cards: the sets in data order,
+  and in each set the exercises in the order of its steps or its list. An
+  exercise in no set comes after them, in data order. The exercise filter is one chip for each type, in the order Warm-up,
   Core, Mobility, Strength, Balance. One chip is always pressed, and Warm-up
   is pressed first; there is no chip for all types. The filter sits in the
   bottom dock, the same dock as the Stopwatch on Today and Measure, and the
@@ -108,9 +110,10 @@ the Gym list for climbing gyms.
   picture opens it at full size. The picture is wide, under
   the text, up to the card width. A click on the full size picture or the key
   Escape closes it. `locked`
-- Visual details: small muted headings above the ladders ("Progression
-  ladders") and above the cards ("Exercise entries"), and the label "Content
-  gaps" of the gap list. `locked`
+- Visual details: small muted headings above the side quest cards
+  ("Progression sets and ladders") and above the cards ("Exercise entries"),
+  and the label "Content gaps" of the gap list. A set card has the look of a
+  ladder card, without the line and the points. `locked`
 
 ## Gym list
 

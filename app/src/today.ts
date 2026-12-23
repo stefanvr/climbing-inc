@@ -1,5 +1,6 @@
 // The planned work of one date (scenarios/track/, T2 to T8): the activity, the habits and the micro exercises.
 // Track reads the plan record (Schedule, Program, Planning) and the Catalog; the Plan never reads Track. No DOM here.
+import { setExercises } from "./catalog";
 import type { Exercise, FitnessCatalog } from "./catalog";
 import type { Dose, Plan, Rhythm } from "./plan";
 import { KIND_LABEL, activeItems, cap, doseText, exerciseKey, habitKey, weekLabel, weekdayOf } from "./plan-logic";
@@ -78,7 +79,7 @@ export function plannedWork(plan: TodayPlan, cat: FitnessCatalog, date: string):
     if (!q.set) continue;
     const days = schedule.side_quests.find((s) => s.side_quest === q.side_quest)?.micro_exercise_days ?? [];
     if (!days.includes(weekday)) continue;
-    const steps = sets.get(q.set)?.steps ?? [];
+    const steps = setExercises(sets.get(q.set));
     const prefix = exerciseKey(q.side_quest, "");
     const ids = [...active.keys()].filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
     const order = (id: string) => { const i = steps.indexOf(id); return i < 0 ? steps.length : i; };
@@ -113,7 +114,7 @@ export function addChoices(plan: TodayPlan, cat: FitnessCatalog, model: TodayMod
   const habits = plan.program.side_quests.flatMap((q) => q.habits.map((h): AddChoice => ({ key: addedKey(habitKey(h.id)), title: title(h.exercise), exercise: h.exercise, kind: "habit" })));
   const micro = plan.program.side_quests.filter((q) => q.set).map((q) => ({
     name: setTitle(q.side_quest),
-    items: (cat.side_quest_sets.find((s) => s.id === q.set)?.steps ?? []).map((id): AddChoice => ({ key: addedKey(exerciseKey(q.side_quest, id)), title: title(id), exercise: id, kind: "exercise" })),
+    items: setExercises(cat.side_quest_sets.find((s) => s.id === q.set)).map((id): AddChoice => ({ key: addedKey(exerciseKey(q.side_quest, id)), title: title(id), exercise: id, kind: "exercise" })),
   }));
   return { activity, habits, micro };
 }

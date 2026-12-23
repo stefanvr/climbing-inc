@@ -56,6 +56,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | term | meaning | status |
 |---|---|---|
 | Training catalog | The catalog of climbing skills and their drills (`concept/01-catalog.md`). | locked |
+| Side quest set | The exercises of one side quest. A ladder is exercises of rising difficulty to master, in order. A set is a group of exercises, with no order. | locked |
 | Fitness catalog | The catalog of fitness exercises and the side quest sets. | locked |
 | Skill | A climbing technique with a type, a level and a skill level check. | locked |
 | Drill | A climbing practice task that trains a skill, with a check. | locked |

@@ -11,7 +11,6 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
 }
 const items = (list: string[]): El => el("ul", {}, list.map((t) => el("li", {}, [t])));
 const line = (label: string, text: string): El => el("p", {}, [el("span", { class: "label" }, [label + ":"]), " " + text]);
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.fromEntries(list.map((r) => [r.id, r]));
 
 // Display labels of the concept (concept/01-catalog.md); the data holds lowercase ids.
@@ -92,8 +91,9 @@ function exerciseCard(e: Exercise, pictureUrl: (id: string) => string): El {
 function sideQuestCard(sq: SideQuestSet, exercises: Record<string, Exercise>): El {
   const title = (id: string): string => exercises[id].title;
   const kids: El[] = [el("h3", {}, [sq.title])];
-  if (sq.form === "levels") {
-    for (const lv of LEVEL_ORDER) kids.push(el("h4", {}, [cap(lv)]), items((sq.levels?.[lv] ?? []).map(title)));
+  if (sq.form === "set") {
+    // A set: a plain list in data order, no step numbers and no arrows (C10).
+    kids.push(items((sq.exercises ?? []).map(title)));
   } else {
     // A ladder: points on a line, all alike, because done and current steps are climber data.
     kids.push(el("ol", { class: "lsteps" }, (sq.steps ?? []).map((id) => el("li", {}, [title(id)]))));
@@ -103,7 +103,7 @@ function sideQuestCard(sq: SideQuestSet, exercises: Record<string, Exercise>): E
 
 const defaultPictureUrl = (id: string): string => `pictures/${id}.webp`;
 
-// The Fitness view (C6): intro, ladders, the cards of the chosen type, footer, and the dock with the exercise filter (C30, C37).
+// The Fitness view (C6): intro, side quest cards, the cards of the chosen type, footer, and the dock with the exercise filter (C30, C37).
 // The view brings its own h1, the hero title (C27). Nothing is saved: the chip state lives in this view only (C30). `pictureUrl` gives the file of a picture.
 export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) => string = defaultPictureUrl): El[] {
   const exercises = byId(catalog.exercises);
@@ -136,7 +136,7 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
   show(EXERCISE_TYPE_ORDER[0]);
   return [
     intro,
-    el("h2", {}, ["Progression ladders"]),
+    el("h2", {}, ["Progression sets and ladders"]),
     el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises))),
     entries,
     list,

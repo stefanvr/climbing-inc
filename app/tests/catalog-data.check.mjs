@@ -200,6 +200,25 @@ expectProblem("C11", (d) => { d.fitness.exercises[1].id = d.fitness.exercises[0]
 expectProblem("C11", (d) => { d.fitness.side_quest_sets[1].id = d.fitness.side_quest_sets[0].id; }, "repeated id");
 expectProblem("C11", (d) => { d.training.skills[0].drills.push("DRILL-NOPE"); }, "unknown drill");
 expectProblem("C11", (d) => { d.fitness.side_quest_sets[0].steps.push("no-such-exercise"); }, "unknown exercise");
+expectProblem("C39", (d) => { d.fitness.side_quest_sets[0].form = "levels"; }, "form \"levels\"");
+expectProblem("C39", (d) => { const q = d.fitness.side_quest_sets[0]; q.form = "set"; q.exercises = q.steps; delete q.steps; q.exercises.push("no-such-exercise"); }, "unknown exercise");
+expectProblem("C39", (d) => { d.fitness.side_quest_sets[0].exercises = ["no-such-exercise"]; }, "ladder lists steps only");
+expectProblem("C39", (d) => { const q = d.fitness.side_quest_sets[0]; q.form = "set"; }, "set lists exercises only");
+test("C39", "a set of the fixture with exercises passes", () => {
+  const d = fx(); const q = d.fitness.side_quest_sets[0];
+  q.form = "set"; q.exercises = q.steps; delete q.steps;
+  const problems = validateCatalog(d.training, d.fitness, d.files);
+  if (problems.length) throw new Error(JSON.stringify(problems));
+});
+test("C39", "the real data holds a set whose exercise no Planning activation starts", () => {
+  const { fitness } = real();
+  const plan = JSON.parse(readFileSync(new URL("../../data/maintained/plan.json", import.meta.url), "utf8"));
+  const started = new Set(plan.planning.activations.map((a) => `${a.side_quest}:${a.exercise}`));
+  const sets = fitness.side_quest_sets.filter((s) => s.form === "set");
+  if (!sets.length) throw new Error("no set in the data");
+  if (!sets.some((s) => s.exercises.some((id) => !started.has(`${s.id}:${id}`)))) throw new Error("every exercise of every set is started");
+  if (sets.some((s) => s.exercises.length < 1)) throw new Error("a set holds no exercise");
+});
 expectProblem("C11", (d) => { delete firstOf(d.fitness.exercises, (e) => e.type === "warmup").suggested_dose; }, "suggested dose");
 expectProblem("C11", (d) => { firstOf(d.fitness.exercises, (e) => e.type !== "warmup").suggested_dose = "2 min"; }, "suggested dose");
 expectProblem("C11", (d) => { firstOf(d.fitness.exercises, (e) => e.type !== "warmup").content_gaps = ["x."]; }, "content gaps");

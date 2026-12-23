@@ -233,6 +233,31 @@
       "safety_note": "Fingerboard loading is highly individual and carries tendon/pulley risk. Do not infer a safe load from a generic percentage or test maximums when fatigued. Avoid pain; seek qualified climbing/medical advice for persistent symptoms."
     },
     {
+      "id": "wrist-roller",
+      "title": "Wrist roller",
+      "type": "strength",
+      "unit": [
+        "reps",
+        "kg"
+      ],
+      "draft": true,
+      "how": "Hold the roller with both hands in front of you, at about waist height, elbows slightly bent. Turn the roller hand over hand to wind the weight up to the bar. Then unwind it slowly to the floor. One rep is one wind-up and one slow unwind.",
+      "look_at": [
+        "Only the wrists turn; the elbows and the body stay quiet.",
+        "Elbows close to the body.",
+        "A slow, controlled unwind."
+      ],
+      "common_errors": [
+        "Swinging the body to help the weight up.",
+        "Letting the roller unwind freely.",
+        "A load so heavy that the form breaks.",
+        "Rolling too fast."
+      ],
+      "stop": "sharp wrist or elbow pain: stop and refer.",
+      "coaching_note": "Start with a light load. Record the load in kg and the number of full wind-ups. Keep the same roller and grip when comparing sessions.",
+      "safety_note": "Start light: forearm tendons adapt slowly. Avoid pain; seek qualified advice for persistent wrist or elbow symptoms."
+    },
+    {
       "id": "dead-hang",
       "title": "Dead hang",
       "type": "strength",
@@ -689,17 +714,18 @@
     {
       "id": "mobility",
       "title": "Mobility",
-      "form": "ladder",
-      "steps": [
+      "form": "set",
+      "exercises": [
         "deep-squat"
       ]
     },
     {
       "id": "grip-strength",
       "title": "Grip strength",
-      "form": "ladder",
-      "steps": [
-        "fingerboard"
+      "form": "set",
+      "exercises": [
+        "fingerboard",
+        "wrist-roller"
       ]
     }
   ]

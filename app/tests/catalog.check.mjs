@@ -77,7 +77,7 @@ const TYPE_ORDER = ["warmup", "core", "mobility", "strength", "balance"];
 const TYPE_LABEL = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
 const UNIT = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
 const unitsOf = (e) => (Array.isArray(e.unit) ? e.unit : [e.unit]).map((u) => UNIT[u]).join(", ");
-// Parts of the Fitness view (C6): the intro, the ladders, the exercise filter, the cards of the chosen type, the footer.
+// Parts of the Fitness view (C6): the intro, the side quest cards, the exercise filter, the cards of the chosen type, the footer.
 const chipOf = (label) => page.locator("#app .chips.types button.chip", { hasText: new RegExp("^" + label + "$") });
 const pressChip = async (label) => { await chipOf(label).click(); await page.locator(`#app .chips.types button.chip[aria-pressed="true"]`).filter({ hasText: label }).waitFor(T); };
 const shownIds = () => page.locator("#app article.ex").evaluateAll((as) => as.map((a) => a.id.replace("ex-", "")));
@@ -165,7 +165,7 @@ await check("C6", "Fitness shows the intro, the ladders, the exercise filter, th
   const want = ["header.intro", "h2", "ul.lgrid", "h2", "div.ex-list", "p.foot", "div.dock.types-dock"];
   if (JSON.stringify(parts) !== JSON.stringify(want)) throw new Error(`parts: ${parts}`);
   if (await page.locator("#app details").count()) throw new Error("a fold exists");
-  if (await page.locator("li.lcard").count() !== fitness.side_quest_sets.length) throw new Error("ladder cards do not match the data");
+  if (await page.locator("li.lcard").count() !== fitness.side_quest_sets.length) throw new Error("side quest cards do not match the data");
   const rank = await page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return [top("header.intro"), top("ul.lgrid"), top("article.ex"), top("p.foot")]; });
   if (rank.some((v, i) => i && v <= rank[i - 1])) throw new Error(`vertical order: ${rank}`);
   if (await page.locator("#app > .dock > .chips.types").count() !== 1) throw new Error("the exercise filter is not in the dock");
@@ -242,7 +242,7 @@ await check("C9", "a ladder card shows the set title and its exercises in order,
   }
 });
 
-await check("C10", "a levels set shows its exercises in the groups beginner, intermediate, advanced (fixture, the data has no such set)", async () => {
+await check("C10", "a set card shows the set title and its exercises as a plain list in data order: no step numbers, arrows or points (fixture and data)", async () => {
   const p = await bundlePage();
   const fx = {
     hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f",
@@ -251,23 +251,32 @@ await check("C10", "a levels set shows its exercises in the groups beginner, int
       { id: "b", title: "Bravo", type: "core", how: "x" },
       { id: "c", title: "Charlie", type: "core", how: "x" },
     ],
-    side_quest_sets: [{ id: "s", title: "Fixture set", form: "levels", levels: { beginner: ["a"], intermediate: ["b", "a"], advanced: ["c"] } }],
+    side_quest_sets: [{ id: "s", title: "Fixture set", form: "set", exercises: ["b", "a", "c"] }],
   };
   const res = await p.evaluate((f) => {
     document.getElementById("m").append(...window.CatalogView.renderFitness(f));
     const card = document.querySelector("li.lcard");
-    return [...card.querySelectorAll("h4, li")].map((n) => n.tagName + ":" + n.textContent);
+    return { title: card.querySelector("h3").textContent, items: [...card.querySelectorAll("ul > li")].map((n) => n.textContent), ol: card.querySelectorAll("ol").length, h4: card.querySelectorAll("h4").length, text: card.textContent };
   }, fx);
-  const want = ["H4:Beginner", "LI:Alpha", "H4:Intermediate", "LI:Bravo", "LI:Alpha", "H4:Advanced", "LI:Charlie"];
-  if (JSON.stringify(res) !== JSON.stringify(want)) throw new Error(JSON.stringify(res));
+  if (res.title !== "Fixture set" || JSON.stringify(res.items) !== JSON.stringify(["Bravo", "Alpha", "Charlie"])) throw new Error(JSON.stringify(res));
+  if (res.ol || res.h4 || /[0-9→>]/.test(res.text)) throw new Error(`a step number, group or arrow shows: ${JSON.stringify(res)}`);
   await p.close();
+  // The same on the data: each set card of the data lists its exercises in order, with no ordered list.
+  await open("#fitness");
+  const sets = fitness.side_quest_sets.filter((s) => s.form === "set");
+  if (!sets.length) throw new Error("no set in the data");
+  const cards = await page.locator("li.lcard").evaluateAll((cs) => cs.map((c) => ({ title: c.querySelector("h3").textContent, items: [...c.querySelectorAll("ul > li")].map((l) => l.textContent), ol: c.querySelectorAll("ol").length })));
+  for (const s of sets) {
+    const c = cards.find((x) => x.title === s.title);
+    if (!c || c.ol || JSON.stringify(c.items) !== JSON.stringify(s.exercises.map((id) => exById[id].title))) throw new Error(`${s.id}: ${JSON.stringify(c)}`);
+  }
 });
 
-await check("C13", "the Fitness headings (Progression ladders, Exercise entries) are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
+await check("C13", "the Fitness headings (Progression sets and ladders, Exercise entries) are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
   await open("#fitness");
   const muted = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--muted)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
   const st = await page.evaluate(() => [...document.querySelectorAll("#app > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));
-  if (JSON.stringify(st.map((h) => h.t)) !== JSON.stringify(["Progression ladders", "Exercise entries"])) throw new Error(`headings: ${JSON.stringify(st)}`);
+  if (JSON.stringify(st.map((h) => h.t)) !== JSON.stringify(["Progression sets and ladders", "Exercise entries"])) throw new Error(`headings: ${JSON.stringify(st)}`);
   for (const h of st) if (h.fs !== "16px" || h.tt !== "uppercase" || h.color !== muted || h.bt !== "0px") throw new Error(JSON.stringify(h));
   const t = await page.evaluate(() => { const c = getComputedStyle(document.querySelector("#app h1")); return [c.borderTopWidth, c.paddingTop]; });
   if (t.join() !== "0px,0px") throw new Error(`view title border and padding above: ${t}`);
@@ -293,9 +302,9 @@ await check("C24", "each exercise with the property draft shows the muted tag Dr
 });
 
 // Order of the cards (C25): the literal order of today's data, from the side quest ladders.
-await check("C25", "cards follow the side quest ladders, then the exercises on no ladder in data order; Warm-up keeps the data order", async () => {
+await check("C25", "cards follow the side quest cards (ladders and sets), then the exercises in no set in data order; Warm-up keeps the data order", async () => {
   // The expected order follows the rule of C25 and is computed from the data: the sets in data order, each set in the order of its steps, then the rest in data order.
-  const ladderIds = fitness.side_quest_sets.flatMap((q) => (q.form === "levels" ? [] : q.steps ?? []));
+  const ladderIds = fitness.side_quest_sets.flatMap((q) => q.steps ?? q.exercises ?? []);
   const ordered = [...new Set(ladderIds), ...fitness.exercises.map((e) => e.id)];
   const rank = [...new Set(ordered)];
   const WANT = {};
@@ -307,16 +316,16 @@ await check("C25", "cards follow the side quest ladders, then the exercises on n
   await pressChip("Warm-up");
   const got = await shownIds();
   if (!warm.length || JSON.stringify(got) !== JSON.stringify(warm)) throw new Error(`Warm-up: ${got}`);
-  // A set with form levels has no steps: it must not crash; its exercises count as on no ladder.
+  // A set lists its exercises in list order, after the sets before it; an exercise in no set comes last.
   const p = await bundlePage();
   const ids = await p.evaluate(() => {
     const ex = (id) => ({ id, title: id, type: "core" });
-    const out = window.CatalogView.renderFitness({ hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex("a"), ex("b"), ex("c")], side_quest_sets: [{ id: "l", title: "L", form: "levels", levels: { beginner: ["b"], intermediate: [], advanced: [] } }, { id: "s", title: "S", form: "ladder", steps: ["c", "a"] }] });
+    const out = window.CatalogView.renderFitness({ hero: { title: "t", tagline: "g" }, how_to_use: ["h"], footer: "f", exercises: [ex("a"), ex("b"), ex("c"), ex("d"), ex("e")], side_quest_sets: [{ id: "l", title: "L", form: "set", exercises: ["b", "d"] }, { id: "s", title: "S", form: "ladder", steps: ["c", "a"] }] });
     document.getElementById("m").append(...out);
     [...document.querySelectorAll(".chips.types button")].find((b) => b.textContent === "Core").click();
     return [...document.querySelectorAll("article.ex")].map((a) => a.id);
   });
-  if (JSON.stringify(ids) !== JSON.stringify(["ex-c", "ex-a", "ex-b"])) throw new Error(`fixture order: ${ids}`);
+  if (JSON.stringify(ids) !== JSON.stringify(["ex-b", "ex-d", "ex-c", "ex-a", "ex-e"])) throw new Error(`fixture order: ${ids}`);
   await p.close();
 });
 
