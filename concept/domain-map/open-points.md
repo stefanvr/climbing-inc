@@ -84,9 +84,9 @@ No open points.
   routes. `05-import.md` specifies the history path: raw 8a.nu and TopLogger
   files, a Node script in `app/scripts` that normalizes them, the
   classification mapping, then seed data in `data/seed/track`. The script
-  seeds only the route history before 2026-12-12. The day file path (the
-  in-app import) is a later slice. The only import in the app is the gym route
-  list paste (`04-track/menu.md`).
+  seeds only the route history before 2026-12-12. The day file path is the in-app
+  day import on Session > Routes (`05-import.md`, Day import). The imports in the app are the day import
+  and the gym route list paste (`04-track/menu.md`).
 - **Snapshot.** All Track data is app data. The data from 2026-12-12 on is a
   snapshot, like a backup: fixed seed files, seeded once at the switch to this
   app, and usable for a dev environment. The map does not show it.
@@ -94,7 +94,7 @@ No open points.
   list, for the history) and a manual classification (the climber picks the
   result in the import list, for a day file). The history path reuses the classify
   picks and the repeat rule (`05-import.md`, Result of a route). The manual
-  classification of a day file is a later slice. The route form has a Result
+  classification of a day file is the result buttons of the day import (`05-import.md`, Day import). The route form has a Result
   field that the climber fills in (`04-track/routes.md`).
 - **Open.** The `PROVISIONAL` marks of `05-import.md` wait for the user.
 

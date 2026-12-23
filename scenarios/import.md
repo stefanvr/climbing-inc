@@ -2,7 +2,7 @@
 
 Import turns the raw 8a.nu and TopLogger files into the route history of the seed data (`concept/05-import.md`).
 The two day bookmarklets in `tools/` have their own checks (I52, I53).
-The scenarios are numbered I1 and up. No scenario needs a screen. The checks run the script on small fixture files
+The scenarios are numbered I1 and up. The scenarios I54 and up (Day import) include the Session view; the others need no screen. The checks run the script on small fixture files
 (`app/tests/fixtures/import/`; `data/import/` holds the real inputs) and the seed loads on the Firestore emulator only; the live
 data changes only after an approved seed run. A retired id is never used again. A
 "route record" is `climbers/{uid}/routes/{id}`; a "session record" is `climbers/{uid}/sessions/{date}`.
@@ -10,8 +10,7 @@ data changes only after an approved seed run. A retired id is never used again. 
 ## Script
 
 - **I1** Given fixture raw files with 8a.nu ascents and TopLogger climbs, a classify file and the mapping files.
-  When the script runs, then it writes `routes-history.json` to the output folder and no other file, and the app shows no
-  import screen. `locked`
+  When the script runs, then it writes `routes-history.json` to the output folder and no other file. `locked`
 - **I2** Given the same input. When the script runs a second time, then the output has the same bytes. The real inputs
   of `data/import/` behave the same. `locked`
 
@@ -96,6 +95,50 @@ data changes only after an approved seed run. A retired id is never used again. 
 - **I53** Given the fixture try logs of TopLogger and a fake fetch and fake storage. When `mapDay` and `main` of
   `tools/toplogger-day.js` run, then the day data holds one route per climb per date with the tries, the result, the rope and the
   grade of `tools/toplogger-day.md`, the output holds no token and no user id, and an expired login copies nothing. `locked`
+
+## Day import
+
+The day import of Session > Routes (`concept/05-import.md`, Day import). The checks use the fixtures in
+`app/tests/fixtures/route-import/` (a mapping and a day file of each source); the real mapping files pass only I63.
+
+- **I54** Given a pasted text. When Read runs, then day data of 8a.nu or TopLogger with a valid date and a list of routes
+  gives a preview. Another text (not JSON, another source, a date that does not exist, no list of routes, the "all" output of
+  TopLogger) gives the line "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet." and no preview.
+  A day without a route or boulder gives "No routes for <date>.". `locked`
+- **I55** Given 8a.nu day data. Then the rows are in the order of the ascent id, oldest first. The rope and the result are those
+  of the day data; a project ascent is an attempt; a name that equals the gym name is empty. A row without a result has the four
+  result buttons Onsight, Flash, Redpoint and Attempt, also a lead route. `locked`
+- **I56** Given TopLogger day data. Then the rows are the routes and then the boulders. A route starts at the rope of its
+  `lead` mark, and the climber can change it. The result comes from the day data and the row has no result buttons. A boulder is a
+  route record of kind boulder without a rope. The wall is the raw wall name and has no chip. `locked`
+- **I57** Given a row with a gym that the mapping lacks, a grade that is no grade of the app, no grade, or (TopLogger) no
+  result. Then the row shows one line ("Gym <name> is not known.", "<grade> is not a grade of the app. Not imported.", "Unknown
+  grade. Not imported.", "No result. Not imported."), its Import tick is off and disabled, and the other rows import. `locked`
+- **I58** Given rows with a wall, colours, a drill comment and a comment tag. Then the chips, the drills and the tags follow the
+  mapping files of the seed import. A warm-up or exercise row shows the tag "warm-up: <text>" or "exercise: <text>", and "no drill
+  link" when no drill matches. The saved route line does not show the tag. `locked`
+- **I59** Given a record of a row. Then it has the 23 keys of the route record and the id `<date>-8a<ascent id>` or
+  `<date>-tl<climb id>`. A re-import writes the same ids, marks the rows "saved", and starts from the result and the rope that
+  the climber picked before. `locked`
+- **I60** Given a TopLogger day on a date that holds 8a.nu routes. Then the preview says "Replaces <n> 8a.nu routes of this
+  date." and the save deletes them, through the route store. A day of boulders only deletes none. Given an 8a.nu day on a date
+  that holds TopLogger routes. Then it has no rows, and the line says "<n> TopLogger routes of this date. The 8a.nu routes are
+  left out." `locked`
+- **I61** Given the rows with their picks. Then the button says "Save <n> routes" with the ticked rows that can import, it stays
+  disabled while a ticked row has no result, and the line says "Pick a result for each route (<n> left)." The save writes the
+  picks. `locked`
+- **I62** Given the records of both sources and a boulder. When they are written to Cloud Firestore, then the security rules of
+  the routes accept them, also a second write of the same ids. `locked`
+- **I63** Given the seed script. Then it imports the mapping rules from the module of the day import, and the rules give the
+  stored drills and tags of every route of `routes-history.json`. `locked`
+- **I64** Given Session on a date. Then the button "Import" stands above "Add route". It opens one paste box with a text area and
+  the button "Read". A paste alone saves nothing. Read shows one row per route; a text that is no day data gives its line under
+  Read. `locked`
+- **I65** Given day data of another date than the Session date. Then the box says "This data is of <date>." with "Go to <date>"
+  and "Cancel". Cancel clears the preview. Go shows that date, and the preview shows. `locked`
+- **I66** Given a preview. Then each row has the tick "Import" (on). Save writes the ticked routes one after another, says
+  "Saved <n> routes.", closes the box and shows the routes in the list. A failed write says "Saved <k> of <n> routes. Save again
+  to retry." and keeps the preview; a second save writes the same docs. At 375 px the page has no horizontal scroll. `locked`
 
 ## Retired
 
