@@ -150,11 +150,6 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   the whole form). When the climber presses a route line to change it, the form
   shows the route. Add, Save and Cancel leave the form as it is. `locked`
 
-- **R25** Given routes with comments and the mapping of the day import. Then the route line shows the raw comment as a further line, as typed
-  (line breaks kept), for a plain comment (the parse gives no drill: "SLTBWI", "Ex: fast", "CL:3"), and no further line for a comment that
-  gives a drill ("Ex: <an exercise that the mapping knows>"), for a route without a comment, or when the view has no mapping. `locked`,
-  `PROVISIONAL: the look of the line.`
-
 ## Layout
 
 - **R22** At 375, 360 and 320 px, in light and in dark, the page has no horizontal

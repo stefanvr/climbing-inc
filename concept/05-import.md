@@ -179,8 +179,9 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   is "Saved <n> routes." or "Saved <k> of <n> routes. Save again to retry." A good save closes and clears the box, and the list
   shows the routes. `locked`, `PROVISIONAL: the wording of the pick line and of the singular`
 - The import writes no session record. A good save of routes that the date did not hold before also creates or extends the
-  automatic training notes of the date (`04-track/training.md`, Automatic notes), through the note store, after the routes. A failed
-  note write adds "The training notes are not all written. Rebuild notes in Training repairs them." to the result line. `locked` (the notes), `PROVISIONAL: the wording of
+  automatic training note of the date (`04-track/training.md`, Automatic notes): one note for each date, listing the saved routes
+  also when a route has no drill. The note store writes it after the routes. A failed
+  note write adds "The training notes are not all written. Rebuild notes in Training repairs them." to the result line. `locked` (the note), `PROVISIONAL: the wording of
   the failure line`. The security rules of the routes accept the records; they need no change. The rules of the notes already accept
   origin "auto". `locked`
 - The exercise mapping reads "edge inside" as "edge outside": drill DRILL-006, skill "Edging (inside and outside edge)". `locked`
