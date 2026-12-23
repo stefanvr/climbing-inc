@@ -74,6 +74,7 @@ Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details
 
 - The backlog is the Claude Sheet "Climbing-inc backlog",
   https://claude.ai/artifact/TmF8WaenV4gtLhWgBLBK3o: the sheet Backlog
-  holds the items, the sheet Slices groups them. `locked`
-- A new slice comes from the backlog: the director adds it to `WORK.md`
-  as an item. `locked`
+  holds the items. `locked`
+- A slice lives in `WORK.md` only. When the user defines a slice, the
+  director adds it to `WORK.md` as an item that names its backlog
+  items. `locked`
