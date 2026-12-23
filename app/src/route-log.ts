@@ -198,6 +198,8 @@ export interface RouteStore {
   add(date: string, hint: number, build: (id: string) => StoredRoute): Promise<StoredRoute>;
   change(date: string, id: string, apply: (stored: unknown) => StoredRoute): Promise<StoredRoute>;
   remove(date: string, id: string): Promise<void>;
+  // The day import writes a record with a given id; a second write of the same id replaces it (an import writes the same docs again).
+  put(date: string, rec: StoredRoute): Promise<void>;
   walls(slug: string): Promise<string[]>;
   gyms(): Promise<string[]>;
   // A save whose view is gone reports its failure here; a view that is on the page listens (as the session store does).
@@ -215,6 +217,7 @@ export function orderedRouteStore(inner: RouteStore): RouteStore {
     add: (date, hint, build) => runs.after(date, () => inner.add(date, hint, build)),
     change: (date, id, apply) => runs.after(date, () => inner.change(date, id, apply)),
     remove: (date, id) => runs.after(date, () => inner.remove(date, id)),
+    put: (date, rec) => runs.after(date, () => inner.put(date, rec)),
     walls: (slug) => inner.walls(slug),
     gyms: () => inner.gyms(),
     reportFailure: (date, failure) => runs.reportFailure(date, failure),

@@ -69,6 +69,10 @@ export function routeStore(db: Firestore, uid: string): RouteStore {
         for (const w of writes) w();
       }, { maxAttempts: 3 });
     },
+    // I-import: the day import writes the record under its own id. The transaction reads the document first, so that it needs a server.
+    async put(_date, rec) {
+      await runTransaction(db, async (tx) => { await tx.get(ref(rec.id)); tx.set(ref(rec.id), rec); }, { maxAttempts: 3 });
+    },
     // R4: the walls of the gym route list of the gym: each once, trimmed, in name order.
     async walls(slug) {
       const snap = await getDocFromServer(doc(db, "climbers", uid, "gymRouteLists", slug));

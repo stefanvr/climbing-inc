@@ -36,6 +36,13 @@ import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "fire
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
 import gymList from "../../data/catalog/gyms.json";
+// The mapping files of the day import (concept/05-import.md): the same files as the seed import.
+import map8a from "../../data/import/mapping/8a.json";
+import mapToplogger from "../../data/import/mapping/toplogger.json";
+import mapExercises from "../../data/import/mapping/exercises.json";
+import mapCommentTags from "../../data/import/mapping/comment-tags.json";
+import type { ImportMaps } from "./route-import";
+const importMaps = { m8a: map8a, mtl: mapToplogger, exercises: mapExercises, commentTags: mapCommentTags } as unknown as ImportMaps;
 // The exercise pictures (data/catalog/pictures/<exercise-id>.webp) are served read-only as hashed files of the build (C32).
 const pictureUrls = import.meta.glob("../../data/catalog/pictures/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const pictureUrl = (id: string): string => pictureUrls[`../../data/catalog/pictures/${id}.webp`];
@@ -181,7 +188,7 @@ function sessionView(user: User): El[] {
   state.session = showSession(state.session, {
     plan: records.plan, basecamp: records.basecamp, gyms: gymList as Gym[], date: state.trackDate ?? now, now,
     store: stores.store, drafts: stores.drafts,
-    routes: stores.routes, routeDrafts: stores.routeDrafts, onDate: (d) => { state.trackDate = d; },
+    routes: stores.routes, routeDrafts: stores.routeDrafts, onDate: (d) => { state.trackDate = d; }, importMaps,
   });
   return state.session.kids;
 }

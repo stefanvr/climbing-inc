@@ -28,7 +28,7 @@ const walk = (d) => {
     if (e.isDirectory()) { if (!skipDir.has(e.name) && !skipDir.has(p) && !skipDir.has(p.replace(/^app\/tests\//, ""))) walk(p); } else if (/\.(mjs|ts|md|html|css|rules|json)$/.test(e.name) && !skipFile.has(p)) files.push(p);
   }
 };
-for (const d of ["app/scripts", "app/src", "app/tests", "concept", "scenarios", "data"]) walk(d);
+for (const d of ["app/scripts", "app/src", "app/tests", "concept", "scenarios", "data", "tools"]) walk(d);
 files.push("README.md", "architecture.md", "app/firestore.rules");
 
 const hitsIn = (list, re, ignoreLine) => list.flatMap((f) => readFileSync(join(repo, f), "utf8").split("\n").map((t, i) => [`${f}:${i + 1}`, t])

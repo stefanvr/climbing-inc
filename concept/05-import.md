@@ -1,7 +1,7 @@
 # Import
 
 Import moves the route history of the old apps into the data of the climber. The map shows Import
-as a processing step (`domain-map/open-points.md`, Import). The import builds no screen.
+as a processing step (`domain-map/open-points.md`, Import). The history import builds no screen; the day import has one on Session > Routes (Day import).
 
 Each item has a status: `given`, `proposed`, `open` or `locked`.
 
@@ -14,7 +14,8 @@ Each item has a status: `given`, `proposed`, `open` or `locked`.
 - The Track data from 2026-12-12 on (routes, sessions, days, measures and training notes, with the
   classification) is a snapshot, like a backup. It is seeded once, at the switch to this app. It can
   also seed a development environment. `locked`
-- The app has no import screen. The import of a day in the app is a later slice (`decisions.md`). `locked`
+- The history is seeded by the script; the app has no import screen for it. The import of one day is in the app, on Session > Routes
+  (Day import). `locked`
 - `data/seed` holds all data that is seeded until the live release. It also serves local testing
   (`README.md`, seeds). `locked`
 - The live data changes only after an approved seed run (`AGENTS.md`, Constraints, Deploy). `locked`
@@ -122,9 +123,66 @@ records.
 - `npm test` fails when `routes-history.json` differs from the output of the script on the committed
   inputs. `locked`
 
+## Day bookmarklets
+
+- `tools/` holds the two day bookmarklets: `8a-day.js` and `toplogger-day.js`, each with its use doc (`8a-day.md`,
+  `toplogger-day.md`). A bookmarklet copies the day data of one date (`glossary.md`, Day data) to the clipboard. The use docs
+  hold the output shape and the mapping rules of the bookmarklets; this document does not copy them. `locked`
+- A bookmarklet runs in the signed-in tab of its source. It needs no app and no repository file. `locked`
+- The checks `app/tests/8a-day.check.mjs` and `app/tests/toplogger-day.check.mjs` run the scripts on the fixtures in
+  `app/tests/fixtures/day/` (I52, I53). `locked`
+- The use docs name the views of the app, not an earlier version (A37). `locked`
+
+## Day import
+
+The paste box of Session > Routes (`04-track/routes.md`) reads day data (`glossary.md`, Day data) of 8a.nu or TopLogger, shows a
+preview, and saves the ticked routes. The bookmarklets that make the day data are in `tools/` (Day bookmarklets). The rules are in
+`app/src/route-import.ts`; the scenarios are I54 to I66.
+
+- A button "Import" above "Add route" opens one paste box for the day data of both sources. The source of the data tells them apart
+  (`source`). The box holds a text area and the button "Read". A paste alone saves nothing. `locked`
+- The mapping rules are those of the seed import and live in one module that the seed script imports: the comment, drills and tags,
+  the gym slug, the wall chip and the colour chips, with the mapping files of `data/import/mapping/`. The gym of a row is found
+  by the TopLogger gym id or, for 8a.nu, by the gym name (`8a.json`). A row with a gym that the mapping lacks shows "Gym <name> is
+  not known." and is not imported. `locked` (rule), `PROVISIONAL: the wording`
+- Read shows one row per route: the route line of the list, with a tick "Import" (on), and for a row that cannot import one line
+  and a disabled tick. A reading error shows one line under Read and saves nothing: "This is not day data of 8a.nu or TopLogger.
+  Copy it again with the bookmarklet." and "No routes for <date>.". `locked`,
+  `PROVISIONAL: the wording of the first line`
+- When the date of the data is not the Session date, the box says "This data is of <date>." with "Go to <date>" and "Cancel". Go
+  shows that date and the preview. Cancel clears the preview. `locked`
+- 8a.nu: the rope and the result are those of the day data. A project ascent is an attempt. A top-rope repeat is a redpoint. A
+  row without a result (also a lead route, and a TopLogger row) shows the four result buttons Onsight, Flash, Redpoint and Attempt. The ascent id gives
+  the id `<date>-8a<ascent id>`. `locked`
+- TopLogger: one route per climb per date, with the tries. The row has the toggle "top-rope" and "lead", which starts at the
+  `lead` mark. The result comes from the day data; a row without a result shows the four result buttons, as an 8a.nu row. A boulder is
+  a route record of kind boulder, without a rope, in `routes`; there is no collection of boulders. The wall is the raw wall name,
+  with no chip. The id is `<date>-tl<climb id>`. `locked`
+- A grade that is no grade of the app gives "<grade> is not a grade of the app. Not imported."; no grade gives "Unknown grade. Not
+  imported.". The grade rule is that of the route record. `PROVISIONAL: the wording`
+- A row of a warm-up or exercise comment shows the tag "warm-up: <text>" or "exercise: <text>" on the preview row. The saved route
+  line does not show it. `locked`
+- A record has the 23 keys of the route record (`04-track/routes.md`, Route record). `extra` is `{project, zlaggable_id: null}`. There
+  is no single-try mark. `locked`
+- A re-import writes the same ids. A row of a route that the date already holds says "saved" and starts from the rope and the result
+  that the climber picked before: a result of the day data wins. `locked`
+- A TopLogger day that saves a route replaces the 8a.nu routes of the date: the preview says "Replaces <n> 8a.nu routes of this
+  date.", the save writes first, then deletes those routes through the route store, which also takes them out of the training
+  notes. A day of boulders only deletes none. An 8a.nu day on a date that holds TopLogger routes shows no rows, and the line says
+  "<n> TopLogger routes of this date. The 8a.nu routes are left out." `locked`, `PROVISIONAL: the wording of the singular, of the
+  line "left out" and of the failed delete ("The 8a.nu routes of this date are not all deleted. Save again to retry.")`
+- Save: the button says "Save <n> routes" (the ticked rows that can import). It stays disabled while a ticked row has no result, and
+  a line says "Pick a result for each route (<n> left)." The routes are written one after another in climbing order. The result line
+  is "Saved <n> routes." or "Saved <k> of <n> routes. Save again to retry." A good save closes and clears the box, and the list
+  shows the routes. `locked`, `PROVISIONAL: the wording of the pick line and of the singular`
+- The import writes no session record and no training note. The security rules of the routes accept the records; they need no
+  change. `locked`
+- The structure follows `architecture.md`: the module `route-import.ts` parses and maps (domain), `route-import-view.ts` draws, and
+  `route-log-store.ts` writes through the route store (`put`). `locked`
+
 ## Later
 
-The day import in the app and the automatic training notes come later (`decisions.md`).
+The automatic training notes come later (`decisions.md`).
 
 ## Open questions
 

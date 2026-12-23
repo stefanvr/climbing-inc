@@ -1,0 +1,155 @@
+{
+ "date": "2026-12-11",
+ "logs": [
+  {
+   "climbId": "ds9wswe7vgetvzesia0xn",
+   "climbType": "route",
+   "tryIndex": 0,
+   "tickIndex": 0,
+   "ticked": true,
+   "tickType": 2,
+   "topped": true,
+   "lead": false,
+   "foreknowledge": true,
+   "comments": null,
+   "climbedAtDate": "2026-12-11",
+   "climb": {
+    "id": "ds9wswe7vgetvzesia0xn",
+    "name": "Series k",
+    "grade": 600,
+    "climbType": "route",
+    "holdColor": {
+     "color": "#00FFFF",
+     "colorSecondary": null
+    },
+    "wall": {
+     "nameLoc": "De Holle-Bolle Regio"
+    },
+    "gym": {
+     "id": "31xcxtshxmhjvigewfuc3",
+     "name": "Neoliet Heerlen"
+    }
+   }
+  },
+  {
+   "climbId": "ac98jr4kxjelel98qp27j",
+   "climbType": "route",
+   "tryIndex": 0,
+   "tickIndex": 0,
+   "ticked": true,
+   "tickType": 2,
+   "topped": true,
+   "lead": false,
+   "foreknowledge": true,
+   "comments": null,
+   "climbedAtDate": "2026-12-11",
+   "climb": {
+    "id": "ac98jr4kxjelel98qp27j",
+    "name": "Series L",
+    "grade": 533,
+    "climbType": "route",
+    "holdColor": {
+     "color": "#008000",
+     "colorSecondary": null
+    },
+    "wall": {
+     "nameLoc": "De Holle-Bolle Regio"
+    },
+    "gym": {
+     "id": "31xcxtshxmhjvigewfuc3",
+     "name": "Neoliet Heerlen"
+    }
+   }
+  },
+  {
+   "climbId": "bftw7g38yo2xndwdkgpwq",
+   "climbType": "route",
+   "tryIndex": 0,
+   "tickIndex": 0,
+   "ticked": true,
+   "tickType": 3,
+   "topped": true,
+   "lead": false,
+   "foreknowledge": false,
+   "comments": null,
+   "climbedAtDate": "2026-12-11",
+   "climb": {
+    "id": "bftw7g38yo2xndwdkgpwq",
+    "name": "Series I",
+    "grade": 500,
+    "climbType": "route",
+    "holdColor": {
+     "color": "#008000",
+     "colorSecondary": null
+    },
+    "wall": {
+     "nameLoc": "Achter de Trap"
+    },
+    "gym": {
+     "id": "31xcxtshxmhjvigewfuc3",
+     "name": "Neoliet Heerlen"
+    }
+   }
+  },
+  {
+   "climbId": "7lpek4uy16trzidu2tt9f",
+   "climbType": "route",
+   "tryIndex": 0,
+   "tickIndex": -1,
+   "ticked": false,
+   "tickType": 0,
+   "topped": false,
+   "lead": false,
+   "foreknowledge": false,
+   "comments": null,
+   "climbedAtDate": "2026-12-11",
+   "climb": {
+    "id": "7lpek4uy16trzidu2tt9f",
+    "name": "Series B",
+    "grade": 600,
+    "climbType": "route",
+    "holdColor": {
+     "color": "#FF9600",
+     "colorSecondary": null
+    },
+    "wall": {
+     "nameLoc": "Rondom het Raam"
+    },
+    "gym": {
+     "id": "31xcxtshxmhjvigewfuc3",
+     "name": "Neoliet Heerlen"
+    }
+   }
+  },
+  {
+   "climbId": "ybovkicds18fvjwdfx2we",
+   "climbType": "route",
+   "tryIndex": 0,
+   "tickIndex": -1,
+   "ticked": false,
+   "tickType": 0,
+   "topped": false,
+   "lead": false,
+   "foreknowledge": false,
+   "comments": null,
+   "climbedAtDate": "2026-12-11",
+   "climb": {
+    "id": "ybovkicds18fvjwdfx2we",
+    "name": "Series A",
+    "grade": 617,
+    "climbType": "route",
+    "holdColor": {
+     "color": "#008000",
+     "colorSecondary": null
+    },
+    "wall": {
+     "nameLoc": "Rondom het Raam"
+    },
+    "gym": {
+     "id": "31xcxtshxmhjvigewfuc3",
+     "name": "Neoliet Heerlen"
+    }
+   }
+  }
+ ]
+}

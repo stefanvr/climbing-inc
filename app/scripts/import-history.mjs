@@ -8,6 +8,7 @@
 // The rules are those of the v1 tools normalize.py and import_routes.py (ported to Node, not run).
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { colourChipsOf, drillsOf, gymSlugById, tagsOf, wallChipOf } from "../src/route-import.ts";
 
 const root = new URL("../../", import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -145,74 +146,23 @@ function pickRows(pool) {
   });
 }
 
+// The mapping rules (comment, drills, tags, gym, wall and colour chips) are those of the day import in the app: one copy, in src/route-import.ts.
 function makeMapper() {
-  const m8 = read(join(mapDir, "8a.json"));
-  const mTl = read(join(mapDir, "toplogger.json"));
-  const exercises = read(join(mapDir, "exercises.json"));
-  const commentTags = Object.fromEntries(Object.entries(read(join(mapDir, "comment-tags.json"))).map(([k, v]) => [k.toUpperCase(), v]));
-  const colours = { "8a.nu": m8.colours, toplogger: mTl.colours };
-  const gyms = { "8a.nu": m8.crag_slugs, toplogger: mTl.gyms };
-  const chip = (table, source, hex) => {
-    if (!hex) return null;
-    const entry = table[hex];
-    if (!entry) { missing.colour.add(`${source}:${hex}`); return null; }
-    return entry.chip;
-  };
-  // The comment without its tags, and the tags {field: value} (v1 parse_comment). An unknown code, a value outside the range or a value that is no
-  // whole number adds no tag and a report line. The last value of a code counts. "Ex:" and "Warmup:" are drill codes, not tags.
-  const parseComment = (row) => {
-    const tags = {};
-    const text = (row.comment ?? "").replace(/(?<![\w-])([A-Za-z]+):([^\s,;]+)/g, (whole, code, value) => {
-      const entry = commentTags[code.toUpperCase()];
-      if (!/^[0-9]+$/.test(value)) {
-        if (["ex", "warmup"].includes(code.toLowerCase())) return whole;
-        missing["comment tag"].add(`${code}:${value} (not a whole number)`);
-      } else if (!entry) missing["comment tag"].add(`${code}:${value} (unknown code)`);
-      else if (!(entry.min <= Number(value) && Number(value) <= entry.max)) missing["comment tag"].add(`${code}:${value} (outside ${entry.min} to ${entry.max})`);
-      else tags[entry.field] = Number(value);
-      return " ";
-    });
-    return { text: text.replace(/^[\s,;]+/, "").trim(), tags };
-  };
+  const maps = { m8a: read(join(mapDir, "8a.json")), mtl: read(join(mapDir, "toplogger.json")), exercises: read(join(mapDir, "exercises.json")), commentTags: read(join(mapDir, "comment-tags.json")) };
+  const report = (kind, what) => missing[kind].add(what);
   return {
-    // The drill comment starts with Warmup:, Warm-up: or Ex:; its parts map alone, and the drills join in first-seen order (v1 drills).
-    drills(row) {
-      const m = /^(?:warm-?up|ex)\s*:\s*(.*)$/is.exec(parseComment(row).text);
-      if (!m) return [];
-      const out = [];
-      for (const part of m[1].split(",")) {
-        const text = part.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
-        if (!text) continue;
-        const entry = exercises[text];
-        if (!entry) { missing.exercise.add(text); continue; }
-        for (const d of entry.drills) if (!out.includes(d)) out.push(d);
-      }
-      return out;
-    },
-    tags: (row) => parseComment(row).tags,
+    drills: (row) => drillsOf(maps, row.comment, report),
+    tags: (row) => tagsOf(maps, row.comment, report),
     gymSlug(row) {
-      const entry = typeof row.gym_id === "string" && row.gym_id ? gyms[row.source]?.[row.gym_id] : undefined;
-      if (!entry) {
+      const slug = gymSlugById(maps, row.source, row.gym_id);
+      if (!slug) {
         const where = row.source === "8a.nu" ? "8a.json > crag_slugs" : "toplogger.json > gyms";
         throw new Stop(`Import stopped, nothing written. No gym slug for ${row.source}, gym id ${row.gym_id || "none"} (gym "${row.gym}"), row ${row.source_id} of ${row.date}. Add the gym id to the mapping (mapping/${where}).`);
       }
-      return entry.slug;
+      return slug;
     },
-    wallChip(row) {
-      if (row.source !== "8a.nu") return null;
-      const id = row.extra?.wall_id;
-      const entry = m8.walls[String(id)];
-      if (!entry) { missing.wall.add(`${id} (${row.wall})`); return null; }
-      return entry.chip;
-    },
-    colourChips(row) {
-      const table = colours[row.source];
-      if (row.colour && row.colour2) {
-        const both = table[`${row.colour}+${row.colour2}`];
-        if (both) return [both.chip, null];
-      }
-      return [chip(table, row.source, row.colour), chip(table, row.source, row.colour2)];
-    },
+    wallChip: (row) => (row.source !== "8a.nu" ? null : wallChipOf(maps, row.extra?.wall_id, row.wall, report)),
+    colourChips: (row) => colourChipsOf(maps, row.source, row.colour, row.colour2, report),
   };
 }
 

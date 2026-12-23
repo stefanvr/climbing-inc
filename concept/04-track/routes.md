@@ -42,6 +42,10 @@ never sits in the session record.
   works, and a failed read of the session leaves the routes working. A late read
   never lands in another date and never writes the alert for another date.
 
+## Import
+
+Above the form stands the button "Import": the paste box of the day import. `../05-import.md`, Day import, owns every rule of it.
+
 ## Form
 
 The form has the legend "Add route", and these fields in this order: Kind, Name

@@ -63,12 +63,8 @@ const ascent = (d, id) => d.ascents.find((a) => a.ascentId === id);
 const base = run();
 if (base.r.status !== 0) throw new Error(`the script fails on the fixture: exit ${base.r.status}: ${base.r.stderr}${base.r.stdout}`);
 
-await test("I1", "the script writes routes-history.json to the output folder and nothing else; the app has no import screen", () => {
+await test("I1", "the script writes routes-history.json to the output folder and nothing else", () => {
   eq(readdirSync(base.out), [HISTORY], "files");
-  const src = readdirSync(join(app, "src"), { recursive: true }).map(String);
-  if (src.some((f) => /import/i.test(f))) throw new Error("the app source has an import module");
-  const main = readFileSync(join(app, "src/main.ts"), "utf8");
-  if (/import[-_ ]?(view|screen)/i.test(main)) throw new Error("main.ts wires an import screen");
 });
 await test("I2", "a second run on the same input writes the same bytes", () => {
   const again = run(() => {});

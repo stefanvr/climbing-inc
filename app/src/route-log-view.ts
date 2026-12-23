@@ -2,6 +2,8 @@
 // the gym list, the unsaved input and the alert of the Session view come in as arguments. The part shows a date, takes the gym of
 // the session form (`setGym`), and keeps its input by date. It never touches the session record.
 import { fullDayLabel, isLaterDate } from "./plan-logic";
+import type { ImportMaps } from "./route-import";
+import { renderImport, type ImportPart } from "./route-import-view";
 import type { Gym } from "./gym";
 import {
   COLOURS, LETTERS, MORE_COLOURS, NO_GYM, NUMBERS, READ_FAILED, RESULTS, ROPES, applyChanges, changesOf, describeRouteError, emptyRouteForm,
@@ -24,6 +26,8 @@ export interface RoutesOptions {
   drafts: Map<string, RouteDraft>; // the unsaved input by date: it lives as long as the app
   alert: (text: string, date: string | null) => void; // the alert at the top of Session
   readFailed: (failed: boolean) => void; // a failed read of the routes of the shown date shows in the alert at the top too
+  importMaps?: ImportMaps; // the mapping files of the day import; without them the part shows no "Import" button
+  goTo?: (date: string) => void; // "Go to <date>" of the day import: Session shows that date
 }
 export interface RoutesPart {
   node: El;
@@ -84,6 +88,10 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
   // The walls of a gym route list, by gym slug; null when the read failed. One read for each gym while the view lives.
   const walls = new Map<string, string[] | null>();
   const wallLoads = new Map<string, Promise<void>>();
+  // The day import (concept/05-import.md, Day import): its state stays while the date changes.
+  const imp: ImportPart | null = o.importMaps && o.goTo
+    ? renderImport({ store: o.store, maps: o.importMaps, date: () => date, stored: () => rows, goTo: o.goTo, reload: () => part.show(date) })
+    : null;
   const gymName = (slug: string) => o.gyms.find((g) => g.slug === slug)?.name ?? slug;
 
   const loadWalls = (slug: string): Promise<void> => {
@@ -113,7 +121,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     if (ui) { ui.setGym(gym); return; }
     const b = buildRoutes(date, shown, gym);
     ui = b.ui;
-    paintNode("ready", [heading, b.list, b.form]);
+    paintNode("ready", [heading, b.list, ...(imp ? [imp.node] : []), b.form]);
   }
 
   // The list and the form of one date. `forDate` and `mine` tell which date showed when the form was built.
@@ -390,7 +398,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     });
   });
 
-  return {
+  const part: RoutesPart = {
     node,
     show(d) {
       date = d;
@@ -401,6 +409,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
       o.store.read(d).then((items) => {
         if (mine !== shown) return;
         rows = readRoutes(items);
+        imp?.sync();
         phase = "ready"; render();
       }, (e) => {
         if (mine !== shown) return;
@@ -410,4 +419,5 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     },
     setGym(g) { if (g === gym) return; gym = g; if (phase !== "none") render(); },
   };
+  return part;
 }
