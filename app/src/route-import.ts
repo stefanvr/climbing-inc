@@ -51,6 +51,13 @@ export function drillChipOf(maps: ImportMaps, comment: string | null | undefined
   const m = /^(warm-?up|ex)\s*:/i.exec(parseComment(maps, comment).text);
   return m ? (m[1].toLowerCase() === "ex" ? "ex" : "warmup") : null;
 }
+// The note of a route: the comment with its tags stripped, when that text is no drill comment (Warmup:, Warm-up: or Ex:). Null when the text
+// is empty. Import and the route list use this one rule. The tag strip needs no mapping: every `code:number` leaves the text, known or not.
+const DRILL_COMMENT = /^(?:warm-?up|ex)\s*:/i;
+export function noteOf(comment: string | null | undefined): string | null {
+  const text = parseComment({ commentTags: {} } as unknown as ImportMaps, comment).text;
+  return text === "" || DRILL_COMMENT.test(text) ? null : text;
+}
 export const tagsOf = (maps: ImportMaps, comment: string | null | undefined, report?: Report) => parseComment(maps, comment, report).tags;
 
 // The slug of a gym by the gym id of the day data: the crag slug of 8a.nu or the gym id of TopLogger (the seed uses the same tables). Null when
@@ -119,6 +126,7 @@ export interface ImportRow {
   result: string | null; // the result that the row starts with (null: the climber picks one)
   needsResult: boolean; // the day data gives no result: four result buttons
   tag: string | null; // "warm-up: <text>" or "exercise: <text>"
+  note: string | null; // "note: <text>": the comment of a route that is no drill comment
   noDrillLink: boolean;
   saved: boolean; // the routes of the date already hold this id
   problem: string | null; // the row is not imported
@@ -184,7 +192,7 @@ export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): Im
     else if (!GRADE.test(rawGrade)) problem = notAppGrade(rawGrade);
     else if ((record.name ?? "").length > 200 || (record.wall ?? "").length > 200 || (record.comment ?? "").length > 1000) problem = TOO_LONG;
     return {
-      id, source: day.source, kind, record, ropeChoice: tl && kind === "route", rope, result, needsResult, tag: tagged?.tag ?? null, noDrillLink: tagged?.hasText === true && drills.length === 0,
+      id, source: day.source, kind, record, ropeChoice: tl && kind === "route", rope, result, needsResult, tag: tagged?.tag ?? null, note: noteOf(comment) === null ? null : `note: ${noteOf(comment)}`, noDrillLink: tagged?.hasText === true && drills.length === 0,
       saved: byId.has(id), problem,
     };
   });

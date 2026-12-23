@@ -112,15 +112,15 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   when it has text. The notes show in the order of `created`. `PROVISIONAL: the title "Training note"; the order rule (an
   automatic note has no number in its id and comes after the manual notes of the same created); the mark "Automatic"
   and its place.`
-- A route line of the automatic note (layout A) has these lines, from the route record (`drills`, `comment`) and the
+- A route line of the automatic note (layout A) has these three lines, from the route record (`drills`, `comment`) and the
   training catalog:
   1. The result dot, the grade and the rope as in Session, and the approach of the route (Warmup or Ex) as a mark at the
      right end of the same line. A route with no approach has no mark.
   2. The name, wall and colour of the route, as in Session.
   3. The skill chips of the route's drills, then its drill chips, in catalog order. A skill chip has a solid outline, as a
      tag; a drill chip has a dashed outline. A route with no drill has no line 3.
-  4. The raw comment of the route, as typed (line breaks kept). A route without a comment has no line 4. `locked` (2026-12-23),
-     `PROVISIONAL: the look of the lines.`
+  The line shows no raw comment, no note text and no CL or FFL chip; those stay on the route and on the Session route
+  line. `locked` (2026-12-23), `PROVISIONAL: no note text and no CL or FFL chip on the training note route line.`
 - A route whose approach is Warmup or Ex but whose drills the mapping does not know shows the mark and no chips.
 - Only a route that the date did not hold before the save adds to the note. A re-import of a route that the
   date holds adds nothing, so after the climber deletes the automatic note, a re-import of the same routes
@@ -136,8 +136,10 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
 
 ### Rebuild notes
 
-- Training shows the button "Rebuild notes" for the date that shows, with a status line next to it, after the cards and
-  before the form. A later date shows neither. `PROVISIONAL: the place and the look of the button, and the status line.`
+- Training shows the icon button "Rebuild notes" at the right end of the row of the heading "Training notes", for the date that
+  shows. A later date shows none. The icon is ↻; the accessible name and the title are "Rebuild notes". The status line shows
+  under the heading row, and shows nothing while it has no text. The button is at least 44 px high and wide, and the heading
+  keeps its room at 375 px. `locked` (2026-12-23), `PROVISIONAL: the icon ↻; the status line under the heading row.`
 - A press reads the routes and the notes of the date from the server and parses every route again from its raw
   `comment`, with the current mapping and the current catalog, as the import does (`05-import.md`, Day import). The
   automatic note of the date then lists every route of the date, in the order of the route list, with the tags and chips of

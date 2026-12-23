@@ -165,6 +165,10 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
 - A row of a warm-up or exercise comment (the app reads the prefix `Warmup:`, `Warm-up:` or `Ex:` of the comment) shows the tag
   "warm-up: <text>" or "exercise: <text>" on the preview row. The saved route
   line does not show it. `locked`
+- The note of a route is its comment with the tags stripped, when that text is no drill comment (it does not start with `Warmup:`,
+  `Warm-up:` or `Ex:`) and is not empty. A row with a note shows "note: <text>" in the hint line of the preview row, after the
+  tag, joined with " · " to the other hints. The saved route line shows the note as a middle column (`04-track/routes.md`). The import
+  and the list share one rule. `locked`, `PROVISIONAL: a comment typed in the route form counts as a note, as an imported one.`
 - A record has the 23 keys of the route record (`04-track/routes.md`, Route record). `extra` is `{project, zlaggable_id: null}`. There
   is no single-try mark. `locked`
 - A re-import writes the same ids. A row of a route that the date already holds says "saved" and starts from the rope and the result

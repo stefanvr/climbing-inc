@@ -103,12 +103,17 @@ export const withRow = (rows: RouteRow[], row: RouteRow): RouteRow[] => [...rows
 export interface RouteRow {
   id: string; kind: string; grade: string | null; num: string | null; letter: string | null; rope: string | null; result: string | null;
   repeat: boolean; tries: number; name: string; wall: string; colour: string | null; comment: string; gym: string | null; gym_slug: string | null; bad: string[];
+  cl: number | null; ffl: number | null; // the tags lead_confidence (CL) and fall_fear (FFL): a whole number 1 to 5, else null (R26)
 }
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const absent = (v: unknown) => v === null || v === undefined;
 
 // R19: a stored route may hold what the app never writes. The row shows what it can read; the console shows one error for the
 // route. A value that is no object is no route.
+const score = (tags: unknown, key: string): number | null => {
+  const v = isObject(tags) ? tags[key] : null;
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 5 ? v : null;
+};
 export function readRoute(id: string, raw: unknown): RouteRow | null {
   if (!isObject(raw)) { console.error(`Routes: the stored route ${id} is no route.`); return null; }
   const bad: string[] = [];
@@ -129,7 +134,7 @@ export function readRoute(id: string, raw: unknown): RouteRow | null {
     name: str("name", raw.name), wall: str("wall", raw.wall_chip ?? raw.wall), comment: str("comment", raw.comment),
     colour: pick<string | null>("colour_chip", raw.colour_chip, (x) => typeof x === "string", null),
     gym: pick<string | null>("gym", raw.gym, (x) => typeof x === "string", null), gym_slug: pick<string | null>("gym_slug", raw.gym_slug, (x) => typeof x === "string", null),
-    bad,
+    bad, cl: score(raw.tags, "lead_confidence"), ffl: score(raw.tags, "fall_fear"),
   };
   if (row.kind === "boulder") row.rope = null;
   if (bad.length) console.error(`Routes: the stored route ${id} holds data that the app does not read (${bad.join(", ")}).`);

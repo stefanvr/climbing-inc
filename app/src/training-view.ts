@@ -89,7 +89,7 @@ export function renderNotes(o: NotesOptions): El[] {
   }
 
   // The cards and the form of one date. `forDate` and `mine` tell which date showed when they were built.
-  function buildNotes(forDate: string, mine: number): El[] {
+  function buildNotes(forDate: string, mine: number, heading: El): El[] {
     const busyNow = () => busyDates.has(forDate);
     const list = el("div", { id: "n-list" });
     const empty = el("p", { id: "n-empty", class: "empty" }, ["No training notes on this date."]);
@@ -106,14 +106,13 @@ export function renderNotes(o: NotesOptions): El[] {
         .map((r) => el("li", { class: "routeli", "data-id": r.id }, [el("span", { class: "routetext" }, auto ? autoSpans(r) : routeSpans(r))]));
       return lines.length ? el("ul", { class: "recent nroutes" }, lines) : null;
     };
-    // N26: a route line of the automatic note: the line of Session, the approach at the right end of line 1, the skill chips and the drill chips, the raw comment.
+    // N26: a route line of the automatic note: the line of Session, the approach at the right end of line 1, the skill chips and the drill chips; no raw comment (N25).
     const autoSpans = (r: RouteRow): El[] => {
       const spans = routeSpans(r);
       const approach = o.maps ? drillChipOf(o.maps, r.comment) : null;
       if (approach) spans[0].append(el("span", { class: "mark nchip appr" }, [CHIP_TEXT[approach]]));
       const c = routeChips(routeDrills.get(r.id) ?? [], o.catalog.skills.map((s) => ({ id: s.id, drills: s.drills ?? [] })), order);
       if (c.skills.length || c.drills.length) spans.push(el("span", { class: "rchips" }, [...c.skills.map((t) => el("span", { class: "ntag" }, [titleOf(t)])), ...c.drills.map((t) => el("span", { class: "ntag drill" }, [titleOf(t)]))]));
-      if (r.comment) spans.push(el("span", { class: "rcomment" }, [r.comment])); // N25
       return spans;
     };
     // An automatic note shows the mark only: its chips are on the route lines (N21). A manual note shows its tags and approaches.
@@ -292,15 +291,16 @@ export function renderNotes(o: NotesOptions): El[] {
       addUnsaved,
     ]);
     syncBusy();
-    return [list, empty, ...rebuildPart(forDate, mine, busyNow, syncBusy), form];
+    const rebuild = rebuildPart(forDate, mine, busyNow, syncBusy);
+    return [rebuild ? el("div", { class: "nhead" }, [heading, rebuild.btn]) : heading, ...(rebuild ? [rebuild.status] : []), list, empty, form];
   }
 
-  // N24: the button "Rebuild notes" and its status line. PROVISIONAL: the place, the look and the wording.
+  // N24: the icon button "Rebuild notes" (in the row of the heading) and its status line (under that row). PROVISIONAL: the glyph and the wording.
   let rebuilt = ""; // the status line that the next paint of the date shows
-  function rebuildPart(forDate: string, mine: number, busyNow: () => boolean, syncBusy: () => void): El[] {
+  function rebuildPart(forDate: string, mine: number, busyNow: () => boolean, syncBusy: () => void): { btn: El; status: El } | null {
     const maps = o.maps;
-    if (!maps) return [];
-    const btn = el("button", { type: "button", id: "n-rebuild", class: "ghost nrebuild" }, ["Rebuild notes"]);
+    if (!maps) return null;
+    const btn = el("button", { type: "button", id: "n-rebuild", class: "ghost nrebuild", "aria-label": "Rebuild notes", title: "Rebuild notes" }, ["\u21bb"]);
     const status = el("p", { id: "n-rebuild-status", role: "status" }, [rebuilt]);
     rebuilt = "";
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; if (bad) status.scrollIntoView?.({ block: "nearest" }); };
@@ -331,7 +331,7 @@ export function renderNotes(o: NotesOptions): El[] {
         }
       })();
     });
-    return [el("div", { class: "actions nrebuildrow" }, [btn, status])];
+    return { btn, status };
   }
 
   function show(d: string): void {
@@ -352,7 +352,7 @@ export function renderNotes(o: NotesOptions): El[] {
       routeRows = readRoutes(rr);
       routeDrills = new Map(rr.map((x) => [x.id, Array.isArray((x.data as { drills?: unknown } | null)?.drills) ? ((x.data as { drills: unknown[] }).drills).filter((d): d is string => typeof d === "string") : []]));
       rows = readNotes(nr);
-      paint("ready", [heading, ...buildNotes(d, mine)]);
+      paint("ready", buildNotes(d, mine, heading));
     }, (e) => {
       if (mine !== shown) return;
       console.error("Reading the training notes failed:", e);

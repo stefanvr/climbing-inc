@@ -153,6 +153,7 @@ export function renderImport(o: ImportOptions): ImportPart {
     if (r.needsResult && canTick(r)) li.append(group("Result", RESULT_CHOICES, (v) => p.result === v, (v) => { p.result = p.result === v ? null : v; }, "results"));
     const notes: string[] = [];
     if (r.tag) notes.push(r.tag);
+    if (r.note) notes.push(r.note);
     if (r.noDrillLink) notes.push("no drill link");
     if (r.saved) notes.push("saved");
     if (notes.length) li.append(el("p", { class: "hint rimsg" }, [notes.join(" · ")]));

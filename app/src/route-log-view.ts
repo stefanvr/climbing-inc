@@ -2,7 +2,7 @@
 // the gym list, the unsaved input and the alert of the Session view come in as arguments. The part shows a date, takes the gym of
 // the session form (`setGym`), and keeps its input by date. It never touches the session record.
 import { fullDayLabel, isLaterDate } from "./plan-logic";
-import type { ImportMaps } from "./route-import";
+import { noteOf, type ImportMaps } from "./route-import";
 import { renderImport, type ImportPart } from "./route-import-view";
 import type { AutoTarget } from "./training-notes";
 import type { Gym } from "./gym";
@@ -65,14 +65,24 @@ export function routeSpans(r: RouteRow): El[] {
   return text;
 }
 
-// One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete".
+// One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete". A note (I71) and the scores CL and FFL (R26) show
+// as a muted middle column between them: the chips above the note text.
 function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
   const li = el("li", { class: "routeli", "data-id": r.id });
   const body = el("button", { type: "button", class: "routetext rsel" }, routeSpans(r));
   body.addEventListener("click", select);
   const del = el("button", { type: "button", class: "ghost rdel" }, ["Delete"]);
   del.addEventListener("click", remove);
-  li.append(body, del);
+  const note = noteOf(r.comment);
+  const chips: El[] = [];
+  if (r.cl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `confidence lead ${r.cl}` }, [`CL ${r.cl}`]));
+  if (r.ffl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `fall fear lead ${r.ffl}` }, [`FFL ${r.ffl}`]));
+  if (note || chips.length) {
+    const kids: El[] = [];
+    if (chips.length) kids.push(el("span", { class: "rscores" }, chips));
+    if (note) kids.push(el("span", { class: "rtxt" }, [note]));
+    li.append(body, el("span", { class: "rnote", ...(note ? { title: note } : {}) }, kids), del);
+  } else li.append(body, del);
   return li;
 }
 

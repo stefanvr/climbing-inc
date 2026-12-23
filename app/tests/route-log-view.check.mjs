@@ -1,4 +1,4 @@
-// Drives R1 to R5, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
+// Drives R1 to R5, R25, R26, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set ROUTE_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -145,6 +145,52 @@ const press = async (p, g, ...names) => { for (const n of names) await chip(p, g
 const fillGrade = async (p) => { await press(p, "Grade number", "6"); await press(p, "Grade letter", "a+"); };
 const add = async (p) => { await btn(p).click(); };
 
+await check("R25", "a route with a note shows it as a muted middle column between the line and Delete, two lines at most with the full text as title; a drill comment, tags only and no comment show none", async () => {
+  const long = "Slippery start, the crimp on the left is wet in the morning and the last move is a long reach for the sloper";
+  const { p, context } = await view({ routes: [route(NOW, 1, { comment: long }), route(NOW, 2, { comment: "Ex: fast" }), route(NOW, 3), route(NOW, 4, { comment: "CL:3" }), route(NOW, 5, { comment: "CL:2 short note" })] });
+  await ready(p); await rready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  eq(await p.locator("#r-list .rnote").allInnerTexts(), [long, "short note"], "the notes");
+  for (const n of [2, 3, 4]) eq(await li(n).locator(".rnote").count(), 0, `no note on ${n}`);
+  eq(await li(1).locator(".rnote").getAttribute("title"), long, "the full text is the title");
+  const box = (sel) => li(1).locator(sel).evaluate((e) => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; });
+  const [sel, note, del] = [await box(".rsel"), await box(".rnote"), await box(".rdel")];
+  eq([sel[1] <= note[0] + 0.5, note[1] <= del[0] + 0.5], [true, true], "left, middle, right");
+  eq(await li(1).locator(".rnote").evaluate((e) => { const cs = getComputedStyle(e); return Math.round((e.getBoundingClientRect().height) / parseFloat(cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : cs.lineHeight)) <= 2; }), true, "two lines at most");
+  eq(await li(1).locator(".rnote").evaluate((e) => getComputedStyle(e).color !== getComputedStyle(document.body).color), true, "muted");
+  eq(await overflow(p) <= 0, true, "no horizontal scroll");
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#r-list").screenshot({ path: join(SHOTS, "route-log-view-note-375.png") }); }
+  await context.close();
+});
+await check("R26", "the scores CL and FFL show as two chips above the note in the middle column; a score without note shows the chips only; a bad value shows no chip; no score keeps the layout", async () => {
+  const { p, context } = await view({ routes: [
+    route(NOW, 1, { comment: "Slippery start", tags: { lead_confidence: 3, fall_fear: 2 } }),
+    route(NOW, 2, { tags: { lead_confidence: 4, fall_fear: 1 } }),
+    route(NOW, 3, { tags: { lead_confidence: 6, fall_fear: 2.5 } }),
+    route(NOW, 4, { tags: { lead_confidence: "3" } }),
+    route(NOW, 5),
+  ] });
+  await ready(p); await rready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  const chips = (n) => li(n).locator(".rnote .mark");
+  eq(await chips(1).allInnerTexts(), ["CL 3", "FFL 2"], "chips of 1");
+  eq([await li(1).getByRole("img", { name: "confidence lead 3" }).count(), await li(1).getByRole("img", { name: "fall fear lead 2" }).count()], [1, 1], "names");
+  eq(await li(1).locator(".rnote").innerText(), "CL 3\nFFL 2\nSlippery start", "chips above the note");
+  eq(await chips(2).allInnerTexts(), ["CL 4", "FFL 1"], "chips only");
+  eq(await li(2).locator(".rnote").innerText(), "CL 4\nFFL 1", "no note text");
+  for (const n of [3, 4, 5]) eq([await chips(n).count(), await li(n).locator(".rnote").count()], [0, 0], `no chip on ${n}`);
+  const w = (n) => li(n).locator(".rsel").evaluate((e) => e.getBoundingClientRect().width);
+  eq((await w(1)) > 120, true, "route text keeps its width");
+  eq(await overflow(p) <= 0, true, "no horizontal scroll");
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#r-list").screenshot({ path: join(SHOTS, "route-log-view-clffl-375.png") }); }
+  await context.close();
+  if (SHOTS) { // the dark screenshot of the same lines
+    const d = await view({ routes: [route(NOW, 1, { comment: "Slippery start", tags: { lead_confidence: 3, fall_fear: 2 } }), route(NOW, 2, { tags: { lead_confidence: 4, fall_fear: 1 } })], opts: { colorScheme: "dark" } });
+    await ready(d.p); await rready(d.p);
+    await d.p.locator("#r-list").screenshot({ path: join(SHOTS, "route-log-view-clffl-375-dark.png") });
+    await d.context.close();
+  }
+});
 await check("R24", "the heading and the list always show; the Add route form is no fold: its fields show at once (the tab Add of I68 shows or hides the whole form); a route line shows the route in the form; Cancel leaves it", async () => {
   const { p, context } = await view({ auto: false, routes: [route(NOW, 1)] });
   await ready(p);

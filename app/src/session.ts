@@ -158,9 +158,12 @@ export function gymGroups(gyms: Gym[], visited: string[]): { visited: Gym[]; mor
 // empty. An empty field is left out. The view shows the text and decides nothing. The labels, the order and the separator are decided by the user.
 // S22: only an earlier date starts closed; the current date and a later date start open (a later date shows no form, S12).
 export const sectionStartsOpen = (date: string, now: string): boolean => date >= now;
-export const summaryKind = (date: string, now: string): "today" | "past" => (date < now ? "past" : "today");
+// An earlier date without a stored session has the kind "none": its summary does not follow the defaults of the plan.
+export type SummaryKind = "today" | "past" | "none";
+export const summaryKind = (date: string, now: string, stored: boolean): SummaryKind => (date < now ? (stored ? "past" : "none") : "today");
 export interface SummaryNames { location(id: string): string | null; gym(slug: string): string | null }
-export function sessionSummary(form: SessionForm, kind: "today" | "past", names: SummaryNames): string {
+export function sessionSummary(form: SessionForm, kind: SummaryKind, names: SummaryNames): string {
+  if (kind === "none") return "(no session logged)";
   const parts: string[] = [];
   if (kind === "past") {
     const place = (form.location !== null ? names.location(form.location) : null) ?? (form.gym !== null ? names.gym(form.gym) ?? form.gym : null);

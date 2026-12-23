@@ -609,7 +609,7 @@ const MAPS = {
   commentTags: { CL: { field: "lead_confidence", min: 1, max: 5 } },
 };
 const rdb = (p) => p.evaluate(() => structuredClone(window.__rdb));
-await check("N24", "Rebuild notes sits after the cards and before the form; a press re-parses the routes, rebuilds the one automatic note with every route, keeps its text, brings back a deleted one, patches the routes, says Rebuilt.; a failure says so and leaves the cards; a later date has none", async () => {
+await check("N24", "Rebuild notes is an icon button right of the heading Training notes, in its row; a press re-parses the routes, rebuilds the one automatic note with every route, keeps its text, brings back a deleted one, patches the routes, says Rebuilt.; a failure says so and leaves the cards; a later date has none", async () => {
   const r1 = route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nCL:3", drills: [] });
   const r2 = route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", comment: "Ex: drill d", drills: ["TEST-104"] });
   const r3 = route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu", comment: null });
@@ -618,9 +618,10 @@ await check("N24", "Rebuild notes sits after the cards and before the form; a pr
   const { p, context } = await view({ maps: MAPS, notes: [auto, old, note(NOW, 1, { text: "Manual", created: `${NOW}T09:00:00.000Z` })], routes: [r1, r2, r3] });
   await ready(p);
   const btn = p.getByRole("button", { name: "Rebuild notes", exact: true });
-  eq(await p.evaluate(() => { const b = [...document.querySelectorAll("#app button")].find((x) => x.textContent === "Rebuild notes"); return [b.compareDocumentPosition(document.getElementById("n-list")) & 2 ? "after" : "before", b.compareDocumentPosition(document.getElementById("n-form")) & 4 ? "before" : "after"]; }), ["after", "before"], "after the cards, before the form");
+  eq(await btn.evaluate((b) => [b.textContent, b.getAttribute("title"), b.getAttribute("aria-label"), b.closest(".nhead")?.firstElementChild?.tagName, b.previousElementSibling?.textContent]), ["\u21bb", "Rebuild notes", "Rebuild notes", "H2", "Training notes"], "icon, name, title, the row of the heading");
+  eq(await p.evaluate(() => { const b = document.querySelector("#n-rebuild").getBoundingClientRect(), h = document.querySelector(".nhead h2"), r = document.createRange(); r.selectNodeContents(h); const t = r.getBoundingClientRect(); return [b.left >= t.right, Math.abs((b.top + b.bottom) / 2 - (t.top + t.bottom) / 2) < 12]; }), [true, true], "right of the heading text, on its row");
   const box = await btn.boundingBox();
-  if (box.height < 44) throw new Error(`Rebuild is ${box.height} px high`);
+  if (box.height < 44 || box.width < 44) throw new Error(`Rebuild is ${box.width} x ${box.height} px`);
   await shot(p, "auto-notes-375-rebuild.png");
   await p.evaluate(() => { window.__nfail.merge = "unavailable"; });
   await btn.click();
@@ -650,7 +651,7 @@ await check("N24", "Rebuild notes sits after the cards and before the form; a pr
   eq(await later.p.getByRole("button", { name: "Rebuild notes" }).count(), 0, "a later date has none");
   await later.context.close();
 });
-await check("N25", "the card of the automatic note shows the raw comment under each linked route, line breaks kept; a manual note card shows none", async () => {
+await check("N25", "the route lines of the automatic note show no raw comment, no note text and no CL or FFL chip; a manual note card shows none", async () => {
   const r1 = route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nCL:3" }), r2 = route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu" });
   const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", routes: [r1.id, r2.id], chips: ["warmup"] });
   const manual = note(NOW, 1, { routes: [r1.id], created: `${NOW}T11:00:00.000Z` });
@@ -658,7 +659,7 @@ await check("N25", "the card of the automatic note shows the raw comment under e
   await ready(p);
   const lines = cardOf(p, auto.id).locator(".nroutes li");
   eq(await lines.count(), 2, "two route lines");
-  eq(await lines.nth(0).locator(".rcomment").innerText(), "Warmup: drill a\nCL:3", "the raw comment");
+  eq([await lines.nth(0).locator(".rcomment, .rnote, .rscores").count(), await lines.nth(0).innerText().then((t) => /CL|FFL|drill a/.test(t))], [0, false], "no raw comment, no chip");
   eq(await lines.nth(1).locator(".rcomment").count(), 0, "no comment, no line");
   eq(await cardOf(p, manual.id).locator(".rcomment").count(), 0, "a manual card shows none");
   await context.close();
@@ -675,7 +676,7 @@ const lineCard = async (opts = {}) => {
   await ready(v.p);
   return { ...v, auto, rs };
 };
-await check("N26", "a route line of the automatic note: the approach mark right-aligned on line 1, name and wall on line 2, the skill chips (solid) and the drill chips (dashed) on line 3, then the raw comment; no approach, no mark; no drill, no line 3", async () => {
+await check("N26", "a route line of the automatic note: the approach mark right-aligned on line 1, name and wall on line 2, the skill chips (solid) and the drill chips (dashed) on line 3, no line 4; no approach, no mark; no drill, no line 3", async () => {
   const { p, context, auto } = await lineCard();
   const li = (n) => cardOf(p, auto.id).locator(`.nroutes li[data-id="${NOW}-8a${n}"]`);
   eq(await li(1).locator(".rl1 .rtitle").innerText(), "6a+ top-rope", "line 1");
@@ -686,8 +687,8 @@ await check("N26", "a route line of the automatic note: the approach mark right-
   eq([await li(1).locator(".rchips .ntag:not(.drill)").allInnerTexts(), await li(1).locator(".rchips .ntag.drill").allInnerTexts()], [["Skill A"], ["Drill A"]], "line 3 of route 1");
   eq([await li(2).locator(".rchips .ntag:not(.drill)").allInnerTexts(), await li(2).locator(".rchips .ntag.drill").allInnerTexts()], [["Skill A", "Skill C"], ["Drill A", "Drill D"]], "line 3 of route 2: skills, then drills, in catalog order");
   eq([await li(3).locator(".rchips").count(), await li(4).locator(".rchips").count()], [0, 0], "no drill, no line 3");
-  eq(await li(2).locator(".rcomment").innerText(), "Ex: drill a, drill d\nCL:4 FFL:2", "the raw comment");
-  eq(await li(1).evaluate((e) => [...e.querySelector(".routetext").children].map((c) => c.className.split(" ")[0])), ["rl1", "rl2", "rchips", "rcomment"], "the order of the lines");
+  eq(await li(2).locator(".rcomment").count(), 0, "no raw comment");
+  eq(await li(1).evaluate((e) => [...e.querySelector(".routetext").children].map((c) => c.className.split(" ")[0])), ["rl1", "rl2", "rchips"], "the order of the lines");
   eq([await li(1).locator(".rchips .ntag:not(.drill)").evaluate((e) => getComputedStyle(e).borderTopStyle), await li(1).locator(".rchips .ntag.drill").evaluate((e) => getComputedStyle(e).borderTopStyle)], ["solid", "dashed"], "skill solid, drill dashed");
   const right = await li(1).evaluate((e) => { const m = e.querySelector(".appr").getBoundingClientRect(), r = e.querySelector(".rl1").getBoundingClientRect(); return r.right - m.right; });
   if (right > 2) throw new Error(`the mark is ${right} px from the right end`);

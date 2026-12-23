@@ -79,6 +79,15 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
 - On an earlier date, a closed section shows every field that is not empty:
   location (or gym), focus, intensity, additions, feel, lead confidence, each
   symptom that is not none, and the note.
+- On an earlier date without a stored session, a closed section shows the text
+  "(no session logged)" and not the defaults of the plan. A stored session shows
+  its fields as above, also a stored session with no field to show: it shows no
+  text. `PROVISIONAL: a stored session with no fields shows no text.` The text
+  stays until a good Save stores the session; the summary then shows the fields
+  and "Saved.", never "(no session logged)" with "Saved.". `locked`
+  `PROVISIONAL: unsaved input on such a date keeps "(no session logged)" until a
+  good Save; while the session of an earlier date loads, the summary shows no
+  text.`
 - A summary leaves out an empty field. An open section shows no summary. The
   domain module decides the summary text; the view shows it. After a good
   Save the closed summary line ends with "Saved." (Save). `locked`

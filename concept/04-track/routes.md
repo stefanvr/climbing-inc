@@ -28,9 +28,19 @@ never sits in the session record.
 - A line shows a dot for the result (and a filled dot for lead), the grade and the
   rope ("6a+ top-rope", "5c boulder", "6b lead"), a repeat sign for a repeat, and
   a second line with the name, the wall and the hold colour, joined with " · ".
-  Tries and the comment do not show. A route without a result has the dot "no
+  Tries do not show. The comment shows only as a note (below). A route without a result has the dot "no
   result". A line has two buttons: the text of the line, which loads the route into
   the form, and "Delete".
+- The note of a route is its comment without the tags (`05-import.md`), when that text does not start with
+  `Warmup:`, `Warm-up:` or `Ex:`. A comment typed in the form counts as an imported one. A line with a note shows it as a
+  middle column between the text of the line (left) and "Delete" (right); a line without a note keeps its layout. The note is
+  muted, wraps to at most two lines with an ellipsis, and its full text is its title. A drill comment shows nothing on the
+  line. Only the list of Session › Routes has the column. `PROVISIONAL: the two-line limit; a comment typed in the form counts as a note.`
+- The scores CL (confidence lead) and FFL (fall fear lead) are the tags `lead_confidence` and `fall_fear` of the stored route
+  (`05-import.md`). A score shows as a small chip in the middle column, above the note text: "CL 3", then "FFL 2", with the
+  accessible names "confidence lead 3" and "fall fear lead 2". A tag that is no whole number from 1 to 5 shows no chip. A line with a
+  score and no note shows the column with the chips only; a line with neither keeps its layout. Only the list of Session › Routes
+  shows the chips. `PROVISIONAL: the chip look is the look of the marks Warmup and Ex; the chips are above the note text.`
 - A date without a route shows "No routes on this date."
 - The list comes from the server by a query on `date`, each time a date shows.
   A read waits until the saves of that date have ended. The list changes only after

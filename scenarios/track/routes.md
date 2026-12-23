@@ -150,6 +150,16 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   the whole form). When the climber presses a route line to change it, the form
   shows the route. Add, Save and Cancel leave the form as it is. `locked`
 
+- **R25** Given routes of the date whose comments are a text, a drill comment (`Ex:`), tags only, and none. Then the line of
+  a text comment shows the note as a muted middle column between the text of the line and "Delete", at most two lines, with the full
+  text as its title; the other lines show no column and keep their layout. At 375 px the page has no horizontal scroll.
+  `locked`, `PROVISIONAL: the two-line limit; a comment typed in the form counts as a note.`
+- **R26** Given routes of the date with the tags `lead_confidence` 3 and `fall_fear` 2 and a note; with a score and no note; with
+  `lead_confidence` 6 or 2.5 (no chip); with no score. Then the first line shows the chips "CL 3" and "FFL 2", in that order, above the
+  note text in the middle column; the second line shows the chips only; the third shows no chip for the bad value; the last keeps its
+  layout. The chips have the accessible names "confidence lead 3" and "fall fear lead 2". At 375 px the page has no horizontal scroll
+  and the text of the line keeps its width. `locked`, `PROVISIONAL: the chip look is the look of the marks; the chips are above the note text.`
+
 ## Layout
 
 - **R22** At 375, 360 and 320 px, in light and in dark, the page has no horizontal
