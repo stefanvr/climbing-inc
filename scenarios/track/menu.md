@@ -86,15 +86,39 @@
   grade, gym). When the filters match nothing, the list says "No gym routes
   match the filters."
 - **G12** Given a closed row. Then it shows the colour swatch, the card label,
-  the name, the grade and the wall, and no other detail. The swatch has a text
+  the name, the wall, and the columns Grade, Logs and Best, and no other
+  detail. A header row above the rows names the columns. The swatch has a text
   alternative that names the colour. The row is a native `details` element.
 - **G13** Given an open row. Then it shows the set date, the end date, the
   height, the sector and the second colour (with its swatch and name). A value
   that is `null` shows no line. The row has no link, and no setter.
-- **G14** Given a gym route that the data holds. Then the view shows no climbing
-  result: no "Not sent", no best result and no number of logs.
+- **G14** Given a gym route and the logs of the climber. Then a log belongs to
+  the gym route only when its `extra.zlaggable_id` is the id of the gym route;
+  a log with the same name, grade or wall but another id does not belong to
+  it. Logs shows the number of logs, attempts and logs without a result
+  included; a gym route without logs shows 0.
 - **G15** Given two stored lists. When Menu shows, then a choice "Gym" comes
   first and the list of the chosen gym shows. With one list there is no choice.
+
+- **G28** Given the logs of a rope gym route. Then Best shows one pill for
+  each rope that was climbed, top-rope first. Each pill holds the best result
+  of its rope: OS beats FL, FL beats RP, RP beats Att. A pill reads for
+  example "TR FL" or "Lead Att.". A boulder has one pill with the result label
+  alone. A gym route without a pill shows a dash. A pill has a text
+  alternative with the full words. `PROVISIONAL: the labels and the rope order
+  (concept/04-track/menu.md).`
+- **G29** Given the chip "Not sent only" in the filters. When it is pressed,
+  then each gym route with the best result OS, FL or RP on any rope is hidden;
+  a gym route with attempts only, or without logs, stays. It works with the
+  kind, the wall and the maximum grade, and a tap on the pressed chip shows
+  the gym routes again. The chip keeps the keyboard focus. At 375 px and at
+  320 px the filters do not overflow.
+- **G30** Given logs that do not load. Then the fold shows the list without the
+  columns Logs and Best and without the chip, and the message "The logs did not
+  load. Try again later."
+- **G31** Given the logs of the climber. Then the app reads them from
+  `climbers/{uid}/routes`, all dates, each time Menu shows, and writes
+  nothing. The rules stay as they are.
 
 ## Data and rules
 
