@@ -80,7 +80,8 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   location (or gym), focus, intensity, additions, feel, lead confidence, each
   symptom that is not none, and the note.
 - A summary leaves out an empty field. An open section shows no summary. The
-  domain module decides the summary text; the view shows it. `locked`
+  domain module decides the summary text; the view shows it. After a good
+  Save the closed summary line ends with "Saved." (Save). `locked`
 
 ### Defaults
 
@@ -93,7 +94,12 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
 
 ## Save
 
-- "Save" stores the session of the date and says "Saved." in a status line. A
+- "Save" stores the session of the date. After a good save the section closes
+  (the stored closed state of that date, so it stays closed when the climber steps
+  away and back), the summary line ends with "Saved." after the summary text, and
+  the keyboard focus moves to the summary line. A live region in the summary line
+  announces "Saved." once. "Saved." goes at the next open of the section or the
+  next change of the form. A failed save keeps the section open (below). A
   form with only the defaults saves. A new save replaces the session of that
   date as a whole: a value that the climber cleared stays empty.
 - The button does nothing a second time while a save runs.

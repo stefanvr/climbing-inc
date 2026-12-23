@@ -691,7 +691,7 @@ details.fold-card > summary::before { content: "\25B8"; display: inline-block; w
 details.fold-card[open] > summary::before { content: "\25BE"; }
 details.fold-card > summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
 details.fold-card > summary .fold-sum { display: block; margin: 2px 0 0 1.2em; font: 400 14px/1.4 var(--body); color: var(--muted); }
-details.fold-card > summary .fold-sum:empty, details.fold-card[open] > summary .fold-sum { display: none; }
+details.fold-card > summary .fold-sum:empty, details.fold-card > summary .fold-sum.none, details.fold-card[open] > summary .fold-sum { display: none; }
 details.fold-card > fieldset { border: 0; border-radius: 0; box-shadow: none; background: transparent; margin: 0; padding: 0 14px 14px; }
 details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; float: none; }
 /* Session › Routes (concept/04-track/routes.md): the section below the session form; a message in the line of a route. */

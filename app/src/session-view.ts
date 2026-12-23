@@ -99,9 +99,15 @@ export function renderSession(o: SessionOptions): El[] {
 
     const unsaved = el("p", { class: "hint s-unsaved", id: "s-unsaved" });
     // S23, S24: the summary line of the closed section. The domain gives the text; the form is what the climber means.
+    // S7: after a good Save the section closes and the summary line ends with "Saved." in a live region.
+    const sumText = document.createTextNode("");
+    const savedEl = el("span", { class: "fold-saved", role: "status" });
     const sumEl = el("span", { class: "fold-sum", id: "s-summary" });
+    sumEl.append(sumText, savedEl);
+    const refreshSum = () => { sumEl.classList.toggle("none", !sumText.data && !savedEl.textContent); };
     const names = { location: (id: string) => locations.find((l) => l.id === id)?.name ?? null, gym: (slug: string) => o.gyms.find((g) => g.slug === slug)?.name ?? null };
-    const summarise = () => { sumEl.textContent = sessionSummary(cur, summaryKind(forDate, o.now), names); };
+    const summarise = () => { sumText.data = sessionSummary(cur, summaryKind(forDate, o.now), names); refreshSum(); };
+    const clearSaved = () => { savedEl.textContent = ""; refreshSum(); };
     const status = el("p", { id: "s-status", role: "status" });
     const noteMsg = el("p", { class: "err", id: "s-notemsg" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; };
@@ -111,6 +117,7 @@ export function renderSession(o: SessionOptions): El[] {
       if (enabled) { if (dirty) o.drafts.set(forDate, structuredClone(cur)); else o.drafts.delete(forDate); }
       unsaved.textContent = dirty ? UNSAVED : "";
       status.textContent = "";
+      clearSaved();
       summarise();
       if (enabled) routesPart.setGym(cur.gym); // R2: the routes follow the location that the form shows, also before its Save
     };
@@ -201,7 +208,12 @@ export function renderSession(o: SessionOptions): El[] {
       saved = snapshot;
       const dirty = !sameForm(cur, saved);
       unsaved.textContent = dirty ? UNSAVED : "";
-      say("Saved.");
+      say("");
+      foldOpen.set(forDate, false);
+      card.open = false;
+      savedEl.textContent = " Saved.";
+      refreshSum();
+      (card.querySelector("summary") as HTMLElement).focus();
     };
     // S9: a press does nothing while a save runs. The button stays enabled for the keyboard: `aria-disabled` keeps the focus.
     save.addEventListener("click", () => {
@@ -251,7 +263,8 @@ export function renderSession(o: SessionOptions): El[] {
     summarise();
     const card = el("details", { class: "fold-card s-fold" }, [el("summary", {}, ["Climbing session", sumEl]), form]) as HTMLDetailsElement;
     card.open = foldOpen.get(forDate) ?? sectionStartsOpen(forDate, o.now);
-    card.addEventListener("toggle", () => { foldOpen.set(forDate, card.open); });
+    card.addEventListener("toggle", () => { foldOpen.set(forDate, card.open); if (card.open) clearSaved(); });
+    refreshSum();
     return card;
   }
 

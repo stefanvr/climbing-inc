@@ -47,8 +47,8 @@ const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = nul
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
-  // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
-  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
+  // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open each one once, as it appears.
+  if (auto) await p.evaluate(() => { const seen = new WeakSet(); const open = () => document.querySelectorAll("details.fold-card").forEach((d) => { if (!seen.has(d)) { seen.add(d); d.open = true; } }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([pl, b, g, n, d, v, dt]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     const track = window.Routes.GROUPS.find((x) => x.id === "track");
@@ -94,6 +94,10 @@ const view = async ({ plan = real, bc = basecamp, db = {}, now = NOW, date = nul
   }, [plan, bc, gyms, now, db, visited, date]);
   return { p, context };
 };
+const fold = (p) => p.locator("#app details.s-fold");
+const foldSummary = (p) => p.locator("#app details.s-fold > summary");
+const sumText = (p) => p.locator("#app details.s-fold .fold-sum").evaluate((e) => ({ text: e.textContent, shown: getComputedStyle(e).display !== "none" }));
+const isOpen = (p) => fold(p).evaluate((d) => d.open);
 const ready = (p) => p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready", null, T);
 const dateText = (p) => p.locator(".daynav .datetext").innerText();
 const calls = (p, type) => p.evaluate((t) => window.__calls.filter((c) => c.type === t).map((c) => [c.date, c.session ?? null]), type);
@@ -255,6 +259,7 @@ await check("S7", "Save stores the session of the date and says Saved.; a form w
   await save(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   eq(await stored(p).then((s) => [s.date, s.location, s.gym_slug, s.focus]), [NOW, "location-a", "nl-gym-a-city-a", "technique"], "defaults only");
+  await foldSummary(p).click(); // the save closed the section
   await chip(p, "Intensity", "easy").click();
   await chip(p, "Additions", "lead").click();
   await group(p, "Feel").getByText("4", { exact: true }).click();
@@ -298,6 +303,7 @@ await check("S9", "two fast presses on Save store one session; the button keeps 
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   eq((await stored(p)).note, "typed just before", "the note");
   eq((await calls(p, "save")).length, 1, "still one save");
+  await foldSummary(p).click(); // the save closed the section
   await save(p).click();
   await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save").length === 2, null, T);
   await context.close();
@@ -539,10 +545,6 @@ await check("S15", "a stored gym slug that the Catalog lacks shows as one extra 
   eq(await sel.locator('option[value="nl-unknown-gym"]').count(), 1, "one extra option");
   await context.close();
 });
-const fold = (p) => p.locator("#app details.s-fold");
-const foldSummary = (p) => p.locator("#app details.s-fold > summary");
-const sumText = (p) => p.locator("#app details.s-fold .fold-sum").evaluate((e) => ({ text: e.textContent, shown: getComputedStyle(e).display !== "none" }));
-const isOpen = (p) => fold(p).evaluate((d) => d.open);
 await check("S22", "the form is a collapsible section titled Climbing session: open on the current date, closed on an earlier date; a press opens and closes it; the state of a date stays; Routes stay outside", async () => {
   const { p, context } = await view({ auto: false });
   await ready(p);
@@ -562,6 +564,29 @@ await check("S22", "the form is a collapsible section titled Climbing session: o
   await p.getByRole("button", { name: "Next day" }).click();
   await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready" && document.querySelector(".daynav .datetext")?.textContent.includes("22 Dec"), null, T);
   eq(await isOpen(p), false, "the closed state of the current date stays");
+  await context.close();
+});
+await check("S7", "after a successful Save the section closes, the summary line ends with Saved., the focus moves to the summary line, and Saved. goes at the next open or the next change; the closed state stays", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  await chip(p, "Intensity", "easy").click();
+  await save(p).click();
+  await p.waitForFunction(() => document.querySelector("#app details.s-fold > summary .fold-saved")?.textContent.trim() === "Saved.", null, T);
+  eq(await isOpen(p), false, "closed after the save");
+  eq(await p.evaluate(() => document.activeElement?.tagName), "SUMMARY", "focus on the summary line");
+  const sum = await sumText(p);
+  eq([sum.shown, sum.text.includes("easy"), sum.text.trim().endsWith("Saved.")], [true, true, true], "the summary line shows the summary and Saved.");
+  eq(await p.locator("#app details.s-fold .fold-saved").getAttribute("role"), "status", "announced once, by the live region");
+  eq(await p.locator("#app #s-status").textContent(), "", "no second Saved. in the status line");
+  await foldSummary(p).click();
+  await p.waitForFunction(() => document.querySelector("#app details.s-fold > summary .fold-saved")?.textContent === "", null, T);
+  await save(p).click();
+  await p.waitForFunction(() => document.querySelector("#app details.s-fold > summary .fold-saved")?.textContent.trim() === "Saved.", null, T);
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready" && document.querySelector(".daynav .datetext")?.textContent.includes("21 Dec"), null, T);
+  await p.getByRole("button", { name: "Next day" }).click();
+  await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready" && document.querySelector(".daynav .datetext")?.textContent.includes("22 Dec"), null, T);
+  eq(await isOpen(p), false, "the closed state of the date stays after a step away");
   await context.close();
 });
 await check("S23", "the closed section of the current date shows focus, intensity, feel and lead confidence, without the empty ones; an open section shows no summary", async () => {

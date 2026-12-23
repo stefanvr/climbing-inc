@@ -60,7 +60,10 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
 ## Save and read
 
 - **S7** Given a form. When the climber presses "Save", then the session record of
-  the date holds the fields of S15 and the status line says "Saved.". A form with
+  the date holds the fields of S15, the section closes, the summary line ends with
+  "Saved." and the focus moves to the summary line. "Saved." goes at the next open
+  of the section or the next change of the form, and the closed state of the date
+  stays when the climber steps away and back. A form with
   only the defaults saves. After a reload the form shows the stored values and
   not the defaults. A note with only white space is stored as null.
 - **S8** Given a stored session. When the climber changes the form and saves, then
