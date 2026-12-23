@@ -1,4 +1,4 @@
-// I67, I70 and R25 (scenarios/import.md, Day import): the five day files of data/samples/logged are real outputs of the bookmarklets of tools/. Each one
+// I67 and I70 (scenarios/import.md, Day import): the five day files of data/samples/logged are real outputs of the bookmarklets of tools/. Each one
 // reads as day data and gives import rows with the real bundled mapping files. No browser, no emulator.
 import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -83,44 +83,26 @@ await test("I67", "the comment of every sample row is parsed by the import: its 
 const catalog = json("data/catalog/training-catalog.json");
 const ORDER = [...catalog.skills, ...catalog.drills].map((x) => x.id);
 const SKILLS = catalog.skills.map((s) => ({ id: s.id, drills: s.drills }));
+// The note of each day: the tags (skills, then drills, in catalog order) and the approaches. It lists every row of the day.
 const NOTES = {
-  "2026-12-11-toplogger.json": [],
-  "2026-12-13.json": [
-    ["FOOT-001", ["FOOT-001", "DRILL-001"], ["9182040", "9182041"], ["warmup"]],
-    ["FOOT-002", ["FOOT-002", "DRILL-004"], ["9182040", "9182041"], ["warmup"]],
-  ],
-  "2026-12-15.json": [["FOOT-001", ["FOOT-001", "DRILL-001"], ["9187924", "9187930"], ["ex"]]],
-  "2026-12-17.json": [["MOV-002", ["MOV-002", "DRILL-007"], ["9191181"], ["warmup"]], ["BODY-001", ["BODY-001", "DRILL-008"], ["9191182"], ["warmup"]]],
-  "2026-12-19.json": [["FOOT-005", ["FOOT-005", "DRILL-006"], ["9193462", "9193463"], ["ex"]], ["MOV-003", ["MOV-003", "DRILL-009"], ["9193465"], ["ex"]]],
+  "2026-12-11-toplogger.json": [[], []],
+  "2026-12-13.json": [["FOOT-001", "FOOT-002", "DRILL-001", "DRILL-004"], ["warmup"]],
+  "2026-12-15.json": [["FOOT-001", "DRILL-001"], ["ex"]],
+  "2026-12-17.json": [["MOV-002", "BODY-001", "DRILL-007", "DRILL-008"], ["warmup"]],
+  "2026-12-19.json": [["FOOT-005", "MOV-003", "DRILL-006", "DRILL-009"], ["ex"]],
 };
 await test("I70", "the mapping reads edge inside as DRILL-006, like edge outside", () => eq(maps.exercises["edge inside"], maps.exercises["edge outside"], "entry"));
-for (const [file, want] of Object.entries(NOTES)) {
-  await test("I70", `${file} gives the automatic notes of its skills`, () => {
+for (const [file, [tags, chips]] of Object.entries(NOTES)) {
+  await test("I70", `${file} gives one automatic note with every route, the tags of its drills and its approaches`, () => {
     const day = R.readDay(readFileSync(join(dir, file), "utf8")).day;
-    const routes = R.importRows(day, maps, []).map((r) => ({ id: r.id, chip: R.drillChipOf(maps, r.record.comment), drills: r.record.drills }));
-    const prefix = `${day.date}-8a`;
-    eq(N.autoNotes(routes, SKILLS, ORDER).map((n) => [n.skill, n.tags, n.routes.map((id) => id.slice(prefix.length)), n.chips]), want, "notes");
+    const rows = R.importRows(day, maps, []);
+    const routes = rows.map((r) => ({ id: r.id, chip: R.drillChipOf(maps, r.record.comment), drills: r.record.drills }));
+    eq(N.autoNote(routes, SKILLS, ORDER), { tags, routes: rows.map((r) => r.id), chips }, "note");
   });
 }
 await test("I70", "drillChipOf reads Warmup, Warm-up and Ex in any case, and no prefix as none", () => {
   eq(["Warmup: free", "warm-up: free", "WARM-UP: x", "Ex: fast", "ex:silent", "Ex: silent\nCL:5", "CL:5\nWarmup: heavy feet", "SLTBWI", "", null].map((c) => R.drillChipOf(maps, c)),
     ["warmup", "warmup", "warmup", "ex", "ex", "ex", "warmup", null, null, null], "chips");
-});
-
-// R25 (scenarios/track/routes.md): a plain comment is one whose parse gives no drill. Every comment of the sample files, and the edges.
-await test("R25", "isPlainComment is true for a comment that gives no drill, false for one that does, and false for no comment", () => {
-  const got = {};
-  for (const file of Object.keys(EXPECTED)) {
-    const day = R.readDay(readFileSync(join(dir, file), "utf8")).day;
-    for (const row of R.importRows(day, maps, [])) got[`${day.date}-${row.record.source_id}`] = R.isPlainComment(maps, row.record.comment);
-  }
-  eq(got["2026-12-13-9182612"], true, "SLTBWI");
-  eq(got["2026-12-13-9182043"], true, "Warmup: free");
-  eq(got["2026-12-15-9187928"], true, "Ex: fast");
-  eq(got["2026-12-17-9191321"], true, "CL:3 FFL:4");
-  eq(got["2026-12-13-9182040"], false, "Warmup: silent feet, watch feet");
-  eq(got["2026-12-19-9193462"], false, "Ex: edge inside");
-  eq([R.isPlainComment(maps, null), R.isPlainComment(maps, ""), R.isPlainComment(maps, "  \n ")], [false, false, false], "no comment");
 });
 
 process.exit(failed ? 1 : 0);

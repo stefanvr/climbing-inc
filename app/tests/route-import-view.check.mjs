@@ -1,4 +1,4 @@
-// I64 to I66, I69 and R25 (scenarios/import.md, Day import) on a fixture page, built like the page of route-log-view.check.mjs: the Session view function of
+// I64 to I66 and I69 (scenarios/import.md, Day import) on a fixture page, built like the page of route-log-view.check.mjs: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set IMPORT_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -304,7 +304,7 @@ await check("I66", "a row has a tick Import (on), a row without result has four 
   await context.close();
 });
 
-await check("I69", "a save writes the routes, then one automatic note for each skill of the drills; a saved row adds nothing; a deleted note stays gone; a failed note write is said", async () => {
+await check("I69", "a save writes the routes, then the one automatic note of the date with every saved route; a saved row adds nothing; a later import adds to the same note; a deleted note stays gone; a failed note write is said", async () => {
   const { p, context } = await view({ auto: false });
   await ready(p);
   await openImport(p);
@@ -313,10 +313,10 @@ await check("I69", "a save writes the routes, then one automatic note for each s
   await p.locator('#ri-list input[type="checkbox"]').nth(6).uncheck();
   await p.locator("#ri-save").click();
   await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 4 routes.", null, T);
-  const note = "2026-12-22-auto-SKILL-X";
+  const note = "2026-12-22-auto";
   const n1 = (await ndb(p))[note];
-  eq(Object.keys(await ndb(p)), [note], "one note: the drill of 2001 only; fast and the routes without a drill add none");
-  eq({ ...n1, created: "x" }, { id: note, date: NOW, text: "", tags: ["SKILL-X", "DRILL-001"], routes: ["2026-12-22-8a2001"], created: "x", skill: "SKILL-X", origin: "auto", chips: ["warmup"] }, "the note");
+  eq(Object.keys(await ndb(p)), [note], "one note");
+  eq({ ...n1, created: "x" }, { id: note, date: NOW, text: "", tags: ["SKILL-X", "DRILL-001"], routes: Object.keys(await rdb(p)).sort(), created: "x", skill: null, origin: "auto", chips: ["warmup", "ex"] }, "the note lists every saved route, also one without a drill; the tags come from the drill of 2001, the chips from every comment (Ex: fast too)");
   // a re-import of the same routes adds nothing; a deleted note stays gone
   await p.evaluate((id) => { delete window.__ndb[id]; window.__ncalls = []; }, note);
   await p.waitForFunction(() => document.querySelectorAll("#r-list li.routeli").length === 4, null, T);
@@ -343,25 +343,22 @@ await check("I69", "a save writes the routes, then one automatic note for each s
   await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 1 route.", null, T);
   eq((await ndb(p))[note].routes, ["2026-12-22-8a2200"], "a new route creates the note again, also after a delete");
   eq((await ndb(p))[note].chips, ["ex"], "its chip");
+  const plain = JSON.parse(D8); plain.rows = plain.rows.filter((r) => r.source_id === "2004").map((r) => ({ ...r, source_id: "2300", comment: "slippery", result: "flash" }));
+  await openImport(p);
+  await paste(p, JSON.stringify(plain));
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 1 route.", null, T);
+  eq([(await ndb(p))[note].routes, (await ndb(p))[note].chips], [["2026-12-22-8a2200", "2026-12-22-8a2300"], ["ex"]], "a later import adds its route, also with no drill, to the same note");
+  // a saved row before a new route with other drills: the new route keeps its own approach and drills (the saved row's index must not shift them)
+  await p.evaluate((id) => { delete window.__ndb[id]; }, note);
+  const mixed = JSON.parse(D8); mixed.rows = mixed.rows.filter((r) => r.source_id === "2001").concat(mixed.rows.filter((r) => r.source_id === "2004").map((r) => ({ ...r, source_id: "2400", comment: "Ex: fast", result: "flash" })));
+  await openImport(p);
+  await paste(p, JSON.stringify(mixed));
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 2 routes.", null, T);
+  const n4 = (await ndb(p))[note];
+  eq([n4.routes, n4.chips, n4.tags], [["2026-12-22-8a2400"], ["ex"], []], "a saved row (Warmup, DRILL-001) before a new route (Ex, no drill): the note holds the new route with its own approach and drills");
   await context.close();
-});
-
-await check("R25", "the route line shows the raw comment of a plain comment as a further line, as typed; a comment that gives a drill, no comment, and a view without a mapping show none", async () => {
-  const cs = { 1: "SLTBWI", 2: "Ex: silent feet", 3: "CL:3\nFFL:4", 4: null, 5: "Ex: fast" };
-  const routes = Object.entries(cs).map(([n, comment]) => route(NOW, Number(n), { comment }));
-  const { p, context } = await view({ routes, auto: false });
-  await ready(p);
-  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
-  eq(await li(1).locator(".rcomment").innerText(), "SLTBWI", "plain");
-  eq(await li(3).locator(".rcomment").innerText(), "CL:3\nFFL:4", "line breaks kept");
-  eq(await li(5).locator(".rcomment").innerText(), "Ex: fast", "no drill in the parse");
-  eq([await li(2).locator(".rcomment").count(), await li(4).locator(".rcomment").count()], [0, 0], "a drill, no comment");
-  await shot(p, "r25-comments");
-  await context.close();
-  const bare = await view({ routes, auto: false, noMaps: true });
-  await ready(bare.p);
-  eq(await bare.p.locator("#r-list .rcomment").count(), 0, "no mapping, no line");
-  await bare.context.close();
 });
 
 await check("I66", "a failed write says how many routes were saved and keeps the preview; a second save writes the same docs", async () => {

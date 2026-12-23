@@ -51,8 +51,6 @@ export function drillChipOf(maps: ImportMaps, comment: string | null | undefined
   const m = /^(warm-?up|ex)\s*:/i.exec(parseComment(maps, comment).text);
   return m ? (m[1].toLowerCase() === "ex" ? "ex" : "warmup") : null;
 }
-// R25: a plain comment is a comment with text whose parse gives no drill with the current mapping; the route line shows it as typed.
-export const isPlainComment = (maps: ImportMaps, comment: string | null | undefined): boolean => (comment ?? "").trim() !== "" && drillsOf(maps, comment).length === 0;
 export const tagsOf = (maps: ImportMaps, comment: string | null | undefined, report?: Report) => parseComment(maps, comment, report).tags;
 
 // The slug of a gym by the gym id of the day data: the crag slug of 8a.nu or the gym id of TopLogger (the seed uses the same tables). Null when

@@ -155,7 +155,7 @@ I63 and I67.
 - **I69** Given a preview whose rows carry drill comments, and the fake route store and note store. When the climber presses Save,
   then the routes are written first, then the one automatic note of the date (N20) with every saved route, also a route without a drill
   ("free", "fast"), the tags of the drills and the approaches of the comments. A row that the date held before ("saved") adds nothing to
-  the note. A second import of the date adds its routes to the same note. A failed note write adds "The training notes are not all written. Rebuild notes in Training repairs them." to the result line, and the routes stay
+  the note, and a new route after a saved row keeps its own approach and drills. A second import of the date adds its routes to the same note. A failed note write adds "The training notes are not all written. Rebuild notes in Training repairs them." to the result line, and the routes stay
   saved. The add form creates no note. `locked`, `PROVISIONAL: a saved row adds nothing to the note; the failure wording.`
 - **I70** Given the five day files of `data/samples/logged`, the real mapping files and the real training catalog. Then the note of each
   date lists all its routes, with these tags and chips: 13 Dec routes 9182040 and 9182041, tags FOOT-001, DRILL-001, FOOT-002, DRILL-004 (in

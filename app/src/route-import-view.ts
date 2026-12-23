@@ -4,7 +4,7 @@
 import { dayLabel, fullDayLabel } from "./plan-logic";
 import { routeSpans } from "./route-log-view";
 import { readRoute, ROPES, type RouteRow, type RouteStore } from "./route-log";
-import { autoId, autoNotes, mergeAuto, type AutoRoute, type AutoTarget } from "./training-notes";
+import { autoId, autoNote, mergeAuto, type AutoRoute, type AutoTarget } from "./training-notes";
 import {
   DELETE_FAILED, NOTES_FAILED, RESULT_CHOICES, canTick, drillChipOf, importRows, leftOut, leftOutLine, missingResults, otherDate, pickLine, pickOf, readDay, recordOf, replacedIds,
   replacesLine, saveLabel, savedLine, ticked, type Day, type ImportMaps, type ImportRow, type RowPick,
@@ -174,12 +174,14 @@ export function renderImport(o: ImportOptions): ImportPart {
     try { for (const rec of recs) { await o.store.put(d.date, rec); done++; } } catch (e) { console.error("Saving the imported routes failed:", e); }
     let line = savedLine(done, recs.length);
     let ok = done === recs.length;
-    const fresh: AutoRoute[] = picked.slice(0, done).filter(([r]) => !r.saved).map(([r], i) => ({ id: r.id, chip: drillChipOf(o.maps, recs[i].comment), drills: recs[i].drills.filter((x): x is string => typeof x === "string") }));
+    const fresh: AutoRoute[] = picked.slice(0, done).map(([r], i) => ({ r, rec: recs[i] })).filter((x) => !x.r.saved)
+      .map(({ r, rec }) => ({ id: r.id, chip: drillChipOf(o.maps, rec.comment), drills: rec.drills.filter((x): x is string => typeof x === "string") }));
     let notesBad = false;
     if (o.autoNotes && fresh.length) {
       const target = o.autoNotes, created = new Date().toISOString();
       try {
-        for (const add of autoNotes(fresh, target.skills, target.order)) await target.notes.merge(d.date, autoId(d.date, add.skill), (old) => mergeAuto(old, add, d.date, created, target.order));
+        const add = autoNote(fresh, target.skills, target.order);
+        if (add) await target.notes.merge(d.date, autoId(d.date), (old) => mergeAuto(old, add, d.date, created, target.order));
       } catch (e) { console.error("Writing the automatic training notes failed:", e); notesBad = true; line = `${line} ${NOTES_FAILED}`; }
     }
     if (ok && gone.length) {
