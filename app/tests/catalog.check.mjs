@@ -272,11 +272,11 @@ await check("C10", "a set card shows the set title and its exercises as a plain 
   }
 });
 
-await check("C13", "the Fitness headings (Progression ladders, Exercise entries) are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
+await check("C13", "the Fitness headings (Progression sets and ladders, Exercise entries) are 16 px, muted, uppercase, with no top border; the view title has no rule above it", async () => {
   await open("#fitness");
   const muted = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--muted)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
   const st = await page.evaluate(() => [...document.querySelectorAll("#app > h2")].map((h) => { const c = getComputedStyle(h); return { t: h.textContent, fs: c.fontSize, tt: c.textTransform, color: c.color, bt: c.borderTopWidth }; }));
-  if (JSON.stringify(st.map((h) => h.t)) !== JSON.stringify(["Progression ladders", "Exercise entries"])) throw new Error(`headings: ${JSON.stringify(st)}`);
+  if (JSON.stringify(st.map((h) => h.t)) !== JSON.stringify(["Progression sets and ladders", "Exercise entries"])) throw new Error(`headings: ${JSON.stringify(st)}`);
   for (const h of st) if (h.fs !== "16px" || h.tt !== "uppercase" || h.color !== muted || h.bt !== "0px") throw new Error(JSON.stringify(h));
   const t = await page.evaluate(() => { const c = getComputedStyle(document.querySelector("#app h1")); return [c.borderTopWidth, c.paddingTop]; });
   if (t.join() !== "0px,0px") throw new Error(`view title border and padding above: ${t}`);

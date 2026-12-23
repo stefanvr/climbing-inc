@@ -136,7 +136,7 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
   show(EXERCISE_TYPE_ORDER[0]);
   return [
     intro,
-    el("h2", {}, ["Progression ladders"]),
+    el("h2", {}, ["Progression sets and ladders"]),
     el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises))),
     entries,
     list,

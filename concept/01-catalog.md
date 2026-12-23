@@ -111,9 +111,9 @@ the Gym list for climbing gyms.
   the text, up to the card width. A click on the full size picture or the key
   Escape closes it. `locked`
 - Visual details: small muted headings above the side quest cards
-  ("Progression ladders") and above the cards ("Exercise entries"), and the label "Content
-  gaps" of the gap list. `locked`
-  `PROVISIONAL: the heading "Progression ladders" stays above all side quest cards, also a set card; the set card has the look of a ladder card without the line and the points; the exercises of a set follow in the cards in the list order of the set.`
+  ("Progression sets and ladders") and above the cards ("Exercise entries"),
+  and the label "Content gaps" of the gap list. A set card has the look of a
+  ladder card, without the line and the points. `locked`
 
 ## Gym list
 
