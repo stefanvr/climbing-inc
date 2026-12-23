@@ -132,9 +132,11 @@ header.intro .tagline { margin: 0 0 12px; color: var(--muted); }
 header.intro ul.howto { margin: 0; padding-left: 22px; }
 header.intro ul.howto li { margin: 0 0 4px; }
 /* Fitness filter, cards, notes, gaps, pictures (C29-C32). */
-.chips.types { margin: 0 0 16px; }
-/* C37: the exercise filter sticks directly under the top bar while the cards scroll. --top-bar-h is the measured height of the bar (main.ts, watchBar); the bar is flush with the top. The chips keep 8px padding. */
-.chips.types { position: sticky; top: var(--top-bar-h, 117px); z-index: 4; background: var(--bg); padding: 8px 0; }
+/* C30, C37: the exercise filter sits in the bottom dock of Fitness. The chips wrap in two rows on a narrow screen and fill one row from 600px; the page keeps room under its last element for the dock. */
+.dock .chips.types { margin: 0; justify-content: center; gap: 8px; }
+.dock .chips.types .chip { flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 8px 14px; font-size: 15px; }
+.wrap:has(> #app > .types-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 600px) { .wrap:has(> #app > .types-dock) { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } }
 .ex-list { min-width: 0; }
 .ex .gaps { margin: 12px 0 0; padding: 8px 12px; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); border-radius: 12px; }
 .ex .gaps .label { color: var(--warn); font-weight: 600; }

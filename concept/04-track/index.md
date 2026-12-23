@@ -42,7 +42,7 @@ Track date. The date bar sets it.
 The stopwatch times a hold. Today and Measure show it; no other view does. The scenarios are T54 to T57 in
 `scenarios/track/today.md`; Measure points to them (M24).
 
-- A dock, a bar fixed at the bottom of the page, holds the button "Stopwatch" and the line of the last copy. It shows on
+- A dock, a bar fixed at the bottom of the page, holds the button "Stopwatch" and the line of the last copy. The stopwatch dock shows on
   Today and on Measure, in each state of the view, also when the view shows "No Plan data yet." or a line of Program.
 - The button opens the modal dialog "Stopwatch". The page behind it is inert. The dialog shows the time in big digits (m:ss,
   "0:00" at the start), the seconds below it ("0 s"), the buttons "Start" and "Close", and the hint "Starts after 5 seconds.

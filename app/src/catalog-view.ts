@@ -103,8 +103,8 @@ function sideQuestCard(sq: SideQuestSet, exercises: Record<string, Exercise>): E
 
 const defaultPictureUrl = (id: string): string => `pictures/${id}.webp`;
 
-// The Fitness view (C6): intro, ladders, exercise filter, the cards of the chosen type, footer. The view brings its own h1,
-// the hero title (C27). Nothing is saved: the chip state lives in this view only (C30). `pictureUrl` gives the file of a picture.
+// The Fitness view (C6): intro, ladders, the cards of the chosen type, footer, and the dock with the exercise filter (C30, C37).
+// The view brings its own h1, the hero title (C27). Nothing is saved: the chip state lives in this view only (C30). `pictureUrl` gives the file of a picture.
 export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) => string = defaultPictureUrl): El[] {
   const exercises = byId(catalog.exercises);
   const howto = items(catalog.how_to_use);
@@ -115,6 +115,14 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
     howto,
   ]);
   const list = el("div", { class: "ex-list" });
+  const entries = el("h2", {}, ["Exercise entries"]);
+  // A press jumps to the heading of the cards, just under the sticky top bar; the focus stays on the chip. Instant with reduced motion.
+  const jumpToEntries = (): void => {
+    const bar = document.querySelector("nav.top, header.top");
+    const top = entries.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().bottom : 0);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "instant" : "smooth" });
+  };
   const chips = el("div", { class: "chips types", role: "group", "aria-label": "Exercise type" });
   const show = (type: string): void => {
     for (const b of chips.children) b.setAttribute("aria-pressed", String(b.getAttribute("data-type") === type));
@@ -122,7 +130,7 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
   };
   for (const t of EXERCISE_TYPE_ORDER) {
     const b = el("button", { type: "button", class: "chip", "data-type": t, "aria-pressed": "false" }, [EXERCISE_TYPE[t]]);
-    b.addEventListener("click", () => show(t));
+    b.addEventListener("click", () => { show(t); jumpToEntries(); });
     chips.append(b);
   }
   show(EXERCISE_TYPE_ORDER[0]);
@@ -130,9 +138,9 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
     intro,
     el("h2", {}, ["Progression ladders"]),
     el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises))),
-    el("h2", {}, ["Exercise entries"]),
-    chips,
+    entries,
     list,
     el("p", { class: "foot" }, [catalog.footer]),
+    el("div", { class: "dock types-dock" }, [chips]),
   ];
 }

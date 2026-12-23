@@ -85,23 +85,31 @@ the Gym list for climbing gyms.
      warn style, not in the intro.
   2. The side quest ladders, one card per set, in the current drawing: the
      steps as points on one line.
-  3. The exercise filter: one chip for each type, in the order Warm-up,
-     Core, Mobility, Strength, Balance.
-  4. The exercise cards of the chosen type, all open. Folds do not exist.
-  5. The footer text, at the end of the view.
+  3. The exercise cards of the chosen type, all open. Folds do not exist.
+  4. The footer text, at the end of the view.
+
+  The exercise filter is not a part of the page flow: it sits in the bottom
+  dock of Fitness (below).
 
   The exercise cards follow the side quest ladders: the sets in data order,
   and in each set the exercises in the order of its steps. An exercise on no
-  ladder comes after them, in data order. One chip is always
-  pressed, and Warm-up is pressed first; there is no chip for all types.
-  The chips stay in view under the top bar while the climber scrolls down the
-  cards (C37). `locked`
+  ladder comes after them, in data order. The exercise filter is one chip for each type, in the order Warm-up,
+  Core, Mobility, Strength, Balance. One chip is always pressed, and Warm-up
+  is pressed first; there is no chip for all types. The filter sits in the
+  bottom dock, the same dock as the Stopwatch on Today and Measure, and the
+  dock shows on Fitness only (C37). The chips fit in the dock at 320 and
+  375 px with no sideways scroll: they share the width and wrap to a second
+  row. A press shows that type and jumps to the top of that selection: the page scrolls so that the heading "Exercise entries" sits just under the top bar, also when the chip is already pressed. The focus stays on the chip, and with reduced motion the jump is instant. The page keeps
+  room under its footer for the dock. The dock stays at the bottom while the
+  climber scrolls. `locked`
+  `PROVISIONAL: the dock shows on Fitness only, not on other Catalog views; the heading "Exercise entries" stays above the cards.`
+  `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - Picture on a card: the app caches the picture files at install, so they show offline. The card loads the picture with it, and a click on the
   picture opens it at full size. The picture is wide, under
   the text, up to the card width. A click on the full size picture or the key
   Escape closes it. `locked`
 - Visual details: small muted headings above the ladders ("Progression
-  ladders") and above the chips ("Exercise entries"), and the label "Content
+  ladders") and above the cards ("Exercise entries"), and the label "Content
   gaps" of the gap list. `locked`
 
 ## Gym list

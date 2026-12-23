@@ -33,8 +33,9 @@ structure rules only.
 ## Fitness catalog
 
 - **C6** Given exercises. When Fitness shows, then it shows in this order:
-  the intro (C27), the side quest ladders (C9), the exercise filter (C30),
-  the exercise cards of the chosen type (C25), and the footer (C28). Side
+  the intro (C27), the side quest ladders (C9),
+  the exercise cards of the chosen type (C25), and the footer (C28); the
+  exercise filter (C30) sits in the bottom dock, outside this order. Side
   quests holds one card per side quest set. Nothing folds: no part has a
   fold heading.
 - **C7** Given an exercise. When Fitness shows, then its card shows the title,
@@ -78,25 +79,30 @@ structure rules only.
   each point of the data. It shows no tracking notes and no items to resolve
   (C33).
 - **C28** Given Fitness. When it shows, then the footer text of the catalog is
-  the last part of the view, after the exercise cards.
+  the last part of the view, after the exercise cards; the fixed dock (C37) is no part of the order.
 - **C29** Given a warm-up exercise with content gaps. When its card shows, then
   the card lists each gap in the amber warn style, under the label "Content
   gaps". A card without gaps shows no list. No other card has gaps. The intro
   shows no gaps. The Fitness data holds no content gap now; the field stays
   supported. `locked`
-- **C30** Given Fitness. When it shows, then the exercise filter sits between
-  the ladders and the cards, under a small muted heading, with one chip for each type in the order Warm-up,
+- **C30** Given Fitness. When it shows, then the exercise filter sits in the
+  bottom dock (C37) with one chip for each type in the order Warm-up,
   Core, Mobility, Strength, Balance. Warm-up is pressed, and the cards of
   Warm-up show, all open. When the climber presses another chip, then that chip
   is pressed, the others are not, and only the cards of that type show. The
   state is not saved. One chip is always pressed, Warm-up is
   pressed first, and no chip shows all types. `locked`
-- **C37** Given Fitness with more cards than the screen holds. When the climber
-  scrolls down the cards, then the exercise filter (C30) stays in view, directly
-  under the top bar at its real height (at 320, 375 and 1280 px), and its chips keep working: the pressed chip shows the
-  current type, and a press changes the type without scrolling back. The chips
-  hide no card text above the top bar, and the page has no horizontal scroll at
-  375 px. The choice is still not saved (C30). `locked`
+- **C37** Given Fitness. When it shows, then the exercise filter (C30) is the
+  content of the bottom dock, fixed at the bottom of the screen at 320, 375 and
+  1280 px, and no part of the filter sticks under the top bar. The chips are
+  at least 44 px high, have the chip look and pressed state of L10, share the
+  width, and show their full text with no sideways scroll at 320 and 375 px.
+  The dock stays at the bottom while the climber scrolls, and the end of the
+  view stays clear of the dock. A press on a chip changes the type and jumps to the
+  top of that selection: the heading "Exercise entries" sits just under the top bar (visible, not behind it) and the focus stays on the chip. The same holds for a press on the chip that is already pressed; with reduced motion the jump is instant. The dock shows on Fitness only: on Training and Location no
+  dock shows. The choice is still not saved (C30). `locked`
+  `PROVISIONAL: the dock shows on Fitness only.`
+  `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
   "Safety note". The safety note has the style of Stop. Every card shows both
