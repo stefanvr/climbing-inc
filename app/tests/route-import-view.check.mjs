@@ -166,7 +166,7 @@ await check("I64", "Session > Routes has a button Import above Add route; it ope
   await p.locator("#ri-text").fill("not json");
   await p.locator("#ri-read").click();
   eq(await p.locator("#ri-msg").innerText(), "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet.", "error line");
-  await p.locator("#ri-text").fill(JSON.stringify({ ...JSON.parse(D8), routes: [] }));
+  await p.locator("#ri-text").fill(JSON.stringify({ ...JSON.parse(D8), rows: [] }));
   await p.locator("#ri-read").click();
   eq(await p.locator("#ri-msg").innerText(), "No routes for 2026-12-22.", "no routes");
   eq(await rcalls(p, "put"), 0, "nothing saved");

@@ -90,34 +90,35 @@ data changes only after an approved seed run. A retired id is never used again. 
 ## Day bookmarklets
 
 - **I52** Given the fixture ascents of 8a.nu. When `mapDay` of `tools/8a-day.js` runs for a date, then the day data holds the source
-  "8a.nu", the date and the routes of that date only, with the keys, the rope, the result and the project rule of
-  `tools/8a-day.md`, and the script reads one page of 50 ascents. `locked`
+  "8a.nu", the date and the rows of that date only, newest ascent id first, with the keys, the rope, the result, the name rule and
+  the project rule of `tools/8a-day.md`, and the script reads one page of 50 ascents. `locked`
 - **I53** Given the fixture try logs of TopLogger and a fake fetch and fake storage. When `mapDay` and `main` of
-  `tools/toplogger-day.js` run, then the day data holds one route per climb per date with the tries, the result, the rope and the
+  `tools/toplogger-day.js` run, then the day data holds one row per climb per date (a boulder is a row of kind boulder) with the tries, the result, the rope and the
   grade of `tools/toplogger-day.md`, the output holds no token and no user id, and an expired login copies nothing. `locked`
 
 ## Day import
 
 The day import of Session > Routes (`concept/05-import.md`, Day import). The checks use the fixtures in
-`app/tests/fixtures/route-import/` (a mapping and a day file of each source); the real mapping files pass only I63.
+`app/tests/fixtures/route-import/` (a mapping and a day file of each source, in the shape of the bookmarklets); the real mapping files pass
+I63 and I67.
 
-- **I54** Given a pasted text. When Read runs, then day data of 8a.nu or TopLogger with a valid date and a list of routes
-  gives a preview. Another text (not JSON, another source, a date that does not exist, no list of routes, the "all" output of
-  TopLogger) gives the line "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet." and no preview.
-  A day without a route or boulder gives "No routes for <date>.". `locked`
+- **I54** Given a pasted text. When Read runs, then day data of 8a.nu or TopLogger with a valid date and a list of rows
+  gives a preview. Another text (not JSON, another source, a date that does not exist, no list of rows, a row without a
+  `source_id` or a `kind`, a boulder of 8a.nu, a list under the name `routes`) gives the line "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet." and no preview.
+  A day without a row gives "No routes for <date>.". `locked`
 - **I55** Given 8a.nu day data. Then the rows are in the order of the ascent id, oldest first. The rope and the result are those
-  of the day data; a project ascent is an attempt; a name that equals the gym name is empty. A row without a result has the four
+  of the day data; a project ascent is an attempt. A row without a result has the four
   result buttons Onsight, Flash, Redpoint and Attempt, also a lead route. `locked`
-- **I56** Given TopLogger day data. Then the rows are the routes and then the boulders. A route starts at the rope of its
-  `lead` mark, and the climber can change it. The result comes from the day data; a row without a result has the four result buttons, as in I55. A boulder is a
+- **I56** Given TopLogger day data. Then the rows are the routes and then the boulders. A route starts at the `rope` of its
+  row, and the climber can change it. The result comes from the day data; a row without a result has the four result buttons, as in I55. A boulder is a
   route record of kind boulder without a rope. The wall is the raw wall name and has no chip. `locked`
 - **I57** Given a row with a gym that the mapping lacks, a grade that is no grade of the app, or no grade. Then the row shows one line ("Gym <name> is not known.", "<grade> is not a grade of the app. Not imported.", "Unknown
   grade. Not imported."), its Import tick is off and disabled, and the other rows import. `locked`
 - **I58** Given rows with a wall, colours, a drill comment and a comment tag. Then the chips, the drills and the tags follow the
   mapping files of the seed import. A warm-up or exercise row shows the tag "warm-up: <text>" or "exercise: <text>", and "no drill
   link" when no drill matches. The saved route line does not show the tag. `locked`
-- **I59** Given a record of a row. Then it has the 23 keys of the route record and the id `<date>-8a<ascent id>` or
-  `<date>-tl<climb id>`. A re-import writes the same ids, marks the rows "saved", and starts from the result and the rope that
+- **I59** Given a record of a row. Then it has the 23 keys of the route record and the id `<date>-8a<source_id>` or
+  `<date>-tl<source_id>`. A re-import writes the same ids, marks the rows "saved", and starts from the result and the rope that
   the climber picked before. `locked`
 - **I60** Given a TopLogger day on a date that holds 8a.nu routes. Then the preview says "Replaces <n> 8a.nu routes of this
   date." and the save deletes them, through the route store. A day of boulders only deletes none. Given an 8a.nu day on a date
@@ -138,6 +139,10 @@ The day import of Session > Routes (`concept/05-import.md`, Day import). The che
 - **I66** Given a preview. Then each row has the tick "Import" (on). Save writes the ticked routes one after another, says
   "Saved <n> routes.", closes the box and shows the routes in the list. A failed write says "Saved <k> of <n> routes. Save again
   to retry." and keeps the preview; a second save writes the same docs. At 375 px the page has no horizontal scroll. `locked`
+- **I67** Given the five day files of `data/samples/logged`, real outputs of the bookmarklets, and the real mapping files. Then Read
+  gives a day of each file with its source and date, and the rows are 5 (TopLogger, 2026-12-11), 7 (13 Dec), 7 (15 Dec), 5 (17 Dec)
+  and 5 (19 Dec), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
+  tags, the drills and the tag of the row). `locked`
 
 ## Retired
 

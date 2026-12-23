@@ -27,7 +27,7 @@ data/
   import/
     raw/               2026-12-16-ascents.har.json, 2026-12-13-all.json
     mapping/           8a.json, toplogger.json, 8a-classify.csv, exercises.json, comment-tags.json
-  samples/logged/      day files of the bookmarklets: sample outputs
+  samples/logged/      day files of the bookmarklets: real outputs, read by a check
   seed/track/          seed files
 ```
 
@@ -36,8 +36,8 @@ data/
   `exercises.json` and `comment-tags.json`. `locked`
 - The script reads `data/import/` and writes one seed file. It reads nothing else for routes. `locked`
 - `data/samples/logged/` holds the day files of 2026-12-11 (TopLogger), 13, 15, 17 and 19 Dec. They are
-  sample outputs of the 8a.nu and TopLogger bookmarklets. The script and the seed do not read them.
-  `locked`
+  real outputs of the 8a.nu and TopLogger bookmarklets. The seed script does not read them; a check reads
+  them as day data (I67). `locked`
 
 ## Sources
 
@@ -136,31 +136,34 @@ records.
 ## Day import
 
 The paste box of Session > Routes (`04-track/routes.md`) reads day data (`glossary.md`, Day data) of 8a.nu or TopLogger, shows a
-preview, and saves the ticked routes. The bookmarklets that make the day data are in `tools/` (Day bookmarklets). The rules are in
+preview, and saves the ticked routes. The data is `{source, date, rows}`: one row per route or boulder, with the fields that
+`tools/8a-day.md` and `tools/toplogger-day.md` give. Another shape is no day data. A row needs a `source_id` and a `kind` (`route`;
+`boulder` only for TopLogger). The bookmarklets that make the day data are in `tools/` (Day bookmarklets). The rules are in
 `app/src/route-import.ts`; the scenarios are I54 to I66.
 
 - A button "Import" above "Add route" opens one paste box for the day data of both sources. The source of the data tells them apart
   (`source`). The box holds a text area and the button "Read". A paste alone saves nothing. `locked`
 - The mapping rules are those of the seed import and live in one module that the seed script imports: the comment, drills and tags,
   the gym slug, the wall chip and the colour chips, with the mapping files of `data/import/mapping/`. The gym of a row is found
-  by the TopLogger gym id or, for 8a.nu, by the gym name (`8a.json`). A row with a gym that the mapping lacks shows "Gym <name> is
-  not known." and is not imported. `locked` (rule), `PROVISIONAL: the wording`
+  by its `gym_id`: the TopLogger gym id, or the crag slug of 8a.nu (`8a.json`, `crag_slugs`). A row with a gym that the mapping lacks
+  shows "Gym <name> is not known." and is not imported. `locked` (rule), `PROVISIONAL: the wording`
 - Read shows one row per route: the route line of the list, with a tick "Import" (on), and for a row that cannot import one line
   and a disabled tick. A reading error shows one line under Read and saves nothing: "This is not day data of 8a.nu or TopLogger.
   Copy it again with the bookmarklet." and "No routes for <date>.". `locked`,
   `PROVISIONAL: the wording of the first line`
 - When the date of the data is not the Session date, the box says "This data is of <date>." with "Go to <date>" and "Cancel". Go
   shows that date and the preview. Cancel clears the preview. `locked`
-- 8a.nu: the rope and the result are those of the day data. A project ascent is an attempt. A top-rope repeat is a redpoint. A
-  row without a result (also a lead route, and a TopLogger row) shows the four result buttons Onsight, Flash, Redpoint and Attempt. The ascent id gives
-  the id `<date>-8a<ascent id>`. `locked`
-- TopLogger: one route per climb per date, with the tries. The row has the toggle "top-rope" and "lead", which starts at the
-  `lead` mark. The result comes from the day data; a row without a result shows the four result buttons, as an 8a.nu row. A boulder is
+- 8a.nu: the rows are in the order of the ascent id, oldest first. The rope and the result are those of the day data. A project
+  ascent is an attempt. A top-rope repeat is a redpoint. A row without a result (also a lead route, and a TopLogger row) shows the
+  four result buttons Onsight, Flash, Redpoint and Attempt. The `source_id` gives the id `<date>-8a<source_id>`. `locked`
+- TopLogger: one route per climb per date, with the tries. The rows are the routes, then the boulders. The row has the toggle
+  "top-rope" and "lead", which starts at the `rope` of the row. The result comes from the day data; a row without a result shows the four result buttons, as an 8a.nu row. A boulder is
   a route record of kind boulder, without a rope, in `routes`; there is no collection of boulders. The wall is the raw wall name,
-  with no chip. The id is `<date>-tl<climb id>`. `locked`
+  with no chip. The id is `<date>-tl<source_id>`. `locked`
 - A grade that is no grade of the app gives "<grade> is not a grade of the app. Not imported."; no grade gives "Unknown grade. Not
   imported.". The grade rule is that of the route record. `PROVISIONAL: the wording`
-- A row of a warm-up or exercise comment shows the tag "warm-up: <text>" or "exercise: <text>" on the preview row. The saved route
+- A row of a warm-up or exercise comment (the app reads the prefix `Warmup:`, `Warm-up:` or `Ex:` of the comment) shows the tag
+  "warm-up: <text>" or "exercise: <text>" on the preview row. The saved route
   line does not show it. `locked`
 - A record has the 23 keys of the route record (`04-track/routes.md`, Route record). `extra` is `{project, zlaggable_id: null}`. There
   is no single-try mark. `locked`

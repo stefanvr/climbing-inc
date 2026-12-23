@@ -1,4 +1,4 @@
-// The day import of Session > Routes (concept/05-import.md, Day import; scenarios/import.md, I54 to I66): day data of 8a.nu or TopLogger
+// The day import of Session > Routes (concept/05-import.md, Day import; scenarios/import.md, I54 to I67): day data of 8a.nu or TopLogger
 // becomes route records. Domain module: no DOM, no Firebase. It also holds the mapping rules of the seed import (comment, drills, tags, gym,
 // wall and colour chips): app/scripts/import-history.mjs imports them from here, so the two imports share one copy. Node runs this file
 // as it is (type stripping), so it holds only types that erase: no enum, no namespace, and no import of another module except `import type`.
@@ -48,16 +48,11 @@ export function drillsOf(maps: ImportMaps, comment: string | null | undefined, r
 }
 export const tagsOf = (maps: ImportMaps, comment: string | null | undefined, report?: Report) => parseComment(maps, comment, report).tags;
 
-// The slug of a gym: by the crag slug of 8a.nu or the gym id of TopLogger (the seed), or by the gym name of 8a.nu (the day data holds no
-// crag slug). Null when the mapping lacks it.
+// The slug of a gym by the gym id of the day data: the crag slug of 8a.nu or the gym id of TopLogger (the seed uses the same tables). Null when
+// the mapping lacks it.
 export function gymSlugById(maps: ImportMaps, source: string, id: unknown): string | null {
   const table = source === "8a.nu" ? maps.m8a.crag_slugs : maps.mtl.gyms;
   return typeof id === "string" && id ? table[id]?.slug ?? null : null;
-}
-export function gymSlugByName(maps: ImportMaps, name: unknown): string | null {
-  if (typeof name !== "string" || !name) return null;
-  const all = [...Object.values(maps.m8a.gyms), ...Object.values(maps.m8a.crag_slugs)];
-  return all.find((g) => g.name === name)?.slug ?? null;
 }
 export function wallChipOf(maps: ImportMaps, wallId: unknown, rawWall: unknown, report?: Report): string | null {
   const entry = maps.m8a.walls[String(wallId)];
@@ -78,8 +73,10 @@ export function colourChipsOf(maps: ImportMaps, source: string, colour: string |
 }
 
 // ---- Reading day data ----
+// Day data is what the bookmarklets of tools/ copy: {source, date, rows: [...]}. A row holds the fields of tools/8a-day.md and
+// tools/toplogger-day.md.
 export type Raw = Record<string, unknown>;
-export interface Day { source: "8a.nu" | "toplogger"; date: string; routes: Raw[]; boulders: Raw[] }
+export interface Day { source: "8a.nu" | "toplogger"; date: string; rows: Raw[] }
 export const NOT_DAY = "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet."; // PROVISIONAL: the wording
 export const noRoutes = (date: string) => `No routes for ${date}.`;
 const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -88,22 +85,21 @@ const validDate = (d: unknown): d is string => {
   const t = new Date(`${d}T00:00:00Z`);
   return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
 };
+const validRow = (r: unknown, source: string): r is Raw =>
+  isObject(r) && ((typeof r.source_id === "string" && r.source_id !== "") || typeof r.source_id === "number") && (r.kind === "route" || (r.kind === "boulder" && source === "toplogger"));
 export function readDay(text: string): { day: Day } | { error: string } {
   let v: unknown;
   try { v = JSON.parse(text); } catch { return { error: NOT_DAY }; }
-  if (!isObject(v) || (v.source !== "8a.nu" && v.source !== "toplogger") || !validDate(v.date) || !Array.isArray(v.routes)) return { error: NOT_DAY };
-  if (v.boulders !== undefined && !Array.isArray(v.boulders)) return { error: NOT_DAY };
-  const routes = v.routes as unknown[], boulders = ((v.boulders as unknown[] | undefined) ?? []);
-  if (![...routes, ...boulders].every(isObject)) return { error: NOT_DAY };
-  if (v.source === "8a.nu" && boulders.length) return { error: NOT_DAY };
-  if (routes.length + boulders.length === 0) return { error: noRoutes(v.date) };
-  return { day: { source: v.source, date: v.date, routes: routes as Raw[], boulders: boulders as Raw[] } };
+  if (!isObject(v) || (v.source !== "8a.nu" && v.source !== "toplogger") || !validDate(v.date) || !Array.isArray(v.rows)) return { error: NOT_DAY };
+  const source = v.source, rows = v.rows as unknown[];
+  if (!rows.every((r) => validRow(r, source))) return { error: NOT_DAY };
+  if (rows.length === 0) return { error: noRoutes(v.date) };
+  return { day: { source, date: v.date, rows: rows as Raw[] } };
 }
 
 // ---- The rows of the preview ----
 export const GRADE = /^[2-7]([abc]\+?)?$/;
-const RESULT_8A: Record<string, string> = { OS: "onsight", FL: "flash", RP: "redpoint", attempt: "attempt" };
-const RESULT_TL: Record<string, string> = { OS: "onsight", FL: "flash", RP: "redpoint", attempt: "attempt" };
+const RESULTS = ["onsight", "flash", "redpoint", "attempt"];
 export const RESULT_CHOICES: [string, string][] = [["onsight", "Onsight"], ["flash", "Flash"], ["redpoint", "Redpoint"], ["attempt", "Attempt"]];
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const upper = (v: unknown): string | null => (typeof v === "string" && v ? v.toUpperCase() : null);
@@ -126,10 +122,12 @@ export interface ImportRow {
 export interface StoredPick { id: string; rope: string | null; result: string | null }
 
 const TAG_LABEL: Record<string, string> = { warmup: "warm-up", ex: "exercise" };
-function tagOf(kind: unknown, exercise: unknown): string | null {
-  if (kind !== "warmup" && kind !== "ex") return null;
-  const t = str(exercise);
-  return t ? `${TAG_LABEL[kind]}: ${t}` : TAG_LABEL[kind];
+// The tag of a drill comment (its tags stripped), as the drills read it: "warm-up: <text>" or "exercise: <text>".
+function tagOf(maps: ImportMaps, comment: string | null): { tag: string; hasText: boolean } | null {
+  const m = /^(warm-?up|ex)\s*:\s*([\s\S]*)$/i.exec(parseComment(maps, comment).text);
+  if (!m) return null;
+  const label = TAG_LABEL[m[1].toLowerCase() === "ex" ? "ex" : "warmup"], t = m[2].trim();
+  return { tag: t ? `${label}: ${t}` : label, hasText: t !== "" };
 }
 const triesOf = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? Math.min(999, Math.max(1, Math.trunc(v))) : 1); // 0 and null become 1
 export const unknownGym = (name: unknown) => `Gym ${typeof name === "string" && name ? name : "(none)"} is not known.`; // PROVISIONAL: the wording
@@ -140,38 +138,39 @@ export const TOO_LONG = "A text is too long. Not imported."; // PROVISIONAL: the
 // The ids of the routes of a date by source: `<date>-8a<id>` and `<date>-tl<id>`.
 const idsOf = (ids: string[], date: string, prefix: "8a" | "tl") => ids.filter((id) => id.startsWith(`${date}-${prefix}`));
 
-// The rows of a day, in climbing order: the oldest ascent id of 8a.nu first, TopLogger as the bookmarklet gives them. An 8a.nu day on a date
-// that holds TopLogger routes gives no rows (leftOut). A re-import starts from the rope and the result that the stored route holds.
+// The rows of a day, in climbing order: the oldest ascent id of 8a.nu first; TopLogger routes first, then boulders, each as the bookmarklet
+// gives them. An 8a.nu day on a date that holds TopLogger routes gives no rows (leftOut). A re-import starts from the rope and the result
+// that the stored route holds.
 export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): ImportRow[] {
   if (leftOut(day, stored.map((s) => s.id)) > 0) return [];
   const byId = new Map(stored.map((s) => [s.id, s]));
   const tl = day.source === "toplogger";
-  const items: [Raw, "route" | "boulder"][] = tl
-    ? [...day.routes.map((r): [Raw, "route" | "boulder"] => [r, "route"]), ...day.boulders.map((r): [Raw, "route" | "boulder"] => [r, "boulder"])]
-    : [...day.routes].sort((a, b) => Number(a.ascentId) - Number(b.ascentId)).map((r): [Raw, "route" | "boulder"] => [r, "route"]);
-  return items.map(([r, kind]) => {
-    const sourceId = String(tl ? r.climbId : r.ascentId);
+  const items = tl ? [...day.rows.filter((r) => r.kind !== "boulder"), ...day.rows.filter((r) => r.kind === "boulder")] : [...day.rows].sort((a, b) => Number(a.source_id) - Number(b.source_id));
+  return items.map((r) => {
+    const kind: "route" | "boulder" = r.kind === "boulder" ? "boulder" : "route";
+    const sourceId = String(r.source_id);
     const id = `${day.date}-${tl ? "tl" : "8a"}${sourceId}`;
+    const extra: Raw = isObject(r.extra) ? r.extra : {};
     const gym = typeof r.gym === "string" ? r.gym : null;
-    const slug = tl ? gymSlugById(maps, "toplogger", r.gymId) : gymSlugByName(maps, r.gym);
-    const rawGrade = tl ? (typeof r.grade === "string" ? r.grade : null) : String(r.grade ?? "").toLowerCase();
+    const slug = gymSlugById(maps, day.source, r.gym_id);
+    const rawGrade = typeof r.grade === "string" ? r.grade.toLowerCase() : null;
     const [colourChip, colour2Chip] = colourChipsOf(maps, day.source, upper(r.colour), upper(r.colour2));
-    const rawName = typeof r.name === "string" ? r.name : null;
-    const name = tl ? rawName : (rawName === gym ? null : rawName); // as the seed: at some gyms the route name is the gym name
     const comment = str(r.comment);
     const drills = drillsOf(maps, comment);
+    const tagged = tagOf(maps, comment);
     const old = byId.get(id);
-    let result: string | null = tl ? (RESULT_TL[String(r.result)] ?? null) : (RESULT_8A[String(r.result)] ?? null);
+    let result: string | null = RESULTS.includes(String(r.result)) ? (r.result as string) : null;
     const needsResult = result === null;
     if (needsResult && old?.result) result = old.result; // a re-import keeps the result that the climber picked
     let rope: string | null;
     if (kind === "boulder") rope = null;
-    else if (tl) rope = old?.rope ?? (r.lead === true ? "lead" : "top_rope"); // a re-import keeps the rope that the climber picked
-    else rope = r.rope === "TR" ? "top_rope" : "lead";
+    else if (tl) rope = old?.rope ?? (r.rope === "lead" ? "lead" : "top_rope"); // a re-import keeps the rope that the climber picked
+    else rope = r.rope === "top_rope" ? "top_rope" : "lead";
     const record: StoredRoute = {
       id, date: day.date, source: day.source, source_id: sourceId, kind, grade: rawGrade as string, rope, result, repeat: r.repeat === true, tries: triesOf(r.tries),
-      name, wall: (tl ? r.wall_raw : r.wall) as string | null ?? null, colour: upper(r.colour), colour2: upper(r.colour2), comment, gym, gym_slug: slug as string,
-      extra: { project: !tl && r.project === true, zlaggable_id: null }, wall_chip: tl ? null : wallChipOf(maps, r.wallId, r.wall), colour_chip: colourChip, colour2_chip: colour2Chip,
+      name: typeof r.name === "string" ? r.name : null, wall: typeof r.wall === "string" ? r.wall : null, colour: upper(r.colour), colour2: upper(r.colour2), comment, gym, gym_slug: slug as string,
+      extra: { project: extra.project === true, zlaggable_id: null },
+      wall_chip: tl ? null : wallChipOf(maps, extra.wall_id, r.wall), colour_chip: colourChip, colour2_chip: colour2Chip,
       drills, tags: tagsOf(maps, comment),
     };
     let problem: string | null = null;
@@ -180,8 +179,7 @@ export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): Im
     else if (!GRADE.test(rawGrade)) problem = notAppGrade(rawGrade);
     else if ((record.name ?? "").length > 200 || (record.wall ?? "").length > 200 || (record.comment ?? "").length > 1000) problem = TOO_LONG;
     return {
-      id, source: day.source, kind, record, ropeChoice: tl && kind === "route", rope, result, needsResult,
-      tag: tagOf(r.kind, r.exercise), noDrillLink: (r.kind === "warmup" || r.kind === "ex") && str(r.exercise) !== null && drills.length === 0,
+      id, source: day.source, kind, record, ropeChoice: tl && kind === "route", rope, result, needsResult, tag: tagged?.tag ?? null, noDrillLink: tagged?.hasText === true && drills.length === 0,
       saved: byId.has(id), problem,
     };
   });

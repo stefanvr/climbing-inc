@@ -1,53 +1,59 @@
-// 8a-day: copy the gym route ascents of one day from 8a.nu as compact JSON.
+// 8a-day: copy the gym route ascents of one day from 8a.nu as normalized rows.
 // Run it in the DevTools console of a signed-in www.8a.nu tab, or as a bookmarklet.
 // The login lives in the tab, so the fetch is same-origin with credentials.
+// The output is day data for the paste box of Track > Session > Routes (button "Import").
 const USER_SLUG = 'stefan-van-raaphorst';
 
-// Pure: map the API ascents to the route fields of the app.
-// Keeps the API order and only the ascents whose date part equals `date`.
-function mapDay(ascents, date) {
-  const routes = [];
-  for (const a of ascents) {
-    if (String(a.date).slice(0, 10) !== date) continue;
-    const rope = a.type === 'tr' ? 'TR' : 'lead';
-    let result = null;
-    if (a.type === 'os') result = 'OS';
-    else if (a.type === 'f') result = 'FL';
-    else if (a.type === 'rp') result = 'RP';
-    else if (a.type === 'tr' && a.repeat) result = 'RP';
-    if (a.project === true) result = 'attempt';
-    const comment = (a.comment && String(a.comment).trim()) || null;
-    const m = comment && /^(warm-?up|ex)\s*:\s*([\s\S]*)$/i.exec(comment);
-    routes.push({
-      ascentId: a.ascentId,
-      grade: String(a.difficulty).toLowerCase(),
-      rope,
-      result,
-      repeat: !!a.repeat,
-      name: a.zlaggableName,
-      wall: a.wall_name,
-      colour: a.color_1,
-      tries: a.tries,
-      comment,
-      gym: a.cragName,
-      sector: a.gym_sector_name,
-      colour2: a.color_2,
-      setAt: a.set_at,
-      rating: a.rating,
+const RESULT = { os: 'onsight', f: 'flash', rp: 'redpoint', go: 'attempt' };
+
+function upper(v) {
+  return typeof v === 'string' && v ? v.toUpperCase() : null;
+}
+
+// Pure: one normalized row from one API ascent. Same rules as tools/normalize.py.
+function rowOf(a) {
+  let result = RESULT[a.type] || null;
+  if (a.type === 'tr' && a.repeat) result = 'redpoint';
+  if (a.project === true) result = 'attempt';
+  return {
+    date: String(a.date).slice(0, 10),
+    source: '8a.nu',
+    source_id: String(a.ascentId),
+    kind: 'route',
+    grade: String(a.difficulty).toLowerCase(),
+    rope: a.type === 'tr' ? 'top_rope' : 'lead',
+    result,
+    repeat: !!a.repeat,
+    tries: a.tries === undefined ? null : a.tries,
+    name: a.zlaggableName === a.cragName ? null : (a.zlaggableName === undefined ? null : a.zlaggableName),
+    wall: a.wall_name === undefined ? null : a.wall_name,
+    colour: upper(a.color_1),
+    colour2: upper(a.color_2),
+    comment: typeof a.comment === 'string' && a.comment.trim() !== '' ? a.comment : null,
+    gym: a.cragName === undefined ? null : a.cragName,
+    gym_id: a.cragSlug === undefined ? null : a.cragSlug,
+    extra: {
+      sector: a.gym_sector_name === undefined ? null : a.gym_sector_name,
+      set_at: a.set_at === undefined ? null : a.set_at,
+      rating: a.rating === undefined ? null : a.rating,
       recommended: !!a.recommended,
       project: a.project === true,
-      kind: m ? (m[1].toLowerCase() === 'ex' ? 'ex' : 'warmup') : null,
-      exercise: m ? (m[2].trim() || null) : null,
-      wallId: a.wall_id,
-    });
-  }
-  return { source: '8a.nu', date, routes };
+      wall_id: a.wall_id === undefined ? null : a.wall_id,
+      zlaggable_id: a.zlaggableId === undefined ? null : a.zlaggableId,
+    },
+  };
+}
+
+// Pure: the rows of the ascents whose date part equals `date`, newest ascent id first.
+function mapDay(ascents, date) {
+  const rows = ascents.filter(a => String(a.date).slice(0, 10) === date).map(rowOf);
+  rows.sort((x, y) => Number(y.source_id) - Number(x.source_id));
+  return { source: '8a.nu', date, rows };
 }
 
 async function run() {
   const t = new Date();
   const today = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
-  // PROVISIONAL: date prompt prefilled with today
   const date = window.prompt('Date of the ascents (YYYY-MM-DD):', today);
   if (date === null) return;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) { window.alert('Not a date: ' + date); return; }
@@ -64,10 +70,11 @@ async function run() {
   } catch (e) { window.alert('8a.nu fetch failed: ' + e.message); return; }
   const out = mapDay(ascents, day);
   const json = JSON.stringify(out);
-  const open = out.routes.filter(r => r.result === null).length;
+  const open = out.rows.filter(r => r.result === null).length;
   try { await navigator.clipboard.writeText(json); }
   catch (e) { window.prompt('Copy the JSON:', json); return; }
-  window.alert(out.routes.length + ' routes of ' + day + ' copied; ' + open + ' top-rope without result.');
+  window.alert(out.rows.length + ' routes of ' + day + ' copied; ' + open + ' without result.');
 }
 
+if (typeof module !== 'undefined' && module.exports) module.exports = { rowOf, mapDay };
 if (typeof window !== 'undefined' && typeof document !== 'undefined') run();
