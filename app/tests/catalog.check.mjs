@@ -162,12 +162,13 @@ await check("C5", "a drill shows title and short description; opened, it shows t
 await check("C6", "Fitness shows the intro, the ladders, the exercise filter, the cards of one type and the footer, in this order, with no fold", async () => {
   await open("#fitness");
   const parts = await page.evaluate(() => [...document.getElementById("app").children].map((e) => e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/).join(".") : "")));
-  const want = ["header.intro", "h2", "ul.lgrid", "h2", "div.chips.types", "div.ex-list", "p.foot"];
+  const want = ["header.intro", "h2", "ul.lgrid", "h2", "div.ex-list", "p.foot", "div.dock.types-dock"];
   if (JSON.stringify(parts) !== JSON.stringify(want)) throw new Error(`parts: ${parts}`);
   if (await page.locator("#app details").count()) throw new Error("a fold exists");
   if (await page.locator("li.lcard").count() !== fitness.side_quest_sets.length) throw new Error("ladder cards do not match the data");
-  const rank = await page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return [top("header.intro"), top("ul.lgrid"), top(".chips.types"), top("article.ex"), top("p.foot")]; });
+  const rank = await page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return [top("header.intro"), top("ul.lgrid"), top("article.ex"), top("p.foot")]; });
   if (rank.some((v, i) => i && v <= rank[i - 1])) throw new Error(`vertical order: ${rank}`);
+  if (await page.locator("#app > .dock > .chips.types").count() !== 1) throw new Error("the exercise filter is not in the dock");
 });
 
 await check("C7", "an exercise card shows title, type, How, Look at, Common errors, Stop, the notes, the Log unit line and, for warm-up, the dose", async () => {
@@ -338,9 +339,9 @@ await check("C27", "the intro shows no eyebrow, the title as the visible heading
   if (/tracking notes|items to resolve/i.test(body)) throw new Error("the view names tracking notes or items to resolve");
 });
 
-await check("C28", "the footer text of the catalog is the last part of the view, after the cards", async () => {
+await check("C28", "the footer text of the catalog is the last part of the view, after the cards (the fixed dock apart)", async () => {
   await open("#fitness");
-  const r = await page.evaluate(() => { const a = document.getElementById("app"); const last = a.lastElementChild; const card = [...document.querySelectorAll("article.ex")].pop(); return { text: last.textContent, cls: last.className, after: !!(card.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+  const r = await page.evaluate(() => { const a = document.getElementById("app"); const last = [...a.children].filter((c) => !c.classList.contains("dock")).pop(); const card = [...document.querySelectorAll("article.ex")].pop(); return { text: last.textContent, cls: last.className, after: !!(card.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
   if (r.text !== fitness.footer || r.cls !== "foot" || !r.after) throw new Error(JSON.stringify(r));
 });
 
@@ -376,7 +377,7 @@ await check("C29", "a warm-up card lists its content gaps in the amber warn styl
   await p.close();
 });
 
-await check("C30", "the exercise filter sits between the ladders and the cards under a heading, has one chip per type, Warm-up is pressed first, one chip stays pressed, no all-types chip, the state is not saved", async () => {
+await check("C30", "the exercise filter sits in the bottom dock, has one chip per type, Warm-up is pressed first, one chip stays pressed, no all-types chip, the state is not saved", async () => {
   await open("#fitness");
   const chips = () => page.locator("#app .chips.types button.chip").evaluateAll((bs) => bs.map((b) => [b.textContent, b.getAttribute("aria-pressed")]));
   const want = (on) => TYPE_ORDER.map((t) => [TYPE_LABEL[t], TYPE_LABEL[t] === on ? "true" : "false"]);
@@ -397,26 +398,52 @@ await check("C30", "the exercise filter sits between the ladders and the cards u
   if (JSON.stringify(await chips()) !== JSON.stringify(want("Warm-up"))) throw new Error("the state was kept after a reload");
 });
 
-await check("C37", "the exercise filter stays in view under the top bar while the climber scrolls down the cards, and a press still changes the type", async () => {
+await check("C37", "the exercise filter sits in the bottom dock at 320, 375 and 1280 px: fixed at the bottom, no sticky filter, the last card is not hidden, a press changes the type and does not scroll", async () => {
   for (const width of [320, 375, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 740 } });
     const pg = await ctx.newPage();
     await pg.goto(URL_ + "#fitness"); await pg.reload();
     await pg.getByRole("heading", { level: 1 }).first().waitFor(T);
-    const geo = () => pg.evaluate(() => { const c = document.querySelector(".chips.types").getBoundingClientRect(); const n = document.querySelector("nav.top, header.top").getBoundingClientRect(); return { top: c.top, bottom: c.bottom, navBottom: n.bottom, h: innerHeight, sw: document.documentElement.scrollWidth - innerWidth, y: scrollY }; });
+    const geo = () => pg.evaluate(() => {
+      const dock = document.querySelector("#app > .dock"); const chips = dock.querySelector(".chips.types");
+      const d = dock.getBoundingClientRect(); const last = [...document.querySelectorAll("article.ex")].pop().getBoundingClientRect();
+      const foot = document.querySelector("p.foot").getBoundingClientRect();
+      return { pos: getComputedStyle(dock).position, dockTop: d.top, dockBottom: d.bottom, h: innerHeight, chipsPos: getComputedStyle(chips).position, hasDock: document.body.classList.contains("has-dock"),
+        cb: [...chips.children].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, h: r.height, t: r.top, b: r.bottom, over: b.scrollWidth > b.clientWidth + 1 }; }), footBottom: foot.bottom, sw: document.documentElement.scrollWidth - innerWidth, y: scrollY, max: document.documentElement.scrollHeight - innerHeight, n: chips.children.length };
+    });
     await pg.evaluate(() => { const l = document.querySelector(".ex-list"); for (let i = 0; i < 12; i++) l.append(l.firstElementChild.cloneNode(true)); });
+    const top = await geo();
+    if (top.pos !== "fixed") throw new Error(`${width}: dock position ${top.pos}`);
+    if (Math.abs(top.dockBottom - top.h) > 1) throw new Error(`${width}: dock not at the bottom ${JSON.stringify(top)}`);
+    if (top.chipsPos === "sticky") throw new Error(`${width}: the chips are sticky`);
+    if (top.n !== 5) throw new Error(`${width}: ${top.n} chips`);
+    for (const c of top.cb) {
+      if (c.h < 44 - 0.5) throw new Error(`${width}: chip ${c.h}px high`);
+      if (c.l < 0 || c.r > width || c.t < top.dockTop || c.b > top.dockBottom + 1) throw new Error(`${width}: chip outside the dock ${JSON.stringify(c)}`);
+      if (c.over) throw new Error(`${width}: chip text cut off`);
+    }
     await pg.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
     await pg.waitForTimeout(300);
-    const g = await geo();
-    if (g.y < 500) throw new Error(`${width}: page did not scroll (${g.y})`);
-    if (g.top < g.navBottom - 1 || g.bottom > g.h) throw new Error(`${width}: chips out of view ${JSON.stringify(g)}`);
-    if (Math.abs(g.top - g.navBottom) > 2) throw new Error(`${width}: chips not under the top bar ${JSON.stringify(g)}`);
-    if (g.sw > 0) throw new Error(`${width}: horizontal scroll ${g.sw}`);
-    if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/fitness-chips-w${width}.png` });
+    const end = await geo();
+    if (end.y < 500) throw new Error(`${width}: page did not scroll (${end.y})`);
+    if (Math.abs(end.dockBottom - end.h) > 1) throw new Error(`${width}: dock moved when scrolled ${JSON.stringify(end)}`);
+    if (end.footBottom > end.dockTop + 0.5) throw new Error(`${width}: the end of the page hides behind the dock (${end.footBottom} > ${end.dockTop})`);
+    if (end.sw > 0) throw new Error(`${width}: horizontal scroll ${end.sw}`);
+    if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/fitness-dock-w${width}-end.png` });
+    await pg.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" })); await pg.waitForTimeout(100);
+    if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/fitness-dock-w${width}-top.png` });
+    await pg.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" })); await pg.waitForTimeout(100);
+    const before = await pg.evaluate(() => scrollY);
     await pg.locator("#app .chips.types button.chip", { hasText: /^Core$/ }).click();
     await pg.locator('#app .chips.types button.chip[aria-pressed="true"]').filter({ hasText: "Core" }).waitFor(T);
+    if (await pg.evaluate(() => scrollY) !== before) throw new Error(`${width}: a press scrolled the page`);
+    if (await pg.evaluate(() => [...new Set([...document.querySelectorAll("article.ex .meta")].map((m) => m.textContent.split(" · ")[0]))].join()) !== "Core") throw new Error(`${width}: a press did not change the type`);
     await ctx.close();
   }
+});
+
+await check("C37", "the dock with the exercise filter shows on Fitness only: no dock on Training or Location", async () => {
+  for (const h of ["#training", "#location"]) { await open(h); if (await page.locator("#app .dock, body > .dock:not([hidden])").count()) throw new Error(`${h}: a dock shows`); }
 });
 
 await check("C31", "every card shows the coaching note under Coaching note and the safety note under Safety note, in the style of Stop", async () => {

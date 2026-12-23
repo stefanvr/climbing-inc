@@ -324,19 +324,8 @@ function startSignOut(): void {
   );
 }
 
-// C37: the sticky parts under the top bar read its real height from --top-bar-h. The observer follows the bar that shows now.
-const barSize = new ResizeObserver((entries) => {
-  for (const e of entries) document.documentElement.style.setProperty("--top-bar-h", `${(e.target as HTMLElement).offsetHeight}px`);
-});
-function watchBar(): void {
-  barSize.disconnect();
-  const top = bar.firstElementChild;
-  if (top) barSize.observe(top);
-}
-
 function renderBarPlain(): void {
   bar.replaceChildren(el("header", { class: "top" }, [el("span", { class: "brand" }, [APP_NAME])]));
-  watchBar();
 }
 
 // A null route marks nothing and shows no sub-row: the signed-out start page.
@@ -354,7 +343,6 @@ function renderNav(route: string | null, emptySub = false): void {
     return a;
   }));
   bar.replaceChildren(el("nav", { class: "top", "aria-label": "Views" }, cur ? [main, sub] : [main]));
-  watchBar();
 }
 
 function viewProfile(user: User): El[] {

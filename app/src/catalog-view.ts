@@ -103,8 +103,8 @@ function sideQuestCard(sq: SideQuestSet, exercises: Record<string, Exercise>): E
 
 const defaultPictureUrl = (id: string): string => `pictures/${id}.webp`;
 
-// The Fitness view (C6): intro, ladders, exercise filter, the cards of the chosen type, footer. The view brings its own h1,
-// the hero title (C27). Nothing is saved: the chip state lives in this view only (C30). `pictureUrl` gives the file of a picture.
+// The Fitness view (C6): intro, ladders, the cards of the chosen type, footer, and the dock with the exercise filter (C30, C37).
+// The view brings its own h1, the hero title (C27). Nothing is saved: the chip state lives in this view only (C30). `pictureUrl` gives the file of a picture.
 export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) => string = defaultPictureUrl): El[] {
   const exercises = byId(catalog.exercises);
   const howto = items(catalog.how_to_use);
@@ -131,8 +131,8 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
     el("h2", {}, ["Progression ladders"]),
     el("ul", { class: "lgrid" }, catalog.side_quest_sets.map((sq) => sideQuestCard(sq, exercises))),
     el("h2", {}, ["Exercise entries"]),
-    chips,
     list,
     el("p", { class: "foot" }, [catalog.footer]),
+    el("div", { class: "dock types-dock" }, [chips]),
   ];
 }

@@ -286,6 +286,8 @@ tr.row { cursor: pointer; } @media (hover: hover) { tr.row:hover td { background
 .dock-bar a.btn { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; padding-inline: 6px; }
 @media (max-width: 360px) { .dock-bar a.btn { font-size: 13px; padding-inline: 4px; } .dock { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); } }
 body.has-dock .wrap { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+.dock .chips.types { margin: 0; justify-content: center; gap: 8px; }
+.dock .chips.types .chip { flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 8px 14px; font-size: 15px; }
 #sw-copied { font-size: 13px; color: var(--on-shell-muted); }
 dialog#sw { border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 16px 20px 20px; width: min(92vw, 360px); text-align: center; }
 dialog#sw::backdrop { background: rgba(0, 0, 0, .55); }
@@ -705,12 +707,13 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
 <h2 id="dock">Bottom dock</h2>
 <div class="sg-el">
   <div class="sg-note"><h3>Dock</h3>
-    <p><code>.dock</code>: fixed at the bottom on <code>--shell</code>, with a 1px <code>--shell-line</code> rule above. It holds one bar of buttons for the current view and has no other content. Buttons are 40px high, 14px. The page adds 72px of bottom padding when a dock shows. Views without a tool show no dock.</p>
-    <p>The bars: Today and Measure show the button Stopwatch; the Exercises views show two links that share the width. In this guide the dock is not fixed.</p>
+    <p><code>.dock</code>: fixed at the bottom on <code>--shell</code>, with a 1px <code>--shell-line</code> rule above. It holds one bar of buttons, or the chips of a filter, for the current view and has no other content. Buttons are 40px high, 14px. The page adds 72px of bottom padding when a dock shows. Views without a tool show no dock.</p>
+    <p>The bars: Today and Measure show the button Stopwatch; the Exercises views show two links that share the width; Catalog &rsaquo; Fitness shows the exercise filter, five chips (<code>.chips.types</code>, 44px high, 15px) that share the width and wrap to a second row on a narrow screen. In this guide the dock is not fixed.</p>
     <p class="sg-tok">Tokens: --shell, --shell-line, --on-shell, --on-shell-muted, --accent-fill.</p></div>
   <div class="demo">
     <div class="dock"><div class="dock-bar"><button type="button">Stopwatch</button><span id="sw-copied" style="font-size:13px;color:var(--on-shell-muted)">Copied 45 s</span></div></div>
     <div class="dock" style="margin-top:12px"><div class="dock-bar"><a class="btn" href="#dock" style="margin:0">Training Catalogue &rarr;</a><a class="btn" href="#dock" style="margin:0">Fitness Catalogue &rarr;</a></div></div>
+    <div class="dock" style="margin-top:12px"><div class="chips types" role="group" aria-label="Exercise type (example)"><button type="button" class="chip" aria-pressed="true">Warm-up</button><button type="button" class="chip" aria-pressed="false">Core</button><button type="button" class="chip" aria-pressed="false">Mobility</button><button type="button" class="chip" aria-pressed="false">Strength</button><button type="button" class="chip" aria-pressed="false">Balance</button></div></div>
   </div>
 </div>
 <div class="sg-el">
