@@ -129,7 +129,10 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
   that is not none, and the note, such as "Location A · Focus technique ·
   Intensity easy · Additions lead · Feel 4 · Lead confidence 3 · Fingers mild ·
   Note: Felt light on the slab." A session with nothing to show gives no summary
-  text. The summary text is the decision of the domain module (`-data` check); the
+  text. Given an earlier date without a stored session, the closed section shows
+  the summary text "(no session logged)", and not the focus of the plan. After a
+  good Save the summary shows the fields of the stored session and "Saved.". The
+  summary text is the decision of the domain module (`-data` check); the
   view shows it. `locked`
 
 ## Data and rules

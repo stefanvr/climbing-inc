@@ -133,7 +133,8 @@ test("S22", "the section starts open on the current date and on a later date, an
   eq(S.sectionStartsOpen("2026-12-22", "2026-12-22"), true, "current date");
   eq(S.sectionStartsOpen("2026-12-23", "2026-12-22"), true, "later date");
   eq(S.sectionStartsOpen("2026-12-21", "2026-12-22"), false, "earlier date");
-  eq([S.summaryKind("2026-12-22", "2026-12-22"), S.summaryKind("2026-12-23", "2026-12-22"), S.summaryKind("2026-12-21", "2026-12-22")], ["today", "today", "past"], "kind");
+  eq([S.summaryKind("2026-12-22", "2026-12-22", false), S.summaryKind("2026-12-23", "2026-12-22", false), S.summaryKind("2026-12-21", "2026-12-22", true)], ["today", "today", "past"], "kind");
+  eq([S.summaryKind("2026-12-21", "2026-12-22", false), S.summaryKind("2026-12-22", "2026-12-22", false)], ["none", "today"], "an earlier date without a stored session");
 });
 test("S23", "the summary of the current date holds focus, intensity, feel and lead confidence, with labels, and leaves out the empty ones", () => {
   const f = { ...S.defaultForm("2026-12-22", real, basecamp), intensity: "easy", feel: 4, lead: 3, note: "Felt light", additions: ["lead"] };
@@ -148,6 +149,7 @@ test("S24", "the summary of an earlier date holds every field that is not empty,
   eq(S.sessionSummary(g, "past", names), "Gym B", "another gym shows its name");
   eq(S.sessionSummary({ ...g, gym: "nl-gym-zz" }, "past", names), "nl-gym-zz", "a gym that the list lacks shows its slug");
   eq(S.sessionSummary({ ...g, location: null, gym: null }, "past", names), "", "nothing to show");
+  eq(S.sessionSummary(f, "none", names), "(no session logged)", "no stored session");
 });
 test("S15", "baseLocation is the base location when it has climbing, else none; no Basecamp gives none", () => {
   eq(S.baseLocation(basecamp)?.id, "location-a", "base");

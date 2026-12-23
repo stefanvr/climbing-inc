@@ -621,6 +621,18 @@ await check("S24", "an earlier date starts closed and shows every field that is 
   eq(await chip(p, "Focus", "technique").isVisible(), true, "fields show");
   await shot(p, "open-past-375");
   await context.close();
+  const n = await view({ auto: false, date: d });
+  await ready(n.p);
+  eq(await isOpen(n.p), false, "starts closed");
+  eq(await sumText(n.p), { text: "(no session logged)", shown: true }, "no stored session");
+  await shot(n.p, "closed-none-375");
+  await foldSummary(n.p).click();
+  await chip(n.p, "Intensity", "easy").click();
+  await save(n.p).click();
+  await n.p.waitForFunction(() => document.querySelector("#app details.s-fold > summary .fold-saved")?.textContent.trim() === "Saved.", null, T);
+  const after = await sumText(n.p);
+  eq([after.text.includes("(no session logged)"), after.text.includes("Intensity easy"), after.text.trim().endsWith("Saved.")], [false, true, true], "after a good Save the summary shows the fields and Saved.");
+  await n.context.close();
 });
 for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
   await check("S21", `at ${width} px, ${scheme}: no horizontal scroll, controls at least 44 px high, input text at least 16 px, the dark tokens with a dark system`, async () => {
