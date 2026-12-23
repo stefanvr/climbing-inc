@@ -63,7 +63,7 @@ doses. The data of Program is the field `program` of the plan record.
   exercises. It has one row per side quest in use (habits or a set), in data
   order. Habits show one per line, by the title of their exercise. Micro
   exercises shows the title and the form of the set of the side quest, such
-  as "Balance (ladder)". An empty cell shows "–". A side quest that is not in use has no
+  as "Balance (ladder)" or "Grip (set)". An empty cell shows "–". A side quest that is not in use has no
   row. The table shows no day, no date and no dose.
 - **P17** Given the warm-up routine. When Program shows, then it has a
   sub-heading with the title of the routine from the data, and a table with
@@ -123,7 +123,8 @@ is the field `schedule` of the plan record. Each table shows no dose.
   on the current date (started on or before it and not stopped), joined with
   ", " in data order. When none is active, or Planning is absent, it shows the
   title of the side quest set instead, such as "Tue, Thu: <step title>" or
-  "Tue, Thu: <set title>". A side quest without days shows "–". The table shows no
+  "Tue, Thu: <set title>". For a set, several started exercises show as
+  "Tue, Thu: <exercise title>, <exercise title>". A side quest without days shows "–". The table shows no
   dose.
 - **P26** Given a list of days. When Schedule shows it, then each run of 3 or
   more consecutive days shows as a range, such as "Tue–Fri". Other days show
@@ -296,7 +297,8 @@ P33 to P38 also run on a fixture page without sign-in
   when its date is not a date (`YYYY-MM-DD`), when it names both a habit and an
   exercise or neither, when its side quest is not a side quest of the program,
   when its habit is not a habit of that side quest, when its exercise is not a
-  step of the set of that side quest, or when the program gives that side quest
+  step of the ladder or an exercise of the set of that side quest (a set lets
+  Planning start any of its exercises, with no order), or when the program gives that side quest
   no set. It fails when a start names an item that is active on its date, and
   when a dose change or a stop names an item that is not active on its date. A
   dose change without a dose fails, and so does a stop with a dose. An item is

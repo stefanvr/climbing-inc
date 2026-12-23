@@ -33,7 +33,7 @@ structure rules only.
 ## Fitness catalog
 
 - **C6** Given exercises. When Fitness shows, then it shows in this order:
-  the intro (C27), the side quest ladders (C9),
+  the intro (C27), the side quest cards (C9, C10),
   the exercise cards of the chosen type (C25), and the footer (C28); the
   exercise filter (C30) sits in the bottom dock, outside this order. Side
   quests holds one card per side quest set. Nothing folds: no part has a
@@ -55,9 +55,10 @@ structure rules only.
 - **C9** Given a side quest set with form ladder. When Fitness shows, then a
   ladder card shows the set title and its exercises in order, on one line of
   points. It shows no done or current step: that is climber data.
-- **C10** Given a side quest set with form levels. When Fitness shows, then
-  it shows the exercises in groups: beginner, intermediate, advanced. (The
-  check uses a fixture.) `locked`
+- **C10** Given a side quest set with form set. When Fitness shows, then its
+  card shows the set title and its exercises as a plain list in data order:
+  no step numbers, no arrows, no points on a line. The form levels does not
+  exist: a set with it fails the data check (C39). `locked`
 
 - **C24** Given an exercise with the property draft. When Fitness shows, then
   the type line of its card reads the type, " · " and the muted tag "Draft",
@@ -67,11 +68,10 @@ structure rules only.
   text; the data then drops the property.
 
 - **C25** Given Fitness. When the exercise cards of a type show, then they
-  follow the side quest ladders: the sets in data order, and in each set the
-  exercises in the order of its steps. An exercise on no ladder comes after
-  them, in data order. A set with the form levels has no steps, so its
-  exercises count as on no ladder. Warm-up exercises are on no ladder, so
-  the Warm-up cards keep the data order.
+  follow the side quest cards: the sets in data order, and in each set the
+  exercises in the order of its steps (a ladder) or its exercises (a set).
+  An exercise in no set comes after them, in data order. Warm-up exercises
+  are in no set, so the Warm-up cards keep the data order.
 
 - **C27** Given Fitness. When it shows, then the first part is the intro: the
   title as the visible heading of the view (the hero title of the data), then the tagline and the
@@ -220,6 +220,12 @@ the director.`
     is not a text of lower-case letters, digits and hyphens, or repeats;
   - a gym has a field that the concept does not list, such as a personal field
     (visited, bucketList, rating, lastVisit, notes).
+
+- **C39** Given the Fitness catalog data. Then the form of each side quest
+  set is `ladder` or `set`. A ladder lists `steps` and no `exercises`; a set
+  lists `exercises` and no `steps`. Each listed id is an exercise of the
+  catalog. A set holds at least one exercise that no Planning activation
+  starts (the unused example, which the Catalog does not mark). `locked`
 
 ## Removed scenarios
 

@@ -37,8 +37,8 @@ no review field.
 
 Program says what: it picks the side quests in use, their habits and their
 set, and it holds the test values and the warm-up routine. Schedule
-says when. Planning says how: it picks the step on the ladder of a
-set, with start, stop and dose. Dependencies go one way: Program never reads Schedule, Planning or
+says when. Planning says how: it picks the exercise of a set (a step of a
+ladder), with start, stop and dose. Planning may start any exercise of a set. Dependencies go one way: Program never reads Schedule, Planning or
 Track. One exception: the Program view reads the warm-up assignments of Planning
 (see the warm-up routine below). Program may read the Catalog
 (`data/catalog/fitness-catalog.json`).
@@ -50,7 +50,9 @@ Track. One exception: the Program view reads the warm-up assignments of Planning
 - A side quest in use names its habits and its set.
   - A habit has an id and names its exercise.
   - The set is a side quest set of the Catalog, the set of that side quest.
-    It is the ladder that Planning picks micro exercises from.
+    It is the ladder or the set that Planning picks micro exercises from.
+    The view shows its title and its form, such as "Balance (ladder)" or
+    "Grip (set)".
 - Program does not pick micro exercises. Planning does. The data of a
   side quest holds no `micro_exercises`.
 - A test value has an id and a kind: `ladder` or `own`.
@@ -113,7 +115,8 @@ Program view reads the warm-up dose.
   and its days followed by ": " and the current step. The current step is the
   micro exercise of that side quest that is active in Planning on the current
   date, by its Catalog title, joined with ", " in data order when several are
-  active. When none is active it is the title of the side quest set. Schedule
+  active (the started exercises of a set, or the current step of a ladder).
+  When none is active it is the title of the side quest set. Schedule
   holds no dose and no step.
 - Cycle: the interval in weeks, the weekday, the exercise that the test
   replaces, and the review. The weekday is a weekday that the weekly routine
@@ -157,8 +160,8 @@ Planning may read Program, Schedule, the Catalog
   an item that is active on their date. On one date the activations apply in
   data order.
 - An item without a start is never active.
-- A micro exercise activation names an exercise that is a step of the set of
-  its side quest. A side quest can have more than one active micro exercise.
+- A micro exercise activation names an exercise of the set of its side quest:
+  a step of a ladder or an exercise of a set. A side quest can have more than one active micro exercise.
 - A habit activation names a habit of its side quest in Program.
 
 ### Warm-up assignment
