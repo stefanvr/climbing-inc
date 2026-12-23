@@ -471,6 +471,15 @@
           }
         ]
       }
+    ],
+    "warmup_doses": [
+      {
+        "date": "2026-12-21",
+        "item": "finger-open-close",
+        "dose": {
+          "reps": 10
+        }
+      }
     ]
   }
 }

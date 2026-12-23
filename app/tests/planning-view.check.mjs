@@ -168,14 +168,14 @@ const program = async (planning, now) => {
   await p.evaluate(([pr, c, pl, d]) => {
     document.getElementById("app").replaceChildren(...window.PlanView.renderProgram(pr, c, pl, d));
   }, [{ ...real.program, warmup_routines: [WARM] }, cat, planning, now]);
-  const rows = await p.locator("#app h2", { hasText: "Warm-up" }).locator("xpath=following-sibling::div[1]/table/tbody/tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent)));
+  const rows = await p.locator("#app h2", { hasText: "Warm-up" }).locator("xpath=following-sibling::div[1]/table/tbody/tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.querySelector("strong") ? `**${c.textContent}**` : c.textContent)));
   return { p, context, rows };
 };
 
-await check("P44", "Program shows the warm-up dose that the domain picks, else the suggested dose with \" (suggested)\" (the pick by date is proven in plan-data.check.mjs)", async () => {
+await check("P44", "Program shows the warm-up dose that the domain picks, a planned dose in a strong element, else the suggested dose in plain text (the pick by date is proven in plan-data.check.mjs)", async () => {
   const want = {
-    "2027-03-02": [["Warm-up B", "10 per side (suggested)"], ["Warm-up A", "1 min (suggested)"]],
-    "2027-03-03": [["Warm-up B", "10 per side (suggested)"], ["Warm-up A", "3 reps"]],
+    "2027-03-02": [["Warm-up B", "10 per side"], ["Warm-up A", "1 min"]],
+    "2027-03-03": [["Warm-up B", "10 per side"], ["Warm-up A", "**3 reps**"]],
   };
   for (const [now, rows] of Object.entries(want)) {
     const r = await program(warmup, now);

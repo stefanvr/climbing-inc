@@ -51,7 +51,6 @@ export function renderNoPlanning(): El {
 }
 
 const DASH = "–";
-const SUGGESTED = " (suggested)";
 const table = (head: string[], rows: (El | string)[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
     el("thead", {}, [el("tr", {}, head.map((h) => el("th", {}, [h])))]),
@@ -61,15 +60,14 @@ const lines = (titles: string[]): El | string => (titles.length ? el("ul", { cla
 
 // P15 to P17, P44: the test values, the side quests in use and the warm-up routines. Titles, set forms and suggested doses come from the Catalog.
 // The warm-up dose is the one exception to "Program reads no Planning": the view reads the latest warm-up dose change of Planning on or before `now`.
-// Without one, the Catalog's suggested dose shows, marked " (suggested)".
+// A planned dose shows in bold (strong). Without one, the Catalog's suggested dose shows in plain text.
 export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planning, now?: string): El[] {
   const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
   const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
-  const dose = (item: { id: string; exercise: string }) => {
+  const dose = (item: { id: string; exercise: string }): El | string => {
     const latest = warmupDoseOn(planning, item.id, now);
-    if (latest) return doseText(latest, ex[item.exercise]);
-    const suggested = ex[item.exercise].suggested_dose;
-    return suggested ? `${suggested}${SUGGESTED}` : DASH;
+    if (latest) return el("strong", {}, [doseText(latest, ex[item.exercise])]);
+    return ex[item.exercise].suggested_dose || DASH;
   };
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
   const inUse = sideQuestsInUse(g);

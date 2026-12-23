@@ -152,10 +152,10 @@ const expectProgram = (pg, planning, now) => ({
     q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
     q.set ? `${setOf(q.set).title} (${setOf(q.set).form})` : "–",
   ]),
-  // The dose of an item: the latest Planning change on or before `now`, as "<n> reps"; else the suggested dose of the Catalog with " (suggested)".
+  // The dose of an item: the latest Planning change on or before `now`, as "<n> reps" in bold (marked **...** here); else the suggested dose of the Catalog in plain text.
   routines: pg.warmup_routines.map((r) => ({ title: r.title, rows: r.items.map((i) => {
     const ch = (planning?.warmup_doses ?? []).filter((c) => c.item === i.id && c.date <= now).sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
-    const dose = ch ? `${ch.dose.reps} ${ch.dose.reps === 1 ? "rep" : "reps"}` : `${cat.exercises.find((e) => e.id === i.exercise).suggested_dose} (suggested)`;
+    const dose = ch ? `**${ch.dose.reps} ${ch.dose.reps === 1 ? "rep" : "reps"}**` : cat.exercises.find((e) => e.id === i.exercise).suggested_dose;
     return [exTitle(i.exercise), dose];
   }) })),
 });
@@ -163,7 +163,7 @@ const expectProgram = (pg, planning, now) => ({
 const tableAfter = async (p, heading) => {
   const t = p.locator("#app > h2", { hasText: heading }).locator("xpath=following-sibling::div[1]/table");
   const head = await t.locator("thead th").evaluateAll((ths) => ths.map((h) => h.textContent));
-  const rows = await t.locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => (c.querySelector("li") ? [...c.querySelectorAll("li")].map((l) => l.textContent).join("\n") : c.textContent.trim()))));
+  const rows = await t.locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => (c.querySelector("li") ? [...c.querySelectorAll("li")].map((l) => l.textContent).join("\n") : c.querySelector("strong") ? `**${c.textContent.trim()}**` : c.textContent.trim()))));
   return { head, rows };
 };
 
@@ -291,6 +291,10 @@ const expectCards = (pl, pg) => {
     const ex = a.habit ? q.habits.find((h) => h.id === a.habit).exercise : a.exercise;
     at(mondayOf(a.date)).rows.push({ date: a.date, rank: 0, day: weekdayOf(a.date), has: [exTitle(ex), a.change === "start" ? "Start " : a.change === "stop" ? "Stop " : ": "] });
   }
+  for (const c of pl.warmup_doses ?? []) {
+    const ex = pg.warmup_routines.flatMap((r) => r.items).find((i) => i.id === c.item).exercise;
+    at(mondayOf(c.date)).rows.push({ date: c.date, rank: 0, day: weekdayOf(c.date), has: [`${exTitle(ex)}: ${c.dose.reps} reps (warm-up)`] });
+  }
   for (const e of pl.entries) {
     if (e.kind === "drills") { const w = at(e.week); w.drills.push(...(e.items ?? []).map((i) => `${titleOf(i.id)} (${i.id})`)); continue; }
     at(mondayOf(e.from)).rows.push({ date: e.from, rank: e.kind === "note" ? -1 : 2, day: weekdayOf(e.from), has: [e.text ?? "Test"], note: e.kind === "note" });
@@ -407,7 +411,7 @@ await check("P16", "Side quests in use: one row per side quest in use, habits by
   if (r.some((x) => x.length !== 3)) throw new Error("a row has not three cells");
 });
 
-await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (the Planning dose, else the suggested dose marked as suggested)", async () => {
+await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (a planned dose in bold, else the suggested dose in plain text)", async () => {
   for (const [p, d, pl] of [[realUser.page, real.program, real.planning], [fixWarm.page, fixture.program, fixtureWarmup]]) {
     for (const now of ["2026-12-13", "2026-12-20", "2027-01-04"]) {
       await show(p, `&today=${now}#program`);
@@ -420,7 +424,7 @@ await check("P17", "the warm-up routine has the title from the data and the colu
     }
   }
   const t = await tableAfter(fixWarm.page, "Fixture warm-up");
-  if (JSON.stringify(t.rows.map((r) => r[1])) !== JSON.stringify([`${W1.suggested_dose} (suggested)`, "5 reps"])) throw new Error(`fixture 2027-01-04: ${JSON.stringify(t.rows)}`);
+  if (JSON.stringify(t.rows.map((r) => r[1])) !== JSON.stringify([W1.suggested_dose, "**5 reps**"])) throw new Error(`fixture 2027-01-04: ${JSON.stringify(t.rows)}`);
   const routine = real.program.warmup_routines[0];
   if ((await tableAfter(realUser.page, routine.title)).rows.length !== routine.items.length) throw new Error("the real routine shows not all its items");
 });
