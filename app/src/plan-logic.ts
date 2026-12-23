@@ -139,8 +139,8 @@ export function planningRows(pl: Planning, program: Program, cat: FitnessCatalog
   });
   pl.entries.filter((e): e is PlanningEntry => e.kind === "note")
     .forEach((e) => add(e.from, e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text), true));
-  // A test with no text shows "Test."
-  pl.entries.filter((e): e is TestEntry => e.kind === "test" || e.kind === "skip").forEach((e) => add(e.from, sentence(e.text ?? "Test")));
+  // A test with no text shows "Test", with no final period; a test or a skip with text keeps its final period.
+  pl.entries.filter((e): e is TestEntry => e.kind === "test" || e.kind === "skip").forEach((e) => add(e.from, e.text ? sentence(e.text) : "Test"));
   return rows.map((r, i) => ({ r, i })).sort((a, b) => (Number(b.r.note) - Number(a.r.note)) || (a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : a.i - b.i)).map((x) => x.r);
 }
 
