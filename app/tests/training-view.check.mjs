@@ -1,4 +1,4 @@
-// Drives N1 to N14 and N18 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
+// Drives N1 to N14, N18 and N21 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
 // store and a fake route store that the check controls, rendered with the stylesheet of the app, without sign-in and without the
 // emulators. Every date is fixed: NOW is the current date of the page, and no check reads the real clock. Set TRAINING_SHOTS to a
 // folder to write screenshots (375 px light and dark: empty, cards; failed; 320 px).
@@ -617,6 +617,34 @@ await check("N18", "the groups work by keyboard: Tab reaches a chip, Enter and S
   await p.keyboard.press("Tab"); await p.keyboard.press("Space");
   eq(await pressed(form(p), "Skills"), ["Skill A", SK[1]], "Tab, then Space");
   eq(await p.evaluate(() => document.activeElement?.textContent), SK[1], "the focus stays on the chip");
+  await context.close();
+});
+await check("N21", "an automatic note shows with a manual one, with the mark Automatic; its editor holds the Text box only; Save keeps tags, routes and chips; Delete removes it", async () => {
+  const auto = note(NOW, 1, { id: `${NOW}-auto-TEST-003`, skill: "TEST-003", origin: "auto", tags: ["TEST-003", "TEST-104"], routes: [`${NOW}-8a1`], chips: ["warmup", "ex"], created: `${NOW}T08:00:00.000Z` });
+  const manual = note(NOW, 1, { text: "Mine", created: `${NOW}T09:00:00.000Z` });
+  const { p, context } = await view({ notes: [manual, auto], routes: [route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu" })] });
+  await ready(p);
+  eq(await cardIds(p), [auto.id, manual.id], "both cards, in the order of created");
+  const c = cardOf(p, auto.id);
+  eq(await c.locator("h3").innerText(), "Training note", "title");
+  eq(await c.locator(".ntag").allInnerTexts(), ["Skill C", "Drill D"], "tags");
+  eq(await c.locator(".mark").allInnerTexts(), ["Warmup", "Ex", "Automatic"], "marks, Automatic last");
+  eq(await cardOf(p, manual.id).locator(".mark").count(), 0, "a manual note has no mark");
+  await shot(p, "auto-notes-375-cards.png");
+  await c.locator(".nedit").click();
+  eq(await c.locator("textarea").count(), 1, "the Text box");
+  eq(await c.locator('[role="group"], .nroutepick').count(), 0, "no group of routes, chips, skills or drills");
+  eq(await c.locator("button").allInnerTexts(), ["Save", "Cancel", "Delete"], "buttons");
+  await shot(p, "auto-notes-375-editor.png");
+  await c.locator("textarea").fill("Feet were quiet");
+  await c.locator(".nsave").click();
+  await p.waitForFunction((id) => document.querySelector(`article[data-id="${id}"]`)?.dataset.state === "collapsed", auto.id, T);
+  eq(await nstored(p, auto.id), { ...auto, text: "Feet were quiet" }, "only the text changed");
+  eq(await c.locator(".ntext").innerText(), "Feet were quiet", "text on the card");
+  await c.locator(".nedit").click();
+  await c.locator(".ndel").click();
+  await p.waitForFunction((id) => !document.querySelector(`article[data-id="${id}"]`), auto.id, T);
+  eq(await nstored(p, auto.id), null, "deleted");
   await context.close();
 });
 await browser.close();

@@ -69,7 +69,8 @@ export function renderNotes(o: NotesOptions): El[] {
 
   // The fields of a note, shared by the add form and the editor of a card. `f` is the form that the fields show and change in place;
   // `changed` tells the owner that the input changed.
-  function buildFields(f: NoteForm, idp: string, changed: () => void, routeIds: string[]): Fields {
+  // `textOnly` (an automatic note): the editor holds the Text box only (N21).
+  function buildFields(f: NoteForm, idp: string, changed: () => void, routeIds: string[], textOnly = false): Fields {
     const chipGroup = (label: string, opts: { value: string; text: string }[], isOn: (v: string) => boolean, onPress: (v: string) => void): El & { sync(): void } => {
       const group = el("div", { class: "chips", role: "group", "aria-label": label }, opts.map((x) => {
         const c = el("button", { type: "button", class: "chip", "data-value": x.value, "aria-pressed": "false" }, [x.text]);
@@ -112,7 +113,7 @@ export function renderNotes(o: NotesOptions): El[] {
     sync(); showProblems();
     return {
       nodes: [el("div", { class: "field wide" }, [el("label", { for: textId }, ["Text"]), text, msgs.text]),
-        wide("Routes", [routeList, msgs.routes]), wide("Drill chip", [chipG]), wide("Skills", [skillG]), wide("Drills", [drillG, msgs.tags])],
+        ...(textOnly ? [] : [wide("Routes", [routeList, msgs.routes]), wide("Drill chip", [chipG]), wide("Skills", [skillG]), wide("Drills", [drillG, msgs.tags])])],
       sync, showProblems, text, first: text,
       readInputs() { f.text = text.value; }, // a value typed directly before the press
     };
@@ -139,6 +140,7 @@ export function renderNotes(o: NotesOptions): El[] {
     };
     const tagLine = (n: NoteRow): El => el("p", { class: "ntags" }, [
       ...n.tags.map((t) => el("span", { class: "ntag" }, [titleOf(t)])), ...n.chips.map((c) => el("span", { class: "mark nchip" }, [CHIP_TEXT[c]])),
+      ...(n.origin === "auto" ? [el("span", { class: "mark nauto" }, ["Automatic"])] : []), // N21, PROVISIONAL: the mark and its place
     ]);
 
     // After a delete the focus goes to the Edit button of the next card, else of the previous card, else the first control of the form.
@@ -187,7 +189,7 @@ export function renderNotes(o: NotesOptions): El[] {
           unsaved.textContent = same ? "" : UNSAVED;
           status.textContent = "";
         };
-        const fields = buildFields(form, `n-${row.id}`, changed, routeIds);
+        const fields = buildFields(form, `n-${row.id}`, changed, routeIds, row.origin === "auto");
         const save = el("button", { type: "button", class: "nsave" }, ["Save"]);
         const cancel = el("button", { type: "button", class: "ghost ncancel" }, ["Cancel"]);
         const del = el("button", { type: "button", class: "ghost ndel" }, ["Delete"]);
