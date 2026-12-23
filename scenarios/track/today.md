@@ -100,12 +100,12 @@ the Firestore emulator (on the signed-in page). A "day record" is
   is no pick list and no preselection. Given the day of a later date, then
   Today shows its plan and no checkbox and no field. `locked`
 - **T18** Given a row. When the climber ticks it, then the tick saves at once,
-  and after a reload the row is ticked. A value in a field ticks its item. When
-  the climber unticks an item, then its values stay. When the climber empties a
-  field, then the tick stays and the value is gone. There is no save button.
-  When the climber types a value and then presses the tick, with the mouse or by
-  touch, on the box or on its label, then the item ends ticked with its value; a
-  later, separate press unticks it.
+  and after a reload the row is ticked. A typed value saves on its own and does
+  not tick its item. When the climber unticks an item, then its values stay.
+  When the climber empties a field, then the tick stays and the value is gone.
+  There is no save button. When the climber types a value and then presses the
+  tick, with the mouse or by touch, on the box or on its label, then the value
+  is saved and the item ends ticked; a later, separate press unticks it.
 - **T19** Given an exercise with a unit. Then it has one field for each rep of
   the dose of the date: "3 reps" gives three fields, "1 × 30 s" gives one, no
   dose gives one. An exercise per side has a left and a right field for each
@@ -163,6 +163,27 @@ the Firestore emulator (on the signed-in page). A "day record" is
   stored items with a log that the plan does not ask, in their part (an
   activity, a habit, a micro exercise). A stored item without a tick and
   without a value is not shown when the plan does not ask it.
+- **T58** Given a row with value fields ("Exercise B", "Exercise H"). When the
+  climber ticks it, then the row closes: its value fields hide, the tick saves, and a fold arrow
+  named "Values of <title>" shows, at least 44 px high and wide. A press on the arrow opens the
+  row again with `aria-expanded` true, and the item stays ticked. A value that the climber types
+  then saves and the item stays ticked. A second press closes the row. The arrow saves nothing.
+  When the climber unticks the item, then the row opens, the values stay, and the arrow is gone.
+  After a tick and after an untick the keyboard focus stays on the tick. A row without value
+  fields (an activity, an exercise without a unit) has a tick only: no arrow and no closed state.
+  Given a stored day with ticked and unticked rows. Then each time the date shows (a reload,
+  another date and back, a return to Today) the ticked rows start closed and the unticked rows
+  start open. At 375 px and at 320 px, light and dark, a closed and an opened ticked row have no
+  horizontal scroll. A failed value save opens its row.
+  `PROVISIONAL: the focus stays on the tick; a row without value fields has no fold.`
+- **T59** Given a closed ticked row. Then it shows its title and a summary of its values, for
+  example "Left 30, 30, 28 s · Right 30, 29, 27 s · 20 mm · 10 kg" for "Exercise B" with
+  three reps on each hand, an edge of 20 mm and a weight of 10 kg. An empty field is left out
+  ("Left 30, 28 s · ..."); a ticked row with no value shows no summary. The summary stands in the
+  place of the dose, so the dose is hidden while the summary shows; the dose shows again when the row
+  opens, and in a closed row with no summary. The summary follows a change of a value, shows only
+  while the row is closed, and is no part of the tick name. The
+  domain function `valueSummary` gives the text. `PROVISIONAL: the exact wording and the separators.` `PROVISIONAL: a long summary wraps; no clamp.`
 - **T29** Given the log on a phone. Then a checkbox is named after its row; a field
   is named "<title>, <side>, rep <n> (<unit>)" without the parts that do not
   apply, for example "Exercise B, left, rep 2 (seconds)" and "Exercise B
@@ -228,9 +249,9 @@ the plan data and a current date that the check sets.
   does not change the other. In the choice the item "Exercise H" is then disabled, so
   each item is added once per date. A planned micro exercise added again is a
   second round in the same way. `locked`
-- **T41** Given an added habit or micro exercise. Then it starts unticked. A value
-  ticks it. When the climber unticks it, then the row stays, unticked, with its
-  values. An added activity starts ticked. The tick of an added item saves as
+- **T41** Given an added habit or micro exercise. Then it starts unticked. A typed
+  value does not tick it. A tick closes the row (T58). When the climber unticks
+  it, then the row stays, open and unticked, with its values. An added activity starts ticked. The tick of an added item saves as
   that of a planned row, with the same rules of T18.
 - **T42** Given an added item. When the climber presses its remove button, then the
   item leaves the date with its tick and its values, the page saves at once, and

@@ -138,7 +138,7 @@ export function parseValue(text: string, unit: Unit): Parsed {
   return n <= LIMIT[unit] ? { ok: true, value: n } : { ok: false, reason };
 }
 
-// T18: the item changes without a change of its input. A value ticks the item; an empty value drops the value and keeps the tick.
+// T18: the item changes without a change of its input. A value never changes the tick: only the climber's press does.
 export const emptyItem = (exercise: string | null): StoredItem => ({ done: false, exercise, values: [] });
 // An added activity starts ticked; an added habit and an added micro exercise start unticked. `now` is the time of adding.
 export const newAddedItem = (kind: "activity" | "habit" | "exercise", exercise: string | null, now: number): StoredItem => ({ done: kind === "activity", exercise, values: [], added: now });
@@ -166,7 +166,26 @@ export function setValue(item: StoredItem, f: { unit: Unit; rep: number | null; 
   if (value === null) { if (at >= 0) values.splice(at, 1); }
   else if (at >= 0) values[at].value = value;
   else values.push({ unit: f.unit, rep: f.rep, side: f.side, value });
-  return { ...item, done: value === null ? item.done : true, values };
+  return { ...item, values };
+}
+// T58: a row with value fields folds. A tick closes it, an untick opens it, and a ticked row starts closed on every show.
+export const rowFolds = (specs: FieldSpec[]): boolean => specs.length > 0;
+export const startsClosed = (done: boolean, specs: FieldSpec[]): boolean => done && rowFolds(specs);
+// T59: the summary of the values of a closed ticked row, for example "Left 30, 30, 28 s · Right 30, 29, 27 s · 20 mm · 10 kg".
+// A line of fields gives its values in field order; an empty field is left out; a line without a value is left out.
+// PROVISIONAL: the exact wording and the separators of the summary.
+export function valueSummary(specs: FieldSpec[], values: StoredValue[]): string {
+  const parts: string[] = [];
+  for (const g of ["left", "right", "reps", "whole"] as const) {
+    const fs = specs.filter((f) => f.group === g);
+    if (g === "whole") {
+      for (const f of fs) { const v = storedValue({ done: false, exercise: null, values }, f); if (v !== undefined) parts.push(`${v} ${UNIT_SHORT[f.unit]}`); }
+      continue;
+    }
+    const vs = fs.map((f) => storedValue({ done: false, exercise: null, values }, f)).filter((v): v is number => v !== undefined);
+    if (vs.length) parts.push(`${g === "reps" ? "" : `${cap(g)} `}${vs.join(", ")} ${UNIT_SHORT[fs[0].unit]}`);
+  }
+  return parts.join(" \u00b7 ");
 }
 export const hasLog = (item: StoredItem | null | undefined): boolean => !!item && (item.done || item.values.length > 0);
 

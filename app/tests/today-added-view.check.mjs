@@ -232,7 +232,7 @@ await check("T40", "an item that the date plans is a second round: its own tick 
   await waitSaves(p, 2);
   eq(await field(p, "habit:habit-b", "seconds:1:-").inputValue(), "", "a value in the added row does not change the planned row");
   eq(await row(p, "habit:habit-b").getByRole("checkbox").isChecked(), false, "planned row still unticked");
-  eq(await row(p, PLANK_ADD).getByRole("checkbox").isChecked(), true, "added row ticked by its value");
+  eq(await row(p, PLANK_ADD).getByRole("checkbox").isChecked(), false, "added row not ticked by its value");
   await addBtn(p, "Add habit").click();
   eq(await optionOf(p, PLANK_ADD).isDisabled(), true, "the item is disabled in the choice");
   await optionOf(p, PLANK_ADD).click({ force: true, timeout: 500 }).catch(() => {});
@@ -240,7 +240,7 @@ await check("T40", "an item that the date plans is a second round: its own tick 
   eq((await keys(p)).filter((k) => k === PLANK_ADD).length, 1, "one added row");
   await context.close();
 });
-await check("T41", "an added habit starts unticked and a value ticks it; unticking keeps the row and its values", async () => {
+await check("T41", "an added habit starts unticked and a value does not tick it; a tick closes it; unticking keeps the row and its values", async () => {
   const { p, context } = await at("2026-12-22");
   await ready(p);
   await addVia(p, "Add habit", "Exercise I");
@@ -249,9 +249,13 @@ await check("T41", "an added habit starts unticked and a value ticks it; unticki
   eq(await row(p, k).getByRole("checkbox").isChecked(), false, "unticked");
   await typeIn(field(p, k, "seconds:1:-"), "20");
   await waitSaves(p, 2);
-  eq(await row(p, k).getByRole("checkbox").isChecked(), true, "a value ticks it");
-  await row(p, k).getByRole("checkbox").uncheck();
+  eq(await row(p, k).getByRole("checkbox").isChecked(), false, "a value does not tick it");
+  await row(p, k).getByRole("checkbox").check();
   await waitSaves(p, 3);
+  eq(await field(p, k, "seconds:1:-").isVisible(), false, "a tick closes the added row");
+  await row(p, k).getByRole("checkbox").uncheck();
+  await waitSaves(p, 4);
+  eq(await field(p, k, "seconds:1:-").isVisible(), true, "an untick opens it");
   eq(await row(p, k).count(), 1, "the row stays");
   eq(await field(p, k, "seconds:1:-").inputValue(), "20", "values stay");
   await context.close();

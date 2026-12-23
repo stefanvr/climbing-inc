@@ -86,18 +86,18 @@ await check("T18", "a tick saves at once; after a reload the row is ticked; the 
   const notPlanned = R.work(DAY).habits.length;
   eq(await p.locator("#app li[data-key^='habit:']").count(), notPlanned, "only the planned habits have a row");
 });
-await check("T18", "a value saves on Enter and ticks its item; the value shows after a reload", async () => {
+await check("T18", "a value saves on Enter and does not tick its item; the value shows after a reload", async () => {
   await field(p, FB, "seconds:2:right").fill("7,5");
   await field(p, FB, "seconds:2:right").press("Enter");
   await field(p, FB, "kg:-:-").fill("10");
   await p.mouse.click(2, 2); // leaving the field saves it (the page margin: the hidden view title takes no click, L3)
   await until(async () => (await stored(DAY))?.items?.[FB]?.values?.length === 2, "the values are stored");
-  eq((await stored(DAY)).items[FB], { done: true, exercise: R.multi.exercise, values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "item");
+  eq((await stored(DAY)).items[FB], { done: false, exercise: R.multi.exercise, values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "item");
   eq((await stored(DAY)).items[PLANK].done, true, "the other item is untouched");
   await show(p);
   eq(await field(p, FB, "seconds:2:right").inputValue(), "7.5", "value");
   eq(await field(p, FB, "kg:-:-").inputValue(), "10", "kg");
-  eq(await tick(p, FB_T).isChecked(), true, "ticked by a value");
+  eq(await tick(p, FB_T).isChecked(), false, "not ticked by a value");
 });
 await check("T21", "a later date shows its plan only; an earlier date has ticks and fields", async () => {
   await show(p, DAY);
@@ -133,6 +133,8 @@ await check("T25", "without a network a tick shows the message within 15 seconds
   await p.locator("#app .t-alert", { hasText: "Not saved. Check the connection and try again." }).waitFor({ timeout: 15000 });
   if (Date.now() - t0 > 15000) throw new Error("the message came too late");
   eq(await tick(p, PLANK_T).isChecked(), true, "back to the stored state");
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "the row is closed again, as the stored state is ticked");
+  await p.locator(`#app li[data-key="${PLANK}"]`).getByRole("button", { name: /^Values of / }).click();
   await field(p, PLANK, "seconds:1:-").fill("30");
   await field(p, PLANK, "seconds:1:-").press("Enter");
   await p.locator("#app .t-msg", { hasText: "Not saved" }).waitFor({ timeout: 15000 });

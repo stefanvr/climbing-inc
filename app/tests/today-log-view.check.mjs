@@ -102,6 +102,7 @@ const waitSaves = (p, n) => p.waitForFunction((k) => window.__calls.filter((c) =
 const row = (p, key) => p.locator(`#app li[data-key="${key}"]`);
 const FB = "exercise:set-a:exercise-b", PLANK = "habit:habit-b", ONE = "habit:habit-a", SQ = "habit:habit-c";
 const field = (p, key, id) => row(p, key).locator(`input.val[data-field="${id}"]`);
+const folded = (p, key) => row(p, key).getByRole("button", { name: /^Values of / });
 const alertText = (p) => p.locator("#app .t-alert").innerText();
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `today-log-${name}.png`), fullPage: true }); } };
@@ -150,6 +151,7 @@ await check("T18", "a tick saves at once, only that item; no save button; untick
   await p.getByRole("checkbox", { name: "Exercise H" }).check();
   await waitSaves(p, 1);
   eq(await saved(p), [[NOW, PLANK, { done: true, exercise: "exercise-h", values: [] }]], "the save");
+  await folded(p, PLANK).click();
   await field(p, PLANK, "seconds:1:-").fill("30");
   await field(p, PLANK, "seconds:1:-").press("Enter");
   await waitSaves(p, 2);
@@ -157,19 +159,23 @@ await check("T18", "a tick saves at once, only that item; no save button; untick
   await p.getByRole("checkbox", { name: "Exercise H" }).uncheck();
   await waitSaves(p, 3);
   eq(await field(p, PLANK, "seconds:1:-").inputValue(), "30", "field keeps its text");
-  eq(await p.locator("#app button:not(.choice)").allTextContents(), ["‹", "›", "Today", "Add activity", "Add habit", "Add micro exercise"], "no save button; only the add buttons");
+  eq(await p.locator("#app button:not(.choice):not(.fold)").allTextContents(), ["‹", "›", "Today", "Add activity", "Add habit", "Add micro exercise"], "no save button; only the add buttons");
   await context.close();
 });
-await check("T18", "a value ticks its item; emptying the field keeps the tick and drops the value; a change on blur saves", async () => {
+await check("T18", "a value does not tick its item; emptying the field keeps the tick and drops the value; a change on blur saves", async () => {
   const { p, context } = await view();
   await ready(p);
   await field(p, PLANK, "seconds:1:-").fill("25");
   await p.mouse.click(2, 2); /* the page margin: the hidden view title takes no click (L3) */ // the field loses the focus: a change
   await waitSaves(p, 1);
-  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "ticked by the value");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "not ticked by the value");
+  eq((await stored(p)).items[PLANK], { done: false, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 25 }] }, "the value is stored, unticked");
+  await p.getByRole("checkbox", { name: "Exercise H" }).check();
+  await waitSaves(p, 2);
+  await row(p, PLANK).getByRole("button", { name: "Values of Exercise H" }).click();
   await field(p, PLANK, "seconds:1:-").fill("");
   await field(p, PLANK, "seconds:1:-").press("Enter");
-  await waitSaves(p, 2);
+  await waitSaves(p, 3);
   eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "still ticked");
   await context.close();
 });
@@ -207,7 +213,7 @@ await check("T20", "an exercise with seconds, an edge and a weight: six seconds 
   await field(p, FB, "kg:-:-").fill("10");
   await field(p, FB, "kg:-:-").press("Enter");
   await waitSaves(p, 2);
-  eq((await stored(p)).items[FB], { done: true, exercise: "exercise-b", values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "stored");
+  eq((await stored(p)).items[FB], { done: false, exercise: "exercise-b", values: [{ unit: "seconds", rep: 2, side: "right", value: 7.5 }, { unit: "kg", rep: null, side: null, value: 10 }] }, "stored");
   await context.close();
 });
 await check("T20", "the edge and the weight start with the value of the dose, until the day holds a log of the item", async () => {
@@ -295,9 +301,9 @@ await check("T25", "a failed value stays in its field, marked Not saved, and Ent
   await p.evaluate(() => { window.__fail.save = null; });
   await f.press("Enter"); // same text, a retry
   await waitSaves(p, 2);
-  eq((await stored(p)).items[PLANK], { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "saved");
+  eq((await stored(p)).items[PLANK], { done: false, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, "saved");
   eq(await f.getAttribute("aria-invalid"), null, "mark gone");
-  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, "ticked");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "not ticked by a value");
   await context.close();
 });
 await check("T25", "saves of one day run in order; a quick double tap ends in the state that the climber sees", async () => {
@@ -442,7 +448,7 @@ await check("T32", "a read also waits when the view is new (the climber left Tod
 });
 
 const SAVED_DAY = (items) => ({ [NOW]: { date: NOW, items } });
-await check("T18", "a value typed, then a press on the tick (mouse on the box, mouse on the label, touch): the item ends ticked with its value; a later press unticks", async () => {
+await check("T18", "a value typed, then a press on the tick (mouse on the box, mouse on the label, touch): the value is saved, the item ends ticked and closed; a later press unticks and opens", async () => {
   for (const how of ["box", "label", "touch"]) {
     const { p, context } = await view({ opts: how === "touch" ? { hasTouch: true } : {} });
     await ready(p);
@@ -451,14 +457,130 @@ await check("T18", "a value typed, then a press on the tick (mouse on the box, m
     await p.keyboard.type("30");
     const target = how === "label" ? row(p, PLANK).locator(".t-name") : p.getByRole("checkbox", { name: "Exercise H" });
     if (how === "touch") await target.tap(); else await target.click();
-    await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save").every((c) => c.done) && window.__calls.some((c) => c.type === "save"), null, T);
+    await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save").length >= 2 && window.__calls.every((c) => c.type !== "save" || c.done), null, T);
     await p.waitForTimeout(150);
     eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), true, `${how}: ticked`);
     eq((await stored(p)).items[PLANK], { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, `${how}: stored`);
+    eq(await f.isVisible(), false, `${how}: the row is closed`);
     if (how === "touch") await p.getByRole("checkbox", { name: "Exercise H" }).tap(); else await p.getByRole("checkbox", { name: "Exercise H" }).click();
-    await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save" && c.done).length >= 2, null, T);
+    await p.waitForFunction(() => window.__calls.filter((c) => c.type === "save" && c.done).length >= 3, null, T);
     eq((await stored(p)).items[PLANK].done, false, `${how}: a separate press unticks`);
     eq((await stored(p)).items[PLANK].values.length, 1, `${how}: the value stays`);
+    eq(await f.isVisible(), true, `${how}: an untick opens the row`);
+    await context.close();
+  }
+});
+
+await check("T58", "a tick closes the row (fields hidden, a fold arrow shown); the arrow opens it again and the item stays ticked; an untick opens it; the focus stays on the tick", async () => {
+  const { p, context } = await view();
+  await ready(p);
+  const tick = p.getByRole("checkbox", { name: "Exercise H" });
+  eq(await folded(p, PLANK).isVisible(), false, "an unticked row has no fold arrow");
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), true, "an unticked row is open");
+  await tick.check();
+  await waitSaves(p, 1);
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "closed after the tick");
+  eq(await folded(p, PLANK).isVisible(), true, "fold arrow");
+  eq(await folded(p, PLANK).getAttribute("aria-expanded"), "false", "collapsed");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("type")), "checkbox", "focus stays on the tick");
+  await folded(p, PLANK).click();
+  eq(await folded(p, PLANK).getAttribute("aria-expanded"), "true", "expanded");
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), true, "open again");
+  eq(await tick.isChecked(), true, "still ticked");
+  await typeIn(field(p, PLANK, "seconds:1:-"), "30");
+  await waitSaves(p, 2);
+  eq(await tick.isChecked(), true, "ticked after a value");
+  eq((await saved(p)).length, 2, "no save for the arrow");
+  await folded(p, PLANK).click();
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "the arrow closes it");
+  await tick.uncheck();
+  await waitSaves(p, 3);
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), true, "an untick opens the row");
+  eq(await field(p, PLANK, "seconds:1:-").inputValue(), "30", "values stay");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("type")), "checkbox", "focus stays on the tick");
+  await context.close();
+});
+await check("T58", "a row without value fields has a tick and no fold arrow", async () => {
+  const { p, context } = await view();
+  await ready(p);
+  await p.getByRole("checkbox", { name: "Exercise G" }).check();
+  await waitSaves(p, 1);
+  eq(await row(p, ONE).locator("button").count(), 0, "no button in the row");
+  await context.close();
+});
+await check("T58", "ticked rows start closed on every show: a reload, another date, back to Today; unticked rows start open", async () => {
+  const items = { [PLANK]: { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] }, [SQ]: { done: false, exercise: "exercise-i", values: [{ unit: "seconds", rep: 1, side: null, value: 12 }] } };
+  const { p, context } = await view({ db: { [NOW]: { date: NOW, items }, "2026-12-24": { date: "2026-12-24", items: { [PLANK]: { done: true, exercise: "exercise-h", values: [] } } } } });
+  await ready(p);
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "ticked: closed");
+  eq(await field(p, SQ, "seconds:1:-").isVisible(), true, "unticked: open");
+  await folded(p, PLANK).click();
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), true, "opened by the arrow");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "another date: closed");
+  await p.getByRole("button", { name: "Today", exact: true }).click();
+  await ready(p);
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "back on the date: closed again");
+  await context.close();
+});
+await check("T59", "a closed ticked row shows its title and a summary of its values; an empty field is left out; the summary follows a change of a value", async () => {
+  const fbValues = [...[[1, "left", 30], [2, "left", 30], [3, "left", 28], [1, "right", 30], [2, "right", 29], [3, "right", 27]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }];
+  const plan = structuredClone(real);
+  plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 3, edge_mm: 20, kg: 10 };
+  const { p, context } = await view({ plan, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues }, [PLANK]: { done: true, exercise: "exercise-h", values: [] } } } } });
+  await ready(p);
+  const sum = (key) => row(p, key).locator(".t-sum");
+  const dose = (key) => row(p, key).locator(".t-dose");
+  const near = async (key) => { const a = await sum(key).boundingBox(), n = await row(p, key).locator(".t-name").boundingBox(); return a.x >= n.x - 1 && a.y < n.y + n.height + 40; };
+  eq(await dose(FB).isVisible(), false, "closed with a summary: the dose is hidden");
+  eq(await row(p, FB).locator("label.t-check .t-sum").count(), 1, "the summary stands in the dose's place, in the tick row");
+  eq(await near(FB), true, "the summary sits at the title");
+  eq(await row(p, FB).locator(".t-sum").evaluate((e) => e.getBoundingClientRect().height < 80), true, "the closed row stays short");
+  eq(await sum(FB).innerText(), "Left 30, 30, 28 s \u00b7 Right 30, 29, 27 s \u00b7 20 mm \u00b7 10 kg", "summary");
+  eq(await row(p, FB).locator(".t-name").innerText(), "Exercise B", "title");
+  eq(await sum(PLANK).isVisible(), false, "no values: no summary");
+  await folded(p, FB).click();
+  eq(await sum(FB).isVisible(), false, "no summary while open");
+  eq(await dose(FB).isVisible(), true, "the dose shows again while open");
+  await typeIn(field(p, FB, "seconds:2:left"), "");
+  await waitSaves(p, 1);
+  await folded(p, FB).click();
+  eq(await sum(FB).innerText(), "Left 30, 28 s \u00b7 Right 30, 29, 27 s \u00b7 20 mm \u00b7 10 kg", "an empty field is left out");
+  eq(await dose(FB).isVisible(), false, "closed again: the dose is hidden");
+  eq(await p.getByRole("checkbox", { name: "Exercise B" }).count(), 1, "the summary is no part of the tick name");
+  eq(await p.getByRole("checkbox", { name: /Left 30/ }).count(), 0, "the tick name holds no summary text");
+  await context.close();
+});
+await check("T59", "at 500 px and 800 px the title keeps its words whole and the summary stands right of it or below it, never over it", async () => {
+  const fbValues = [...[[1, "left", 30], [2, "left", 30], [3, "left", 28], [1, "right", 30], [2, "right", 29], [3, "right", 27]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }];
+  for (const width of [500, 800]) {
+    const plan = structuredClone(real);
+    plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 3, edge_mm: 20, kg: 10 };
+    const { p, context } = await view({ width, plan, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues } } } } });
+    await ready(p);
+    const name = await row(p, FB).locator(".t-name").boundingBox(), sum = await row(p, FB).locator(".t-sum").boundingBox();
+    const word = await row(p, FB).locator(".t-name").evaluate((e) => { const c = document.createElement("span"); c.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:" + getComputedStyle(e).font; c.textContent = e.textContent.split(/\s+/).sort((a, b) => b.length - a.length)[0]; document.body.append(c); const w = c.getBoundingClientRect().width; c.remove(); return w; });
+    eq(name.width >= word - 1, true, `${width}: the title is ${name.width}px wide, its longest word ${word}px`);
+    eq(sum.x >= name.x + name.width - 1 || sum.y >= name.y + name.height - 1, true, `${width}: the summary overlaps the title`);
+    if (width === 500 || width === 800) await shot(p, `closed-${width}`);
+    await context.close();
+  }
+});
+await check("T58", "a closed and an opened ticked row at 375 px and 320 px: no sideways scroll, the arrow is 44 px, nothing is cut off", async () => {
+  const fbValues = [...[[1, "left", 30], [2, "left", 30], [3, "left", 28], [1, "right", 30], [2, "right", 29], [3, "right", 27]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }];
+  for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
+    const plan = structuredClone(real);
+    plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 3, edge_mm: 20, kg: 10 };
+    const { p, context } = await view({ width, plan, opts: { colorScheme: scheme }, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues }, [PLANK]: { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] } } } } });
+    await ready(p);
+    eq(await overflow(p) <= 0, true, `${width} ${scheme} closed: no sideways scroll`);
+    const box = await folded(p, FB).boundingBox();
+    eq(box.width >= 44 && box.height >= 44, true, `${width}: the arrow is 44 px: ${JSON.stringify(box)}`);
+    if (width === 375 && scheme === "light") await shot(p, "ticked-closed");
+    await folded(p, FB).click();
+    eq(await overflow(p) <= 0, true, `${width} ${scheme} open: no sideways scroll`);
+    if (width === 375 && scheme === "light") { await p.waitForTimeout(300); await shot(p, "ticked-open"); }
     await context.close();
   }
 });

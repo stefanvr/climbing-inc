@@ -66,11 +66,24 @@ date has the log; a later date has none.
   The row "Test" has a tick.
 - Each active micro exercise has its own row, with its own tick and its own
   fields. There is no pick list and no preselection.
-- A value ticks its item. Unticking keeps the values. Emptying a field keeps
-  the tick. When the climber types a value and then presses the tick (mouse or
-  touch, the box or its label), the item ends ticked with its value. A later,
-  separate press unticks it.
-- An activity has a tick only. An exercise without a unit has a tick only.
+- A typed value never ticks its item: only the press of the climber on the tick does. A value saves on its
+  own. Unticking keeps the values. Emptying a field keeps the tick. A press on the tick after a typed value
+  saves the value (the field loses the focus), then ticks the item.
+- A tick closes the row like a fold: the value fields hide. The row then shows its title and a summary of its
+  values in the place of the dose (the dose hides while the summary shows), for example "Left 30, 30, 28 s · Right 30, 29, 27 s · 20 mm · 10 kg". A line of fields gives its
+  values in field order, an empty field is left out, and a row without a value shows no summary. The summary
+  text comes from the domain (`valueSummary` in `today-log.ts`). The summary is no part of the tick name.
+  The dose shows again when the row opens, and in a closed row with no summary, so a closed row is one or
+  two lines. `PROVISIONAL: the exact wording and the separators of the summary.`
+  `PROVISIONAL: a long summary wraps; no clamp.`
+- A closed ticked row has a fold arrow (a button of 44 px, named "Values of <title>", with `aria-expanded`). A press
+  on the arrow opens the row again while the item stays ticked, so that the climber edits values without an
+  untick; a second press closes it. The arrow saves nothing.
+- An unticked row is open. An untick opens the row. A ticked row starts closed on every show of Today: another
+  date, a return to Today, a reload. An error of a failed value save opens the row.
+- The keyboard focus stays on the tick after a tick or an untick. `PROVISIONAL: the focus stays on the tick.`
+- An activity has a tick only. An exercise without a unit has a tick only. Such a row has no fold arrow and
+  no closed state. `PROVISIONAL: a row without value fields has a tick only and no fold.`
 - The first unit of an exercise is logged for each rep: one field for each rep
   of the dose of the date, and for an exercise per side, a left and a right
   field for each rep. Without a dose, there is one rep. A further unit is
@@ -88,7 +101,7 @@ date has the log; a later date has none.
 - The log needs a network, and a failed save writes nothing later (`index.md`, Common log
   rules). In a row with several fields each message stands on its own line, with the name
   of its field, for example "Left, rep 2: Not saved". A failed tick goes back to the
-  stored state. A typed value stays in its field, marked "Not saved", so that the
+  stored state, and the row with it (closed when the stored state is ticked). A typed value stays in its field, marked "Not saved", so that the
   climber can try again. A retry is an action of the climber: Enter, or a changed text.
   Leaving the field does not save again.
 - A save that fails after the climber left the date, or left Today and came
@@ -159,9 +172,9 @@ that the climber adds again is a second round of it.
 - An added habit shows the title of its exercise. An added micro exercise shows
   the title of its exercise and the name of its side quest. Each shows the dose
   that the plan gives to that item on the date, when it has one. Each has a
-  tick and the value fields of a planned row. It starts unticked, and a value
-  ticks it.
-- Unticking an added item keeps the row and its values. The button "Remove"
+  tick and the value fields of a planned row. It starts unticked, and a typed value does not tick it. A tick closes
+  the row, as a planned row closes.
+- Unticking an added item keeps the row and its values and opens it. The button "Remove"
   deletes the item with its tick and its values. After a remove the focus goes
   to the add button of the part. `PROVISIONAL: the focus goes to the add button.`
 - Adding and removing save at once. The rules of the log hold for them: the
