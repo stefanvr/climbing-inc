@@ -108,13 +108,29 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
   this order), the text "" and the nine keys. A route without a drill adds no note. Given a stored note of the same skill and date.
   Then the new routes, drills and chips join it, a route and a drill that it holds stay once, and its text, `created`, `skill` and
   `origin` stay. A second merge of the same routes changes nothing. A note of another date and a manual note are not touched. `locked`
-- **N21** Given an automatic note and a manual note on a date. Then both cards show, in the order of creation, and the card of the
+- **N21** Given an automatic note and a manual note on a date. Then both cards show, in the order of `created`, and the card of the
   automatic note has the mark "Automatic" after its chips. "Edit" opens an editor with the Text box, "Save", "Cancel" and "Delete",
   and no group of routes, chips, skills or drills. "Save" writes the text and keeps the tags, routes and chips; "Delete" removes the
   note as for a manual note. `locked`, `PROVISIONAL: the mark and its place; the editor with the Text box only.`
 - **N22** Given a stored automatic note and the note store. When a merge runs on its id, then the transaction reads the stored
   document and writes the merged record; with no stored document it writes the new record. The rules accept both. A merge on
   a date and a skill of a deleted note writes a new note. `locked`
+
+- **N23** Given routes with raw comments, the stored `drills` and `tags` of each, the notes of a date (manual, automatic, an automatic note
+  with text and one without) and the mapping and catalog of the fixture. Then the rebuild plan parses every comment again (drills, chip,
+  tags). It writes each automatic note of a skill that appears with the routes, drills and chips of the new parse, in the order of the
+  route list, and keeps its text. It writes a new note for a skill that has none (also one that the climber deleted). A note whose
+  skill no longer appears is deleted when it has no text, and with text it is written with its skill tag only and no routes or
+  chips. A manual note gets no step. A route whose parse differs from its stored `drills` or `tags` gets a patch; a route that
+  agrees gets none. The note record of a write keeps `text`, `created`, `skill` and `origin`; a second plan on the result is empty. `locked`,
+  `PROVISIONAL: the note with text keeps its skill tag only; the routes change too.`
+- **N24** Given Training on a date with routes and notes. Then the button "Rebuild notes" shows after the cards and before the form, 44 px
+  high; a later date shows none. A press with a changed mapping makes the cards show the new routes, drills and chips, keeps the text,
+  says "Rebuilt." and writes the new `drills` and `tags` into the route records. A failed rebuild says "Not rebuilt. Try again later."
+  and leaves the cards. A press does nothing while a run goes. At 375 px the page has no horizontal scroll. `locked`,
+  `PROVISIONAL: the place, the look and the wording.`
+- **N25** Given an automatic note that links routes with and without a comment. Then its card shows under each route its raw comment, as
+  typed (line breaks kept), and nothing for a route without a comment; a manual note card shows none. `locked`
 
 ## Deleted routes
 

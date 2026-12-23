@@ -28,7 +28,9 @@ never sits in the session record.
 - A line shows a dot for the result (and a filled dot for lead), the grade and the
   rope ("6a+ top-rope", "5c boulder", "6b lead"), a repeat sign for a repeat, and
   a second line with the name, the wall and the hold colour, joined with " · ".
-  Tries and the comment do not show. A route without a result has the dot "no
+  Tries do not show. The comment shows as a further line, as typed, only for a plain comment: one
+  whose parse gives no drill with the current mapping (`05-import.md`, Day import). A comment that feeds a
+  note, and a route without a comment, show no such line. `PROVISIONAL: the look of the line.` A route without a result has the dot "no
   result". A line has two buttons: the text of the line, which loads the route into
   the form, and "Delete".
 - A date without a route shows "No routes on this date."

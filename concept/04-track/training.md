@@ -113,20 +113,45 @@ Saving a day import (`05-import.md`, Day import) creates the automatic notes of 
   tags: the skill and its drills of the saved routes, in catalog order. Its `routes` are the saved routes
   that carry one of its drills, in the order of the import. Its `chips` are Warmup for the prefix
   `Warmup:` or `Warm-up:` of the comment of such a route and Ex for the prefix `Ex:`; the note holds each
-  chip that one of its routes gives. It starts with the text "".
+  chip that one of its routes gives. `PROVISIONAL: "Warm-up:" gives Warmup.` It starts with the text "".
 - The climber edits only the text of an automatic note. Its editor shows the Text box with "Save",
   "Cancel" and "Delete", and no group of routes, chips, skills or drills. "Delete" works as for a manual note.
-- The card of an automatic note has the title "Training note" and the mark "Automatic" after its chips.
-  `PROVISIONAL: the mark "Automatic" and its place; the editor with the Text box only.`
+- The card of an automatic note has the title "Training note" and the mark "Automatic" after its chips. Under each
+  linked route it shows the raw comment of that route, as typed, and nothing for a route without a comment. The notes
+  show in the order of `created`. `PROVISIONAL: the title "Training note" for an automatic note; the order rule (an
+  automatic note has no number in its id and comes after the manual notes of the same created); the mark "Automatic"
+  and its place; the editor with the Text box only.`
 - Only a route that the date did not hold before the save adds to a note. A re-import of a route that the
   date holds adds nothing, so after the climber deletes an automatic note, a re-import of the same routes
   creates no new note. A new route creates or extends the note of its skill, also after a delete.
   `PROVISIONAL: not yet confirmed by the user.`
 - The add form and a change of a route create no note and change no note. `PROVISIONAL: not yet confirmed by the user.`
-- A deleted route leaves each note that links it, an automatic note too (Deleted routes).
+- A deleted route leaves each note that links it, an automatic note too (Deleted routes), and an automatic note with
+  no route and no text goes. `PROVISIONAL: the rule of the deleted route applies to an automatic note, not yet
+  confirmed by the user.`
 - The notes are written after the routes of the save, one write for each skill. A failed note write says
-  so in the result line of the import (`05-import.md`, Day import); the routes stay saved. A later
-  save of the same routes does not repair it (the routes are not new). `PROVISIONAL: the failure line.`
+  so in the result line of the import (`05-import.md`, Day import); the routes stay saved, and "Rebuild notes"
+  repairs the notes. `PROVISIONAL: the failure line.`
+- The app stores the automatic notes; it does not derive them each time Training shows. `locked` (2026-12-23)
+
+### Rebuild notes
+
+- Training shows the button "Rebuild notes" for the date that shows, with a status line next to it, after the cards and
+  before the form. A later date shows neither. `PROVISIONAL: the place and the look of the button, and the status line.`
+- A press reads the routes and the notes of the date from the server and parses every route again from its raw
+  `comment`, with the current mapping and the current catalog, as the import does (`05-import.md`, Day import). Each
+  automatic note of the date then holds the routes, drills and chips of the new parse; its text stays. A deleted
+  automatic note comes back when its routes still give it. `locked` (2026-12-23)
+- An automatic note whose skill no longer appears goes when it has no text. With text it stays with its text and its
+  skill tag, with no routes, no drills and no chips. `locked` (the goes), `PROVISIONAL: the note with text stays
+  with its skill tag only.`
+- The rebuild also writes the new `drills` and `tags` into the route records whose parse differs, so that the route and
+  the note agree. Nothing else in the app reads `drills` and `tags` of a route. `PROVISIONAL: the routes change too.`
+- The rebuild touches no manual note. A press does nothing while an add, a change, a delete or a rebuild runs for the
+  date. The status line says "Rebuilt." after a good run, and "Not rebuilt. Check the connection and try again." or
+  "Not rebuilt. Try again later." after a failed one; then the cards stay as they were. `PROVISIONAL: the wording.`
+- The rebuild is the way to re-parse after a new mapping entry or a corrected comment, and to repair a failed note
+  write of an import.
 
 ## Unsaved input
 
