@@ -1,6 +1,6 @@
 # 8a-day
 
-`tools/8a-day.js` copies the gym route ascents of one date from 8a.nu to the clipboard as day data (`concept/glossary.md`). The app reads that JSON in the paste box of Track › Session › Routes (button "Import").
+`tools/8a-day.js` copies the gym route ascents of one date from 8a.nu to the clipboard as day data (`concept/glossary.md`). The app reads that JSON in the paste box of the tab "Import" on the route logging card of Track › Session.
 
 ## Use in the console
 
@@ -8,7 +8,7 @@
 2. Open the DevTools console (F12).
 3. Paste the whole content of `tools/8a-day.js` and press Enter. If the browser asks for permission to paste, allow it.
 4. Enter the date (YYYY-MM-DD). The prompt shows today. Cancel stops the script.
-5. A message says "<n> routes of <date> copied; <k> without result." Paste the clipboard into the paste box of the app.
+5. A message says "<n> routes of <date> copied; <k> without result." Open Track › Session, press the tab "Import" on the route logging card, paste the clipboard into the box and press "Read".
 
 If the clipboard is blocked, a prompt shows the JSON. Copy it from there. If the fetch fails (for example HTTP 401 or 403), a message shows the status. Sign in again and retry.
 

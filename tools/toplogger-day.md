@@ -1,6 +1,6 @@
 # toplogger-day
 
-`tools/toplogger-day.js` copies the climbs of one date from TopLogger to the clipboard as day data. It runs as a bookmarklet on a signed-in `app.toplogger.nu` tab. The app reads the output in the paste box of Track › Session › Routes (button "Import").
+`tools/toplogger-day.js` copies the climbs of one date from TopLogger to the clipboard as day data. It runs as a bookmarklet on a signed-in `app.toplogger.nu` tab. The app reads the output in the paste box of the tab "Import" on the route logging card of Track › Session.
 
 Terms: a *try log* is one TopLogger record of one try on one climb on one date (`climbLogs`). *Day data* is the JSON of one date (`concept/glossary.md`).
 
@@ -9,7 +9,7 @@ Terms: a *try log* is one TopLogger record of one try on one climb on one date (
 1. Open https://app.toplogger.nu in the browser and sign in.
 2. Click the bookmarklet (see Bookmarklet).
 3. Enter the date (YYYY-MM-DD). The prompt shows today. Cancel stops the script.
-4. A message says how much was copied. Paste the clipboard where it is needed.
+4. A message says how much was copied. Open Track › Session, press the tab "Import" on the route logging card, paste the clipboard into the box and press "Read".
 
 PROVISIONAL: prompt wording `Date of the climbs (YYYY-MM-DD):`.
 
