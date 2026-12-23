@@ -25,13 +25,13 @@ await test("I9", "every seed route of the history and the snapshot passes the se
 });
 await test("I49", "every seed session passes the security rules of sessions", async () => {
   const sessions = seed("sessions.json");
-  if (sessions.length !== 4) throw new Error(`${sessions.length} sessions`);
+  if (sessions.length !== 5) throw new Error(`${sessions.length} sessions`);
   for (const s of sessions) {
     try { await assertSucceeds(setDoc(doc(alice, `climbers/alice/sessions/${s.date}`), s)); } catch (e) { throw new Error(`${s.date}: ${e.message.split("\n")[0]}`); }
   }
 });
 await test("I50", "every seed note passes the security rules of notes", async () => {
-  const notes = seed("notes.json");
+  const notes = await (await import("../scripts/notes-seed.mjs")).buildNotes(new URL("../../data/seed/track", import.meta.url).pathname);
   if (!notes.length) throw new Error("no notes");
   for (const n of notes) {
     try { await assertSucceeds(setDoc(doc(alice, `climbers/alice/notes/${n.id}`), n)); } catch (e) { throw new Error(`${n.id}: ${e.message.split("\n")[0]}`); }

@@ -98,8 +98,11 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `routes-history.json` and `routes.json` together; an id that is in both stops it, it writes nothing and names the id. They work like the
   Measures seed. Run them against the emulators first; the run against the real project waits for the approval of the user.
   `node scripts/seed-routes.mjs <email> [--overwrite]`, `node scripts/seed-sessions.mjs <email> [--overwrite]` and `node scripts/seed-notes.mjs <email> [--overwrite]`
+- Notes seed (I50): the notes are built, not stored as a file. `data/seed/track/notes-source.json` holds the historic notes; `seed-notes.mjs` writes
+  one automatic note for each date of `routes.json` (13, 15, 17, 19 and 22 Dec) with the app's own rule, and the texts of that date's historic
+  notes as its text, joined with a blank line. A historic note is not written as a record. `PROVISIONAL: the history dates before 12 Dec get no automatic note.`
 - Dev seed (`app/tests/seed-dev.check.mjs`): `data/seed/` holds all data that is seeded until the live release (`data/seed/track/`: the days,
-  the measures and the notes). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
+  the measures and the historic notes). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
   starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator and links it to Google sign-in: choose "Dev Climber" in the emulator sign-in window. It writes its basecamp, plan, days, measures, routes, sessions and notes
   by the seed scripts above. It refuses to run unless both emulator hosts are set, so it never writes to live Firebase. The emulators keep
   no data between starts (no import or export), so each start begins from the seed.

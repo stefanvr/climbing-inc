@@ -108,6 +108,13 @@ records.
 - `routes-history.json` holds the history routes. The script writes it. `locked`
 - The snapshot holds the routes, sessions, days, measures and training notes from 2026-12-12 on, with
   the classification. The snapshot routes are in `routes.json`. `locked`
+- The notes of the snapshot are not stored as records. `notes-source.json` holds the historic notes, a source of text only. The notes seed
+  (`app/scripts/notes-seed.mjs`) builds one automatic note for each date of `routes.json` from the seeded routes of that date, with the rule of
+  the app (`app/src/training-notes.ts`: id `<date>-auto`, origin "auto", routes, tags, approaches), and puts the texts of the historic notes of
+  that date into it. Several texts on one date join with a blank line, in the order of `created`. A historic note keeps its text only: its own
+  record, tags and routes are not written. The `created` of a built note is noon UTC of its date. A date of `routes-history.json` gets no
+  note, and a text on a date without routes in `routes.json` stops the seed. `locked` (user, 2026-12-23),
+  `PROVISIONAL: the history dates before 2026-12-12 get no automatic note; created is noon UTC.`
 - The snapshot files are fixed files. No script regenerates them. The old-app export and
   `given-results.json` are not in `data/`. `locked`
 - The seed of routes loads `routes-history.json` and the snapshot routes together. When a route id is in

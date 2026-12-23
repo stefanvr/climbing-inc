@@ -62,5 +62,21 @@ await test("the seven hand-picked results of 13 to 19 Dec stay: a route whose sa
   ], "picked");
 });
 
+await test("the notes seed builds one automatic note for each route date, with the historic text of that date and no manual note", async () => {
+  const { buildNotes } = await import("../scripts/notes-seed.mjs");
+  const notes = await buildNotes(join(root, "data/seed/track"));
+  const routes = seed("routes.json");
+  eq(notes.map((n) => n.id), ["2026-12-13-auto", "2026-12-15-auto", "2026-12-17-auto", "2026-12-19-auto", "2026-12-22-auto"], "ids");
+  for (const n of notes) {
+    eq([n.origin, n.skill, n.date], ["auto", null, n.id.slice(0, 10)], `${n.id} fields`);
+    eq(n.routes, routes.filter((r) => r.date === n.date).map((r) => r.id).sort(), `${n.id} routes`);
+  }
+  eq(notes.map((n) => n.text), ["Observatie: moeite lange armen te houden en best vermoeide handen gekregen.\nMogelijke oorzaak:  druk op voeten niet goed", "", "", "", ""], "texts");
+  eq(notes.map((n) => [n.tags, n.chips]), [
+    [["FOOT-001", "FOOT-002", "DRILL-001", "DRILL-004"], ["warmup"]], [["FOOT-001", "DRILL-001"], ["ex"]],
+    [["MOV-002", "BODY-001", "DRILL-007", "DRILL-008"], ["warmup"]], [["FOOT-005", "MOV-003", "DRILL-006", "DRILL-009"], ["ex"]], [[], []],
+  ], "tags and approaches");
+});
+
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

@@ -1,0 +1,40 @@
+[
+ {
+  "id": "2026-12-13-app-1",
+  "date": "2026-12-13",
+  "text": "Observatie: moeite lange armen te houden en best vermoeide handen gekregen.\nMogelijke oorzaak:  druk op voeten niet goed",
+  "tags": [
+   "DRILL-001",
+   "FOOT-001"
+  ],
+  "routes": [
+   "2026-12-13-8a9182040",
+   "2026-12-13-8a9182041"
+  ],
+  "created": "2026-12-13T19:22:14.083Z",
+  "skill": null,
+  "origin": "app",
+  "chips": []
+ },
+ {
+  "id": "2026-12-22-auto",
+  "date": "2026-12-22",
+  "text": "",
+  "tags": [],
+  "routes": [
+   "2026-12-22-8a9199267",
+   "2026-12-22-8a9199269",
+   "2026-12-22-8a9199270",
+   "2026-12-22-8a9199274",
+   "2026-12-22-8a9199275",
+   "2026-12-22-8a9199279",
+   "2026-12-22-8a9199282",
+   "2026-12-22-8a9199284",
+   "2026-12-22-8a9199286"
+  ],
+  "created": "2026-12-23T22:50:00.286Z",
+  "skill": null,
+  "origin": "auto",
+  "chips": []
+ }
+]

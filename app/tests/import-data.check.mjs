@@ -281,7 +281,7 @@ await test("I48", "the snapshot holds only records from 2026-12-12 on: routes, s
   eq(seed("sessions.json").filter((x) => x.date < CUT).length, 0, "sessions before the cut");
   eq(seed("days.json").filter((x) => x.date < CUT).length, 0, "days before the cut");
   eq(seed("measures.json").filter((x) => x.date < CUT).length, 0, "measures before the cut");
-  eq(seed("notes.json").filter((x) => x.date < CUT).length, 0, "notes before the cut");
+  eq(seed("notes-source.json").filter((x) => x.date < CUT).length, 0, "notes before the cut");
   const ids = new Set(snapshot.map((x) => x.id));
   eq(realRoutes.filter((x) => ids.has(x.id)).length, 0, "an id in both route files");
 });

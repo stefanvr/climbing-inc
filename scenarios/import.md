@@ -78,12 +78,14 @@ data changes only after an approved seed run. A retired id is never used again. 
   day files are in `data/samples/logged/`, and no old-app export, `given-results.json` or `v1/` folder exists. `locked`
 - **I47** Given the raw files. Then they hold no header, cookie, token or e-mail address, and the 8a.nu user id in the urls is
   `<user>`. `locked`
-- **I48** Given the snapshot files. Then the routes, sessions, days, measures and notes in them are dated 2026-12-12 or
+- **I48** Given the snapshot files. Then the routes, sessions, days, measures and historic notes in them are dated 2026-12-12 or
   later. `locked`
 - **I49** Given the snapshot sessions. Then each passes the security rules of sessions, and the seed load of the sessions
   on the emulator stores them, and a second load changes nothing. `locked`
-- **I50** Given the snapshot notes. Then each passes the security rules of notes, and the seed load of the notes on the
-  emulator stores them, and a second load changes nothing. `locked`
+- **I50** Given `routes.json` and the historic notes of `notes-source.json`. Then the notes seed builds one automatic note for each
+  date of `routes.json` (id `<date>-auto`, origin "auto", every route of the date, the tags and approaches that the app gives), with
+  the texts of the historic notes of that date joined with a blank line; no historic note is a record of its own. Each built note passes
+  the security rules of notes, the seed load on the emulator stores them, and a second load changes nothing. `locked`
 - **I51** Given the repository. Then `data/maintained/` holds `basecamp.json` and `plan.json`, the old folders of the two files
   do not exist, and no live script, source, test, spec or scenario names them. `locked`
 

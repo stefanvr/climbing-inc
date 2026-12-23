@@ -9,7 +9,7 @@ import { getFirestore } from "firebase-admin/firestore";
 
 const BOTH = ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST"];
 
-// spec: { id, script, collection, file or files, keyOf(record), change(record), extra({ test, eq, seed, user, other, col, email, records }) } where change returns a record that differs from the seed data; extra is an optional list of more cases.
+// spec: { id, script, collection, file or files (or records(): the list that the script computes), keyOf(record), change(record), extra({ test, eq, seed, user, other, col, email, records }) } where change returns a record that differs from the seed data; extra is an optional list of more cases.
 export async function checkSeedLoad(spec) {
   if (!BOTH.every((k) => process.env[k])) {
     console.error(`${spec.script} check refused: set ${BOTH.join(" and ")} (run it through npm test).`);
@@ -20,8 +20,8 @@ export async function checkSeedLoad(spec) {
   const db = getFirestore(app);
   const cwd = new URL("../..", import.meta.url).pathname;
   const seed = (...args) => spawnSync("node", [`scripts/${spec.script}.mjs`, ...args], { cwd, encoding: "utf8" });
-  const names = spec.files ?? [spec.file];
-  const records = names.flatMap((f) => JSON.parse(readFileSync(new URL(`../../../data/seed/track/${f}`, import.meta.url), "utf8")));
+  const names = spec.files ?? [spec.file ?? "the computed records"];
+  const records = spec.records ? await spec.records() : names.flatMap((f) => JSON.parse(readFileSync(new URL(`../../../data/seed/track/${f}`, import.meta.url), "utf8")));
   let failed = 0;
   const test = async (msg, fn) => {
     try { await fn(); console.log(`PASS ${spec.id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${spec.id} ${msg}: ${e.message}`); }
