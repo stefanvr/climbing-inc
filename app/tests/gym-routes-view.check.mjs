@@ -282,22 +282,23 @@ await check("G7", "text from the list shows as text: no element comes from a nam
   await context.close();
 });
 
-await check("G12", "the columns Grade, Logs and Best under a header row; Logs counts the logs; Best shows a pill for each rope, a dash without a pill", async () => {
+await check("G12", "the columns Grade, Logs and Best under a header row; Logs counts the logs; Best shows a result pill for each rope (full for lead, open for top-rope), a dash without a pill", async () => {
   const { p, context } = await view([GYM_A]);
   eq(await p.locator(".gr-head").evaluate((h) => [...h.children].map((c) => c.textContent).filter(Boolean)), ["Grade", "Logs", "Best"], "header");
   const cols = (name) => p.locator(".gr-rows > details", { hasText: name }).first().evaluate((d) => ({
     grade: d.querySelector(".gr-grade").textContent, logs: d.querySelector(".gr-logs").textContent,
     pills: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.textContent), labels: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.getAttribute("aria-label")),
+    fills: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.classList.contains("full") ? "full" : x.classList.contains("open") ? "open" : "?"),
   }));
-  eq(await cols("Test Alpha"), { grade: "4c", logs: "3", pills: ["TR FL", "Lead Att."], labels: ["Best result top-rope flash", "Best result lead attempt"] }, "Alpha");
-  eq((await cols("Test Charlie")).pills, ["Lead OS"], "Charlie");
-  eq(await cols("Test Delta"), { grade: "5a", logs: "1", pills: [], labels: [] }, "log without result");
+  eq(await cols("Test Alpha"), { grade: "4c", logs: "3", pills: ["FL", "Att."], labels: ["Best result top-rope flash", "Best result lead attempt"], fills: ["open", "full"] }, "Alpha");
+  eq((await cols("Test Charlie")).pills, ["OS"], "Charlie");
+  eq(await cols("Test Delta"), { grade: "5a", logs: "1", pills: [], labels: [], fills: [] }, "log without result");
   eq((await cols("Test Delta").then(() => p.locator(".gr-rows > details", { hasText: "Test Delta" }).first().locator(".gr-best").textContent())), "–", "dash");
   eq((await cols("Test Bravo")).logs, "1", "Bravo");
   eq((await cols("Test Golf")).logs, "0", "no logs");
   await p.locator("details.gr-import").waitFor({ state: "attached" });
   await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
-  eq((await cols("Test Hotel")).pills, ["RP"], "boulder pill");
+  eq(await cols("Test Hotel").then((c) => [c.pills, c.fills]), [["RP"], ["open"]], "boulder pill");
   await context.close();
 });
 

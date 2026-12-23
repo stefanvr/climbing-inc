@@ -164,8 +164,7 @@ export interface GymLog { gymRouteId: number; rope: Rope | null; result: Result 
 
 const RESULT_ORDER: Result[] = ["attempt", "redpoint", "flash", "onsight"]; // the lowest first: OS > FL > RP > Att.
 const RESULT_LABEL: Record<Result, string> = { onsight: "OS", flash: "FL", redpoint: "RP", attempt: "Att." };
-// PROVISIONAL (concept/04-track/menu.md): the rope order is top-rope first; the rope labels are TR and Lead.
-const ROPE_LABEL: Record<Rope, string> = { top_rope: "TR", lead: "Lead" };
+// PROVISIONAL (concept/04-track/menu.md): the rope order is top-rope first. The rope shows in the fill of the pill, not in its text.
 const ROPE_WORDS: Record<Rope, string> = { top_rope: "top-rope", lead: "lead" };
 
 // G14, G31: the logs of the stored routes of the climber (all dates) that carry a 8a.nu id. Only a whole number is an id; a stored
@@ -183,12 +182,12 @@ export function gymLogs(items: { id: string; data: unknown }[]): GymLog[] {
   return out;
 }
 
-// G28: one pill of the column Best: the best result of one rope. `text` is the label, `words` the text alternative.
+// G28: one pill of the column Best: the best result of one rope. `text` is the result label alone, `words` the text alternative.
 export interface Pill { rope: Rope | null; result: Result; text: string; words: string }
 export interface RouteResult { logs: number; pills: Pill[] }
 
 // G14, G28: the number of logs of a gym route, and the best result of each rope that was climbed (top-rope, lead, then no rope). A
-// boulder has one pill with the result label alone. A log without a result counts as a log and gives no pill.
+// pill reads the result label alone. A log without a result counts as a log and gives no pill.
 export function routeResult(g: { id: number; kind: Kind }, logs: GymLog[]): RouteResult {
   const own = logs.filter((l) => l.gymRouteId === g.id);
   const best = new Map<Rope | null, Result>();
@@ -202,7 +201,7 @@ export function routeResult(g: { id: number; kind: Kind }, logs: GymLog[]): Rout
   for (const rope of ["top_rope", "lead", null] as (Rope | null)[]) {
     const result = best.get(rope);
     if (result === undefined) continue;
-    pills.push({ rope, result, text: rope ? `${ROPE_LABEL[rope]} ${RESULT_LABEL[result]}` : RESULT_LABEL[result], words: rope ? `${ROPE_WORDS[rope]} ${result}` : result });
+    pills.push({ rope, result, text: RESULT_LABEL[result], words: rope ? `${ROPE_WORDS[rope]} ${result}` : result });
   }
   return { logs: own.length, pills };
 }

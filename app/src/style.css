@@ -696,6 +696,12 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .gr-grade-row .field { margin: 0; }
 .res { --c: var(--muted); display: inline-block; min-width: 40px; text-align: center; font: 700 12px/20px var(--body); padding: 0 6px; white-space: nowrap; border-radius: 999px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--surface)); color: var(--fg); }
 .res.attempt { --c: var(--r-attempt); font-weight: 400; } .res.redpoint { --c: var(--r-redpoint); } .res.flash { --c: var(--r-flash); } .res.onsight { --c: var(--r-onsight); }
+/* The rope: a full pill is a lead climb, an open pill is top-rope, a boulder or no rope (as the dot of the routes logged). */
+.res.full { background: var(--c); color: #fff; }
+.res.full.flash, .res.full.onsight { color: #1a1a1a; }
+.res.open { background: var(--surface); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .res.full { color: #1a1a1a; } }
+:root[data-theme="dark"] .res.full { color: #1a1a1a; }
 .res.none { border: 0; background: transparent; color: var(--muted); font-weight: 400; }
 .gr-l1 { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .gr-card { flex: none; min-width: 3ch; color: var(--muted); }

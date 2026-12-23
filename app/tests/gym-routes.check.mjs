@@ -143,15 +143,15 @@ await check("G31", "Menu reads the logs of all dates each time it shows, matches
   const cols = async (name) => p.locator(".gr-rows > details", { hasText: name }).first().evaluate((d) => [d.querySelector(".gr-logs").textContent, [...d.querySelectorAll(".gr-best .res")].map((x) => x.textContent)]);
   await show(p, "#menu");
   await p.locator(".gr-rows > details").first().waitFor(T);
-  eq(await cols("Test Alpha"), ["2", ["TR FL", "Lead Att."]], "logs of two dates");
-  eq(await cols("Test Bravo"), ["1", ["TR Att."]], "second gym route");
+  eq(await cols("Test Alpha"), ["2", ["FL", "Att."]], "logs of two dates");
+  eq(await cols("Test Bravo"), ["1", ["Att."]], "second gym route");
   eq((await cols("Test Charlie"))[0], "0", "no log");
   await log("2026-12-13", 1, 900003, "onsight"); // a log that is added while Menu is not shown
   await p.evaluate(() => { location.hash = "#today"; });
   await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   await p.evaluate(() => { location.hash = "#menu"; }); // no full load: the same page comes back to Menu
   await p.locator(".gr-rows > details", { hasText: "Test Charlie" }).first().locator(".gr-logs", { hasText: /^1$/ }).waitFor(T);
-  eq(await cols("Test Charlie"), ["1", ["TR OS"]], "the log that came in while Menu was away shows");
+  eq(await cols("Test Charlie"), ["1", ["OS"]], "the log that came in while Menu was away shows");
   const after = await snapshot();
   const added = JSON.parse(after).length - JSON.parse(before).length;
   eq(added, 1, "only the added log is new");

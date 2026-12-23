@@ -42,7 +42,7 @@ function row(g: GymRoute, logs: GymLog[] | null): El {
   const columns: El[] = [el("span", { class: "gr-grade num" }, [g.grade])];
   if (logs) {
     const r = routeResult(g, logs);
-    const pills = r.pills.map((p) => el("span", { class: `res ${p.result}`, "aria-label": `Best result ${p.words}` }, [p.text]));
+    const pills = r.pills.map((p) => el("span", { class: `res ${p.result} ${p.rope === "lead" ? "full" : "open"}`, "aria-label": `Best result ${p.words}` }, [p.text]));
     columns.push(
       el("span", { class: r.logs ? "gr-logs num" : "gr-logs num zero", "aria-label": plural(r.logs, "log", "logs") }, [String(r.logs)]),
       el("span", { class: "gr-best" }, pills.length ? pills : [el("span", { class: "res none", "aria-label": "No result" }, ["–"])]),

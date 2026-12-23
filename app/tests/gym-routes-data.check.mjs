@@ -285,12 +285,12 @@ test("G14", "a log belongs to a gym route only by its 8a.nu id; a log without th
   const g = (id, kind = "rope") => ({ id, kind });
   eq([P.routeResult(g(900001), logs).logs, P.routeResult(g(900002), logs).logs, P.routeResult(g(900004), logs).logs, P.routeResult(g(900005), logs).logs], [3, 1, 1, 0], "counts");
 });
-test("G28", "best result of each rope: OS > FL > RP > Att.; top-rope first; pill texts", () => {
+test("G28", "best result of each rope: OS > FL > RP > Att.; top-rope first; pill texts (the result label alone)", () => {
   const logs = P.gymLogs(RAW);
   const pills = (id, kind = "rope") => P.routeResult({ id, kind }, logs).pills.map((p) => p.text);
-  eq(pills(900001), ["TR FL", "Lead Att."], "two ropes");
-  eq(pills(900002), ["TR Att."], "attempt only");
-  eq(pills(900003), ["Lead OS"], "onsight beats redpoint");
+  eq(pills(900001), ["FL", "Att."], "two ropes");
+  eq(pills(900002), ["Att."], "attempt only");
+  eq(pills(900003), ["OS"], "onsight beats redpoint");
   eq(pills(900004), [], "a log without a result gives no pill");
   eq(pills(900005), [], "no logs");
   eq(pills(900008, "boulder"), ["FL"], "a boulder has one pill with the result alone");
