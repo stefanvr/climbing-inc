@@ -29,8 +29,8 @@ export function dateBar(o: { date: string; now: string; onStep: (date: string) =
     if (d === o.now) datepick.setAttribute("aria-current", "date"); else datepick.removeAttribute("aria-current");
   };
   const go = (d: string): void => { show(d); live.textContent = fullDayLabel(d); o.onStep(d); };
-  // A pick opens the native picker of the device (T52). An empty value keeps the date: the input shows it again.
-  input.addEventListener("change", () => { if (input.value) go(input.value); else input.value = date; });
+  // A pick opens the native picker of the device (T52). An empty value, or a year before 1000 (a half-typed year), keeps the date: the input shows it again.
+  input.addEventListener("change", () => { if (input.value && Number(input.value.split("-")[0]) >= 1000) go(input.value); else input.value = date; });
   const button = (keep: string, text: string, label: string | null, cls: string, to: () => string): HTMLElement => {
     const b = el("button", { type: "button", class: cls, "data-keep": keep, ...(label ? { "aria-label": label } : {}) }, [text]);
     b.addEventListener("click", () => go(to()));
