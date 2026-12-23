@@ -53,6 +53,8 @@ const chain = [
   ["seed-sessions", false],
   ["seed-notes", false],
   ["seed-content", false],
+  ["clean-live", false],
+  ["compare-live", false],
   ["seed-dev", false],
   ["basecamp", true],
   ["planning-view", true],

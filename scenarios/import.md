@@ -89,6 +89,26 @@ data changes only after an approved seed run. A retired id is never used again. 
 - **I51** Given the repository. Then `data/maintained/` holds `basecamp.json` and `plan.json`, the old folders of the two files
   do not exist, and no live script, source, test, spec or scenario names them. `locked`
 
+## Go-live scripts
+
+- **I73** Given a climber with data in every collection (also a collection that the seed never writes, a nested collection and a
+  document that holds only a subcollection) and a second climber. When `clean-live.mjs` runs without `--yes`, then it prints the
+  number of documents of each collection, deletes nothing and writes no backup. With `--yes` it writes one JSON file for each
+  collection, `climber.json`, `plan.json` and `manifest.json` to a folder outside the repository (default
+  `~/climbing-inc-backups/<UTC time>/`), reads them back and compares their counts with the counts that it read, and only then deletes the
+  climber record, every collection below it and the plan record. A backup that fails, does not match or would overwrite a file leaves
+  every document in place and exits 1. The second climber stays. With one emulator host set, or no account, it exits 1 and
+  writes nothing. `locked` (user, 2026-12-23: the backup protects against a mishap), `PROVISIONAL: the file layout of the backup, the timestamp as {"__timestamp"}.`
+- **I74** Given the seed data and the database of one climber. When `compare-live.mjs` runs, then for each area (basecamp, plan,
+  days, measures, sessions, routes, notes, gym route lists) it prints the counts in the repository and in the database, the ids only in the repository,
+  the ids only in the database and the ids that differ with their fields. Right after the seed scripts it reports no difference and exits 0;
+  after a changed, a missing or an extra record it exits 1. The gym route lists are not seeded: the area lists them and counts for no
+  difference. The script only reads. `locked` (user, 2026-12-23)
+- **I75** Given the seed files of `data/seed/track`. Then they hold the agreed content: five sessions (13, 14, 17, 19, 22 Dec), ten
+  days (13 and 15 to 23 Dec) as day records, 33 routes of `routes.json` (7, 7, 5, 5 and 9 on 13, 15, 17, 19 and 22 Dec), the comment of
+  each route equal to the comment of its row in the sample file of its date, the seven hand-picked results, the gym route id and the result of
+  each 22 Dec route, and five automatic notes with the historic text of 13 Dec. `locked`
+
 ## Day bookmarklets
 
 - **I52** Given the fixture ascents of 8a.nu. When `mapDay` of `tools/8a-day.js` runs for a date, then the day data holds the source

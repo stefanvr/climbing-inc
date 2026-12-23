@@ -106,6 +106,19 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator and links it to Google sign-in: choose "Dev Climber" in the emulator sign-in window. It writes its basecamp, plan, days, measures, routes, sessions and notes
   by the seed scripts above. It refuses to run unless both emulator hosts are set, so it never writes to live Firebase. The emulators keep
   no data between starts (no import or export), so each start begins from the seed.
+- Go-live clean (I73): `app/scripts/clean-live.mjs` deletes all data of one climber: the record `climbers/{uid}`, every collection below it
+  (days, sessions, routes, notes, measures, gymRouteLists and any other, also nested ones) and `plans/{uid}`. Without `--yes` it prints the number
+  of documents of each collection and deletes nothing. With `--yes` it writes a full backup first (one JSON file for each collection, plus `climber.json`,
+  `plan.json` and `manifest.json`) to `~/climbing-inc-backups/<UTC time>/` or the folder of `--backup-dir`, outside the repository, reads the files back,
+  compares their counts and only then deletes. A failed or mismatched backup stops the run with nothing deleted. A timestamp in the backup is
+  `{"__timestamp": "<ISO time>"}`. The gym route lists are in the backup but the seeds do not write them back. Run it against the emulators first; the run
+  against the real project waits for the approval of the user.
+  `node scripts/clean-live.mjs <email> [--backup-dir <folder>] [--yes]`
+- Go-live compare (I74): `app/scripts/compare-live.mjs` reads and never writes. For each area (basecamp, plan, days, measures, sessions, routes,
+  notes, gym route lists) it prints the counts in the repository and in the database, the ids only in the repository, the ids only in the database and
+  the ids that differ, with the fields. It exits 1 on a difference in a seeded area. The gym route lists are not seeded and count for no difference.
+  The seed content itself is checked by I75 (`app/tests/seed-content.check.mjs`). It uses the same emulator or real-project rule as the seeds; the run against the real project needs the approval of the user.
+  `node scripts/compare-live.mjs <email>`
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
   `firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.
