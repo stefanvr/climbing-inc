@@ -105,4 +105,24 @@ await test("I70", "drillChipOf reads Warmup, Warm-up and Ex in any case, and no 
     ["warmup", "warmup", "warmup", "ex", "ex", "ex", "warmup", null, null, null], "chips");
 });
 
+// I72: the day import keeps the 8a.nu gym route id; a TopLogger row and a row without a whole-number id hold null.
+await test("I72", "an 8a.nu row saves its extra.zlaggable_id; TopLogger and a row without a whole number save null", () => {
+  let seen = 0;
+  for (const file of Object.keys(EXPECTED)) {
+    const day = R.readDay(readFileSync(join(dir, file), "utf8")).day;
+    const rows = R.importRows(day, maps, []);
+    for (const row of rows) {
+      const raw = day.rows.find((r) => String(r.source_id) === String(row.record.source_id));
+      const want = day.source === "8a.nu" && Number.isInteger(raw.extra?.zlaggable_id) ? raw.extra.zlaggable_id : null;
+      eq(row.record.extra, { project: row.record.extra.project, zlaggable_id: want }, `${file} ${row.id}`);
+      eq(Object.keys(row.record.extra), ["project", "zlaggable_id"], "extra keys");
+      if (want !== null) seen++;
+    }
+  }
+  if (seen === 0) throw new Error("no sample row holds a gym route id");
+  const day = R.readDay(readFileSync(join(dir, "2026-12-13.json"), "utf8")).day;
+  const odd = (v) => { const d = { ...day, rows: day.rows.map((r) => ({ ...r, extra: { ...r.extra, zlaggable_id: v } })) }; return R.importRows(d, maps, []).map((x) => x.record.extra.zlaggable_id); };
+  for (const v of [null, "12", 1.5, undefined]) if (odd(v).some((x) => x !== null)) throw new Error(`value ${JSON.stringify(v)} is not null`);
+});
+
 process.exit(failed ? 1 : 0);

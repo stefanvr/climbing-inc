@@ -182,7 +182,7 @@ export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): Im
     const record: StoredRoute = {
       id, date: day.date, source: day.source, source_id: sourceId, kind, grade: rawGrade as string, rope, result, repeat: r.repeat === true, tries: triesOf(r.tries),
       name: typeof r.name === "string" ? r.name : null, wall: typeof r.wall === "string" ? r.wall : null, colour: upper(r.colour), colour2: upper(r.colour2), comment, gym, gym_slug: slug as string,
-      extra: { project: extra.project === true, zlaggable_id: null },
+      extra: { project: extra.project === true, zlaggable_id: !tl && Number.isInteger(extra.zlaggable_id) ? (extra.zlaggable_id as number) : null },
       wall_chip: tl ? null : wallChipOf(maps, extra.wall_id, r.wall), colour_chip: colourChip, colour2_chip: colour2Chip,
       drills, tags: tagsOf(maps, comment),
     };

@@ -166,6 +166,9 @@ I63 and I67.
 - **I71** Given a row whose comment, with its tags stripped, is text that does not start with `Warmup:`, `Warm-up:` or `Ex:`. Then
   the hint line of the row says "note: <text>", after the tag if any, and joined with " · " to the other hints. A comment of tags
   only, an empty comment and a drill comment give no note. At 375 px the page has no horizontal scroll. `locked`
+- **I72** Given an 8a.nu day row whose `extra.zlaggable_id` is a whole number. Then the saved route holds that number in
+  `extra.zlaggable_id`, so Gym routes shows the log. A row without a whole-number id and a TopLogger row hold null. `extra` holds
+  `project` and `zlaggable_id` only. `locked`
 
 ## Retired
 
