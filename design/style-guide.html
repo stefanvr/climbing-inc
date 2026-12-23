@@ -309,6 +309,9 @@ dialog#sw h2 { border-top: 0; padding-top: 0; margin-bottom: 8px; font-size: 20p
 .ticks .fold svg { transition: transform .15s; }
 .ticks .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
 @media (hover: hover) { .ticks .fold:hover:not(:disabled) { background: var(--tint); color: var(--fg); border-color: var(--muted); } }
+.ticks li.closed > .vals { display: none; }
+.ticks .fold.t-fold { min-width: 44px; width: 44px; min-height: 44px; height: 44px; }
+.ticks .t-sum { flex: 1 0 100%; margin: 0; padding: 0 0 10px 52px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .feel { background: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; border: 0; padding: 0; margin: 0; }
 .feel label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; border: 1px solid var(--fg); background: var(--bg); font: 500 20px var(--mono); cursor: pointer; }
 .feel input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; cursor: pointer; }
@@ -762,13 +765,14 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
 <h2 id="ticks">Tick list</h2>
 <div class="sg-el">
   <div class="sg-note"><h3>Tick list</h3>
-    <p><code>ul.ticks</code>: a card list, one row per plan item. A row is 52px high with a 28px check box (<code>accent-color: --accent</code>). Under the label come a how-line (muted, 0.9em) and tools, indented 52px. A row added by the climber has the tag "added" and a small delete button.</p>
+    <p><code>ul.ticks</code>: a card list, one row per plan item. A row is 52px high with a 28px check box (<code>accent-color: --accent</code>). Under the label come a how-line (muted, 0.9em) and tools, indented 52px. A row added by the climber has the tag "added" and a small delete button. A ticked row with value fields (Today) closes: the fields hide, a 44px fold arrow (<code>.fold.t-fold</code>, a round button with a chevron) shows at the right, and a summary of the values (<code>.t-sum</code>, muted, 14px, indented 52px) stands under the title. The arrow opens the row while it stays ticked.</p>
     <p class="sg-tok">Tokens: --line, --surface, --accent, --muted, --danger (delete hover).</p></div>
   <div class="demo">
     <ul class="ticks">
       <li class="is-done"><label><input type="checkbox" checked><span>Plank</span></label><p class="how">Hold a straight line.</p></li>
       <li><label><input type="checkbox"><span>Climbing session</span></label></li>
       <li><label><input type="checkbox"><span>Wrist roller</span></label><span class="tag added">added</span></li>
+      <li class="closed"><label><input type="checkbox" checked><span>Fingerboard hang</span></label><button type="button" class="fold t-fold" aria-label="Values of Fingerboard hang" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="vals"></div><span class="t-sum">Left 30, 30, 28 s &middot; Right 30, 29, 27 s &middot; 20 mm &middot; 10 kg</span></li>
     </ul>
   </div>
 </div>
