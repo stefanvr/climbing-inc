@@ -4,6 +4,7 @@
 // Returns the list of problems; an empty list means the data is valid.
 import { isText } from "./text.mjs";
 import { WEEKDAYS } from "../src/plan-logic.ts";
+import { setExercises } from "../src/catalog.ts";
 const UNITS = ["reps", "seconds", "kg"];
 const SIDES = ["leg", "hand"];
 const KINDS = ["climbing", "fitness", "test"];
@@ -77,7 +78,7 @@ function validatePlanning(pl, program, fitness, schedule, training) {
       if (!h) problems.push(`${at}: habit "${a.habit}" is not a habit of side quest "${a.side_quest}"`);
       else { key = `habit:${a.habit}`; exerciseId = h.exercise; }
     } else if (!q.set) problems.push(`${at}: the program gives side quest "${a.side_quest}" no set`);
-    else if (!list(sets.get(q.set)?.steps).includes(a.exercise)) problems.push(`${at}: exercise "${a.exercise}" is not a step of the set of side quest "${a.side_quest}"`);
+    else if (!setExercises(sets.get(q.set)).includes(a.exercise)) problems.push(`${at}: exercise "${a.exercise}" is not an exercise of the set of side quest "${a.side_quest}"`);
     else { key = `exercise:${a.side_quest}:${a.exercise}`; exerciseId = a.exercise; }
     if (a?.change === "dose" && a.dose === undefined) problems.push(`${at}: a dose change has no dose`);
     if (a?.change === "stop" && a.dose !== undefined) problems.push(`${at}: a stop has a dose`);

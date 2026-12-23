@@ -184,7 +184,18 @@ expectProblem("P39", (d) => { delete act(d, A_DEAD).exercise; }, "names neither 
 expectProblem("P39", (d) => { act(d, A_DEAD).side_quest = "nope"; }, "side quest \"nope\" is not a side quest of the program");
 expectProblem("P39", (d) => { act(d, A_PLANK).habit = "nope"; }, "habit \"nope\" is not a habit of side quest \"set-e\"");
 expectProblem("P39", (d) => { act(d, A_PLANK).habit = "habit-a"; }, "is not a habit of side quest \"set-e\"");
-expectProblem("P39", (d) => { act(d, A_DEAD).exercise = "exercise-b"; }, "exercise \"exercise-b\" is not a step of the set of side quest \"set-b\"");
+expectProblem("P39", (d) => { act(d, A_DEAD).exercise = "exercise-b"; }, "exercise \"exercise-b\" is not an exercise of the set of side quest \"set-b\"");
+test("P39", "a set (form set) lets Planning start any of its exercises, in any order; an exercise outside it fails", () => {
+  const cat = catalog();
+  const q = cat.side_quest_sets.find((s) => s.id === "set-a");
+  q.form = "set"; q.exercises = q.steps; delete q.steps;
+  const d = plan();
+  pl(d).activations.push({ id: "start-set-other", date: "2026-12-19", change: "start", side_quest: "set-a", exercise: q.exercises[0] });
+  const problems = validatePlan(d, cat, training());
+  if (problems.length) throw new Error(JSON.stringify(problems));
+  act(d, "start-d").exercise = "exercise-a";
+  if (!validatePlan(d, cat, training()).some((p) => p.includes("is not an exercise of the set of side quest \"set-a\""))) throw new Error("an outside exercise passes");
+});
 expectProblem("P39", (d) => { act(d, A_DEAD).side_quest = "set-e"; delete act(d, A_DEAD).dose; }, "the program gives side quest \"set-e\" no set");
 expectProblem("P39", (d) => { pl(d).activations.push({ id: "again", date: "2026-12-16", change: "start", side_quest: "set-b", exercise: "exercise-a" }); }, "which is active on 2026-12-16");
 expectProblem("P39", (d) => { pl(d).activations.push({ id: "again-same-day", date: "2026-12-14", change: "start", side_quest: "set-b", exercise: "exercise-a" }); }, "which is active on 2026-12-14");

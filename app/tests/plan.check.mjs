@@ -416,6 +416,10 @@ await check("P16", "Side quests: one row per side quest in use, habits by exerci
   const r = (await tableAfter(realUser.page, "Side quests")).rows;
   if (r.length !== real.program.side_quests.filter((q) => q.habits.length || q.set).length) throw new Error(`real data: ${r.length} rows`);
   if (r.some((x) => x.length !== 3)) throw new Error("a row has not three cells");
+  // A set shows its title and "(set)", a ladder "(ladder)".
+  const forms = real.program.side_quests.filter((q) => q.set).map((q) => `${setOf(q.set).title} (${setOf(q.set).form})`);
+  if (!forms.some((x) => x.endsWith("(set)")) || !forms.some((x) => x.endsWith("(ladder)"))) throw new Error(`forms: ${forms}`);
+  for (const f of forms) if (!r.some((x) => x[2] === f)) throw new Error(`no cell "${f}"`);
 });
 
 await check("P17", "the warm-up routine has the title from the data and the columns Exercise and Dose (a planned dose in bold, else the suggested dose in plain text)", async () => {
