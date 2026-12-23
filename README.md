@@ -91,7 +91,7 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `npm test` fails when the committed `routes-history.json` differs from the script output. The day files of the bookmarklets are real outputs in
   `data/samples/logged/`; the script does not read them, and a check reads them as day data (I67).
   `node scripts/import-history.mjs`
-- Day import (I54 to I67, `concept/05-import.md`, Day import): the tab "Import" of the route logging card on Session > Routes reads the day data that the bookmarklets of `tools/` copy, shows a preview, and saves the ticked routes through the route store. It reads the mapping files of `data/import/mapping/` (bundled into the app), and the seed script shares its mapping rules (`app/src/route-import.ts`).
+- Day import (I54 to I68, `concept/05-import.md`, Day import): the tab "Import" of the route logging card on Session > Routes reads the day data that the bookmarklets of `tools/` copy, shows a preview, and saves the ticked routes through the route store. It reads the mapping files of `data/import/mapping/` (bundled into the app), and the seed script shares its mapping rules (`app/src/route-import.ts`).
 - Snapshot: the routes from 2026-12-12 on (`routes.json`), the sessions, days, measures and notes in `data/seed/track` are fixed files, like a
   backup. No script generates them.
 - Routes, sessions and notes seed (I9, I45, I49, I50): write those files as the route records `climbers/{uid}/routes/{id}`, the session

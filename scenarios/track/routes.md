@@ -11,7 +11,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 
 - **R1** Given Session on a date at a gym location, with no route. Then below the
   session form the heading "Routes" shows, the line "No routes on this date.", and
-  a form with the legend "Add route" (no fold, R24), shown under the pressed tab "Add" (I67). The form has, in this order: Kind, Name
+  a form with the legend "Add route" (no fold, R24), shown under the pressed tab "Add" (I68). The form has, in this order: Kind, Name
   (optional), Grade, Rope, Result, Repeat and Tries, Wall (optional), Hold colour
   (optional), Comment (optional), and the button "Add".
 - **R2** Given a session form whose location has no gym (a Basecamp location
@@ -146,7 +146,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 - **R24** Given Session on a date at a gym location. Then the heading "Routes" and
   the list of the routes of the date show at all times. The form with the legend
   "Add route" is no fold: it has no summary line and no button "Add route", and its
-  fields show at once whenever the form shows (the tab "Add" of I67 shows or hides
+  fields show at once whenever the form shows (the tab "Add" of I68 shows or hides
   the whole form). When the climber presses a route line to change it, the form
   shows the route. Add, Save and Cancel leave the form as it is. `locked`
 

@@ -172,7 +172,7 @@ await check("I64", "Session > Routes has the tabs Add and Import above the form;
   await context.close();
 });
 
-await check("I67", "the route logging card has the chips Add and Import: at the start neither is pressed and no form shows; Add shows the form fields at once, a second press hides it; Import shows the paste box and hides the form; Change of a logged route presses Add; a saved import leaves no chip pressed", async () => {
+await check("I68", "the route logging card has the chips Add and Import: at the start neither is pressed and no form shows; Add shows the form fields at once, a second press hides it; Import shows the paste box and hides the form; Change of a logged route presses Add; a saved import leaves no chip pressed", async () => {
   const { p, context } = await view({ auto: false, routes: [route(NOW, 1)] });
   await ready(p);
   const tabs = p.locator("#r-tabs button.chip");
@@ -252,7 +252,7 @@ await check("I66", "a row has a tick Import (on), a row without result has four 
   await p.locator("#ri-save").click();
   await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 4 routes.", null, T);
   eq(await p.locator("#ri-panel").count(), 0, "the box closes");
-  eq(await p.locator("#r-tabs button.chip").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-pressed"))), ["false", "false"], "I67: a saved import leaves no chip pressed");
+  eq(await p.locator("#r-tabs button.chip").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-pressed"))), ["false", "false"], "I68: a saved import leaves no chip pressed");
   const db = await rdb(p);
   eq(Object.keys(db).sort(), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004"], "the docs");
   eq([db["2026-12-22-8a2001"].result, db["2026-12-22-8a2001"].gym_slug, db["2026-12-22-8a2001"].drills, db["2026-12-22-8a2002"].colour_chip], ["flash", GYM_A, ["DRILL-001"], "white/yellow"], "the fields");
