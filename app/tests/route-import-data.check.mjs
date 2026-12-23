@@ -31,23 +31,24 @@ const KEYS = ["id", "date", "source", "source_id", "kind", "grade", "rope", "res
 
 await test("I54", "Read accepts day data of both sources and refuses the rest with one line each", () => {
   eq(R.readDay(JSON.stringify(d8)).day.source, "8a.nu", "8a.nu");
-  eq(R.readDay(JSON.stringify(dTl)).day.boulders.length, 1, "TopLogger boulders");
+  eq(R.readDay(JSON.stringify(dTl)).day.rows.filter((r) => r.kind === "boulder").length, 1, "TopLogger boulders");
   const NOT = "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet.";
   eq(R.NOT_DAY, NOT, "the line");
-  for (const bad of ["", "not json", "[]", "{}", JSON.stringify({ ...d8, source: "other" }), JSON.stringify({ ...d8, date: "2026-02-30" }), JSON.stringify({ ...d8, date: "22-12-2026" }), JSON.stringify({ ...d8, routes: "x" }),
-    JSON.stringify({ source: "toplogger", before: "2026-12-22", days: [] }), JSON.stringify({ ...dTl, boulders: 3 }), JSON.stringify({ ...d8, routes: [1] }), JSON.stringify({ ...d8, boulders: [{}] })]) eq(R.readDay(bad), { error: NOT }, `bad ${bad.slice(0, 30)}`);
-  eq(R.readDay(JSON.stringify({ ...d8, routes: [] })), { error: "No routes for 2026-12-22." }, "no routes");
-  eq(R.readDay(JSON.stringify({ ...dTl, routes: [], boulders: [] })), { error: "No routes for 2026-12-22." }, "no routes, TopLogger");
-  eq(R.readDay(JSON.stringify({ ...dTl, routes: [] })).day.boulders.length, 1, "a day with boulders only reads");
+  for (const bad of ["", "not json", "[]", "{}", JSON.stringify({ ...d8, source: "other" }), JSON.stringify({ ...d8, date: "2026-02-30" }), JSON.stringify({ ...d8, date: "22-12-2026" }), JSON.stringify({ ...d8, rows: "x" }),
+    JSON.stringify({ source: "toplogger", before: "2026-12-22", days: [] }), JSON.stringify({ ...d8, routes: d8.rows, rows: undefined }), JSON.stringify({ ...d8, rows: [1] }), JSON.stringify({ ...d8, rows: [{ ...d8.rows[0], source_id: null }] }),
+    JSON.stringify({ ...d8, rows: [{ ...d8.rows[0], kind: "boulder" }] }), JSON.stringify({ ...dTl, rows: [{ ...dTl.rows[0], kind: "wall" }] })]) eq(R.readDay(bad), { error: NOT }, `bad ${bad.slice(0, 30)}`);
+  eq(R.readDay(JSON.stringify({ ...d8, rows: [] })), { error: "No routes for 2026-12-22." }, "no routes");
+  eq(R.readDay(JSON.stringify({ ...dTl, rows: [] })), { error: "No routes for 2026-12-22." }, "no routes, TopLogger");
+  eq(R.readDay(JSON.stringify({ ...dTl, rows: dTl.rows.filter((r) => r.kind === "boulder") })).day.rows.length, 1, "a day with boulders only reads");
 });
 
-await test("I55", "8a.nu rows: oldest ascent id first, the rope and the result of the day data, a project is an attempt, a route without result needs one", () => {
+await test("I55", "8a.nu rows (day data in the order of the bookmarklet, newest ascent id first): oldest ascent id first, the rope and the result of the day data, a project is an attempt, a route without result needs one", () => {
   const rows = rows8();
   eq(rows.map((r) => r.id), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004", "2026-12-22-8a2005", "2026-12-22-8a2006", "2026-12-22-8a2007"], "order and ids");
   eq(rows.map((r) => [r.record.rope, r.result, r.needsResult]), [["top_rope", null, true], ["top_rope", "redpoint", false], ["lead", "onsight", false], ["lead", "attempt", false], ["top_rope", "redpoint", false], ["top_rope", null, true], ["lead", null, true]], "rope and result");
   eq(byId(rows, "2026-12-22-8a2002").record.repeat, true, "repeat");
   eq(byId(rows, "2026-12-22-8a2002").record.tries, 3, "tries");
-  eq(byId(rows, "2026-12-22-8a2003").record.name, null, "a name that equals the gym name is null");
+  eq(byId(rows, "2026-12-22-8a2003").record.name, null, "the name of the row");
   eq(byId(rows, "2026-12-22-8a2004").record.extra, { project: true, zlaggable_id: null }, "project");
   eq(rows.every((r) => !r.ropeChoice), true, "no rope toggle");
 });

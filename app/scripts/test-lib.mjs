@@ -29,6 +29,7 @@ const chain = [
   ["toplogger-day", false],
   ["import-data", false],
   ["route-import-data", false],
+  ["route-import-samples", false],
   ["basecamp-rules", false],
   ["plan-rules", false],
   ["gym-routes-rules", false],
