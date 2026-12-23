@@ -156,7 +156,7 @@ function scheduleView(): El[] {
   const p = state.plan;
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.schedule) return [renderNoSchedule()];
-  return renderSchedule(p.schedule, p.program, fitnessCatalog as FitnessCatalog);
+  return renderSchedule(p.schedule, p.program, fitnessCatalog as FitnessCatalog, p.planning, today());
 }
 
 // The record part of Planning: nothing while loading or after a failed read. Planning reads Program and the Catalog.

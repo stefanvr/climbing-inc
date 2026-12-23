@@ -65,6 +65,18 @@ export function activeItems(activations: Activation[], date: string): Map<string
   return new Map([...state].filter(([, v]) => v.on).map(([k, v]) => [k, { dose: v.dose }]));
 }
 
+// P25: the micro exercises of one side quest that are active on a date, as Catalog exercise ids, once each in the data order
+// of their first activation. It uses activeItems, as Today and Planning do.
+export function activeMicroExercises(planning: Planning | undefined, sideQuest: string, date: string): string[] {
+  const acts = planning?.activations ?? [];
+  const on = activeItems(acts, date);
+  const ids: string[] = [];
+  for (const a of acts) {
+    if (a.habit === undefined && a.side_quest === sideQuest && a.exercise !== undefined && on.has(exerciseKey(sideQuest, a.exercise)) && !ids.includes(a.exercise)) ids.push(a.exercise);
+  }
+  return ids;
+}
+
 // P44: the dose of the latest warm-up dose change of an item on or before `now`; on one date the later in data order wins.
 export function warmupDoseOn(planning: Planning | undefined, item: string, now?: string): Dose | undefined {
   if (!now) return undefined;

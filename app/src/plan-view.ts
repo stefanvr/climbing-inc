@@ -1,7 +1,7 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
 import type { Plan, Planning, Program, Schedule } from "./plan";
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import { cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, planningRows, rowsOfWeek, routineRows, sideQuestsInUse, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
+import { activeMicroExercises, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, planningRows, rowsOfWeek, routineRows, sideQuestsInUse, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -98,8 +98,9 @@ const headless = (rows: string[][]): El =>
   ])]);
 
 // P23 to P27: the weekly routine with the rhythms, the side quests with their days, and the cycle.
-// Schedule reads the side quests and habits of Program (may be absent) and the titles of the Catalog.
-export function renderSchedule(sc: Schedule, program: Program | undefined, cat: FitnessCatalog): El[] {
+// Schedule reads the side quests and habits of Program (may be absent) and the titles of the Catalog. The view also reads the
+// micro exercises of Planning (may be absent) that are active on `now` (YYYY-MM-DD); the data of Schedule holds nothing of Planning.
+export function renderSchedule(sc: Schedule, program: Program | undefined, cat: FitnessCatalog, planning?: Planning, now?: string): El[] {
   const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
   const c = sc.cycle;
@@ -116,7 +117,10 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
     el("h2", {}, ["Side quests"]),
     table(["Side quest", "Habits", "Micro exercise days"], (program?.side_quests ?? []).map((q) => {
       const days = sc.side_quests.find((x) => x.side_quest === q.side_quest)?.micro_exercise_days ?? [];
-      return [sets[q.side_quest].title, lines(q.habits.map((h) => title[h.exercise])), days.length ? dayList(days) : DASH];
+      // The current step: the active micro exercises by title, else the set name. PROVISIONAL: more than one active step shows joined with ", " in data order.
+      const steps = now ? activeMicroExercises(planning, q.side_quest, now).map((id) => title[id]) : [];
+      const step = steps.length ? steps.join(", ") : sets[q.side_quest].title;
+      return [sets[q.side_quest].title, lines(q.habits.map((h) => `Daily: ${title[h.exercise]}`)), days.length ? `${dayList(days)}: ${step}` : DASH];
     })),
     el("h2", {}, ["Cycle test"]),
     headless([

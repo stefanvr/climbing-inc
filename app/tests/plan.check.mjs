@@ -185,7 +185,14 @@ const dayText = (days) => {
   return out.join(", ");
 };
 const KIND = { climbing: "Climbing", fitness: "Fitness", test: "Test" };
-const expectSchedule = (sc, pg) => ({
+// The micro exercises of a side quest that are active on `now` (start on or before, not stopped), as titles in data order.
+const activeSteps = (pl, quest, now) => {
+  const on = new Map();
+  (pl?.activations ?? []).map((a, i) => [a, i]).filter(([a]) => a.date <= now).sort(([a, i], [b, j]) => (a.date < b.date ? -1 : a.date > b.date ? 1 : i - j))
+    .forEach(([a]) => { if (a.exercise) on.set(`${a.side_quest}:${a.exercise}`, a.change !== "stop"); });
+  return [...new Set((pl?.activations ?? []).filter((a) => a.exercise && a.side_quest === quest && on.get(`${a.side_quest}:${a.exercise}`)).map((a) => exTitle(a.exercise)))];
+};
+const expectSchedule = (sc, pg, pl, now) => ({
   routine: DAYS.map((d) => {
     const kind = sc.weekly_routine[d];
     if (!kind || kind === "test") return [short(d), kind ? KIND[kind] : "No activity", [["", 2]]];
@@ -196,8 +203,8 @@ const expectSchedule = (sc, pg) => ({
   }),
   quests: pg.side_quests.map((q) => [
     setOf(q.side_quest).title,
-    q.habits.map((h) => exTitle(h.exercise)).join("\n") || "–",
-    (() => { const e = sc.side_quests.find((x) => x.side_quest === q.side_quest); return e && e.micro_exercise_days.length ? dayText(e.micro_exercise_days) : "–"; })(),
+    q.habits.map((h) => `Daily: ${exTitle(h.exercise)}`).join("\n") || "–",
+    (() => { const e = sc.side_quests.find((x) => x.side_quest === q.side_quest); const st = activeSteps(pl, q.side_quest, now); return e && e.micro_exercise_days.length ? `${dayText(e.micro_exercise_days)}: ${st.length ? st.join(", ") : setOf(q.side_quest).title}` : "–"; })(),
   ]),
   cycle: [["Every", `${sc.cycle.test_every_weeks} weeks`], ["Day", sc.cycle.test_day[0].toUpperCase() + sc.cycle.test_day.slice(1)], ["Note", `Replaces ${exTitle(sc.cycle.test_replaces)}`], ["Review", sc.cycle.review]],
 });
@@ -506,16 +513,24 @@ await check("P23", 'Schedule shows the heading "Schedule" and one "Weekly routin
   if (/rope|lead|bouldering|easy|hard|moderate|reps/i.test(t.rows.flat().join(" "))) throw new Error("a rope, an addition, an intensity or a dose shows");
 });
 
-await check("P25", "Side quests: one row per side quest of Program in Program order, habits by exercise title, days, dashes, no dose", async () => {
-  for (const [page, sc, pg] of cases) {
-    const p = page();
-    await show(p, "#schedule");
-    await waitSchedule(p);
-    const t = await tableAfter(p, "Side quests");
-    if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercise days"])) throw new Error(`head: ${t.head}`);
-    if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg).quests)) throw new Error(`rows: ${JSON.stringify(t.rows)}`);
+await check("P25", "Side quests: one row per side quest of Program in Program order, Daily habits, days with the current step or the set name, dashes, no dose", async () => {
+  // Real data: Dead hang is active from 2026-12-14, a Balance step from 2026-12-29, two Balance steps from 2027-01-05.
+  for (const now of ["2026-12-10", "2026-12-20", "2026-12-29", "2027-01-05", "2027-01-13"]) {
+    for (const [page, sc, pg, pl] of [[() => realUser.page, real.schedule, real.program, real.planning], [() => fix.page, fixture.schedule, fixture.program, undefined], [() => fixWarm.page, fixture.schedule, fixture.program, fixtureWarmup]]) {
+      const p = page();
+      await show(p, `&today=${now}#schedule`);
+      await waitSchedule(p);
+      const t = await tableAfter(p, "Side quests");
+      if (JSON.stringify(t.head) !== JSON.stringify(["Side quest", "Habits", "Micro exercise days"])) throw new Error(`head: ${t.head}`);
+      if (JSON.stringify(t.rows) !== JSON.stringify(expectSchedule(sc, pg, pl, now).quests)) throw new Error(`${now}: rows: ${JSON.stringify(t.rows)}`);
+    }
   }
-  const r = (await tableAfter(realUser.page, "Side quests")).rows;
+  await show(realUser.page, "&today=2026-12-20#schedule"); await waitSchedule(realUser.page);
+  const r = (await tableAfter(realUser.page, "Side quests")).rows, row = (q) => r.find((x) => x[0] === q);
+  if (row("Pull-up")[2] !== "Wed, Sun: Dead hang") throw new Error(`active step: ${row("Pull-up")[2]}`);
+  if (row("Push-up")[2] !== "Wed, Fri, Sun: Push-up") throw new Error(`set name: ${row("Push-up")[2]}`);
+  if (row("Core")[2] !== "–" || row("Core")[1] !== "Daily: " + exTitle(real.program.side_quests.find((q) => q.side_quest === "core").habits[0].exercise)) throw new Error(`no days / habit: ${row("Core")}`);
+  if (row("Mobility")[2] !== "–") throw new Error("a side quest without days shows a dash");
   if (JSON.stringify(r.map((x) => x[0])) !== JSON.stringify(real.program.side_quests.map((q) => cat.side_quest_sets.find((x) => x.id === q.side_quest).title))) throw new Error("order");
   if (/reps|sets|×|\bx\b/.test(r.flat().join(" "))) throw new Error("a dose shows");
 });

@@ -82,7 +82,9 @@ Track. One exception: the Program view reads the warm-up assignments of Planning
 Schedule says when. It shows three parts, read-only: the weekly routine with
 its rhythms, the side quest days and the cycle. Dependencies go one way:
 Schedule may read Program and the Catalog (`data/catalog/fitness-catalog.json`).
-Program never reads Schedule. Schedule never reads Planning.
+Program never reads Schedule. The data of Schedule never reads Planning; the view of
+Schedule reads the active micro exercises of Planning for the current date, as the
+Program view reads the warm-up dose.
 
 - Schedule is the field `schedule` of the plan record. It is read-only in the
   app, like the rest of the plan. The security rules stay as they are.
@@ -107,8 +109,12 @@ Program never reads Schedule. Schedule never reads Planning.
   the focus only. A rhythm with week A only fills both week columns.
 - Side quest days: for each side quest of Program, the weekdays of its micro
   exercises. A side quest of Program without days has no entry. The view shows
-  every side quest of Program, with its habits from Program and its days.
-  Schedule holds no dose.
+  every side quest of Program: its habits from Program, each as "Daily: <habit>",
+  and its days followed by ": " and the current step. The current step is the
+  micro exercise of that side quest that is active in Planning on the current
+  date, by its Catalog title, joined with ", " in data order when several are
+  active. When none is active it is the title of the side quest set. Schedule
+  holds no dose and no step.
 - Cycle: the interval in weeks, the weekday, the exercise that the test
   replaces, and the review. The weekday is a weekday that the weekly routine
   marks as test. The exercise is an exercise of the Catalog.
@@ -125,7 +131,7 @@ changes and stops and their doses. It shows the dated items of the plan as a
 timeline, read-only. Dependencies go one way:
 Planning may read Program, Schedule, the Catalog
 (`data/catalog/fitness-catalog.json`) and the Training catalog
-(`data/catalog/training-catalog.json`). Program and Schedule never read Planning.
+(`data/catalog/training-catalog.json`). Program and Schedule never read Planning (the one exception: the views, see Schedule above).
 
 - Planning is the field `planning` of the plan record, with the lists
   `activations`, `entries` and `warmup_doses`. It is read-only in the app, like the rest of
