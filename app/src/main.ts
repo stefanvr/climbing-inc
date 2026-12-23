@@ -219,10 +219,10 @@ function measureView(user: User): El[] {
   return state.measure.kids;
 }
 
-// Stats: the logged routes of the climber, across all dates. It needs no plan and no Basecamp record.
+// Stats: the logged routes of the climber, across all dates, and the test dates of the plan record, which Stats reads itself.
 function statsView(user: User): El[] {
   if (state.statsStore?.uid !== user.uid) state.statsStore = { uid: user.uid, store: statsStore(db, user.uid) };
-  state.stats = showStats(state.stats, { store: state.statsStore.store });
+  state.stats = showStats(state.stats, { store: state.statsStore.store, now: today() });
   return state.stats.kids;
 }
 

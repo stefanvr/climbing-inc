@@ -353,6 +353,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .chips.results .chip { font-family: var(--body); font-weight: 700; }
 .gradeval { margin: 8px 0 0; font: 600 20px var(--mono); }
 .chips + .chips { margin-top: 8px; }
+.chips.period { margin: 0 0 12px; } /* Stats: the same 12px below as the date bar */
 .field[hidden] { display: none; }
 .gradeval:empty { display: none; }
 .tryrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-top: 10px; }

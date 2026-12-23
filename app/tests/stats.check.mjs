@@ -1,4 +1,4 @@
-// Drives AN20 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
+// Drives AN20 and AN29 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
 // emulator (emulators:exec sets the hosts): Analyse › Stats of a signed-in climber reads the logged routes of the Firestore record
 // across all dates and shows the tiles, the chart and the table of the fixture (tests/lib/stats-fixture.mjs), and the button Hide
 // repeats works. The numbers come from the fixture, written out there. The view on a fixture page is in stats-view.check.mjs.
@@ -11,7 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { ROUTES, ROWS, ROWS_NO_REPEATS, TILES } from "./lib/stats-fixture.mjs";
+import { PERIOD_NOW, PERIOD_PLAN, PERIOD_ROUTES, ROUTES, ROWS, ROWS_NO_REPEATS, TILES } from "./lib/stats-fixture.mjs";
 
 const PORT = previewPort(4176);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -46,8 +46,8 @@ await p.goto(URL_);
 await signIn(p, "Stats Climber", "stats@example.com");
 const uid = (await adminAuth.getUserByEmail("stats@example.com")).uid;
 let loads = 0;
-const open = async (hash) => {
-  await p.goto(`${URL_}?load=${++loads}${hash}`); // a new query makes a full load
+const open = async (hash, extra = "") => {
+  await p.goto(`${URL_}?load=${++loads}${extra}${hash}`); // a new query makes a full load
   await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
   await p.waitForFunction(() => ["ready", "empty", "failed"].includes(document.querySelector("#app .analyse")?.dataset.state ?? ""), null, T);
 };
@@ -87,6 +87,28 @@ await check("AN20", "a route that the climber logs later shows when the view ope
   await p.evaluate(() => { location.hash = "#stats"; });
   await p.waitForFunction(() => document.querySelector("#stats .stat:nth-child(3) b")?.textContent === "6b", null, T);
   eq((await tiles())[3], ["5", "Ascents logged"], "ascents");
+});
+await check("AN29", "Stats opens on the current cycle of the test entries in the plan record; a chip and the arrows change the period; the choice goes when the climber leaves the view", async () => {
+  for (const d of await adminDb.collection(`climbers/${uid}/routes`).listDocuments()) await d.delete();
+  for (const r of PERIOD_ROUTES) await adminDb.doc(`climbers/${uid}/routes/${r.id}`).set(r);
+  await adminDb.doc(`plans/${uid}`).set(PERIOD_PLAN);
+  await open("#stats", `&today=${PERIOD_NOW}`);
+  const pressed = () => p.locator(".chips.period .chip[aria-pressed=true]").allInnerTexts();
+  const label = () => p.locator(".period-nav .datetext").innerText();
+  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Year to date", "Cycle", "Quarter", "Year"], "chips");
+  eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "opens on the current cycle");
+  eq((await tiles()).slice(0, 4).map((t) => t[0]), ["Dec 2026", "5c+", "6c", "3"], "tiles of the cycle");
+  await p.getByRole("button", { name: "Quarter", exact: true }).click();
+  await p.getByRole("button", { name: "Previous period" }).click();
+  eq([await pressed(), await label(), (await tiles())[3][0]], [["Quarter"], "Q3 2026", "2"], "Q3 2026");
+  await p.getByRole("button", { name: "Next period" }).click();
+  eq(await p.getByRole("button", { name: "Next period" }).isDisabled(), true, "next is disabled at the current quarter");
+  await p.evaluate(() => { location.hash = "#profile"; });
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#stats"; });
+  await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
+  await p.locator(".chips.period").waitFor(T);
+  eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "the choice is not kept");
 });
 eq(errors.filter((e) => !/Failed to load resource/.test(e)), [], "console errors");
 await browser.close();

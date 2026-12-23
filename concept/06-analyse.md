@@ -1,12 +1,12 @@
 # Analyse
 
-Analyse turns the logged routes into numbers. It reads Track and writes nothing. So far one view has moved in: Stats.
-Progress markers and periods come later.
+Analyse turns the logged routes into numbers. It reads Track and Planning (the test dates) and writes nothing. So far one view has
+moved in: Stats. Progress markers come later.
 
 ## Stats
 
-Stats shows the numbers of the logged routes of the signed-in climber (`04-track/routes.md`, Route record), for all dates. It
-reads the whole collection of routes and never writes. The page is read-only.
+Stats shows the numbers of the logged routes of the signed-in climber (`04-track/routes.md`, Route record), for the chosen period (see Periods). It
+reads the whole collection of routes and the plan record, and never writes. The page is read-only.
 
 ### Which routes count
 
@@ -20,18 +20,18 @@ reads the whole collection of routes and never writes. The page is read-only.
 
 ### Empty
 
-- With no counted route, Stats shows the line "No stats yet. They appear here once routes are logged." and nothing else.
-- While the routes load, Stats shows its heading only. When the read fails, Stats shows the line "The stats did not load. Try
+- With no counted route at all, Stats shows the line "No stats yet. They appear here once routes are logged." and nothing else: no chips and no period row. A period without a route is a different case (see Periods).
+- While the routes load, Stats shows its heading only. When the read of the routes or of the plan record fails, Stats shows the line "The stats did not load. Try
   again later."
 
 ### Tiles
 
 Six tiles show in this order. Three show in a row, and two on the phone, filled by column: the first three tiles stand in the left
-column. A tile has a value and a label. All tiles count all routes, repeats included.
+column. A tile has a value and a label. All tiles count the routes of the period, repeats included.
 
 | label | value |
 |---|---|
-| Start | the month and year of the first counted route, an attempt, a repeat and a route without a result included ("Feb 2026") |
+| Start | the month and year of the first counted route of the period, an attempt, a repeat and a route without a result included ("Feb 2026") |
 | Highest: top-rope | the hardest grade of a top-rope send, or "–" |
 | Highest: lead | the hardest grade of a lead send, or "–" |
 | Ascents logged | the number of sends |
@@ -56,11 +56,40 @@ When y is 0, the two percent values show "–".
 
 ### Fit to the phone
 
-- The chart and the table fit 375 px and 320 px with no sideways scroll. The chart is drawn as wide as its box, and its text keeps its
+- The chart, the table, the chips and the period row fit 375 px and 320 px with no sideways scroll. The chart is drawn as wide as its box, and its text keeps its
   size. The table keeps all eight columns; a header cell breaks over lines when the space is short.
 
 ### Out of this step
 
 - Boulders do not count.
 - Stats shows no historical numbers of an earlier log and no progress markers.
-- Stats covers all time: the climber picks no period.
+
+## Periods
+
+A row of chips above the tiles picks the period. Every number follows it: the tiles, the pyramid and the table count only the
+routes of the period. Start is the first counted route in the period.
+
+- The chips are, in this order: "All time", "Year to date", "Cycle", "Quarter" and "Year". One chip is pressed (the group is
+  named "Period"). Stats opens on Cycle, showing the current cycle. The choice is not kept: when the climber leaves Stats and
+  comes back, Stats opens on the current cycle again. A press of a chip shows the current period of that chip; the step of an earlier
+  chip is not kept.
+- Cycle, Quarter and Year have a row below the chips: the button "Previous period" (‹), the label of the period, and the button
+  "Next period" (›), in the look of the date bar (`design/style-guide.html`, Date bar). The label is announced when it changes.
+  "All time" and "Year to date" have no row.
+- Next is disabled at the current period. Previous is disabled at the first period with a logged route: no period that starts
+  before the first counted route has a ‹ step.
+- Year to date runs from 1 January of the current year up to today. All time has no bounds, and counts a route without a date.
+  A route without a date belongs to no other period.
+- Quarter and Year are calendar periods. The label of a quarter is "Q4 2026"; the label of a year is "2026".
+- A test entry of Planning is a test date (`03-plan.md`, Planning › Notes, tests and skips); a skip and a note are not. A test
+  after today starts no cycle yet. A cycle runs from a test date up to the day before the next test date; the day of a test is the
+  first day of the new cycle. The current cycle runs from the latest test date up to today.
+- Before the first test date, the cycle starts at the first counted route. With no test date, the one cycle runs from the first
+  counted route up to today.
+- The label of a cycle shows its dates as day and month: "15 Dec – 11 Jan".
+- A period without a counted route shows the line "No routes in this period." in place of the tiles, the chart, the table and
+  the button; the chips and the period row stay.
+- The button "Hide repeats" works inside the period, and its choice stays when the period changes.
+- Analyse reads the plan record (`plans/{uid}`, the field `planning`) only for the test dates. The rules of Firestore let the owner
+  read it; they do not change.
+- The chips and the period row fit 375 px and 320 px (see Fit to the phone).

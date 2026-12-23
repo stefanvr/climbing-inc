@@ -1,11 +1,13 @@
-// Analyse › Stats (scenarios/analyse.md, AN1 to AN12): the numbers of the logged routes. Pure functions, no DOM and no Firebase:
-// which routes count, what a send is, the six tiles, the rows of the table, the repeats filter, the rows of the pyramid and the grade
-// order. The view (stats-view.ts) renders the result; the store (stats-store.ts) reads the routes.
+// Analyse › Stats (scenarios/analyse.md, AN1 to AN12, AN21 to AN27): the numbers of the logged routes. Pure functions, no DOM and no
+// Firebase: which routes count, what a send is, the six tiles, the rows of the table, the repeats filter, the rows of the pyramid, the
+// grade order and the periods (the cycle bounds from the test dates, quarter, year, the limits of the arrows, the filter by period). The view (stats-view.ts) renders the result; the store (stats-store.ts) reads the routes.
+import { addDays } from "./plan-logic";
 import { GRADE, LETTERS, readRoute } from "./route-log";
 
 export const EMPTY = "No stats yet. They appear here once routes are logged.";
 export const ONLY_REPEATS = "Only repeats are logged so far.";
 export const READ_FAILED = "The stats did not load. Try again later.";
+export const NO_ROUTES = "No routes in this period.";
 export const repeatsLabel = (hidden: boolean): string => (hidden ? "Show repeats" : "Hide repeats");
 
 // A route that Stats counts: a route (not a boulder) with a grade and a rope. `date` is null when the record holds no date.
@@ -103,5 +105,69 @@ export function pyramidRows(rows: StatRow[]): PyramidRow[] {
   return out.sort((a, b) => gradeRank(b.grade) - gradeRank(a.grade));
 }
 
-// Where the view reads the routes: every logged route of the climber, across all dates.
-export interface StatsStore { all(): Promise<{ id: string; data: unknown }[]> }
+// AN27: the test dates of the plan record as far as it can be read: the `from` date of each entry of the kind test, sorted, without a
+// double. A skip and a note are no test date. A record that is no map, or entries that are no list, give none.
+export function testDates(plan: unknown): string[] {
+  const entries = typeof plan === "object" && plan !== null ? (plan as { planning?: { entries?: unknown } }).planning?.entries : undefined;
+  if (!Array.isArray(entries)) return [];
+  const out = new Set<string>();
+  for (const e of entries) {
+    if (typeof e !== "object" || e === null) continue;
+    const { kind, from } = e as { kind?: unknown; from?: unknown };
+    if (kind === "test" && typeof from === "string" && DATE.test(from)) out.add(from);
+  }
+  return [...out].sort();
+}
+
+// AN21 to AN26: the period of the numbers. `back` counts the steps back from the current period (0 is the current one). `from` and `to`
+// are the first and the last day (null: no bound).
+export type PeriodKind = "all" | "ytd" | "cycle" | "quarter" | "year";
+export const PERIODS: { kind: PeriodKind; label: string; steps: boolean }[] = [
+  { kind: "all", label: "All time", steps: false },
+  { kind: "ytd", label: "Year to date", steps: false },
+  { kind: "cycle", label: "Cycle", steps: true },
+  { kind: "quarter", label: "Quarter", steps: true },
+  { kind: "year", label: "Year", steps: true },
+];
+export const DEFAULT_PERIOD: PeriodKind = "cycle";
+export interface Period { kind: PeriodKind; from: string | null; to: string | null; label: string | null; hasPrev: boolean; hasNext: boolean }
+export interface PeriodContext { now: string; tests: string[]; routes: StatRoute[] }
+
+const pad = (n: number): string => String(n).padStart(2, "0");
+const dayMonth = (d: string): string => `${parseInt(d.slice(8), 10)} ${MONTHS[parseInt(d.slice(5, 7), 10) - 1]}`;
+
+export function period(kind: PeriodKind, back: number, ctx: PeriodContext): Period {
+  const { now } = ctx;
+  const first = ctx.routes.map((r) => r.date).filter((d): d is string => d !== null).sort()[0] ?? null;
+  // A period has a step back while it starts after the first counted route.
+  const made = (from: string | null, to: string | null, label: string | null, steps: boolean): Period =>
+    ({ kind, from, to, label, hasPrev: steps && first !== null && from !== null && from > first, hasNext: steps && back > 0 });
+  if (kind === "all") return made(null, null, null, false);
+  const year = Number(now.slice(0, 4));
+  if (kind === "ytd") return made(`${year}-01-01`, now, null, false);
+  if (kind === "year") {
+    const y = year - back;
+    return made(`${y}-01-01`, `${y}-12-31`, String(y), true);
+  }
+  if (kind === "quarter") {
+    const n = year * 4 + Math.floor((Number(now.slice(5, 7)) - 1) / 3) - back, y = Math.floor(n / 4), q = n % 4;
+    const next = q === 3 ? `${y + 1}-01-01` : `${y}-${pad(3 * (q + 1) + 1)}-01`;
+    return made(`${y}-${pad(3 * q + 1)}-01`, addDays(next, -1), `Q${q + 1} ${y}`, true);
+  }
+  // A cycle starts at a test date up to today. Before the first test date the cycle starts at the first counted route.
+  const starts = ctx.tests.filter((t) => t <= now).sort();
+  if (first !== null && (starts.length === 0 || first < starts[0])) starts.unshift(first);
+  if (starts.length === 0) starts.push(now);
+  const i = Math.max(0, starts.length - 1 - back);
+  const from = starts[i], to = i + 1 < starts.length ? addDays(starts[i + 1], -1) : now;
+  return { ...made(from, to, `${dayMonth(from)} – ${dayMonth(to)}`, true), hasNext: i < starts.length - 1 };
+}
+
+// AN26: the counted routes of the period. A route without a date is in All time only.
+export function routesIn(routes: StatRoute[], p: Period): StatRoute[] {
+  if (p.from === null && p.to === null) return routes;
+  return routes.filter((r) => r.date !== null && (p.from === null || r.date >= p.from) && (p.to === null || r.date <= p.to));
+}
+
+// Where the view reads: every logged route of the climber, across all dates, and the plan record (for the test dates).
+export interface StatsStore { all(): Promise<{ id: string; data: unknown }[]>; plan(): Promise<unknown> }

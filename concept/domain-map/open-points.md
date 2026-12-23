@@ -117,5 +117,5 @@ No open points.
   Evaluation; the map has no Measure to Progression edge. `04-track/measure.md`
   defers the current step; `04-track/training.md` defers the skill status.
 - **Analyse** (partly closed). `06-analyse.md` holds Stats, computed from the
-  logged routes. Progress markers and periods are not built. The map shows
+  logged routes. The periods (chips, cycle) are built; progress markers are not. The map shows
   Analyse as a zone with Stats and Progress.

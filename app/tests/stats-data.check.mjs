@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ONLY_REPEATS, ROUTES, ROWS, ROWS_NO_REPEATS, TILES, items, stored } from "./lib/stats-fixture.mjs";
+import { ONLY_REPEATS, PERIOD_NOW, PERIOD_PLAN, PERIOD_ROUTES, PERIOD_TESTS, ROUTES, ROWS, ROWS_NO_REPEATS, TILES, items, stored } from "./lib/stats-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 let failed = 0;
@@ -118,6 +118,75 @@ await test("AN12", "a route with a date outside the form is counted, and Start i
   const c = S.statRoutes([{ id: "x-1", data: { ...stored("x-1", { grade: "5a", rope: "lead", result: "flash" }), date: "later" } }, { id: "2026-05-05-app-1", data: stored("2026-05-05-app-1", { grade: "5a", rope: "lead", result: "flash" }) }]);
   eq(c.map((x) => x.date), [null, "2026-05-05"], "dates");
   eq(S.computeStats(c, false).tiles[0].value, "May 2026", "start");
+});
+
+// The periods (AN21 to AN27): bounds, labels, limits and the route filter, on the fixture dates and an injected "today".
+const ctxOf = (over = {}) => ({ now: PERIOD_NOW, tests: PERIOD_TESTS, routes: counted(PERIOD_ROUTES), ...over });
+const P = (kind, back = 0, over = {}) => { const x = S.period(kind, back, ctxOf(over)); return [x.from, x.to, x.label, x.hasPrev, x.hasNext]; };
+const startOf = (kind, back = 0, over = {}) => S.computeStats(S.routesIn(counted(PERIOD_ROUTES), S.period(kind, back, ctxOf(over))), false)?.tiles[0].value;
+await test("AN21", "the chips are All time, Year to date, Cycle, Quarter and Year; Cycle, Quarter and Year step, the other two do not; Stats opens on the current cycle", () => {
+  eq(S.PERIODS.map((x) => x.label), ["All time", "Year to date", "Cycle", "Quarter", "Year"], "chips");
+  eq(S.PERIODS.map((x) => x.steps), [false, false, true, true, true], "which step");
+  eq(S.DEFAULT_PERIOD, "cycle", "default");
+  eq(S.period("all", 0, ctxOf()).hasPrev || S.period("ytd", 0, ctxOf()).hasPrev || S.period("ytd", 0, ctxOf()).hasNext, false, "no stepping");
+});
+await test("AN22", "a cycle runs from a test entry up to the day before the next one; the current cycle from the latest test up to today; a skip, a note and a test after today start none", () => {
+  eq(P("cycle", 0), ["2026-12-14", "2026-12-22", "14 Dec – 22 Dec", true, false], "current");
+  eq(P("cycle", 1), ["2026-09-07", "2026-12-13", "7 Sep – 13 Dec", true, true], "one back");
+  eq(P("cycle", 2), ["2026-04-20", "2026-09-06", "20 Apr – 6 Sep", true, true], "two back");
+  const fromPlan = S.testDates(PERIOD_PLAN);
+  eq(fromPlan, [...PERIOD_TESTS, "2027-01-04"], "the plan gives the test dates, sorted, without the skip and the note");
+  eq(P("cycle", 0, { tests: fromPlan }), P("cycle", 0), "a test after today starts no cycle");
+  eq(P("cycle", 0, { tests: [...PERIOD_TESTS, "2026-12-22"] })[0], "2026-12-22", "a test today starts the current cycle today");
+});
+await test("AN23", "cycle: before the first test entry the cycle starts at the first logged route; with no test the one cycle runs from the first route", () => {
+  eq(P("cycle", 3), ["2025-11-03", "2026-04-19", "3 Nov – 19 Apr", false, true], "before the first test");
+  eq(P("cycle", 0, { tests: [] }), ["2025-11-03", "2026-12-22", "3 Nov – 22 Dec", false, false], "no test");
+  eq(P("cycle", 0, { tests: ["2025-10-01"] }), ["2025-10-01", "2026-12-22", "1 Oct – 22 Dec", false, false], "a test before the first route");
+  eq(P("cycle", 9)[0], "2025-11-03", "a step past the first cycle stays on it");
+});
+await test("AN24", "Quarter and Year are calendar periods, Year to date runs from 1 Jan up to today, All time has no bounds", () => {
+  eq(P("quarter", 0), ["2026-10-01", "2026-12-31", "Q4 2026", true, false], "this quarter");
+  eq(P("quarter", 1), ["2026-07-01", "2026-09-30", "Q3 2026", true, true], "one back");
+  eq(P("quarter", 4), ["2025-10-01", "2025-12-31", "Q4 2025", false, true], "a year back");
+  eq(P("year", 0), ["2026-01-01", "2026-12-31", "2026", true, false], "this year");
+  eq(P("year", 1), ["2025-01-01", "2025-12-31", "2025", false, true], "last year");
+  eq(P("ytd"), ["2026-01-01", "2026-12-22", null, false, false], "year to date");
+  eq(P("all"), [null, null, null, false, false], "all time");
+  eq(P("quarter", 0, { now: "2027-01-10" })[2], "Q1 2027", "a quarter across the year change");
+});
+await test("AN25", "limits: next is disabled at the current period; prev is disabled at the first period with a logged route", () => {
+  for (const k of ["cycle", "quarter", "year"]) eq(P(k, 0)[4], false, `${k}: next at the current period`);
+  for (const k of ["cycle", "quarter", "year"]) eq(P(k, 1)[4], true, `${k}: next one back`);
+  eq([P("quarter", 3)[3], P("quarter", 4)[3], P("year", 0)[3], P("year", 1)[3], P("cycle", 3)[3]], [true, false, true, false, false], "prev");
+  eq(P("quarter", 0, { routes: [] })[3], false, "no route, no prev");
+});
+await test("AN26", "everything follows the period: the routes in it, Start is its first route, the repeats filter works inside it; an empty period has no routes", () => {
+  const all = counted(PERIOD_ROUTES), inP = (k, b = 0, o = {}) => S.routesIn(all, S.period(k, b, ctxOf(o))).map((x) => x.date);
+  eq(inP("cycle", 0), ["2026-12-14", "2026-12-20", "2026-12-21"], "current cycle");
+  eq(inP("cycle", 1), ["2026-09-07"], "the test day belongs to the new cycle");
+  eq(inP("cycle", 2), ["2026-04-20", "2026-09-06"], "second cycle");
+  eq(inP("cycle", 3), ["2025-11-03", "2026-01-10", "2026-04-19"], "first cycle");
+  eq(inP("quarter", 1), ["2026-09-06", "2026-09-07"], "Q3");
+  eq(inP("year", 1), ["2025-11-03"], "2025");
+  eq(inP("year", 0).length, 8, "2026");
+  eq(inP("ytd").length, 8, "year to date");
+  eq(inP("all").length, 9, "all time");
+  eq([startOf("cycle"), startOf("quarter", 1), startOf("year", 1), startOf("all")], ["Dec 2026", "Sep 2026", "Nov 2025", "Nov 2025"], "Start is the first route of the period");
+  const cur = S.routesIn(all, S.period("cycle", 0, ctxOf()));
+  const st = S.computeStats(cur, false), hid = S.computeStats(cur, true);
+  eq([tiles(st).map((t) => t[0]), st.rows.length, hid.rows.length, tiles(hid)], [["Dec 2026", "5c+", "6c", "3", "67%", "67%"], 3, 2, tiles(st)], "the current cycle with and without repeats");
+  eq(S.routesIn(all, S.period("quarter", 0, ctxOf({ now: "2027-01-10" }))), [], "an empty period has no route");
+  eq(S.computeStats([], false), null, "and no stats");
+  eq(S.NO_ROUTES, "No routes in this period.", "the line");
+  const odd = S.statRoutes([{ id: "x-1", data: { ...stored("x-1", { grade: "5a", rope: "lead", result: "flash" }), date: "later" } }]);
+  eq([S.routesIn(odd, S.period("all", 0, ctxOf())).length, S.routesIn(odd, S.period("year", 0, ctxOf())).length], [1, 0], "a route without a date is in All time only");
+});
+await test("AN27", "the test dates come from the plan record as far as it can be read: a record that is no map, a missing planning, bad dates give none", () => {
+  eq(S.testDates(null), [], "no record");
+  eq(S.testDates("plan"), [], "not a map");
+  eq(S.testDates({ planning: { entries: "x" } }), [], "entries that are no list");
+  eq(S.testDates({ planning: { entries: [{ kind: "test", from: "soon" }, null, { kind: "test" }, { kind: "test", from: "2026-05-05" }, { kind: "test", from: "2026-05-05" }] } }), ["2026-05-05"], "bad entries and a double date");
 });
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);
