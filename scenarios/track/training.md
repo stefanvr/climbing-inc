@@ -121,18 +121,20 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
   whose parse differs from its stored `drills` or `tags` gets a patch; a route that agrees gets none. The note record of a write keeps
   `text`, `created`, `skill` and `origin`, and a second write of the same step gives the same record. `locked`,
   `PROVISIONAL: the note with text stays; the routes change too; the rule for a note with another id.`
-- **N24** Given Training on a date with routes and notes. Then the button "Rebuild notes" shows after the cards and before the form, 44 px
-  high; a later date shows none. A press with a changed mapping makes the card show the new routes, tags and chips, keeps the text,
-  says "Rebuilt." and writes the new `drills` and `tags` into the route records. A failed rebuild says "Not rebuilt. Try again later."
-  and leaves the cards. A press does nothing while a run goes. At 375 px the page has no horizontal scroll. `locked`,
-  `PROVISIONAL: the place, the look and the wording.`
-- **N25** Given an automatic note that links routes with and without a comment. Then its card shows under each route its raw comment, as
-  typed (line breaks kept), and nothing for a route without a comment; a manual note card shows none. `locked`
+- **N24** Given Training on a date with routes and notes. Then the icon button "Rebuild notes" (accessible name and title "Rebuild notes",
+  glyph ↻) shows in the row of the heading "Training notes", right of the heading, 44 px high and wide, and does not cover the heading text;
+  a later date shows none. A press with a changed mapping makes the card show the new routes, tags and chips, keeps the text,
+  says "Rebuilt." in the status line under the heading row and writes the new `drills` and `tags` into the route records. A failed rebuild
+  says "Not rebuilt. Try again later." and leaves the cards. A press does nothing while a run goes. At 375 px the page has no
+  horizontal scroll. `locked`, `PROVISIONAL: the glyph, the status line under the heading row and the wording.`
+- **N25** Given an automatic note that links routes with and without a comment. Then its route lines show no raw comment, no note text and no CL
+  or FFL chip (the Session route line keeps them, R25 and R26); a manual note card shows none either. `locked`,
+  `PROVISIONAL: no note text and no CL or FFL chip on the training note route line.`
 - **N26** Given an automatic note that links four routes: one with the comment "Warmup: <a drill>", one with "Ex: <two drills>", one with a
   plain comment and one with no comment, and the route records with their `drills`. Then each route line has: line 1 the result dot, the grade
   and the rope, and the mark Warmup or Ex at the right end of the same line (none for a route with no approach); line 2 the name, wall and
   colour; line 3 the skill chips of the drills of the route, then its drill chips (each skill and drill once, in catalog order; the skill chip has a solid
-  outline, the drill chip a dashed outline), and no line 3 for a route with no drill; then the raw comment (N25). The card holds no tag and no
+  outline, the drill chip a dashed outline), and no line 3 for a route with no drill; no line 4. The card holds no tag and no
   approach mark at note level. At 375 px, in light and dark, the page has no horizontal scroll and no line sticks out of the card. `locked`,
   `PROVISIONAL: the look of the lines.`
 - **N27** Given a manual note stored with tags, routes and chips. Then its card shows them as in N4, and its editor shows the Text box only; "Save"
