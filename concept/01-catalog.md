@@ -99,10 +99,11 @@ the Gym list for climbing gyms.
   bottom dock, the same dock as the Stopwatch on Today and Measure, and the
   dock shows on Fitness only (C37). The chips fit in the dock at 320 and
   375 px with no sideways scroll: they share the width and wrap to a second
-  row. A press shows that type and does not scroll the page. The page keeps
+  row. A press shows that type and jumps to the top of that selection: the page scrolls so that the heading "Exercise entries" sits just under the top bar, also when the chip is already pressed. The focus stays on the chip, and with reduced motion the jump is instant. The page keeps
   room under its footer for the dock. The dock stays at the bottom while the
   climber scrolls. `locked`
-  `PROVISIONAL: the dock shows on Fitness only, not on other Catalog views; the heading "Exercise entries" stays above the cards; a press does not scroll the page.`
+  `PROVISIONAL: the dock shows on Fitness only, not on other Catalog views; the heading "Exercise entries" stays above the cards.`
+  `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - Picture on a card: the app caches the picture files at install, so they show offline. The card loads the picture with it, and a click on the
   picture opens it at full size. The picture is wide, under
   the text, up to the card width. A click on the full size picture or the key

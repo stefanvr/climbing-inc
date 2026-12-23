@@ -398,7 +398,7 @@ await check("C30", "the exercise filter sits in the bottom dock, has one chip pe
   if (JSON.stringify(await chips()) !== JSON.stringify(want("Warm-up"))) throw new Error("the state was kept after a reload");
 });
 
-await check("C37", "the exercise filter sits in the bottom dock at 320, 375 and 1280 px: fixed at the bottom, no sticky filter, the last card is not hidden, a press changes the type and does not scroll", async () => {
+await check("C37", "the exercise filter sits in the bottom dock at 320, 375 and 1280 px: fixed at the bottom, no sticky filter, the last card is not hidden, a press changes the type and jumps to the heading Exercise entries", async () => {
   for (const width of [320, 375, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 740 } });
     const pg = await ctx.newPage();
@@ -432,11 +432,20 @@ await check("C37", "the exercise filter sits in the bottom dock at 320, 375 and 
     if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/fitness-dock-w${width}-end.png` });
     await pg.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" })); await pg.waitForTimeout(100);
     if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/fitness-dock-w${width}-top.png` });
-    await pg.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" })); await pg.waitForTimeout(100);
-    const before = await pg.evaluate(() => scrollY);
+    await pg.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await pg.waitForTimeout(100);
     await pg.locator("#app .chips.types button.chip", { hasText: /^Core$/ }).click();
     await pg.locator('#app .chips.types button.chip[aria-pressed="true"]').filter({ hasText: "Core" }).waitFor(T);
-    if (await pg.evaluate(() => scrollY) !== before) throw new Error(`${width}: a press scrolled the page`);
+    await pg.waitForTimeout(900);
+    const jump = await pg.evaluate(() => {
+      const h = [...document.querySelectorAll("#app h2")].find((x) => x.textContent === "Exercise entries").getBoundingClientRect();
+      const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
+      const a = document.activeElement;
+      return { hTop: h.top, barBottom: bar.bottom, focus: a && a.matches("button.chip") ? a.textContent : String(a && a.tagName), y: scrollY, max: document.documentElement.scrollHeight - innerHeight };
+    });
+    if (jump.hTop < jump.barBottom - 1) throw new Error(`${width}: the heading hides behind the top bar ${JSON.stringify(jump)}`);
+    if (jump.hTop > jump.barBottom + 12 && jump.y < jump.max - 1) throw new Error(`${width}: a press did not jump to the heading ${JSON.stringify(jump)}`);
+    if (jump.focus !== "Core") throw new Error(`${width}: the focus left the chip ${JSON.stringify(jump)}`);
+    if (process.env.SHOT_DIR && width === 375) await pg.screenshot({ path: `${process.env.SHOT_DIR}/catalog-chip-jump-375.png` });
     if (await pg.evaluate(() => [...new Set([...document.querySelectorAll("article.ex .meta")].map((m) => m.textContent.split(" · ")[0]))].join()) !== "Core") throw new Error(`${width}: a press did not change the type`);
     await ctx.close();
   }
