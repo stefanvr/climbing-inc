@@ -32,7 +32,7 @@ The rows hold the ascents of that date, the newest ascent id first.
 - `grade` is the API grade in lower case. `repeat` is a boolean. `tries` is the raw value, or `null`.
 - `name` is the API `zlaggableName`; it is `null` when it equals the gym name. `wall` is `wall_name`.
 - `colour` and `colour2` are `color_1` and `color_2` in upper case, or `null`.
-- `comment` is trimmed; empty gives `null`. The script does not read a `Warmup:` or `Ex:` prefix; the app does.
+- `comment` is the comment text as the site gives it, not trimmed or changed; a blank comment gives `null`. The script reads no `Warmup:` or `Ex:` prefix and no tag; the app parses the comment.
 - `gym` is `cragName`. `gym_id` is `cragSlug`; the app finds the gym with it.
 - `extra.wall_id` is the raw `wall_id`; the app looks up the wall chip with it. The other `extra` values are raw API values.
 

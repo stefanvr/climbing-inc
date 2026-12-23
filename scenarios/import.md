@@ -141,7 +141,8 @@ I63 and I67.
   to retry." and keeps the preview; a second save writes the same docs. At 375 px the page has no horizontal scroll. `locked`
 - **I67** Given the five day files of `data/samples/logged`, real outputs of the bookmarklets, and the real mapping files. Then Read
   gives a day of each file with its source and date, and the rows are 5 (TopLogger, 2026-12-11), 7 (13 Dec), 7 (15 Dec), 5 (17 Dec)
-  and 5 (19 Dec), each one a row that can import. `locked`
+  and 5 (19 Dec), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
+  tags, the drills and the tag of the row). `locked`
 
 ## Retired
 

@@ -45,11 +45,11 @@ ok(one('os', false, { tries: undefined }).tries === null, 'no tries -> null');
 
 // The name, the gym id and the extra values
 {
-  const x = one('os', false, { zlaggableName: 'Gym', cragName: 'Gym', cragSlug: 'gym-slug', gym_sector_name: 'Lead', set_at: '2026-01-01', rating: 3, recommended: 1, wall_id: 2196, zlaggableId: 77, color_2: '#abc', comment: '  Nice one  ' });
+  const x = one('os', false, { zlaggableName: 'Gym', cragName: 'Gym', cragSlug: 'gym-slug', gym_sector_name: 'Lead', set_at: '2026-01-01', rating: 3, recommended: 1, wall_id: 2196, zlaggableId: 77, color_2: '#abc', comment: '  Nice one , x  ' });
   ok(x.name === null, 'a name that equals the gym name -> null');
-  ok(J([x.gym, x.gym_id, x.colour2, x.comment]) === J(['Gym', 'gym-slug', '#ABC', 'Nice one']), 'gym, gym_id (the crag slug), colour2 upper-case, comment trimmed');
+  ok(J([x.gym, x.gym_id, x.colour2, x.comment]) === J(['Gym', 'gym-slug', '#ABC', '  Nice one , x  ']), 'gym, gym_id (the crag slug), colour2 upper-case, comment as the site gives it');
   ok(J(x.extra) === J({ sector: 'Lead', set_at: '2026-01-01', rating: 3, recommended: true, project: false, wall_id: 2196, zlaggable_id: 77 }), 'extra: raw values, recommended boolean');
-  ok(one('os', false, { comment: '   ' }).comment === null && one('os', false, { comment: '' }).comment === null, 'blank comment -> null');
+  ok(one('os', false, { comment: '   ' }).comment === null && one('os', false, { comment: '' }).comment === null, 'a blank comment -> null');
   ok(one('os', false).gym_id === null && one('os', false).extra.wall_id === null, 'a missing value -> null');
   ok(mapDay(ascents, '2026-12-11').rows.every(r => r.comment === null && r.gym === 'Neoliet Heerlen'), 'fixture: empty comments are null, gym from cragName');
 }
@@ -67,7 +67,7 @@ ok(mapDay(ascents, '2026-12-09').rows.length === 0, 'date without ascents: empty
   ok(J([m(2).rope, m(2).result, m(2).extra.project]) === J(['lead', 'attempt', true]), 'project lead -> lead, attempt');
   ok(J([m(3).rope, m(3).result, m(3).repeat]) === J(['top_rope', 'attempt', true]), 'repeat project stays attempt');
   ok(m(4).extra.project === false, 'project false by default');
-  ok(m(4).comment === 'Warmup: drill text' && m(8).comment === 'WARMUP:   Drill  Text', 'a Warmup: or Ex: comment stays raw (the app reads it)');
+  ok(m(4).comment === 'Warmup: drill text' && m(8).comment === '  WARMUP:   Drill  Text  ', 'a Warmup: or Ex: comment stays raw (the app reads it)');
   ok(!('exercise' in m(4)), 'no exercise field');
   ok(src.includes('includeProjects=true') && !src.includes('includeProjects=false'), 'the URL asks for includeProjects=true');
 }

@@ -73,7 +73,7 @@ A route and a boulder have the same fields. `source` is `toplogger`. `kind` is `
 - `name` is the climb name. `gym` and `gym_id` come from the climb's gym; the app finds the gym with `gym_id`.
 - `wall` is the raw `wall.nameLoc`. The app shows it as it is, with no wall chip.
 - `colour` and `colour2` are the hold colours in upper case with 6 digits (`#e60000ff` gives `#E60000`). Another text is upper-cased. No hold colour gives `null`. The app maps the colour with `data/import/mapping/toplogger.json`.
-- `comment` is the trimmed `comments` of the best log, or of the first log that has one; empty gives `null`. The script does not read a `Warmup:` or `Ex:` prefix; the app does.
+- `comment` is the `comments` text of the best log, or of the first log that has a non-blank one, as the site gives it, not trimmed or changed; none gives `null`. The script reads no `Warmup:` or `Ex:` prefix and no tag; the app parses the comment.
 - `extra.foreknowledge` is the raw value of the best log.
 
 ## Bookmarklet

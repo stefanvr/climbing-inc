@@ -33,7 +33,7 @@ function rowOf(logs, date, isBoulder) {
   const climb = main.climb || {};
   let result = 'attempt';
   if (best) result = best.tickType === 3 ? 'onsight' : best.tickType === 2 ? 'flash' : best.tickType === 1 ? 'redpoint' : null;
-  const texts = [main, ...logs].map(l => (l.comments && String(l.comments).trim()) || null);
+  const texts = [main, ...logs].map(l => typeof l.comments === 'string' && l.comments.trim() !== '' ? l.comments : null);
   const hold = climb.holdColor || null;
   const gym = climb.gym || {};
   return {

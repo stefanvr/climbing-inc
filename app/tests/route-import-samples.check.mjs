@@ -44,4 +44,37 @@ for (const [file, [source, date, count]] of Object.entries(EXPECTED)) {
     eq(rows.every((x) => x.id.startsWith(`${date}-${source === "8a.nu" ? "8a" : "tl"}`) && x.record.date === date && x.record.source === source), true, "ids and records");
   });
 }
+// The comment of a row is parsed by the app, not by the bookmarklet: every sample row with a comment, as the import shows it
+// [date, source_id, comment text, tags, drills, tag, no drill link].
+const COMMENTS = [
+  ["2026-12-13", "9182040", "Warmup: silent feet, watch feet", {}, ["DRILL-001", "DRILL-004"], "warm-up: silent feet, watch feet", false],
+  ["2026-12-13", "9182041", "Warmup: silent feet , watch feet", {}, ["DRILL-001", "DRILL-004"], "warm-up: silent feet , watch feet", false],
+  ["2026-12-13", "9182043", "Warmup: free", {}, [], "warm-up: free", true],
+  ["2026-12-13", "9182612", "SLTBWI", {}, [], null, false],
+  ["2026-12-13", "9182624", "Op volume bij punt van frietzak", {}, [], null, false],
+  ["2026-12-15", "9187924", "Ex: silent feet", {}, ["DRILL-001"], "exercise: silent feet", false],
+  ["2026-12-15", "9187928", "Ex: fast", {}, [], "exercise: fast", true],
+  ["2026-12-15", "9187929", "Ex: fast", {}, [], "exercise: fast", true],
+  ["2026-12-15", "9187930", "Ex: silent feet", {}, ["DRILL-001"], "exercise: silent feet", false],
+  ["2026-12-17", "9191181", "Warmup: heavy feet", { lead_confidence: 5 }, ["DRILL-007"], "warm-up: heavy feet", false],
+  ["2026-12-17", "9191182", "Warmup: 3 Point balance", { lead_confidence: 5 }, ["DRILL-008"], "warm-up: 3 Point balance", false],
+  ["2026-12-17", "9191183", "Warmup: free", { lead_confidence: 5 }, [], "warm-up: free", true],
+  ["2026-12-17", "9191241", "", { lead_confidence: 3 }, [], null, false],
+  ["2026-12-17", "9191321", "", { lead_confidence: 3, fall_fear: 4 }, [], null, false],
+  ["2026-12-19", "9193462", "Ex: edge inside", {}, [], "exercise: edge inside", true],
+  ["2026-12-19", "9193463", "Ex: edge outside", {}, ["DRILL-006"], "exercise: edge outside", false],
+  ["2026-12-19", "9193465", "Ex: long arms", {}, ["DRILL-009"], "exercise: long arms", false],
+];
+await test("I67", "the comment of every sample row is parsed by the import: its text, tags, drills and tag", () => {
+  const got = [];
+  for (const file of Object.keys(EXPECTED)) {
+    const day = R.readDay(readFileSync(join(dir, file), "utf8")).day;
+    for (const row of R.importRows(day, maps, [])) {
+      if (row.record.comment === null) continue;
+      got.push([day.date, row.record.source_id, R.parseComment(maps, row.record.comment).text, row.record.tags, row.record.drills, row.tag, row.noDrillLink]);
+    }
+  }
+  eq(got, COMMENTS, "the parsed comments");
+});
+
 process.exit(failed ? 1 : 0);

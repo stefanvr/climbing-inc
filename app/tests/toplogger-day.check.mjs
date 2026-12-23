@@ -95,7 +95,7 @@ ok(J([gradeText(500), gradeText(617), gradeText(433), gradeText(300), gradeText(
 {
   const m = c => mapDay([log({ comments: c })], '2026-01-02').rows[0];
   ok(m('Warmup: free').comment === 'Warmup: free', 'S7: a Warmup: comment stays raw');
-  ok(m('   ').comment === null && m('  nice  ').comment === 'nice', 'comment trimmed, blank is null');
+  ok(m('   ').comment === null && m('  nice , x ').comment === '  nice , x ', 'the comment is not trimmed or changed, blank is null');
   ok(!('exercise' in m('Ex: x')), 'no exercise field');
 }
 

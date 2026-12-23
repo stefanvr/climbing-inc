@@ -15,7 +15,6 @@ function rowOf(a) {
   let result = RESULT[a.type] || null;
   if (a.type === 'tr' && a.repeat) result = 'redpoint';
   if (a.project === true) result = 'attempt';
-  const text = typeof a.comment === 'string' ? a.comment.trim() : '';
   return {
     date: String(a.date).slice(0, 10),
     source: '8a.nu',
@@ -30,7 +29,7 @@ function rowOf(a) {
     wall: a.wall_name === undefined ? null : a.wall_name,
     colour: upper(a.color_1),
     colour2: upper(a.color_2),
-    comment: text || null,
+    comment: typeof a.comment === 'string' && a.comment.trim() !== '' ? a.comment : null,
     gym: a.cragName === undefined ? null : a.cragName,
     gym_id: a.cragSlug === undefined ? null : a.cragSlug,
     extra: {
