@@ -26,7 +26,7 @@ export interface RoutesOptions {
   drafts: Map<string, RouteDraft>; // the unsaved input by date: it lives as long as the app
   alert: (text: string, date: string | null) => void; // the alert at the top of Session
   readFailed: (failed: boolean) => void; // a failed read of the routes of the shown date shows in the alert at the top too
-  importMaps?: ImportMaps; // the mapping files of the day import; without them the part shows no "Import" button
+  importMaps?: ImportMaps; // the mapping files of the day import; without them the part shows no tabs
   goTo?: (date: string) => void; // "Go to <date>" of the day import: Session shows that date
 }
 export interface RoutesPart {
@@ -90,8 +90,25 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
   const wallLoads = new Map<string, Promise<void>>();
   // The day import (concept/05-import.md, Day import): its state stays while the date changes.
   const imp: ImportPart | null = o.importMaps && o.goTo
-    ? renderImport({ store: o.store, maps: o.importMaps, date: () => date, stored: () => rows, goTo: o.goTo, reload: () => part.show(date) })
+    ? renderImport({ store: o.store, maps: o.importMaps, date: () => date, stored: () => rows, goTo: o.goTo, reload: () => part.show(date), close: () => setTab("add") })
     : null;
+  // The tabs "Add" and "Import" of the card (L10): "Add" is pressed first; the choice stays while the view lives. PROVISIONAL: the labels, the start tab and that the choice stays.
+  let tab: "add" | "import" = "add";
+  let formNode: El | null = null;
+  const tabs = el("div", { class: "chips r-tabs", id: "r-tabs", role: "group", "aria-label": "Route logging" });
+  const tabButtons = (["add", "import"] as const).map((t) => {
+    const b = el("button", { type: "button", class: "chip", id: `r-tab-${t}`, "data-value": t }, [t === "add" ? "Add" : "Import"]);
+    b.addEventListener("click", () => setTab(t));
+    return b;
+  });
+  tabs.append(...tabButtons);
+  function setTab(t: "add" | "import"): void {
+    tab = t;
+    tabButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === t)));
+    if (formNode) formNode.hidden = t !== "add";
+    imp?.setOpen(t === "import");
+  }
+  setTab("add");
   const gymName = (slug: string) => o.gyms.find((g) => g.slug === slug)?.name ?? slug;
 
   const loadWalls = (slug: string): Promise<void> => {
@@ -121,7 +138,9 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     if (ui) { ui.setGym(gym); return; }
     const b = buildRoutes(date, shown, gym);
     ui = b.ui;
-    paintNode("ready", [heading, b.list, ...(imp ? [imp.node] : []), b.form]);
+    formNode = b.form;
+    paintNode("ready", [heading, b.list, ...(imp ? [tabs, imp.node] : []), b.form]);
+    setTab(tab);
   }
 
   // The list and the form of one date. `forDate` and `mine` tell which date showed when the form was built.
@@ -287,6 +306,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
       if (busyNow()) return;
       rf = formOf(r); editing = r; more = !!r.colour && MORE_COLOURS.includes(r.colour);
       form.open = true;
+      setTab("add");
       paint(); changed();
     }
     cancel.addEventListener("click", () => {

@@ -141,7 +141,7 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
 `boulder` only for TopLogger). The bookmarklets that make the day data are in `tools/` (Day bookmarklets). The rules are in
 `app/src/route-import.ts`; the scenarios are I54 to I66.
 
-- A button "Import" above "Add route" opens one paste box for the day data of both sources. The source of the data tells them apart
+- The tab "Import" of the route logging card (`04-track/routes.md`, Import) shows one paste box for the day data of both sources. The source of the data tells them apart
   (`source`). The box holds a text area and the button "Read". A paste alone saves nothing. `locked`
 - The mapping rules are those of the seed import and live in one module that the seed script imports: the comment, drills and tags,
   the gym slug, the wall chip and the colour chips, with the mapping files of `data/import/mapping/`. The gym of a row is found

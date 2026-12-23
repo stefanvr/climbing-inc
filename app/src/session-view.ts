@@ -36,7 +36,7 @@ export interface SessionOptions {
   routes: RouteStore; // the logged routes of the date, below the form (concept/04-track/routes.md)
   routeDrafts: Map<string, RouteDraft>; // the unsaved input of the route form by date
   onDate: (date: string) => void;
-  importMaps?: ImportMaps; // the mapping files of the day import (concept/05-import.md); without them Routes shows no "Import" button
+  importMaps?: ImportMaps; // the mapping files of the day import (concept/05-import.md); without them Routes shows no tabs
 }
 
 export interface SessionInstance { plan: Plan | null; basecamp: Basecamp | null; store: SessionStore; routes: RouteStore; now: string; kids: El[] }

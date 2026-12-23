@@ -131,7 +131,7 @@ I63 and I67.
   the routes accept them, also a second write of the same ids. `locked`
 - **I63** Given the seed script. Then it imports the mapping rules from the module of the day import, and the rules give the
   stored drills and tags of every route of `routes-history.json`. `locked`
-- **I64** Given Session on a date. Then the button "Import" stands above "Add route". It opens one paste box with a text area and
+- **I64** Given Session on a date. Then the tab "Import" of the route logging card (I67) shows one paste box with a text area and
   the button "Read". A paste alone saves nothing. Read shows one row per route; a text that is no day data gives its line under
   Read. `locked`
 - **I65** Given day data of another date than the Session date. Then the box says "This data is of <date>." with "Go to <date>"
@@ -143,6 +143,12 @@ I63 and I67.
   gives a day of each file with its source and date, and the rows are 5 (TopLogger, 2026-12-11), 7 (13 Dec), 7 (15 Dec), 5 (17 Dec)
   and 5 (19 Dec), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
   tags, the drills and the tag of the row). `locked`
+
+- **I67** Given Session on a date at a gym location. Then below the list a row of two chips, "Add" and "Import", has "Add" pressed
+  and the form shown. A press on "Import" makes it the only pressed chip, shows the paste box and hides the form; a press on "Add"
+  shows the form and hides the paste box. A press on a route line to change it presses "Add" and shows the route in the form. A
+  saved import presses "Add". The choice stays while the view lives. Both chips are 44 px high, and at 375 px and 320 px the page has
+  no horizontal scroll. `locked`, `PROVISIONAL: the labels, "Add" first, and that the choice stays`
 
 ## Retired
 

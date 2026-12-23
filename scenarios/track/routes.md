@@ -11,7 +11,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 
 - **R1** Given Session on a date at a gym location, with no route. Then below the
   session form the heading "Routes" shows, the line "No routes on this date.", and
-  a form with the legend "Add route" (a collapsible section, R24). The form has, in this order: Kind, Name
+  a form with the legend "Add route" (a collapsible section, R24), shown under the pressed tab "Add" (I67). The form has, in this order: Kind, Name
   (optional), Grade, Rope, Result, Repeat and Tries, Wall (optional), Hold colour
   (optional), Comment (optional), and the button "Add".
 - **R2** Given a session form whose location has no gym (a Basecamp location

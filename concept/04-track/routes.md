@@ -44,7 +44,10 @@ never sits in the session record.
 
 ## Import
 
-Above the form stands the button "Import": the paste box of the day import. `../05-import.md`, Day import, owns every rule of it.
+Below the list stands a row of two chips, "Add" and "Import", one pressed, as in L10: a switch between two panels of the route logging card.
+"Add" is pressed first. "Add" shows the form (`## Form`); "Import" shows the paste box of the day import and hides the form. The choice
+stays while the view lives. A press on a route line, to change the route, presses "Add". A saved import presses "Add". `../05-import.md`,
+Day import, owns every rule of the paste box. `locked`, `PROVISIONAL: the labels, "Add" first, and that the choice stays`
 
 ## Form
 

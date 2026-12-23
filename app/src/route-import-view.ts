@@ -1,4 +1,4 @@
-// The day import of Session > Routes (concept/05-import.md, Day import): a button "Import" above "Add route" opens one paste box for the day
+// The day import of Session > Routes (concept/05-import.md, Day import): the tab "Import" of the route logging card shows one paste box for the day
 // data of 8a.nu and TopLogger. Pure DOM: the rules are in route-import.ts, the writes go through the route store. The part keeps its state
 // while the date changes, so that "Go to <date>" shows the preview on the new date.
 import { dayLabel, fullDayLabel } from "./plan-logic";
@@ -24,9 +24,11 @@ export interface ImportOptions {
   stored: () => RouteRow[]; // the routes that the date holds
   goTo: (date: string) => void; // "Go to <date>": Session and Today show that date
   reload: () => void; // the list of the date reads again
+  close: () => void; // a save worked: the card shows the tab "Add" again
 }
 export interface ImportPart {
   node: El;
+  setOpen(on: boolean): void; // the tab "Import" is pressed (the panel shows) or not
   sync(): void; // the routes of the date were read again
 }
 
@@ -63,9 +65,7 @@ export function renderImport(o: ImportOptions): ImportPart {
   }
 
   function draw(): void {
-    const toggle = el("button", { type: "button", id: "ri-open", class: "ghost", "aria-expanded": String(open), "data-k": "open" }, ["Import"]);
-    toggle.addEventListener("click", () => { open = !open; render(); });
-    const kids: El[] = [toggle];
+    const kids: El[] = [];
     if (status) kids.push(el("p", { id: "ri-done", role: "status", class: statusBad ? "err" : "good" }, [status]));
     else kids.push(el("p", { id: "ri-done", role: "status" }));
     if (open) kids.push(panel());
@@ -177,10 +177,11 @@ export function renderImport(o: ImportOptions): ImportPart {
     saving = false;
     if (ok) { day = null; rows = []; picks.clear(); text = ""; error = ""; open = false; }
     status = line; statusBad = !ok;
+    if (ok) o.close();
     render();
     o.reload();
   }
 
   draw();
-  return { node, sync() { makeRows(); render(); } };
+  return { node, setOpen(on) { open = on; render(); }, sync() { makeRows(); render(); } };
 }
