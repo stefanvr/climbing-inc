@@ -1,6 +1,8 @@
-// toplogger-day: copy the climbs of one date (or of all days before today) from TopLogger as day data.
-// Run it as a bookmarklet on a signed-in app.toplogger.nu tab.
-// The login lives in the tab: the script reads the token from localStorage and sends it as a Bearer header.
+// toplogger-day: copy the climbs of one day from TopLogger as normalized rows.
+// Run it as a bookmarklet, or in the DevTools console, on a signed-in app.toplogger.nu tab.
+// The login lives in the tab: the script reads the stored login from localStorage and sends it
+// as a bearer header to the same site. The script never prints or stores it.
+// The output is day data for the paste box of Track > Session > Routes (button "Import").
 
 const GRADES = {
   300: '3', 333: '3+', 400: '4', 433: '4+',
@@ -15,56 +17,51 @@ function gradeText(v) {
   return Object.prototype.hasOwnProperty.call(GRADES, v) ? GRADES[v] : null;
 }
 
-// Pure: '#e60000ff' gives '#E60000'; another form stays as it is.
+// Pure: '#e60000ff' gives '#E60000'; another text is upper-cased; no text gives null.
 function colourOf(raw) {
-  if (typeof raw !== 'string') return null;
+  if (typeof raw !== 'string' || !raw) return null;
   const m = /^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(raw);
-  return m ? '#' + m[1].toUpperCase() : raw;
+  return m ? '#' + m[1].toUpperCase() : raw.toUpperCase();
 }
 
-// Pure: one row from the try logs of one climb on one date.
-function mapClimb(logs) {
+// Pure: one normalized row from the try logs of one climb on one date.
+function rowOf(logs, date, isBoulder) {
   const ticked = logs.filter(l => l.ticked);
   const rank = l => (l.tickType === 3 ? 3 : l.tickType === 2 ? 2 : l.tickType === 1 ? 1 : 0);
   const best = ticked.length ? ticked.reduce((a, b) => (rank(b) > rank(a) ? b : a)) : null;
   const main = best || logs[logs.length - 1];
   const climb = main.climb || {};
   let result = 'attempt';
-  if (best) result = best.tickType === 3 ? 'OS' : best.tickType === 2 ? 'FL' : best.tickType === 1 ? 'RP' : null;
+  if (best) result = best.tickType === 3 ? 'onsight' : best.tickType === 2 ? 'flash' : best.tickType === 1 ? 'redpoint' : null;
   const texts = [main, ...logs].map(l => (l.comments && String(l.comments).trim()) || null);
-  const comment = texts.find(t => t) || null;
-  const m = comment && /^(warm-?up|ex)\s*:\s*([\s\S]*)$/i.exec(comment);
   const hold = climb.holdColor || null;
   const gym = climb.gym || {};
   return {
+    date,
     source: 'toplogger',
-    climbId: main.climbId,
-    gym: gym.name === undefined ? null : gym.name,
-    gymId: gym.id === undefined ? null : gym.id,
-    name: climb.name === undefined ? null : climb.name,
+    source_id: main.climbId,
+    kind: isBoulder ? 'boulder' : 'route',
     grade: gradeText(climb.grade),
-    gradeValue: climb.grade === undefined ? null : climb.grade,
-    rope: main.lead ? 'lead' : 'TR',
-    lead: !!main.lead,
+    rope: isBoulder ? null : (main.lead ? 'lead' : 'top_rope'),
     result,
-    tickType: best ? best.tickType : 0,
-    tries: logs.length,
     repeat: ticked.some(l => l.tickIndex > 0),
-    foreknowledge: main.foreknowledge === undefined ? null : main.foreknowledge,
-    wall: null,
-    wall_raw: climb.wall && climb.wall.nameLoc !== undefined ? climb.wall.nameLoc : null,
+    tries: logs.length,
+    name: climb.name === undefined ? null : climb.name,
+    wall: climb.wall && climb.wall.nameLoc !== undefined ? climb.wall.nameLoc : null,
     colour: hold ? colourOf(hold.color) : null,
-    colour_raw: hold && hold.color !== undefined ? hold.color : null,
     colour2: hold ? colourOf(hold.colorSecondary) : null,
-    colour2_raw: hold && hold.colorSecondary !== undefined ? hold.colorSecondary : null,
-    comment,
-    kind: m ? (m[1].toLowerCase() === 'ex' ? 'ex' : 'warmup') : null,
-    exercise: m ? (m[2].trim() || null) : null,
+    comment: texts.find(t => t) || null,
+    gym: gym.name === undefined ? null : gym.name,
+    gym_id: gym.id === undefined ? null : gym.id,
+    extra: {
+      grade_value: climb.grade === undefined ? null : climb.grade,
+      tick_type: best ? best.tickType : 0,
+      foreknowledge: main.foreknowledge === undefined ? null : main.foreknowledge,
+    },
   };
 }
 
-// Pure: map the try logs to day data of `date`.
-// One row per climb, in order of the first try log. Boulders go to their own list.
+// Pure: the rows of one date from the try logs. One row per climb, in order of the first try log.
 function mapDay(logs, date) {
   const groups = new Map();
   for (const l of logs) {
@@ -72,14 +69,12 @@ function mapDay(logs, date) {
     if (!groups.has(l.climbId)) groups.set(l.climbId, []);
     groups.get(l.climbId).push(l);
   }
-  const routes = [];
-  const boulders = [];
+  const rows = [];
   for (const g of groups.values()) {
-    const row = mapClimb(g);
     const type = (g[0].climb && g[0].climb.climbType) || g[0].climbType;
-    if (type === 'boulder') { row.rope = null; boulders.push(row); } else routes.push(row);
+    rows.push(rowOf(g, date, type === 'boulder'));
   }
-  return { source: 'toplogger', date, routes, boulders };
+  return { source: 'toplogger', date, rows };
 }
 
 class AuthError extends Error {}
@@ -146,25 +141,13 @@ async function readLogs(env, token, userId, gymId, date, climbType) {
   })).climbLogs);
 }
 
-// The day data of one date, from the day records of that date.
-async function readDate(env, token, userId, days, date) {
-  const logs = [];
-  for (const d of days.filter(x => x.date === date)) {
-    for (const type of ['route', 'boulder']) logs.push(...await readLogs(env, token, userId, d.gym.id, date, type));
-  }
-  return mapDay(logs, date);
-}
-
-// The whole run. env: fetch, storage, today(), ask(question, default), copy(text), alert(message), showOutput(text).
-// Never throws.
+// The whole run for one date. env: fetch, storage, today(), ask(question, default), copy(text),
+// alert(message), showOutput(text). Never throws.
 async function main(env) {
-  const today = env.today();
-  // PROVISIONAL: date prompt wording; prefilled with today
-  const answer = env.ask('Date of the climbs (YYYY-MM-DD), or all:', today);
+  const answer = env.ask('Date of the climbs (YYYY-MM-DD):', env.today());
   if (answer === null || answer === undefined) return;
-  const text = String(answer).trim();
-  const all = text.toLowerCase() === 'all';
-  if (!all && !/^\d{4}-\d{2}-\d{2}$/.test(text)) { env.alert('Not a date: ' + text); return; }
+  const date = String(answer).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { env.alert('Not a date: ' + date); return; }
   try {
     const token = readToken(env.storage);
     if (!token) throw new AuthError('no stored login');
@@ -174,25 +157,16 @@ async function main(env) {
     const days = (await allPages(async page => (await gql(env, token, 'climbDays', DAYS_QUERY, {
       userId, pagination: { page, perPage: 50 },
     })).climbDaysPaginated)).map(d => ({ date: String(d.statsAtDate).slice(0, 10), gym: d.gym }));
-    let out;
-    let message;
-    if (all) {
-      const dates = [...new Set(days.map(d => d.date).filter(d => d < today))];
-      const list = [];
-      for (const date of dates) {
-        const d = await readDate(env, token, userId, days, date);
-        list.push({ date, routes: d.routes, boulders: d.boulders });
-      }
-      out = { source: 'toplogger', before: today, days: list };
-      message = list.length + ' days copied.';
-    } else {
-      out = await readDate(env, token, userId, days, text);
-      message = out.routes.length + ' routes and ' + out.boulders.length + ' boulders of ' + text + ' copied.';
+    const logs = [];
+    for (const d of days.filter(x => x.date === date)) {
+      for (const type of ['route', 'boulder']) logs.push(...await readLogs(env, token, userId, d.gym.id, date, type));
     }
+    const out = mapDay(logs, date);
     const json = JSON.stringify(out);
+    const open = out.rows.filter(r => r.result === null).length;
     try { await env.copy(json); }
     catch (e) { env.showOutput(json); return; }
-    env.alert(message);
+    env.alert(out.rows.length + ' climbs of ' + date + ' copied; ' + open + ' without result.');
   } catch (e) {
     env.alert(e instanceof AuthError ? SIGN_IN : 'TopLogger fetch failed: ' + (e && e.message ? e.message : e));
   }
@@ -207,7 +181,6 @@ function showOverlay(text) {
   ta.style.cssText = 'flex:1;width:100%;font:12px monospace';
   const bar = document.createElement('div');
   const copy = document.createElement('button');
-  // PROVISIONAL: overlay wording (Copy, Copied, Close)
   copy.textContent = 'Copy';
   copy.onclick = async () => {
     try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; }
@@ -234,4 +207,5 @@ function run() {
   });
 }
 
+if (typeof module !== 'undefined' && module.exports) module.exports = { rowOf, mapDay, colourOf, gradeText };
 if (typeof window !== 'undefined' && typeof document !== 'undefined') run();

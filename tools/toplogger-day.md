@@ -1,6 +1,6 @@
 # toplogger-day
 
-`tools/toplogger-day.js` copies the climbs of one date, or of every day before today, from TopLogger to the clipboard as day data. It runs as a bookmarklet on a signed-in `app.toplogger.nu` tab. The app reads the output in the paste box of Track › Session › Routes (button "Import"); the repository data stays unchanged.
+`tools/toplogger-day.js` copies the climbs of one date from TopLogger to the clipboard as day data. It runs as a bookmarklet on a signed-in `app.toplogger.nu` tab. The app reads the output in the paste box of Track › Session › Routes (button "Import").
 
 Terms: a *try log* is one TopLogger record of one try on one climb on one date (`climbLogs`). *Day data* is the JSON of one date (`concept/glossary.md`).
 
@@ -8,17 +8,16 @@ Terms: a *try log* is one TopLogger record of one try on one climb on one date (
 
 1. Open https://app.toplogger.nu in the browser and sign in.
 2. Click the bookmarklet (see Bookmarklet).
-3. Enter the date (YYYY-MM-DD), or `all`. The prompt shows today. Cancel stops the script.
+3. Enter the date (YYYY-MM-DD). The prompt shows today. Cancel stops the script.
 4. A message says how much was copied. Paste the clipboard where it is needed.
 
-PROVISIONAL: prompt wording `Date of the climbs (YYYY-MM-DD), or all:`.
+PROVISIONAL: prompt wording `Date of the climbs (YYYY-MM-DD):`.
 
 If the clipboard is blocked, an overlay shows the JSON with a Copy button. PROVISIONAL: overlay wording (`Copy`, `Copied`, `Close`).
 
 ## Messages
 
-- One date: `<n> routes and <b> boulders of <date> copied.` (PROVISIONAL: wording; the shape gives it).
-- `all`: `<d> days copied.` (PROVISIONAL: wording; the shape gives it).
+- Copied: `<n> climbs of <date> copied; <k> without result.` PROVISIONAL: wording.
 - Not a date: `Not a date: <text>`. PROVISIONAL: wording.
 - Expired token, rejected token (HTTP 401, or the GraphQL code `UNAUTHENTICATED`), or no stored login: `Sign in to TopLogger again, then retry.` Nothing is copied. PROVISIONAL: wording.
 - Any other failure: `TopLogger fetch failed: <reason>`. Nothing is copied. PROVISIONAL: wording.
@@ -41,36 +40,24 @@ A day has one gym. A date with two gyms has two days; the script merges their ro
 
 ## Output
 
-One date:
-
 ```
-{"source":"toplogger","date":"YYYY-MM-DD","routes":[...],"boulders":[...]}
-```
-
-`all`: every day before the run date (strictly earlier than today), newest first, one entry per date:
-
-```
-{"source":"toplogger","before":"YYYY-MM-DD","days":[{"date","routes","boulders"}]}
+{"source":"toplogger","date":"YYYY-MM-DD","rows":[
+  {"date","source","source_id","kind","grade","rope","result","repeat","tries",
+   "name","wall","colour","colour2","comment","gym","gym_id",
+   "extra":{"grade_value","tick_type","foreknowledge"}}]}
 ```
 
-A route and a boulder have the same fields, in this order:
-
-```
-{"source":"toplogger","climbId","gym","gymId","name","grade","gradeValue",
- "rope","lead","result","tickType","tries","repeat","foreknowledge",
- "wall","wall_raw","colour","colour_raw","colour2","colour2_raw",
- "comment","kind","exercise"}
-```
+A route and a boulder have the same fields. `source` is `toplogger`. `kind` is `route` or `boulder`.
 
 ## Mapping rules
 
-- One row per climb per date, in order of the first try log of that climb. `tries` is the number of try logs of the climb on that date. (User decision Q2.)
-- Try logs with `climb.climbType` `boulder` go to `boulders`; all others go to `routes`.
-- `result`, from the try logs of the climb: a log with `ticked` true and `tickType` 3 gives `OS`, 2 gives `FL`, 1 gives `RP`. The best log wins: OS above FL above RP. No ticked log gives `attempt`, also when `topped` is true. A ticked log with another `tickType` gives `null`. `tickType` of the row is the `tickType` of the best log, or 0.
+- One row per climb per date, in order of the first try log of that climb. `tries` is the number of try logs of the climb on that date. `source_id` is the climb id.
+- Try logs with `climb.climbType` `boulder` give `kind` `boulder`; all others give `route`. Routes and boulders share one list.
+- `result`, from the try logs of the climb: a log with `ticked` true and `tickType` 3 gives `onsight`, 2 gives `flash`, 1 gives `redpoint`. The best log wins: onsight above flash above redpoint. No ticked log gives `attempt`, also when `topped` is true. A ticked log with another `tickType` gives `null`. `extra.tick_type` is the `tickType` of the best log, or 0.
   - Verified: `tickType` 0 is not topped, 2 is flash, 3 is onsight. Inference: 1 is redpoint (it appears only on boulders at Beest Boulders; on 13 Aug a boulder had a failed try, then `tickType` 1). Inference: `topped` true with `ticked` false is an attempt.
-- `lead` is the `lead` mark of the best log; with no ticked log, of the last log. `rope` is `lead` for true and `TR` for false, except on a boulder: a boulder has no rope, so `rope` is `null` and `lead` stays the raw mark. (User decision Q3.)
+- `rope` is `lead` when the `lead` mark of the best log is true, and `top_rope` when it is false; with no ticked log the last log counts. A boulder has no rope: `rope` is `null`.
 - `repeat` is true when a ticked log has `tickIndex` above 0. Inference: no TopLogger day holds a repeat yet, so this is not proven.
-- `grade` is the text from this table, `gradeValue` the number. A value off the table gives `grade` `null`. One table for all gyms:
+- `grade` is the text from this table, `extra.grade_value` the number. A value off the table gives `grade` `null`. One table for all gyms:
 
 | value | grade | value | grade | value | grade |
 |---|---|---|---|---|---|
@@ -83,11 +70,11 @@ A route and a boulder have the same fields, in this order:
 | 533 | 5b | 667 | 6c | 800 | 8a |
 | 550 | 5b+ | 683 | 6c+ | | |
 
-- `name` is the climb name. `gym` and `gymId` come from the climb's gym.
-- Rule: `wall` stays `null`, because the wall chips of the app come from the 8a.nu wall ids. `wall_raw` is the raw `wall.nameLoc`.
-- `colour_raw` and `colour2_raw` are the raw hex values. `colour` and `colour2` are the same values in upper case with 6 digits (`#e60000ff` gives `#E60000`). A value of another form stays as it is. No hold colour gives `null`. The app maps the colour with `data/import/mapping/toplogger.json`.
-- `comment` is the trimmed `comments` of the best log, or of the first log that has one; empty gives `null`. `kind` and `exercise` follow the rule of `tools/8a-day.md`: a comment that starts with `Warmup:`, `Warm-up:` or `Ex:` (case-insensitive, spaces around the colon allowed) gives `kind` `warmup` or `ex`; `exercise` is the trimmed text after the colon, or `null`. Other comments give `null` for both.
-- `foreknowledge` is the raw value of the best log.
+- `name` is the climb name. `gym` and `gym_id` come from the climb's gym; the app finds the gym with `gym_id`.
+- `wall` is the raw `wall.nameLoc`. The app shows it as it is, with no wall chip.
+- `colour` and `colour2` are the hold colours in upper case with 6 digits (`#e60000ff` gives `#E60000`). Another text is upper-cased. No hold colour gives `null`. The app maps the colour with `data/import/mapping/toplogger.json`.
+- `comment` is the trimmed `comments` of the best log, or of the first log that has one; empty gives `null`. The script does not read a `Warmup:` or `Ex:` prefix; the app does.
+- `extra.foreknowledge` is the raw value of the best log.
 
 ## Bookmarklet
 
@@ -99,10 +86,9 @@ node -e "const fs=require('fs');const s=fs.readFileSync('tools/toplogger-day.js'
 
 Create a bookmark in the browser. Paste the printed line as its URL. Open a signed-in TopLogger tab and click the bookmark. Do not commit the generated line.
 
-- Not verified: nobody has run the bookmarklet on app.toplogger.nu yet. The check covers the mapping and the run with a fake fetch and fake storage only.
-- Not verified: the trimmed `climbLogs` query and the `climbDays` query against the live API.
+- The check covers the mapping and the run with a fake fetch and fake storage. `data/samples/logged/2026-12-11-toplogger.json` is a real output.
 - Inference: a strict Content Security Policy may block a bookmarklet. Use the console paste then.
 
 ## Check
 
-`node tests/toplogger-day.check.mjs`, run from `app/`, checks the mapping against `app/tests/fixtures/day/toplogger-climblogs-sample.json` (the 11 Dec 2026 try logs, only the fields the script reads, no user id and no token) and runs `main` with a fake fetch and fake storage. It is part of `npm run test:fast` and `npm test`.
+`node tests/toplogger-day.check.mjs`, run from `app/`, checks the rows against `app/tests/fixtures/day/toplogger-climblogs-sample.json` (the 11 Dec 2026 try logs, only the fields the script reads, no user id and no token) and runs `main` with a fake fetch and fake storage. It is part of `npm run test:fast` and `npm test`.
