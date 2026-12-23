@@ -112,13 +112,19 @@ is the field `schedule` of the plan record. Each table shows no dose.
   weekday that the routine marks as test, or that has no activity, one empty
   cell spans Week A and Week B. The table shows no rope, no title, no
   addition, no intensity and no dose. `locked`
-- **P25** Given the side quests of Program and the days of Schedule. When
-  Schedule shows, then the sub-heading "Side quests" has a table with the
-  columns Side quest, Habits and Micro exercise days. It has one row per side
-  quest of Program, in Program order. The side quest shows its title from the
-  Catalog. Habits shows one habit per line, by the title of its exercise, or
-  "–". Micro exercise days shows the days of that side quest, or "–" when it
-  has none. The table shows no dose.
+- **P25** Given the side quests of Program, the days of Schedule and the
+  activations of Planning. When Schedule shows, then the sub-heading "Side
+  quests" has a table with the columns Side quest, Habits and Micro exercise
+  days. It has one row per side quest of Program, in Program order. The side
+  quest shows its title from the Catalog. Habits shows one line per habit,
+  "Daily: <habit>" with the title of its exercise, or "–". Micro exercise days
+  shows the days of that side quest, then ": ", then the current step: the
+  title of each micro exercise of that side quest that is active in Planning
+  on the current date (started on or before it and not stopped), joined with
+  ", " in data order. When none is active, or Planning is absent, it shows the
+  title of the side quest set instead, such as "Tue, Thu: Dead hang" or
+  "Tue, Thu: Pull-up". A side quest without days shows "–". The table shows no
+  dose.
 - **P26** Given a list of days. When Schedule shows it, then each run of 3 or
   more consecutive days shows as a range, such as "Tue–Fri". Other days show
   as a comma list, such as "Wed, Fri, Sun". Example: the days Tue, Wed, Thu and

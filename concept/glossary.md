@@ -33,7 +33,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Focus | What an activity theme is, e.g. for climbing activity: endurance, technique, projecting or strength. | locked |
 | Rhythm | What each day of the weekly routine holds in a week A and a week B, for each activity type: a focus. Week A is an odd ISO week; week B is an even ISO week. A rhythm with only week A runs every week. | locked |
 | Cycle | The test at a fixed interval on a fixed weekday, the exercise it replaces, and the review after it. | locked |
-| Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes, the test entries and the skip entries. It may read Program, Schedule and the Catalog. Program and Schedule never read it. Read-only in the app. | locked |
+| Planning | Says how the program is carried out: the dated part of the plan, with the activations (starts, dose changes and stops and their doses), the planning notes, the test entries and the skip entries. It may read Program, Schedule and the Catalog. Program and Schedule never read it in their data; only their views do (`concept/03-plan.md` › Schedule). Read-only in the app. | locked |
 | Activation | A dated change of a habit or a micro exercise in Planning: a start, a dose change or a stop. A side quest assignment is made of activations. | locked |
 | Start | The activation that turns a habit or a micro exercise on, from its date, with an optional dose. | locked |
 | Dose change | The activation that gives an active habit or micro exercise a new dose, from its date. | locked |
