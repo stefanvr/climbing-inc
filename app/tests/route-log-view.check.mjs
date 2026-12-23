@@ -59,7 +59,7 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
   // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
-  if (auto) await p.evaluate(() => { const seen = new WeakSet(); const open = () => document.querySelectorAll("details.fold-card").forEach((d) => { if (!seen.has(d)) { seen.add(d); d.open = true; } }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
+  if (auto) await p.evaluate(() => { const seen = new WeakSet(); const open = () => document.querySelectorAll("details.fold-card").forEach((d) => { if (!seen.has(d)) { seen.add(d); d.open = true; } }); const t = document.getElementById("r-tab-add"); if (t && t.getAttribute("aria-pressed") !== "true") t.click(); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__db = structuredClone(d);
@@ -145,27 +145,19 @@ const press = async (p, g, ...names) => { for (const n of names) await chip(p, g
 const fillGrade = async (p) => { await press(p, "Grade number", "6"); await press(p, "Grade letter", "a+"); };
 const add = async (p) => { await btn(p).click(); };
 
-await check("R24", "the heading and the list always show; the Add route form is a collapsible section that starts closed; a press opens and closes it; a route line opens it; Add leaves it open", async () => {
+await check("R24", "the heading and the list always show; the Add route form is no fold: its fields show at once (the tab Add of I68 shows or hides the whole form); a route line shows the route in the form; Cancel leaves it", async () => {
   const { p, context } = await view({ auto: false, routes: [route(NOW, 1)] });
   await ready(p);
-  const fold = p.locator("#app details.r-fold");
-  const open = () => fold.evaluate((d) => d.open);
-  eq(await open(), false, "starts closed");
   eq([await p.locator("#app .routes h2").isVisible(), await p.locator("#r-list").isVisible()], [true, true], "heading and list show");
-  eq(await fold.locator("> summary").innerText(), "Add route", "title");
-  eq(await chip(p, "Kind", "route").isVisible(), false, "fields hidden");
-  await shot(p, "add-closed-375");
-  await fold.locator("> summary").click();
-  eq(await open(), true, "opened by a press");
-  eq(await chip(p, "Kind", "route").isVisible(), true, "fields show");
+  eq(await p.locator("#app details.r-fold").count(), 0, "no fold");
+  eq(await p.getByRole("button", { name: "Add route" }).count(), 0, "no button Add route");
+  eq(await chip(p, "Kind", "route").isVisible(), true, "fields show at once");
   await shot(p, "add-open-375");
-  await fold.locator("> summary").click();
-  eq(await open(), false, "closed by a second press");
   await p.locator("#r-list .rsel").first().click();
-  eq(await open(), true, "a route line opens it");
+  eq(await chip(p, "Kind", "route").isVisible(), true, "the form shows");
   eq(await pressed(p, "Grade number"), ["6"], "the route is in the form");
   await p.locator("#r-cancel").click();
-  eq(await open(), true, "Cancel leaves it open");
+  eq(await chip(p, "Kind", "route").isVisible(), true, "Cancel leaves it");
   await context.close();
 });
 await check("R1", "below the session form: the heading Routes, the empty line and the form with the legend, the fields in order and the button Add", async () => {

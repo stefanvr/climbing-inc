@@ -345,10 +345,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .field.loc > .lab { flex: 0 0 100%; }
 #i-box label { display: block; font-weight: 500; margin-bottom: 4px; }
 .notice { margin-top: 12px; border: 1px solid var(--warn); background: var(--surface); padding: 4px 12px 12px; }
-.notice[hidden], #i-panel[hidden] { display: none; }
+.notice[hidden], #i-panel[hidden], .r-card[hidden] { display: none; }
 .routeli.pick { flex-wrap: wrap; } .routeli.pick > .chips { flex: 1 1 100%; padding: 0 6px 6px 24px; }
 .routeli.pick > .rimsg { flex: 1 1 100%; margin: 0; padding: 0 6px 8px 50px; } /* a note or a problem of an import row (Session > Routes > Import) */
-.r-import > #ri-open { margin: 0 0 12px; } .r-import > #ri-done:empty { display: none; }
+.r-tabs { margin: 0 0 12px; } .r-import > #ri-done:empty { display: none; }
 .recent { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--line); background: var(--surface); }
 .recent li { border-bottom: 1px solid var(--line); } .recent li:last-child { border-bottom: 0; }
 .recent li.empty { border: 0; padding: 12px; color: var(--muted); }
@@ -698,7 +698,7 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .ticks .t-dose { flex: 0 1 auto; margin-left: 12px; padding: 10px 0; font: 500 14px var(--mono); }
 /* Session and Routes (S22 to S24, R24): a collapsible card. The summary line is the title and, when closed, a short summary; the fieldset inside
    keeps its fields but loses its own card, and its legend stays for screen readers only. */
-details.fold-card { background: var(--surface); border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin: 0 0 16px; padding: 0; min-width: 0; }
+details.fold-card, .r-card { background: var(--surface); border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin: 0 0 16px; padding: 0; min-width: 0; }
 details.fold-card > summary { cursor: pointer; list-style: none; display: block; min-height: 44px; padding: 12px 14px; font: 600 16px/1.3 var(--display); overflow-wrap: anywhere; }
 details.fold-card > summary::-webkit-details-marker { display: none; }
 details.fold-card > summary::before { content: "\25B8"; display: inline-block; width: 1.2em; color: var(--muted); }
@@ -706,8 +706,9 @@ details.fold-card[open] > summary::before { content: "\25BE"; }
 details.fold-card > summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
 details.fold-card > summary .fold-sum { display: block; margin: 2px 0 0 1.2em; font: 400 14px/1.4 var(--body); color: var(--muted); }
 details.fold-card > summary .fold-sum:empty, details.fold-card > summary .fold-sum.none, details.fold-card[open] > summary .fold-sum { display: none; }
-details.fold-card > fieldset { border: 0; border-radius: 0; box-shadow: none; background: transparent; margin: 0; padding: 0 14px 14px; }
-details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; float: none; }
+details.fold-card > fieldset, .r-card > fieldset { border: 0; border-radius: 0; box-shadow: none; background: transparent; margin: 0; padding: 0 14px 14px; }
+.r-card > fieldset { padding-top: 14px; } /* no summary line above the fields of the Add tab */
+details.fold-card > fieldset > legend, .r-card > fieldset > legend { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; float: none; }
 /* Session › Routes (concept/04-track/routes.md): the section below the session form; a message in the line of a route. */
 .routes, .notes { margin-top: 24px; }
 .routes h2, .notes h2 { margin-bottom: 12px; }

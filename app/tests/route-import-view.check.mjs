@@ -61,7 +61,7 @@ const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
   // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
-  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
+  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); const t = document.getElementById("r-tab-add"); if (t && t.getAttribute("aria-pressed") !== "true") t.click(); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
   await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg, maps]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__db = structuredClone(d);
@@ -132,7 +132,7 @@ const rcalls = (p, type) => p.evaluate((t) => window.__rcalls.filter((c) => c.ty
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#app .routes").screenshot({ path: join(SHOTS, `b7-route-import-${name}.png`) }); } };
 const paste = async (p, text) => { await p.locator("#ri-text").fill(text); await p.locator("#ri-read").click(); };
-const openImport = async (p) => { await p.locator("#ri-open").click(); };
+const openImport = async (p) => { await p.getByRole("button", { name: "Import", exact: true }).click(); };
 const rows = (p) => p.locator("#ri-list li.routeli");
 const titles = (p) => p.locator("#ri-list .rtitle").allInnerTexts();
 const D8 = dayFile("8a-day.json");
@@ -143,12 +143,11 @@ const stored = (id, over = {}) => ({
   colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM_A, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null, drills: [], tags: {}, ...over,
 });
 
-await check("I64", "Session > Routes has a button Import above Add route; it opens one paste box with Read; a paste alone saves nothing; Read shows one row per route, oldest first, and a bad text gives one line", async () => {
+await check("I64", "Session > Routes has the tabs Add and Import above the form; the tab Import shows one paste box with Read; a paste alone saves nothing; Read shows one row per route, oldest first, and a bad text gives one line", async () => {
   const { p, context } = await view({ auto: false });
   await ready(p);
-  const order = await p.evaluate(() => { const a = document.getElementById("ri-open"), b = document.querySelector("#app details.r-fold"); return !!(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
-  eq(order, true, "Import is above Add route");
-  eq(await p.locator("#ri-open").innerText(), "Import", "the button");
+  const order = await p.evaluate(() => { const a = document.getElementById("r-tabs"), b = document.querySelector("#r-form"); return !!(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
+  eq(order, true, "the tabs are above the form");
   eq(await p.locator("#ri-panel").count(), 0, "closed at the start");
   await openImport(p);
   eq([await p.locator("#ri-text").isVisible(), await p.locator("#ri-read").innerText()], [true, "Read"], "the paste box");
@@ -170,6 +169,44 @@ await check("I64", "Session > Routes has a button Import above Add route; it ope
   await p.locator("#ri-read").click();
   eq(await p.locator("#ri-msg").innerText(), "No routes for 2026-12-22.", "no routes");
   eq(await rcalls(p, "put"), 0, "nothing saved");
+  await context.close();
+});
+
+await check("I68", "the route logging card has the chips Add and Import: at the start neither is pressed and no form shows; Add shows the form fields at once, a second press hides it; Import shows the paste box and hides the form; Change of a logged route presses Add; a saved import leaves no chip pressed", async () => {
+  const { p, context } = await view({ auto: false, routes: [route(NOW, 1)] });
+  await ready(p);
+  const tabs = p.locator("#r-tabs button.chip");
+  const pressedNow = () => tabs.evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-pressed")));
+  eq(await tabs.allInnerTexts(), ["Add", "Import"], "two chips");
+  eq(await pressedNow(), ["false", "false"], "no chip is pressed at the start");
+  eq(await p.locator("#ri-panel").count(), 0, "no paste box at the start");
+  eq(await p.locator("#r-form").isVisible(), false, "no form at the start");
+  await shot(p, "tab-start-375");
+  await p.locator("#r-tab-add").click();
+  eq(await pressedNow(), ["true", "false"], "Add is pressed");
+  eq(await p.locator("#app .routes details").count(), 0, "no fold in the tab");
+  eq(await p.getByRole("button", { name: "Add route" }).count(), 0, "no button Add route");
+  eq(await p.locator("#r-name").isVisible(), true, "the form fields show at once");
+  await shot(p, "tab-add-375");
+  await p.locator("#r-tab-add").click();
+  eq(await pressedNow(), ["false", "false"], "a second press unpresses Add");
+  eq(await p.locator("#r-form").isVisible(), false, "the form is hidden");
+  await p.locator("#r-tab-import").click();
+  eq(await pressedNow(), ["false", "true"], "Import is the only pressed chip");
+  eq(await p.locator("#ri-text").isVisible(), true, "the paste box shows");
+  eq(await p.locator("#r-form").isVisible(), false, "the form is hidden");
+  await shot(p, "tab-import-375");
+  eq(await overflow(p), 0, "no horizontal scroll at 375 px");
+  const h = await tabs.evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
+  eq(h.every((x) => x >= 44), true, "44 px touch targets");
+  await p.locator("#r-tab-add").click();
+  eq(await p.locator("#ri-panel").count(), 0, "the paste box is gone");
+  eq(await p.locator("#r-form").isVisible(), true, "the form shows again");
+  await p.locator("#r-tab-import").click();
+  await p.locator("#app li.routeli button.rsel").click();
+  eq(await pressedNow(), ["true", "false"], "Change presses Add");
+  eq(await p.locator("#r-form").isVisible(), true, "the form shows the route");
+  eq(await p.locator("#r-add").innerText(), "Save", "the form holds the change");
   await context.close();
 });
 
@@ -215,6 +252,7 @@ await check("I66", "a row has a tick Import (on), a row without result has four 
   await p.locator("#ri-save").click();
   await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 4 routes.", null, T);
   eq(await p.locator("#ri-panel").count(), 0, "the box closes");
+  eq(await p.locator("#r-tabs button.chip").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-pressed"))), ["false", "false"], "I68: a saved import leaves no chip pressed");
   const db = await rdb(p);
   eq(Object.keys(db).sort(), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004"], "the docs");
   eq([db["2026-12-22-8a2001"].result, db["2026-12-22-8a2001"].gym_slug, db["2026-12-22-8a2001"].drills, db["2026-12-22-8a2002"].colour_chip], ["flash", GYM_A, ["DRILL-001"], "white/yellow"], "the fields");
