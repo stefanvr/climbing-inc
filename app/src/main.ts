@@ -31,7 +31,7 @@ import type { DateDraft, NoteStore } from "./training-notes";
 import type { RouteDraft, RouteStore } from "./route-log";
 import { sessionRecords, type SessionForm, type SessionStore } from "./session";
 import { replaceKeepingFocus } from "./keep-focus";
-import { STORED_NEWER, type GymRouteList } from "./gym-routes";
+import { STORED_NEWER, gymLogs, type GymLog, type GymRouteList } from "./gym-routes";
 import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
@@ -84,6 +84,10 @@ const state = {
   plan: undefined as Plan | null | "failed" | undefined,
   // The climber's gym route lists (G3, G8): undefined while they load, "failed" when the read failed.
   gymLists: undefined as GymRouteList[] | "failed" | undefined,
+  // The climber's logs for Menu (G31): read each time Menu shows. undefined while they load or when Menu is not shown, "failed" when
+  // the read failed. `gymLogsAsked` keeps one read for one show.
+  gymLogs: undefined as GymLog[] | "failed" | undefined,
+  gymLogsAsked: false,
   // The Track date (concept/04-track/index.md): the date that the climber browsed to on Today or Session. null shows the current
   // date. It stays inside the group Track; leaving the group resets it.
   trackDate: null as string | null,
@@ -106,7 +110,7 @@ const state = {
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.sessionStore = null; state.trackDate = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -238,6 +242,15 @@ function menuView(user: User): El[] {
   const lists = state.gymLists;
   if (lists === undefined) return [];
   if (lists === "failed") return renderMenuFailed();
+  // G31: the logs are read each time Menu shows. A render that comes from another read finds them in the state.
+  if (!state.gymLogsAsked) {
+    state.gymLogsAsked = true;
+    getDocsFromServer(collection(db, "climbers", user.uid, "routes")).then(
+      (snap) => { if (state.recordUid !== user.uid || !state.gymLogsAsked) return; state.gymLogs = gymLogs(snap.docs.map((d) => ({ id: d.id, data: d.data() as unknown }))); render(); },
+      (e) => { console.error("Reading the logs for Menu failed:", e); if (state.recordUid === user.uid && state.gymLogsAsked) { state.gymLogs = "failed"; render(); } },
+    );
+  }
+  if (state.gymLogs === undefined) return [];
   const save = async (list: GymRouteList): Promise<void> => {
     // A transaction, not setDoc: without a server setDoc stays pending and the write lands later, but a transaction
     // rejects and writes nothing. It also reads the stored list, so an older import never replaces a newer one.
@@ -253,7 +266,7 @@ function menuView(user: User): El[] {
     const at = state.gymLists.findIndex((l) => l.gym === list.gym);
     if (at >= 0) state.gymLists[at] = list; else state.gymLists.push(list);
   };
-  return renderMenu({ lists, gyms: gymList as Gym[], now: today(), save });
+  return renderMenu({ lists, gyms: gymList as Gym[], now: today(), logs: state.gymLogs === "failed" ? null : state.gymLogs, save });
 }
 
 // The alert and the status line are live regions. They stay in the page and receive their text after
@@ -397,6 +410,7 @@ function renderSignedIn(user: User): void {
   if (route !== "training-log") state.training = null;
   if (route !== "measure") state.measure = null;
   if (route !== "stats") state.stats = null;
+  if (route !== "menu") { state.gymLogs = undefined; state.gymLogsAsked = false; }
   if (groupOf(route).id !== "track") state.trackDate = null;
   // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus. Today builds new
   // nodes: the date control with the same data-keep takes the focus.

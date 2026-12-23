@@ -105,12 +105,43 @@ alone is not a gym route: it means a logged climb.
   import. A choice of a filter keeps the keyboard focus on that control. When
   the filters match nothing, the list says "No gym routes match the filters."
 - A closed row is for a quick scan: the colour swatch, the card label, the
-  name, the grade and the wall. An open row shows the set date, the end date,
+  name and the wall, then the columns Grade, Logs and Best. A header row above
+  the rows names the columns. `PROVISIONAL: the header labels Grade, Logs and
+  Best, as in the first version.` An open row shows the set date, the end date,
   the height, the sector and the second colour. It shows a link only when the
   data has one; the data has none yet.
 - Colour never carries information alone: each swatch has a text alternative
   with the colour name.
 - Without a list the fold says "No gym route list yet." and shows the import
   control with a short help text.
-- The view shows no climbing result: no "Not sent", no best result and no log
-  count. The log is not in the app yet.
+- Logs and best result: a log (a stored route of the climber) belongs to a
+  gym route when its 8a.nu id (`extra.zlaggable_id`) is the id of the gym
+  route. Nothing else matches: not the name, the grade or the wall. The app
+  reads the logs of the climber, all dates, each time Menu shows. `locked`
+- The column Logs is the number of logs of the gym route. An attempt counts as
+  a log. A log without a result counts too. A gym route without logs shows 0.
+  `PROVISIONAL: the count includes every log, as in the first version.`
+- The column Best shows a pill for each rope that was climbed. A pill holds
+  the best result of that rope: onsight (OS) > flash (FL) > redpoint (RP) >
+  attempt (Att.). A pill reads the result label alone; it never reads the
+  rope. The fill of the pill shows the rope, as the dot of the routes logged
+  does: a full pill means lead, an open pill means top-rope or no rope. The
+  pills stand one over the other. A boulder has no rope: it has one open pill.
+  A log without a result gives no pill. A gym route without a pill shows a
+  dash. `PROVISIONAL: the rope order is top-rope first, then lead. The result
+  labels are "OS", "FL", "RP" and "Att.". A log of a rope gym route without a
+  rope gives an open pill, after the rope pills.` A pill has a text
+  alternative with the full words and the rope, for example "Best result
+  top-rope flash". The line colour of the pill is the result colour of the
+  style guide. Colour never carries the result alone: the label carries it.
+- The filter "Not sent only" is a chip. Pressed, it hides each gym route that
+  has the best result OS, FL or RP on any rope. A gym route with attempts only,
+  or without logs, stays. It works with the kind, the wall and the maximum
+  grade. It starts not pressed; a tap on the pressed chip releases it. A switch
+  of the kind keeps it. `PROVISIONAL: the chip stands in the row of the maximum
+  grade, left of it. The label is "Not sent only". A switch of the kind or of
+  the gym keeps the chip as it is.`
+- When the logs do not load, the fold shows the gym routes without the columns
+  Logs and Best and without the chip, and says "The logs did not load. Try
+  again later." `PROVISIONAL: the wording of this message and the choice to
+  show the list without the columns.`

@@ -1,4 +1,4 @@
-// Drives G1, G3 to G6, G8, G19 and G26 (scenarios/track/) in Chromium against `vite preview` of the production
+// Drives G1, G3 to G6, G8, G19, G26, G30 and G31 (scenarios/track/) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The import is the first
 // client write of the app: the check reads the stored document with the Admin SDK. The view itself is checked on a
 // fixture page in gym-routes-view.check.mjs. The fixture list is made up; a real list holds the names of setters.
@@ -129,6 +129,48 @@ await check("G26", "the stored document has the fields of the list and of each g
   eq([d.source, d.gym, d.extracted_at, d.gym_routes.length], ["8a.nu", GYM, "2026-12-19T17:50:11Z", 12], "list");
   for (const g of d.gym_routes) eq(Object.keys(g).sort(), ["card_label", "colour", "colour2", "expires_at", "grade", "height", "id", "kind", "name", "sector", "set_at", "wall"], `keys of ${g.id}`);
   if (JSON.stringify(d).includes("Test Setter") || JSON.stringify(d).includes("setter")) throw new Error("a setter is stored");
+});
+
+await check("G31", "Menu reads the logs of all dates each time it shows, matches them by the 8a.nu id, and writes nothing to the routes", async () => {
+  const col = adminDb.collection(`climbers/${me.uid}/routes`);
+  const log = (date, n, id, result, rope = "top_rope") => col.doc(`${date}-app-${n}`).set({ id: `${date}-app-${n}`, date, kind: "route", rope, result, extra: { project: false, zlaggable_id: id } });
+  await log("2026-12-01", 1, 900001, "flash");
+  await log("2026-12-10", 1, 900001, "attempt", "lead");
+  await log("2026-12-11", 1, 900002, "attempt");
+  await log("2026-12-12", 1, null, "onsight"); // no id: belongs to no gym route
+  const snapshot = async () => JSON.stringify((await col.get()).docs.map((d) => [d.id, d.updateTime.toMillis()]).sort());
+  const before = await snapshot();
+  const cols = async (name) => p.locator(".gr-rows > details", { hasText: name }).first().evaluate((d) => [d.querySelector(".gr-logs").textContent, [...d.querySelectorAll(".gr-best .res")].map((x) => x.textContent)]);
+  await show(p, "#menu");
+  await p.locator(".gr-rows > details").first().waitFor(T);
+  eq(await cols("Test Alpha"), ["2", ["FL", "Att."]], "logs of two dates");
+  eq(await cols("Test Bravo"), ["1", ["Att."]], "second gym route");
+  eq((await cols("Test Charlie"))[0], "0", "no log");
+  await log("2026-12-13", 1, 900003, "onsight"); // a log that is added while Menu is not shown
+  await p.evaluate(() => { location.hash = "#today"; });
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#menu"; }); // no full load: the same page comes back to Menu
+  await p.locator(".gr-rows > details", { hasText: "Test Charlie" }).first().locator(".gr-logs", { hasText: /^1$/ }).waitFor(T);
+  eq(await cols("Test Charlie"), ["1", ["OS"]], "the log that came in while Menu was away shows");
+  const after = await snapshot();
+  const added = JSON.parse(after).length - JSON.parse(before).length;
+  eq(added, 1, "only the added log is new");
+  eq(JSON.parse(after).filter(([id, t]) => JSON.parse(before).some(([i, u]) => i === id && u !== t)).length, 0, "Menu changed no stored route");
+});
+
+await check("G30", "when the read of the logs fails the list shows without Logs and Best, without the chip, with the message", async () => {
+  await show(p, "#menu");
+  await p.locator(".gr-rows > details").first().waitFor(T);
+  await p.evaluate(() => { location.hash = "#today"; });
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
+  await me.context.setOffline(true); // the lists are in the page; only the read of the logs on the next show fails
+  try {
+    await p.evaluate(() => { location.hash = "#menu"; });
+    await p.getByText("The logs did not load. Try again later.").waitFor({ timeout: 20000 });
+    eq(await p.locator(".gr-head, .gr-logs, .gr-best").count(), 0, "no columns");
+    eq(await p.getByRole("button", { name: "Not sent only" }).count(), 0, "no chip");
+    eq((await p.locator(".gr-rows > details").count()) > 0, true, "the list shows");
+  } finally { await me.context.setOffline(false); }
 });
 
 await check("G4", "a render that comes from another read keeps the pasted text and the open import card", async () => {

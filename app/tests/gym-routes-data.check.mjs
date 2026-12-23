@@ -1,4 +1,4 @@
-// G6, G7, G10, G16 to G18, G27 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
+// G6, G7, G10, G14, G16 to G18, G27 to G29 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
 // src/gym-routes.ts is bundled with Vite and imported here. Set GYM_ROUTES_REAL=<snapshot.json> to also run the
 // parser on a real snapshot (it holds the names of setters: never commit it); the counts print and nothing is stored.
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -261,6 +261,58 @@ if (process.env.GYM_ROUTES_REAL) {
     console.log(`     real snapshot: ${count("rope")} ropes, ${count("boulder")} boulders, ${hidden} hidden on ${today}, stored size ${JSON.stringify(r.list).length} bytes`);
   });
 }
+
+// G14, G28, G29: the logs of the climber and the best result of each gym route.
+const stored = (id, over = {}, extra = {}) => ({ id: `2026-12-1${id % 10}-app-${id}`, data: { kind: "route", rope: "top_rope", result: "flash", extra: { project: false, zlaggable_id: null, ...extra }, ...over } });
+const RAW = [
+  stored(1, { result: "flash" }, { zlaggable_id: 900001 }),
+  stored(2, { result: "attempt" }, { zlaggable_id: 900001 }),
+  stored(3, { rope: "lead", result: "attempt" }, { zlaggable_id: 900001 }),
+  stored(4, { result: "attempt", name: "Test Alpha", grade: "4c" }, { zlaggable_id: 900002 }),
+  stored(5, { rope: "lead", result: "redpoint" }, { zlaggable_id: 900003 }),
+  stored(6, { rope: "lead", result: "onsight" }, { zlaggable_id: 900003 }),
+  stored(7, { result: null }, { zlaggable_id: 900004 }),
+  stored(8, { kind: "boulder", rope: null, result: "redpoint" }, { zlaggable_id: 900008 }),
+  stored(9, { kind: "boulder", rope: null, result: "flash" }, { zlaggable_id: 900008 }),
+  stored(10, { kind: "boulder", rope: null, result: "attempt" }, { zlaggable_id: 900009 }),
+  stored(11, { result: "onsight", name: "Test Bravo", grade: "6a" }, {}),
+  stored(12, { result: "onsight" }, { zlaggable_id: "900002" }),
+  { id: "x", data: "no route" },
+];
+test("G14", "a log belongs to a gym route only by its 8a.nu id; a log without that id, or with a text id, belongs to none", () => {
+  const logs = P.gymLogs(RAW);
+  eq(logs.map((l) => l.gymRouteId), [900001, 900001, 900001, 900002, 900003, 900003, 900004, 900008, 900008, 900009], "ids");
+  const g = (id, kind = "rope") => ({ id, kind });
+  eq([P.routeResult(g(900001), logs).logs, P.routeResult(g(900002), logs).logs, P.routeResult(g(900004), logs).logs, P.routeResult(g(900005), logs).logs], [3, 1, 1, 0], "counts");
+});
+test("G28", "best result of each rope: OS > FL > RP > Att.; top-rope first; pill texts (the result label alone)", () => {
+  const logs = P.gymLogs(RAW);
+  const pills = (id, kind = "rope") => P.routeResult({ id, kind }, logs).pills.map((p) => p.text);
+  eq(pills(900001), ["FL", "Att."], "two ropes");
+  eq(pills(900002), ["Att."], "attempt only");
+  eq(pills(900003), ["OS"], "onsight beats redpoint");
+  eq(pills(900004), [], "a log without a result gives no pill");
+  eq(pills(900005), [], "no logs");
+  eq(pills(900008, "boulder"), ["FL"], "a boulder has one pill with the result alone");
+  eq(P.routeResult({ id: 900001, kind: "rope" }, logs).pills.map((p) => p.words), ["top-rope flash", "lead attempt"], "words");
+  const order = ["attempt", "redpoint", "flash", "onsight"];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const l = [{ gymRouteId: 1, rope: "lead", result: order[i] }, { gymRouteId: 1, rope: "lead", result: order[j] }];
+    eq(P.routeResult({ id: 1, kind: "rope" }, l).pills[0].result, order[Math.max(i, j)], `best of ${order[i]} and ${order[j]}`);
+  }
+});
+test("G29", "Not sent only hides each gym route with OS, FL or RP on any rope; attempts only and no logs stay; it works with the other filters", () => {
+  const logs = P.gymLogs(RAW);
+  const list = P.parseImport(JSON.stringify(fixture), gyms, [], NOW).list.gym_routes;
+  const ids = (kind, wall, max, notSent) => P.routeListView(list, "2026-12-20", kind, wall, max, logs, notSent).visible.map((g) => g.id);
+  eq(ids("rope", null, null, false).slice(0, 4), [900001, 900002, 900003, 900004], "all without the chip");
+  eq(ids("rope", null, null, true).slice(0, 2), [900002, 900004], "sent hidden: 900001 FL, 900003 OS");
+  eq(ids("rope", "Wall 1", null, true), [900002], "with a wall");
+  eq(ids("rope", null, "4c", true).includes(900001), false, "with a max grade");
+  eq(ids("boulder", null, null, true).includes(900008), false, "boulder sent hidden");
+  eq(ids("boulder", null, null, true).includes(900009), true, "boulder with attempts only stays");
+  eq(P.routeListView(list, "2026-12-20", "rope", null, null, null, true).visible.length, ids("rope", null, null, false).length, "no logs list: no filter effect");
+});
 
 // G27 (P1): the Track specs and scenarios (Today has T50) name no item of the real content data. The names are read from the data.
 test("G27", "the Track specs and scenarios name no gym, location, skill, drill, exercise, wall or route of the data", () => {
