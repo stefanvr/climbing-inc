@@ -1,4 +1,4 @@
-// Drives N3, N6, N8, N14, N15 and N17 (scenarios/track/training.md): the pure model of the training notes (the form, the limits,
+// Drives N3, N6, N8, N14, N15, N17 and N20 (scenarios/track/training.md): the pure model of the training notes (the form, the limits,
 // the stored shape, the order, the change of a record, the unlink of a deleted route, the reading of a malformed record, the order
 // of saves and reads), without a browser. The module src/training-notes.ts is bundled with vite. Every date is fixed: no check
 // reads the clock.
@@ -70,7 +70,7 @@ await test("N15", "the number of the next note is one more than the highest; the
     { id: `${D}-app-3`, data: { ...stored({ id: `${D}-app-3` }), created: "2026-12-22T09:00:00.000Z" } },
     { id: `${D}-auto-TEST-001`, data: { ...stored({ id: `${D}-auto-TEST-001`, origin: "auto", skill: "TEST-001" }) } },
   ];
-  eq(N.readNotes(items).map((n) => n.id), [`${D}-app-3`, `${D}-app-2`, `${D}-app-10`], "created, then the number; only notes of origin app");
+  eq(N.readNotes(items).map((n) => n.id), [`${D}-app-3`, `${D}-app-2`, `${D}-app-10`, `${D}-auto-TEST-001`], "created, then the number; notes of origin app and auto");
 });
 await test("N5", "a change takes only the fields that the climber changed: the id, created, the origin and a text with a trailing space stay", () => {
   const s = stored({ text: "Keep  ", chips: ["warmup", "ex"], junk: 1 });
@@ -184,6 +184,35 @@ await test("N4", "withNote puts a saved row in the order of creation, replaces t
   eq(rows.map((r) => r.id), [a.id, c.id], "the list that came in");
   eq(N.withNote([a, b, c], { ...a, text: "changed" }).map((r) => [r.id, r.text]), [[a.id, "changed"], [b.id, "Note text A"], [c.id, "Note text A"]], "a replaced row");
   eq(N.withNote([a, b], { ...c, created: "2026-12-22T08:00:00.000Z" }).map((r) => r.id), [c.id, a.id, b.id], "an earlier creation goes first");
+});
+
+// N20: the automatic notes of a saved day import.
+const SKILLS = catalog.skills.map((s) => ({ id: s.id, drills: s.drills }));
+const aroute = (n, chip, drills) => ({ id: `${D}-8a${n}`, chip, drills });
+await test("N20", "autoNotes gives one note for each skill of the drills, with tags in catalog order, routes in import order and the chips", () => {
+  const routes = [aroute(1, "warmup", ["TEST-104", "TEST-101"]), aroute(2, "ex", []), aroute(3, "ex", ["TEST-102"]), aroute(4, null, ["TEST-101"])];
+  eq(N.autoId(D, "TEST-001"), `${D}-auto-TEST-001`, "id");
+  eq(N.autoNotes(routes, SKILLS, ORDER), [
+    { skill: "TEST-001", tags: ["TEST-001", "TEST-101", "TEST-102"], routes: [routes[0].id, routes[2].id, routes[3].id], chips: ["warmup", "ex"] },
+    { skill: "TEST-002", tags: ["TEST-002", "TEST-102"], routes: [routes[2].id], chips: ["ex"] },
+    { skill: "TEST-003", tags: ["TEST-003", "TEST-104"], routes: [routes[0].id], chips: ["warmup"] },
+  ], "one note for each skill");
+  eq(N.autoNotes([aroute(5, "ex", [])], SKILLS, ORDER), [], "a route without a drill adds no note");
+  eq(N.autoNotes([], SKILLS, ORDER), [], "no routes");
+  eq(N.autoNotes([aroute(6, "ex", ["X-1"])], SKILLS, ORDER), [], "a drill that no skill lists adds no note");
+});
+await test("N20", "mergeAuto builds a new record, or adds to the stored note and keeps its text, created, skill and origin; a second merge changes nothing", () => {
+  const routes = [aroute(1, "warmup", ["TEST-103"]), aroute(2, "ex", ["TEST-104"])];
+  const [first] = N.autoNotes([routes[0]], SKILLS, ORDER);
+  const made = N.mergeAuto(null, first, D, CREATED, ORDER);
+  eq(made, { id: `${D}-auto-TEST-003`, date: D, text: "", tags: ["TEST-003", "TEST-103"], routes: [routes[0].id], created: CREATED, skill: "TEST-003", origin: "auto", chips: ["warmup"] }, "new record");
+  eq(Object.keys(made).sort(), [...N.NOTE_KEYS].sort(), "the nine keys");
+  eq(N.storable(made), true, "storable");
+  const later = N.autoNotes([routes[1], routes[0]], SKILLS, ORDER)[0];
+  const grown = N.mergeAuto({ ...made, text: "My text", created: "2026-12-22T09:00:00.000Z" }, later, D, "2026-12-22T20:00:00.000Z", ORDER);
+  eq(grown, { ...made, text: "My text", created: "2026-12-22T09:00:00.000Z", tags: ["TEST-003", "TEST-103", "TEST-104"], routes: [routes[0].id, routes[1].id], chips: ["warmup", "ex"] }, "grown record");
+  eq(N.mergeAuto(grown, later, D, CREATED, ORDER), grown, "a second merge");
+  eq(N.mergeAuto({ ...made, chips: undefined, tags: undefined }, first, D, CREATED, ORDER).chips, ["warmup"], "a stored note with a missing list");
 });
 
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");

@@ -113,9 +113,46 @@ export function byCreation(a: NoteRow, b: NoteRow): number {
 export const withNote = (rows: NoteRow[], row: NoteRow): NoteRow[] => [...rows.filter((r) => r.id !== row.id), row].sort(byCreation);
 // N6: a tag that the form holds and that the catalog lacks shows as one extra chip in Skills, pressed.
 export const extraTags = (tags: string[], order: string[]): string[] => tags.filter((t) => !order.includes(t));
-// N4: the cards of the date. Only notes of origin "app" show.
+// N4: the cards of the date: the notes of origin "app" and "auto"; a note with another origin does not show.
 export function readNotes(items: { id: string; data: unknown }[]): NoteRow[] {
-  return items.map((i) => readNote(i.id, i.data)).filter((r): r is NoteRow => r !== null && r.origin === "app").sort(byCreation);
+  return items.map((i) => readNote(i.id, i.data)).filter((r): r is NoteRow => r !== null && (r.origin === "app" || r.origin === "auto")).sort(byCreation);
+}
+
+// N20: the automatic notes of a saved day import (concept/04-track/training.md, Automatic notes). A saved route as the notes read it: its
+// id, the drill chip of its comment (route-import.ts, drillChipOf) and its drills. `skills` is the skills of the training catalog with the
+// drills that each lists; `order` is the ids of the catalog.
+export interface AutoRoute { id: string; chip: string | null; drills: string[] }
+export interface AutoSkill { id: string; drills: string[] }
+// What one saved import adds to the note of one skill.
+export interface AutoAdd { skill: string; tags: string[]; routes: string[]; chips: string[] }
+// Where a saved import writes its automatic notes: the note store and the catalog (`order`: the ids of its skills, then its drills).
+export interface AutoTarget { notes: NoteStore; skills: AutoSkill[]; order: string[] }
+export const autoId = (date: string, skill: string): string => `${date}-auto-${skill}`;
+export function autoNotes(routes: AutoRoute[], skills: AutoSkill[], order: string[]): AutoAdd[] {
+  const out: AutoAdd[] = [];
+  for (const s of skills) {
+    const mine = routes.filter((r) => r.drills.some((d) => s.drills.includes(d)));
+    if (mine.length === 0) continue;
+    const drills = new Set(mine.flatMap((r) => r.drills.filter((d) => s.drills.includes(d))));
+    out.push({
+      skill: s.id, tags: sortTags([s.id, ...drills], order), routes: mine.map((r) => r.id),
+      chips: CHIPS.filter((c) => mine.some((r) => r.chip === c)),
+    });
+  }
+  return out;
+}
+// N20: the record after a merge: a new record, or the stored note with the routes, tags and chips of the import added. The text, `created`,
+// `skill` and `origin` of a stored note stay.
+export function mergeAuto(stored: unknown, add: AutoAdd, date: string, created: string, order: string[]): StoredNote {
+  const fresh = !isObject(stored);
+  const rec = normalised(stored, autoId(date, add.skill), date);
+  if (fresh) { rec.created = created; rec.skill = add.skill; rec.origin = "auto"; }
+  const had = (v: unknown): string[] => (isTexts(v) ? v : []);
+  const join = (a: string[], b: string[]) => [...a, ...b.filter((x) => !a.includes(x))];
+  rec.tags = sortTags(join(had(rec.tags), add.tags), order);
+  rec.routes = join(had(rec.routes), add.routes).slice(0, ROUTES_MAX);
+  rec.chips = CHIPS.filter((c) => had(rec.chips).includes(c) || add.chips.includes(c));
+  return rec as unknown as StoredNote;
 }
 
 // N5: the form that a stored note fills. `exist` is the ids of the routes of the date: a linked route that no longer exists is not in it.
@@ -186,6 +223,8 @@ export interface NoteStore {
   add(date: string, hint: number, build: (id: string) => StoredNote): Promise<StoredNote>;
   change(date: string, id: string, apply: (stored: unknown) => StoredNote): Promise<StoredNote>;
   remove(date: string, id: string): Promise<void>;
+  // N22: the merge of an automatic note: `apply` gets the stored document that the transaction reads (null when there is none).
+  merge(date: string, id: string, apply: (stored: unknown) => StoredNote): Promise<StoredNote>;
   // A save whose view is gone reports its failure here; a view that is on the page listens (as the route store does).
   reportFailure?(date: string, failure: NoteFailure): void;
   onFailure?(listener: (date: string, failure: NoteFailure) => boolean): () => void;
@@ -200,6 +239,7 @@ export function orderedNoteStore(inner: NoteStore): NoteStore {
     add: (date, hint, build) => runs.after(date, () => inner.add(date, hint, build)),
     change: (date, id, apply) => runs.after(date, () => inner.change(date, id, apply)),
     remove: (date, id) => runs.after(date, () => inner.remove(date, id)),
+    merge: (date, id, apply) => runs.after(date, () => inner.merge(date, id, apply)),
     reportFailure: (date, failure) => runs.reportFailure(date, failure),
     onFailure: (listener) => runs.onFailure((date, failure) => listener(date, failure as NoteFailure)),
   };
