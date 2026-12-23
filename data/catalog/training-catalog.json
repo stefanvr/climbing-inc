@@ -176,7 +176,7 @@
   "drills": [
     {
       "id": "DRILL-001",
-      "title": "Warm-up silent feet",
+      "title": "Silent feet throughout",
       "short_description": "Place every foot quietly through the whole warm-up.",
       "complete_description": [
         "Choose easy routes for the warm-up, such as flash or onsight routes.",
@@ -213,10 +213,10 @@
     },
     {
       "id": "DRILL-004",
-      "title": "Eyes-on-feet warm-up",
+      "title": "Eyes on each foot",
       "short_description": "Eyes on each foot during the silent-feet warm-up.",
       "complete_description": [
-        "Use the silent-feet warm-up on easy routes, as in Warm-up silent feet.",
+        "Use the silent-feet warm-up on easy routes, as in Silent feet throughout.",
         "Before each foot move, find the exact spot where the foot lands.",
         "After the foot lands, keep looking at it for two seconds.",
         "Keep your eyes on the foot until it takes weight on the hold.",
