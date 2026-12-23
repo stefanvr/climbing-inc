@@ -44,8 +44,8 @@ writes its run file to `agent-work/runs/<job>.md`; git ignores `runs/`.
 
 Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details.
 
-- A builder runs `npm run test:fast` while it works, and the full `npm test` before it reports. A builder in a sweep runs only `npm run test:fast`. `locked`
-- The evaluator runs the full `npm test`. `locked`
+- A builder runs `npm run test:fast` and the checks of the area it touched. It runs no full `npm test`. `locked`
+- The evaluator runs the full `npm test`, once for each change. The land reuses that pass. `locked`
 - Land step 3 and the run on `main` before a deploy run `npm run test:reuse`. It reuses a recorded pass of the same git tree, otherwise it runs the full `npm test`. `locked`
 - A land of a tweak-only change runs `npm run test:fast` and `npm run build` in place of `npm run test:reuse`. A tweak-only change holds CSS values or wording only: no logic, scripts or rules. `locked`
 - A sweep collects small corrections to work that already landed on `main`, on one branch `work/<slug>`. The user starts one with "sweep". It stays open until the user says "land". The live preview (`npm run preview:branch <slug>`, see › Preview) stays open on it while the user works with it. `locked`
