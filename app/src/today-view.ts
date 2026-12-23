@@ -10,7 +10,7 @@ import type { Plan } from "./plan";
 import { addChoices, plannedWork, type AddChoice, type AddChoices, type TodayPlan } from "./today";
 import {
   NOT_SAVED, UNIT_NAME, UNIT_SHORT, addedRow, clearsNotSaved, describeSaveError, emptyItem, fieldsFor, mergeLog, needsCommit, newAddedItem, notSavedFields, parseValue, partOfKey,
-  plannedValue, setTick, setValue, showsSessionLink, storedValue, valueText,
+  plannedValue, rowFolds, setTick, setValue, showsSessionLink, startsClosed, storedValue, valueSummary, valueText,
   type DayStore, type FieldSpec, type ItemChange, type LogRow, type StoredDay, type StoredItem,
 } from "./today-log";
 
@@ -141,7 +141,7 @@ export function renderToday(o: TodayOptions): El[] {
     };
     const problem = (id: string, why: string | null) => {
       const input = inputs.get(id)!;
-      if (why) { problems.set(id, why); input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", msgId); }
+      if (why) { setClosed(false); problems.set(id, why); input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", msgId); }
       else { problems.delete(id); input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); }
       showProblems();
     };
@@ -170,9 +170,29 @@ export function renderToday(o: TodayOptions): El[] {
       return el("div", { class: "vgroup", "data-side": g }, [...(label ? [el("span", { class: "side-label" }, [label])] : []), ...cells.map((c) => c.input), ...(label ? [] : [unit(fs[0])])]);
     };
     const groups = (["left", "right", "reps", "whole"] as const).filter((g) => specs.some((f) => f.group === g)).map(group);
-    if (groups.length) li.append(el("div", { class: "vals" }, groups));
-    li.append(msg);
+    const vals = el("div", { class: "vals" }, groups);
+    if (groups.length) li.append(vals);
+    const sum = el("span", { class: "t-sum", hidden: "" }); // the summary of the values of a closed ticked row; outside the tick label, so that it is no part of the tick name
+    li.append(msg, sum);
     if (!enabled) return li;
+
+    // T58, T59: a tick closes a row that has value fields and shows a summary of the values; the fold arrow opens it again while the item stays ticked.
+    const folds = rowFolds(specs);
+    const fold = el("button", { type: "button", class: "fold t-fold", "aria-label": `Values of ${r.title}`, "aria-expanded": "true", "aria-controls": `t-vals-${++counter}`, hidden: "" }) as HTMLButtonElement;
+    vals.id = fold.getAttribute("aria-controls")!;
+    fold.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (folds) (li.querySelector(":scope > .t-rm") ?? vals).before(fold);
+    let closed = false;
+    const setClosed = (c: boolean) => {
+      closed = c && folds;
+      li.classList.toggle("closed", closed);
+      fold.hidden = !box.checked;
+      fold.setAttribute("aria-expanded", String(!closed));
+      sum.textContent = closed ? valueSummary(specs, want.values) : "";
+      sum.hidden = !sum.textContent;
+    };
+    setClosed(startsClosed(want.done, specs));
+    fold.addEventListener("click", () => setClosed(!closed));
 
     const flushPrefill = () => { // a field that starts with the value of the dose is logged with the first save of the item
       const add: StoredItem["values"] = [];
@@ -207,19 +227,16 @@ export function renderToday(o: TodayOptions): El[] {
         if (mine !== shown || pending > 0) return; // a later save of this item decides the state
         want = structuredClone(confirmed);
         box.checked = want.done;
+        setClosed(startsClosed(want.done, specs));
         const texts = Object.fromEntries(specs.map((f) => [f.id, inputs.get(f.id)!.value]));
         for (const id of notSavedFields(specs, texts, want, prefilled)) problem(id, NOT_SAVED);
       });
     };
-    // F3: a value that the climber typed ticks the item when the field loses the focus. When the press that moved the focus
-    // is a press on this tick, the click would untick it again: the item must end ticked, with its value.
-    let pressing = false, tickedByValue = false;
-    label.addEventListener("pointerdown", () => { pressing = true; tickedByValue = false; setTimeout(() => { pressing = false; }, 1500); }, true);
-    label.addEventListener("click", () => setTimeout(() => { pressing = false; tickedByValue = false; }, 0), true);
+    // A value saves on its own and never changes the tick. Only the press of the climber ticks, and a tick closes the row.
     box.addEventListener("change", () => {
-      if (pressing && tickedByValue && !box.checked) { box.checked = true; tickedByValue = false; return; }
       const done = box.checked;
       save((it) => setTick(it, done));
+      setClosed(startsClosed(done, specs));
     });
     for (const f of specs) {
       const input = inputs.get(f.id)!;
@@ -231,10 +248,9 @@ export function renderToday(o: TodayOptions): El[] {
         problem(f.id, null);
         committed.set(f.id, input.value);
         prefilled.delete(f.id);
-        const value = p.value, was = box.checked;
+        const value = p.value;
         save((it) => setValue(it, f, value));
-        box.checked = want.done;
-        if (pressing && !was && box.checked) tickedByValue = true;
+        setClosed(closed);
       };
       input.addEventListener("change", () => commit(false));
       input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commit(true); } });

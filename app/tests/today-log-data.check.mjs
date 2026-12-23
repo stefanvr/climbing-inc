@@ -112,23 +112,46 @@ test("T22", "a text that is no number, a negative number and a number over the l
   eq(L.parseValue("100", "mm-edge"), { ok: true, value: 100 }, "the edge limit passes");
 });
 
-test("T18", "setTick keeps the values; setValue ticks the item; an empty value keeps the tick", () => {
+test("T18", "setTick keeps the values; setValue does not change the tick; an empty value keeps the tick", () => {
   const empty = L.emptyItem("exercise-a");
   eq(empty, { done: false, exercise: "exercise-a", values: [] }, "empty item");
   const a = L.setValue(empty, { unit: "seconds", rep: 1, side: null }, 12);
-  eq(a, { done: true, exercise: "exercise-a", values: [{ unit: "seconds", rep: 1, side: null, value: 12 }] }, "a value ticks");
-  const b = L.setTick(a, false);
+  eq(a, { done: false, exercise: "exercise-a", values: [{ unit: "seconds", rep: 1, side: null, value: 12 }] }, "a value does not tick");
+  const t = L.setTick(a, true);
+  eq(t.done, true, "ticked by the climber");
+  const b = L.setTick(t, false);
   eq(b.done, false, "unticked");
   eq(b.values, a.values, "values stay");
-  const c = L.setValue(a, { unit: "seconds", rep: 1, side: null }, null);
+  const c = L.setValue(t, { unit: "seconds", rep: 1, side: null }, null);
   eq(c, { done: true, exercise: "exercise-a", values: [] }, "emptied: the tick stays");
   const d = L.setValue(L.setValue(a, { unit: "seconds", rep: 2, side: null }, 8), { unit: "seconds", rep: 1, side: null }, 11);
   eq(d.values.map((v) => v.value), [11, 8], "a value replaces the value of its field and keeps the others");
   eq(a.values[0].value, 12, "the function does not change its input");
 });
-test("T18", "an unticked item with a value ticks again when a value is saved", () => {
+test("T18", "an unticked item stays unticked when a value is saved", () => {
   const u = L.setTick(L.setValue(L.emptyItem(null), { unit: "kg", rep: null, side: null }, 5), false);
-  eq(L.setValue(u, { unit: "kg", rep: null, side: null }, 6).done, true, "ticked");
+  eq(L.setValue(u, { unit: "kg", rep: null, side: null }, 6).done, false, "unticked");
+});
+
+const spec = (id, dose, stored = []) => fields(id, dose, stored);
+const v = (unit, rep, side, value) => ({ unit, rep, side, value });
+test("T58", "a row folds when it has value fields; an activity and an exercise without a unit have no fold; a ticked row starts closed", () => {
+  eq(L.rowFolds(spec("exercise-b", { reps: 3 })), true, "fields");
+  eq(L.rowFolds(L.fieldsFor("Climbing", undefined, undefined, [])), false, "an activity");
+  eq(L.rowFolds(spec("exercise-g")), false, "an exercise without a unit");
+  eq(L.rowFolds(spec("exercise-h")), true, "one unit");
+  eq(L.startsClosed(true, spec("exercise-b", { reps: 3 })), true, "ticked with fields");
+  eq(L.startsClosed(false, spec("exercise-b", { reps: 3 })), false, "unticked");
+  eq(L.startsClosed(true, []), false, "ticked without fields");
+});
+test("T59", "the summary of the values: sides with their reps, the edge and the weight; an empty field is left out", () => {
+  const fb = spec("exercise-b", { reps: 3 });
+  const all = [v("seconds", 1, "left", 30), v("seconds", 2, "left", 30), v("seconds", 3, "left", 28), v("seconds", 1, "right", 30), v("seconds", 2, "right", 29), v("seconds", 3, "right", 27), v("mm-edge", null, null, 20), v("kg", null, null, 10)];
+  eq(L.valueSummary(fb, all), "Left 30, 30, 28 s \u00b7 Right 30, 29, 27 s \u00b7 20 mm \u00b7 10 kg", "all");
+  eq(L.valueSummary(fb, [v("seconds", 2, "left", 7.5), v("kg", null, null, 10)]), "Left 7.5 s \u00b7 10 kg", "empty fields are left out");
+  eq(L.valueSummary(fb, []), "", "no values");
+  eq(L.valueSummary(spec("exercise-h"), [v("seconds", 1, null, 30)]), "30 s", "one field");
+  eq(L.valueSummary(spec("exercise-a", { reps: 3 }), [v("seconds", 1, null, 10), v("seconds", 3, null, 8)]), "10, 8 s", "reps without a side");
 });
 
 const day = (items) => ({ date: "2026-12-25", items });
