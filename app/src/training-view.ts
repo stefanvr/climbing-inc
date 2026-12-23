@@ -4,11 +4,12 @@
 // cards, the focus and the typed text stay.
 import { dateBar } from "./date-bar";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
-import { readRoutes, type RouteRow, type RouteStore } from "./route-log";
+import { readRoutes, type RouteRow, type RouteStore, type StoredRoute } from "./route-log";
 import { routeSpans } from "./route-log-view";
+import type { ImportMaps } from "./route-import";
 import {
-  CHIPS, CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, emptyNoteForm, emptyProblem, extraTags, firstProblem, formOf, isStartForm,
-  newNote, nextNumber, noteProblems, readNote, readNotes, sameNoteForm, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
+  CHIPS, CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, describeRebuildError, emptyNoteForm, emptyProblem, extraTags, firstProblem, formOf, isStartForm,
+  newNote, nextNumber, noteProblems, readNote, readNotes, rebuildAuto, rebuildPlan, sameNoteForm, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
 } from "./training-notes";
 
 type El = HTMLElement;
@@ -19,7 +20,7 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   return n;
 }
 const UNSAVED = "Not saved yet."; // PROVISIONAL: the wording of this line (as in Session)
-export interface CatalogTags { skills: { id: string; title: string }[]; drills: { id: string; title: string }[] }
+export interface CatalogTags { skills: { id: string; title: string; drills?: string[] }[]; drills: { id: string; title: string }[] }
 
 export interface NotesOptions {
   catalog: CatalogTags; // the training catalog: the tags
@@ -29,6 +30,7 @@ export interface NotesOptions {
   routes: RouteStore; // the logged routes of the date: the checkboxes and the route lines
   drafts: Map<string, DateDraft>; // the unsaved input by date: it lives as long as the app
   onDate: (date: string) => void;
+  maps?: ImportMaps; // the mapping files of the day import: the button "Rebuild notes" parses the comments with them; without them it does not show
 }
 export interface NotesInstance { store: NoteStore; routes: RouteStore; now: string; kids: El[] }
 // A render that comes from another read asks again with the same stores and gets the same nodes.
@@ -131,11 +133,11 @@ export function renderNotes(o: NotesOptions): El[] {
 
     const add = el("button", { type: "button", id: "n-add" }, ["Add"]);
     const syncBusy = () => {
-      for (const b of [add, ...list.querySelectorAll<El>("button.nedit, button.nsave, button.ncancel, button.ndel")]) { if (busyNow()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
+      for (const b of [add, ...list.querySelectorAll<El>("button.nedit, button.nsave, button.ncancel, button.ndel, button.nrebuild")]) { if (busyNow()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
     };
-    const routeLines = (ids: string[]): El | null => {
+    const routeLines = (ids: string[], withComment = false): El | null => {
       const lines = ids.map((id) => routeRows.find((r) => r.id === id)).filter((r): r is RouteRow => !!r)
-        .map((r) => el("li", { class: "routeli", "data-id": r.id }, [el("span", { class: "routetext" }, routeSpans(r))]));
+        .map((r) => el("li", { class: "routeli", "data-id": r.id }, [el("span", { class: "routetext" }, routeSpans(r, withComment && r.comment ? r.comment : undefined))]));
       return lines.length ? el("ul", { class: "recent nroutes" }, lines) : null;
     };
     const tagLine = (n: NoteRow): El => el("p", { class: "ntags" }, [
@@ -169,7 +171,7 @@ export function renderNotes(o: NotesOptions): El[] {
         art.setAttribute("data-state", "collapsed");
         const edit = el("button", { type: "button", class: "ghost nedit", "aria-label": "Edit" }, ["\u270E"]);
         edit.addEventListener("click", () => { if (!busyNow()) open(); });
-        const rl = routeLines(row.routes);
+        const rl = routeLines(row.routes, row.origin === "auto");
         art.append(el("h3", {}, ["Training note"]), edit, tagLine(row), ...(rl ? [rl] : []), ...(row.text ? [el("p", { class: "ntext" }, [row.text])] : []));
         syncBusy();
         if (focus) edit.focus();
@@ -315,7 +317,46 @@ export function renderNotes(o: NotesOptions): El[] {
       addUnsaved,
     ]);
     syncBusy();
-    return [list, empty, form];
+    return [list, empty, ...rebuildPart(forDate, mine, busyNow, syncBusy), form];
+  }
+
+  // N24: the button "Rebuild notes" and its status line. PROVISIONAL: the place, the look and the wording.
+  let rebuilt = ""; // the status line that the next paint of the date shows
+  function rebuildPart(forDate: string, mine: number, busyNow: () => boolean, syncBusy: () => void): El[] {
+    const maps = o.maps;
+    if (!maps) return [];
+    const btn = el("button", { type: "button", id: "n-rebuild", class: "ghost nrebuild" }, ["Rebuild notes"]);
+    const status = el("p", { id: "n-rebuild-status", role: "status" }, [rebuilt]);
+    rebuilt = "";
+    const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; if (bad) status.scrollIntoView?.({ block: "nearest" }); };
+    if (status.textContent) status.className = "good";
+    btn.addEventListener("click", () => {
+      if (busyNow()) return;
+      busyDates.add(forDate); syncBusy(); say("");
+      void (async () => {
+        try {
+          const rr = await o.routes.read(forDate), nr = await o.store.read(forDate);
+          const raw = new Map(rr.map((x) => [x.id, x.data as Record<string, unknown> | null]));
+          const routesIn = readRoutes(rr).map((r) => { const d = raw.get(r.id); return { id: r.id, comment: typeof d?.comment === "string" ? d.comment : null, drills: d?.drills, tags: d?.tags }; });
+          const noteRows = readNotes(nr);
+          const plan = rebuildPlan(forDate, routesIn, noteRows.map((n) => ({ id: n.id, origin: n.origin, skill: n.skill, text: n.text })),
+            maps, skills.map((s) => ({ id: s.id, drills: s.drills ?? [] })), order);
+          const created = new Date().toISOString();
+          for (const p of plan.routes) await o.routes.change(forDate, p.id, (old) => ({ ...(old as StoredRoute), drills: p.drills, tags: p.tags }));
+          for (const st of plan.notes) {
+            if (st.kind === "delete") await o.store.remove(forDate, st.id);
+            else await o.store.merge(forDate, st.id, (old) => rebuildAuto(old, st, forDate, created, order));
+          }
+          busyDates.delete(forDate);
+          if (mine === shown) { rebuilt = "Rebuilt."; show(forDate); }
+        } catch (e) {
+          busyDates.delete(forDate);
+          console.error("Rebuilding the notes failed:", e);
+          if (mine === shown) { syncBusy(); say(describeRebuildError(e), true); }
+        }
+      })();
+    });
+    return [el("div", { class: "actions nrebuildrow" }, [btn, status])];
   }
 
   function show(d: string): void {

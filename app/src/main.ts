@@ -212,8 +212,8 @@ function trainingNotesView(user: User): El[] {
   const stores = userStores(user);
   const now = today();
   state.training = showNotes(state.training, {
-    catalog: trainingCatalog as { skills: { id: string; title: string }[]; drills: { id: string; title: string }[] }, date: state.trackDate ?? now, now,
-    store: stores.notes, routes: stores.routes, drafts: stores.noteDrafts, onDate: (d) => { state.trackDate = d; },
+    catalog: trainingCatalog as { skills: { id: string; title: string; drills: string[] }[]; drills: { id: string; title: string }[] }, date: state.trackDate ?? now, now,
+    store: stores.notes, routes: stores.routes, drafts: stores.noteDrafts, onDate: (d) => { state.trackDate = d; }, maps: importMaps,
   });
   return state.training.kids;
 }

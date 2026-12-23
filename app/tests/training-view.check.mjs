@@ -1,4 +1,4 @@
-// Drives N1 to N14, N18 and N21 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
+// Drives N1 to N14, N18, N21, N24 and N25 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
 // store and a fake route store that the check controls, rendered with the stylesheet of the app, without sign-in and without the
 // emulators. Every date is fixed: NOW is the current date of the page, and no check reads the real clock. Set TRAINING_SHOTS to a
 // folder to write screenshots (375 px light and dark: empty, cards; failed; 320 px).
@@ -48,7 +48,7 @@ const note = (date, n, over = {}) => ({
 // A page as the app has it. The fake stores keep the notes in `__ndb` and the routes in `__rdb` (by id), record every call in `__ncalls`
 // and `__rcalls`, and settle a call at once unless the check holds it (`__nhold`, `__rhold`) or makes it fail (`__nfail`, `__rfail`,
 // an error code).
-const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 375, height = 740, opts = {} } = {}) => {
+const view = async ({ maps = null, notes = [], routes = [], now = NOW, date = null, width = 375, height = 740, opts = {} } = {}) => {
   const context = await browser.newContext({ viewport: { width, height }, ...opts });
   const p = await context.newPage();
   p.errors = [];
@@ -56,12 +56,12 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, notesJs, routeJs]) await p.addScriptTag({ path: f });
-  await p.evaluate(([cat, n, rs, ns, dt]) => {
+  await p.evaluate(([cat, n, rs, ns, dt, maps]) => {
     const mk = (t, a) => Object.assign(document.createElement(t), a);
     window.__ndb = Object.fromEntries(ns.map((x) => [x.id, structuredClone(x)]));
     window.__rdb = Object.fromEntries(rs.map((r) => [r.id, structuredClone(r)]));
-    window.__ncalls = []; window.__rcalls = [];
-    window.__nhold = { read: false, add: false, change: false, remove: false }; window.__nfail = { read: null, add: null, change: null, remove: null };
+    window.__ncalls = []; window.__rcalls = []; window.__rchanged = [];
+    window.__nhold = { read: false, add: false, change: false, remove: false, merge: false }; window.__nfail = { read: null, add: null, change: null, remove: null, merge: null };
     window.__rhold = { read: false }; window.__rfail = { read: null };
     const nsettle = (c) => {
       const code = window.__nfail[c.type];
@@ -71,6 +71,7 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
       else if (c.type === "add") { let k = c.hint; while (db[`${c.date}-app-${k}`]) k++; const r = c.build(`${c.date}-app-${k}`); db[r.id] = structuredClone(r); c.res(r); }
       else if (c.type === "change") { if (!db[c.id]) { c.rej(Object.assign(new Error("gone"), { code: "note-gone" })); return; } const r = c.apply(structuredClone(db[c.id])); db[c.id] = structuredClone(r); c.res(r); }
       else if (c.type === "remove") { delete db[c.id]; c.res(undefined); }
+      else if (c.type === "merge") { const r = c.apply(db[c.id] ? structuredClone(db[c.id]) : null); db[r.id] = structuredClone(r); c.res(r); }
     };
     window.__nsettle = (type) => { for (const c of window.__ncalls.filter((x) => x.type === type && !x.done)) { c.done = true; nsettle(c); } };
     const ncall = (type, extra) => new Promise((res, rej) => {
@@ -81,6 +82,7 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
     window.__notes = window.Notes.orderedNoteStore({
       read: (date) => ncall("read", { date }), add: (date, hint, build) => ncall("add", { date, hint, build }),
       change: (date, id, apply) => ncall("change", { date, id, apply }), remove: (date, id) => ncall("remove", { date, id }),
+      merge: (date, id, apply) => ncall("merge", { date, id, apply }),
     });
     const rsettle = (c) => {
       const code = window.__rfail.read;
@@ -90,20 +92,20 @@ const view = async ({ notes = [], routes = [], now = NOW, date = null, width = 3
     window.__rsettle = () => { for (const c of window.__rcalls.filter((x) => !x.done)) { c.done = true; rsettle(c); } };
     window.__routes = window.RouteLog.orderedRouteStore({
       read: (date) => new Promise((res, rej) => { const c = { type: "read", date, res, rej, done: false }; window.__rcalls.push(c); if (!window.__rhold.read) { c.done = true; rsettle(c); } }),
-      add: async () => ({}), change: async () => ({}), remove: async () => {}, walls: async () => [], gyms: async () => [],
+      add: async () => ({}), change: async (date, id, apply) => { const r = apply(structuredClone(window.__rdb[id])); window.__rdb[id] = structuredClone(r); window.__rchanged.push(id); return r; }, remove: async () => {}, walls: async () => [], gyms: async () => [],
     });
-    window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__inst = null; window.__cat = cat;
+    window.__maps = maps; window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__inst = null; window.__cat = cat;
     window.__show = () => {
       const h = mk("h1", { className: "view-title", textContent: "Training" });
       window.__inst = window.TrainingView.showNotes(window.__inst, {
-        catalog: window.__cat, date: window.__state.date ?? window.__now, now: window.__now, store: window.__notes, routes: window.__routes, drafts: window.__drafts,
+        catalog: window.__cat, date: window.__state.date ?? window.__now, now: window.__now, store: window.__notes, routes: window.__routes, drafts: window.__drafts, maps: window.__maps ?? undefined,
         onDate: (x) => { window.__state.date = x; },
       });
       window.KeepFocus.replaceKeepingFocus(document.getElementById("app"), [h, ...window.__inst.kids]);
     };
     window.__leave = () => { window.__inst = null; document.getElementById("app").replaceChildren(); };
     window.__show();
-  }, [catalog, now, routes, notes, date]);
+  }, [catalog, now, routes, notes, date, maps]);
   return { p, context };
 };
 const ready = (p) => p.waitForFunction(() => document.querySelector("#app .notes")?.dataset.state === "ready", null, T);
@@ -645,6 +647,61 @@ await check("N21", "an automatic note shows with a manual one, with the mark Aut
   await c.locator(".ndel").click();
   await p.waitForFunction((id) => !document.querySelector(`article[data-id="${id}"]`), auto.id, T);
   eq(await nstored(p, auto.id), null, "deleted");
+  await context.close();
+});
+const MAPS = {
+  m8a: { walls: {}, colours: {}, gyms: {}, crag_slugs: {} }, mtl: { colours: {}, gyms: {} },
+  exercises: { "drill a": { drills: ["TEST-101"] }, "drill d": { drills: ["TEST-104"] }, fast: { drills: [] } },
+  commentTags: { CL: { field: "lead_confidence", min: 1, max: 5 } },
+};
+const rdb = (p) => p.evaluate(() => structuredClone(window.__rdb));
+await check("N24", "Rebuild notes sits after the cards and before the form; a press re-parses the routes, rebuilds the automatic notes, keeps their text, brings back a deleted one, patches the routes, says Rebuilt.; a failure says so and leaves the cards; a later date has none", async () => {
+  const r1 = route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nCL:3", drills: [] });
+  const r2 = route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", comment: "Ex: drill d", drills: ["TEST-104"] });
+  const auto = note(NOW, 1, { id: `${NOW}-auto-TEST-001`, skill: "TEST-001", origin: "auto", text: "Mine", tags: ["TEST-001", "TEST-102"], routes: [r2.id], chips: ["ex"], created: `${NOW}T08:00:00.000Z` });
+  const gone = note(NOW, 2, { id: `${NOW}-auto-TEST-002`, skill: "TEST-002", origin: "auto", tags: ["TEST-002"], routes: [r2.id], chips: ["ex"], created: `${NOW}T08:01:00.000Z` });
+  const { p, context } = await view({ maps: MAPS, notes: [auto, gone, note(NOW, 1, { text: "Manual", created: `${NOW}T09:00:00.000Z` })], routes: [r1, r2] });
+  await ready(p);
+  const btn = p.getByRole("button", { name: "Rebuild notes", exact: true });
+  eq(await p.evaluate(() => { const b = [...document.querySelectorAll("#app button")].find((x) => x.textContent === "Rebuild notes"); return [b.compareDocumentPosition(document.getElementById("n-list")) & 2 ? "after" : "before", b.compareDocumentPosition(document.getElementById("n-form")) & 4 ? "before form" : "after form"]; }), ["after", "before form"], "the place");
+  const box = await btn.boundingBox();
+  if (box.height < 44) throw new Error(`Rebuild is ${box.height} px high`);
+  await shot(p, "auto-notes-375-rebuild.png");
+  await p.evaluate(() => { window.__nfail.merge = "unavailable"; });
+  await btn.click();
+  await p.waitForFunction(() => /Not rebuilt/.test(document.getElementById("n-rebuild-status")?.textContent ?? ""), null, T);
+  eq(await p.locator("#n-rebuild-status").innerText(), "Not rebuilt. Check the connection and try again.", "failure");
+  eq((await nstored(p, auto.id)).routes, [r2.id], "the card stays as it was");
+  await p.evaluate(() => { window.__nfail.merge = null; });
+  await btn.click();
+  await p.waitForFunction(() => document.getElementById("n-rebuild-status")?.textContent === "Rebuilt.", null, T);
+  const a = await nstored(p, auto.id), g = await nstored(p, `${NOW}-auto-TEST-003`);
+  eq([a.text, a.created, a.tags, a.routes, a.chips], ["Mine", auto.created, ["TEST-001", "TEST-101"], [r1.id], ["warmup"]], "the note of TEST-001: new parse, text kept");
+  eq([g.text, g.routes, g.chips, g.tags, g.origin], ["", [r2.id], ["ex"], ["TEST-003", "TEST-104"], "auto"], "a note that the routes give, new");
+  eq(await nstored(p, gone.id), null, "a note without text whose skill no longer appears goes");
+  eq(await nstored(p, `${NOW}-app-1`).then((x) => x.text), "Manual", "the manual note stays");
+  const rs = await rdb(p);
+  eq([rs[r1.id].drills, rs[r1.id].tags, await p.evaluate(() => window.__rchanged)], [["TEST-101"], { lead_confidence: 3 }, [r1.id]], "the route that differed changed, the other did not");
+  eq((await cardIds(p)).includes(gone.id), false, "the removed note has no card");
+  eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "no horizontal scroll");
+  await context.close();
+  const later = await view({ maps: MAPS, now: NOW, date: "2026-12-25" });
+  await later.p.waitForFunction(() => document.querySelector("#app .notes")?.dataset.state === "none", null, T);
+  eq(await later.p.getByRole("button", { name: "Rebuild notes" }).count(), 0, "a later date has none");
+  await later.context.close();
+});
+await check("N25", "the card of an automatic note shows the raw comment under each linked route, line breaks kept; a manual note card shows none", async () => {
+  const r1 = route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nCL:3" }), r2 = route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu" });
+  const auto = note(NOW, 1, { id: `${NOW}-auto-TEST-001`, skill: "TEST-001", origin: "auto", tags: ["TEST-001"], routes: [r1.id, r2.id], chips: ["warmup"] });
+  const manual = note(NOW, 1, { routes: [r1.id], created: `${NOW}T11:00:00.000Z` });
+  const { p, context } = await view({ notes: [auto, manual], routes: [r1, r2] });
+  await ready(p);
+  const lines = cardOf(p, auto.id).locator(".nroutes li");
+  eq(await lines.count(), 2, "two route lines");
+  eq(await lines.nth(0).locator(".rcomment").innerText(), "Warmup: drill a\nCL:3", "the raw comment");
+  eq(await lines.nth(1).locator(".rcomment").count(), 0, "no comment, no line");
+  eq(await cardOf(p, manual.id).locator(".rcomment").count(), 0, "a manual card shows none");
+  await shot(p, "auto-notes-375-comments.png");
   await context.close();
 });
 await browser.close();
