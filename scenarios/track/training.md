@@ -122,7 +122,7 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
   route list, and keeps its text. It writes a new note for a skill that has none (also one that the climber deleted). A note whose
   skill no longer appears is deleted when it has no text, and with text it is written with its skill tag only and no routes or
   chips. A manual note gets no step. A route whose parse differs from its stored `drills` or `tags` gets a patch; a route that
-  agrees gets none. The note record of a write keeps `text`, `created`, `skill` and `origin`; a second plan on the result is empty. `locked`,
+  agrees gets none. The note record of a write keeps `text`, `created`, `skill` and `origin`, and a second write of the same step gives the same record. `locked`,
   `PROVISIONAL: the note with text keeps its skill tag only; the routes change too.`
 - **N24** Given Training on a date with routes and notes. Then the button "Rebuild notes" shows after the cards and before the form, 44 px
   high; a later date shows none. A press with a changed mapping makes the cards show the new routes, drills and chips, keeps the text,

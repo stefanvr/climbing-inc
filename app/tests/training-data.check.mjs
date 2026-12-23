@@ -1,4 +1,4 @@
-// Drives N3, N6, N8, N14, N15, N17 and N20 (scenarios/track/training.md): the pure model of the training notes (the form, the limits,
+// Drives N3, N6, N8, N14, N15, N17, N20 and N23 (scenarios/track/training.md): the pure model of the training notes (the form, the limits,
 // the stored shape, the order, the change of a record, the unlink of a deleted route, the reading of a malformed record, the order
 // of saves and reads), without a browser. The module src/training-notes.ts is bundled with vite. Every date is fixed: no check
 // reads the clock.
@@ -213,6 +213,38 @@ await test("N20", "mergeAuto builds a new record, or adds to the stored note and
   eq(grown, { ...made, text: "My text", created: "2026-12-22T09:00:00.000Z", tags: ["TEST-003", "TEST-103", "TEST-104"], routes: [routes[0].id, routes[1].id], chips: ["warmup", "ex"] }, "grown record");
   eq(N.mergeAuto(grown, later, D, CREATED, ORDER), grown, "a second merge");
   eq(N.mergeAuto({ ...made, chips: undefined, tags: undefined }, first, D, CREATED, ORDER).chips, ["warmup"], "a stored note with a missing list");
+});
+
+// N23: the rebuild plan of a date.
+const MAPS = {
+  m8a: { walls: {}, colours: {}, gyms: {}, crag_slugs: {} }, mtl: { colours: {}, gyms: {} },
+  exercises: { "drill a": { drills: ["TEST-101"] }, "drill d": { drills: ["TEST-104"] }, fast: { drills: [] } },
+  commentTags: { CL: { field: "lead_confidence", min: 1, max: 5 } },
+};
+const rr = (n, comment, drills = [], tags = {}) => ({ id: `${D}-8a${n}`, comment, drills, tags });
+const nn = (skill, text = "", origin = "auto") => ({ id: origin === "auto" ? `${D}-auto-${skill}` : `${D}-app-1`, origin, skill: origin === "auto" ? skill : null, text });
+await test("N23", "rebuildPlan parses the comments again, writes each automatic note with the new routes, drills and chips, brings a deleted note back, and patches only the routes that differ", () => {
+  const routes = [rr(1, "Warmup: drill a, drill d\nCL:3", ["TEST-101"]), rr(2, "Ex: drill d", ["TEST-104"]), rr(3, "Ex: fast"), rr(4, null), rr(5, "Ex: drill a", ["TEST-101"])];
+  const plan = N.rebuildPlan(D, routes, [nn("TEST-001"), nn("TEST-002", "kept text"), nn("TEST-009"), nn("TEST-003", "", "app")], MAPS, SKILLS, ORDER);
+  eq(plan.notes, [
+    { kind: "write", id: `${D}-auto-TEST-001`, skill: "TEST-001", add: { skill: "TEST-001", tags: ["TEST-001", "TEST-101"], routes: [routes[0].id, routes[4].id], chips: ["warmup", "ex"] } },
+    { kind: "write", id: `${D}-auto-TEST-003`, skill: "TEST-003", add: { skill: "TEST-003", tags: ["TEST-003", "TEST-104"], routes: [routes[0].id, routes[1].id], chips: ["warmup", "ex"] } },
+    { kind: "write", id: `${D}-auto-TEST-002`, skill: "TEST-002", add: null },
+    { kind: "delete", id: `${D}-auto-TEST-009` },
+  ], "the skills that appear in catalog order (TEST-003 comes back), then the notes whose skill is gone; the manual note has no step");
+  eq(plan.routes, [{ id: routes[0].id, drills: ["TEST-101", "TEST-104"], tags: { lead_confidence: 3 } }], "only the route that differs");
+  eq(N.rebuildPlan(D, [rr(1, "Ex: fast")], [], MAPS, SKILLS, ORDER), { notes: [], routes: [] }, "no drill, no note, no patch");
+});
+await test("N23", "rebuildAuto replaces the routes, tags and chips of a stored note, or builds a new one, and keeps the text, created, skill and origin", () => {
+  const step = { kind: "write", id: `${D}-auto-TEST-003`, skill: "TEST-003", add: { skill: "TEST-003", tags: ["TEST-003", "TEST-104"], routes: [`${D}-8a2`], chips: ["ex"] } };
+  const old = { id: step.id, date: D, text: "Mine", tags: ["TEST-003", "TEST-103"], routes: [`${D}-8a1`], created: CREATED, skill: "TEST-003", origin: "auto", chips: ["warmup"] };
+  const re = N.rebuildAuto(old, step, D, "2026-12-22T20:00:00.000Z", ORDER);
+  eq(re, { ...old, tags: ["TEST-003", "TEST-104"], routes: [`${D}-8a2`], chips: ["ex"] }, "replaced, not added");
+  eq(N.rebuildAuto(re, step, D, CREATED, ORDER), re, "a second write gives the same record");
+  eq(N.rebuildAuto(old, { ...step, add: null }, D, CREATED, ORDER), { ...old, tags: ["TEST-003"], routes: [], chips: [] }, "a skill that is gone keeps its text and its skill tag");
+  const fresh = N.rebuildAuto(null, step, D, CREATED, ORDER);
+  eq([fresh.text, fresh.origin, fresh.skill, fresh.created, fresh.routes], ["", "auto", "TEST-003", CREATED, [`${D}-8a2`]], "a new note");
+  eq(N.storable(fresh) && N.storable(re), true, "storable");
 });
 
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");

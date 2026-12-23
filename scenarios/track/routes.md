@@ -152,7 +152,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 
 - **R25** Given routes with comments and the mapping of the day import. Then the route line shows the raw comment as a further line, as typed
   (line breaks kept), for a plain comment (the parse gives no drill: "SLTBWI", "Ex: fast", "CL:3"), and no further line for a comment that
-  gives a drill ("Ex: silent feet"), for a route without a comment, or when the view has no mapping. `locked`,
+  gives a drill ("Ex: <an exercise that the mapping knows>"), for a route without a comment, or when the view has no mapping. `locked`,
   `PROVISIONAL: the look of the line.`
 
 ## Layout

@@ -3,6 +3,7 @@
 // record that may be malformed, and the order of saves and reads. Pure functions, no DOM and no Firebase: the view
 // (training-view.ts) and the stores (training-store.ts, route-log-store.ts) use them.
 import { orderedRuns } from "./ordered-store";
+import { drillChipOf, drillsOf, tagsOf, type ImportMaps } from "./route-import";
 
 export const CHIPS = ["warmup", "ex"] as const; // the drill chips, in the order that a note stores them
 export const CHIP_TEXT: Record<string, string> = { warmup: "Warmup", ex: "Ex" };
@@ -141,6 +142,41 @@ export function autoNotes(routes: AutoRoute[], skills: AutoSkill[], order: strin
   }
   return out;
 }
+// N23: the rebuild of the automatic notes of a date from the raw comments of its routes (concept/04-track/training.md, Rebuild notes).
+// A route as stored: its comment, `drills` and `tags`. A note as stored: its origin, skill and text. `routes` is in the order of the route list.
+export interface RebuildRoute { id: string; comment: string | null; drills: unknown; tags: unknown }
+export interface RebuildNote { id: string; origin: string; skill: string | null; text: string }
+export type NoteStep = { kind: "write"; id: string; skill: string; add: AutoAdd | null } | { kind: "delete"; id: string };
+export interface RoutePatch { id: string; drills: string[]; tags: Record<string, number> }
+export function rebuildPlan(date: string, routes: RebuildRoute[], notes: RebuildNote[], maps: ImportMaps, skills: AutoSkill[], order: string[]): { notes: NoteStep[]; routes: RoutePatch[] } {
+  const parsed = routes.map((r) => ({ r, drills: drillsOf(maps, r.comment), tags: tagsOf(maps, r.comment), chip: drillChipOf(maps, r.comment) }));
+  const patches: RoutePatch[] = parsed.filter((p) => JSON.stringify(p.r.drills) !== JSON.stringify(p.drills) || JSON.stringify(p.r.tags) !== JSON.stringify(p.tags))
+    .map((p) => ({ id: p.r.id, drills: p.drills, tags: p.tags }));
+  const adds = autoNotes(parsed.map((p) => ({ id: p.r.id, chip: p.chip, drills: p.drills })), skills, order);
+  const steps: NoteStep[] = adds.map((a) => ({ kind: "write", id: autoId(date, a.skill), skill: a.skill, add: a }));
+  for (const n of notes) {
+    if (n.origin !== "auto" || n.skill === null || adds.some((a) => a.skill === n.skill)) continue;
+    steps.push(n.text === "" ? { kind: "delete", id: n.id } : { kind: "write", id: n.id, skill: n.skill, add: null });
+  }
+  return { notes: steps, routes: patches };
+}
+// N23: the record of a write step: the stored note with its routes, tags and chips replaced by the new parse (a skill that is gone keeps
+// only its skill tag), or a new note. The text, `created`, `skill` and `origin` of a stored note stay.
+export function rebuildAuto(stored: unknown, step: { skill: string; add: AutoAdd | null }, date: string, created: string, order: string[]): StoredNote {
+  const fresh = !isObject(stored);
+  const rec = normalised(stored, autoId(date, step.skill), date);
+  if (fresh) { rec.created = created; rec.skill = step.skill; rec.origin = "auto"; }
+  rec.tags = step.add ? sortTags(step.add.tags, order) : [step.skill];
+  rec.routes = step.add ? step.add.routes.slice(0, ROUTES_MAX) : [];
+  rec.chips = step.add ? step.add.chips.slice() : [];
+  return rec as unknown as StoredNote;
+}
+// N24: the text of a failed rebuild.
+export function describeRebuildError(e: unknown): string {
+  const code = typeof e === "object" && e !== null && typeof (e as { code?: unknown }).code === "string" ? (e as { code: string }).code : "";
+  return code === "unavailable" || code === "deadline-exceeded" ? "Not rebuilt. Check the connection and try again." : "Not rebuilt. Try again later."; // PROVISIONAL: the wording
+}
+
 // N20: the record after a merge: a new record, or the stored note with the routes, tags and chips of the import added. The text, `created`,
 // `skill` and `origin` of a stored note stay.
 export function mergeAuto(stored: unknown, add: AutoAdd, date: string, created: string, order: string[]): StoredNote {
