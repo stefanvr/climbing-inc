@@ -84,17 +84,18 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 - **AN21** Given Stats with routes. When it shows, then five chips stand in a group named "Period": All time, Year to date, Cycle,
   Quarter and Year. Cycle is pressed and shows the current cycle, with its label, and the tiles, the chart and the table count only the
   routes of that cycle. All time and Year to date have no period row; Cycle, Quarter and Year have one. `locked` (user decision, backlog #26)
-- **AN22** Given the test dates. Then a cycle runs from a test date up to the day before the next test date, and the current cycle from
-  the latest test date up to today: 14 Dec to 22 Dec 2026, 7 Sep to 13 Dec, 20 Apr to 6 Sep. A route on the day of a test is in the new
-  cycle. A skip, a note and a test after today start no cycle. The label shows the dates: "14 Dec – 22 Dec". `locked` (user decision, backlog #26)
+- **AN22** Given the test dates of the fixture. Then the cycles follow the rule of `concept/06-analyse.md` › Periods: the current cycle is
+  14 Dec to 22 Dec 2026 ("14 Dec – 22 Dec"), the one before it 7 Sep to 13 Dec, and the one before that 20 Apr to 6 Sep. A route on 7 Sep
+  is in the cycle that starts that day. The skip, the note and the test of 4 Jan 2027 start no cycle. `locked` (user decision, backlog #26)
 - **AN23** Given a test date after the first route. Then the cycle before it starts at the first counted route: 3 Nov to 19 Apr. Given
   no test date. Then one cycle runs from the first counted route up to today. Given no plan record. Then the same. `locked` (user
   decision 2026-12-23)
-- **AN24** Given today, 22 Dec 2026. Then Quarter is the calendar quarter, labelled "Q4 2026", and Year the calendar year, labelled
-  "2026"; Year to date runs from 1 Jan up to today; All time has no bounds. The previous quarter is "Q3 2026", and a year back from a
-  quarter is "Q4 2025". `locked` (user decision, backlog #26)
-- **AN25** Given the arrows. Then next is disabled at the current period. Previous is disabled at the first period with a logged
-  route: 3 Nov to 19 Apr for the cycle, Q4 2025 for the quarter, 2025 for the year. `locked` (user decision, backlog #26; the previous limit 2026-12-23)
+- **AN24** Given today, 22 Dec 2026. Then the calendar periods follow the rule of `concept/06-analyse.md` › Periods: Quarter is "Q4 2026",
+  the one before it "Q3 2026", and a year back from a quarter "Q4 2025"; Year is "2026"; Year to date runs from 1 Jan 2026 up to 22 Dec 2026.
+  Given today, 1 Jan 2027. Then Year to date runs from 1 Jan 2027 up to 1 Jan 2027 and counts the routes of that day only; given today, 31 Dec
+  2026, it counts the routes from 1 Jan 2026. `locked` (user decision, backlog #26)
+- **AN25** Given the arrows and the fixture. Then the limits of `concept/06-analyse.md` › Periods hold: next is disabled at the current
+  period; previous is disabled at 3 Nov to 19 Apr for the cycle, at Q4 2025 for the quarter and at 2025 for the year. `locked` (user decision, backlog #26; the previous limit 2026-12-23)
 - **AN26** Given a period. Then the tiles, the chart and the table count only its routes, Start is its first counted route, and
   Hide repeats works inside it. A route without a date is in All time only. Given a period with no counted route. Then the line "No
   routes in this period." shows in place of the tiles, the chart, the table and the button, and the chips and the arrows stay.
