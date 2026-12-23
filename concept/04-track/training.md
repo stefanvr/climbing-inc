@@ -121,8 +121,8 @@ Saving a day import (`05-import.md`, Day import) creates the automatic notes of 
 - Only a route that the date did not hold before the save adds to a note. A re-import of a route that the
   date holds adds nothing, so after the climber deletes an automatic note, a re-import of the same routes
   creates no new note. A new route creates or extends the note of its skill, also after a delete.
-  `PROVISIONAL: as v1, not yet confirmed by the user.`
-- The add form and a change of a route create no note and change no note. `PROVISIONAL: as v1.`
+  `PROVISIONAL: not yet confirmed by the user.`
+- The add form and a change of a route create no note and change no note. `PROVISIONAL: not yet confirmed by the user.`
 - A deleted route leaves each note that links it, an automatic note too (Deleted routes).
 - The notes are written after the routes of the save, one write for each skill. A failed note write says
   so in the result line of the import (`05-import.md`, Day import); the routes stay saved. A later
