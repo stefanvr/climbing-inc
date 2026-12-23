@@ -526,25 +526,53 @@ await check("T58", "ticked rows start closed on every show: a reload, another da
 });
 await check("T59", "a closed ticked row shows its title and a summary of its values; an empty field is left out; the summary follows a change of a value", async () => {
   const fbValues = [...[[1, "left", 30], [2, "left", 30], [3, "left", 28], [1, "right", 30], [2, "right", 29], [3, "right", 27]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }];
-  const { p, context } = await view({ db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues }, [PLANK]: { done: true, exercise: "exercise-h", values: [] } } } } });
+  const plan = structuredClone(real);
+  plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 3, edge_mm: 20, kg: 10 };
+  const { p, context } = await view({ plan, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues }, [PLANK]: { done: true, exercise: "exercise-h", values: [] } } } } });
   await ready(p);
   const sum = (key) => row(p, key).locator(".t-sum");
+  const dose = (key) => row(p, key).locator(".t-dose");
+  const near = async (key) => { const a = await sum(key).boundingBox(), n = await row(p, key).locator(".t-name").boundingBox(); return a.x >= n.x - 1 && a.y < n.y + n.height + 40; };
+  eq(await dose(FB).isVisible(), false, "closed with a summary: the dose is hidden");
+  eq(await row(p, FB).locator("label.t-check .t-sum").count(), 1, "the summary stands in the dose's place, in the tick row");
+  eq(await near(FB), true, "the summary sits at the title");
+  eq(await row(p, FB).locator(".t-sum").evaluate((e) => e.getBoundingClientRect().height < 80), true, "the closed row stays short");
   eq(await sum(FB).innerText(), "Left 30, 30, 28 s \u00b7 Right 30, 29, 27 s \u00b7 20 mm \u00b7 10 kg", "summary");
   eq(await row(p, FB).locator(".t-name").innerText(), "Exercise B", "title");
   eq(await sum(PLANK).isVisible(), false, "no values: no summary");
   await folded(p, FB).click();
   eq(await sum(FB).isVisible(), false, "no summary while open");
+  eq(await dose(FB).isVisible(), true, "the dose shows again while open");
   await typeIn(field(p, FB, "seconds:2:left"), "");
   await waitSaves(p, 1);
   await folded(p, FB).click();
   eq(await sum(FB).innerText(), "Left 30, 28 s \u00b7 Right 30, 29, 27 s \u00b7 20 mm \u00b7 10 kg", "an empty field is left out");
+  eq(await dose(FB).isVisible(), false, "closed again: the dose is hidden");
   eq(await p.getByRole("checkbox", { name: "Exercise B" }).count(), 1, "the summary is no part of the tick name");
+  eq(await p.getByRole("checkbox", { name: /Left 30/ }).count(), 0, "the tick name holds no summary text");
   await context.close();
+});
+await check("T59", "at 500 px and 800 px the title keeps its words whole and the summary stands right of it or below it, never over it", async () => {
+  const fbValues = [...[[1, "left", 30], [2, "left", 30], [3, "left", 28], [1, "right", 30], [2, "right", 29], [3, "right", 27]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }];
+  for (const width of [500, 800]) {
+    const plan = structuredClone(real);
+    plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 3, edge_mm: 20, kg: 10 };
+    const { p, context } = await view({ width, plan, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues } } } } });
+    await ready(p);
+    const name = await row(p, FB).locator(".t-name").boundingBox(), sum = await row(p, FB).locator(".t-sum").boundingBox();
+    const word = await row(p, FB).locator(".t-name").evaluate((e) => { const c = document.createElement("span"); c.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:" + getComputedStyle(e).font; c.textContent = e.textContent.split(/\s+/).sort((a, b) => b.length - a.length)[0]; document.body.append(c); const w = c.getBoundingClientRect().width; c.remove(); return w; });
+    eq(name.width >= word - 1, true, `${width}: the title is ${name.width}px wide, its longest word ${word}px`);
+    eq(sum.x >= name.x + name.width - 1 || sum.y >= name.y + name.height - 1, true, `${width}: the summary overlaps the title`);
+    if (width === 500 || width === 800) await shot(p, `closed-${width}`);
+    await context.close();
+  }
 });
 await check("T58", "a closed and an opened ticked row at 375 px and 320 px: no sideways scroll, the arrow is 44 px, nothing is cut off", async () => {
   const fbValues = [...[[1, "left", 30], [2, "left", 30], [3, "left", 28], [1, "right", 30], [2, "right", 29], [3, "right", 27]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }];
   for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
-    const { p, context } = await view({ width, opts: { colorScheme: scheme }, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues }, [PLANK]: { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] } } } } });
+    const plan = structuredClone(real);
+    plan.planning.activations.find((a) => a.id === "start-d").dose = { reps: 3, edge_mm: 20, kg: 10 };
+    const { p, context } = await view({ width, plan, opts: { colorScheme: scheme }, db: { [NOW]: { date: NOW, items: { [FB]: { done: true, exercise: "exercise-b", values: fbValues }, [PLANK]: { done: true, exercise: "exercise-h", values: [{ unit: "seconds", rep: 1, side: null, value: 30 }] } } } } });
     await ready(p);
     eq(await overflow(p) <= 0, true, `${width} ${scheme} closed: no sideways scroll`);
     const box = await folded(p, FB).boundingBox();

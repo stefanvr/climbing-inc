@@ -179,9 +179,11 @@ the Firestore emulator (on the signed-in page). A "day record" is
 - **T59** Given a closed ticked row. Then it shows its title and a summary of its values, for
   example "Left 30, 30, 28 s · Right 30, 29, 27 s · 20 mm · 10 kg" for "Exercise B" with
   three reps on each hand, an edge of 20 mm and a weight of 10 kg. An empty field is left out
-  ("Left 30, 28 s · ..."); a ticked row with no value shows no summary. The summary follows a
-  change of a value, shows only while the row is closed, and is no part of the tick name. The
-  domain function `valueSummary` gives the text. `PROVISIONAL: the exact wording and the separators.`
+  ("Left 30, 28 s · ..."); a ticked row with no value shows no summary. The summary stands in the
+  place of the dose, so the dose is hidden while the summary shows; the dose shows again when the row
+  opens, and in a closed row with no summary. The summary follows a change of a value, shows only
+  while the row is closed, and is no part of the tick name. The
+  domain function `valueSummary` gives the text. `PROVISIONAL: the exact wording and the separators.` `PROVISIONAL: a long summary wraps; no clamp.`
 - **T29** Given the log on a phone. Then a checkbox is named after its row; a field
   is named "<title>, <side>, rep <n> (<unit>)" without the parts that do not
   apply, for example "Exercise B, left, rep 2 (seconds)" and "Exercise B

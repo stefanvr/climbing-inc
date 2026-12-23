@@ -99,7 +99,11 @@ export function renderToday(o: TodayOptions): El[] {
     const enabled = mode === "live";
     const box = el("input", { type: "checkbox" }) as HTMLInputElement;
     box.disabled = !enabled;
-    const label = el("label", { class: "t-check" }, [box, item, ...dose]); // the dose is in the label: it wraps under the title, never left of it
+    // The summary of the values of a closed ticked row stands in the label, in the place of the dose (T59). It is aria-hidden, so that it is no part of
+    // the tick name; the tick describes itself by it (aria-describedby).
+    const sum = el("span", { class: "t-sum", id: `t-sum-${++counter}`, "aria-hidden": "true", hidden: "" });
+    const label = el("label", { class: "t-check" }, [box, item, ...dose, sum]); // the dose is in the label: it wraps under the title, never left of it
+    box.setAttribute("aria-describedby", sum.id);
     li.append(label, ...link);
     // An added row has a remove button, outside the tick label. The row leaves the date when the remove has saved.
     if (r.added && enabled) {
@@ -172,8 +176,7 @@ export function renderToday(o: TodayOptions): El[] {
     const groups = (["left", "right", "reps", "whole"] as const).filter((g) => specs.some((f) => f.group === g)).map(group);
     const vals = el("div", { class: "vals" }, groups);
     if (groups.length) li.append(vals);
-    const sum = el("span", { class: "t-sum", hidden: "" }); // the summary of the values of a closed ticked row; outside the tick label, so that it is no part of the tick name
-    li.append(msg, sum);
+    li.append(msg);
     if (!enabled) return li;
 
     // T58, T59: a tick closes a row that has value fields and shows a summary of the values; the fold arrow opens it again while the item stays ticked.
@@ -190,6 +193,7 @@ export function renderToday(o: TodayOptions): El[] {
       fold.setAttribute("aria-expanded", String(!closed));
       sum.textContent = closed ? valueSummary(specs, want.values) : "";
       sum.hidden = !sum.textContent;
+      label.classList.toggle("has-sum", !sum.hidden); // the summary takes the place of the dose
     };
     setClosed(startsClosed(want.done, specs));
     fold.addEventListener("click", () => setClosed(!closed));

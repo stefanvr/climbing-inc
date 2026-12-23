@@ -70,10 +70,12 @@ date has the log; a later date has none.
   own. Unticking keeps the values. Emptying a field keeps the tick. A press on the tick after a typed value
   saves the value (the field loses the focus), then ticks the item.
 - A tick closes the row like a fold: the value fields hide. The row then shows its title and a summary of its
-  values, for example "Left 30, 30, 28 s · Right 30, 29, 27 s · 20 mm · 10 kg". A line of fields gives its
+  values in the place of the dose (the dose hides while the summary shows), for example "Left 30, 30, 28 s · Right 30, 29, 27 s · 20 mm · 10 kg". A line of fields gives its
   values in field order, an empty field is left out, and a row without a value shows no summary. The summary
   text comes from the domain (`valueSummary` in `today-log.ts`). The summary is no part of the tick name.
-  `PROVISIONAL: the exact wording and the separators of the summary.`
+  The dose shows again when the row opens, and in a closed row with no summary, so a closed row is one or
+  two lines. `PROVISIONAL: the exact wording and the separators of the summary.`
+  `PROVISIONAL: a long summary wraps; no clamp.`
 - A closed ticked row has a fold arrow (a button of 44 px, named "Values of <title>", with `aria-expanded`). A press
   on the arrow opens the row again while the item stays ticked, so that the climber edits values without an
   untick; a second press closes it. The arrow saves nothing.
