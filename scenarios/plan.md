@@ -59,7 +59,7 @@ doses. The data of Program is the field `program` of the plan record.
   own measure shows its own unit, followed by " per leg" or " per hand" when
   it has a side ("kg per hand" with a side, "kg" without). `locked`
 - **P16** Given the program. When Program shows, then the sub-heading "Side
-  quests in use" has a table with the columns Side quest, Habits and Micro
+  quests" has a table with the columns Side quest, Habits and Micro
   exercises. It has one row per side quest in use (habits or a set), in data
   order. Habits show one per line, by the title of their exercise. Micro
   exercises shows the title and the form of the set of the side quest, such
