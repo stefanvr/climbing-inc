@@ -379,6 +379,19 @@ await check("I66", "a failed write says how many routes were saved and keeps the
   eq(Object.keys(await rdb(p)).length, 5, "five docs");
   await context.close();
 });
+await check("I69", "a row with a note says \"note: <text>\" in the hint line, after the tag; a row without text or with a tag-only comment has none; at 375 px the page does not scroll", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  await openImport(p);
+  const d = JSON.parse(D8);
+  d.rows = d.rows.map((r) => (r.comment === "Warmup: silent feet" ? { ...r, comment: "CL:3 slippery start, long note that goes on and on" } : r));
+  await paste(p, JSON.stringify(d));
+  eq(await rows(p).nth(0).locator(".rimsg.hint").innerText(), "note: slippery start, long note that goes on and on", "the note on the row");
+  eq(await p.locator("#ri-list .rimsg.hint").allInnerTexts(), ["note: slippery start, long note that goes on and on", "exercise: fast · no drill link"], "only that row has a note");
+  eq(await overflow(p) <= 0, true, "no horizontal scroll");
+  await shot(p, "note-375");
+  await context.close();
+});
 
 await browser.close();
 process.exit(failed ? 1 : 0);

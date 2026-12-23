@@ -1,4 +1,4 @@
-// Drives R1 to R5, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
+// Drives R1 to R5, R25, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set ROUTE_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -145,6 +145,23 @@ const press = async (p, g, ...names) => { for (const n of names) await chip(p, g
 const fillGrade = async (p) => { await press(p, "Grade number", "6"); await press(p, "Grade letter", "a+"); };
 const add = async (p) => { await btn(p).click(); };
 
+await check("R25", "a route with a note shows it as a muted middle column between the line and Delete, two lines at most with the full text as title; a drill comment, tags only and no comment show none", async () => {
+  const long = "Slippery start, the crimp on the left is wet in the morning and the last move is a long reach for the sloper";
+  const { p, context } = await view({ routes: [route(NOW, 1, { comment: long }), route(NOW, 2, { comment: "Ex: fast" }), route(NOW, 3), route(NOW, 4, { comment: "CL:3" }), route(NOW, 5, { comment: "CL:2 short note" })] });
+  await ready(p); await rready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  eq(await p.locator("#r-list .rnote").allInnerTexts(), [long, "short note"], "the notes");
+  for (const n of [2, 3, 4]) eq(await li(n).locator(".rnote").count(), 0, `no note on ${n}`);
+  eq(await li(1).locator(".rnote").getAttribute("title"), long, "the full text is the title");
+  const box = (sel) => li(1).locator(sel).evaluate((e) => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; });
+  const [sel, note, del] = [await box(".rsel"), await box(".rnote"), await box(".rdel")];
+  eq([sel[1] <= note[0] + 0.5, note[1] <= del[0] + 0.5], [true, true], "left, middle, right");
+  eq(await li(1).locator(".rnote").evaluate((e) => { const cs = getComputedStyle(e); return Math.round((e.getBoundingClientRect().height) / parseFloat(cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : cs.lineHeight)) <= 2; }), true, "two lines at most");
+  eq(await li(1).locator(".rnote").evaluate((e) => getComputedStyle(e).color !== getComputedStyle(document.body).color), true, "muted");
+  eq(await overflow(p) <= 0, true, "no horizontal scroll");
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#r-list").screenshot({ path: join(SHOTS, "route-log-view-note-375.png") }); }
+  await context.close();
+});
 await check("R24", "the heading and the list always show; the Add route form is no fold: its fields show at once (the tab Add of I68 shows or hides the whole form); a route line shows the route in the form; Cancel leaves it", async () => {
   const { p, context } = await view({ auto: false, routes: [route(NOW, 1)] });
   await ready(p);

@@ -744,6 +744,8 @@ details.fold-card > fieldset > legend, .r-card > fieldset > legend { position: a
 .routes h2, .notes h2 { margin-bottom: 12px; }
 #r-list .routeli { flex-wrap: wrap; }
 #r-list .routeli > button.rsel { flex: 1 1 8em; }
+#r-list .routeli > button.rsel:has(+ .rnote) { flex-basis: 5em; }
+#r-list .routeli > .rnote { flex: 0 1 30%; min-width: 0; font-size: 13px; color: var(--muted, var(--fg)); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; } /* the note of a route (I69): two lines, then an ellipsis */
 #r-list .routeli .rmsg { flex: 1 1 100%; margin: 0 0 4px 12px; }
 .r-form .field .err:empty, .n-form .field .err:empty, .ncard .field .err:empty { display: none; }
 /* Measure (concept/04-track/measure.md): one row for each test value, and the history of the measures. */
