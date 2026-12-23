@@ -72,11 +72,9 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
 - Plan seed: writes `data/maintained/plan.json` as the plan record of one climber,
   `plans/{uid}`. It works like the Basecamp seed.
   `node scripts/seed-plan.mjs <email>`
-- Days seed (T48): writes the days of 13, 15, 16, 17 and 18 Dec 2026 (`data/seed/track/track_daily.json`, a fixed
-  snapshot file) as the day records of one climber, `climbers/{uid}/days/{date}`, mapped
-  onto the day record with its added items (`app/scripts/days-map.mjs`). It works like the
-  Basecamp seed, prints a note for each value that does not map cleanly, and refuses a day that
-  exists unless `--overwrite` is given. Run it against the emulators first; the run against the
+- Days seed (T48): writes the days of `data/seed/track/days.json` (a fixed snapshot file: the day records of the app for 13 Dec and
+  15 to 23 Dec 2026) as the day records of one climber, `climbers/{uid}/days/{date}`, as they are, with no mapping. It works like the
+  Routes seed below: a day that exists and differs is refused unless `--overwrite` is given. Run it against the emulators first; the run against the
   real project waits for the approval of the user.
   `node scripts/seed-days.mjs <email> [--overwrite]`
 - Measures seed (M17): writes the measures of `data/seed/track/measures.json` (a fixed snapshot file; the baseline of 2026-12-14) as the measure records of one climber, `climbers/{uid}/measures/{date}`
@@ -100,11 +98,27 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   `routes-history.json` and `routes.json` together; an id that is in both stops it, it writes nothing and names the id. They work like the
   Measures seed. Run them against the emulators first; the run against the real project waits for the approval of the user.
   `node scripts/seed-routes.mjs <email> [--overwrite]`, `node scripts/seed-sessions.mjs <email> [--overwrite]` and `node scripts/seed-notes.mjs <email> [--overwrite]`
+- Notes seed (I50): the notes are built, not stored as a file. `data/seed/track/notes-source.json` holds the historic notes; `seed-notes.mjs` writes
+  one automatic note for each date of `routes.json` (13, 15, 17, 19 and 22 Dec) with the app's own rule, and the texts of that date's historic
+  notes as its text, joined with a blank line. A historic note is not written as a record. `PROVISIONAL: the history dates before 12 Dec get no automatic note.`
 - Dev seed (`app/tests/seed-dev.check.mjs`): `data/seed/` holds all data that is seeded until the live release (`data/seed/track/`: the days,
-  the measures and the notes). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
+  the measures and the historic notes). `npm run dev` starts the Auth and Firestore emulators of the demo project, runs `app/scripts/seed-dev.mjs`, then
   starts vite. The seed creates the account `dev-climber@example.com` in the Auth emulator and links it to Google sign-in: choose "Dev Climber" in the emulator sign-in window. It writes its basecamp, plan, days, measures, routes, sessions and notes
   by the seed scripts above. It refuses to run unless both emulator hosts are set, so it never writes to live Firebase. The emulators keep
   no data between starts (no import or export), so each start begins from the seed.
+- Go-live clean (I73): `app/scripts/clean-live.mjs` deletes all data of one climber: the record `climbers/{uid}`, every collection below it
+  (days, sessions, routes, notes, measures, gymRouteLists and any other, also nested ones) and `plans/{uid}`. Without `--yes` it prints the number
+  of documents of each collection and deletes nothing. With `--yes` it writes a full backup first (one JSON file for each collection, plus `climber.json`,
+  `plan.json` and `manifest.json`) to `~/climbing-inc-backups/<UTC time>/` or the folder of `--backup-dir`, outside the repository, reads the files back,
+  compares their counts and only then deletes. A failed or mismatched backup stops the run with nothing deleted. A timestamp in the backup is
+  `{"__timestamp": "<ISO time>"}`. The gym route lists are in the backup but the seeds do not write them back. Run it against the emulators first; the run
+  against the real project waits for the approval of the user.
+  `node scripts/clean-live.mjs <email> [--backup-dir <folder>] [--yes]`
+- Go-live compare (I74): `app/scripts/compare-live.mjs` reads and never writes. For each area (basecamp, plan, days, measures, sessions, routes,
+  notes, gym route lists) it prints the counts in the repository and in the database, the ids only in the repository, the ids only in the database and
+  the ids that differ, with the fields. It exits 1 on a difference in a seeded area. The gym route lists are not seeded and count for no difference.
+  The seed content itself is checked by I75 (`app/tests/seed-content.check.mjs`). It uses the same emulator or real-project rule as the seeds; the run against the real project needs the approval of the user.
+  `node scripts/compare-live.mjs <email>`
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
   `firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.

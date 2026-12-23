@@ -24,7 +24,7 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const json = (p) => JSON.parse(readFileSync(`${root}${p}`, "utf8"));
 
 await test("data/seed/track holds the days, the measures and the notes; data/track is gone", () => {
-  for (const f of ["track_daily.json", "measures.json", "notes.json"]) if (!existsSync(`${root}data/seed/track/${f}`)) throw new Error(`data/seed/track/${f} is missing`);
+  for (const f of ["days.json", "measures.json", "notes-source.json"]) if (!existsSync(`${root}data/seed/track/${f}`)) throw new Error(`data/seed/track/${f} is missing`);
   if (existsSync(`${root}data/track`)) throw new Error("data/track still exists");
 });
 await test("npm run dev seeds the emulators from data/seed, and nothing else seeds there", () => {
@@ -38,7 +38,7 @@ await test("the dev seed writes basecamp, plan, the days, the measures, the rout
   const user = await auth.getUserByEmail("dev-climber@example.com");
   eq((await db.doc(`climbers/${user.uid}`).get()).data(), json("data/maintained/basecamp.json"), "basecamp");
   eq((await db.doc(`plans/${user.uid}`).get()).data(), json("data/maintained/plan.json"), "plan");
-  eq((await db.collection(`climbers/${user.uid}/days`).get()).size, json("data/seed/track/track_daily.json").today.length, "days");
+  eq((await db.collection(`climbers/${user.uid}/days`).get()).size, json("data/seed/track/days.json").length, "days");
   eq((await db.collection(`climbers/${user.uid}/measures`).get()).docs.map((d) => d.data()), json("data/seed/track/measures.json"), "measures");
   // Routes: the count, plus a full compare by id.
   const routes = [...json("data/seed/track/routes-history.json"), ...json("data/seed/track/routes.json")];
@@ -49,7 +49,8 @@ await test("the dev seed writes basecamp, plan, the days, the measures, the rout
   const gotS = new Map((await db.collection(`climbers/${user.uid}/sessions`).get()).docs.map((d) => [d.id, d.data()]));
   eq(gotS.size, sessions.length, "sessions");
   for (const s of sessions) eq(gotS.get(s.date), s, `session ${s.date}`);
-  const notes = json("data/seed/track/notes.json");
+  const { buildNotes } = await import("../scripts/notes-seed.mjs");
+  const notes = await buildNotes(`${root}data/seed/track`);
   const gotN = new Map((await db.collection(`climbers/${user.uid}/notes`).get()).docs.map((d) => [d.id, d.data()]));
   eq(gotN.size, notes.length, "notes");
   for (const n of notes) eq(gotN.get(n.id), n, `note ${n.id}`);
@@ -64,12 +65,12 @@ await test("every file of data/maintained and data/seed/track is loaded by the d
   const loaded = {
     "data/maintained/basecamp.json": async () => (await db.doc(`climbers/${user.uid}`).get()).exists,
     "data/maintained/plan.json": async () => (await db.doc(`plans/${user.uid}`).get()).exists,
-    "data/seed/track/track_daily.json": async () => (await db.collection(`climbers/${user.uid}/days`).get()).size === json("data/seed/track/track_daily.json").today.length,
+    "data/seed/track/days.json": async () => (await db.collection(`climbers/${user.uid}/days`).get()).size === json("data/seed/track/days.json").length,
     "data/seed/track/measures.json": async () => (await db.collection(`climbers/${user.uid}/measures`).get()).size === json("data/seed/track/measures.json").length,
     "data/seed/track/routes.json": async () => (await db.collection(`climbers/${user.uid}/routes`).get()).size === json("data/seed/track/routes.json").length + json("data/seed/track/routes-history.json").length,
     "data/seed/track/routes-history.json": async () => json("data/seed/track/routes-history.json").every(Boolean),
     "data/seed/track/sessions.json": async () => (await db.collection(`climbers/${user.uid}/sessions`).get()).size === json("data/seed/track/sessions.json").length,
-    "data/seed/track/notes.json": async () => (await db.collection(`climbers/${user.uid}/notes`).get()).size === json("data/seed/track/notes.json").length,
+    "data/seed/track/notes-source.json": async () => (await db.collection(`climbers/${user.uid}/notes`).get()).size === new Set(json("data/seed/track/routes.json").map((r) => r.date)).size,
   };
   const files = ["data/maintained", "data/seed/track"].flatMap((d) => readdirSync(`${root}${d}`).map((f) => `${d}/${f}`));
   const unknown = files.filter((f) => !(f in loaded));

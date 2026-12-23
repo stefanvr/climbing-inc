@@ -11,7 +11,7 @@ import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 
-// spec: { script, collection, file or files (a list of files, loaded together), keyOf(record), label }
+// spec: { script, collection, file or files (a list of files, loaded together) or records(dir) (the list that the script computes from the folder), keyOf(record), label }
 export async function loadSeed(spec) {
   const fail = (msg) => { console.error(`${spec.script}: ${msg}`); process.exit(1); };
   const args = process.argv.slice(2);
@@ -21,8 +21,15 @@ export async function loadSeed(spec) {
   const [email] = args.filter((a, i) => a !== "--overwrite" && a !== "--dir" && !(at >= 0 && i === at + 1));
   if (!email) fail(`usage: node scripts/${spec.script}.mjs <email> [--overwrite]`);
 
-  const files = spec.files ?? [spec.file];
+  const files = spec.records ? [] : spec.files ?? [spec.file];
   let records = [];
+  if (spec.records) {
+    try {
+      records = await spec.records(dir);
+    } catch (e) {
+      fail(`cannot build the records: ${e.message}`);
+    }
+  }
   for (const file of files) {
     let list;
     try {
@@ -33,12 +40,12 @@ export async function loadSeed(spec) {
     if (!Array.isArray(list)) fail(`data/seed/track/${file} holds no list of ${spec.label}`);
     records = records.concat(list);
   }
-  if (records.length === 0) fail(`${files.map((f) => `data/seed/track/${f}`).join(" and ")} hold no ${spec.label}`);
+  if (records.length === 0) fail(`${files.length ? files.map((f) => `data/seed/track/${f}`).join(" and ") : "the seed"} hold no ${spec.label}`);
   // A key that is in two records stops the load before anything is written.
   const seen = new Set();
   for (const r of records) {
     const key = spec.keyOf(r);
-    if (seen.has(key)) fail(`the key ${key} is in more than one record of ${files.join(" and ")}, nothing written`);
+    if (seen.has(key)) fail(`the key ${key} is in more than one record of ${files.join(" and ") || "the seed"}, nothing written`);
     seen.add(key);
   }
 

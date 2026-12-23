@@ -280,13 +280,10 @@ the plan data and a current date that the check sets.
   part and an open choice. Then the page has no horizontal scroll, no title is
   cut off, and each add button, each option and each remove button is at least
   44 px high.
-- **T48** Given the seed script for the days and the five days of 13, 15,
-  16, 17 and 18 Dec 2026. When it runs with an email, then the day records of
-  that climber hold the days: an old tick of an item that the plan holds on that
-  date is the tick of its planned item; an old added item that the plan does not
-  hold, or an old tick of an activity type that the plan does not hold, is an
-  added item; an old pick of a slot is the exercise of the added micro exercise.
-  The script writes no day of another climber and refuses an existing day.
+- **T48** Given the seed script for the days and `data/seed/track/days.json`, the day records of the app for 13 Dec and 15 to
+  23 Dec 2026. When it runs with an email, then the day records of that climber hold these days as they are in the file: the date
+  and the items, with no mapping. The script writes no day of another climber, refuses an existing day that differs unless
+  `--overwrite` is given, and changes nothing on a second run.
 - **T49** Given an added row. When the climber presses its remove button and the
   remove still runs, then its tick and its fields are disabled, and no save starts
   for the row. Given a save of an added key that the server does not hold (the

@@ -1,0 +1,221 @@
+[
+ {
+  "date": "2026-12-13",
+  "items": {
+   "added:activity:climbing": {
+    "done": true,
+    "exercise": null,
+    "values": [],
+    "added": 1797163200000
+   }
+  }
+ },
+ {
+  "date": "2026-12-15",
+  "items": {
+   "activity:climbing": {
+    "done": true,
+    "exercise": null,
+    "values": []
+   },
+   "habit:mobility-deep-squat": {
+    "done": true,
+    "exercise": "deep-squat",
+    "values": [
+     {
+      "unit": "seconds",
+      "rep": 1,
+      "side": null,
+      "value": 10
+     }
+    ]
+   },
+   "habit:balance-one-leg-while-brushing-teeth": {
+    "done": true,
+    "exercise": "one-leg-while-brushing-teeth",
+    "values": []
+   },
+   "habit:core-plank": {
+    "done": true,
+    "exercise": "plank",
+    "values": [
+     {
+      "unit": "seconds",
+      "rep": 1,
+      "side": null,
+      "value": 30
+     }
+    ]
+   },
+   "added:exercise:balance:balance-board-squat": {
+    "done": true,
+    "exercise": "balance-board-squat",
+    "values": [],
+    "added": 1797336000000
+   }
+  }
+ },
+ {
+  "date": "2026-12-16",
+  "items": {
+   "habit:core-plank": {
+    "done": true,
+    "exercise": "plank",
+    "values": [
+     {
+      "unit": "seconds",
+      "rep": 1,
+      "side": null,
+      "value": 30
+     }
+    ]
+   },
+   "activity:fitness": {
+    "done": true,
+    "exercise": null,
+    "values": []
+   }
+  }
+ },
+ {
+  "date": "2026-12-17",
+  "items": {
+   "activity:climbing": {
+    "done": true,
+    "exercise": null,
+    "values": []
+   },
+   "habit:balance-one-leg-while-brushing-teeth": {
+    "done": true,
+    "exercise": "one-leg-while-brushing-teeth",
+    "values": []
+   },
+   "habit:core-plank": {
+    "done": true,
+    "exercise": "plank",
+    "values": [
+     {
+      "unit": "seconds",
+      "rep": 1,
+      "side": null,
+      "value": 30
+     }
+    ]
+   }
+  }
+ },
+ {
+  "date": "2026-12-18",
+  "items": {
+   "habit:core-plank": {
+    "done": true,
+    "exercise": "plank",
+    "values": [
+     {
+      "unit": "seconds",
+      "rep": 1,
+      "side": null,
+      "value": 30
+     }
+    ]
+   }
+  }
+ },
+ {
+  "date": "2026-12-19",
+  "items": {
+   "activity:climbing": {
+    "done": true,
+    "exercise": null,
+    "values": []
+   }
+  }
+ },
+ {
+  "date": "2026-12-20",
+  "items": {
+   "activity:fitness": {
+    "done": true,
+    "exercise": null,
+    "values": []
+   }
+  }
+ },
+ {
+  "date": "2026-12-21",
+  "items": {
+   "added:exercise:balance:balance-board": {
+    "done": false,
+    "exercise": "balance-board",
+    "values": [],
+    "added": 1797919397478
+   },
+   "added:exercise:balance:slackline-board-weight-transfer": {
+    "done": false,
+    "exercise": "slackline-board-weight-transfer",
+    "values": [],
+    "added": 1797919407880
+   }
+  }
+ },
+ {
+  "date": "2026-12-22",
+  "items": {
+   "added:habit:core-plank": {
+    "done": false,
+    "exercise": "plank",
+    "values": [],
+    "added": 1797919426009
+   },
+   "habit:core-plank": {
+    "done": false,
+    "exercise": "plank",
+    "values": [
+     {
+      "unit": "seconds",
+      "rep": 1,
+      "side": null,
+      "value": 30
+     }
+    ]
+   },
+   "activity:climbing": {
+    "done": true,
+    "exercise": null,
+    "values": []
+   }
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "items": {
+   "habit:core-plank": {
+    "done": true,
+    "exercise": "plank",
+    "values": [
+     {
+      "unit": "seconds",
+      "rep": 1,
+      "side": null,
+      "value": 30
+     }
+    ]
+   },
+   "habit:mobility-deep-squat": {
+    "done": false,
+    "exercise": "deep-squat",
+    "values": []
+   },
+   "habit:balance-one-leg-while-brushing-teeth": {
+    "done": true,
+    "exercise": "one-leg-while-brushing-teeth",
+    "values": []
+   },
+   "activity:fitness": {
+    "done": true,
+    "exercise": null,
+    "values": []
+   }
+  }
+ }
+]

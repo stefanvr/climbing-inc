@@ -255,7 +255,7 @@ await test("I47", "the raw files hold no header, cookie, token or e-mail address
 await test("I46", "data/import holds only raw and mapping; the day files are samples; no old-app export, given results or v1 folder is in data", () => {
   eq(readdirSync(join(repo, "data/import")).sort(), ["mapping", "raw"], "data/import");
   eq(readdirSync(join(repo, "data/import/mapping")).sort(), ["8a-classify.csv", "8a.json", "comment-tags.json", "exercises.json", "toplogger.json"], "mapping");
-  eq(readdirSync(join(repo, "data/samples/logged")).length, 5, "day files");
+  eq(readdirSync(join(repo, "data/samples/logged")).length, 6, "day files");
   for (const p of ["data/import/oldapp", "data/import/v1", "data/import/given-results.json", "data/import/logged"]) if (existsSync(join(repo, p))) throw new Error(`${p} still exists`);
 });
 await test("I51", "the chat-maintained files are data/maintained/basecamp.json and plan.json; no live script, source, test, spec or scenario names the old folders", () => {
@@ -279,9 +279,9 @@ await test("I48", "the snapshot holds only records from 2026-12-12 on: routes, s
   const seed = (f) => json(join(repo, "data/seed/track", f));
   eq(snapshot.filter((x) => x.date < CUT).length, 0, "routes before the cut");
   eq(seed("sessions.json").filter((x) => x.date < CUT).length, 0, "sessions before the cut");
-  eq(seed("track_daily.json").today.filter((x) => x.date < CUT).length, 0, "days before the cut");
+  eq(seed("days.json").filter((x) => x.date < CUT).length, 0, "days before the cut");
   eq(seed("measures.json").filter((x) => x.date < CUT).length, 0, "measures before the cut");
-  eq(seed("notes.json").filter((x) => x.date < CUT).length, 0, "notes before the cut");
+  eq(seed("notes-source.json").filter((x) => x.date < CUT).length, 0, "notes before the cut");
   const ids = new Set(snapshot.map((x) => x.id));
   eq(realRoutes.filter((x) => ids.has(x.id)).length, 0, "an id in both route files");
 });

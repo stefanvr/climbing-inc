@@ -78,14 +78,36 @@ data changes only after an approved seed run. A retired id is never used again. 
   day files are in `data/samples/logged/`, and no old-app export, `given-results.json` or `v1/` folder exists. `locked`
 - **I47** Given the raw files. Then they hold no header, cookie, token or e-mail address, and the 8a.nu user id in the urls is
   `<user>`. `locked`
-- **I48** Given the snapshot files. Then the routes, sessions, days, measures and notes in them are dated 2026-12-12 or
+- **I48** Given the snapshot files. Then the routes, sessions, days, measures and historic notes in them are dated 2026-12-12 or
   later. `locked`
 - **I49** Given the snapshot sessions. Then each passes the security rules of sessions, and the seed load of the sessions
   on the emulator stores them, and a second load changes nothing. `locked`
-- **I50** Given the snapshot notes. Then each passes the security rules of notes, and the seed load of the notes on the
-  emulator stores them, and a second load changes nothing. `locked`
+- **I50** Given `routes.json` and the historic notes of `notes-source.json`. Then the notes seed builds one automatic note for each
+  date of `routes.json` (id `<date>-auto`, origin "auto", every route of the date, the tags and approaches that the app gives), with
+  the texts of the historic notes of that date joined with a blank line; no historic note is a record of its own. Each built note passes
+  the security rules of notes, the seed load on the emulator stores them, and a second load changes nothing. `locked`
 - **I51** Given the repository. Then `data/maintained/` holds `basecamp.json` and `plan.json`, the old folders of the two files
   do not exist, and no live script, source, test, spec or scenario names them. `locked`
+
+## Go-live scripts
+
+- **I73** Given a climber with data in every collection (also a collection that the seed never writes, a nested collection and a
+  document that holds only a subcollection) and a second climber. When `clean-live.mjs` runs without `--yes`, then it prints the
+  number of documents of each collection, deletes nothing and writes no backup. With `--yes` it writes one JSON file for each
+  collection, `climber.json`, `plan.json` and `manifest.json` to a folder outside the repository (default
+  `~/climbing-inc-backups/<UTC time>/`), reads them back and compares their counts with the counts that it read, and only then deletes the
+  climber record, every collection below it and the plan record. A backup that fails, does not match or would overwrite a file leaves
+  every document in place and exits 1. The second climber stays. With one emulator host set, or no account, it exits 1 and
+  writes nothing. `locked` (user, 2026-12-23: the backup protects against a mishap), `PROVISIONAL: the file layout of the backup, the timestamp as {"__timestamp"}.`
+- **I74** Given the seed data and the database of one climber. When `compare-live.mjs` runs, then for each area (basecamp, plan,
+  days, measures, sessions, routes, notes, gym route lists) it prints the counts in the repository and in the database, the ids only in the repository,
+  the ids only in the database and the ids that differ with their fields. Right after the seed scripts it reports no difference and exits 0;
+  after a changed, a missing or an extra record it exits 1. The gym route lists are not seeded: the area lists them and counts for no
+  difference. The script only reads. `locked` (user, 2026-12-23)
+- **I75** Given the seed files of `data/seed/track`. Then they hold the agreed content: five sessions (13, 14, 17, 19, 22 Dec), ten
+  days (13 and 15 to 23 Dec) as day records, 33 routes of `routes.json` (7, 7, 5, 5 and 9 on 13, 15, 17, 19 and 22 Dec), the comment of
+  each route equal to the comment of its row in the sample file of its date, the seven hand-picked results, the gym route id and the result of
+  each 22 Dec route, and five automatic notes with the historic text of 13 Dec. `locked`
 
 ## Day bookmarklets
 
@@ -139,9 +161,9 @@ I63 and I67.
 - **I66** Given a preview. Then each row has the tick "Import" (on). Save writes the ticked routes one after another, says
   "Saved <n> routes.", closes the box and shows the routes in the list. A failed write says "Saved <k> of <n> routes. Save again
   to retry." and keeps the preview; a second save writes the same docs. At 375 px the page has no horizontal scroll. `locked`
-- **I67** Given the five day files of `data/samples/logged`, real outputs of the bookmarklets, and the real mapping files. Then Read
-  gives a day of each file with its source and date, and the rows are 5 (TopLogger, 2026-12-11), 7 (13 Dec), 7 (15 Dec), 5 (17 Dec)
-  and 5 (19 Dec), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
+- **I67** Given the six day files of `data/samples/logged`, real outputs of the bookmarklets, and the real mapping files. Then Read
+  gives a day of each file with its source and date, and the rows are 5 (TopLogger, 2026-12-11), 7 (13 Dec), 7 (15 Dec), 5 (17 Dec),
+  5 (19 Dec) and 9 (22 Dec, Alpamayo, no comments), each one a row that can import. The comment of each row stays as the site gives it; the import parses it (the text, the
   tags, the drills and the tag of the row). `locked`
 
 - **I68** Given Session on a date at a gym location. Then below the list a row of two chips, "Add" and "Import", has neither
@@ -157,11 +179,11 @@ I63 and I67.
   ("free", "fast"), the tags of the drills and the approaches of the comments. A row that the date held before ("saved") adds nothing to
   the note, and a new route after a saved row keeps its own approach and drills. A second import of the date adds its routes to the same note. A failed note write adds "The training notes are not all written. Rebuild notes in Training repairs them." to the result line, and the routes stay
   saved. The add form creates no note. `locked`, `PROVISIONAL: a saved row adds nothing to the note; the failure wording.`
-- **I70** Given the five day files of `data/samples/logged`, the real mapping files and the real training catalog. Then the note of each
+- **I70** Given the six day files of `data/samples/logged`, the real mapping files and the real training catalog. Then the note of each
   date lists all its routes, with these tags and chips: 13 Dec routes 9182040 and 9182041, tags FOOT-001, DRILL-001, FOOT-002, DRILL-004 (in
   catalog order), chip Warmup; 15 Dec routes 9187924 and 9187930, tag FOOT-001 and DRILL-001, chip Ex, none for "fast"; 17 Dec one route
   each for MOV-002 (DRILL-007) and BODY-001 (DRILL-008), chip Warmup; 19 Dec FOOT-005 (DRILL-006, routes 9193462 and 9193463, chip Ex, "edge
-  inside" and "edge outside") and MOV-003 (DRILL-009); the TopLogger day gives a note with its routes and no tags. The mapping reads
+  inside" and "edge outside") and MOV-003 (DRILL-009); the TopLogger day and the 22 Dec day give a note with their routes and no tags. The mapping reads
   "edge inside" as DRILL-006. `locked`
 - **I71** Given a row whose comment, with its tags stripped, is text that does not start with `Warmup:`, `Warm-up:` or `Ex:`. Then
   the hint line of the row says "note: <text>", after the tag if any, and joined with " · " to the other hints. A comment of tags
