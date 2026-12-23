@@ -135,7 +135,6 @@ const triesOf = (v: unknown): number => (typeof v === "number" && Number.isFinit
 export const unknownGym = (name: unknown) => `Gym ${typeof name === "string" && name ? name : "(none)"} is not known.`; // PROVISIONAL: the wording
 export const notAppGrade = (g: string) => `${g} is not a grade of the app. Not imported.`; // PROVISIONAL: the wording
 export const UNKNOWN_GRADE = "Unknown grade. Not imported."; // PROVISIONAL: the wording
-export const NO_RESULT = "No result. Not imported."; // PROVISIONAL: the wording
 export const TOO_LONG = "A text is too long. Not imported."; // PROVISIONAL: the wording
 
 // The ids of the routes of a date by source: `<date>-8a<id>` and `<date>-tl<id>`.
@@ -163,7 +162,7 @@ export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): Im
     const drills = drillsOf(maps, comment);
     const old = byId.get(id);
     let result: string | null = tl ? (RESULT_TL[String(r.result)] ?? null) : (RESULT_8A[String(r.result)] ?? null);
-    const needsResult = !tl && result === null;
+    const needsResult = result === null;
     if (needsResult && old?.result) result = old.result; // a re-import keeps the result that the climber picked
     let rope: string | null;
     if (kind === "boulder") rope = null;
@@ -179,7 +178,6 @@ export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): Im
     if (!slug) problem = unknownGym(r.gym);
     else if (!rawGrade) problem = UNKNOWN_GRADE;
     else if (!GRADE.test(rawGrade)) problem = notAppGrade(rawGrade);
-    else if (tl && result === null) problem = NO_RESULT;
     else if ((record.name ?? "").length > 200 || (record.wall ?? "").length > 200 || (record.comment ?? "").length > 1000) problem = TOO_LONG;
     return {
       id, source: day.source, kind, record, ropeChoice: tl && kind === "route", rope, result, needsResult,

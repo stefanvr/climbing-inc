@@ -152,12 +152,12 @@ preview, and saves the ticked routes. The bookmarklets that make the day data ar
 - When the date of the data is not the Session date, the box says "This data is of <date>." with "Go to <date>" and "Cancel". Go
   shows that date and the preview. Cancel clears the preview. `locked`
 - 8a.nu: the rope and the result are those of the day data. A project ascent is an attempt. A top-rope repeat is a redpoint. A
-  row without a result (also a lead route) shows the four result buttons Onsight, Flash, Redpoint and Attempt. The ascent id gives
+  row without a result (also a lead route, and a TopLogger row) shows the four result buttons Onsight, Flash, Redpoint and Attempt. The ascent id gives
   the id `<date>-8a<ascent id>`. `locked`
 - TopLogger: one route per climb per date, with the tries. The row has the toggle "top-rope" and "lead", which starts at the
-  `lead` mark. The result comes from the day data; a row without a result is not imported ("No result. Not imported."). A boulder is
+  `lead` mark. The result comes from the day data; a row without a result shows the four result buttons, as an 8a.nu row. A boulder is
   a route record of kind boulder, without a rope, in `routes`; there is no collection of boulders. The wall is the raw wall name,
-  with no chip. The id is `<date>-tl<climb id>`. `locked`, `PROVISIONAL: the wording of "No result. Not imported."`
+  with no chip. The id is `<date>-tl<climb id>`. `locked`
 - A grade that is no grade of the app gives "<grade> is not a grade of the app. Not imported."; no grade gives "Unknown grade. Not
   imported.". The grade rule is that of the route record. `PROVISIONAL: the wording`
 - A row of a warm-up or exercise comment shows the tag "warm-up: <text>" or "exercise: <text>" on the preview row. The saved route

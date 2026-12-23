@@ -235,16 +235,18 @@ await check("I66", "a row has a tick Import (on), a row without result has four 
   eq(await rows(p).nth(0).getByRole("group", { name: "Rope" }).locator('[aria-pressed="true"]').allInnerTexts(), ["lead"], "the rope starts at the lead mark");
   eq(await rows(p).nth(0).getByRole("group", { name: "Result" }).count(), 0, "no result buttons");
   await rows(p).nth(0).getByRole("group", { name: "Rope" }).getByRole("button", { name: "top-rope", exact: true }).click();
-  eq(await p.locator("#ri-save").innerText(), "Save 3 routes", "two routes and a boulder");
+  eq(await rows(p).nth(3).getByRole("group", { name: "Result" }).getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Attempt"], "a TopLogger row without result has the four buttons");
+  eq([await p.locator("#ri-save").innerText(), await p.locator("#ri-save").getAttribute("aria-disabled")], ["Save 4 routes", "true"], "the save waits for that result");
+  await rows(p).nth(3).getByRole("button", { name: "Redpoint", exact: true }).click();
   await p.locator("#ri-save").click();
-  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 3 routes.", null, T);
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 4 routes.", null, T);
   const db2 = await rdb(p);
-  eq(Object.keys(db2).sort(), ["2026-12-22-tla", "2026-12-22-tlb", "2026-12-22-tlz"], "the 8a.nu routes are gone");
+  eq(Object.keys(db2).sort(), ["2026-12-22-tla", "2026-12-22-tlb", "2026-12-22-tld", "2026-12-22-tlz"], "the 8a.nu routes are gone");
   eq([db2["2026-12-22-tla"].rope, db2["2026-12-22-tlz"].kind, db2["2026-12-22-tlz"].rope, db2["2026-12-22-tla"].wall], ["top_rope", "boulder", null, "Wall T"], "rope and boulder");
   // an 8a.nu day on a date that holds TopLogger routes gives no rows
   await openImport(p);
   await paste(p, D8);
-  eq([await rows(p).count(), await p.locator("#ri-leftout").innerText()], [0, "3 TopLogger routes of this date. The 8a.nu routes are left out."], "left out");
+  eq([await rows(p).count(), await p.locator("#ri-leftout").innerText()], [0, "4 TopLogger routes of this date. The 8a.nu routes are left out."], "left out");
   eq(await overflow(p), 0, "no horizontal scroll");
   await context.close();
 });

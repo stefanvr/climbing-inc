@@ -73,7 +73,7 @@ await test("I57", "a row that cannot import has one line and no tick: unknown gy
   eq(r8.filter((r) => r.problem === null).length, 5, "the others import");
   const rt = rowsTl();
   eq(byId(rt, "2026-12-22-tlc").problem, "Unknown grade. Not imported.", "unknown grade");
-  eq(byId(rt, "2026-12-22-tld").problem, "No result. Not imported.", "no result");
+  eq([byId(rt, "2026-12-22-tld").problem, byId(rt, "2026-12-22-tld").needsResult, byId(rt, "2026-12-22-tld").result], [null, true, null], "a TopLogger row without result needs one, as an 8a.nu row");
   eq(byId(rt, "2026-12-22-tle").problem, "Gym Gym Q is not known.", "unknown TopLogger gym id");
   eq(R.canTick(byId(r8, "2026-12-22-8a2006")), false, "no tick");
   eq(R.GRADE.test("3+") || R.GRADE.test("8a") || R.GRADE.test("1"), false, "grades");

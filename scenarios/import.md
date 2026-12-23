@@ -109,11 +109,10 @@ The day import of Session > Routes (`concept/05-import.md`, Day import). The che
   of the day data; a project ascent is an attempt; a name that equals the gym name is empty. A row without a result has the four
   result buttons Onsight, Flash, Redpoint and Attempt, also a lead route. `locked`
 - **I56** Given TopLogger day data. Then the rows are the routes and then the boulders. A route starts at the rope of its
-  `lead` mark, and the climber can change it. The result comes from the day data and the row has no result buttons. A boulder is a
+  `lead` mark, and the climber can change it. The result comes from the day data; a row without a result has the four result buttons, as in I55. A boulder is a
   route record of kind boulder without a rope. The wall is the raw wall name and has no chip. `locked`
-- **I57** Given a row with a gym that the mapping lacks, a grade that is no grade of the app, no grade, or (TopLogger) no
-  result. Then the row shows one line ("Gym <name> is not known.", "<grade> is not a grade of the app. Not imported.", "Unknown
-  grade. Not imported.", "No result. Not imported."), its Import tick is off and disabled, and the other rows import. `locked`
+- **I57** Given a row with a gym that the mapping lacks, a grade that is no grade of the app, or no grade. Then the row shows one line ("Gym <name> is not known.", "<grade> is not a grade of the app. Not imported.", "Unknown
+  grade. Not imported."), its Import tick is off and disabled, and the other rows import. `locked`
 - **I58** Given rows with a wall, colours, a drill comment and a comment tag. Then the chips, the drills and the tags follow the
   mapping files of the seed import. A warm-up or exercise row shows the tag "warm-up: <text>" or "exercise: <text>", and "no drill
   link" when no drill matches. The saved route line does not show the tag. `locked`
