@@ -1,4 +1,4 @@
-// Drives I54 to I61, I63 and I69 (scenarios/import.md, Day import): the pure rules of the day import (src/route-import.ts), on the small fixture
+// Drives I54 to I61, I63 and I71 (scenarios/import.md, Day import): the pure rules of the day import (src/route-import.ts), on the small fixture
 // files of tests/fixtures/route-import (a mapping and a day file of each source). No browser, no emulator. The real mapping files pass
 // only the parity check (I63), as the structure check of P1 allows.
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -152,7 +152,7 @@ await test("I63", "the seed script imports the mapping rules of the day import a
     eq(R.tagsOf(real, r.comment), r.tags, `tags of ${r.id}`);
   }
 });
-await test("I69", "the note is the comment without its tags, when that text is no drill comment; empty text gives no note; the preview row says \"note: <text>\"", () => {
+await test("I71", "the note is the comment without its tags, when that text is no drill comment; empty text gives no note; the preview row says \"note: <text>\"", () => {
   const cases = [[null, null], ["", null], ["   ", null], ["CL:3", null], ["slippery start", "slippery start"], ["CL:3 slippery start", "slippery start"], ["Ex: fast", null], ["Warmup: x", null], ["warm-up: x", null], ["CL:2 Ex: fast", null], ["exact line", "exact line"], ["Exit: now", "Exit: now"]];
   for (const [c, n] of cases) eq(R.noteOf(c), n, `note of ${JSON.stringify(c)}`);
   const rows = R.importRows(day({ ...d8, rows: d8.rows.map((r, i) => ({ ...r, comment: i === 0 ? "CL:3 slippery start" : r.comment })) }), maps, []);

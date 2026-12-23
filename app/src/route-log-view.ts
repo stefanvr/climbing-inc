@@ -65,7 +65,7 @@ export function routeSpans(r: RouteRow): El[] {
   return text;
 }
 
-// One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete". A note (I69) and the scores CL and FFL (R26) show
+// One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete". A note (I71) and the scores CL and FFL (R26) show
 // as a muted middle column between them: the chips above the note text.
 function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
   const li = el("li", { class: "routeli", "data-id": r.id });
