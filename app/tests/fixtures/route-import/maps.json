@@ -1,0 +1,79 @@
+{
+ "m8a": {
+  "walls": {
+   "101": {
+    "name": "Wall F",
+    "chip": "wall-f"
+   },
+   "102": {
+    "name": "Wall G",
+    "chip": null
+   }
+  },
+  "colours": {
+   "#FF0000": {
+    "chip": "red"
+   },
+   "#00FF00": {
+    "chip": "green"
+   },
+   "#0000FF": {
+    "chip": "blue"
+   },
+   "#FFFFFF+#FFFF00": {
+    "chip": "white/yellow"
+   },
+   "#FFFFFF": {
+    "chip": "white"
+   },
+   "#FFFF00": {
+    "chip": "yellow"
+   }
+  },
+  "gyms": {
+   "1": {
+    "name": "Gym A",
+    "slug": "nl-gym-a-city-a"
+   }
+  },
+  "crag_slugs": {
+   "gym-a": {
+    "name": "Gym A",
+    "slug": "nl-gym-a-city-a"
+   }
+  }
+ },
+ "mtl": {
+  "colours": {
+   "#E60000": {
+    "chip": "red"
+   },
+   "#0000C8": {
+    "chip": "blue"
+   }
+  },
+  "gyms": {
+   "tl-gym-a": {
+    "name": "Gym A",
+    "slug": "nl-gym-a-city-a"
+   }
+  }
+ },
+ "exercises": {
+  "silent feet": {
+   "drills": [
+    "DRILL-001"
+   ]
+  },
+  "fast": {
+   "drills": []
+  }
+ },
+ "commentTags": {
+  "CL": {
+   "field": "lead_confidence",
+   "min": 1,
+   "max": 5
+  }
+ }
+}

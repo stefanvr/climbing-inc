@@ -328,6 +328,9 @@ dialog#sw h2 { border-top: 0; padding-top: 0; margin-bottom: 8px; font-size: 20p
 .routeli .routetext { flex: 1 1 auto; min-width: 0; }
 .routeli .rl1 { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .routeli .rl2 { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; }
+.routeli.pick { flex-wrap: wrap; } .routeli.pick > .chips { flex: 1 1 100%; padding: 0 6px 6px 24px; }
+.routeli.pick > .rimsg { flex: 1 1 100%; margin: 0; padding: 0 6px 8px 50px; } /* a note or a problem of an import row (Session > Routes > Import) */
+.r-import > #ri-open { margin: 0 0 12px; } .r-import > #ri-done:empty { display: none; }
 .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--c); background: transparent; }
 .dot.lead { background: var(--c); }
 .dot.attempt { --c: var(--r-attempt); } .dot.RP { --c: var(--r-redpoint); } .dot.FL { --c: var(--r-flash); } .dot.OS { --c: var(--r-onsight); }
@@ -609,6 +612,17 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
       <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot RP lead" role="img" aria-label="redpoint, lead"></span><span>6a+ lead</span><span class="rep" role="img" aria-label="repeat">&#8635;</span></span></span><button type="button" class="ghost">Delete</button></li>
       <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot attempt" role="img" aria-label="attempt, top-rope"></span><span>6b top-rope</span></span></span><button type="button" class="ghost">Delete</button></li>
       <li class="routeli"><span class="routetext"><span class="rl1"><span class="dot none" role="img" aria-label="no result"></span><span>5a top-rope</span></span></span><button type="button" class="ghost">Delete</button></li>
+    </ul>
+  </div>
+  <div class="sg-note"><h3>Import row</h3>
+    <p>The preview of the day import (Session &rsaquo; Routes &rsaquo; Import) reuses the route line (<code>.routeli.pick</code>, with a tick that has the accessible name "Import"), the result chips and the Rope chips. A note ("warm-up: &hellip;", "saved") is <code>p.hint.rimsg</code>; a row that cannot import has <code>p.err.rimsg</code> and a disabled tick.</p></div>
+  <div class="demo">
+    <ul class="recent" style="margin:0">
+      <li class="routeli pick"><label class="routetext rchk"><input type="checkbox" aria-label="Import" checked><span class="rchk-text"><span class="rl1"><span class="dot none" role="img" aria-label="no result"></span><span>6a+ top-rope</span></span><span class="rl2">Route A &middot; Wall F &middot; red</span></span></label>
+        <div class="chips results" role="group" aria-label="Result (example)"><button type="button" class="chip" aria-pressed="false">Onsight</button><button type="button" class="chip" aria-pressed="false">Flash</button><button type="button" class="chip" aria-pressed="false">Redpoint</button><button type="button" class="chip" aria-pressed="false">Attempt</button></div>
+        <p class="hint rimsg">warm-up: silent feet &middot; saved</p></li>
+      <li class="routeli pick"><label class="routetext rchk"><input type="checkbox" aria-label="Import" disabled><span class="rchk-text"><span class="rl1"><span class="dot none" role="img" aria-label="no result"></span><span>no grade</span></span></span></label>
+        <p class="err rimsg">8c is not a grade of the app. Not imported.</p></li>
     </ul>
   </div>
 </div>

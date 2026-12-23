@@ -1,0 +1,272 @@
+// I64 to I66 (scenarios/import.md, Day import) on a fixture page, built like the page of route-log-view.check.mjs: the Session view function of
+// src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
+// stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
+// and no check reads the real clock. Set IMPORT_VIEW_SHOTS to a folder to write screenshots (375 px).
+import { createRequire } from "node:module";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const { chromium } = createRequire(import.meta.url)("playwright");
+import { launchOffline } from "./lib/offline.mjs";
+import { fixtureBasecamp, fixturePlan, trackGyms } from "./lib/track-fixture.mjs";
+const dayFile = (n) => readFileSync(new URL(`./fixtures/route-import/${n}`, import.meta.url), "utf8");
+
+const SRC = new URL("../src/", import.meta.url).pathname;
+const real = fixturePlan();
+const basecamp = fixtureBasecamp();
+const gyms = trackGyms();
+const SHOTS = process.env.IMPORT_VIEW_SHOTS;
+const NOW = "2026-12-22";
+const T = { timeout: 5000 };
+const GYM_A = "nl-gym-a-city-a";
+
+let failed = 0;
+const check = async (id, msg, fn) => {
+  try { await fn(); console.log(`PASS ${id} ${msg}`); } catch (e) { failed++; console.log(`FAIL ${id} ${msg}: ${e?.message?.split("\n")[0] ?? e}`); }
+};
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
+
+const { build } = await import("vite");
+const out = mkdtempSync(join(tmpdir(), "route-log-view-"));
+const bundle = async (entry, name, file) => {
+  await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, file), emptyOutDir: true, minify: false, lib: { entry: SRC + entry, name, formats: ["iife"], fileName: file } } });
+  return join(out, file, `${file}.iife.js`);
+};
+const viewJs = await bundle("session-view.ts", "SessionView", "sv");
+const keepJs = await bundle("keep-focus.ts", "KeepFocus", "kf");
+const routesJs = await bundle("routes.ts", "Routes", "rt");
+const maps = JSON.parse(dayFile("maps.json"));
+const sessionJs = await bundle("session.ts", "Session", "se");
+const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
+
+const browser = await launchOffline(chromium);
+const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
+const rec = (date, over = {}) => ({ date, location: "location-a", gym_slug: GYM_A, focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM }, note: "Stored note.", ...over });
+const route = (date, n, over = {}) => ({
+  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
+  colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM_A, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null,
+  drills: [], tags: {}, ...over,
+});
+const withHome = () => { const b = structuredClone(basecamp); b.setup.locations.push({ id: "location-c", name: "Location C", activities: ["climbing"] }); return b; }; // a climbing location without a gym
+
+// A page as the app has it. The fake stores keep the sessions in `__db` and the routes in `__rdb` (by id), record every call in
+// `__calls` and `__rcalls`, and settle a call at once unless the check holds it (`__hold`, `__rhold`) or makes it fail (`__fail`,
+// `__rfail`, an error code). `__walls` gives the walls of a gym.
+const view = async ({ bc = basecamp, db = {}, routes = [], walls = {}, now = NOW, date = null, visited = [], routeGyms = [], opts = {}, width = Number(process.env.SHOT_WIDTH) || 375, auto = true } = {}) => {
+  const context = await browser.newContext({ viewport: { width, height: 740 }, ...opts });
+  const p = await context.newPage();
+  p.errors = [];
+  p.on("console", (m) => { if (m.type() === "error") p.errors.push(m.text()); });
+  await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="bar"></div><main class="wrap"><section id="app"></section></main>');
+  await p.addStyleTag({ path: SRC + "style.css" });
+  for (const f of [viewJs, keepJs, routesJs, sessionJs, routeJs]) await p.addScriptTag({ path: f });
+  // Sections start closed on an earlier date and the Add route form always (S22, R24); the checks of the fields open them as they appear.
+  if (auto) await p.evaluate(() => { const open = () => document.querySelectorAll("details.fold-card:not([open])").forEach((d) => { d.open = true; }); new MutationObserver(open).observe(document, { childList: true, subtree: true }); });
+  await p.evaluate(([b, g, n, d, v, dt, rs, ws, rg, maps]) => {
+    const mk = (t, a) => Object.assign(document.createElement(t), a);
+    window.__db = structuredClone(d);
+    window.__rdb = Object.fromEntries(rs.map((r) => [r.id, structuredClone(r)]));
+    window.__visited = v; window.__routeGyms = rg; window.__walls = ws;
+    window.__calls = []; window.__rcalls = [];
+    window.__hold = { read: false, save: false }; window.__fail = { read: null, save: null };
+    window.__rhold = { read: false, add: false, change: false, remove: false, walls: false, put: false }; window.__rfail = { read: null, add: null, change: null, remove: null, walls: null, put: null };
+    const settle = (c) => {
+      const code = window.__fail[c.type];
+      if (code) { c.rej(Object.assign(new Error(c.type + " failed"), { code })); return; }
+      if (c.type === "read") c.res(structuredClone(window.__db[c.date] ?? null));
+      else { window.__db[c.date] = structuredClone(c.session); c.res(undefined); }
+    };
+    window.__settle = (type) => { for (const c of window.__calls.filter((x) => x.type === type && !x.done)) { c.done = true; settle(c); } };
+    const call = (type, date, session) => new Promise((res, rej) => {
+      const c = { type, date, session, res, rej, done: false };
+      window.__calls.push(c);
+      if (!window.__hold[type]) { c.done = true; settle(c); }
+    });
+    let release = null;
+    window.__visitedHold = false;
+    window.__visitedRelease = () => release?.();
+    window.__store = window.Session.orderedSessionStore({
+      read: (date) => call("read", date), save: (date, s) => call("save", date, s),
+      visited: () => (window.__visitedHold ? new Promise((r) => { release = () => r(window.__visited); }) : Promise.resolve(window.__visited)),
+    });
+    const rsettle = (c) => {
+      const code = window.__rfail[c.type];
+      if (code) { c.rej(Object.assign(new Error(c.type + " failed"), { code })); return; }
+      const db = window.__rdb;
+      if (c.type === "read") c.res(Object.entries(db).filter(([, x]) => x.date === c.date).map(([id, x]) => ({ id, data: structuredClone(x) })));
+      else if (c.type === "add") { let k = c.hint; while (db[`${c.date}-app-${k}`]) k++; const r = c.build(`${c.date}-app-${k}`); db[r.id] = structuredClone(r); c.res(r); }
+      else if (c.type === "change") { if (!db[c.id]) { c.rej(Object.assign(new Error("gone"), { code: "route-gone" })); return; } const r = c.apply(structuredClone(db[c.id])); db[c.id] = structuredClone(r); c.res(r); }
+      else if (c.type === "remove") { delete db[c.id]; c.res(undefined); }
+      else if (c.type === "put") { db[c.rec.id] = structuredClone(c.rec); c.res(undefined); }
+      else if (c.type === "walls") c.res(window.__walls[c.slug] ?? []);
+    };
+    window.__rsettleDate = (type, date) => { for (const c of window.__rcalls.filter((x) => x.type === type && !x.done && x.date === date)) { c.done = true; rsettle(c); } };
+    window.__rsettle = (type) => { for (const c of window.__rcalls.filter((x) => x.type === type && !x.done)) { c.done = true; rsettle(c); } };
+    const rcall = (type, extra) => new Promise((res, rej) => {
+      const c = { type, res, rej, done: false, ...extra };
+      window.__rcalls.push(c);
+      if (!window.__rhold[type]) { c.done = true; rsettle(c); }
+    });
+    window.__routes = window.RouteLog.orderedRouteStore({
+      read: (date) => rcall("read", { date }), add: (date, hint, build) => rcall("add", { date, hint, build }),
+      change: (date, id, apply) => rcall("change", { date, id, apply }), remove: (date, id) => rcall("remove", { date, id }), put: (date, rec) => rcall("put", { date, rec }),
+      walls: (slug) => rcall("walls", { slug }), gyms: () => Promise.resolve(window.__routeGyms),
+    });
+    window.__maps = maps; window.__now = n; window.__state = { date: dt }; window.__drafts = new Map(); window.__routeDrafts = new Map(); window.__inst = null; window.__bc = b; window.__gyms = g;
+    window.__show = () => {
+      const h = mk("h1", { className: "view-title", textContent: "Session" });
+      window.__inst = window.SessionView.showSession(window.__inst, {
+        plan: null, basecamp: window.__bc, gyms: window.__gyms, date: window.__state.date ?? window.__now, now: window.__now, store: window.__store, drafts: window.__drafts,
+        routes: window.__routes, routeDrafts: window.__routeDrafts, importMaps: window.__maps, onDate: (x) => { window.__state.date = x; },
+      });
+      window.KeepFocus.replaceKeepingFocus(document.getElementById("app"), [h, ...window.__inst.kids]);
+    };
+    window.__leave = () => { window.__inst = null; document.getElementById("app").replaceChildren(); };
+    window.__show();
+  }, [bc, gyms, now, db, visited, date, routes, walls, routeGyms, maps]);
+  return { p, context };
+};
+const ready = async (p) => { await p.waitForFunction(() => document.querySelector(".daynav")?.dataset.log === "ready", null, T); await p.waitForFunction(() => document.querySelector("#app .routes")?.dataset.state === "ready", null, T); };
+const rdb = (p) => p.evaluate(() => structuredClone(window.__rdb));
+const rcalls = (p, type) => p.evaluate((t) => window.__rcalls.filter((c) => c.type === t).length, type);
+const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#app .routes").screenshot({ path: join(SHOTS, `b7-route-import-${name}.png`) }); } };
+const paste = async (p, text) => { await p.locator("#ri-text").fill(text); await p.locator("#ri-read").click(); };
+const openImport = async (p) => { await p.locator("#ri-open").click(); };
+const rows = (p) => p.locator("#ri-list li.routeli");
+const titles = (p) => p.locator("#ri-list .rtitle").allInnerTexts();
+const D8 = dayFile("8a-day.json");
+const DTL = dayFile("toplogger-day.json");
+const withDate = (text, date) => JSON.stringify({ ...JSON.parse(text), date });
+const stored = (id, over = {}) => ({
+  id, date: "2026-12-22", source: "8a.nu", source_id: id.replace(/^.*-8a/, ""), kind: "route", grade: "6a", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
+  colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM_A, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null, drills: [], tags: {}, ...over,
+});
+
+await check("I64", "Session > Routes has a button Import above Add route; it opens one paste box with Read; a paste alone saves nothing; Read shows one row per route, oldest first, and a bad text gives one line", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  const order = await p.evaluate(() => { const a = document.getElementById("ri-open"), b = document.querySelector("#app details.r-fold"); return !!(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
+  eq(order, true, "Import is above Add route");
+  eq(await p.locator("#ri-open").innerText(), "Import", "the button");
+  eq(await p.locator("#ri-panel").count(), 0, "closed at the start");
+  await openImport(p);
+  eq([await p.locator("#ri-text").isVisible(), await p.locator("#ri-read").innerText()], [true, "Read"], "the paste box");
+  await shot(p, "paste-box-375");
+  await p.locator("#ri-text").fill(D8);
+  eq(await rcalls(p, "put"), 0, "a paste alone saves nothing");
+  await p.locator("#ri-read").click();
+  eq(await p.locator("#ri-text").count(), 0, "the preview replaces the text area");
+  eq(await rows(p).count(), 7, "one row per route");
+  eq((await titles(p)).slice(0, 3), ["6a+ top-rope", "6b top-rope", "5c lead"], "the oldest ascent id first");
+  eq(await rcalls(p, "put"), 0, "Read saves nothing");
+  eq(await overflow(p), 0, "no horizontal scroll");
+  await shot(p, "preview-375");
+  await p.locator("#ri-clear").click();
+  await p.locator("#ri-text").fill("not json");
+  await p.locator("#ri-read").click();
+  eq(await p.locator("#ri-msg").innerText(), "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet.", "error line");
+  await p.locator("#ri-text").fill(JSON.stringify({ ...JSON.parse(D8), routes: [] }));
+  await p.locator("#ri-read").click();
+  eq(await p.locator("#ri-msg").innerText(), "No routes for 2026-12-22.", "no routes");
+  eq(await rcalls(p, "put"), 0, "nothing saved");
+  await context.close();
+});
+
+await check("I65", "data of another date says 'This data is of <date>.' with Go to and Cancel; Cancel clears; Go shows that date and the preview", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  await openImport(p);
+  await paste(p, withDate(D8, "2026-12-21"));
+  eq(await p.locator("#ri-otherline").innerText(), "This data is of Mon 21 Dec 2026.", "the line");
+  eq([await p.locator("#ri-go").innerText(), await p.locator("#ri-cancel").innerText()], ["Go to Mon 21 Dec", "Cancel"], "the buttons");
+  eq(await rows(p).count(), 0, "no rows yet");
+  await shot(p, "other-date-375");
+  await p.locator("#ri-cancel").click();
+  eq(await p.locator("#ri-text").isVisible(), true, "Cancel clears the preview");
+  await paste(p, withDate(D8, "2026-12-21"));
+  await p.locator("#ri-go").click();
+  await p.waitForFunction(() => document.querySelector(".datetext")?.textContent === "Mon 21 Dec 2026", null, T);
+  await p.waitForFunction(() => document.querySelectorAll("#ri-list li.routeli").length === 7, null, T);
+  eq(await p.evaluate(() => window.__state.date), "2026-12-21", "the Track date follows");
+  eq(await p.locator("#ri-otherline").count(), 0, "no other-date line");
+  await context.close();
+});
+
+await check("I66", "a row has a tick Import (on), a row without result has four result buttons and holds the save; Save writes the ticked routes with their picks and closes; a re-import writes the same docs; a TopLogger day replaces the 8a.nu routes and stores a boulder as a route", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  await openImport(p);
+  await paste(p, D8);
+  const ticks = p.locator('#ri-list input[type="checkbox"]');
+  eq(await ticks.count(), 7, "a tick for each row");
+  eq(await ticks.evaluateAll((l) => l.map((x) => [x.checked, x.disabled])), [[true, false], [true, false], [true, false], [true, false], [false, true], [false, true], [true, false]], "on, off and disabled for a row that cannot import");
+  eq(await p.locator("#ri-list .rimsg.err").allInnerTexts(), ["8c is not a grade of the app. Not imported.", "Gym Gym Z is not known."], "the problem lines");
+  eq(await rows(p).nth(0).locator(".rimsg.hint").innerText(), "warm-up: silent feet", "the tag on the row");
+  eq(await rows(p).nth(0).getByRole("group", { name: "Result" }).getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Attempt"], "result buttons");
+  eq(await rows(p).nth(1).getByRole("group", { name: "Result" }).count(), 0, "a route with a result has no buttons");
+  eq([await p.locator("#ri-save").innerText(), await p.locator("#ri-save").getAttribute("aria-disabled"), await p.locator("#ri-pick").innerText()], ["Save 5 routes", "true", "Pick a result for each route (2 left)."], "the save waits");
+  await p.locator("#ri-save").click({ force: true });
+  eq(await rcalls(p, "put"), 0, "a disabled save writes nothing");
+  await rows(p).nth(0).getByRole("button", { name: "Flash", exact: true }).click();
+  await ticks.nth(6).uncheck();
+  eq([await p.locator("#ri-save").innerText(), await p.locator("#ri-save").getAttribute("aria-disabled")], ["Save 4 routes", null], "the save is ready, without the unticked row");
+  await shot(p, "ready-375");
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 4 routes.", null, T);
+  eq(await p.locator("#ri-panel").count(), 0, "the box closes");
+  const db = await rdb(p);
+  eq(Object.keys(db).sort(), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004"], "the docs");
+  eq([db["2026-12-22-8a2001"].result, db["2026-12-22-8a2001"].gym_slug, db["2026-12-22-8a2001"].drills, db["2026-12-22-8a2002"].colour_chip], ["flash", GYM_A, ["DRILL-001"], "white/yellow"], "the fields");
+  await p.waitForFunction(() => document.querySelectorAll("#r-list li.routeli").length === 4, null, T);
+  // a re-import writes the same docs and says "saved"
+  await openImport(p);
+  await paste(p, D8);
+  eq(await p.locator("#ri-list .rimsg.hint").allInnerTexts(), ["warm-up: silent feet · saved", "saved", "saved", "exercise: fast · no drill link · saved"], "saved rows");
+  eq(await rows(p).nth(0).getByRole("group", { name: "Result" }).locator('[aria-pressed="true"]').allInnerTexts(), ["Flash"], "the kept result");
+  await ticks.nth(6).uncheck(); // the row that has no result
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 4 routes.", null, T);
+  eq(Object.keys(await rdb(p)).sort(), Object.keys(db).sort(), "the same docs");
+  // a TopLogger day: replaces the 8a.nu routes; a boulder is a route of kind boulder
+  await openImport(p);
+  await paste(p, DTL);
+  eq(await p.locator("#ri-replaces").innerText(), "Replaces 4 8a.nu routes of this date.", "the replace line");
+  eq(await rows(p).nth(0).getByRole("group", { name: "Rope" }).locator('[aria-pressed="true"]').allInnerTexts(), ["lead"], "the rope starts at the lead mark");
+  eq(await rows(p).nth(0).getByRole("group", { name: "Result" }).count(), 0, "no result buttons");
+  await rows(p).nth(0).getByRole("group", { name: "Rope" }).getByRole("button", { name: "top-rope", exact: true }).click();
+  eq(await p.locator("#ri-save").innerText(), "Save 3 routes", "two routes and a boulder");
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 3 routes.", null, T);
+  const db2 = await rdb(p);
+  eq(Object.keys(db2).sort(), ["2026-12-22-tla", "2026-12-22-tlb", "2026-12-22-tlz"], "the 8a.nu routes are gone");
+  eq([db2["2026-12-22-tla"].rope, db2["2026-12-22-tlz"].kind, db2["2026-12-22-tlz"].rope, db2["2026-12-22-tla"].wall], ["top_rope", "boulder", null, "Wall T"], "rope and boulder");
+  // an 8a.nu day on a date that holds TopLogger routes gives no rows
+  await openImport(p);
+  await paste(p, D8);
+  eq([await rows(p).count(), await p.locator("#ri-leftout").innerText()], [0, "3 TopLogger routes of this date. The 8a.nu routes are left out."], "left out");
+  eq(await overflow(p), 0, "no horizontal scroll");
+  await context.close();
+});
+
+await check("I66", "a failed write says how many routes were saved and keeps the preview; a second save writes the same docs", async () => {
+  const { p, context } = await view({ auto: false });
+  await ready(p);
+  await openImport(p);
+  await paste(p, D8);
+  await rows(p).nth(0).getByRole("button", { name: "Flash", exact: true }).click();
+  await rows(p).nth(6).getByRole("button", { name: "Attempt", exact: true }).click();
+  await p.evaluate(() => { window.__rfail.put = "unavailable"; });
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent?.startsWith("Saved 0 of 5"), null, T);
+  eq(await p.locator("#ri-done").innerText(), "Saved 0 of 5 routes. Save again to retry.", "the line");
+  eq(await rows(p).count(), 7, "the preview stays");
+  await p.evaluate(() => { window.__rfail.put = null; });
+  await p.locator("#ri-save").click();
+  await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent === "Saved 5 routes.", null, T);
+  eq(Object.keys(await rdb(p)).length, 5, "five docs");
+  await context.close();
+});
+
+await browser.close();
+process.exit(failed ? 1 : 0);
