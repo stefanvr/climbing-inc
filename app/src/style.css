@@ -682,11 +682,26 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .gr-import .alert:not(:empty), .gr-import .status-line:not(:empty) { margin: 12px 0 0; }
 .gr .swatch { display: inline-block; flex: none; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
 .gr .swatch.none { background: transparent; border-style: dashed; }
+.gr-cols, details.dr > summary.gr-cols { display: grid; grid-template-columns: minmax(0, 1fr) 44px 32px 76px; gap: 2px 8px; align-items: center; }
+.gr-cols.gr-cols-grade, details.dr > summary.gr-cols.gr-cols-grade { grid-template-columns: minmax(0, 1fr) 44px; }
+.gr-cols .gr-main { display: grid; gap: 2px; min-width: 0; }
+.gr-head { padding: 0 12px 4px; font: 600 11px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.gr-head span { font: inherit; }
+.gr-cols .gr-grade, .gr-cols .gr-logs { text-align: right; }
+.gr-logs { font-variant-numeric: tabular-nums; }
+.gr-logs.zero { color: var(--muted); }
+.gr-best { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.gr-grade-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.gr .gr-grade-row .chips { margin: 0; }
+.gr-grade-row .field { margin: 0; }
+.res { --c: var(--muted); display: inline-block; min-width: 40px; text-align: center; font: 700 12px/20px var(--body); padding: 0 6px; white-space: nowrap; border-radius: 999px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--surface)); color: var(--fg); }
+.res.attempt { --c: var(--r-attempt); font-weight: 400; } .res.redpoint { --c: var(--r-redpoint); } .res.flash { --c: var(--r-flash); } .res.onsight { --c: var(--r-onsight); }
+.res.none { border: 0; background: transparent; color: var(--muted); font-weight: 400; }
 .gr-l1 { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .gr-card { flex: none; min-width: 3ch; color: var(--muted); }
 .gr-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .gr-grade { flex: none; font-weight: 600; }
-.gr-rows details.dr > summary > .dr-short { padding-left: 24px; }
+.gr-rows details.dr > summary .gr-main > .dr-short { padding-left: 24px; }
 .gr dl.facts dd .swatch { vertical-align: -1px; }
 .gr-import .dr-desc .hint { margin: 0 0 12px; }
 

@@ -1,4 +1,4 @@
-// Drives G2, G3, G5 to G15 and G19 (scenarios/track/) on a fixture page: the Menu view function from
+// Drives G2, G3, G5 to G15, G19 and G28 to G30 (scenarios/track/) on a fixture page: the Menu view function from
 // src/gym-routes-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the
 // emulators. The fixture is a made-up list (tests/fixtures/gym-routes-fixture.json). The signed-in run is in
 // gym-routes.check.mjs. Set GYM_SHOTS to a folder to write screenshots (375 px, light and dark).
@@ -33,17 +33,23 @@ const NOW = new Date("2026-12-20T12:00:00Z"); // the clock of the page and of th
 const listOf = (d, over = {}) => { const r = P.parseImport(JSON.stringify(d), gyms, [], NOW); if (!r.ok) throw new Error(r.reason); return { ...r.list, ...over }; };
 const GYM_A = listOf(fixture);
 // A second list, for another gym: the first four ropes of the fixture, under the gym B.
+const stored = (n, over = {}, id = null) => ({ id: `2026-12-15-app-${n}`, data: { kind: "route", rope: "top_rope", result: "flash", extra: { project: false, zlaggable_id: id }, ...over } });
+const LOGS = P.gymLogs([
+  stored(1, { result: "flash" }, 900001), stored(2, { result: "attempt" }, 900001), stored(3, { rope: "lead", result: "attempt" }, 900001),
+  stored(4, { result: "attempt" }, 900002), stored(5, { rope: "lead", result: "onsight" }, 900003), stored(6, { result: null }, 900004),
+  stored(7, { kind: "boulder", rope: null, result: "redpoint" }, 900008), stored(8, { kind: "boulder", rope: null, result: "attempt" }, 900009),
+]);
 const OTHER = { ...GYM_A, gym: "nl-gym-b-city-b", extracted_at: "2026-12-10T10:00:00Z", gym_routes: GYM_A.gym_routes.slice(0, 4).map((g, i) => ({ ...g, id: 800 + i, name: `Other ${i + 1}` })) };
 
 const browser = await launchOffline(chromium);
 // A page with the Menu view. `lists` is the stored lists; `now` the date of today; `fail` makes the write fail.
-const view = async (lists, now = "2026-12-20", opts = {}) => {
+const view = async (lists, now = "2026-12-20", opts = {}, logs = LOGS) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 740 }, ...opts });
   const p = await context.newPage();
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="app"></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   await p.addScriptTag({ path: bundle });
-  await p.evaluate(([l, g, d]) => {
+  await p.evaluate(([l, g, d, lg]) => {
     window.__saves = [];
     window.__fail = null; // null, or the fields of the error that the write throws (a code, for example)
     window.__delay = 0; // ms that a write takes
@@ -51,10 +57,10 @@ const view = async (lists, now = "2026-12-20", opts = {}) => {
     h.className = "view-title";
     h.textContent = "Menu";
     document.getElementById("app").replaceChildren(h, ...window.GymView.renderMenu({
-      lists: l, gyms: g, now: d, clock: () => new Date("2026-12-20T12:00:00Z"),
+      lists: l, gyms: g, now: d, logs: lg, clock: () => new Date("2026-12-20T12:00:00Z"),
       save: async (list) => { if (window.__delay) await new Promise((r) => setTimeout(r, window.__delay)); if (window.__fail) throw Object.assign(new Error("write failed"), window.__fail); window.__saves.push(list); },
     }));
-  }, [lists, gyms, now]);
+  }, [lists, gyms, now, logs]);
   return { p, context };
 };
 const rows = (p) => p.locator(".gr-rows > details").evaluateAll((ds) => ds.map((d) => d.querySelector(".gr-name").textContent));
@@ -276,10 +282,65 @@ await check("G7", "text from the list shows as text: no element comes from a nam
   await context.close();
 });
 
-await check("G14", "no climbing result: no \"Not sent\", no best result, no number of logs", async () => {
+await check("G12", "the columns Grade, Logs and Best under a header row; Logs counts the logs; Best shows a pill for each rope, a dash without a pill", async () => {
   const { p, context } = await view([GYM_A]);
-  const t = await text(p);
-  for (const w of ["Not sent", "Best", "Logs", "Onsight", "Flash", "Redpoint"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
+  eq(await p.locator(".gr-head").evaluate((h) => [...h.children].map((c) => c.textContent).filter(Boolean)), ["Grade", "Logs", "Best"], "header");
+  const cols = (name) => p.locator(".gr-rows > details", { hasText: name }).first().evaluate((d) => ({
+    grade: d.querySelector(".gr-grade").textContent, logs: d.querySelector(".gr-logs").textContent,
+    pills: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.textContent), labels: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.getAttribute("aria-label")),
+  }));
+  eq(await cols("Test Alpha"), { grade: "4c", logs: "3", pills: ["TR FL", "Lead Att."], labels: ["Best result top-rope flash", "Best result lead attempt"] }, "Alpha");
+  eq((await cols("Test Charlie")).pills, ["Lead OS"], "Charlie");
+  eq(await cols("Test Delta"), { grade: "5a", logs: "1", pills: [], labels: [] }, "log without result");
+  eq((await cols("Test Delta").then(() => p.locator(".gr-rows > details", { hasText: "Test Delta" }).first().locator(".gr-best").textContent())), "–", "dash");
+  eq((await cols("Test Bravo")).logs, "1", "Bravo");
+  eq((await cols("Test Golf")).logs, "0", "no logs");
+  await p.locator("details.gr-import").waitFor({ state: "attached" });
+  await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+  eq((await cols("Test Hotel")).pills, ["RP"], "boulder pill");
+  await context.close();
+});
+
+await check("G14", "the logs of a gym route are the logs with its 8a.nu id: a gym route without a log shows 0 and a dash", async () => {
+  const { p, context } = await view([GYM_A], "2026-12-20", {}, []);
+  eq(await p.locator(".gr-rows > details .gr-logs").allTextContents().then((a) => [...new Set(a)]), ["0"], "all zero");
+  eq(await p.locator(".gr-rows > details .gr-best").allTextContents().then((a) => [...new Set(a)]), ["–"], "all dash");
+  await context.close();
+});
+
+await check("G29", "the chip Not sent only hides the sent gym routes, works with the other filters, keeps the focus", async () => {
+  const { p, context } = await view([GYM_A]);
+  const chip = p.getByRole("button", { name: "Not sent only" });
+  eq(await chip.getAttribute("aria-pressed"), "false", "starts not pressed");
+  const before = await rows(p);
+  await chip.click();
+  eq(await p.evaluate(() => document.activeElement.textContent), "Not sent only", "focus");
+  const after = await rows(p);
+  for (const n of ["Test Alpha", "Test Charlie"]) if (after.includes(n)) throw new Error(`${n} stays`);
+  for (const n of ["Test Bravo", "Test Delta", "Test Golf"]) if (!after.includes(n)) throw new Error(`${n} is gone`);
+  await wallChip(p, "Wall 1").click();
+  eq(await rows(p), ["Test Bravo"], "with a wall");
+  await wallChip(p, "Wall 1").click();
+  await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+  eq(await chip.getAttribute("aria-pressed"), "true", "a switch of the kind keeps the chip");
+  const b = await rows(p);
+  if (b.includes("Test Hotel") || !b.includes("Test India")) throw new Error(b.join());
+  await chip.click();
+  eq((await rows(p)).includes("Test Hotel"), true, "released");
+  eq(before.length > after.length, true, "count");
+  for (const width of [375, 320]) {
+    await p.setViewportSize({ width, height: 740 });
+    eq(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `no overflow at ${width}`);
+  }
+  await context.close();
+});
+
+await check("G30", "logs that did not load: no columns, no chip, and the message", async () => {
+  const { p, context } = await view([GYM_A], "2026-12-20", {}, null);
+  eq(await p.locator(".gr-head, .gr-logs, .gr-best").count(), 0, "no columns");
+  eq(await p.getByRole("button", { name: "Not sent only" }).count(), 0, "no chip");
+  if (!(await text(p)).includes("The logs did not load. Try again later.")) throw new Error("no message");
+  eq((await rows(p)).length > 0, true, "the list shows");
   await context.close();
 });
 
@@ -564,6 +625,8 @@ if (SHOTS) {
     await shot("empty", []);
     await shot("import", [GYM_A], async (p) => { await p.locator("details.gr-import > summary").click(); await p.locator("#gr-text").fill(fixtureText.slice(0, 400)); await p.getByRole("button", { name: "Import", exact: true }).click(); await p.locator(".gr-alert", { hasText: "not" }).waitFor(); });
     await shot("list", [GYM_A, OTHER]);
+    await shot("best-rows", [GYM_A]);
+    await shot("best-chip", [GYM_A], async (p) => { await p.getByRole("button", { name: "Not sent only" }).click(); });
     await shot("open-row", [GYM_A], async (p) => { await p.locator(".gr-rows > details", { hasText: "Test Delta" }).first().locator("summary").click(); });
   }
 }

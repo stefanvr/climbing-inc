@@ -1,4 +1,4 @@
-// Gym route lists (scenarios/track/, G4 to G7, G10, G16 to G18). Pure functions, no DOM: the text of the
+// Gym route lists (scenarios/track/, G4 to G7, G10, G14, G16 to G18, G28, G29). Pure functions, no DOM: the text of the
 // bookmarklet comes in, a list for the climber's data goes out. The text is untrusted: every value is checked,
 // only the stored keys are copied, and nothing else (a setter, a flag) is kept.
 export type Kind = "rope" | "boulder";
@@ -156,12 +156,67 @@ export function colourName(hex: string): string {
   return best[0];
 }
 
-// G10, G13, G18: what the list of one gym shows. `ropes` and `boulders` count the shown gym routes. `walls` are the walls of the
+// G14: a log of the climber that names a gym route. `gymRouteId` is the 8a.nu id (extra.zlaggable_id). `rope` is null for a boulder
+// and for a route without a rope. `result` is null when the log has none.
+export type Rope = "top_rope" | "lead";
+export type Result = "onsight" | "flash" | "redpoint" | "attempt";
+export interface GymLog { gymRouteId: number; rope: Rope | null; result: Result | null }
+
+const RESULT_ORDER: Result[] = ["attempt", "redpoint", "flash", "onsight"]; // the lowest first: OS > FL > RP > Att.
+const RESULT_LABEL: Record<Result, string> = { onsight: "OS", flash: "FL", redpoint: "RP", attempt: "Att." };
+// PROVISIONAL (concept/04-track/menu.md): the rope order is top-rope first; the rope labels are TR and Lead.
+const ROPE_LABEL: Record<Rope, string> = { top_rope: "TR", lead: "Lead" };
+const ROPE_WORDS: Record<Rope, string> = { top_rope: "top-rope", lead: "lead" };
+
+// G14, G31: the logs of the stored routes of the climber (all dates) that carry a 8a.nu id. Only a whole number is an id; a stored
+// route that the app cannot read, or without an id, is left out. A value of another type counts as absent.
+export function gymLogs(items: { id: string; data: unknown }[]): GymLog[] {
+  const out: GymLog[] = [];
+  for (const { data } of items) {
+    if (!isObject(data) || !isObject(data.extra)) continue;
+    const id = data.extra.zlaggable_id;
+    if (!(typeof id === "number" && Number.isInteger(id) && id > 0)) continue;
+    const result = RESULT_ORDER.find((r) => r === data.result) ?? null;
+    const rope = data.kind === "boulder" ? null : data.rope === "top_rope" || data.rope === "lead" ? data.rope : null;
+    out.push({ gymRouteId: id, rope, result });
+  }
+  return out;
+}
+
+// G28: one pill of the column Best: the best result of one rope. `text` is the label, `words` the text alternative.
+export interface Pill { rope: Rope | null; result: Result; text: string; words: string }
+export interface RouteResult { logs: number; pills: Pill[] }
+
+// G14, G28: the number of logs of a gym route, and the best result of each rope that was climbed (top-rope, lead, then no rope). A
+// boulder has one pill with the result label alone. A log without a result counts as a log and gives no pill.
+export function routeResult(g: { id: number; kind: Kind }, logs: GymLog[]): RouteResult {
+  const own = logs.filter((l) => l.gymRouteId === g.id);
+  const best = new Map<Rope | null, Result>();
+  for (const l of own) {
+    if (l.result === null) continue;
+    const key = g.kind === "boulder" ? null : l.rope;
+    const old = best.get(key);
+    if (old === undefined || RESULT_ORDER.indexOf(l.result) > RESULT_ORDER.indexOf(old)) best.set(key, l.result);
+  }
+  const pills: Pill[] = [];
+  for (const rope of ["top_rope", "lead", null] as (Rope | null)[]) {
+    const result = best.get(rope);
+    if (result === undefined) continue;
+    pills.push({ rope, result, text: rope ? `${ROPE_LABEL[rope]} ${RESULT_LABEL[result]}` : RESULT_LABEL[result], words: rope ? `${ROPE_WORDS[rope]} ${result}` : result });
+  }
+  return { logs: own.length, pills };
+}
+
+// G29: a gym route is sent when any rope has the best result OS, FL or RP.
+export const isSent = (r: RouteResult): boolean => r.pills.some((p) => p.result !== "attempt");
+
+// G10, G13, G18, G29: what the list of one gym shows. `ropes` and `boulders` count the shown gym routes. `walls` are the walls of the
 // chosen kind in the order of their first appearance. `grades` are the known grades of the chosen kind, lowest first. `visible` are
 // the shown gym routes of the kind that match the wall (null: all walls) and stay at or below the max grade (null: any; a gym route
-// with an unknown grade does not pass a max grade).
+// with an unknown grade does not pass a max grade). With `notSent` and logs, the sent gym routes drop out; without logs (null) the
+// flag has no effect.
 export interface RouteListView { ropes: number; boulders: number; walls: string[]; grades: string[]; visible: GymRoute[] }
-export function routeListView(routes: GymRoute[], today: string, kind: Kind, wall: string | null, maxGrade: string | null): RouteListView {
+export function routeListView(routes: GymRoute[], today: string, kind: Kind, wall: string | null, maxGrade: string | null, logs: GymLog[] | null = null, notSent = false): RouteListView {
   const shown = shownRoutes(routes, today);
   const ofKind = shown.filter((g) => g.kind === kind);
   const ropes = shown.filter((g) => g.kind === "rope").length;
@@ -169,6 +224,7 @@ export function routeListView(routes: GymRoute[], today: string, kind: Kind, wal
   for (const g of ofKind) if (g.wall && !walls.includes(g.wall)) walls.push(g.wall);
   const grades = [...new Set(ofKind.map((g) => g.grade))].filter((g) => gradeKey(g) !== null).sort((a, b) => gradeKey(a)! - gradeKey(b)!);
   const limit = maxGrade !== null ? gradeKey(maxGrade) : null;
-  const visible = ofKind.filter((g) => (wall === null || g.wall === wall) && (limit === null || (gradeKey(g.grade) !== null && gradeKey(g.grade)! <= limit)));
+  const visible = ofKind.filter((g) => (wall === null || g.wall === wall) && (limit === null || (gradeKey(g.grade) !== null && gradeKey(g.grade)! <= limit))
+    && !(notSent && logs !== null && isSent(routeResult(g, logs))));
   return { ropes, boulders: shown.length - ropes, walls, grades, visible };
 }

@@ -1,6 +1,6 @@
-// The Menu view (scenarios/track/, G2 to G15). Pure DOM functions: the lists and the Catalog gyms come in as
+// The Menu view (scenarios/track/, G2 to G15, G28 to G30). Pure DOM functions: the lists and the Catalog gyms come in as
 // arguments, and the write goes out through `save`. Menu holds one fold so far: Gym routes.
-import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, parseImport, routeListView, shownRoutes, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
+import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, parseImport, routeListView, routeResult, shownRoutes, type GymLog, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
 import type { Gym } from "./gym";
 
 type El = HTMLElement;
@@ -30,23 +30,35 @@ function fact(label: string, value: (El | string)[]): El[] {
   return [el("dt", {}, [label]), el("dd", {}, value)];
 }
 
-// G12 and G13: a closed row for a quick scan, an open row with the details. Every text goes in as text.
-function row(g: GymRoute): El {
+// G12, G13, G28: a closed row for a quick scan, an open row with the details. Every text goes in as text. `logs` is null when the
+// logs did not load: the row then has the column Grade only.
+function row(g: GymRoute, logs: GymLog[] | null): El {
   const facts: El[] = [];
   if (g.set_at) facts.push(...fact("Set", [day(g.set_at)]));
   if (g.expires_at) facts.push(...fact("Ends", [day(g.expires_at)]));
   if (g.height !== null) facts.push(...fact("Height", [`${g.height} m`]));
   if (g.sector) facts.push(...fact("Sector", [g.sector]));
   if (g.colour2) facts.push(...fact("Second colour", [swatch(g.colour2, "Second colour"), " " + colourName(g.colour2)]));
+  const columns: El[] = [el("span", { class: "gr-grade num" }, [g.grade])];
+  if (logs) {
+    const r = routeResult(g, logs);
+    const pills = r.pills.map((p) => el("span", { class: `res ${p.result}`, "aria-label": `Best result ${p.words}` }, [p.text]));
+    columns.push(
+      el("span", { class: r.logs ? "gr-logs num" : "gr-logs num zero", "aria-label": plural(r.logs, "log", "logs") }, [String(r.logs)]),
+      el("span", { class: "gr-best" }, pills.length ? pills : [el("span", { class: "res none", "aria-label": "No result" }, ["–"])]),
+    );
+  }
   return el("details", { class: "dr" }, [
-    el("summary", {}, [
-      el("span", { class: "gr-l1" }, [
-        swatch(g.colour, "Colour"),
-        el("span", { class: "gr-card num" }, [g.card_label ?? ""]),
-        el("b", { class: "gr-name" }, [g.name]),
-        el("span", { class: "gr-grade num" }, [g.grade]),
+    el("summary", { class: logs ? "gr-cols" : "gr-cols gr-cols-grade" }, [
+      el("span", { class: "gr-main" }, [
+        el("span", { class: "gr-l1" }, [
+          swatch(g.colour, "Colour"),
+          el("span", { class: "gr-card num" }, [g.card_label ?? ""]),
+          el("b", { class: "gr-name" }, [g.name]),
+        ]),
+        el("span", { class: "dr-short" }, [g.wall ?? ""]),
       ]),
-      el("span", { class: "dr-short" }, [g.wall ?? ""]),
+      ...columns,
     ]),
     el("div", { class: "dr-desc" }, facts.length ? [el("dl", { class: "facts" }, facts)] : ["No more details."]),
   ]);
@@ -60,6 +72,7 @@ export interface MenuOptions {
   gyms: Gym[]; // the Catalog gym list
   now: string; // today, YYYY-MM-DD
   save: (list: GymRouteList) => Promise<void>; // writes one list (the first client write of the app)
+  logs: GymLog[] | null; // the logs of the climber (G31); null when they did not load (G30)
   clock?: () => Date; // the time of now, for the check of the import date; the real time when absent
 }
 
@@ -72,6 +85,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
   let kind: Kind = "rope";
   let wall: string | null = null;
   let maxGrade: string | null = null;
+  let notSent = false;
 
   const current = (): GymRouteList | undefined => lists.find((l) => l.gym === gym);
 
@@ -106,7 +120,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
     empty.hidden = !!l;
     pick.hidden = lists.length < 2;
     if (!l) { body.replaceChildren(); return; }
-    const { ropes, boulders, walls, grades, visible } = routeListView(l.gym_routes, o.now, kind, wall, maxGrade);
+    const { ropes, boulders, walls, grades, visible } = routeListView(l.gym_routes, o.now, kind, wall, maxGrade, o.logs, notSent);
 
     const chip = (label: string, on: boolean, click: () => void): El => {
       const b = el("button", { type: "button", class: "chip", "aria-pressed": String(on) }, [label]);
@@ -122,14 +136,21 @@ function gymRoutesBody(o: MenuOptions): El[] {
     const select = el("select", { id: "gr-grade" }, [el("option", { value: "" }, ["Any"]), ...grades.map((g) => el("option", { value: g }, [g]))]) as HTMLSelectElement;
     select.value = maxGrade ?? "";
     select.onchange = () => { maxGrade = select.value || null; renderBody(() => body.querySelector('#gr-grade')); };
+    // G29: the chip stands in the row of the maximum grade. PROVISIONAL: left of it.
+    const sentChip = chip("Not sent only", notSent, () => { notSent = !notSent; renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-sent .chip")][0] ?? null); });
+    const head = el("div", { class: "gr-cols gr-head", "aria-hidden": "true" }, [el("span", { class: "gr-main" }), el("span", { class: "gr-grade" }, ["Grade"]), el("span", { class: "gr-logs" }, ["Logs"]), el("span", { class: "gr-best" }, ["Best"])]);
     body.replaceChildren(
       el("p", { class: "meta gr-sum", tabindex: "-1" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]),
       kindRow,
       el("div", { class: "gr-filters" }, [
         ...(walls.length ? [el("div", { class: "field" }, [el("span", { class: "lab gr-wall-label" }, ["Wall"]), wallRow])] : []),
-        el("div", { class: "field" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
+        el("div", { class: "gr-grade-row" }, [
+          ...(o.logs ? [el("div", { class: "chips gr-sent", role: "group", "aria-label": "Sent" }, [sentChip])] : []),
+          el("div", { class: "field" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
+        ]),
       ]),
-      visible.length ? el("div", { class: "gr-rows" }, visible.map(row)) : el("p", { class: "empty gr-none" }, ["No gym routes match the filters."]),
+      ...(o.logs ? [] : [el("p", { class: "empty gr-logs-failed", role: "status" }, ["The logs did not load. Try again later."])]),
+      visible.length ? el("div", { class: "gr-rows" }, [...(o.logs ? [head] : []), ...visible.map((g) => row(g, o.logs))]) : el("p", { class: "empty gr-none" }, ["No gym routes match the filters."]),
     );
     focus?.()?.focus();
   }
@@ -193,13 +214,14 @@ function fold(title: string, body: El[]): El {
 // F3: main.ts renders the page again when another read ends. The nodes of Menu hold the pasted text, the filters, the
 // state of the import card and the result of an import, so a render with the same `lists` array gets the same nodes. A new
 // read gives a new array and so a new view. The nodes stay with the array until the array goes (a WeakMap).
-const built = new WeakMap<GymRouteList[], El[]>();
+const built = new WeakMap<GymRouteList[], { logs: GymLog[] | null; nodes: El[] }>();
 
-// G2: the view title (h1) is the caller's. One fold; no placeholder for the folds that come later.
+// G2: the view title (h1) is the caller's. One fold; no placeholder for the folds that come later. A new read of the logs (each
+// time Menu shows, G31) gives a new `logs` value and so a new view.
 export function renderMenu(o: MenuOptions): El[] {
-  let nodes = built.get(o.lists);
-  if (!nodes) { nodes = [fold("Gym routes", gymRoutesBody(o))]; built.set(o.lists, nodes); }
-  return nodes;
+  let b = built.get(o.lists);
+  if (!b || b.logs !== o.logs) { b = { logs: o.logs, nodes: [fold("Gym routes", gymRoutesBody(o))] }; built.set(o.lists, b); }
+  return b.nodes;
 }
 
 // G8: the read of the lists failed. The fold shows the message and no import control.
