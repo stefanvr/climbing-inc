@@ -71,7 +71,8 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
 
 - The form is a collapsible section. Its summary line holds the title "Climbing
   session"; the fields are inside. A press on the summary line opens and closes
-  the section. The Routes below stay outside it.
+  the section. The Routes below stay outside it. The summary line shows the fold
+  button on the right (`scenarios/style.md`, L13).
 - On the current date and on a later date the section starts open. Only an
   earlier date starts closed (a later date shows no form, S12). The state of a date stays while the view lives. `locked`
 - On the current date, a closed section shows a short summary after the title:

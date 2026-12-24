@@ -28,7 +28,8 @@ structure rules only.
   is a link to that URL.
 - **C5** Given a drill of a skill. When Training shows, then the drill shows
   its title and its short description. When the climber opens it, then it
-  shows the complete description on `--holiday` and the check on `--tint`.
+  shows the complete description on `--holiday` and the check on `--tint`. The
+  drill card shows the fold button on the right (`scenarios/style.md`, L13).
 
 ## Fitness catalog
 

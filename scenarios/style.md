@@ -50,7 +50,10 @@ renders yet.
 - **L13** Given a tag (`.tag`, `.mark`, a tag chip, a date in the test list, a
   tag in a side quest log), the fold button of a tick row, a health meter cell, a
   link button or a mini button. Then it is a pill (radius 999px). A link button has
-  the shadow of a button.
+  the shadow of a button. A fold card (a drill card of the Catalog, a gym route row and
+  the gym import panel of Menu, the Session card) shows the fold button of Today on
+  the right: a round outline of 44 px with a chevron, down when closed, up when open.
+  In the light look the open details of a gym route take the card surface.
 - **L14** Given a week block, a banner, a note, a tail, the dock or the stopwatch dialog.
   Then it keeps the line of the style guide: a 1px `--line` border on the week
   block and the dialog, a 1px `--muted` border on the banner, a 4px `--tr` left border on the note, a 1px border on the
