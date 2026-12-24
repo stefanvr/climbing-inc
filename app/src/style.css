@@ -60,7 +60,7 @@ nav.top .row.main a.in-group { background: var(--accent-fill); color: var(--on-a
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, tr[tabindex]:focus-visible, select:focus-visible, label:has(input:focus-visible) { outline: 3px solid var(--warn); outline-offset: 2px; }
 h1 { font: 600 clamp(28px, 6vw, 40px)/1.1 var(--display); margin: 0 0 6px; letter-spacing: -0.01em; }
 /* One look for each kind of heading (L17, L18, L19). A section heading (h2) stands on the page above its cards. */
-h2 { font: 600 16px/1.3 var(--display); margin: 0 0 12px; padding: 0; border: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+h2, header.intro h1.hero-title { font: 600 16px/1.3 var(--display); margin: 0 0 12px; padding: 0; border: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 /* The view title stays in the page for screen readers and for focus (A21); it takes no space (L3). */
 h1.view-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 h3 { font: 600 16px/1.3 var(--display); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }

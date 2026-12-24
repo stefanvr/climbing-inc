@@ -67,7 +67,7 @@ renders yet.
   stays inside its box. `locked`
 - **L17** Given a section heading: a heading that stands on the page above its
   cards (a direct heading of a view, Session > Routes, Training notes, the
-  Stats headings, Menu > Gym routes). Then it is 16px, weight 600, in the
+  Stats headings, Menu > Gym routes, and the Fitness hero title, which stays the visible h1 of its view). Then it is 16px, weight 600, in the
   display font, uppercase, in `--muted`, with no rule above or below it. One
   rule makes this look. `locked`
 - **L18** Given a card title: a heading that stands inside a card (a skill card,

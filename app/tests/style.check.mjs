@@ -93,7 +93,7 @@ for (const scheme of ["light", "dark"]) {
     }
     await open("#fitness");
     const f = await app.evaluate(() => { const hs = document.querySelectorAll("#app h1"); const e = hs[0]; const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { n: hs.length, cls: e.className, text: e.textContent, position: c.position, w: r.width, h: r.height }; });
-    must(f.n === 1 && f.cls === "hero-title" && f.text === "Climbing fitness catalogue" && f.position !== "absolute" && f.w > 100 && f.h > 20, `fitness h1: ${JSON.stringify(f)}`);
+    must(f.n === 1 && f.cls === "hero-title" && f.text === "Fitness catalog" && f.position !== "absolute" && f.w > 100 && f.h > 20, `fitness h1: ${JSON.stringify(f)}`);
     const fx1 = await cs(fx, "h1.view-title", ["position"]);
     must(fx1.position === "absolute", `fixture: ${JSON.stringify(fx1)}`);
   });
@@ -143,6 +143,13 @@ for (const scheme of ["light", "dark"]) {
       const l = await look(fx, sel);
       must(l && l.fs === "16px" && l.fw === "600" && l.tt === "uppercase" && l.color === muted && l.ff === display && l.bt === "0px" && l.bb === "0px", `${sel}: ${JSON.stringify(l)}`);
     }
+  });
+
+  await check("L17", "the Fitness hero title (h1.hero-title) has the section heading look", async () => {
+    await open("#fitness");
+    const l = await look(app, "h1.hero-title");
+    const muted = await token(app, "--muted", "color"), display = await token(app, "--display", "fontFamily");
+    must(l && l.fs === "16px" && l.fw === "600" && l.tt === "uppercase" && l.color === muted && l.ff === display && l.bt === "0px", JSON.stringify(l));
   });
 
   await check("L18", "a card title is 18px, weight 600, display font, normal case, --fg", async () => {

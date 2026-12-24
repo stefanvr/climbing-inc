@@ -257,7 +257,7 @@ await check("A24", "signed out, Catalog opens directly with its views and the ba
   for (const v of ["Training", "Fitness"]) {
     await page.goto(URL_ + "#" + v.toLowerCase());
     await page.reload();
-    await page.getByRole("heading", { name: v === "Fitness" ? "Climbing fitness catalogue" : v, level: 1 }).waitFor(T); // Fitness shows its hero title as the heading (C27)
+    await page.getByRole("heading", { name: v === "Fitness" ? "Fitness catalog" : v, level: 1 }).waitFor(T); // Fitness shows its hero title as the heading (C27)
     await page.locator("article").first().waitFor({ state: "attached", ...T }); // the catalog (catalog.md)
     await expectMenu(page);
     if (await signInBtn(page).count()) throw new Error("sign-in button on a public view");

@@ -75,7 +75,7 @@ structure rules only.
   are in no set, so the Warm-up cards keep the data order.
 
 - **C27** Given Fitness. When it shows, then the first part is the intro: the
-  title as the visible heading of the view (the hero title of the data), then the tagline and the
+  title as the visible heading of the view (the hero title of the data, with the look of a section heading, `style.md` L17), then the tagline and the
   how-to-use list, one item for
   each point of the data. It shows no tracking notes and no items to resolve
   (C33).
