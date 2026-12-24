@@ -65,12 +65,12 @@ export function routeSpans(r: RouteRow): El[] {
   return text;
 }
 
-// The score chips of a route (R26): "FFL 2", then "CL 3", in a span that sits right-aligned. Null for a route with no valid score.
-export function scoresOf(r: RouteRow): El | null {
+// The score chips of a route (R26): "FFL 2", then "CL 3" (CL first with clFirst: the Session line), in a span that sits right-aligned. Null for a route with no valid score.
+export function scoresOf(r: RouteRow, clFirst = false): El | null {
   const chips: El[] = [];
   if (r.ffl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `fall fear lead ${r.ffl}` }, [`FFL ${r.ffl}`]));
   if (r.cl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `confidence lead ${r.cl}` }, [`CL ${r.cl}`]));
-  return chips.length ? el("span", { class: "rscores" }, chips) : null;
+  return chips.length ? el("span", { class: "rscores" }, clFirst ? chips.reverse() : chips) : null;
 }
 // The note line of a route (I71, R25, N28): the text colour, two lines at most with an ellipsis, the full text as its title. Null without a note.
 export function noteLine(r: RouteRow): El | null {
@@ -87,7 +87,7 @@ function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
   body.addEventListener("click", select);
   const del = el("button", { type: "button", class: "ghost rdel" }, ["Delete"]);
   del.addEventListener("click", remove);
-  const col = scoresOf(r);
+  const col = scoresOf(r, true);
   if (col) li.append(body, col, del);
   else li.append(body, del);
   return li;

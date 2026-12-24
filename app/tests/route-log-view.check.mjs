@@ -172,7 +172,7 @@ await check("R27", "a drill comment with a Note: line shows that note in the mid
   for (const n of [3, 4]) eq(await li(n).locator(".rnote").count(), 0, `no note on ${n}`);
   await context.close();
 });
-await check("R26", "the scores FFL and CL show as two chips, right-aligned in the middle column, the note is a line of the text; a score without note shows the chips only; a bad value shows no chip; no score keeps the layout", async () => {
+await check("R26", "the scores CL and FFL show as two chips, CL above FFL, right-aligned in the middle column, the note is a line of the text; a score without note shows the chips only; a bad value shows no chip; no score keeps the layout", async () => {
   const { p, context } = await view({ routes: [
     route(NOW, 1, { comment: "Slippery start", tags: { lead_confidence: 3, fall_fear: 2 } }),
     route(NOW, 2, { tags: { lead_confidence: 4, fall_fear: 1 } }),
@@ -183,13 +183,13 @@ await check("R26", "the scores FFL and CL show as two chips, right-aligned in th
   await ready(p); await rready(p);
   const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
   const chips = (n) => li(n).locator(".rscores .mark");
-  eq(await chips(1).allInnerTexts(), ["FFL 2", "CL 3"], "chips of 1, FFL first");
+  eq(await chips(1).allInnerTexts(), ["CL 3", "FFL 2"], "chips of 1, CL first");
   eq([await li(1).getByRole("img", { name: "confidence lead 3" }).count(), await li(1).getByRole("img", { name: "fall fear lead 2" }).count()], [1, 1], "names");
   eq(await li(1).locator(".rnote").innerText(), "Slippery start", "the note is not in the middle column");
   const edge = async (n) => li(n).evaluate((e) => [e.querySelector(".rscores").getBoundingClientRect().right, e.querySelector(".rdel").getBoundingClientRect().left, e.querySelector(".rsel").getBoundingClientRect().right]);
   const [sr, dl, tr] = await edge(1);
   eq([sr <= dl + 0.5, sr >= tr - 0.5], [true, true], "the chips sit between the text and Delete, to the right");
-  eq(await chips(2).allInnerTexts(), ["FFL 1", "CL 4"], "chips only");
+  eq(await chips(2).allInnerTexts(), ["CL 4", "FFL 1"], "chips only");
   eq(await li(2).locator(".rnote").count(), 0, "no note text");
   for (const n of [3, 4, 5]) eq([await chips(n).count(), await li(n).locator(".rscores").count()], [0, 0], `no chip on ${n}`);
   const w = (n) => li(n).locator(".rsel").evaluate((e) => e.getBoundingClientRect().width);

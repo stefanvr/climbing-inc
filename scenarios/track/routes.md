@@ -155,7 +155,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   text as its title; the other lines show no note and keep their layout. At 375 px the page has no horizontal scroll.
   `locked`, `PROVISIONAL: the two-line limit; a comment typed in the form counts as a note.`
 - **R26** Given routes of the date with the tags `lead_confidence` 3 and `fall_fear` 2 and a note; with a score and no note; with
-  `lead_confidence` 6 or 2.5 (no chip); with no score. Then the first line shows the chips "FFL 2" and "CL 3", in that order, right-aligned in
+  `lead_confidence` 6 or 2.5 (no chip); with no score. Then the first line shows the chips "CL 3" and "FFL 2", in that order (CL on top), right-aligned in
   a middle column between the text and "Delete", and its note stays in its text; the second line shows the chips only; the third shows
   no chip for the bad value; the last has no column and keeps its layout. The chips have the accessible names "fall fear lead 2" and
   "confidence lead 3". At 375 px the page has no horizontal scroll and the text of the line keeps its width. `locked`,
