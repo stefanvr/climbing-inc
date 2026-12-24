@@ -40,7 +40,7 @@ Track date. The date bar sets it.
 
 ## Stopwatch
 
-The stopwatch times a hold. Today and Measure show it; no other view does. The scenarios are T54 to T57 and T60 in
+The stopwatch times a hold. Today and Measure show it; no other view does. The scenarios are T54 to T57, T60 and T61 in
 `scenarios/track/today.md`; Measure points to them (M24).
 
 - A dock, a bar fixed at the bottom of the page, holds the button "Stopwatch" and the line of the last copy. The stopwatch dock shows on
@@ -59,7 +59,7 @@ The stopwatch times a hold. Today and Measure show it; no other view does. The s
   shows no line.
 - A line that is still on show when the dock hides is gone when the dock shows again.
 - The screen stays on while the stopwatch runs, where the browser allows it. A browser without that feature runs the stopwatch
-  with no error.
+  with no error. The browser drops the lock when the tab hides: the stopwatch requests it again when the tab shows again while it runs.
 - The stopwatch writes nothing to the database and does not lock the date bar. The climber types the seconds into a field: Close
   fills no field, on Measure too (`decisions.md`).
 

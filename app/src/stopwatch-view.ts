@@ -24,19 +24,25 @@ async function copyToClipboard(text: string): Promise<boolean> {
   try { field.select(); return document.execCommand("copy"); } catch { return false; } finally { field.remove(); }
 }
 
-// The screen wake lock: held while the stopwatch runs. A browser without it, or a refusal, changes nothing.
+// The screen wake lock: held while the stopwatch runs. A browser without it, or a refusal, changes nothing. The browser drops the lock
+// when the tab hides, so a tab that shows again while the lock is wanted requests it again.
 function wakeLock(): { hold(): void; release(): void } {
   let sentinel: { release(): Promise<void> } | null = null;
   let wanted = false;
   const drop = (s: { release(): Promise<void> } | null): void => { try { s?.release().catch(() => {}); } catch { /* already released */ } };
+  const request = (): void => {
+    try {
+      const api = (navigator as unknown as { wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock;
+      api?.request("screen").then((s) => { if (wanted && !sentinel) sentinel = s; else drop(s); }, () => {});
+    } catch { /* no wake lock */ }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !wanted) return;
+    drop(sentinel); sentinel = null; // the browser released it at the hide
+    request();
+  });
   return {
-    hold() {
-      wanted = true;
-      try {
-        const api = (navigator as unknown as { wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock;
-        api?.request("screen").then((s) => { if (wanted && !sentinel) sentinel = s; else drop(s); }, () => {});
-      } catch { /* no wake lock */ }
-    },
+    hold() { wanted = true; request(); },
     release() { wanted = false; drop(sentinel); sentinel = null; },
   };
 }
