@@ -55,6 +55,7 @@ const chain = [
   ["seed-content", false],
   ["clean-live", false],
   ["compare-live", false],
+  ["migrate-tries", false],
   ["seed-dev", false],
   ["basecamp", true],
   ["planning-view", true],
