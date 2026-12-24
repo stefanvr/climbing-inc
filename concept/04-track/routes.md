@@ -27,7 +27,10 @@ never sits in the session record.
   route without such a number comes after them, in id order.
 - A line shows a dot for the result (and a filled dot for lead), the grade and the
   rope ("6a+ top-rope", "5c boulder", "6b lead"), a repeat sign for a repeat, and
-  a second line with the name, the wall and the hold colour, joined with " · ".
+  a second line with the name, the wall and the hold colour, joined with " · ". The hold colour shows as a colour dot only, at the place
+  of the colour word: the swatch of the hold colour chips (a pair such as "white/yellow" is a split dot). The colour name is the accessible name
+  ("Hold colour: green") and the title of the dot. Training and the import preview rows show the same line. `PROVISIONAL: a colour with no swatch keeps its
+  colour word; the " · " before the dot stays as before the word.`
   Tries do not show. The comment shows only as a note (below). A route without a result has the dot "no
   result". A line has two buttons: the text of the line, which loads the route into
   the form, and "Delete".

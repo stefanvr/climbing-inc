@@ -59,9 +59,17 @@ export function routeSpans(r: RouteRow): El[] {
   const dot = el("span", { class: `dot ${r.result ? DOT_CLASS[r.result] : "none"}${r.rope === "lead" && r.kind !== "boulder" ? " lead" : ""}`, role: "img", "aria-label": label });
   const l1 = [dot, el("span", { class: "rtitle" }, [[r.grade ?? "no grade", rope].filter(Boolean).join(" ")])];
   if (r.repeat) l1.push(el("span", { class: "rep", role: "img", "aria-label": "repeat" }, ["↻"]));
-  const second = [r.name.trim(), r.wall.trim(), r.colour?.trim() ?? ""].filter(Boolean).join(" · ");
+  // Line 2: name, wall and the hold colour as a colour dot (R28); a colour with no swatch keeps its word.
+  const colour = r.colour?.trim() ?? "";
+  const sw = colour ? swatch(colour) : null;
+  const words = [r.name.trim(), r.wall.trim(), sw ? "" : colour].filter(Boolean).join(" · ");
+  const kids: (El | string)[] = words ? [words] : [];
+  if (sw) {
+    const c = el("span", { class: "rcolour", role: "img", "aria-label": `Hold colour: ${colour}`, title: colour }, [sw]);
+    kids.push(...(words ? [" · "] : []), c);
+  }
   const text = [el("span", { class: "rl1" }, l1)];
-  if (second) text.push(el("span", { class: "rl2" }, [second]));
+  if (kids.length) text.push(el("span", { class: "rl2" }, kids));
   return text;
 }
 

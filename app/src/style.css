@@ -376,6 +376,8 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .routeli .rchips .ntag { margin: 0; font-size: 13px; padding: 1px 8px; }
 .ntag.drill { border-style: dashed; }
 .routeli .rl2 { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; }
+.routeli .rl2 .swatch { display: inline-block; vertical-align: -2px; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+.routeli .rl2 .swatch.split { background: linear-gradient(135deg, var(--sw1) 50%, var(--sw2) 50%); }
 .routeli .rrow { display: flex; align-items: flex-start; gap: 8px; } /* N28: line 2 with the score chips at its right end */
 .routeli .rrow > .rl2 { flex: 1 1 auto; min-width: 0; }
 .routeli .rscores { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 0; flex: 0 0 auto; }
