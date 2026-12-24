@@ -109,13 +109,6 @@ data changes only after an approved seed run. A retired id is never used again. 
   each route equal to the comment of its row in the sample file of its date, the seven hand-picked results, the gym route id and the result of
   each 22 Dec route, and five automatic notes with the historic text of 13 Dec. `locked`
 
-- **I77** Given a climber with routes whose result is "attempt", "go", another result and none, and a second climber with the same routes. When
-  `migrate-go.mjs <email>` runs without `--yes`, then it prints the number of routes, the number of results "attempt" and the id of each
-  such route, and writes nothing. With `--yes` it changes the result "attempt" to "go" in those routes only, keeps every other field and
-  record, and leaves the second climber as it is. A second run finds nothing to change and writes nothing. With one emulator host set, or
-  no account, it exits 1 and writes nothing. `locked` (user, 2026-12-24: the result "attempt" becomes "go" in the stored data), `PROVISIONAL: the script
-  changes the collection routes only; no other collection stores this result.`
-
 ## Day bookmarklets
 
 - **I52** Given the fixture ascents of 8a.nu. When `mapDay` of `tools/8a-day.js` runs for a date, then the day data holds the source
