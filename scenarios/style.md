@@ -31,7 +31,7 @@ renders yet.
   black shadow.
 - **L7** Given a fieldset with a legend. Then the legend is inside the card:
   below the card's top padding, above the first field, not on the card edge. It
-  is a small heading (16px, weight 600).
+  has the look of a card title (L18).
 - **L8** Given a table inside a card. Then its box is flat: no radius, no
   shadow and no fill. Its rows keep the hairline between them. Given a table
   directly on the page. Then its box has the card surface (L1).
@@ -65,3 +65,22 @@ renders yet.
   line. The wording of the headers does not change. Example: at 375 px, the
   column names of a table with long names stand on two lines and the table
   stays inside its box. `locked`
+- **L17** Given a section heading: a heading that stands on the page above its
+  cards (a direct heading of a view, Session > Routes, Training notes, the
+  Stats headings, Menu > Gym routes, and the Fitness hero title, which stays the visible h1 of its view). Then it is 16px, weight 600, in the
+  display font, uppercase, in `--muted`, with no rule above or below it. One
+  rule makes this look. `locked`
+- **L18** Given a card title: a heading that stands inside a card (a skill card,
+  a training note card, an exercise card, a side quest card, a week card, the
+  summary line of the Climbing session fold, the legends Add training note and
+  Import day data, and the Stopwatch dialog title). Then it is 18px, weight 600,
+  in the display font, normal case, in `--fg`. The side quest card keeps its
+  rule below its title. `PROVISIONAL: the Stopwatch dialog title takes the
+  card title look; the director chose this default.` Table header cells, the
+  names of list rows (a drill, a gym route, the import panel summary) and the
+  hidden view titles keep their own looks. `locked`
+- **L19** Given a sub-heading inside a card (What to look at, Common errors,
+  Drills). Then it is 14px, weight 600, normal case, in `--muted`. `locked`
+- **L20** Given a section heading and a card title in one view. Then both
+  kinds stay: Session shows Climbing session as a card title inside its fold
+  card, and Routes as a section heading above its cards. `locked`

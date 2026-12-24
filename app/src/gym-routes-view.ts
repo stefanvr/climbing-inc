@@ -1,5 +1,5 @@
 // The Menu view (scenarios/track/, G2 to G15, G28 to G30). Pure DOM functions: the lists and the Catalog gyms come in as
-// arguments, and the write goes out through `save`. Menu holds one fold so far: Gym routes.
+// arguments, and the write goes out through `save`. Menu holds one section so far: Gym routes.
 import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, parseImport, routeListView, routeResult, shownRoutes, type GymLog, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
 import type { Gym } from "./gym";
 
@@ -76,7 +76,7 @@ export interface MenuOptions {
   clock?: () => Date; // the time of now, for the check of the import date; the real time when absent
 }
 
-// The fold Gym routes: the choice of gym, the filters, the rows and the import control. Without a list the import
+// The section Gym routes: the choice of gym, the filters, the rows and the import control. Without a list the import
 // control stands on top and open; with a list it stands below the list, so that the filters and the first rows
 // come first on a phone.
 function gymRoutesBody(o: MenuOptions): El[] {
@@ -207,8 +207,8 @@ function gymRoutesBody(o: MenuOptions): El[] {
   return [empty, slotTop, statusEl, pick, body, slotBottom];
 }
 
-function fold(title: string, body: El[]): El {
-  return el("details", { class: "fold gr", open: "" }, [el("summary", {}, [el("h2", {}, [title])]), ...body]);
+function section(title: string, body: El[]): El[] {
+  return [el("h2", {}, [title]), el("div", { class: "gr" }, body)];
 }
 
 // F3: main.ts renders the page again when another read ends. The nodes of Menu hold the pasted text, the filters, the
@@ -216,15 +216,15 @@ function fold(title: string, body: El[]): El {
 // read gives a new array and so a new view. The nodes stay with the array until the array goes (a WeakMap).
 const built = new WeakMap<GymRouteList[], { logs: GymLog[] | null; nodes: El[] }>();
 
-// G2: the view title (h1) is the caller's. One fold; no placeholder for the folds that come later. A new read of the logs (each
+// G2: the view title (h1) is the caller's. One section, no fold; no placeholder for other sections. A new read of the logs (each
 // time Menu shows, G31) gives a new `logs` value and so a new view.
 export function renderMenu(o: MenuOptions): El[] {
   let b = built.get(o.lists);
-  if (!b || b.logs !== o.logs) { b = { logs: o.logs, nodes: [fold("Gym routes", gymRoutesBody(o))] }; built.set(o.lists, b); }
+  if (!b || b.logs !== o.logs) { b = { logs: o.logs, nodes: section("Gym routes", gymRoutesBody(o)) }; built.set(o.lists, b); }
   return b.nodes;
 }
 
-// G8: the read of the lists failed. The fold shows the message and no import control.
+// G8: the read of the lists failed. The section shows the message and no import control.
 export function renderMenuFailed(): El[] {
-  return [fold("Gym routes", [el("div", { class: "alert", role: "alert" }, [el("p", {}, ["The gym route lists did not load. Try again later."])])])];
+  return section("Gym routes", [el("div", { class: "alert", role: "alert" }, [el("p", {}, ["The gym route lists did not load. Try again later."])])]);
 }

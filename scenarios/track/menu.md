@@ -10,10 +10,12 @@
 ## Menu
 
 - **G2** Given Menu. When the view shows, then it has the heading "Menu" and one
-  fold, "Gym routes". The page shows no fold or placeholder for Warm-up or for
-  Skills and drills, and not "comes in a later version".
+  section, "Gym routes". The section heading has the look of a section heading
+  (`style.md`, L17), with no chevron and no open or closed state: its content
+  always shows. Menu has no fold. The page shows no placeholder for Warm-up or
+  for Skills and drills, and not "comes in a later version".
 - **G3** Given a signed-in climber without a stored list. When Menu shows, then
-  the fold says "No gym route list yet." and shows the import control, on top
+  the section says "No gym route list yet." and shows the import control, on top
   and open: a short help text ("Run the bookmarklet on 8a.nu, then paste its
   text here."), a text area and the button "Import". Given a stored list, then
   the import control stands below the list and starts closed.
@@ -60,7 +62,7 @@
 
 ## List
 
-- **G9** Given a stored list. When the fold shows, then it shows the gym name,
+- **G9** Given a stored list. When the section shows, then it shows the gym name,
   the date of the list and the number of shown ropes and boulders. The rows are
   in the order of the import, for the kind that is chosen (Ropes first, when it
   has a row).
@@ -114,7 +116,7 @@
   kind, the wall and the maximum grade, and a tap on the pressed chip shows
   the gym routes again. The chip keeps the keyboard focus. At 375 px and at
   320 px the filters do not overflow.
-- **G30** Given logs that do not load. Then the fold shows the list without the
+- **G30** Given logs that do not load. Then the section shows the list without the
   columns Logs and Best and without the chip, and the message "The logs did not
   load. Try again later."
 - **G31** Given the logs of the climber. Then the app reads them from

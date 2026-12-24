@@ -98,7 +98,7 @@ const shot = async (name, schemes = ["light", "dark"], target = "#app .routes") 
 
 await check("R1", "Routes shows below the session form: the heading, no routes, the form with the wall chips of the gym route list", async () => {
   await open(p);
-  eq(await p.locator("#app .routes h2").innerText(), "Routes", "heading");
+  eq(await p.locator("#app .routes h2").textContent(), "Routes", "heading");
   eq(await p.locator("#r-list").innerText(), "No routes on this date.", "empty");
   eq(await group("Wall").getByRole("button").allInnerTexts(), ["Wall 2", "Wall 10", "Wall B", "Wall C"], "walls of the list, in name order");
   eq(await p.locator("#app .s-form legend").innerText(), "Climbing session", "the session form too");

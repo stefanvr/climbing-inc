@@ -93,7 +93,7 @@ for (const scheme of ["light", "dark"]) {
     }
     await open("#fitness");
     const f = await app.evaluate(() => { const hs = document.querySelectorAll("#app h1"); const e = hs[0]; const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { n: hs.length, cls: e.className, text: e.textContent, position: c.position, w: r.width, h: r.height }; });
-    must(f.n === 1 && f.cls === "hero-title" && f.text === "Climbing fitness catalogue" && f.position !== "absolute" && f.w > 100 && f.h > 20, `fitness h1: ${JSON.stringify(f)}`);
+    must(f.n === 1 && f.cls === "hero-title" && f.text === "Fitness catalog" && f.position !== "absolute" && f.w > 100 && f.h > 20, `fitness h1: ${JSON.stringify(f)}`);
     const fx1 = await cs(fx, "h1.view-title", ["position"]);
     must(fx1.position === "absolute", `fixture: ${JSON.stringify(fx1)}`);
   });
@@ -126,13 +126,46 @@ for (const scheme of ["light", "dark"]) {
     }
   });
 
-  await check("L7", "a legend sits inside its card, above the first field, as a 16px heading", async () => {
+  await check("L7", "a legend sits inside its card, above the first field, as a card title (18px, weight 600)", async () => {
     const r = await fx.evaluate(() => {
       const f = document.querySelector("#form"), l = f.querySelector("legend"), first = f.querySelector(".fields");
       const fr = f.getBoundingClientRect(), lr = l.getBoundingClientRect(), nr = first.getBoundingClientRect(), c = getComputedStyle(l);
       return { fTop: fr.top, lTop: lr.top, lBottom: lr.bottom, lLeft: lr.left - fr.left, nTop: nr.top, fs: c.fontSize, fw: c.fontWeight };
     });
-    must(r.lTop - r.fTop >= 10 && r.lLeft >= 10 && r.lBottom <= r.nTop && r.fs === "16px" && r.fw === "600", JSON.stringify(r));
+    must(r.lTop - r.fTop >= 10 && r.lLeft >= 10 && r.lBottom <= r.nTop && r.fs === "18px" && r.fw === "600", JSON.stringify(r));
+  });
+
+  // L17, L18: one look for each kind of heading.
+  const look = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return { fs: c.fontSize, fw: c.fontWeight, tt: c.textTransform, color: c.color, ff: c.fontFamily, bt: c.borderTopWidth, bb: c.borderBottomWidth }; }, sel);
+  await check("L17", "a section heading is 16px, weight 600, display font, uppercase, muted, with no rule", async () => {
+    const muted = await token(fx, "--muted", "color"), display = await token(fx, "--display", "fontFamily");
+    for (const sel of [".wrap > h2", "#t-routes > h2", "#t-notes > h2", "#t-period > h2"]) {
+      const l = await look(fx, sel);
+      must(l && l.fs === "16px" && l.fw === "600" && l.tt === "uppercase" && l.color === muted && l.ff === display && l.bt === "0px" && l.bb === "0px", `${sel}: ${JSON.stringify(l)}`);
+    }
+  });
+
+  await check("L17", "the Fitness hero title (h1.hero-title) has the section heading look", async () => {
+    await open("#fitness");
+    const l = await look(app, "h1.hero-title");
+    const muted = await token(app, "--muted", "color"), display = await token(app, "--display", "fontFamily");
+    must(l && l.fs === "16px" && l.fw === "600" && l.tt === "uppercase" && l.color === muted && l.ff === display && l.bt === "0px", JSON.stringify(l));
+  });
+
+  await check("L18", "a card title is 18px, weight 600, display font, normal case, --fg", async () => {
+    const fg = await token(fx, "--fg", "color"), display = await token(fx, "--display", "fontFamily");
+    for (const sel of ["#t-skill > h2", "#t-ncard > h3", "#card-with-table > h3", "ul.lgrid h3", "#t-week > h3", "#t-fold > summary", "#form > legend", "dialog#sw h2"]) {
+      const l = await look(fx, sel);
+      must(l && l.fs === "18px" && l.fw === "600" && l.tt === "none" && l.color === fg && l.ff === display, `${sel}: ${JSON.stringify(l)}`);
+    }
+  });
+
+  await check("L19", "a sub-heading inside a card is 14px, weight 600, normal case, muted", async () => {
+    const muted = await token(fx, "--muted", "color");
+    for (const sel of ["#t-skill > h3", "#t-week h4"]) {
+      const l = await look(fx, sel);
+      must(l && l.fs === "14px" && l.fw === "600" && l.tt === "none" && l.color === muted, `${sel}: ${JSON.stringify(l)}`);
+    }
   });
 
   await check("L8", "a table in a card is flat with row hairlines; a table on the page has the card surface", async () => {
@@ -208,13 +241,12 @@ for (const scheme of ["light", "dark"]) {
       const g = await app.evaluate(() => {
         const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
         let first = [...document.getElementById("app").children].find((e) => !e.matches("h1.view-title"));
-        if (first.matches("details.fold")) first = first.querySelector("summary > h2") ?? first;
         return { tag: first.tagName.toLowerCase() + (first.className ? "." + first.className : ""), gap: first.getBoundingClientRect().top - bar.bottom };
       });
       seen.push(`${h} ${g.tag}`);
       must(Math.abs(g.gap - 12) < 0.5, `${h}: first element ${g.tag} is ${g.gap}px below the top bar`);
     }
-    must(seen.some((x) => x.endsWith(" h2")) && seen.some((x) => !x.endsWith(" h2")), `want a view that starts with a fold heading and one that does not: ${seen.join(", ")}`);
+    must(seen.some((x) => x.endsWith(" h2")) && seen.some((x) => !x.endsWith(" h2")), `want a view that starts with a section heading and one that does not: ${seen.join(", ")}`);
   });
 
   await check("L16", "a column name breaks over lines when space is short: no header cell holds its text on one line", async () => {

@@ -94,7 +94,7 @@ await check("AN14", "the view shows the six tiles, the chart with its legend and
   const { p, context } = await view();
   await state(p, "ready");
   eq(await tiles(p), TILES.map(([v, l]) => [v, l]), "tiles");
-  eq(await p.locator("#app h2").allInnerTexts(), ["Ascents by grade and style", "Table"], "headings");
+  eq(await p.locator("#app h2").allTextContents(), ["Ascents by grade and style", "Table"], "headings");
   eq(await heads(p), ["Grade", "Rope", "OS", "FL", "RP", "Att.", "Sends", "First"], "columns");
   eq(await table(p), ROWS, "rows");
   eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Attempt", "Hide repeats"], "legend above the chart, with the button");

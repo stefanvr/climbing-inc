@@ -120,7 +120,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
   fills neither, so both start empty. `locked`
 - **T21** Given today and an earlier date. Then both have ticks and fields. Given
   a date later than the current date. Then it shows the plan only: no tick and
-  no field, also for a date that holds a stored day record.
+  no log field, also for a date that holds a stored day record.
 - **T22** Given a value text. Then "12", "12.5" and "12,5" are numbers (12, 12.5
   and 12.5), "0" is a number and an empty text clears the value. A negative
   number, "abc", "1.2.3", "1e3", a number over the limit of its unit (3600
@@ -150,7 +150,7 @@ the Firestore emulator (on the signed-in page). A "day record" is
 - **T26** Given a date. Then the day record is read from the server each time the
   date shows. While it loads, the planned rows show at once, and the ticks and
   fields are disabled; the page does not jump when they enable. A failed read
-  shows "The log of this day did not load. Try again later." and no tick and no
+  shows "The log of this day did not load. Try again later." and no tick and no log
   field. A quick step over several dates never shows the log of another date,
   and a read or a save that ends late never lands in the wrong day: a step
   during a save keeps the save for its own date.

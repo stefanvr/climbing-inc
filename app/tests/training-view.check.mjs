@@ -134,7 +134,7 @@ const D2 = "2026-12-21";
 await check("N1", "the date bar, the heading, the empty line and the form with the legend, the group Text and the button Add", async () => {
   const { p, context } = await view();
   await ready(p);
-  eq(await p.locator("#app .notes h2").innerText(), "Training notes", "heading");
+  eq(await p.locator("#app .notes h2").textContent(), "Training notes", "heading");
   eq(await p.locator(".daynav .datetext").innerText(), "Tue 22 Dec 2026", "date bar");
   eq(await p.locator("#n-empty").innerText(), "No training notes on this date.", "empty line");
   eq(await form(p).locator("legend").innerText(), "Add training note", "legend");

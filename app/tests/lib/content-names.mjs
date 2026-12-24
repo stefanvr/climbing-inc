@@ -15,14 +15,14 @@ export const counts = (name, proper = false) => typeof name === "string" && (/[\
 
 const adder = (names) => (kind, v, proper = false) => { if (counts(v, proper) && !names.has(v.toLowerCase())) names.set(v.toLowerCase(), `${kind} "${v}"`); };
 
-// The names of the catalogs: ids and titles of the exercises, the side quest sets, the skills and the drills, the hero title.
+// The names of the catalogs: ids and titles of the exercises, the side quest sets, the skills and the drills.
 export function catalogNames(names = new Map()) {
   const fitness = json("data/catalog/fitness-catalog.json");
   const training = json("data/catalog/training-catalog.json");
   const add = adder(names);
   for (const e of fitness.exercises) { add("exercise id", e.id); add("exercise title", e.title); }
   for (const s of fitness.side_quest_sets) { add("side quest set id", s.id); add("side quest set title", s.title); }
-  add("hero title", fitness.hero?.title);
+  // The hero title "Fitness catalog" is the plain name of the view, so the specs may use it; it is no content name.
   for (const s of training.skills) { add("skill id", s.id); add("skill title", s.title); }
   for (const d of training.drills) { add("drill id", d.id); add("drill title", d.title); }
   return names;
