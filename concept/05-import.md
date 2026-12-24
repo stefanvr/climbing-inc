@@ -153,6 +153,8 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
 
 - The tab "Import" of the route logging card (`04-track/routes.md`, Import) shows one paste box for the day data of both sources. The source of the data tells them apart
   (`source`). The box holds a text area and the button "Read". A paste alone saves nothing. `locked`
+  The panel has the legend "Import day data" and the text area has the label "Day data of 8a.nu or TopLogger".
+  `PROVISIONAL: the wording of the legend and of the label`
 - The mapping rules are those of the seed import and live in one module that the seed script imports: the comment, drills and tags,
   the gym slug, the wall chip and the colour chips, with the mapping files of `data/import/mapping/`. The gym of a row is found
   by its `gym_id`: the TopLogger gym id, or the crag slug of 8a.nu (`8a.json`, `crag_slugs`). A row with a gym that the mapping lacks
@@ -161,6 +163,8 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   and a disabled tick. A reading error shows one line under Read and saves nothing: "This is not day data of 8a.nu or TopLogger.
   Copy it again with the bookmarklet." and "No routes for <date>.". `locked`,
   `PROVISIONAL: the wording of the first line`
+- The preview has the button "Cancel" beside the save button. Cancel clears the preview and the text, and saves nothing. It does
+  nothing while a save runs. `PROVISIONAL: the button, its wording and the clear`
 - When the date of the data is not the Session date, the box says "This data is of <date>." with "Go to <date>" and "Cancel". Go
   shows that date and the preview. Cancel clears the preview. `locked`
 - 8a.nu: the rows are in the order of the ascent id, oldest first. The rope and the result are those of the day data. A project
@@ -177,6 +181,8 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   `PROVISIONAL: the wording of the line`
 - A grade that is no grade of the app gives "<grade> is not a grade of the app. Not imported."; no grade gives "Unknown grade. Not
   imported.". The grade rule is that of the route record. `PROVISIONAL: the wording`
+- A row with a name or wall of more than 200 characters, or a comment of more than 1000, gives "A text is too long. Not
+  imported.". The limits are those of the route record. `PROVISIONAL: the wording`
 - A row of a warm-up or exercise comment (the app reads the prefix `Warmup:`, `Warm-up:` or `Ex:` of the comment) shows the tag
   "warm-up: <text>" or "exercise: <text>" on the preview row. The saved route
   line does not show it. `locked`
