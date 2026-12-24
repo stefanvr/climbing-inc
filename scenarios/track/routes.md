@@ -22,7 +22,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 - **R3** Given the form at the start. Then Kind has "route" pressed. Grade has the
   number chips 2 to 7 and the letter chips a, a+, b, b+, c and c+, none pressed,
   and no grade value. Rope has top-rope and lead, none pressed. Result has Onsight,
-  Flash, Redpoint and Attempt, none pressed. Repeat is not pressed and Tries shows
+  Flash, Redpoint and Go, none pressed. Repeat is not pressed and Tries shows
   1. A second press on a pressed Grade, Rope or Result chip clears it. Number 6 and
   letter a+ show the grade "6a+", number 4 alone "4", a letter alone nothing. When
   the climber presses "boulder", Rope does not show. Pressing "route" shows it
@@ -171,6 +171,10 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   Then line 2 shows the hex as text in place of the colour ("#FF0000"; "#FF0000/#FFFFFF"; the second alone "#FFFFFF"), with no dot; the route with a chip keeps the dot of R28.
   The form of such a route has no colour chip pressed. At 375 px the page has no horizontal scroll. `locked`,
   `PROVISIONAL: the hex as plain text, no dot.`
+
+- **R30** Given a stored route with the result "attempt" (the former name of "go"). Then the date shows it as "go": the dot, the result chip "Go" in the
+  change form, the Stats table and the gym route Best pill all read it as "go", with no console error. The rules accept the result "go" and,
+  until the live migration ran, "attempt". `PROVISIONAL: a stored result "attempt", the former name of "go", reads as "go" and the rules accept both until the live migration ran (I77).`
 
 ## Layout
 

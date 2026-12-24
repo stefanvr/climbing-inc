@@ -97,22 +97,22 @@
 - **G14** Given a gym route and the logs of the climber. Then a log belongs to
   the gym route only when its `extra.zlaggable_id` is the id of the gym route;
   a log with the same name, grade or wall but another id does not belong to
-  it. Logs shows the number of logs, attempts and logs without a result
+  it. Logs shows the number of logs, go logs and logs without a result
   included; a gym route without logs shows 0.
 - **G15** Given two stored lists. When Menu shows, then a choice "Gym" comes
   first and the list of the chosen gym shows. With one list there is no choice.
 
 - **G28** Given the logs of a rope gym route. Then Best shows one pill for
   each rope that was climbed, top-rope first. Each pill holds the best result
-  of its rope: OS beats FL, FL beats RP, RP beats Att. A pill reads the result
-  label alone, for example "FL" or "Att.". A lead pill is full; a top-rope
+  of its rope: OS beats FL, FL beats RP, RP beats Go. A pill reads the result
+  label alone, for example "FL" or "Go". A lead pill is full; a top-rope
   pill is open. A boulder has one open pill. A gym route without a pill shows
   a dash. A pill has a text alternative with the full words and the rope, for
   example "Best result top-rope flash". `PROVISIONAL: the rope order
   (concept/04-track/menu.md).`
 - **G29** Given the chip "Not sent only" in the filters. When it is pressed,
   then each gym route with the best result OS, FL or RP on any rope is hidden;
-  a gym route with attempts only, or without logs, stays. It works with the
+  a gym route with go results only, or without logs, stays. It works with the
   kind, the wall and the maximum grade, and a tap on the pressed chip shows
   the gym routes again. The chip keeps the keyboard focus. At 375 px and at
   320 px the filters do not overflow.
@@ -122,6 +122,8 @@
 - **G31** Given the logs of the climber. Then the app reads them from
   `climbers/{uid}/routes`, all dates, each time Menu shows, and writes
   nothing. The rules stay as they are.
+- **G32** Given a stored log with the result "attempt" (the former name of "go"). Then Best shows the pill "Go" for it, with the text alternative
+  "top-rope go" or "lead go". `PROVISIONAL: a stored result "attempt", the former name of "go", reads as "go" and the rules accept both until the live migration ran (I77).`
 
 ## Data and rules
 

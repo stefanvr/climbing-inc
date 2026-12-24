@@ -128,8 +128,8 @@ export function readDay(text: string): { day: Day } | { error: string } {
 
 // ---- The rows of the preview ----
 export const GRADE = /^[2-7]([abc]\+?)?$/;
-const RESULTS = ["onsight", "flash", "redpoint", "attempt"];
-export const RESULT_CHOICES: [string, string][] = [["onsight", "Onsight"], ["flash", "Flash"], ["redpoint", "Redpoint"], ["attempt", "Attempt"]];
+const RESULTS = ["onsight", "flash", "redpoint", "go"];
+export const RESULT_CHOICES: [string, string][] = [["onsight", "Onsight"], ["flash", "Flash"], ["redpoint", "Redpoint"], ["go", "Go"]];
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const upper = (v: unknown): string | null => (typeof v === "string" && v ? v.toUpperCase() : null);
 
@@ -189,7 +189,9 @@ export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): Im
     const drills = drillsOf(maps, comment);
     const tagged = tagOf(maps, comment);
     const old = byId.get(id);
-    let result: string | null = RESULTS.includes(String(r.result)) ? (r.result as string) : null;
+    // The day data of the bookmarklets (a source format) says "attempt" for a go; the record says "go".
+    const given = r.result === "attempt" ? "go" : r.result;
+    let result: string | null = RESULTS.includes(String(given)) ? (given as string) : null;
     const needsResult = result === null;
     if (needsResult && old?.result) result = old.result; // a re-import keeps the result that the climber picked
     let rope: string | null;

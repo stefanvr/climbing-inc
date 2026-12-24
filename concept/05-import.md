@@ -69,13 +69,13 @@ data/
 ## Result of a route
 
 - The result of a route comes from the pick of the climber in the classify file: `os` gives onsight,
-  `fl` gives flash, `rp` gives redpoint and `att` gives attempt. `locked`
+  `fl` gives flash, `rp` gives redpoint and `att` gives go. `locked`
 - The repeat rule applies only to a row without a pick: a top-rope ascent without a pick, of a route
   that the climber already sent earlier in the log, is a redpoint. A row with a pick keeps its pick,
   also after an earlier send. `locked`
 - A row without a pick, and without an earlier send of its route, keeps an empty result (null). `locked`
 - An ascent is a send when its pick is `os`, `fl` or `rp`, or, for a lead ascent, when its result is
-  onsight, flash or redpoint. An attempt is never a send (`tools/README.md` of v1, classify_8a.py).
+  onsight, flash or redpoint. A go is never a send (`tools/README.md` of v1, classify_8a.py).
   `given`
 
 ## Route record of an import
@@ -161,8 +161,8 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
 - When the date of the data is not the Session date, the box says "This data is of <date>." with "Go to <date>" and "Cancel". Go
   shows that date and the preview. Cancel clears the preview. `locked`
 - 8a.nu: the rows are in the order of the ascent id, oldest first. The rope and the result are those of the day data. A project
-  ascent is an attempt. A top-rope repeat is a redpoint. A row without a result (also a lead route, and a TopLogger row) shows the
-  four result buttons Onsight, Flash, Redpoint and Attempt. The `source_id` gives the id `<date>-8a<source_id>`. `locked`
+  ascent is a go. The day data of the bookmarklets and the raw files say `attempt` for it (a source format); the import writes `go`. A top-rope repeat is a redpoint. A row without a result (also a lead route, and a TopLogger row) shows the
+  four result buttons Onsight, Flash, Redpoint and Go. The `source_id` gives the id `<date>-8a<source_id>`. `locked`
 - TopLogger: one route per climb per date, with the tries. The rows are the routes, then the boulders. The row has the toggle
   "top-rope" and "lead", which starts at the `rope` of the row. The result comes from the day data; a row without a result shows the four result buttons, as an 8a.nu row. A boulder is
   a route record of kind boulder, without a rope, in `routes`; there is no collection of boulders. The wall is the raw wall name,

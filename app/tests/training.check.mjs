@@ -93,7 +93,7 @@ const shot = async (name) => {
 };
 
 await seedRoute(DAY, 1, { grade: "6a+", name: "Route A" });
-await seedRoute(DAY, 2, { grade: "5c", result: "attempt" });
+await seedRoute(DAY, 2, { grade: "5c", result: "go" });
 await check("N1", "Training shows the heading, the empty line and the form on the signed-in page", async () => {
   await open(p);
   eq(await p.locator("#app .notes h2").textContent(), "Training notes", "heading");

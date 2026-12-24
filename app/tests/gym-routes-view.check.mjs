@@ -35,9 +35,9 @@ const GYM_A = listOf(fixture);
 // A second list, for another gym: the first four ropes of the fixture, under the gym B.
 const stored = (n, over = {}, id = null) => ({ id: `2026-12-15-app-${n}`, data: { kind: "route", rope: "top_rope", result: "flash", extra: { project: false, zlaggable_id: id }, ...over } });
 const LOGS = P.gymLogs([
-  stored(1, { result: "flash" }, 900001), stored(2, { result: "attempt" }, 900001), stored(3, { rope: "lead", result: "attempt" }, 900001),
-  stored(4, { result: "attempt" }, 900002), stored(5, { rope: "lead", result: "onsight" }, 900003), stored(6, { result: null }, 900004),
-  stored(7, { kind: "boulder", rope: null, result: "redpoint" }, 900008), stored(8, { kind: "boulder", rope: null, result: "attempt" }, 900009),
+  stored(1, { result: "flash" }, 900001), stored(2, { result: "go" }, 900001), stored(3, { rope: "lead", result: "go" }, 900001),
+  stored(4, { result: "go" }, 900002), stored(5, { rope: "lead", result: "onsight" }, 900003), stored(6, { result: null }, 900004),
+  stored(7, { kind: "boulder", rope: null, result: "redpoint" }, 900008), stored(8, { kind: "boulder", rope: null, result: "go" }, 900009),
 ]);
 const OTHER = { ...GYM_A, gym: "nl-gym-b-city-b", extracted_at: "2026-12-10T10:00:00Z", gym_routes: GYM_A.gym_routes.slice(0, 4).map((g, i) => ({ ...g, id: 800 + i, name: `Other ${i + 1}` })) };
 
@@ -291,7 +291,7 @@ await check("G12", "the columns Grade, Logs and Best under a header row; Logs co
     pills: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.textContent), labels: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.getAttribute("aria-label")),
     fills: [...d.querySelectorAll(".gr-best .res:not(.none)")].map((x) => x.classList.contains("full") ? "full" : x.classList.contains("open") ? "open" : "?"),
   }));
-  eq(await cols("Test Alpha"), { grade: "4c", logs: "3", pills: ["FL", "Att."], labels: ["Best result top-rope flash", "Best result lead attempt"], fills: ["open", "full"] }, "Alpha");
+  eq(await cols("Test Alpha"), { grade: "4c", logs: "3", pills: ["FL", "Go"], labels: ["Best result top-rope flash", "Best result lead go"], fills: ["open", "full"] }, "Alpha");
   eq((await cols("Test Charlie")).pills, ["OS"], "Charlie");
   eq(await cols("Test Delta"), { grade: "5a", logs: "1", pills: [], labels: [], fills: [] }, "log without result");
   eq((await cols("Test Delta").then(() => p.locator(".gr-rows > details", { hasText: "Test Delta" }).first().locator(".gr-best").textContent())), "–", "dash");

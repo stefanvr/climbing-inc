@@ -59,8 +59,8 @@ await test("R10", "the read is a query on the date: it gives the routes of that 
 });
 await test("R12", "a change replaces the stored record with the applied change; a change of a deleted route rejects with route-gone and writes nothing", async () => {
   const s = store();
-  const r = await s.change(D, `${D}-app-1`, (old) => M.applyChanges(old, { result: "attempt", tries: 3 }, `${D}-app-1`, D));
-  eq([r.result, r.tries, r.gym_slug], ["attempt", 3, GYM.slug], "returned");
+  const r = await s.change(D, `${D}-app-1`, (old) => M.applyChanges(old, { result: "go", tries: 3 }, `${D}-app-1`, D));
+  eq([r.result, r.tries, r.gym_slug], ["go", 3, GYM.slug], "returned");
   eq((await getDoc(doc(db, `climbers/alice/routes/${D}-app-1`))).data().tries, 3, "stored");
   let err = null;
   await s.change(D, `${D}-app-2`, (old) => M.applyChanges(old, { tries: 2 }, `${D}-app-2`, D)).catch((e) => { err = e; });

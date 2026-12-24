@@ -266,15 +266,15 @@ if (process.env.GYM_ROUTES_REAL) {
 const stored = (id, over = {}, extra = {}) => ({ id: `2026-12-1${id % 10}-app-${id}`, data: { kind: "route", rope: "top_rope", result: "flash", extra: { project: false, zlaggable_id: null, ...extra }, ...over } });
 const RAW = [
   stored(1, { result: "flash" }, { zlaggable_id: 900001 }),
-  stored(2, { result: "attempt" }, { zlaggable_id: 900001 }),
-  stored(3, { rope: "lead", result: "attempt" }, { zlaggable_id: 900001 }),
-  stored(4, { result: "attempt", name: "Test Alpha", grade: "4c" }, { zlaggable_id: 900002 }),
+  stored(2, { result: "go" }, { zlaggable_id: 900001 }),
+  stored(3, { rope: "lead", result: "go" }, { zlaggable_id: 900001 }),
+  stored(4, { result: "go", name: "Test Alpha", grade: "4c" }, { zlaggable_id: 900002 }),
   stored(5, { rope: "lead", result: "redpoint" }, { zlaggable_id: 900003 }),
   stored(6, { rope: "lead", result: "onsight" }, { zlaggable_id: 900003 }),
   stored(7, { result: null }, { zlaggable_id: 900004 }),
   stored(8, { kind: "boulder", rope: null, result: "redpoint" }, { zlaggable_id: 900008 }),
   stored(9, { kind: "boulder", rope: null, result: "flash" }, { zlaggable_id: 900008 }),
-  stored(10, { kind: "boulder", rope: null, result: "attempt" }, { zlaggable_id: 900009 }),
+  stored(10, { kind: "boulder", rope: null, result: "go" }, { zlaggable_id: 900009 }),
   stored(11, { result: "onsight", name: "Test Bravo", grade: "6a" }, {}),
   stored(12, { result: "onsight" }, { zlaggable_id: "900002" }),
   { id: "x", data: "no route" },
@@ -288,18 +288,22 @@ test("G14", "a log belongs to a gym route only by its 8a.nu id; a log without th
 test("G28", "best result of each rope: OS > FL > RP > Att.; top-rope first; pill texts (the result label alone)", () => {
   const logs = P.gymLogs(RAW);
   const pills = (id, kind = "rope") => P.routeResult({ id, kind }, logs).pills.map((p) => p.text);
-  eq(pills(900001), ["FL", "Att."], "two ropes");
-  eq(pills(900002), ["Att."], "attempt only");
+  eq(pills(900001), ["FL", "Go"], "two ropes");
+  eq(pills(900002), ["Go"], "attempt only");
   eq(pills(900003), ["OS"], "onsight beats redpoint");
   eq(pills(900004), [], "a log without a result gives no pill");
   eq(pills(900005), [], "no logs");
   eq(pills(900008, "boulder"), ["FL"], "a boulder has one pill with the result alone");
-  eq(P.routeResult({ id: 900001, kind: "rope" }, logs).pills.map((p) => p.words), ["top-rope flash", "lead attempt"], "words");
-  const order = ["attempt", "redpoint", "flash", "onsight"];
+  eq(P.routeResult({ id: 900001, kind: "rope" }, logs).pills.map((p) => p.words), ["top-rope flash", "lead go"], "words");
+  const order = ["go", "redpoint", "flash", "onsight"];
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
     const l = [{ gymRouteId: 1, rope: "lead", result: order[i] }, { gymRouteId: 1, rope: "lead", result: order[j] }];
     eq(P.routeResult({ id: 1, kind: "rope" }, l).pills[0].result, order[Math.max(i, j)], `best of ${order[i]} and ${order[j]}`);
   }
+});
+test("G32", "a stored result \"attempt\" counts as \"go\" in the best result (until the live migration ran)", () => {
+  const raw = [stored(1, { result: "attempt" }, { zlaggable_id: 900001 }), stored(2, { rope: "lead", result: "attempt" }, { zlaggable_id: 900001 })];
+  eq(P.routeResult({ id: 900001, kind: "rope" }, P.gymLogs(raw)).pills.map((p) => [p.text, p.words]), [["Go", "top-rope go"], ["Go", "lead go"]], "pills");
 });
 test("G29", "Not sent only hides each gym route with OS, FL or RP on any rope; attempts only and no logs stay; it works with the other filters", () => {
   const logs = P.gymLogs(RAW);

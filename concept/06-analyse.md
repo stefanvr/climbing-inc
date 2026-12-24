@@ -12,7 +12,7 @@ reads the whole collection of routes and the plan record, and never writes. The 
 
 - A route counts when it is a route, not a boulder, and has a grade and a rope. A boulder, a route without a rope and a route
   without a grade are left out of every number, tile, chart and table.
-- A send is a route with the result onsight, flash or redpoint. An attempt is not a send. A route logged without a result is not a
+- A send is a route with the result onsight, flash or redpoint. A go is not a send. A route logged without a result is not a
   send either. Such a route counts in no number, bar or row. One exception: Start reads it, because Start is the first logged route.
 - A first send is a send that is not a repeat. A repeat is a route that the climber marked as a repeat.
 - A lead send is a send on the rope lead. The lead share is the lead sends as a share of all sends.
@@ -31,7 +31,7 @@ column. A tile has a value and a label. All tiles count the routes of the period
 
 | label | value |
 |---|---|
-| Start | the month and year of the first counted route of the period, an attempt, a repeat and a route without a result included ("Feb 2026") |
+| Start | the month and year of the first counted route of the period, a go, a repeat and a route without a result included ("Feb 2026") |
 | Highest: top-rope | the hardest grade of a top-rope send, or "–" |
 | Highest: lead | the hardest grade of a lead send, or "–" |
 | Ascents logged | the number of sends |
@@ -44,15 +44,15 @@ When y is 0, the two percent values show "–".
 
 - The chart "Ascents by grade and style" is a pyramid (`design/style-guide.html`, Grade pyramid chart): one row for each grade
   with a counted route, the hardest on top. Lead bars run left from the middle and top-rope bars run right. Each bar is stacked from
-  the middle outward: onsight (OS), flash (FL), redpoint (RP), attempts. A bar has no empty segment. The number after a bar counts
+  the middle outward: onsight (OS), flash (FL), redpoint (RP), go. A bar has no empty segment. The number after a bar counts
   the sends of that bar. The legend stands above the chart.
 - The button "Hide repeats" takes the repeats out of the chart and the table, and reads "Show repeats" while they are hidden. The
   tiles keep all routes. The choice lasts until the climber leaves the view. When only repeats are logged and they are hidden, the
   chart says "Only repeats are logged so far." and the table has no rows.
-- The table has the columns Grade, Rope, OS, FL, RP, Att., Sends and First, and one row for each grade and rope with at least one
+- The table has the columns Grade, Rope, OS, FL, RP, Go, Sends and First, and one row for each grade and rope with at least one
   logged route that has a result. Rope shows "TR" or "Lead". The rows go from the easiest grade to the hardest, and top-rope comes before lead within
   a grade. The pyramid keeps the hardest grade on top. Sends is the number of sends of the row, and First the number of first sends.
-  A row counts an attempt in Att. only. A route without a result has no row.
+  A row counts a go in Go only. A route without a result has no row.
 
 ### Fit to the phone
 

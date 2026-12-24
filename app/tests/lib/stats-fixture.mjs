@@ -11,8 +11,8 @@ export const ROUTES = [
   r("2026-03-02-app-1", "5a", "top_rope", "onsight"),
   r("2026-03-02-app-2", "5a", "top_rope", "redpoint", true),
   r("2026-03-09-app-1", "5b", "lead", "flash"),
-  r("2026-03-09-app-2", "5b", "lead", "attempt"),
-  r("2026-03-09-app-3", "6a+", "top_rope", "attempt"),
+  r("2026-03-09-app-2", "5b", "lead", "go"),
+  r("2026-03-09-app-3", "6a+", "top_rope", "go"),
   r("2026-02-15-app-1", "4", "top_rope", null), // no result: not a send, in no number but Start
   r("2026-04-01-app-2", "6a", "lead", "redpoint"),
   r("2026-02-01-app-1", "7a", null, "redpoint", false, { kind: "boulder" }), // a boulder: no rope, never counted (earlier than every route, so Start shows that it is left out)
@@ -24,7 +24,7 @@ export const TILES = [
   ["Feb 2026", "Start"], ["5a", "Highest: top-rope"], ["6a", "Highest: lead"],
   ["4", "Ascents logged"], ["75%", "First sends (3 of 4)"], ["50%", "Lead share (2 of 4)"],
 ];
-// Rows of the table, easiest grade first, top-rope before lead: grade, rope, OS, FL, RP, Att., Sends, First. The route without a result has no row.
+// Rows of the table, easiest grade first, top-rope before lead: grade, rope, OS, FL, RP, Go, Sends, First. The route without a result has no row.
 export const ROWS = [
   ["5a", "TR", 1, 0, 1, 0, 2, 1],
   ["5b", "Lead", 0, 1, 0, 1, 1, 1],

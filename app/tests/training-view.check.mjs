@@ -547,7 +547,7 @@ for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
       note(NOW, 1, { text: "A long text for a note that wraps over several lines in the card ".repeat(4), tags: ["TEST-001", "TEST-104", "TEST-002", "ZZZ-LONG-TAG-9"], routes: [`${NOW}-app-1`, `${NOW}-app-2`], chips: ["warmup", "ex"] }),
       note(NOW, 2, { text: "Short" }), note(NOW, 3, { tags: ["TEST-003"], routes: [`${NOW}-app-3`] }),
     ];
-    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Wall F", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "attempt", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
+    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Wall F", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "go", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
     const { p, context } = await view({ width, notes, routes, opts: { colorScheme: scheme } });
     await ready(p);
     await cardOf(p, `${NOW}-app-1`).locator(".nedit").click();
@@ -668,7 +668,7 @@ const lineCard = async (opts = {}) => {
   const rs = [
     route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", name: "Route 2001", wall: "Wall G", colour: "red", comment: "Warmup: drill a CL:3", drills: ["TEST-101"] }),
     route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", grade: "6b", rope: "lead", result: "redpoint", name: "Edges", wall: "Wall F", comment: "Ex: drill a, drill d\nCL:4 FFL:2", drills: ["TEST-101", "TEST-104"] }),
-    route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu", grade: "6c", result: "attempt", name: "Third", wall: "Wall F", comment: "slippery start" }),
+    route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu", grade: "6c", result: "go", name: "Third", wall: "Wall F", comment: "slippery start" }),
     route(NOW, 4, { id: `${NOW}-8a4`, source: "8a.nu", grade: "5c", rope: "lead", result: "onsight", wall: "Wall F" }),
   ];
   const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", text: "Good session.", tags: ["TEST-001", "TEST-003", "TEST-101", "TEST-104"], routes: rs.map((r) => r.id), chips: ["warmup", "ex"] });

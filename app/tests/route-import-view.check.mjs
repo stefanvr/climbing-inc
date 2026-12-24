@@ -255,7 +255,7 @@ await check("I66", "a row has a tick Import (on), a row without result has four 
   eq(await ticks.evaluateAll((l) => l.map((x) => [x.checked, x.disabled])), [[true, false], [true, false], [true, false], [true, false], [false, true], [false, true], [true, false]], "on, off and disabled for a row that cannot import");
   eq(await p.locator("#ri-list .rimsg.err").allInnerTexts(), ["8c is not a grade of the app. Not imported.", "Gym Gym Z is not known."], "the problem lines");
   eq(await rows(p).nth(0).locator(".rimsg.hint").innerText(), "warm-up: silent feet", "the tag on the row");
-  eq(await rows(p).nth(0).getByRole("group", { name: "Result" }).getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Attempt"], "result buttons");
+  eq(await rows(p).nth(0).getByRole("group", { name: "Result" }).getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Go"], "result buttons");
   eq(await rows(p).nth(1).getByRole("group", { name: "Result" }).count(), 0, "a route with a result has no buttons");
   eq([await p.locator("#ri-save").innerText(), await p.locator("#ri-save").getAttribute("aria-disabled"), await p.locator("#ri-pick").innerText()], ["Save 5 routes", "true", "Pick a result for each route (2 left)."], "the save waits");
   await p.locator("#ri-save").click({ force: true });
@@ -288,7 +288,7 @@ await check("I66", "a row has a tick Import (on), a row without result has four 
   eq(await rows(p).nth(0).getByRole("group", { name: "Rope" }).locator('[aria-pressed="true"]').allInnerTexts(), ["lead"], "the rope starts at the lead mark");
   eq(await rows(p).nth(0).getByRole("group", { name: "Result" }).count(), 0, "no result buttons");
   await rows(p).nth(0).getByRole("group", { name: "Rope" }).getByRole("button", { name: "top-rope", exact: true }).click();
-  eq(await rows(p).nth(3).getByRole("group", { name: "Result" }).getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Attempt"], "a TopLogger row without result has the four buttons");
+  eq(await rows(p).nth(3).getByRole("group", { name: "Result" }).getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Go"], "a TopLogger row without result has the four buttons");
   eq([await p.locator("#ri-save").innerText(), await p.locator("#ri-save").getAttribute("aria-disabled")], ["Save 4 routes", "true"], "the save waits for that result");
   await rows(p).nth(3).getByRole("button", { name: "Redpoint", exact: true }).click();
   await p.locator("#ri-save").click();
@@ -367,7 +367,7 @@ await check("I66", "a failed write says how many routes were saved and keeps the
   await openImport(p);
   await paste(p, D8);
   await rows(p).nth(0).getByRole("button", { name: "Flash", exact: true }).click();
-  await rows(p).nth(6).getByRole("button", { name: "Attempt", exact: true }).click();
+  await rows(p).nth(6).getByRole("button", { name: "Go", exact: true }).click();
   await p.evaluate(() => { window.__rfail.put = "unavailable"; });
   await p.locator("#ri-save").click();
   await p.waitForFunction(() => document.querySelector("#ri-done")?.textContent?.startsWith("Saved 0 of 5"), null, T);

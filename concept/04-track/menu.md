@@ -119,24 +119,24 @@ alone is not a gym route: it means a logged climb.
   gym route when its 8a.nu id (`extra.zlaggable_id`) is the id of the gym
   route. Nothing else matches: not the name, the grade or the wall. The app
   reads the logs of the climber, all dates, each time Menu shows. `locked`
-- The column Logs is the number of logs of the gym route. An attempt counts as
+- The column Logs is the number of logs of the gym route. A go counts as
   a log. A log without a result counts too. A gym route without logs shows 0.
   `PROVISIONAL: the count includes every log, as in the first version.`
 - The column Best shows a pill for each rope that was climbed. A pill holds
   the best result of that rope: onsight (OS) > flash (FL) > redpoint (RP) >
-  attempt (Att.). A pill reads the result label alone; it never reads the
+  go (Go). A pill reads the result label alone; it never reads the
   rope. The fill of the pill shows the rope, as the dot of the routes logged
   does: a full pill means lead, an open pill means top-rope or no rope. The
   pills stand one over the other. A boulder has no rope: it has one open pill.
   A log without a result gives no pill. A gym route without a pill shows a
   dash. `PROVISIONAL: the rope order is top-rope first, then lead. The result
-  labels are "OS", "FL", "RP" and "Att.". A log of a rope gym route without a
+  labels are "OS", "FL", "RP" and "Go". A log of a rope gym route without a
   rope gives an open pill, after the rope pills.` A pill has a text
   alternative with the full words and the rope, for example "Best result
   top-rope flash". The line colour of the pill is the result colour of the
   style guide. Colour never carries the result alone: the label carries it.
 - The filter "Not sent only" is a chip. Pressed, it hides each gym route that
-  has the best result OS, FL or RP on any rope. A gym route with attempts only,
+  has the best result OS, FL or RP on any rope. A gym route with go results only,
   or without logs, stays. It works with the kind, the wall and the maximum
   grade. It starts not pressed; a tap on the pressed chip releases it. A switch
   of the kind keeps it. `PROVISIONAL: the chip stands in the row of the maximum

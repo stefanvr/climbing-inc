@@ -45,7 +45,7 @@ await test("I54", "Read accepts day data of both sources and refuses the rest wi
 await test("I55", "8a.nu rows (day data in the order of the bookmarklet, newest ascent id first): oldest ascent id first, the rope and the result of the day data, a project is an attempt, a route without result needs one", () => {
   const rows = rows8();
   eq(rows.map((r) => r.id), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004", "2026-12-22-8a2005", "2026-12-22-8a2006", "2026-12-22-8a2007"], "order and ids");
-  eq(rows.map((r) => [r.record.rope, r.result, r.needsResult]), [["top_rope", null, true], ["top_rope", "redpoint", false], ["lead", "onsight", false], ["lead", "attempt", false], ["top_rope", "redpoint", false], ["top_rope", null, true], ["lead", null, true]], "rope and result");
+  eq(rows.map((r) => [r.record.rope, r.result, r.needsResult]), [["top_rope", null, true], ["top_rope", "redpoint", false], ["lead", "onsight", false], ["lead", "go", false], ["top_rope", "redpoint", false], ["top_rope", null, true], ["lead", null, true]], "rope and result");
   eq(byId(rows, "2026-12-22-8a2002").record.repeat, true, "repeat");
   eq(byId(rows, "2026-12-22-8a2002").record.tries, 3, "tries");
   eq(byId(rows, "2026-12-22-8a2003").record.name, null, "the name of the row");
@@ -58,7 +58,7 @@ await test("I56", "TopLogger rows: the rope starts at the lead mark, the result 
   eq(rows.map((r) => r.id), ["2026-12-22-tla", "2026-12-22-tlb", "2026-12-22-tlc", "2026-12-22-tld", "2026-12-22-tle", "2026-12-22-tlz"], "ids: routes then boulders");
   const a = rows[0], b = rows[1], z = rows[5];
   eq([a.rope, a.ropeChoice, a.result, a.needsResult], ["lead", true, "flash", false], "lead mark");
-  eq([b.rope, b.result, b.record.tries], ["top_rope", "attempt", 4], "top-rope, attempt, tries");
+  eq([b.rope, b.result, b.record.tries], ["top_rope", "go", 4], "top-rope, attempt, tries");
   eq([z.kind, z.record.kind, z.record.rope, z.ropeChoice, z.result], ["boulder", "boulder", null, false, "redpoint"], "boulder");
   eq(a.record.wall, "Wall T", "the raw wall");
   eq(a.record.wall_chip, null, "no wall chip");
@@ -99,7 +99,7 @@ await test("I58", "the wall, the colour chips, the drills, the tags and the tag 
 
 await test("I59", "every record has the 23 keys, an id of the date and the source, and a re-import keeps the result and the rope that the climber picked", () => {
   for (const r of [...rows8(), ...rowsTl()]) { eq(Object.keys(r.record), KEYS, `keys ${r.id}`); eq(r.id.startsWith(r.record.date + "-"), true, "id starts with the date"); }
-  const again = rows8([{ id: "2026-12-22-8a2001", rope: "top_rope", result: "flash" }, { id: "2026-12-22-8a2002", rope: "top_rope", result: "attempt" }]);
+  const again = rows8([{ id: "2026-12-22-8a2001", rope: "top_rope", result: "flash" }, { id: "2026-12-22-8a2002", rope: "top_rope", result: "go" }]);
   eq([byId(again, "2026-12-22-8a2001").result, byId(again, "2026-12-22-8a2001").saved], ["flash", true], "the picked result stays");
   eq(byId(again, "2026-12-22-8a2002").result, "redpoint", "a result of the day data wins");
   eq(byId(again, "2026-12-22-8a2003").saved, false, "not saved");
@@ -132,7 +132,7 @@ await test("I61", "the save counts the ticked rows, waits for a result on a tick
   eq(R.missingResults(rows, picks), 0, "none left");
   eq(R.saveLabel(1), "Save 1 route", "one"); eq(R.saveLabel(4), "Save 4 routes", "four");
   eq(R.recordOf(rows[0], picks[0]).result, "flash", "the picked result");
-  eq(R.recordOf(rows[1], { tick: true, rope: "lead", result: "attempt" }).result, "redpoint", "a result of the day data stays");
+  eq(R.recordOf(rows[1], { tick: true, rope: "lead", result: "go" }).result, "redpoint", "a result of the day data stays");
   const tl = rowsTl();
   eq(R.recordOf(tl[0], { tick: true, rope: "top_rope", result: null }).rope, "top_rope", "the picked rope");
   eq(R.recordOf(tl[5], { tick: true, rope: "lead", result: null }).rope, null, "a boulder has no rope");

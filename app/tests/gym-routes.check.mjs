@@ -135,16 +135,16 @@ await check("G31", "Menu reads the logs of all dates each time it shows, matches
   const col = adminDb.collection(`climbers/${me.uid}/routes`);
   const log = (date, n, id, result, rope = "top_rope") => col.doc(`${date}-app-${n}`).set({ id: `${date}-app-${n}`, date, kind: "route", rope, result, extra: { project: false, zlaggable_id: id } });
   await log("2026-12-01", 1, 900001, "flash");
-  await log("2026-12-10", 1, 900001, "attempt", "lead");
-  await log("2026-12-11", 1, 900002, "attempt");
+  await log("2026-12-10", 1, 900001, "go", "lead");
+  await log("2026-12-11", 1, 900002, "go");
   await log("2026-12-12", 1, null, "onsight"); // no id: belongs to no gym route
   const snapshot = async () => JSON.stringify((await col.get()).docs.map((d) => [d.id, d.updateTime.toMillis()]).sort());
   const before = await snapshot();
   const cols = async (name) => p.locator(".gr-rows > details", { hasText: name }).first().evaluate((d) => [d.querySelector(".gr-logs").textContent, [...d.querySelectorAll(".gr-best .res")].map((x) => x.textContent)]);
   await show(p, "#menu");
   await p.locator(".gr-rows > details").first().waitFor(T);
-  eq(await cols("Test Alpha"), ["2", ["FL", "Att."]], "logs of two dates");
-  eq(await cols("Test Bravo"), ["1", ["Att."]], "second gym route");
+  eq(await cols("Test Alpha"), ["2", ["FL", "Go"]], "logs of two dates");
+  eq(await cols("Test Bravo"), ["1", ["Go"]], "second gym route");
   eq((await cols("Test Charlie"))[0], "0", "no log");
   await log("2026-12-13", 1, 900003, "onsight"); // a log that is added while Menu is not shown
   await p.evaluate(() => { location.hash = "#today"; });

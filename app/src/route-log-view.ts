@@ -38,7 +38,7 @@ export interface RoutesPart {
   setGym(gym: string | null | undefined): void;
 }
 
-const DOT_CLASS: Record<string, string> = { attempt: "attempt", redpoint: "RP", flash: "FL", onsight: "OS" };
+const DOT_CLASS: Record<string, string> = { go: "go", redpoint: "RP", flash: "FL", onsight: "OS" };
 const ROPE_TEXT: Record<string, string> = { top_rope: "top-rope", lead: "lead" };
 const COLOUR_HEX: Record<string, string> = { yellow: "#FFFF00", blue: "#0000FF", white: "#FFFFFF", red: "#FF0000", pink: "#FF69B4", purple: "#9400D3", green: "#32CD32", black: "#000000", orange: "#FFA500", grey: "#808080", mint: "#76D2B6" };
 // The swatch of a hold colour chip; a pair such as "white/yellow" is split. No hex for a part: no swatch.

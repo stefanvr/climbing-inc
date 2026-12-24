@@ -35,11 +35,11 @@ export function gradeRank(grade: string): number {
   return Number(m[1]) * 10 + (m[2] ? 1 + LETTERS.indexOf(m[2]) : 0);
 }
 
-// AN3: a send is a route with the result onsight, flash or redpoint. An attempt and a route without a result are no send.
+// AN3: a send is a route with the result onsight, flash or redpoint. A go and a route without a result are no send.
 export const isSend = (r: { result: string | null }): boolean => r.result === "onsight" || r.result === "flash" || r.result === "redpoint";
 
 export interface Tile { value: string; label: string }
-export interface StatRow { grade: string; rope: "top_rope" | "lead"; os: number; fl: number; rp: number; att: number; sends: number; first: number }
+export interface StatRow { grade: string; rope: "top_rope" | "lead"; os: number; fl: number; rp: number; go: number; sends: number; first: number }
 export interface Stats { tiles: Tile[]; rows: StatRow[]; onlyRepeats: boolean }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -51,7 +51,7 @@ function highest(sends: StatRoute[], rope: string): string {
   return best ?? "–";
 }
 
-// AN8: one row for each grade and rope with a sent or attempted route, easiest grade first, top-rope before lead. A route without a
+// AN8: one row for each grade and rope with a route with a result, easiest grade first, top-rope before lead. A route without a
 // result has no row.
 function tableRows(routes: StatRoute[]): StatRow[] {
   const by = new Map<string, StatRow>();
@@ -59,11 +59,11 @@ function tableRows(routes: StatRoute[]): StatRow[] {
     if (r.result === null) continue;
     const key = `${r.grade}|${r.rope}`;
     let row = by.get(key);
-    if (!row) by.set(key, (row = { grade: r.grade, rope: r.rope, os: 0, fl: 0, rp: 0, att: 0, sends: 0, first: 0 }));
+    if (!row) by.set(key, (row = { grade: r.grade, rope: r.rope, os: 0, fl: 0, rp: 0, go: 0, sends: 0, first: 0 }));
     if (r.result === "onsight") row.os++;
     else if (r.result === "flash") row.fl++;
     else if (r.result === "redpoint") row.rp++;
-    else if (r.result === "attempt") row.att++;
+    else if (r.result === "go") row.go++;
     if (isSend(r)) { row.sends++; if (!r.repeat) row.first++; }
   }
   return [...by.values()].sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade) || (a.rope === b.rope ? 0 : a.rope === "top_rope" ? -1 : 1));
@@ -89,8 +89,8 @@ export function computeStats(routes: StatRoute[], hideRepeats: boolean): Stats |
   return { tiles, rows, onlyRepeats: hideRepeats && rows.length === 0 && tableRows(routes).length > 0 };
 }
 
-// AN10: one bar of the pyramid: the segments from the middle outward (onsight, flash, redpoint, attempts) and the sends after it.
-export type Kind = "os" | "fl" | "rp" | "att";
+// AN10: one bar of the pyramid: the segments from the middle outward (onsight, flash, redpoint, go) and the sends after it.
+export type Kind = "os" | "fl" | "rp" | "go";
 export interface Bar { segments: { kind: Kind; n: number }[]; sends: number }
 export interface PyramidRow { grade: string; lead: Bar | null; top: Bar | null }
 export function pyramidRows(rows: StatRow[]): PyramidRow[] {
@@ -98,7 +98,7 @@ export function pyramidRows(rows: StatRow[]): PyramidRow[] {
   for (const r of rows) {
     let row = out.find((x) => x.grade === r.grade);
     if (!row) out.push((row = { grade: r.grade, lead: null, top: null }));
-    const kinds: Kind[] = ["os", "fl", "rp", "att"];
+    const kinds: Kind[] = ["os", "fl", "rp", "go"];
     const bar: Bar = { segments: kinds.filter((k) => r[k] > 0).map((k) => ({ kind: k, n: r[k] })), sends: r.sends };
     if (r.rope === "lead") row.lead = bar; else row.top = bar;
   }

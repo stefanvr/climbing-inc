@@ -47,18 +47,18 @@ await test("I75 the 22 Dec routes hold the picked result and the gym route id of
     eq(r.extra, { project: false, zlaggable_id: rows.find((x) => String(x.source_id) === r.source_id).extra.zlaggable_id }, r.id);
     if (r.result === null) throw new Error(`${r.id} has no result`);
   }
-  eq(routes.map((r) => r.result).sort(), ["attempt", "attempt", "attempt", "attempt", "onsight", "onsight", "onsight", "onsight", "redpoint"], "results");
+  eq(routes.map((r) => r.result).sort(), ["go", "go", "go", "go", "onsight", "onsight", "onsight", "onsight", "redpoint"], "results");
 });
 await test("I75 the seven hand-picked results of 13 to 19 Dec stay: a route whose sample row has no result holds the picked one", () => {
   const picked = [];
   for (const r of seed("routes.json").filter((x) => x.date < "2026-12-22")) {
     const row = json(`data/samples/logged/${r.date}.json`).rows.find((x) => String(x.source_id) === r.source_id);
     if (row.result === null) picked.push(`${r.id} ${r.result}`);
-    else eq(r.result, row.result, r.id);
+    else eq(r.result, row.result === "attempt" ? "go" : row.result, r.id); // the sample day files are a source format: "attempt" there is "go" here
   }
   eq(picked.sort(), [
-    "2026-12-13-8a9182610 attempt", "2026-12-13-8a9182612 attempt", "2026-12-13-8a9182621 attempt", "2026-12-13-8a9182624 attempt",
-    "2026-12-15-8a9187931 onsight", "2026-12-15-8a9187933 onsight", "2026-12-19-8a9193678 attempt",
+    "2026-12-13-8a9182610 go", "2026-12-13-8a9182612 go", "2026-12-13-8a9182621 go", "2026-12-13-8a9182624 go",
+    "2026-12-15-8a9187931 onsight", "2026-12-15-8a9187933 onsight", "2026-12-19-8a9193678 go",
   ], "picked");
 });
 

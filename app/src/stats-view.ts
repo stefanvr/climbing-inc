@@ -28,9 +28,9 @@ export function showStats(prev: StatsInstance | null, o: StatsOptions): StatsIns
   return { store: o.store, kids: renderStats(o) };
 }
 
-const COLOUR: Record<Kind, string> = { os: "--os", fl: "--fl", rp: "--rp", att: "--muted" };
-const NAME: Record<Kind, string> = { os: "OS", fl: "FL", rp: "RP", att: "attempts" };
-const KEYS: [Kind, string][] = [["os", "OS"], ["fl", "FL"], ["rp", "RP"], ["att", "Attempt"]];
+const COLOUR: Record<Kind, string> = { os: "--os", fl: "--fl", rp: "--rp", go: "--muted" };
+const NAME: Record<Kind, string> = { os: "OS", fl: "FL", rp: "RP", go: "Go" };
+const KEYS: [Kind, string][] = [["os", "OS"], ["fl", "FL"], ["rp", "RP"], ["go", "Go"]];
 
 // The pyramid of the style guide: one row for each grade, hardest on top; lead bars run left from the middle, top-rope bars run
 // right; each bar is stacked from the middle outward; the number after a bar counts its sends. One scale for both sides. The drawing
@@ -114,7 +114,7 @@ export function renderStats(o: StatsOptions): El[] {
         }
         tbody.replaceChildren(...st.rows.map((r) => el("tr", {}, [
           el("th", {}, [r.grade]), el("td", {}, [r.rope === "lead" ? "Lead" : "TR"]),
-          ...[r.os, r.fl, r.rp, r.att, r.sends, r.first].map((n) => el("td", { class: "n" }, [String(n)])),
+          ...[r.os, r.fl, r.rp, r.go, r.sends, r.first].map((n) => el("td", { class: "n" }, [String(n)])),
         ])));
       };
       toggle.addEventListener("click", () => { hide = !hide; draw(); });
@@ -123,7 +123,7 @@ export function renderStats(o: StatsOptions): El[] {
         ...KEYS.map(([k, text]) => el("li", {}, [el("i", { style: `background:var(${COLOUR[k]})` }), text])),
         el("li", { class: "legend-tool" }, [toggle]),
       ]);
-      const head = el("thead", {}, [el("tr", {}, ["Grade", "Rope", "OS", "FL", "RP", "Att.", "Sends", "First"].map((h, i) => el("th", i > 1 ? { class: "n" } : {}, [h])))]);
+      const head = el("thead", {}, [el("tr", {}, ["Grade", "Rope", "OS", "FL", "RP", "Go", "Sends", "First"].map((h, i) => el("th", i > 1 ? { class: "n" } : {}, [h])))]);
       body.replaceChildren(tiles, el("h2", {}, ["Ascents by grade and style"]), legend, chart, el("h2", {}, ["Table"]), el("div", { class: "scroll" }, [el("table", { class: "grades" }, [head, tbody])]));
       if (inner() !== drawnAt) draw(); // the box is on the page now: draw again at its real width, before the first paint of the screen
       // A box that changes its width (a turned phone) gets a new drawing.
