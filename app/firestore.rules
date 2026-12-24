@@ -118,20 +118,20 @@ service cloud.firestore {
       }
 
       // R20 (scenarios/track/routes.md): the logged route, climbers/{uid}/routes/{id}. Only the signed-in owner reads, creates,
-      // updates and deletes it. The keys are exactly the 23 of the record (concept/04-track/routes.md, Route record). `date` is a date that
+      // updates and deletes it. The keys are the 22 of the record, and `tries` as an optional 23rd, a whole number from 1 to 999
+      // (concept/04-track/routes.md, Route record). PROVISIONAL: the rules accept tries until migrate-tries.mjs ran on live; a later item removes it. `date` is a date that
       // exists, not later than tomorrow in the time zone UTC+14 (as for the sessions), and the id of the document (and the
       // field `id`) starts with it and a dash.
       // The result list holds "go"; a stored "attempt" is refused. The rules check the values that a rule can check: kind, rope and result from
-      // their lists (kind not null, a boulder without a rope), the grade of the form 6a+ or 4, a boolean repeat, tries a whole
-      // number from 1 to 999, name and wall of at most 200 characters, a comment of at most 1000, and a gym slug of 1 to 100
+      // their lists (kind not null, a boulder without a rope), the grade of the form 6a+ or 4, a boolean repeat, a name and wall of at most 200 characters, a comment of at most 1000, and a gym slug of 1 to 100
       // characters. An update keeps `date` and `source`. The app keeps the same limits and shows a message (route-log.ts).
       match /routes/{rid} {
         function text(v, max) { return v == null || (v is string && v.size() <= max); }
         function validRoute() {
           let d = request.resource.data;
-          let keys = ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "tries", "name", "wall", "colour",
+          let keys = ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "name", "wall", "colour",
             "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"];
-          return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+          return d.keys().hasOnly(keys.concat(["tries"])) && d.keys().hasAll(keys)
             && d.date is string && d.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
             && timestamp.date(int(d.date[0:4]), int(d.date[5:7]), int(d.date[8:10])) <= request.time + duration.value(38, "h")
             && d.id is string && d.id == rid && rid.size() > 11 && rid[0:10] == d.date && rid[10:11] == "-"
@@ -142,7 +142,7 @@ service cloud.firestore {
             && (d.result == null || d.result in ["onsight", "flash", "redpoint", "go"])
             && d.grade is string && d.grade.matches("^[2-7]([abc][+]?)?$")
             && d.repeat is bool
-            && d.tries is int && d.tries >= 1 && d.tries <= 999
+            && (d.get("tries", 1) is int && d.get("tries", 1) >= 1 && d.get("tries", 1) <= 999)
             && text(d.name, 200) && text(d.wall, 200) && text(d.comment, 1000)
             && text(d.colour, 200) && text(d.colour2, 200) && text(d.wall_chip, 200) && text(d.colour_chip, 200) && text(d.colour2_chip, 200)
             && text(d.gym, 200)
