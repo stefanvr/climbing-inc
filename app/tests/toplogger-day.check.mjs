@@ -34,7 +34,7 @@ ok(J(Object.keys(day)) === J(['source', 'date', 'rows']), 'shape: top-level keys
 ok(day.source === 'toplogger' && day.date === '2026-12-11' && day.rows.length === 5, 'shape: source, date, five rows');
 ok(J(Object.keys(day.rows[0])) === J(['date', 'source', 'source_id', 'kind', 'grade', 'rope', 'result', 'repeat', 'tries', 'name', 'wall', 'colour', 'colour2', 'comment', 'gym', 'gym_id', 'extra']), 'shape: row keys in order');
 ok(J(Object.keys(day.rows[0].extra)) === J(['grade_value', 'tick_type', 'foreknowledge']), 'shape: extra keys in order');
-ok(J(day.rows.map(r => [r.name, r.grade, r.result])) === J([['Series k', '6a', 'flash'], ['Series L', '5b', 'flash'], ['Series I', '5a', 'onsight'], ['Series B', '6a', 'attempt'], ['Series A', '6a+', 'attempt']]), 'S1: five rows with grade and result, in API order');
+ok(J(day.rows.map(r => [r.name, r.grade, r.result])) === J([['Series k', '6a', 'flash'], ['Series L', '5b', 'flash'], ['Series I', '5a', 'onsight'], ['Series B', '6a', 'go'], ['Series A', '6a+', 'go']]), 'S1: five rows with grade and result, in API order');
 ok(day.rows.every(r => r.tries === 1 && r.source === 'toplogger' && r.date === '2026-12-11' && r.kind === 'route' && r.gym === 'Neoliet Heerlen' && r.rope === 'top_rope'), 'S1: tries 1, source, date, route, gym, rope top_rope');
 ok(day.rows[0].colour === '#00FFFF' && day.rows[0].wall === 'De Holle-Bolle Regio', 'the wall is the raw wall name');
 ok(day.rows.every(r => r.repeat === false && r.comment === null), 'sample: no repeat, no comment');
@@ -45,13 +45,13 @@ ok(mapDay(fixture.logs, '2026-12-10').rows.length === 0, 'date filter: other dat
   const d = mapDay([log({ tryIndex: 0 }), log({ tryIndex: 1, ticked: true, topped: true, tickType: 1, tickIndex: 0 })], '2026-01-02');
   ok(d.rows.length === 1 && d.rows[0].result === 'redpoint' && d.rows[0].tries === 2 && d.rows[0].extra.tick_type === 1, 'S2: one row, redpoint, tries 2');
   const d2 = mapDay([log({ tryIndex: 0 }), log({ tryIndex: 1 })], '2026-01-02');
-  ok(d2.rows.length === 1 && d2.rows[0].result === 'attempt' && d2.rows[0].tries === 2, 'two failed tries: attempt, tries 2');
+  ok(d2.rows.length === 1 && d2.rows[0].result === 'go' && d2.rows[0].tries === 2, 'two failed tries: go, tries 2');
   const d3 = mapDay([log(), withClimb({ climbId: 'c2' }, { id: 'c2', name: 'Other' })], '2026-01-02');
   ok(d3.rows.length === 2 && d3.rows[1].name === 'Other' && d3.rows[0].source_id === 'c1', 'two climbs: two rows in order of first try');
   const d4 = mapDay([log({ ticked: true, topped: true, tickType: 2, tickIndex: 0 }), log({ tryIndex: 1, ticked: true, topped: true, tickType: 3, tickIndex: 1 })], '2026-01-02');
   ok(d4.rows[0].result === 'onsight' && d4.rows[0].extra.tick_type === 3, 'best result wins: onsight above flash');
   const d5 = mapDay([log({ topped: true, ticked: false })], '2026-01-02');
-  ok(d5.rows[0].result === 'attempt', 'P8: topped but not ticked is an attempt');
+  ok(d5.rows[0].result === 'go', 'P8: topped but not ticked is a go');
   const d6 = mapDay([log({ ticked: true, topped: true, tickType: 2, tickIndex: 1 })], '2026-01-02');
   ok(d6.rows[0].repeat === true, 'tickIndex above 0 marks a repeat');
   ok(mapDay([log({ ticked: true, topped: true, tickType: 2, tickIndex: 0 })], '2026-01-02').rows[0].repeat === false, 'tickIndex 0 is no repeat');

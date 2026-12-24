@@ -50,6 +50,12 @@ await test("I78", "a day file with a row of more than 1 try is refused as a whol
   eq(R.importRows(day(d8), maps, []).every((r) => !("tries" in r.record)), true, "no row keeps tries");
 });
 
+await test("I55", "an old day file that says result attempt imports as go, for both sources", () => {
+  const old = (d) => ({ ...d, rows: d.rows.map((r) => (r.result === "go" ? { ...r, result: "attempt" } : r)) });
+  eq(R.importRows(day(old(d8)), maps, []).map((r) => r.result), R.importRows(day(d8), maps, []).map((r) => r.result), "8a.nu");
+  eq(R.importRows(day(old(dTl)), maps, []).map((r) => r.result), R.importRows(day(dTl), maps, []).map((r) => r.result), "TopLogger");
+  eq(R.importRows(day(old(d8)), maps, []).some((r) => r.result === "go"), true, "a go is there");
+});
 await test("I55", "8a.nu rows (day data in the order of the bookmarklet, newest ascent id first): oldest ascent id first, the rope and the result of the day data, a project is an attempt, a route without result needs one", () => {
   const rows = rows8();
   eq(rows.map((r) => r.id), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004", "2026-12-22-8a2005", "2026-12-22-8a2006", "2026-12-22-8a2007"], "order and ids");

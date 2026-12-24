@@ -31,7 +31,7 @@ function rowOf(logs, date, isBoulder) {
   const best = ticked.length ? ticked.reduce((a, b) => (rank(b) > rank(a) ? b : a)) : null;
   const main = best || logs[logs.length - 1];
   const climb = main.climb || {};
-  let result = 'attempt';
+  let result = 'go';
   if (best) result = best.tickType === 3 ? 'onsight' : best.tickType === 2 ? 'flash' : best.tickType === 1 ? 'redpoint' : null;
   const texts = [main, ...logs].map(l => typeof l.comments === 'string' && l.comments.trim() !== '' ? l.comments : null);
   const hold = climb.holdColor || null;

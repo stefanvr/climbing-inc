@@ -35,7 +35,7 @@ const one = (type, repeat, more = {}) => rowOf({ ascentId: 1, date: '2026-01-02T
 ok(J([one('os', false).rope, one('os', false).result]) === J(['lead', 'onsight']), 'os -> lead, onsight');
 ok(J([one('f', false).rope, one('f', false).result]) === J(['lead', 'flash']), 'f -> lead, flash');
 ok(J([one('rp', true).rope, one('rp', true).result]) === J(['lead', 'redpoint']), 'rp -> lead, redpoint');
-ok(J([one('go', false).rope, one('go', false).result]) === J(['lead', 'attempt']), 'go -> lead, attempt');
+ok(J([one('go', false).rope, one('go', false).result]) === J(['lead', 'go']), 'go -> lead, go');
 ok(J([one('tr', true).rope, one('tr', true).result]) === J(['top_rope', 'redpoint']), 'tr repeat -> top_rope, redpoint');
 ok(J([one('tr', false).rope, one('tr', false).result]) === J(['top_rope', null]), 'tr first -> top_rope, result null');
 const r = one('os', false);
@@ -63,9 +63,9 @@ ok(mapDay(ascents, '2026-12-09').rows.length === 0, 'date without ascents: empty
 // Project ascents; the comment stays raw
 {
   const m = id => mapDay(synthetic, '2026-12-12').rows.find(x => x.source_id === String(900000 + id));
-  ok(J([m(1).rope, m(1).result, m(1).extra.project]) === J(['top_rope', 'attempt', true]), 'project tr -> top_rope, attempt');
-  ok(J([m(2).rope, m(2).result, m(2).extra.project]) === J(['lead', 'attempt', true]), 'project lead -> lead, attempt');
-  ok(J([m(3).rope, m(3).result, m(3).repeat]) === J(['top_rope', 'attempt', true]), 'repeat project stays attempt');
+  ok(J([m(1).rope, m(1).result, m(1).extra.project]) === J(['top_rope', 'go', true]), 'project tr -> top_rope, go');
+  ok(J([m(2).rope, m(2).result, m(2).extra.project]) === J(['lead', 'go', true]), 'project lead -> lead, go');
+  ok(J([m(3).rope, m(3).result, m(3).repeat]) === J(['top_rope', 'go', true]), 'repeat project stays go');
   ok(m(4).extra.project === false, 'project false by default');
   ok(m(4).comment === 'Warmup: drill text' && m(8).comment === '  WARMUP:   Drill  Text  ', 'a Warmup: or Ex: comment stays raw (the app reads it)');
   ok(!('exercise' in m(4)), 'no exercise field');

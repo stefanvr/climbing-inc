@@ -32,7 +32,7 @@
    "kind": "route",
    "grade": "5c",
    "rope": "top_rope",
-   "result": "attempt",
+   "result": "go",
    "repeat": false,
    "tries": 1,
    "name": "Climb tlb",
