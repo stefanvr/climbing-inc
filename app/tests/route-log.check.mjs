@@ -115,7 +115,8 @@ await check("R6", "Add stores one route with the shape of routes.md; it is still
   eq((await adminDb.collection(`climbers/${uid}/sessions`).get()).size, 0, "no session stored");
   await open(p);
   eq(await p.locator("#r-list .rtitle").allInnerTexts(), ["6a+ top-rope"], "after a reload");
-  eq(await p.locator("#r-list .rl2").innerText(), "Route A · Wall C · green", "second line");
+  eq((await p.locator("#r-list .rl2").innerText()).trim(), "Route A · Wall C ·", "second line: the colour is a dot");
+  eq(await p.locator("#r-list .rl2").getByRole("img", { name: "Hold colour: green" }).count(), 1, "the colour dot");
 });
 await check("R8", "the next route takes the number after the highest, as a number: a route 9 and a route 10 stored by hand come before it", async () => {
   await seedRoute(DAY, 9, { grade: "5c" }); await seedRoute(DAY, 10, { grade: "7a", result: "attempt", rope: "lead", repeat: true });

@@ -162,6 +162,15 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   `PROVISIONAL: the chip look is the look of the marks.`
 - **R27** Given routes of the date whose comments are a drill comment with a "Note:" line, a plain comment with a "Note:" line, a drill comment
   with an empty "Note:" line, and a drill comment with tags only. Then the first line shows the text of its Note: line as the note line of its text; the second shows its plain text and its Note: line, joined with a space; the others show no column. `locked`
+- **R28** Given routes of the date with the hold colour green, white/yellow, a colour with no swatch, and no colour. Then line 2 of the route
+  line shows the hold colour as a colour dot in place of the word: a 14 px dot for green, a split dot for white/yellow; the dot has the accessible
+  name "Hold colour: green" and the title "green"; the colour with no swatch keeps its word; no colour shows no dot. The Training route line and the
+  import preview rows show the same. At 375 px the page has no horizontal scroll. `locked`,
+  `PROVISIONAL: a colour with no swatch keeps its word; the " · " before the dot stays.`
+- **R29** Given routes of the date with a hex colour and no colour chip, with two hex colours and no chip, with only a second hex colour and no chip, and with a hex colour and a chip.
+  Then line 2 shows the hex as text in place of the colour ("#FF0000"; "#FF0000/#FFFFFF"; the second alone "#FFFFFF"), with no dot; the route with a chip keeps the dot of R28.
+  The form of such a route has no colour chip pressed. At 375 px the page has no horizontal scroll. `locked`,
+  `PROVISIONAL: the hex as plain text, no dot.`
 
 ## Layout
 

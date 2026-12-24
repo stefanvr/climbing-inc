@@ -116,7 +116,7 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   training catalog:
   1. The result dot, the grade and the rope as in Session, and the approach of the route (Warmup or Ex) as a mark at the
      right end of the same line. A route with no approach has no mark.
-  2. The name, wall and colour of the route, as in Session.
+  2. The name, wall and colour of the route, as in Session (the colour is a colour dot, `routes.md`).
   3. The skill chips of the route's drills, then its drill chips, in catalog order. A skill chip has a solid outline, as a
      tag; a drill chip has a dashed outline. A route with no drill has no line 3.
   The scores FFL and CL of the route (`routes.md`) show as chips, right-aligned at the right end of line 2, under the approach mark: "FFL 2",

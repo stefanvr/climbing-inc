@@ -1,4 +1,4 @@
-// Drives R1 to R5, R25, R26, R27, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
+// Drives R1 to R5, R25, R26, R27, R28, R29, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set ROUTE_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -170,6 +170,29 @@ await check("R27", "a drill comment with a Note: line shows that note in the mid
   eq(await li(2).locator(".rnote").innerText(), "slippery start long reach", "text and Note: line");
   eq(await li(2).locator(".rnote").getAttribute("title"), "slippery start long reach", "the full text is the title");
   for (const n of [3, 4]) eq(await li(n).locator(".rnote").count(), 0, `no note on ${n}`);
+  await context.close();
+});
+await check("R28", "line 2 shows the hold colour as a colour dot with the colour as its name and title; a pair shows a split dot; a colour with no swatch keeps its word", async () => {
+  const { p, context } = await view({ routes: [route(NOW, 1, { name: "A", wall: "W", colour_chip: "green" }), route(NOW, 2, { colour_chip: "white/yellow" }), route(NOW, 3, { name: "C", colour_chip: "teal" }), route(NOW, 4, { name: "D" })] });
+  await ready(p); await rready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  eq((await li(1).locator(".rl2").innerText()).trim(), "A · W ·", "the word is gone");
+  eq(await li(1).getByRole("img", { name: "Hold colour: green" }).getAttribute("title"), "green", "name and title");
+  eq([await li(2).locator(".rl2 .swatch.split").count(), await li(2).locator(".rcolour").getAttribute("aria-label"), (await li(2).locator(".rl2").innerText()).trim()], [1, "Hold colour: white/yellow", ""], "split dot, no word");
+  eq([await li(3).locator(".rl2").innerText(), await li(3).locator(".rcolour").count()], ["C · teal", 0], "no swatch keeps the word");
+  eq([await li(4).locator(".rcolour").count(), await li(4).locator(".rl2").innerText()], [0, "D"], "no colour, no dot");
+  eq(await overflow(p) <= 0, true, "no horizontal scroll");
+  await context.close();
+});
+await check("R29", "a route with hex colours and no colour chip shows the hex as text on line 2, no dot; a chip keeps the dot", async () => {
+  const { p, context } = await view({ routes: [route(NOW, 1, { name: "A", colour: "#FF0000" }), route(NOW, 2, { colour: "#FF0000", colour2: "#FFFFFF" }), route(NOW, 3, { name: "C", colour: "#FF0000", colour_chip: "green" }), route(NOW, 4, { colour2: "#FFFFFF" })] });
+  await ready(p); await rready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  eq(await li(4).locator(".rl2").innerText(), "#FFFFFF", "the second hex alone");
+  eq([await li(1).locator(".rl2").innerText(), await li(1).locator(".rcolour").count()], ["A · #FF0000", 0], "hex text");
+  eq(await li(2).locator(".rl2").innerText(), "#FF0000/#FFFFFF", "pair");
+  eq([(await li(3).locator(".rl2").innerText()).trim(), await li(3).locator(".rcolour").count()], ["C ·", 1], "the chip keeps the dot");
+  eq(await overflow(p) <= 0, true, "no horizontal scroll");
   await context.close();
 });
 await check("R26", "the scores CL and FFL show as two chips, CL above FFL, right-aligned in the middle column, the note is a line of the text; a score without note shows the chips only; a bad value shows no chip; no score keeps the layout", async () => {
@@ -371,7 +394,8 @@ await check("R6", "Add stores the record of routes.md with the gym of the sessio
   eq(await rstatus(p), "Added.", "status");
   eq(await p.locator("#r-status").evaluate((s) => s.className), "good", "good style");
   eq(await titles(p), ["6a+ top-rope"], "list");
-  eq(await p.locator("#r-list .rl2").innerText(), "Route A · Wall C · green", "second line");
+  eq((await p.locator("#r-list .rl2").innerText()).trim(), "Route A · Wall C ·", "second line: the colour is a dot, not a word");
+  eq(await p.locator("#r-list .rl2 .rcolour").evaluate((e) => [e.getAttribute("role"), e.getAttribute("aria-label"), e.title, e.querySelectorAll(".swatch").length, getComputedStyle(e.querySelector(".swatch")).width]), ["img", "Hold colour: green", "green", 1, "14px"], "the colour dot R28");
   eq(await p.locator("#r-list .dot").getAttribute("aria-label"), "flash, top-rope", "dot");
   eq([await pressed(p, "Grade number"), await pressed(p, "Result"), await pressed(p, "Wall"), await p.locator("#r-name").inputValue(), await p.locator("#r-grade-val").innerText()], [[], [], [], "", ""], "the form is at its start");
   eq(await p.evaluate(() => window.__db[window.__now] ?? null), null, "no session stored");
