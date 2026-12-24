@@ -51,7 +51,7 @@ A route and a boulder have the same fields. `source` is `toplogger`. `kind` is `
 
 ## Mapping rules
 
-- One row per climb per date, in order of the first try log of that climb. `tries` is the number of try logs of the climb on that date. `source_id` is the climb id.
+- One row per climb per date, in order of the first try log of that climb. `tries` is the number of try logs of the climb on that date. The day import ignores it, but refuses a day file with a climb of more than 1 try (`concept/05-import.md`, Day import). `source_id` is the climb id.
 - Try logs with `climb.climbType` `boulder` give `kind` `boulder`; all others give `route`. Routes and boulders share one list.
 - `result`, from the try logs of the climb: a log with `ticked` true and `tickType` 3 gives `onsight`, 2 gives `flash`, 1 gives `redpoint`. The best log wins: onsight above flash above redpoint. No ticked log gives `attempt`, also when `topped` is true. A ticked log with another `tickType` gives `null`. `extra.tick_type` is the `tickType` of the best log, or 0.
   - Verified: `tickType` 0 is not topped, 2 is flash, 3 is onsight. Inference: 1 is redpoint (it appears only on boulders at Beest Boulders; on 13 Aug a boulder had a failed try, then `tickType` 1). Inference: `topped` true with `ticked` false is an attempt.

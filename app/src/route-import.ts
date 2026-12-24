@@ -107,6 +107,8 @@ export function colourChipsOf(maps: ImportMaps, source: string, colour: string |
 export type Raw = Record<string, unknown>;
 export interface Day { source: "8a.nu" | "toplogger"; date: string; rows: Raw[] }
 export const NOT_DAY = "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet."; // PROVISIONAL: the wording
+// A route has no tries: a climb with more than 1 try in the day data refuses the whole file (nothing is saved). PROVISIONAL: the wording
+export const manyTries = (r: Raw) => `${str(r.name) ?? `${typeof r.grade === "string" ? r.grade : "Unknown grade"} (${String(r.source_id)})`} has ${r.tries} tries. Log each go as its own route. Nothing is imported.`;
 export const noRoutes = (date: string) => `No routes for ${date}.`;
 const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
 const validDate = (d: unknown): d is string => {
@@ -123,6 +125,8 @@ export function readDay(text: string): { day: Day } | { error: string } {
   const source = v.source, rows = v.rows as unknown[];
   if (!rows.every((r) => validRow(r, source))) return { error: NOT_DAY };
   if (rows.length === 0) return { error: noRoutes(v.date) };
+  const many = (rows as Raw[]).find((r) => typeof r.tries === "number" && r.tries > 1);
+  if (many) return { error: manyTries(many) };
   return { day: { source, date: v.date, rows: rows as Raw[] } };
 }
 
@@ -159,7 +163,6 @@ function tagOf(maps: ImportMaps, comment: string | null): { tag: string; hasText
   const label = TAG_LABEL[m[1].toLowerCase() === "ex" ? "ex" : "warmup"], t = m[2].trim();
   return { tag: t ? `${label}: ${t}` : label, hasText: t !== "" };
 }
-const triesOf = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? Math.min(999, Math.max(1, Math.trunc(v))) : 1); // 0 and null become 1
 export const unknownGym = (name: unknown) => `Gym ${typeof name === "string" && name ? name : "(none)"} is not known.`; // PROVISIONAL: the wording
 export const notAppGrade = (g: string) => `${g} is not a grade of the app. Not imported.`; // PROVISIONAL: the wording
 export const UNKNOWN_GRADE = "Unknown grade. Not imported."; // PROVISIONAL: the wording
@@ -199,7 +202,7 @@ export function importRows(day: Day, maps: ImportMaps, stored: StoredPick[]): Im
     else if (tl) rope = old?.rope ?? (r.rope === "lead" ? "lead" : "top_rope"); // a re-import keeps the rope that the climber picked
     else rope = r.rope === "top_rope" ? "top_rope" : "lead";
     const record: StoredRoute = {
-      id, date: day.date, source: day.source, source_id: sourceId, kind, grade: rawGrade as string, rope, result, repeat: r.repeat === true, tries: triesOf(r.tries),
+      id, date: day.date, source: day.source, source_id: sourceId, kind, grade: rawGrade as string, rope, result, repeat: r.repeat === true,
       name: typeof r.name === "string" ? r.name : null, wall: typeof r.wall === "string" ? r.wall : null, colour: upper(r.colour), colour2: upper(r.colour2), comment, gym, gym_slug: slug as string,
       extra: { project: extra.project === true, zlaggable_id: !tl && Number.isInteger(extra.zlaggable_id) ? (extra.zlaggable_id as number) : null },
       wall_chip: tl ? null : wallChipOf(maps, extra.wall_id, r.wall), colour_chip: colourChip, colour2_chip: colour2Chip,

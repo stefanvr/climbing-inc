@@ -97,7 +97,9 @@ below name what differs from a route that the app writes.
 - `extra` keeps the fields of the record only: `project` and `zlaggable_id`. The other v1 keys
   (sector, set_at, rating, recommended, wall_id, grade_value, tick_type, foreknowledge) are dropped.
   `locked`
-- `tries` 0 becomes 1, and `tries` null becomes 1. `locked`
+- The route record has no `tries`. The history import and the day import drop the value of the source: the raw files and the day data of
+  the bookmarklets still hold it. 22 history rows have tries 2 (21 8a.nu lead redpoints of 2025 and 1 TopLogger boulder of 2026-08-13); the
+  user corrects them in the raw files later, and they stay redpoints until then. `locked` (user, backlog 93)
 
 ## Seed files
 
@@ -163,10 +165,15 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
 - 8a.nu: the rows are in the order of the ascent id, oldest first. The rope and the result are those of the day data. A project
   ascent is a go. The day data of the bookmarklets and the raw files say `attempt` for it (a source format); the import writes `go`. A top-rope repeat is a redpoint. A row without a result (also a lead route, and a TopLogger row) shows the
   four result buttons Onsight, Flash, Redpoint and Go. The `source_id` gives the id `<date>-8a<source_id>`. `locked`
-- TopLogger: one route per climb per date, with the tries. The rows are the routes, then the boulders. The row has the toggle
+- TopLogger: one route per climb per date. The rows are the routes, then the boulders. The row has the toggle
   "top-rope" and "lead", which starts at the `rope` of the row. The result comes from the day data; a row without a result shows the four result buttons, as an 8a.nu row. A boulder is
   a route record of kind boulder, without a rope, in `routes`; there is no collection of boulders. The wall is the raw wall name,
   with no chip. The id is `<date>-tl<source_id>`. `locked`
+- A route has no tries: the climber logs each go as its own route. The day import ignores the `tries` of a row (the bookmarklets keep
+  writing it), except that a day file with a row of more than 1 try is refused as a whole: the line "<climb> has <n> tries. Log each go as its
+  own route. Nothing is imported." names the climb (its name, else its grade and `source_id`), and nothing is saved. A `tries` of 0, 1 or
+  none passes. The rule holds for both sources. `locked` for TopLogger (user, backlog 93), `PROVISIONAL: 8a.nu reject rule is a director default`,
+  `PROVISIONAL: the wording of the line`
 - A grade that is no grade of the app gives "<grade> is not a grade of the app. Not imported."; no grade gives "Unknown grade. Not
   imported.". The grade rule is that of the route record. `PROVISIONAL: the wording`
 - A row of a warm-up or exercise comment (the app reads the prefix `Warmup:`, `Warm-up:` or `Ex:` of the comment) shows the tag
@@ -182,7 +189,7 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   line shows the note as a middle column (`04-track/routes.md`), and the line of the automatic training note as line 4
   (`04-track/training.md`). `locked` (user), `PROVISIONAL: a comment typed in the route form counts as a note, as an imported one;
   "Note:" matches in any case with spaces before the colon; the parts join with a space; an empty "Note:" line gives no note.`
-- A record has the 23 keys of the route record (`04-track/routes.md`, Route record). `extra` is `{project, zlaggable_id}`: `zlaggable_id` is the 8a.nu gym route id
+- A record has the 22 keys of the route record (`04-track/routes.md`, Route record). `extra` is `{project, zlaggable_id}`: `zlaggable_id` is the 8a.nu gym route id
   of the row, and null for a TopLogger row or a row without a whole-number id. Menu › Gym routes matches a log to a gym route by it.
   There is no single-try mark. `locked`
 - A re-import writes the same ids. A row of a route that the date already holds says "saved" and starts from the rope and the result

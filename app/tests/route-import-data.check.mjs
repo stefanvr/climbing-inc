@@ -27,7 +27,7 @@ const day = (v) => R.readDay(JSON.stringify(v)).day;
 const rows8 = (stored = []) => R.importRows(day(d8), maps, stored);
 const rowsTl = (stored = []) => R.importRows(day(dTl), maps, stored);
 const byId = (rows, id) => rows.find((r) => r.id === id);
-const KEYS = ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "tries", "name", "wall", "colour", "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"];
+const KEYS = ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "name", "wall", "colour", "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"];
 
 await test("I54", "Read accepts day data of both sources and refuses the rest with one line each", () => {
   eq(R.readDay(JSON.stringify(d8)).day.source, "8a.nu", "8a.nu");
@@ -42,12 +42,20 @@ await test("I54", "Read accepts day data of both sources and refuses the rest wi
   eq(R.readDay(JSON.stringify({ ...dTl, rows: dTl.rows.filter((r) => r.kind === "boulder") })).day.rows.length, 1, "a day with boulders only reads");
 });
 
+await test("I78", "a day file with a row of more than 1 try is refused as a whole, with one line that names the climb; tries 0, 1 and null pass; the import ignores the value", () => {
+  const bump = (d, i, tries) => JSON.stringify({ ...d, rows: d.rows.map((r, k) => (k === i ? { ...r, tries } : r)) });
+  eq(R.readDay(bump(dTl, 0, 2)), { error: "Climb tla has 2 tries. Log each go as its own route. Nothing is imported." }, "TopLogger");
+  eq(R.readDay(bump(d8, 0, 3)).error, `${d8.rows[0].name ?? `${d8.rows[0].grade} (${d8.rows[0].source_id})`} has 3 tries. Log each go as its own route. Nothing is imported.`, "8a.nu (director default)");
+  for (const t of [0, 1, null, undefined, "2"]) eq("day" in R.readDay(bump(dTl, 0, t)), true, `tries ${JSON.stringify(t)} passes`);
+  eq(R.importRows(day(d8), maps, []).every((r) => !("tries" in r.record)), true, "no row keeps tries");
+});
+
 await test("I55", "8a.nu rows (day data in the order of the bookmarklet, newest ascent id first): oldest ascent id first, the rope and the result of the day data, a project is an attempt, a route without result needs one", () => {
   const rows = rows8();
   eq(rows.map((r) => r.id), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004", "2026-12-22-8a2005", "2026-12-22-8a2006", "2026-12-22-8a2007"], "order and ids");
   eq(rows.map((r) => [r.record.rope, r.result, r.needsResult]), [["top_rope", null, true], ["top_rope", "redpoint", false], ["lead", "onsight", false], ["lead", "go", false], ["top_rope", "redpoint", false], ["top_rope", null, true], ["lead", null, true]], "rope and result");
   eq(byId(rows, "2026-12-22-8a2002").record.repeat, true, "repeat");
-  eq(byId(rows, "2026-12-22-8a2002").record.tries, 3, "tries");
+  eq("tries" in byId(rows, "2026-12-22-8a2002").record, false, "no tries");
   eq(byId(rows, "2026-12-22-8a2003").record.name, null, "the name of the row");
   eq(byId(rows, "2026-12-22-8a2004").record.extra, { project: true, zlaggable_id: null }, "project");
   eq(rows.every((r) => !r.ropeChoice), true, "no rope toggle");
@@ -58,7 +66,7 @@ await test("I56", "TopLogger rows: the rope starts at the lead mark, the result 
   eq(rows.map((r) => r.id), ["2026-12-22-tla", "2026-12-22-tlb", "2026-12-22-tlc", "2026-12-22-tld", "2026-12-22-tle", "2026-12-22-tlz"], "ids: routes then boulders");
   const a = rows[0], b = rows[1], z = rows[5];
   eq([a.rope, a.ropeChoice, a.result, a.needsResult], ["lead", true, "flash", false], "lead mark");
-  eq([b.rope, b.result, b.record.tries], ["top_rope", "go", 4], "top-rope, attempt, tries");
+  eq([b.rope, b.result], ["top_rope", "go"], "top-rope, go");
   eq([z.kind, z.record.kind, z.record.rope, z.ropeChoice, z.result], ["boulder", "boulder", null, false, "redpoint"], "boulder");
   eq(a.record.wall, "Wall T", "the raw wall");
   eq(a.record.wall_chip, null, "no wall chip");
@@ -97,7 +105,7 @@ await test("I58", "the wall, the colour chips, the drills, the tags and the tag 
   eq(seen, [["exercise", "nope"]], "report");
 });
 
-await test("I59", "every record has the 23 keys, an id of the date and the source, and a re-import keeps the result and the rope that the climber picked", () => {
+await test("I59", "every record has the 22 keys, an id of the date and the source, and a re-import keeps the result and the rope that the climber picked", () => {
   for (const r of [...rows8(), ...rowsTl()]) { eq(Object.keys(r.record), KEYS, `keys ${r.id}`); eq(r.id.startsWith(r.record.date + "-"), true, "id starts with the date"); }
   const again = rows8([{ id: "2026-12-22-8a2001", rope: "top_rope", result: "flash" }, { id: "2026-12-22-8a2002", rope: "top_rope", result: "go" }]);
   eq([byId(again, "2026-12-22-8a2001").result, byId(again, "2026-12-22-8a2001").saved], ["flash", true], "the picked result stays");

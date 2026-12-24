@@ -29,7 +29,7 @@ The rows hold the ascents of that date, the newest ascent id first.
 - `type` os, f, rp, go gives `result` `onsight`, `flash`, `redpoint`, `attempt`. `rope` is `lead`.
 - `type` tr: `rope` is `top_rope`. A repeat gets `result` `redpoint`. A first top-rope send gets `result` `null`; the climber picks it in the app.
 - A project ascent gets `result` `attempt`, also when it is a repeat. `rope` still follows `type`. `extra.project` is true.
-- `grade` is the API grade in lower case. `repeat` is a boolean. `tries` is the raw value, or `null`.
+- `grade` is the API grade in lower case. `repeat` is a boolean. `tries` is the raw value, or `null`. The day import ignores it, but refuses a day file with an ascent of more than 1 try (`concept/05-import.md`, Day import).
 - `name` is the API `zlaggableName`; it is `null` when it equals the gym name. `wall` is `wall_name`.
 - `colour` and `colour2` are `color_1` and `color_2` in upper case, or `null`.
 - `comment` is the comment text as the site gives it, not trimmed or changed; a blank comment gives `null`. The script reads no `Warmup:` or `Ex:` prefix and no tag; the app parses the comment.

@@ -92,7 +92,7 @@
    "rope": "top_rope",
    "result": "redpoint",
    "repeat": true,
-   "tries": 3,
+   "tries": 1,
    "name": "Route 2002",
    "wall": "Wall F",
    "colour": "#FFFFFF",
