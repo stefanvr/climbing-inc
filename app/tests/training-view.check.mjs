@@ -37,7 +37,7 @@ const routeJs = await bundle("route-log.ts", "RouteLog", "rl");
 
 const browser = await launchOffline(chromium);
 const route = (date, n, over = {}) => ({
-  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
+  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, name: null, wall: null,
   colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a", extra: { project: false, zlaggable_id: null }, wall_chip: null,
   colour_chip: null, colour2_chip: null, drills: [], tags: {}, ...over,
 });

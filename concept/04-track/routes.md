@@ -32,7 +32,7 @@ never sits in the session record.
   ("Hold colour: green") and the title of the dot. Training and the import preview rows show the same line. A route with hex colours and no colour chip shows the hex as text in that place ("#FF0000"; with a second hex "#FF0000/#FFFFFF"; a second hex alone "#FFFFFF"), with no dot.
   `PROVISIONAL: the hex as plain text; a colour with no swatch keeps its
   colour word; the " · " before the dot stays as before the word.`
-  Tries do not show. The comment shows only as a note (below). A route without a result has the dot "no
+  The comment shows only as a note (below). A route without a result has the dot "no
   result". A line has two buttons: the text of the line, which loads the route into
   the form, and "Delete".
 - The note of a route is the one rule of `05-import.md` (Day import): its comment without the tags when that text is no drill comment,
@@ -68,7 +68,7 @@ returns to no chip pressed. `../05-import.md`, Day import, owns every rule of th
 ## Form
 
 The form has the legend "Add route", and these fields in this order: Kind, Name
-(optional), Grade, Rope, Result, Repeat and Tries, Wall (optional), Hold colour
+(optional), Grade, Rope, Result, Repeat, Wall (optional), Hold colour
 (optional), Comment (optional), and the button "Add" with a status line.
 
 The heading "Routes" and the list of the routes of the date always show. The form
@@ -85,9 +85,7 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
 - Rope: top-rope and lead. Result: Onsight, Flash, Redpoint and Go, as
   `.chips.results`. At most one chip of Rope and one of Result is pressed, and a
   second press clears it. None is pressed at the start.
-- Repeat: one chip, off at the start. Tries: a whole number from 1 to 999, 1 at the
-  start. A value that is no whole number from 1 to 999 gives a message at the field
-  ("Tries must be a whole number from 1 to 999."), and the button does nothing.
+- Repeat: one chip, off at the start. The form has no field for tries: the climber logs each go as its own route.
 - Name and Wall: text of at most 200 characters. Comment: text of at most 1000
   characters. A longer text gives a message at the field ("The name is too long: 201
   of 200 characters."), and the button does nothing until the text fits.
@@ -158,18 +156,19 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
   stored routes of that date that the app knows, or the next free number when
   that id exists. The app creates the document in a transaction that reads the id,
   so that two devices never write the same route.
-- The stored result is "go", not "attempt". `PROVISIONAL: a stored "attempt" (the former name) reads as "go" in the app, and the rules accept both, until the live migration (`app/scripts/migrate-go.mjs`) ran.`
+- The stored result is "go", not "attempt". The rules refuse a stored "attempt", and the app does not read it as "go".
 - The fields, all present: `id`, `date`, `source` ("app"), `source_id` (null),
   `kind` (route or boulder), `grade` (a text such as "6a+"), `rope` (top_rope or
   lead, null for a boulder or none), `result` (onsight, flash, redpoint,
-  go or null), `repeat` (a boolean), `tries`, `name`, `wall`, `colour`,
+  go or null), `repeat` (a boolean), `name`, `wall`, `colour`,
   `colour2`, `comment`, `gym` (the name of the gym), `gym_slug`, `extra`
   (`{project: false, zlaggable_id: null}`), `wall_chip`, `colour_chip`,
-  `colour2_chip`, `drills` (an empty list) and `tags` (an empty map).
+  `colour2_chip`, `drills` (an empty list) and `tags` (an empty map). That is 22 keys. A record has no `tries`: a route is one go, and the
+  climber logs each go as its own route. The app does not read or write a stored `tries`; a change of a route that holds it drops it.
+  `PROVISIONAL: a record that holds tries stays valid until migrate-tries.mjs ran on live (I79); a later item removes the optional key from the rules.`
   Meaning of the keys that the text above and below does not state: `id` is the id of
   the document; `date` is the date of the route; `source` names where the record
-  came from and `source_id` is the id of the route in that source; `tries` is the number of
-  tries; `name` is the name of the route; `comment` is the free text of the route;
+  came from and `source_id` is the id of the route in that source; `name` is the name of the route; `comment` is the free text of the route;
   `gym_slug` is the slug of the gym; `extra` holds the fields that the app does not
   use; `drills` and `tags` hold the drills and the tags that an import derives from a
   comment.
@@ -179,11 +178,11 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
 - `gym_slug` and `gym` of a new route come from the gym of the session form. A
   change keeps both.
 - The security rules let only the signed-in owner read, create, update and
-  delete a route. They check that the keys are exactly the 23 above, that `date` is
+  delete a route. They check that the keys are the 22 above (and, until the migration ran, `tries` as an optional key: a whole number from 1 to 999), that `date` is
   a valid date that is not later than tomorrow in the time zone UTC+14 and that the
   id starts with it, kind, rope and result from their lists or null (kind not
   null), a boulder without a rope, a grade of the form `^[2-7]([abc]\+?)?$`, a
-  boolean repeat, tries a whole number from 1 to 999, name and wall of at most 200
+  boolean repeat, name and wall of at most 200
   characters, a comment of at most 1000, and a gym slug that is a text of 1 to 100
   characters. An update keeps `date` and `source`. The app keeps the same limits and
   shows a message.
@@ -197,7 +196,7 @@ Example (fixture items):
 climbers/{uid}/routes/2026-12-22-app-1
 { id: "2026-12-22-app-1", date: "2026-12-22", source: "app", source_id: null,
   kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false,
-  tries: 1, name: "Route A", wall: "Wall F", colour: null, colour2: null,
+  name: "Route A", wall: "Wall F", colour: null, colour2: null,
   comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a",
   extra: { project: false, zlaggable_id: null }, wall_chip: null,
   colour_chip: "green", colour2_chip: null, drills: [], tags: {} }

@@ -1,7 +1,6 @@
 // Gym route lists (scenarios/track/, G4 to G7, G10, G14, G16 to G18, G28, G29). Pure functions, no DOM: the text of the
 // bookmarklet comes in, a list for the climber's data goes out. The text is untrusted: every value is checked,
 // only the stored keys are copied, and nothing else (a setter, a flag) is kept.
-import { readResult } from "./route-log";
 export type Kind = "rope" | "boulder";
 export interface GymRoute {
   id: number; kind: Kind; name: string; grade: string;
@@ -176,7 +175,7 @@ export function gymLogs(items: { id: string; data: unknown }[]): GymLog[] {
     if (!isObject(data) || !isObject(data.extra)) continue;
     const id = data.extra.zlaggable_id;
     if (!(typeof id === "number" && Number.isInteger(id) && id > 0)) continue;
-    const result = RESULT_ORDER.find((r) => r === readResult(data.result)) ?? null;
+    const result = RESULT_ORDER.find((r) => r === data.result) ?? null;
     const rope = data.kind === "boulder" ? null : data.rope === "top_rope" || data.rope === "lead" ? data.rope : null;
     out.push({ gymRouteId: id, rope, result });
   }

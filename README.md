@@ -119,12 +119,11 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   the ids that differ, with the fields. It exits 1 on a difference in a seeded area. The gym route lists are not seeded and count for no difference.
   The seed content itself is checked by I75 (`app/tests/seed-content.check.mjs`). It uses the same emulator or real-project rule as the seeds; the run against the real project needs the approval of the user.
   `node scripts/compare-live.mjs <email>`
-- Go migration (I77): `app/scripts/migrate-go.mjs` rewrites the route result "attempt" to "go" in `climbers/{uid}/routes` of one climber; no other
-  collection stores this result. Without `--yes` it prints the number of routes, the number of results "attempt" and their ids, and writes nothing.
-  With `--yes` it changes only the field `result`. A second run finds nothing. Run it against the emulators first; the run against the real
-  project waits for the approval of the user. After it ran, a later item removes the reader mapping (`readResult` in `app/src/route-log.ts`) and
-  "attempt" from the rules.
-  `node scripts/migrate-go.mjs <email> [--yes]`
+- Tries migration (I79): `app/scripts/migrate-tries.mjs` deletes the field `tries` from `climbers/{uid}/routes` of one climber; no other
+  collection stores it. Without `--yes` it prints the number of routes, the number with `tries` and their ids, and writes nothing. With `--yes` it
+  deletes only that field. A second run finds nothing. Run it against the emulators first; the run against the real project waits for the
+  approval of the user. After it ran, a later item removes the optional `tries` from the rules.
+  `node scripts/migrate-tries.mjs <email> [--yes]`
 - Security rules (`app/firestore.rules`, B18 to B20, P11 to P13, G20 to G24, T30, T31 and M16): deploy them after each change to the rules, as part of the deploy order below, with
   `firebase deploy --only firestore:rules --project climbing-inc`.
   `npm run deploy` deploys Hosting only.

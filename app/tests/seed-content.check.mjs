@@ -38,7 +38,7 @@ await test("I75 the comment of every route is the comment of its row in the samp
   }
   const by = (id) => seed("routes.json").find((r) => r.id === id).comment;
   eq(by("2026-12-13-8a9182041"), "Warmup: silent feet , watch feet", "13 Dec");
-  eq(by("2026-12-19-8a9193462"), "Ex: edge inside", "19 Dec");
+  eq(by("2026-12-19-8a9193462"), "Ex: edge inside ", "19 Dec");
 });
 await test("I75 the 22 Dec routes hold the picked result and the gym route id of their sample row", () => {
   const rows = json("data/samples/logged/2026-12-22.json").rows;

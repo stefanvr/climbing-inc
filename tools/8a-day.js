@@ -4,7 +4,7 @@
 // The output is day data for the paste box of Track > Session > Routes (button "Import").
 const USER_SLUG = 'stefan-van-raaphorst';
 
-const RESULT = { os: 'onsight', f: 'flash', rp: 'redpoint', go: 'attempt' };
+const RESULT = { os: 'onsight', f: 'flash', rp: 'redpoint', go: 'go' };
 
 function upper(v) {
   return typeof v === 'string' && v ? v.toUpperCase() : null;
@@ -14,7 +14,7 @@ function upper(v) {
 function rowOf(a) {
   let result = RESULT[a.type] || null;
   if (a.type === 'tr' && a.repeat) result = 'redpoint';
-  if (a.project === true) result = 'attempt';
+  if (a.project === true) result = 'go';
   return {
     date: String(a.date).slice(0, 10),
     source: '8a.nu',

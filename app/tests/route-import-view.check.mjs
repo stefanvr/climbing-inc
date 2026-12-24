@@ -44,7 +44,7 @@ const browser = await launchOffline(chromium);
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 const rec = (date, over = {}) => ({ date, location: "location-a", gym_slug: GYM_A, focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM }, note: "Stored note.", ...over });
 const route = (date, n, over = {}) => ({
-  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
+  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, name: null, wall: null,
   colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM_A, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null,
   drills: [], tags: {}, ...over,
 });
@@ -154,7 +154,7 @@ const D8 = dayFile("8a-day.json");
 const DTL = dayFile("toplogger-day.json");
 const withDate = (text, date) => JSON.stringify({ ...JSON.parse(text), date });
 const stored = (id, over = {}) => ({
-  id, date: "2026-12-22", source: "8a.nu", source_id: id.replace(/^.*-8a/, ""), kind: "route", grade: "6a", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
+  id, date: "2026-12-22", source: "8a.nu", source_id: id.replace(/^.*-8a/, ""), kind: "route", grade: "6a", rope: "top_rope", result: "flash", repeat: false, name: null, wall: null,
   colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM_A, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null, drills: [], tags: {}, ...over,
 });
 

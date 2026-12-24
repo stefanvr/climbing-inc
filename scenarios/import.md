@@ -16,7 +16,7 @@ data changes only after an approved seed run. A retired id is never used again. 
 
 ## Result
 
-- **I3** Given classify picks `os`, `fl`, `rp` and `att`. Then the routes have the results onsight,
+- **I3** Given classify picks `os`, `fl`, `rp` and `go`. Then the routes have the results onsight,
   flash, redpoint and go, in that order. `locked`
 - **I4** Given a top-rope ascent with a pick, of a route that the climber sent earlier in the log. Then it
   keeps its pick. Given a top-rope ascent without a pick, of a route that the climber sent earlier. Then its
@@ -30,11 +30,11 @@ data changes only after an approved seed run. A retired id is never used again. 
   `2026-12-11-8a9181041`, the `source` "8a.nu" and the `source_id` "9181041". `locked`
 - **I7** Given a TopLogger climb with the climb id `ds9wswe7vgetvzesia0xn` on 2026-12-11. Then the route has
   the id `2026-12-11-tlds9wswe7vgetvzesia0xn`, the `source` "toplogger" and the `source_id` the climb id text. `locked`
-- **I8** Given a row with `tries` 0. Then the route has `tries` 1. `locked`
+- **I8** Given a row with `tries` 0. Then the route has no `tries`: the record has 22 keys. `locked`
 - **I9** Given the seed data. Then every route of `routes-history.json` and of the snapshot `routes.json` has exactly the
   keys of the route record and passes the security rules of routes (`concept/04-track/routes.md`, Route record). The seed
   load of the routes on the emulator stores both files together, and a second load changes nothing. `locked`
-- **I10** Given a row with `tries` null. Then the route has `tries` 1. `locked`
+- **I10** Given a row with `tries` null. Then the route has no `tries`. `locked`
 - **I11** Given an 8a.nu row of the crag `ivy-nl` and a TopLogger row with a gym id of the v1 mapping. Then each
   route has the `gym` and the `gym_slug` that the v1 mapping gives. A row whose gym id the mapping lacks stops the
   script, and it writes nothing (v1 rule). `locked`
@@ -56,7 +56,7 @@ data changes only after an approved seed run. A retired id is never used again. 
 
 - **I41** Given raw 8a.nu ascents of the types `go`, `f`, `os` and `rp`, a project, a route name equal to the gym name, and a
   TopLogger boulder and lead climb. Then the rows follow the v1 normalize rules (`concept/05-import.md`, Normalize): an
-  unfinished lead climb and a project are a go (the result "go"; the day data says "attempt"), the types give flash, onsight and redpoint, the name equal to the gym
+  unfinished lead climb and a project are a go (the result "go"; the day data says "go", and an old day file "attempt"), the types give flash, onsight and redpoint, the name equal to the gym
   name is null, the grade has lower case, the comment is trimmed, a boulder has the kind "boulder" and no rope. `locked`
 - **I42** Given rows dated before, on and after 2026-12-12. Then `routes-history.json` holds only the rows dated before
   2026-12-12, newest date first. `locked`
@@ -109,20 +109,13 @@ data changes only after an approved seed run. A retired id is never used again. 
   each route equal to the comment of its row in the sample file of its date, the seven hand-picked results, the gym route id and the result of
   each 22 Dec route, and five automatic notes with the historic text of 13 Dec. `locked`
 
-- **I77** Given a climber with routes whose result is "attempt", "go", another result and none, and a second climber with the same routes. When
-  `migrate-go.mjs <email>` runs without `--yes`, then it prints the number of routes, the number of results "attempt" and the id of each
-  such route, and writes nothing. With `--yes` it changes the result "attempt" to "go" in those routes only, keeps every other field and
-  record, and leaves the second climber as it is. A second run finds nothing to change and writes nothing. With one emulator host set, or
-  no account, it exits 1 and writes nothing. `locked` (user, 2026-12-24: the result "attempt" becomes "go" in the stored data), `PROVISIONAL: the script
-  changes the collection routes only; no other collection stores this result.`
-
 ## Day bookmarklets
 
 - **I52** Given the fixture ascents of 8a.nu. When `mapDay` of `tools/8a-day.js` runs for a date, then the day data holds the source
   "8a.nu", the date and the rows of that date only, newest ascent id first, with the keys, the rope, the result, the name rule and
   the project rule of `tools/8a-day.md`, and the script reads one page of 50 ascents. `locked`
 - **I53** Given the fixture try logs of TopLogger and a fake fetch and fake storage. When `mapDay` and `main` of
-  `tools/toplogger-day.js` run, then the day data holds one row per climb per date (a boulder is a row of kind boulder) with the tries, the result, the rope and the
+  `tools/toplogger-day.js` run, then the day data holds one row per climb per date (a boulder is a row of kind boulder) with the `tries` of the climb that day, the result, the rope and the
   grade of `tools/toplogger-day.md`, the output holds no token and no user id, and an expired login copies nothing. `locked`
 
 ## Day import
@@ -136,7 +129,7 @@ I63 and I67.
   `source_id` or a `kind`, a boulder of 8a.nu, a list under the name `routes`) gives the line "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet." and no preview.
   A day without a row gives "No routes for <date>.". `locked`
 - **I55** Given 8a.nu day data. Then the rows are in the order of the ascent id, oldest first. The rope and the result are those
-  of the day data; a project ascent is a go (the day data says "attempt"; the record says "go"). A row without a result has the four
+  of the day data; a project ascent is a go (the day data says "go", and an old day file "attempt"; the record says "go"). A row without a result has the four
   result buttons Onsight, Flash, Redpoint and Go, also a lead route. `locked`
 - **I56** Given TopLogger day data. Then the rows are the routes and then the boulders. A route starts at the `rope` of its
   row, and the climber can change it. The result comes from the day data; a row without a result has the four result buttons, as in I55. A boulder is a
@@ -146,7 +139,7 @@ I63 and I67.
 - **I58** Given rows with a wall, colours, a drill comment and a comment tag. Then the chips, the drills and the tags follow the
   mapping files of the seed import. A warm-up or exercise row shows the tag "warm-up: <text>" or "exercise: <text>", and "no drill
   link" when no drill matches. The saved route line does not show the tag. `locked`
-- **I59** Given a record of a row. Then it has the 23 keys of the route record and the id `<date>-8a<source_id>` or
+- **I59** Given a record of a row. Then it has the 22 keys of the route record and the id `<date>-8a<source_id>` or
   `<date>-tl<source_id>`. A re-import writes the same ids, marks the rows "saved", and starts from the result and the rope that
   the climber picked before. `locked`
 - **I60** Given a TopLogger day on a date that holds 8a.nu routes. Then the preview says "Replaces <n> 8a.nu routes of this
@@ -205,6 +198,19 @@ I63 and I67.
   order; a drill comment gives its Note: lines only; an empty Note: line gives no note. A Note: line is no drill text: the drills and the approach
   stay as without it, and no unknown-exercise report comes. The hint line of the preview row says "note: <text>" with the same rule. `locked`,
   `PROVISIONAL: "Note:" matches in any case with spaces before the colon; the parts join with a space; an empty Note: line gives no note.`
+
+- **I78** Given a day file whose row has more than 1 `tries` (a TopLogger climb, or an 8a.nu ascent). When the climber pastes it, then the file is
+  refused as a whole with one line that names the climb ("<climb> has <n> tries. Log each go as its own route. Nothing is imported."), no preview
+  shows and nothing is saved. A `tries` of 0, 1 or none passes, and the import ignores the value: no saved route holds `tries`. `locked` for
+  TopLogger (user, backlog 93), `PROVISIONAL: 8a.nu reject rule is a director default`, `PROVISIONAL: the wording of the line`
+
+## Migration of tries
+
+- **I79** Given a climber with routes that hold `tries` and routes that do not, and a second climber with the same routes. When
+  `migrate-tries.mjs <email>` runs without `--yes`, then it prints the number of routes, the number of routes with `tries` and the id of each such
+  route, and writes nothing. With `--yes` it deletes the field `tries` from those routes only, keeps every other field and record, and leaves the
+  second climber as it is. A second run finds nothing to change and writes nothing. With one emulator host set, or no account, it exits 1 and
+  writes nothing. `locked` (user, backlog 93: a dry-run-first migration takes `tries` out of the live records)
 
 ## Retired
 

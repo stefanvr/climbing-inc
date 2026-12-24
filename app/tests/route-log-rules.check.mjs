@@ -11,7 +11,7 @@ const env = await initializeTestEnvironment({
   firestore: { host, port: Number(port), rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
 });
 const route = (date, n = 1, over = {}) => ({
-  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1,
+  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false,
   name: "Route A", wall: "Wall C", colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a",
   extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {}, ...over,
 });
@@ -43,9 +43,9 @@ await test("R20", "an account creates, replaces and deletes a route of the past"
   await assertSucceeds(deleteDoc(mine("2026-12-11-app-1")));
   if ((await getDoc(mine("2026-12-11-app-1"))).exists()) throw new Error("not deleted");
 });
-await test("R20", "the rules accept the results onsight, flash, redpoint, go and, until the live migration ran, attempt", async () => {
-  // PROVISIONAL: "attempt" leaves the rules in a later item, after the migration ran.
-  for (const result of ["onsight", "flash", "redpoint", "go", "attempt", null]) await assertSucceeds(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result })));
+await test("R20", "the rules accept the results onsight, flash, redpoint, go and none, and refuse attempt", async () => {
+  for (const result of ["onsight", "flash", "redpoint", "go", null]) await assertSucceeds(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result })));
+  await assertFails(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result: "attempt" })));
   await assertFails(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result: "tried" })));
 });
 await test("R20", "an account cannot read, query, write or delete the route of another account", async () => {
@@ -72,7 +72,7 @@ await refuse("a field id that is not the document id", `${D}-app-1`, route(D, 2)
 await refuse("a document id that is the date only", D, route(D, 1, { id: D }));
 await refuse("a date far in the future", "2999-01-01-app-1", route("2999-01-01"));
 await refuse("an extra key", `${D}-app-1`, route(D, 1, { note: "x" }));
-for (const k of ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "tries", "name", "wall", "colour", "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"]) {
+for (const k of ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "name", "wall", "colour", "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"]) {
   const r = route(D); delete r[k];
   await refuse(`a route without ${k}`, `${D}-app-1`, r);
 }
@@ -96,6 +96,12 @@ await refuse("an extra that is no map", `${D}-app-1`, route(D, 1, { extra: "x" }
 await refuse("drills that is no list", `${D}-app-1`, route(D, 1, { drills: {} }));
 await refuse("tags that is no map", `${D}-app-1`, route(D, 1, { tags: [] }));
 
+await test("R32", "the rules accept a route without tries and, until migrate-tries ran, a route with tries 1 to 999; they refuse a bad tries", async () => {
+  await assertSucceeds(setDoc(mine(`${D}-app-1`), route(D, 1)));
+  await assertSucceeds(setDoc(mine(`${D}-app-2`), route(D, 2, { tries: 1 })));
+  await assertSucceeds(setDoc(mine(`${D}-app-3`), route(D, 3, { tries: 999 })));
+  await assertFails(setDoc(mine(`${D}-app-4`), route(D, 4, { tries: 0 })));
+});
 await test("R20", "the rules pass the limits: 200, 200 and 1000 characters, tries 1 and 999, a boulder without a rope, a grade without a letter", async () => {
   await assertSucceeds(setDoc(mine(`${D}-app-1`), route(D, 1, { name: "a".repeat(200), wall: "a".repeat(200), comment: "a".repeat(1000), tries: 999 })));
   await assertSucceeds(setDoc(mine(`${D}-app-2`), route(D, 2, { kind: "boulder", rope: null, grade: "4", tries: 1, result: null, repeat: true })));

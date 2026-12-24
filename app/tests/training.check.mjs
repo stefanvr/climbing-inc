@@ -64,7 +64,7 @@ const routeDoc = (id) => adminDb.doc(`climbers/${uid}/routes/${id}`);
 const stored = async (id) => { const s = await noteDoc(id).get(); return s.exists ? s.data() : null; };
 const allNotes = async () => (await adminDb.collection(`climbers/${uid}/notes`).get()).docs.map((d) => d.id).sort();
 const seedRoute = (date, n, over = {}) => routeDoc(`${date}-app-${n}`).set({
-  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a", rope: "top_rope", result: "redpoint", repeat: false, tries: 1, name: null, wall: null,
+  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a", rope: "top_rope", result: "redpoint", repeat: false, name: null, wall: null,
   colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null,
   colour2_chip: null, drills: [], tags: {}, ...over,
 });

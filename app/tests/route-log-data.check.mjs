@@ -25,22 +25,20 @@ const D = "2026-12-22";
 const GYM = { slug: "nl-gym-a-city-a", name: "Gym A" };
 const form = (over = {}) => ({ ...R.emptyRouteForm(), num: "6", letter: "a+", rope: "top_rope", result: "flash", name: " Route A ", wall: "Wall C", colour: "green", comment: "", ...over });
 
-await test("R3", "the form starts as route, no grade, rope or result, no repeat, tries 1", () => {
-  eq(R.emptyRouteForm(), { kind: "route", num: null, letter: null, rope: null, result: null, repeat: false, tries: "1", name: "", wall: "", colour: null, comment: "", editing: null }, "start");
+await test("R3", "the form starts as route, no grade, rope or result, no repeat", () => {
+  eq(R.emptyRouteForm(), { kind: "route", num: null, letter: null, rope: null, result: null, repeat: false, name: "", wall: "", colour: null, comment: "", editing: null }, "start");
   eq(R.gradeOf({ num: "6", letter: "a+" }), "6a+", "6a+"); eq(R.gradeOf({ num: "4", letter: null }), "4", "4"); eq(R.gradeOf({ num: null, letter: "a" }), null, "a letter alone");
   eq(R.ropeOf({ kind: "boulder", rope: "lead" }), null, "boulder");
 });
-await test("R6", "a new record has the 23 keys of the route record, the id, the gym of the form, trimmed texts and empty values as null", () => {
+await test("R6", "a new record has the 22 keys of the route record, the id, the gym of the form, trimmed texts and empty values as null", () => {
   const r = R.newRoute(form(), D, `${D}-app-1`, GYM);
-  eq(r, { id: "2026-12-22-app-1", date: D, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: "Route A", wall: "Wall C", colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a", extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {} }, "record");
-  eq(Object.keys(r).length, 23, "23 keys");
-  eq(R.ROUTE_KEYS.length, 23, "the list of keys");
+  eq(r, { id: "2026-12-22-app-1", date: D, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, name: "Route A", wall: "Wall C", colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a", extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: "green", colour2_chip: null, drills: [], tags: {} }, "record");
+  eq(Object.keys(r).length, 22, "22 keys");
+  eq(R.ROUTE_KEYS.length, 22, "the list of keys");
   eq(R.newRoute(form({ kind: "boulder", rope: "lead" }), D, `${D}-app-2`, GYM).rope, null, "a boulder has no rope");
-  eq(R.newRoute(form({ num: "4", letter: null, tries: " 12 " }), D, `${D}-app-3`, GYM).tries, 12, "tries");
+  eq("tries" in r, false, "no tries");
 });
-await test("R7", "tries is a whole number from 1 to 999; a name or wall over 200 and a comment over 1000 characters give a message", () => {
-  for (const t of ["1", "999", " 5 "]) eq(R.routeProblems(form({ tries: t })).tries, undefined, `tries ${t}`);
-  for (const t of ["0", "1000", "2.5", "abc", "", "-1", "1e2", "00001"]) eq(R.routeProblems(form({ tries: t })).tries, "Tries must be a whole number from 1 to 999.", `tries ${JSON.stringify(t)}`);
+await test("R7", "a name or wall over 200 and a comment over 1000 characters give a message", () => {
   eq(R.routeProblems(form({ name: "a".repeat(200), wall: "a".repeat(200), comment: "a".repeat(1000) })), {}, "the limits pass");
   eq(R.routeProblems(form({ name: "a".repeat(201) })), { name: "The name is too long: 201 of 200 characters." }, "name");
   eq(R.routeProblems(form({ wall: "a".repeat(201) })), { wall: "The wall is too long: 201 of 200 characters." }, "wall");
@@ -71,12 +69,12 @@ await test("R12", "a change takes only the fields that the climber changed: the 
   const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), name: "Route A ", colour: "#008000", colour2: "#FFFFFF", wall_chip: "Wall B", wall: null, extra: { project: true, zlaggable_id: "z1" }, drills: ["d1"], tags: { x: 1 } };
   const row = R.readRoute(stored.id, stored);
   eq(R.changesOf(R.formOf(row), row), {}, "an untouched form changes nothing");
-  const f = { ...R.formOf(row), result: "redpoint", tries: "3" };
+  const f = { ...R.formOf(row), result: "redpoint", repeat: true };
   const ch = R.changesOf(f, row);
-  eq(ch, { result: "redpoint", tries: 3 }, "changes");
+  eq(ch, { result: "redpoint", repeat: true }, "changes");
   const next = R.applyChanges(stored, ch, stored.id, D);
-  eq({ ...next, result: stored.result, tries: stored.tries }, stored, "everything else as stored");
-  eq([next.result, next.tries, next.gym, next.gym_slug, next.name, next.colour, next.wall_chip, next.extra], ["redpoint", 3, "Gym A", "nl-gym-a-city-a", "Route A ", "#008000", "Wall B", { project: true, zlaggable_id: "z1" }], "kept");
+  eq({ ...next, result: stored.result, repeat: stored.repeat }, stored, "everything else as stored");
+  eq([next.result, next.repeat, next.gym, next.gym_slug, next.name, next.colour, next.wall_chip, next.extra], ["redpoint", true, "Gym A", "nl-gym-a-city-a", "Route A ", "#008000", "Wall B", { project: true, zlaggable_id: "z1" }], "kept");
 });
 await test("R12", "a changed wall sets wall and clears the wall chip; a changed colour sets the chip and clears the hex colours; a boulder loses its rope; an unknown key is dropped", () => {
   const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), colour: "#008000", wall_chip: "Wall B", wall: null, junk: 1 };
@@ -85,41 +83,47 @@ await test("R12", "a changed wall sets wall and clears the wall chip; a changed 
   const next = R.applyChanges(stored, R.changesOf(f, row), stored.id, D);
   eq([next.wall, next.wall_chip, next.colour_chip, next.colour, next.colour2, next.kind, next.rope], ["Wall C", null, "mint", null, null, "boulder", null], "changed");
   eq("junk" in next, false, "unknown key dropped");
-  eq(Object.keys(next).sort(), [...R.ROUTE_KEYS].sort(), "the 23 keys");
+  eq(Object.keys(next).sort(), [...R.ROUTE_KEYS].sort(), "the 22 keys");
 });
 await test("R13", "a change applies to the document that the transaction reads: a field that another device changed meanwhile stays", () => {
   const stored = R.newRoute(form(), D, `${D}-app-1`, GYM);
   const row = R.readRoute(stored.id, stored);
   const ch = R.changesOf({ ...R.formOf(row), result: "go" }, row);
-  const newer = { ...stored, tries: 4, comment: "other device" };
+  const newer = { ...stored, name: "N2", comment: "other device" };
   const next = R.applyChanges(newer, ch, stored.id, D);
-  eq([next.result, next.tries, next.comment], ["go", 4, "other device"], "newer values stay");
+  eq([next.result, next.name, next.comment], ["go", "N2", "other device"], "newer values stay");
   eq(R.applyChanges(null, {}, `${D}-app-1`, D).source, "app", "no document gives the empty record");
 });
+await test("R31", "a stored route with a tries value reads without a bad key; an edit of it drops the value", () => {
+  const stored = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), tries: 3 };
+  const [row, errs] = quiet(() => R.readRoute(stored.id, stored));
+  eq([row.bad, errs.length, "tries" in row], [[], 0, false], "no bad key, not read");
+  eq("tries" in R.applyChanges(stored, { name: "New" }, stored.id, D), false, "an edit drops it");
+});
 await test("R19", "a malformed stored route shows what can be read, writes one console error, never says undefined; a change keeps what it cannot read", () => {
-  const bad = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), rope: "kayak", grade: "17", tries: "many", result: 5, repeat: "yes" };
+  const bad = { ...R.newRoute(form(), D, `${D}-app-1`, GYM), rope: "kayak", grade: "17", result: 5, repeat: "yes" };
   delete bad.drills;
   const [row, errs] = quiet(() => R.readRoute(bad.id, bad));
-  eq([row.grade, row.num, row.rope, row.tries, row.result, row.repeat], [null, null, null, 1, null, false], "unreadable values are empty");
+  eq([row.grade, row.num, row.rope, row.result, row.repeat], [null, null, null, null, false], "unreadable values are empty");
   eq([row.name, row.wall, row.colour], ["Route A", "Wall C", "green"], "the rest reads");
-  eq(row.bad.sort(), ["grade", "repeat", "result", "rope", "tries"], "bad keys");
+  eq(row.bad.sort(), ["grade", "repeat", "result", "rope"], "bad keys");
   eq(errs.length, 1, "one console error");
   const next = R.applyChanges(bad, { name: "New" }, bad.id, D);
-  eq([next.rope, next.grade, next.tries, next.name], ["kayak", "17", "many", "New"], "an unreadable value stays as stored");
+  eq([next.rope, next.grade, next.name], ["kayak", "17", "New"], "an unreadable value stays as stored");
   eq(next.drills, [], "a missing key is empty");
   eq(quiet(() => R.readRoute("x", "text"))[0], null, "no object");
   eq(quiet(() => R.readRoute("x", [1]))[0], null, "an array");
   eq(quiet(() => R.readRoute("x", null))[1].length, 1, "null is no route and says so");
   eq(JSON.stringify(R.readRoute(bad.id, { ...bad, name: undefined })).includes("undefined"), false, "no undefined");
 });
-await test("R30", "a stored result \"attempt\" reads as \"go\" without a bad key; a stored \"go\" reads as it is; the form shows the label Go", () => {
-  // PROVISIONAL: the reader maps "attempt" until the live migration (scripts/migrate-go.mjs) ran.
+await test("R30", "a stored result \"go\" reads as it is; a stored result \"attempt\" is no result (bad key result); the form shows the label Go", () => {
   const rec = R.newRoute(form({ result: "flash" }), D, `${D}-app-1`, GYM);
   const [old, errs] = quiet(() => R.readRoute(rec.id, { ...rec, result: "attempt" }));
-  eq([old.result, old.bad, errs.length], ["go", [], 0], "attempt reads as go");
-  eq(R.readRoute(rec.id, { ...rec, result: "go" }).result, "go", "go reads as go");
+  eq([old.result, old.bad, errs.length], [null, ["result"], 1], "attempt is not read as go");
+  const go = R.readRoute(rec.id, { ...rec, result: "go" });
+  eq([go.result, go.bad], ["go", []], "go reads as go");
   eq(R.RESULTS.map((r) => r[1]), ["Onsight", "Flash", "Redpoint", "Go"], "labels");
-  eq(R.formOf(old).result, "go", "the form holds go");
+  eq(R.formOf(go).result, "go", "the form holds go");
 });
 await test("R6", "a boulder row has no rope; a wall chip shows as the wall", () => {
   const row = R.readRoute("a", { ...R.newRoute(form(), D, "a", GYM), kind: "boulder", rope: "lead", wall_chip: "Wall B", wall: "x" });

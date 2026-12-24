@@ -23,7 +23,7 @@ const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 const dump = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
 const PREFIX = { "8a.nu": "8a", toplogger: "tl" };
-const CLASSES = { os: "onsight", fl: "flash", rp: "redpoint", att: "go" };
+const CLASSES = { os: "onsight", fl: "flash", rp: "redpoint", go: "go" };
 const COPY = ["date", "source", "source_id", "kind", "grade", "rope", "result", "repeat"];
 const COPY_AFTER = ["name", "wall", "colour", "colour2", "comment", "gym"];
 const missing = { wall: new Set(), colour: new Set(), exercise: new Set(), "comment tag": new Set() };
@@ -43,7 +43,7 @@ function row8a(a) {
   if (name === (a.cragName ?? null)) name = null; // at some gyms the route name is the gym name
   return {
     date: String(a.date).slice(0, 10), source: "8a.nu", source_id: String(a.ascentId), kind: "route", grade: String(a.difficulty).toLowerCase(),
-    rope: a.type === "tr" ? "top_rope" : "lead", result, repeat: Boolean(a.repeat), tries: a.tries ?? null, name, wall: a.wall_name ?? null,
+    rope: a.type === "tr" ? "top_rope" : "lead", result, repeat: Boolean(a.repeat), name, wall: a.wall_name ?? null,
     colour: upper(a.color_1), colour2: upper(a.color_2), comment: clean(a.comment), gym: a.cragName ?? null, gym_id: a.cragSlug ?? null,
     extra: { project: a.project === true, wall_id: a.wall_id ?? null, zlaggable_id: a.zlaggableId ?? null },
   };
@@ -52,7 +52,7 @@ function row8a(a) {
 function rowTl(date, kind, r) {
   return {
     date, source: "toplogger", source_id: r.climbId, kind, grade: r.grade ?? null, rope: kind === "boulder" ? null : r.lead ? "lead" : "top_rope",
-    result: RESULT_TL[r.result] ?? null, repeat: Boolean(r.repeat), tries: r.tries ?? null, name: r.name ?? null, wall: r.wall_raw ?? null,
+    result: RESULT_TL[r.result] ?? null, repeat: Boolean(r.repeat), name: r.name ?? null, wall: r.wall_raw ?? null,
     colour: upper(r.colour), colour2: upper(r.colour2), comment: clean(r.comment), gym: r.gym ?? null, gym_id: r.gymId ?? null, extra: {},
   };
 }
@@ -104,7 +104,7 @@ function readClassify(file) {
     const cells = line.split(";");
     if (cells.length !== head.length) throw new Stop(`Import stopped, nothing written. 8a-classify.csv line ${n + 2}: ${cells.length} cells, expected ${head.length}`);
     const [, , , , id, cls, rep] = cells.map((c) => c.trim());
-    if (cls && !(cls.toLowerCase() in CLASSES)) throw new Stop(`Import stopped, nothing written. 8a-classify.csv line ${n + 2}: unknown classification "${cls}" (use os, fl, rp or att)`);
+    if (cls && !(cls.toLowerCase() in CLASSES)) throw new Stop(`Import stopped, nothing written. 8a-classify.csv line ${n + 2}: unknown classification "${cls}" (use os, fl, rp or go)`);
     table[id] = { result: CLASSES[cls.toLowerCase()] ?? null, repeat: Boolean(rep) };
   });
   return table;
@@ -169,7 +169,6 @@ function makeMapper() {
 function route(row, mapper) {
   const out = { id: `${row.date}-${PREFIX[row.source]}${row.source_id}` };
   for (const k of COPY.slice(0, 8)) out[k] = row[k];
-  out.tries = row.tries || 1; // 0 or null becomes 1
   for (const k of COPY_AFTER) out[k] = row[k] ?? null;
   out.gym_slug = mapper.gymSlug(row);
   out.extra = { project: Boolean(row.extra?.project), zlaggable_id: row.extra?.zlaggable_id ?? null };
@@ -185,7 +184,7 @@ function checkRoute(r) {
   const ok = /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.id.startsWith(`${r.date}-`) && ["route", "boulder"].includes(r.kind)
     && (r.rope === null || ["top_rope", "lead"].includes(r.rope)) && (r.kind !== "boulder" || r.rope === null)
     && (r.result === null || Object.values(CLASSES).includes(r.result)) && /^[2-7]([abc]\+?)?$/.test(r.grade)
-    && typeof r.repeat === "boolean" && Number.isInteger(r.tries) && r.tries >= 1 && r.tries <= 999
+    && typeof r.repeat === "boolean"
     && (r.name ?? "").length <= 200 && (r.wall ?? "").length <= 200 && (r.comment ?? "").length <= 1000;
   if (!ok) throw new Stop(`Import stopped, nothing written. The route ${r.id} breaks a rule of the security rules: ${JSON.stringify(r)}`);
 }
