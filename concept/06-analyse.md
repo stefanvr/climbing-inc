@@ -76,6 +76,8 @@ routes of the period. Start is the first counted route in the period.
 - Cycle, Quarter and Year have a row below the chips: the button "Previous period" (‹), the label of the period, and the button
   "Next period" (›), in the look of the date bar (`design/style-guide.html`, Date bar). The label is announced when it changes.
   "All time" and "Year to date" have no row.
+- The period chips are 44 px high, as high as the buttons ‹ and ›. The period row stays in view below the top bar while the page
+  scrolls, as the date bar does (`04-track/index.md`, Track date). `locked`
 - Next is disabled at the current period. Previous is disabled at the first period with a logged route: no period that starts
   before the first counted route has a ‹ step.
 - Year to date runs from 1 January of the current year up to today. All time has no bounds, and counts a route without a date.

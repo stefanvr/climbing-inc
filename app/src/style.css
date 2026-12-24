@@ -392,6 +392,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .gradeval { margin: 8px 0 0; font: 600 20px var(--mono); }
 .chips + .chips { margin-top: 8px; }
 .chips.period { margin: 0 0 12px; } /* Stats: the same 12px below as the date bar */
+/* Stats: the period chips have the size of the arrow buttons; the period picker stays in view below the top bar, as the date bar does. */
+.chips.period .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+.period-slot { display: contents; }
+.daynav.period-nav { position: sticky; top: 137px; z-index: 4; background: var(--bg); box-shadow: 0 -12px 0 var(--bg), 0 12px 0 var(--bg); }
 .field[hidden] { display: none; }
 .gradeval:empty { display: none; }
 .tryrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-top: 10px; }
