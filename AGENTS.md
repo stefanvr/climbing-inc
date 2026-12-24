@@ -68,13 +68,14 @@ Which command runs when. `app/scripts/test.mjs` and `README.md` hold the details
 
 ## Desk
 
-- The personal desk (`~/factory/harness/skills/queue`). A project desk comes later.
+- The project desk is https://claude.ai/artifact/9Ly1LnikSHL3cYeigSnPEE . It
+  holds the work state and the backlog of this project. Its rules are in
+  `~/factory/harness/pages/desk/` and `~/factory/harness/skills/queue`. The
+  main desk serves `~/factory` only. `locked`
 
 ## Backlog
 
-- The backlog is the Claude Sheet "Climbing-inc backlog",
-  https://claude.ai/artifact/TmF8WaenV4gtLhWgBLBK3o: the sheet Backlog
-  holds the items. `locked`
-- A slice lives in `WORK.md` only. When the user defines a slice, the
-  director adds it to `WORK.md` as an item that names its backlog
-  items. `locked`
+- The backlog and the next slice live in the project desk. The user picks the
+  slice items on the page or names them in chat. `locked`
+- `WORK.md` holds only handover notes, one for each item in flight. It is the
+  work state only where the desk is out of reach. `locked`
