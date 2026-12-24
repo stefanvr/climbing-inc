@@ -65,24 +65,31 @@ export function routeSpans(r: RouteRow): El[] {
   return text;
 }
 
-// One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete". A note (I71) and the scores CL and FFL (R26) show
-// as a muted middle column between them: the chips above the note text.
+// The score chips of a route (R26): "FFL 2", then "CL 3" (CL first with clFirst: the Session line), in a span that sits right-aligned. Null for a route with no valid score.
+export function scoresOf(r: RouteRow, clFirst = false): El | null {
+  const chips: El[] = [];
+  if (r.ffl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `fall fear lead ${r.ffl}` }, [`FFL ${r.ffl}`]));
+  if (r.cl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `confidence lead ${r.cl}` }, [`CL ${r.cl}`]));
+  return chips.length ? el("span", { class: "rscores" }, clFirst ? chips.reverse() : chips) : null;
+}
+// The note line of a route (I71, R25, N28): the text colour, two lines at most with an ellipsis, the full text as its title. Null without a note.
+export function noteLine(r: RouteRow): El | null {
+  const note = noteOf(r.comment);
+  return note ? el("span", { class: "rnote", title: note }, [note]) : null;
+}
+
+// One route line (R6): the text, and two buttons: the text of the line, which loads the route into the form, and "Delete". A note (I71) shows as a line under
+// the name line of the text; the scores FFL and CL (R26) show as a right-aligned middle column between the text and "Delete".
 function routeLine(r: RouteRow, select: () => void, remove: () => void): El {
   const li = el("li", { class: "routeli", "data-id": r.id });
-  const body = el("button", { type: "button", class: "routetext rsel" }, routeSpans(r));
+  const nl = noteLine(r);
+  const body = el("button", { type: "button", class: "routetext rsel" }, nl ? [...routeSpans(r), nl] : routeSpans(r));
   body.addEventListener("click", select);
   const del = el("button", { type: "button", class: "ghost rdel" }, ["Delete"]);
   del.addEventListener("click", remove);
-  const note = noteOf(r.comment);
-  const chips: El[] = [];
-  if (r.cl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `confidence lead ${r.cl}` }, [`CL ${r.cl}`]));
-  if (r.ffl !== null) chips.push(el("span", { class: "mark", role: "img", "aria-label": `fall fear lead ${r.ffl}` }, [`FFL ${r.ffl}`]));
-  if (note || chips.length) {
-    const kids: El[] = [];
-    if (chips.length) kids.push(el("span", { class: "rscores" }, chips));
-    if (note) kids.push(el("span", { class: "rtxt" }, [note]));
-    li.append(body, el("span", { class: "rnote", ...(note ? { title: note } : {}) }, kids), del);
-  } else li.append(body, del);
+  const col = scoresOf(r, true);
+  if (col) li.append(body, col, del);
+  else li.append(body, del);
   return li;
 }
 

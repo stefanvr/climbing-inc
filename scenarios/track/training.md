@@ -127,18 +127,24 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
   says "Rebuilt." in the status line under the heading row and writes the new `drills` and `tags` into the route records. A failed rebuild
   says "Not rebuilt. Try again later." and leaves the cards. A press does nothing while a run goes. At 375 px the page has no
   horizontal scroll. `locked`, `PROVISIONAL: the glyph, the status line under the heading row and the wording.`
-- **N25** Given an automatic note that links routes with and without a comment. Then its route lines show no raw comment, no note text and no CL
-  or FFL chip (the Session route line keeps them, R25 and R26); a manual note card shows none either. `locked`,
-  `PROVISIONAL: no note text and no CL or FFL chip on the training note route line.`
+- **N25** Given an automatic note that links routes with and without a comment. Then its route lines show no raw comment (the note and the scores
+  show as line 4, N28); a manual note card shows no comment either. `locked`
 - **N26** Given an automatic note that links four routes: one with the comment "Warmup: <a drill>", one with "Ex: <two drills>", one with a
   plain comment and one with no comment, and the route records with their `drills`. Then each route line has: line 1 the result dot, the grade
   and the rope, and the mark Warmup or Ex at the right end of the same line (none for a route with no approach); line 2 the name, wall and
   colour; line 3 the skill chips of the drills of the route, then its drill chips (each skill and drill once, in catalog order; the skill chip has a solid
-  outline, the drill chip a dashed outline), and no line 3 for a route with no drill; no line 4. The card holds no tag and no
+  outline, the drill chip a dashed outline), and no line 3 for a route with no drill; line 4 only for a note (N28). The card holds no tag and no
   approach mark at note level. At 375 px, in light and dark, the page has no horizontal scroll and no line sticks out of the card. `locked`,
   `PROVISIONAL: the look of the lines.`
 - **N27** Given a manual note stored with tags, routes and chips. Then its card shows them as in N4, and its editor shows the Text box only; "Save"
   keeps its routes, tags and chips. The add form of N1 stores a note with no tag, route and chip. `locked`
+- **N28** Given an automatic note that links routes with the scores `lead_confidence` 3 and `fall_fear` 2 and a drill comment with a "Note:" line; with a
+  long plain comment; with a score and no note. Then each route line shows the chips "FFL 2" and "CL 3" (the labels and accessible names of R26),
+  in that order, right-aligned at the right end of line 2, under the approach mark; and its note as line 4 below the chips line, in the
+  text colour, at most two lines with an ellipsis, with the full text as the title; the note line holds no chip. A line with a score and no note
+  shows the chips only. At 375 px, in light and dark, the page has no horizontal scroll. `locked`, `PROVISIONAL: the two-line limit.`
+- **N29** Given an automatic note that links routes with no note and no valid score (a drill comment, tags only, no comment). Then their route lines
+  have no line 4 and keep their layout. `locked`
 
 ## Deleted routes
 

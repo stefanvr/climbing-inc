@@ -192,6 +192,13 @@ I63 and I67.
   `extra.zlaggable_id`, so Gym routes shows the log. A row without a whole-number id and a TopLogger row hold null. `extra` holds
   `project` and `zlaggable_id` only. `locked`
 
+- **I76** Given comments with a line that starts with "Note:" (any case, spaces before the colon allowed): a drill comment ("Warmup: <drill>" and a Note: line),
+  a plain comment and a Note: line, a Note: line without text, and a drill comment without a Note: line. Then the note is the text after
+  "Note:" of each such line, trimmed; the plain text (when the comment is no drill comment) and the Note: lines join with a single space, in comment
+  order; a drill comment gives its Note: lines only; an empty Note: line gives no note. A Note: line is no drill text: the drills and the approach
+  stay as without it, and no unknown-exercise report comes. The hint line of the preview row says "note: <text>" with the same rule. `locked`,
+  `PROVISIONAL: "Note:" matches in any case with spaces before the colon; the parts join with a space; an empty Note: line gives no note.`
+
 ## Retired
 
 The ids below belonged to the old-app import, the day files and the generated sessions, days, measures and notes. The rules

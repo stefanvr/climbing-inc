@@ -379,6 +379,11 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .routeli .rchips .ntag { margin: 0; font-size: 13px; padding: 1px 8px; }
 .ntag.drill { border-style: dashed; }
 .routeli .rl2 { display: block; font-size: 13px; color: var(--muted, var(--fg)); padding-left: 24px; }
+.routeli .rrow { display: flex; align-items: flex-start; gap: 8px; } /* N28: line 2 with the score chips at its right end */
+.routeli .rrow > .rl2 { flex: 1 1 auto; min-width: 0; }
+.routeli .rscores { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 0; flex: 0 0 auto; }
+.routeli .rrow > .rscores { margin-left: auto; }
+.routeli .routetext > .rnote { display: -webkit-box; font-size: 13px; color: var(--fg); padding: 2px 0 2px 24px; min-width: 0; max-width: 100%; overflow: hidden; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; font-weight: 400; } /* I71, N28: the note line, two lines then an ellipsis */
 .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--c); background: transparent; }
 .dot.lead { background: var(--c); }
 .dot.attempt { --c: var(--r-attempt); } .dot.RP { --c: var(--r-redpoint); } .dot.FL { --c: var(--r-flash); } .dot.OS { --c: var(--r-onsight); }
@@ -758,11 +763,9 @@ details.fold-card > fieldset > legend, .r-card > fieldset > legend { position: a
 #n-rebuild-status:empty { display: none; }
 #r-list .routeli { flex-wrap: wrap; }
 #r-list .routeli > button.rsel { flex: 1 1 8em; }
-#r-list .routeli > button.rsel:has(+ .rnote) { flex: 0 1 auto; max-width: 60%; }
-#r-list .routeli > .rnote { flex: 1 1 0; min-width: 0; font-size: 13px; color: var(--muted, var(--fg)); display: flex; flex-direction: column; align-items: flex-start; }
-#r-list .routeli > .rnote > .rscores { display: flex; flex-wrap: wrap; gap: 2px 0; }
-#r-list .routeli > .rnote > .rscores > .mark:first-child { margin-left: 0; }
-#r-list .routeli > .rnote > .rtxt { min-width: 0; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; } /* the note of a route (I71): two lines, then an ellipsis */
+#r-list .routeli > button.rsel:has(+ .rscores) { flex: 1 1 0; min-width: 8em; }
+#r-list .routeli > .rscores { align-self: center; flex-direction: column; align-items: flex-end; } /* R26: the middle column, right-aligned, FFL above CL */
+#r-list .routeli > .rscores > .mark:first-child { margin-left: 0; }
 #r-list .routeli .rmsg { flex: 1 1 100%; margin: 0 0 4px 12px; }
 .r-form .field .err:empty, .n-form .field .err:empty, .ncard .field .err:empty { display: none; }
 /* Measure (concept/04-track/measure.md): one row for each test value, and the history of the measures. */

@@ -172,10 +172,16 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
 - A row of a warm-up or exercise comment (the app reads the prefix `Warmup:`, `Warm-up:` or `Ex:` of the comment) shows the tag
   "warm-up: <text>" or "exercise: <text>" on the preview row. The saved route
   line does not show it. `locked`
-- The note of a route is its comment with the tags stripped, when that text is no drill comment (it does not start with `Warmup:`,
-  `Warm-up:` or `Ex:`) and is not empty. A row with a note shows "note: <text>" in the hint line of the preview row, after the
-  tag, joined with " · " to the other hints. The saved route line shows the note as a middle column (`04-track/routes.md`). The import
-  and the list share one rule. `locked`, `PROVISIONAL: a comment typed in the route form counts as a note, as an imported one.`
+- The note of a route has two sources, and the import, the route list and the training note share one rule (`noteOf` in
+  `app/src/route-import.ts`). `locked`
+  - The comment with the tags stripped, when that text is no drill comment (it does not start with `Warmup:`, `Warm-up:` or `Ex:`).
+  - The text after "Note:" of each line of the comment that starts with "Note:", trimmed. A drill comment can hold such a line.
+  The note is the parts in comment order, joined with a single space. A "Note:" line is no drill text: it does not feed the drills,
+  the approach or the unknown-exercise report. An empty "Note:" line gives no note, and a comment with no part gives none. A row with a
+  note shows "note: <text>" in the hint line of the preview row, after the tag, joined with " · " to the other hints. The saved route
+  line shows the note as a middle column (`04-track/routes.md`), and the line of the automatic training note as line 4
+  (`04-track/training.md`). `locked` (user), `PROVISIONAL: a comment typed in the route form counts as a note, as an imported one;
+  "Note:" matches in any case with spaces before the colon; the parts join with a space; an empty "Note:" line gives no note.`
 - A record has the 23 keys of the route record (`04-track/routes.md`, Route record). `extra` is `{project, zlaggable_id}`: `zlaggable_id` is the 8a.nu gym route id
   of the row, and null for a TopLogger row or a row without a whole-number id. Menu › Gym routes matches a log to a gym route by it.
   There is no single-try mark. `locked`
