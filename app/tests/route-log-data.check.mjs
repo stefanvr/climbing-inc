@@ -90,10 +90,10 @@ await test("R12", "a changed wall sets wall and clears the wall chip; a changed 
 await test("R13", "a change applies to the document that the transaction reads: a field that another device changed meanwhile stays", () => {
   const stored = R.newRoute(form(), D, `${D}-app-1`, GYM);
   const row = R.readRoute(stored.id, stored);
-  const ch = R.changesOf({ ...R.formOf(row), result: "attempt" }, row);
+  const ch = R.changesOf({ ...R.formOf(row), result: "go" }, row);
   const newer = { ...stored, tries: 4, comment: "other device" };
   const next = R.applyChanges(newer, ch, stored.id, D);
-  eq([next.result, next.tries, next.comment], ["attempt", 4, "other device"], "newer values stay");
+  eq([next.result, next.tries, next.comment], ["go", 4, "other device"], "newer values stay");
   eq(R.applyChanges(null, {}, `${D}-app-1`, D).source, "app", "no document gives the empty record");
 });
 await test("R19", "a malformed stored route shows what can be read, writes one console error, never says undefined; a change keeps what it cannot read", () => {
@@ -111,6 +111,15 @@ await test("R19", "a malformed stored route shows what can be read, writes one c
   eq(quiet(() => R.readRoute("x", [1]))[0], null, "an array");
   eq(quiet(() => R.readRoute("x", null))[1].length, 1, "null is no route and says so");
   eq(JSON.stringify(R.readRoute(bad.id, { ...bad, name: undefined })).includes("undefined"), false, "no undefined");
+});
+await test("R30", "a stored result \"attempt\" reads as \"go\" without a bad key; a stored \"go\" reads as it is; the form shows the label Go", () => {
+  // PROVISIONAL: the reader maps "attempt" until the live migration (scripts/migrate-go.mjs) ran.
+  const rec = R.newRoute(form({ result: "flash" }), D, `${D}-app-1`, GYM);
+  const [old, errs] = quiet(() => R.readRoute(rec.id, { ...rec, result: "attempt" }));
+  eq([old.result, old.bad, errs.length], ["go", [], 0], "attempt reads as go");
+  eq(R.readRoute(rec.id, { ...rec, result: "go" }).result, "go", "go reads as go");
+  eq(R.RESULTS.map((r) => r[1]), ["Onsight", "Flash", "Redpoint", "Go"], "labels");
+  eq(R.formOf(old).result, "go", "the form holds go");
 });
 await test("R6", "a boulder row has no rope; a wall chip shows as the wall", () => {
   const row = R.readRoute("a", { ...R.newRoute(form(), D, "a", GYM), kind: "boulder", rope: "lead", wall_chip: "Wall B", wall: "x" });

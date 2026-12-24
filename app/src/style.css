@@ -9,7 +9,7 @@
   /* derived for this page, not in the desk: */
   --danger: #b3261e; --today: #f6e7c8; --holiday: #eceff3;
   --os: #1b4a4d; --fl: #357a7d; --rp: #7fd6d6; --tr: var(--warn);
-  --r-attempt: #2f6fd6; --r-redpoint: #d33a2c; --r-flash: #d9a400; --r-onsight: #1a9e9e;
+  --r-go: #2f6fd6; --r-redpoint: #d33a2c; --r-flash: #d9a400; --r-onsight: #1a9e9e;
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -25,7 +25,7 @@
     --caution: #e6c34a; --caution-ink: #e6c34a; --on-caution: #151515; --alert-orange: #f09a4a; --on-status: #151515;
     --danger: #ef6b6b; --today: #3a2e14; --holiday: #2b2d31;
     --os: #41c7c7; --fl: #4d989b; --rp: #2b6568; --tr: var(--warn);
-    --r-attempt: #6aa0ff; --r-redpoint: #ff6b5e; --r-flash: #ffd54a; --r-onsight: #41c7c7;
+    --r-go: #6aa0ff; --r-redpoint: #ff6b5e; --r-flash: #ffd54a; --r-onsight: #41c7c7;
     color-scheme: dark;
   }
 }
@@ -37,7 +37,7 @@
   --caution: #e6c34a; --caution-ink: #e6c34a; --on-caution: #151515; --alert-orange: #f09a4a; --on-status: #151515;
   --danger: #ef6b6b; --today: #3a2e14; --holiday: #2b2d31;
   --os: #41c7c7; --fl: #4d989b; --rp: #2b6568; --tr: var(--warn);
-  --r-attempt: #6aa0ff; --r-redpoint: #ff6b5e; --r-flash: #ffd54a; --r-onsight: #41c7c7;
+  --r-go: #6aa0ff; --r-redpoint: #ff6b5e; --r-flash: #ffd54a; --r-onsight: #41c7c7;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -385,7 +385,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .routeli .routetext > .rnote { display: -webkit-box; font-size: 13px; color: var(--fg); padding: 2px 0 2px 24px; min-width: 0; max-width: 100%; overflow: hidden; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; font-weight: 400; } /* I71, N28: the note line, two lines then an ellipsis */
 .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--c); background: transparent; }
 .dot.lead { background: var(--c); }
-.dot.attempt { --c: var(--r-attempt); } .dot.RP { --c: var(--r-redpoint); } .dot.FL { --c: var(--r-flash); } .dot.OS { --c: var(--r-onsight); }
+.dot.go { --c: var(--r-go); } .dot.RP { --c: var(--r-redpoint); } .dot.FL { --c: var(--r-flash); } .dot.OS { --c: var(--r-onsight); }
 .dot.none { --c: var(--muted); }
 .rep { color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
 .routeli > button { flex: none; min-height: 44px; }
@@ -714,7 +714,7 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .gr .gr-grade-row .chips { margin: 0; }
 .gr-grade-row .field { margin: 0; }
 .res { --c: var(--muted); display: inline-block; min-width: 40px; text-align: center; font: 700 12px/20px var(--body); padding: 0 6px; white-space: nowrap; border-radius: 999px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--surface)); color: var(--fg); }
-.res.attempt { --c: var(--r-attempt); font-weight: 400; } .res.redpoint { --c: var(--r-redpoint); } .res.flash { --c: var(--r-flash); } .res.onsight { --c: var(--r-onsight); }
+.res.go { --c: var(--r-go); font-weight: 400; } .res.redpoint { --c: var(--r-redpoint); } .res.flash { --c: var(--r-flash); } .res.onsight { --c: var(--r-onsight); }
 /* The rope: a full pill is a lead climb, an open pill is top-rope, a boulder or no rope (as the dot of the routes logged). */
 .res.full { background: var(--c); color: #fff; }
 .res.full.flash, .res.full.onsight { color: #1a1a1a; }

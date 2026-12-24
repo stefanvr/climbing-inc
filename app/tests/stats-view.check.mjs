@@ -95,22 +95,22 @@ await check("AN14", "the view shows the six tiles, the chart with its legend and
   await state(p, "ready");
   eq(await tiles(p), TILES.map(([v, l]) => [v, l]), "tiles");
   eq(await p.locator("#app h2").allTextContents(), ["Ascents by grade and style", "Table"], "headings");
-  eq(await heads(p), ["Grade", "Rope", "OS", "FL", "RP", "Att.", "Sends", "First"], "columns");
+  eq(await heads(p), ["Grade", "Rope", "OS", "FL", "RP", "Go", "Sends", "First"], "columns");
   eq(await table(p), ROWS, "rows");
-  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Attempt", "Hide repeats"], "legend above the chart, with the button");
+  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Go", "Hide repeats"], "legend above the chart, with the button");
   eq(await p.evaluate(() => { const l = document.querySelector(".legend"), c = document.querySelector(".chart"); return !!(l.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "the legend stands above the chart");
   eq(await p.evaluate(() => {
     const s = [...document.querySelectorAll(".chart svg > text")].map((t) => t.textContent);
     return s.slice(0, 2);
   }), ["Lead", "Top-rope"], "side captions");
   // The domain's pyramid rows, drawn: hardest grade on top, lead bars left of the middle, top-rope bars right of it, OS at the middle.
-  eq(await bars(p), ["6a+ top att 1", "6a lead rp 1", "5b lead fl 1", "5b lead att 1", "5a top os 1", "5a top rp 1"], "segments");
+  eq(await bars(p), ["6a+ top go 1", "6a lead rp 1", "5b lead fl 1", "5b lead go 1", "5a top os 1", "5a top rp 1"], "segments");
   eq(await sendsText(p), ["6a+ top 0", "6a lead 1", "5b lead 1", "5a top 2"], "the send count after each bar");
   const geo = await p.evaluate(() => {
     const mid = Number(document.querySelector(".chart svg").getAttribute("viewBox").split(" ")[2]) / 2, r = (g, s, k) => { const e = document.querySelector(`.chart rect[data-grade="${g}"][data-side="${s}"][data-kind="${k}"]`).getBBox(); return e; };
     const y = (g) => document.querySelector(`.chart text[data-grade-label="${g}"]`).getBBox().y;
-    const fl = r("5b", "lead", "fl"), att = r("5b", "lead", "att"), os = r("5a", "top", "os"), rp = r("5a", "top", "rp"), lead6 = r("6a", "lead", "rp");
-    return { leftOfMid: fl.x + fl.width <= mid && att.x + att.width <= fl.x + 0.5, rightOfMid: os.x >= mid && rp.x >= os.x + os.width - 0.5, order: y("6a+") < y("6a") && y("6a") < y("5b") && y("5b") < y("5a"), lead6: lead6.x + lead6.width <= mid };
+    const fl = r("5b", "lead", "fl"), go = r("5b", "lead", "go"), os = r("5a", "top", "os"), rp = r("5a", "top", "rp"), lead6 = r("6a", "lead", "rp");
+    return { leftOfMid: fl.x + fl.width <= mid && go.x + go.width <= fl.x + 0.5, rightOfMid: os.x >= mid && rp.x >= os.x + os.width - 0.5, order: y("6a+") < y("6a") && y("6a") < y("5b") && y("5b") < y("5a"), lead6: lead6.x + lead6.width <= mid };
   });
   eq(geo, { leftOfMid: true, rightOfMid: true, order: true, lead6: true }, "geometry");
   await context.close();
@@ -124,7 +124,7 @@ await check("AN15", "Hide repeats takes the repeats out of the chart and the tab
   eq(await button(p).innerText(), "Show repeats", "label");
   eq(await button(p).getAttribute("aria-pressed"), "true", "pressed");
   eq(await table(p), ROWS_NO_REPEATS, "rows without repeats");
-  eq(await bars(p), ["6a+ top att 1", "6a lead rp 1", "5b lead fl 1", "5b lead att 1", "5a top os 1"], "bars without the repeat");
+  eq(await bars(p), ["6a+ top go 1", "6a lead rp 1", "5b lead fl 1", "5b lead go 1", "5a top os 1"], "bars without the repeat");
   eq(await tiles(p), TILES, "tiles");
   eq(await p.evaluate(() => document.activeElement?.textContent), "Show repeats", "focus");
   await button(p).click();

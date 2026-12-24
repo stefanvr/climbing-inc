@@ -119,7 +119,7 @@ await check("R6", "Add stores one route with the shape of routes.md; it is still
   eq(await p.locator("#r-list .rl2").getByRole("img", { name: "Hold colour: green" }).count(), 1, "the colour dot");
 });
 await check("R8", "the next route takes the number after the highest, as a number: a route 9 and a route 10 stored by hand come before it", async () => {
-  await seedRoute(DAY, 9, { grade: "5c" }); await seedRoute(DAY, 10, { grade: "7a", result: "attempt", rope: "lead", repeat: true });
+  await seedRoute(DAY, 9, { grade: "5c" }); await seedRoute(DAY, 10, { grade: "7a", result: "go", rope: "lead", repeat: true });
   await open(p);
   await chip("Grade number", "4").click(); await chip("Kind", "boulder").click();
   await p.locator("#r-add").click();

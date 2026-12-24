@@ -1,6 +1,7 @@
 // Gym route lists (scenarios/track/, G4 to G7, G10, G14, G16 to G18, G28, G29). Pure functions, no DOM: the text of the
 // bookmarklet comes in, a list for the climber's data goes out. The text is untrusted: every value is checked,
 // only the stored keys are copied, and nothing else (a setter, a flag) is kept.
+import { readResult } from "./route-log";
 export type Kind = "rope" | "boulder";
 export interface GymRoute {
   id: number; kind: Kind; name: string; grade: string;
@@ -159,11 +160,11 @@ export function colourName(hex: string): string {
 // G14: a log of the climber that names a gym route. `gymRouteId` is the 8a.nu id (extra.zlaggable_id). `rope` is null for a boulder
 // and for a route without a rope. `result` is null when the log has none.
 export type Rope = "top_rope" | "lead";
-export type Result = "onsight" | "flash" | "redpoint" | "attempt";
+export type Result = "onsight" | "flash" | "redpoint" | "go";
 export interface GymLog { gymRouteId: number; rope: Rope | null; result: Result | null }
 
-const RESULT_ORDER: Result[] = ["attempt", "redpoint", "flash", "onsight"]; // the lowest first: OS > FL > RP > Att.
-const RESULT_LABEL: Record<Result, string> = { onsight: "OS", flash: "FL", redpoint: "RP", attempt: "Att." };
+const RESULT_ORDER: Result[] = ["go", "redpoint", "flash", "onsight"]; // the lowest first: OS > FL > RP > Go
+const RESULT_LABEL: Record<Result, string> = { onsight: "OS", flash: "FL", redpoint: "RP", go: "Go" };
 // PROVISIONAL (concept/04-track/menu.md): the rope order is top-rope first. The rope shows in the fill of the pill, not in its text.
 const ROPE_WORDS: Record<Rope, string> = { top_rope: "top-rope", lead: "lead" };
 
@@ -175,7 +176,7 @@ export function gymLogs(items: { id: string; data: unknown }[]): GymLog[] {
     if (!isObject(data) || !isObject(data.extra)) continue;
     const id = data.extra.zlaggable_id;
     if (!(typeof id === "number" && Number.isInteger(id) && id > 0)) continue;
-    const result = RESULT_ORDER.find((r) => r === data.result) ?? null;
+    const result = RESULT_ORDER.find((r) => r === readResult(data.result)) ?? null;
     const rope = data.kind === "boulder" ? null : data.rope === "top_rope" || data.rope === "lead" ? data.rope : null;
     out.push({ gymRouteId: id, rope, result });
   }
@@ -207,7 +208,7 @@ export function routeResult(g: { id: number; kind: Kind }, logs: GymLog[]): Rout
 }
 
 // G29: a gym route is sent when any rope has the best result OS, FL or RP.
-export const isSent = (r: RouteResult): boolean => r.pills.some((p) => p.result !== "attempt");
+export const isSent = (r: RouteResult): boolean => r.pills.some((p) => p.result !== "go");
 
 // G10, G13, G18, G29: what the list of one gym shows. `ropes` and `boulders` count the shown gym routes. `walls` are the walls of the
 // chosen kind in the order of their first appearance. `grades` are the known grades of the chosen kind, lowest first. `visible` are

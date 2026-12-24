@@ -23,22 +23,22 @@ const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 const dump = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
 const PREFIX = { "8a.nu": "8a", toplogger: "tl" };
-const CLASSES = { os: "onsight", fl: "flash", rp: "redpoint", att: "attempt" };
+const CLASSES = { os: "onsight", fl: "flash", rp: "redpoint", att: "go" };
 const COPY = ["date", "source", "source_id", "kind", "grade", "rope", "result", "repeat"];
 const COPY_AFTER = ["name", "wall", "colour", "colour2", "comment", "gym"];
 const missing = { wall: new Set(), colour: new Set(), exercise: new Set(), "comment tag": new Set() };
 
 // ---- Normalize (v1 normalize.py): the raw files to rows ----
 const RESULT_8A = { os: "onsight", f: "flash", rp: "redpoint" };
-const RESULT_TL = { OS: "onsight", FL: "flash", RP: "redpoint", attempt: "attempt" };
+const RESULT_TL = { OS: "onsight", FL: "flash", RP: "redpoint", attempt: "go", go: "go" };
 const upper = (v) => (typeof v === "string" && v ? v.toUpperCase() : null);
 const clean = (v) => (typeof v === "string" && v.trim() ? v.trim() : null); // a trimmed text, or null when empty
 
 function row8a(a) {
   let result = RESULT_8A[a.type] ?? null;
   if (a.type === "tr" && a.repeat) result = "redpoint";
-  if (a.type === "go") result = "attempt"; // a lead climb that the climber did not finish
-  if (a.project === true) result = "attempt";
+  if (a.type === "go") result = "go"; // a lead climb that the climber did not finish
+  if (a.project === true) result = "go";
   let name = a.zlaggableName ?? null;
   if (name === (a.cragName ?? null)) name = null; // at some gyms the route name is the gym name
   return {
@@ -112,7 +112,7 @@ function readClassify(file) {
 
 // A top-rope 8a.nu row takes its result and repeat mark from the classify file (v1: classify). The pick wins; the repeat rule fills only a
 // row without a pick: a top-rope row without a pick and without a result, after an earlier send of its route (same zlaggable_id), is a redpoint.
-// A send is a pick os, fl or rp (top rope) or a result onsight, flash or redpoint (lead). An attempt is never a send.
+// A send is a pick os, fl or rp (top rope) or a result onsight, flash or redpoint (lead). A go is never a send.
 const SEND_RESULTS = ["onsight", "flash", "redpoint"];
 function classify(rows, table) {
   const order = (r) => [r.date, Number(r.source_id)];

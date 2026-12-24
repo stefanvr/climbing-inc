@@ -87,7 +87,7 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Track date | The date that Today, Session, Training and Measure share. It stays inside the group Track and starts as the current date (`concept/04-track/index.md`). | locked |
 | Measure | One test day in Track: the results of the test values of Program on one date, at most one measure for each date (`concept/04-track/measure.md`). | locked |
 | Seed data | Data in `data/seed` that a seed script writes into the data of the climber, until the live release. It also serves local testing (`concept/05-import.md`). | locked |
-| Classification | The result that the climber picks for an imported top-rope route: os, fl, rp or att (onsight, flash, redpoint, attempt) (`concept/05-import.md`, Result of a route). | locked |
+| Classification | The result that the climber picks for an imported top-rope route: os, fl, rp or att (onsight, flash, redpoint, go) (`concept/05-import.md`, Result of a route). | locked |
 | Day file | The output of a bookmarklet that logs one day of 8a.nu or TopLogger: `{source, date, rows}`. It is a sample output; Import does not read it (`concept/05-import.md`, Folders). | locked |
 | Test date | A date with a `test` entry of Planning. Today shows the test as the activity of that date. | locked |
 | CL (confidence lead) | A score from 1 to 5 for the confidence while lead climbing a route. It is the tag `lead_confidence` of the route and shows as the chip "CL 3" on the saved route line (`concept/04-track/routes.md`). | locked |

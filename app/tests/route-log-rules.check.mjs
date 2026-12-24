@@ -37,11 +37,16 @@ await test("R20", "an account reads and queries its own routes", async () => {
 });
 await test("R20", "an account creates, replaces and deletes a route of the past", async () => {
   await assertSucceeds(setDoc(mine("2026-12-11-app-1"), route("2026-12-11")));
-  await assertSucceeds(setDoc(mine("2026-12-11-app-1"), route("2026-12-11", 1, { result: "attempt", name: null })));
+  await assertSucceeds(setDoc(mine("2026-12-11-app-1"), route("2026-12-11", 1, { result: "go", name: null })));
   await assertSucceeds(updateDoc(mine("2026-12-11-app-1"), { tries: 3 }));
   await assertSucceeds(setDoc(mine("2020-02-29-app-12"), route("2020-02-29", 12)));
   await assertSucceeds(deleteDoc(mine("2026-12-11-app-1")));
   if ((await getDoc(mine("2026-12-11-app-1"))).exists()) throw new Error("not deleted");
+});
+await test("R20", "the rules accept the results onsight, flash, redpoint, go and, until the live migration ran, attempt", async () => {
+  // PROVISIONAL: "attempt" leaves the rules in a later item, after the migration ran.
+  for (const result of ["onsight", "flash", "redpoint", "go", "attempt", null]) await assertSucceeds(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result })));
+  await assertFails(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result: "tried" })));
 });
 await test("R20", "an account cannot read, query, write or delete the route of another account", async () => {
   await assertFails(getDoc(doc(alice, "climbers/bob/routes/2026-12-10-app-1")));

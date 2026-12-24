@@ -32,7 +32,7 @@ const all = [...records("8a-day.json"), ...records("toplogger-day.json")];
 await test("I62", "the records of an 8a.nu day, a TopLogger day and a boulder pass the rules, and a second write of the same ids passes", async () => {
   if (!all.some((r) => r.kind === "boulder") || !all.some((r) => r.source === "toplogger") || !all.some((r) => r.source === "8a.nu")) throw new Error("the fixtures lack a kind");
   for (const r of all) await assertSucceeds(setDoc(mine(r.id), r));
-  for (const r of all) await assertSucceeds(setDoc(mine(r.id), { ...r, result: "attempt" }));
+  for (const r of all) await assertSucceeds(setDoc(mine(r.id), { ...r, result: "go" }));
 });
 await test("I62", "a record whose gym slug is missing is refused", async () => {
   await assertFails(setDoc(mine("2026-12-22-8a9999"), { ...all[0], id: "2026-12-22-8a9999", gym_slug: null }));

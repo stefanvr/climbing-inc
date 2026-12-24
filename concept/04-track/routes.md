@@ -82,7 +82,7 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
   one chip pressed at most in each row, pressed again clears it. The form shows
   the one grade that the rows form ("6a+", "4"). A letter alone is no grade. Without a
   number the grade value shows nothing.
-- Rope: top-rope and lead. Result: Onsight, Flash, Redpoint and Attempt, as
+- Rope: top-rope and lead. Result: Onsight, Flash, Redpoint and Go, as
   `.chips.results`. At most one chip of Rope and one of Result is pressed, and a
   second press clears it. None is pressed at the start.
 - Repeat: one chip, off at the start. Tries: a whole number from 1 to 999, 1 at the
@@ -158,10 +158,11 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
   stored routes of that date that the app knows, or the next free number when
   that id exists. The app creates the document in a transaction that reads the id,
   so that two devices never write the same route.
+- The stored result is "go", not "attempt". `PROVISIONAL: a stored "attempt" (the former name) reads as "go" in the app, and the rules accept both, until the live migration (`app/scripts/migrate-go.mjs`) ran.`
 - The fields, all present: `id`, `date`, `source` ("app"), `source_id` (null),
   `kind` (route or boulder), `grade` (a text such as "6a+"), `rope` (top_rope or
   lead, null for a boulder or none), `result` (onsight, flash, redpoint,
-  attempt or null), `repeat` (a boolean), `tries`, `name`, `wall`, `colour`,
+  go or null), `repeat` (a boolean), `tries`, `name`, `wall`, `colour`,
   `colour2`, `comment`, `gym` (the name of the gym), `gym_slug`, `extra`
   (`{project: false, zlaggable_id: null}`), `wall_chip`, `colour_chip`,
   `colour2_chip`, `drills` (an empty list) and `tags` (an empty map).

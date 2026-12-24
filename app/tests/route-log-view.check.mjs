@@ -290,7 +290,7 @@ await check("R3", "the form starts as route; grade, rope and result empty; repea
   eq(await group(p, "Grade number").getByRole("button").allInnerTexts(), ["2", "3", "4", "5", "6", "7"], "numbers");
   eq(await group(p, "Grade letter").getByRole("button").allInnerTexts(), ["a", "a+", "b", "b+", "c", "c+"], "letters");
   eq(await group(p, "Rope").getByRole("button").allInnerTexts(), ["top-rope", "lead"], "ropes");
-  eq(await group(p, "Result").getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Attempt"], "results");
+  eq(await group(p, "Result").getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Go"], "results");
   for (const g of ["Grade number", "Grade letter", "Rope", "Result", "Repeat"]) eq(await pressed(p, g), [], `${g} none`);
   eq(await p.locator("#r-tries").inputValue(), "1", "tries");
   eq(await p.locator("#r-grade-val").innerText(), "", "no grade value");
@@ -304,8 +304,8 @@ await check("R3", "the form starts as route; grade, rope and result empty; repea
   await press(p, "Grade number", "4");
   eq(await p.locator("#r-grade-val").innerText(), "4", "4 alone");
   await press(p, "Rope", "lead", "lead"); eq(await pressed(p, "Rope"), [], "rope cleared");
-  await press(p, "Result", "Flash", "Attempt"); eq(await pressed(p, "Result"), ["Attempt"], "one result");
-  await press(p, "Result", "Attempt"); eq(await pressed(p, "Result"), [], "result cleared");
+  await press(p, "Result", "Flash", "Go"); eq(await pressed(p, "Result"), ["Go"], "one result");
+  await press(p, "Result", "Go"); eq(await pressed(p, "Result"), [], "result cleared");
   await press(p, "Repeat", "Repeat"); eq(await pressed(p, "Repeat"), ["Repeat"], "repeat on");
   await press(p, "Repeat", "Repeat"); eq(await pressed(p, "Repeat"), [], "repeat off");
   await press(p, "Rope", "lead");
@@ -327,7 +327,7 @@ await check("R4", "Wall is chips of the gym route list in name order, one at mos
   await p.locator("#r-list .rsel").first().click();
   eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["Wall 2", "Wall B", "Wall C", "Wall E"], "one extra chip");
   eq(await pressed(p, "Wall"), ["Wall E"], "pressed");
-  await press(p, "Result", "Attempt");
+  await press(p, "Result", "Go");
   await add(p);
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   eq((await rstored(p, `${NOW}-app-1`)).wall, "Wall E", "kept");
@@ -542,11 +542,11 @@ await check("R13", "a change keeps the gym of the route when the session form sh
   await ready(p); await rready(p);
   await p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await p.locator("#r-list .rsel").first().click();
-  await press(p, "Result", "Attempt");
+  await press(p, "Result", "Go");
   await btn(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   const r = await rstored(p, `${NOW}-app-1`);
-  eq([r.gym, r.gym_slug, r.result], ["Gym A", GYM_A, "attempt"], "gym kept");
+  eq([r.gym, r.gym_slug, r.result], ["Gym A", GYM_A, "go"], "gym kept");
   await context.close();
 });
 await check("R14", "Delete removes the route after the server confirms, without a question; the focus goes to the next line, else the previous, else the first Kind chip; a failed delete keeps the route and says so in its line", async () => {
@@ -591,7 +591,7 @@ await check("R15", "a change of a route that another device deleted stores nothi
   await ready(p); await rready(p);
   await p.locator("#r-list .rsel").first().click();
   await p.evaluate(() => { delete window.__rdb[`${window.__now}-app-1`]; });
-  await press(p, "Result", "Attempt");
+  await press(p, "Result", "Go");
   await btn(p).click();
   await p.getByText("Not saved. This route no longer exists.", { exact: true }).waitFor(T);
   eq(Object.keys(await rdb(p)).length, 0, "nothing stored");
@@ -827,7 +827,7 @@ await check("R21", "the session form shows before the read of the visited gyms e
 });
 for (const width of [375, 360, 320]) for (const scheme of ["light", "dark"]) {
   await check("R22", `at ${width} px, ${scheme}: no horizontal scroll, controls at least 44 px high, every control inside the card, the groups have names`, async () => {
-    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Wall F", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "attempt", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
+    const routes = [route(NOW, 1, { name: "A very long name for a route that wraps ".repeat(3), wall: "Wall F", colour_chip: "mint", repeat: true }), route(NOW, 2, { result: "go", rope: "lead", grade: "5c" }), route(NOW, 3, { kind: "boulder", rope: null, result: null, grade: "4" })];
     const { p, context } = await view({ width, routes, walls: { [GYM_A]: ["Wall 2", "Wall B", "Wall C", "Wall 10", "Wall D"] }, opts: { colorScheme: scheme } });
     await ready(p); await rready(p);
     await chip(p, "Hold colour", "More").click();

@@ -17,10 +17,10 @@ data changes only after an approved seed run. A retired id is never used again. 
 ## Result
 
 - **I3** Given classify picks `os`, `fl`, `rp` and `att`. Then the routes have the results onsight,
-  flash, redpoint and attempt, in that order. `locked`
+  flash, redpoint and go, in that order. `locked`
 - **I4** Given a top-rope ascent with a pick, of a route that the climber sent earlier in the log. Then it
   keeps its pick. Given a top-rope ascent without a pick, of a route that the climber sent earlier. Then its
-  result is redpoint. Given an earlier ascent that is only an attempt. Then the later ascent without a pick has
+  result is redpoint. Given an earlier ascent that is only a go. Then the later ascent without a pick has
   the result null. `locked`
 - **I5** Given a row without a pick and without an earlier send of its route. Then the route has the result null. `locked`
 
@@ -56,7 +56,7 @@ data changes only after an approved seed run. A retired id is never used again. 
 
 - **I41** Given raw 8a.nu ascents of the types `go`, `f`, `os` and `rp`, a project, a route name equal to the gym name, and a
   TopLogger boulder and lead climb. Then the rows follow the v1 normalize rules (`concept/05-import.md`, Normalize): an
-  unfinished lead climb and a project are attempts, the types give flash, onsight and redpoint, the name equal to the gym
+  unfinished lead climb and a project are a go (the result "go"; the day data says "attempt"), the types give flash, onsight and redpoint, the name equal to the gym
   name is null, the grade has lower case, the comment is trimmed, a boulder has the kind "boulder" and no rope. `locked`
 - **I42** Given rows dated before, on and after 2026-12-12. Then `routes-history.json` holds only the rows dated before
   2026-12-12, newest date first. `locked`
@@ -109,6 +109,13 @@ data changes only after an approved seed run. A retired id is never used again. 
   each route equal to the comment of its row in the sample file of its date, the seven hand-picked results, the gym route id and the result of
   each 22 Dec route, and five automatic notes with the historic text of 13 Dec. `locked`
 
+- **I77** Given a climber with routes whose result is "attempt", "go", another result and none, and a second climber with the same routes. When
+  `migrate-go.mjs <email>` runs without `--yes`, then it prints the number of routes, the number of results "attempt" and the id of each
+  such route, and writes nothing. With `--yes` it changes the result "attempt" to "go" in those routes only, keeps every other field and
+  record, and leaves the second climber as it is. A second run finds nothing to change and writes nothing. With one emulator host set, or
+  no account, it exits 1 and writes nothing. `locked` (user, 2026-12-24: the result "attempt" becomes "go" in the stored data), `PROVISIONAL: the script
+  changes the collection routes only; no other collection stores this result.`
+
 ## Day bookmarklets
 
 - **I52** Given the fixture ascents of 8a.nu. When `mapDay` of `tools/8a-day.js` runs for a date, then the day data holds the source
@@ -129,8 +136,8 @@ I63 and I67.
   `source_id` or a `kind`, a boulder of 8a.nu, a list under the name `routes`) gives the line "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet." and no preview.
   A day without a row gives "No routes for <date>.". `locked`
 - **I55** Given 8a.nu day data. Then the rows are in the order of the ascent id, oldest first. The rope and the result are those
-  of the day data; a project ascent is an attempt. A row without a result has the four
-  result buttons Onsight, Flash, Redpoint and Attempt, also a lead route. `locked`
+  of the day data; a project ascent is a go (the day data says "attempt"; the record says "go"). A row without a result has the four
+  result buttons Onsight, Flash, Redpoint and Go, also a lead route. `locked`
 - **I56** Given TopLogger day data. Then the rows are the routes and then the boulders. A route starts at the `rope` of its
   row, and the climber can change it. The result comes from the day data; a row without a result has the four result buttons, as in I55. A boulder is a
   route record of kind boulder without a rope. The wall is the raw wall name and has no chip. `locked`

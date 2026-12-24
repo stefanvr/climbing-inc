@@ -23,7 +23,7 @@ const errors = [];
 console.error = (...a) => { errors.push(a.join(" ")); };
 const counted = (routes = ROUTES) => S.statRoutes(items(routes));
 const tiles = (st) => st.tiles.map((t) => [t.value, t.label]);
-const rows = (st) => st.rows.map((x) => [x.grade, x.rope === "lead" ? "Lead" : "TR", x.os, x.fl, x.rp, x.att, x.sends, x.first]);
+const rows = (st) => st.rows.map((x) => [x.grade, x.rope === "lead" ? "Lead" : "TR", x.os, x.fl, x.rp, x.go, x.sends, x.first]);
 
 await test("AN1", "no counted route gives no stats: no routes, only boulders, only routes without a rope or a grade", () => {
   eq(S.computeStats([], false), null, "no routes");
@@ -40,7 +40,7 @@ await test("AN2", "a route counts when it has a grade and a rope and is no bould
 });
 await test("AN3", "a send is a route with the result onsight, flash or redpoint: an attempt and a route without a result are none, and no number counts them but Start", () => {
   eq(["onsight", "flash", "redpoint"].map((result) => S.isSend({ result })), [true, true, true], "sends");
-  eq(["attempt", null].map((result) => S.isSend({ result })), [false, false], "no sends");
+  eq(["go", null].map((result) => S.isSend({ result })), [false, false], "no sends");
   const st = S.computeStats(counted(), false);
   eq(st.tiles[3].value, "4", "four sends of seven routes");
   eq(rows(st).find((x) => x[0] === "4"), undefined, "the route without a result has no row");
@@ -48,24 +48,28 @@ await test("AN3", "a send is a route with the result onsight, flash or redpoint:
   const none = S.computeStats(counted([stored("2026-02-15-app-1", { grade: "4", rope: "lead", result: null })]), false);
   eq([tiles(none), none.rows, none.onlyRepeats], [[["Feb 2026", "Start"], ["–", "Highest: top-rope"], ["–", "Highest: lead"], ["0", "Ascents logged"], ["–", "First sends (0 of 0)"], ["–", "Lead share (0 of 0)"]], [], false], "only a route without a result");
 });
+await test("AN30", "a stored result \"attempt\" counts as \"go\" in the table and the pyramid (until the live migration ran)", () => {
+  const st = S.computeStats(counted([stored("2026-03-02-app-1", { grade: "5a", rope: "lead", result: "attempt" })]), false);
+  eq(rows(st), [["5a", "Lead", 0, 0, 0, 1, 0, 0]], "table");
+});
 await test("AN4", "the six tiles, in order, with their values and labels", () => {
   eq(tiles(S.computeStats(counted(), false)), TILES, "tiles");
   eq(S.computeStats(counted(), false).tiles.length, 6, "six");
 });
 await test("AN5", "Start is the month and year of the first counted route, an attempt and a repeat included", () => {
-  const a = (id, over) => stored(id, { grade: "5a", rope: "top_rope", result: "attempt", ...over });
+  const a = (id, over) => stored(id, { grade: "5a", rope: "top_rope", result: "go", ...over });
   eq(S.computeStats(counted([a("2027-01-12-app-1", {}), a("2026-11-30-app-1", { repeat: true })]), false).tiles[0], { value: "Nov 2026", label: "Start" }, "start");
   eq(S.computeStats(counted([a("2027-12-31-app-1", {})]), false).tiles[0].value, "Dec 2027", "december");
 });
 await test("AN6", "Highest is the hardest send of each rope; an attempt does not count; with no send it is a dash", () => {
-  const t = tiles(S.computeStats(counted([stored("2026-03-02-app-1", { grade: "6b", rope: "top_rope", result: "attempt" }), stored("2026-03-02-app-2", { grade: "5c+", rope: "top_rope", result: "flash" })]), false));
+  const t = tiles(S.computeStats(counted([stored("2026-03-02-app-1", { grade: "6b", rope: "top_rope", result: "go" }), stored("2026-03-02-app-2", { grade: "5c+", rope: "top_rope", result: "flash" })]), false));
   eq([t[1], t[2]], [["5c+", "Highest: top-rope"], ["–", "Highest: lead"]], "highest");
 });
 await test("AN7", "First sends counts the sends that are not repeats, Lead share the lead sends, each with its count and a rounded percent; with no send both are a dash", () => {
   const two = [stored("2026-03-02-app-1", { grade: "5a", rope: "lead", result: "flash" }), stored("2026-03-02-app-2", { grade: "5a", rope: "top_rope", result: "flash", repeat: true }), stored("2026-03-02-app-3", { grade: "5a", rope: "top_rope", result: "onsight", repeat: true })];
   const t = tiles(S.computeStats(counted(two), false));
   eq([t[4], t[5]], [["33%", "First sends (1 of 3)"], ["33%", "Lead share (1 of 3)"]], "one third");
-  const att = tiles(S.computeStats(counted([stored("2026-03-02-app-1", { grade: "5a", rope: "lead", result: "attempt" })]), false));
+  const att = tiles(S.computeStats(counted([stored("2026-03-02-app-1", { grade: "5a", rope: "lead", result: "go" })]), false));
   eq(att.slice(3), [["0", "Ascents logged"], ["–", "First sends (0 of 0)"], ["–", "Lead share (0 of 0)"]], "only an attempt");
   const third = [0, 1].map((n) => stored(`2026-03-02-app-${n + 1}`, { grade: "5a", rope: n ? "lead" : "top_rope", result: "flash" })).concat([stored("2026-03-02-app-3", { grade: "5a", rope: "top_rope", result: "flash" })]);
   eq(tiles(S.computeStats(counted(third), false)).slice(4), [["100%", "First sends (3 of 3)"], ["33%", "Lead share (1 of 3)"]], "100 and 33");
@@ -73,7 +77,7 @@ await test("AN7", "First sends counts the sends that are not repeats, Lead share
 await test("AN8", "the table has one row for each grade and rope with a counted route, easiest grade first, top-rope before lead, with OS, FL, RP, attempts, sends and first sends", () => {
   eq(rows(S.computeStats(counted(), false)), ROWS, "rows");
   const row = S.computeStats(counted(), false).rows[3];
-  eq(Object.keys(row).sort(), ["att", "first", "fl", "grade", "os", "rope", "rp", "sends"], "keys");
+  eq(Object.keys(row).sort(), ["first", "fl", "go", "grade", "os", "rope", "rp", "sends"], "keys");
 });
 await test("AN9", "Hide repeats takes the repeats out of the rows and keeps every tile; when only repeats are logged the rows are empty and the flag onlyRepeats is set", () => {
   const st = S.computeStats(counted(), true);
@@ -94,9 +98,9 @@ await test("AN10", "the pyramid has one row for each grade, hardest first; each 
   eq(p.map((x) => x.grade), ["6a+", "6a", "5b", "5a"], "grades");
   const seg = (b) => (b ? [b.segments.map((s) => `${s.kind}:${s.n}`), b.sends] : null);
   eq(p.map((x) => [seg(x.lead), seg(x.top)]), [
-    [null, [["att:1"], 0]],
+    [null, [["go:1"], 0]],
     [[["rp:1"], 1], null],
-    [[["fl:1", "att:1"], 1], null],
+    [[["fl:1", "go:1"], 1], null],
     [null, [["os:1", "rp:1"], 2]],
   ], "sides");
   eq(S.pyramidRows(S.computeStats(counted(), false).rows.slice().reverse()).map((x) => x.grade), ["6a+", "6a", "5b", "5a"], "hardest first whatever the order of the rows");
@@ -156,7 +160,7 @@ await test("AN24", "Quarter and Year are calendar periods, Year to date runs fro
   eq(P("quarter", 0, { now: "2027-01-10" })[2], "Q1 2027", "a quarter across the year change");
 });
 await test("AN24", "Year to date on 1 Jan runs from 1 Jan up to 1 Jan and counts that day only; on 31 Dec it runs from 1 Jan of that year", () => {
-  const routes = counted([...PERIOD_ROUTES, stored("2027-01-01-app-1", { grade: "5a", rope: "lead", result: "flash" }), stored("2027-01-01-app-2", { grade: "5b", rope: "lead", result: "attempt" })]);
+  const routes = counted([...PERIOD_ROUTES, stored("2027-01-01-app-1", { grade: "5a", rope: "lead", result: "flash" }), stored("2027-01-01-app-2", { grade: "5b", rope: "lead", result: "go" })]);
   const ytd = (now) => { const x = S.period("ytd", 0, { now, tests: PERIOD_TESTS, routes }); return [x.from, x.to, S.routesIn(routes, x).map((r) => r.date)]; };
   eq(ytd("2027-01-01"), ["2027-01-01", "2027-01-01", ["2027-01-01", "2027-01-01"]], "1 Jan");
   eq(ytd("2026-12-31"), ["2026-01-01", "2026-12-31", ["2026-01-10", "2026-04-19", "2026-04-20", "2026-09-06", "2026-09-07", "2026-12-14", "2026-12-20", "2026-12-21"]], "31 Dec");

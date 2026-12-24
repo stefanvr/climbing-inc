@@ -6,7 +6,7 @@ on the real date. A "route record" is `climbers/{uid}/routes/{id}`. The checks n
 `app/tests/lib/stats-fixture.mjs` (architecture, P1): nine records, seven that Stats counts (one of them has no result) and two that it leaves out. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system asks for dark) hold for Stats.
 The period scenarios use the fixture dates `PERIOD_ROUTES` and `PERIOD_PLAN` of the same file, and a "today" that the check gives to the code.
-The checks are `app/tests/stats-data.check.mjs` (AN1 to AN12, AN21 to AN27, no browser), `app/tests/stats-store.check.mjs` (AN13, AN27, Firestore
+The checks are `app/tests/stats-data.check.mjs` (AN1 to AN12, AN21 to AN27, AN30, no browser), `app/tests/stats-store.check.mjs` (AN13, AN27, Firestore
 emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26 to AN28 on a fixture page) and `app/tests/stats.check.mjs` (AN20, AN29 in the app).
 
 ## Which routes and numbers
@@ -16,26 +16,26 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
   tile, chart, table or button. `locked`
 - **AN2** Given a boulder, a route without a rope and a route without a grade among the routes. Then Stats leaves them out of
   every number: of the fixture, seven routes count. `locked`
-- **AN3** Given the counted routes. Then a route with the result onsight, flash or redpoint is a send. An attempt is not a send,
+- **AN3** Given the counted routes. Then a route with the result onsight, flash or redpoint is a send. A go is not a send,
   and a route without a result is not a send. A route without a result counts in no tile but Start, and it has no row and no bar.
   Start reads it: in the fixture it is the first route, so Start shows "Feb 2026". Given only a route without a result. Then Start
   shows its month, Ascents logged shows "0", and there is no row. `locked` (user decision 2026-12-22)
 - **AN4** Given the fixture. Then the six tiles show in this order, with these values and labels: "Feb 2026" Start; "5a" Highest:
   top-rope; "6a" Highest: lead; "4" Ascents logged; "75%" First sends (3 of 4); "50%" Lead share (2 of 4). `locked`
-- **AN5** Given counted routes of 12 Jan 2027 and of 30 Nov 2026, the second an attempt and a repeat. Then Start shows "Nov 2026".
+- **AN5** Given counted routes of 12 Jan 2027 and of 30 Nov 2026, the second a go and a repeat. Then Start shows "Nov 2026".
   `locked`
-- **AN6** Given top-rope routes with the grade 6b as an attempt and 5c+ as a flash, and no lead route. Then Highest: top-rope shows
+- **AN6** Given top-rope routes with the grade 6b as a go and 5c+ as a flash, and no lead route. Then Highest: top-rope shows
   "5c+" and Highest: lead shows "–". `locked`
 - **AN7** Given three sends, one on lead and two repeats on top-rope. Then First sends shows "33%" with "(1 of 3)" and Lead share shows
-  "33%" with "(1 of 3)". Given only an attempt. Then Ascents logged shows "0", and First sends and Lead share show "–" with
+  "33%" with "(1 of 3)". Given only a go. Then Ascents logged shows "0", and First sends and Lead share show "–" with
   "(0 of 0)". `locked`
 - **AN8** Given the fixture. Then the table has one row for each grade and rope with a route that has a result, easiest grade first, and
-  top-rope before lead: 5a TR, 5b Lead, 6a Lead and 6a+ TR. Each row shows its OS, FL, RP, attempts, sends and first sends. The
+  top-rope before lead: 5a TR, 5b Lead, 6a Lead and 6a+ TR. Each row shows its OS, FL, RP, go, sends and first sends. The
   route without a result has no row. `locked` (user decision 2026-12-22)
 - **AN9** Given the fixture with the repeats hidden. Then the repeat of 5a is out of the rows, and every tile keeps its value. Given
   only a repeat with the repeats hidden. Then there is no row and the model says that only repeats are logged. `locked`
 - **AN10** Given the rows of the table. Then the pyramid has one row for each grade, hardest first, whatever the order of the table. Each side of a row has its
-  segments in the order OS, FL, RP, attempts, without an empty segment, and the number of sends. `locked`
+  segments in the order OS, FL, RP, go, without an empty segment, and the number of sends. `locked`
 - **AN11** Given grades. Then they sort as 2, 3, 4, 4a, 4a+, 4b, 4c+, 5c, 6a, 6a+, 6b+, 6c, 7. `locked`
 - **AN12** Given a stored route that the app never writes (a value out of its list, a record that is no map, a date that is no date).
   Then Stats reads what it can: a bad value is empty, the route stays out when it then has no grade or rope, the console shows one
@@ -50,7 +50,7 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
 ## View
 
 - **AN14** Given the routes of the store. When Stats shows, then the view shows what the domain works out: the six tiles of AN4,
-  the headings "Ascents by grade and style" and "Table", the table of AN8 with the columns Grade, Rope, OS, FL, RP, Att., Sends and
+  the headings "Ascents by grade and style" and "Table", the table of AN8 with the columns Grade, Rope, OS, FL, RP, Go, Sends and
   First, and the pyramid: the grade rows hardest first, the lead bars left of the middle, the top-rope bars right of it, the
   segments in the colours of the style guide, and the number of sends after each bar. The legend and the button stand above the
   chart, and the two side captions Lead and Top-rope stand in the chart. `locked`
@@ -110,3 +110,5 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 - **AN29** Given a signed-in climber with routes and a plan record with test entries. When Stats opens, then it shows the current cycle.
   A chip and the arrows change the period, and next is disabled at the current one. When the climber leaves Stats and comes back, then
   Stats opens on the current cycle again. `locked`
+- **AN30** Given a stored route with the result "attempt" (the former name of "go"). Then Stats counts it as a go: the table and the pyramid
+  show it in Go. `PROVISIONAL: a stored result "attempt" reads as "go" until the live migration ran (I77).`
