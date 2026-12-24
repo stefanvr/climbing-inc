@@ -15,21 +15,20 @@ export const MORE_COLOURS = ["mint", "pink/white", "white/yellow", "black/white"
 export const NAME_LIMIT = 200;
 export const WALL_LIMIT = 200;
 export const COMMENT_LIMIT = 1000;
-export const TRIES_MAX = 999;
 export const GRADE = /^([2-7])([abc]\+?)?$/;
 export const NO_GYM = "Routes belong to a gym. Pick a gym location.";
 export const READ_FAILED = "The routes of this day did not load. Try again later.";
 
-// What the form holds. The texts are as typed; `tries` is the text of the field. `editing` is the id of the stored route that
+// What the form holds. The texts are as typed. `editing` is the id of the stored route that
 // the form changes, or null for a new route.
 export interface RouteForm {
   kind: string; num: string | null; letter: string | null; rope: string | null; result: string | null; repeat: boolean;
-  tries: string; name: string; wall: string; colour: string | null; comment: string; editing: string | null;
+  name: string; wall: string; colour: string | null; comment: string; editing: string | null;
 }
 // The unsaved input of a date: the form, and the row that a change started from (null for a new route).
 export interface RouteDraft { form: RouteForm; base: RouteRow | null }
 export const emptyRouteForm = (): RouteForm => ({
-  kind: "route", num: null, letter: null, rope: null, result: null, repeat: false, tries: "1", name: "", wall: "", colour: null, comment: "", editing: null,
+  kind: "route", num: null, letter: null, rope: null, result: null, repeat: false, name: "", wall: "", colour: null, comment: "", editing: null,
 });
 export const sameRouteForm = (a: RouteForm, b: RouteForm): boolean => JSON.stringify(a) === JSON.stringify(b);
 export const isStartForm = (f: RouteForm): boolean => sameRouteForm(f, emptyRouteForm());
@@ -41,29 +40,27 @@ export const ropeOf = (f: Pick<RouteForm, "kind" | "rope">): string | null => (f
 // The record: climbers/{uid}/routes/{id}. The keys are listed in concept/04-track/routes.md, Route record.
 export interface StoredRoute {
   id: string; date: string; source: string; source_id: string | null; kind: string; grade: string; rope: string | null; result: string | null;
-  repeat: boolean; tries: number; name: string | null; wall: string | null; colour: string | null; colour2: string | null; comment: string | null;
+  repeat: boolean; name: string | null; wall: string | null; colour: string | null; colour2: string | null; comment: string | null;
   gym: string | null; gym_slug: string | null; extra: Record<string, unknown>; wall_chip: string | null; colour_chip: string | null;
   colour2_chip: string | null; drills: unknown[]; tags: Record<string, unknown>;
 }
 export const ROUTE_KEYS = [
-  "id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "tries", "name", "wall", "colour", "colour2", "comment",
+  "id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "name", "wall", "colour", "colour2", "comment",
   "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags",
 ] as const;
 const EMPTY: Record<(typeof ROUTE_KEYS)[number], () => unknown> = {
   id: () => null, date: () => null, source: () => "app", source_id: () => null, kind: () => "route", grade: () => null, rope: () => null, result: () => null,
-  repeat: () => false, tries: () => 1, name: () => null, wall: () => null, colour: () => null, colour2: () => null, comment: () => null,
+  repeat: () => false, name: () => null, wall: () => null, colour: () => null, colour2: () => null, comment: () => null,
   gym: () => null, gym_slug: () => null, extra: () => ({ project: false, zlaggable_id: null }), wall_chip: () => null, colour_chip: () => null,
   colour2_chip: () => null, drills: () => [], tags: () => ({}),
 };
 
 const text = (s: string): string | null => { const t = s.trim(); return t === "" ? null : t; };
-export const triesOf = (s: string): number | null => { const t = s.trim(); const n = /^\d{1,4}$/.test(t) ? Number(t) : NaN; return n >= 1 && n <= TRIES_MAX ? n : null; };
 
 // R7: the limits of the rules, with a message in plain words for each field. The texts are the texts that a save stores (trimmed).
-export interface RouteProblems { tries?: string; name?: string; wall?: string; comment?: string }
+export interface RouteProblems { name?: string; wall?: string; comment?: string }
 export function routeProblems(f: RouteForm): RouteProblems {
   const p: RouteProblems = {};
-  if (triesOf(f.tries) === null) p.tries = `Tries must be a whole number from 1 to ${TRIES_MAX}.`;
   const long = (label: string, s: string, max: number) => (s.trim().length > max ? `The ${label} is too long: ${s.trim().length} of ${max} characters.` : undefined);
   const n = long("name", f.name, NAME_LIMIT), w = long("wall", f.wall, WALL_LIMIT), c = long("comment", f.comment, COMMENT_LIMIT);
   if (n) p.name = n;
@@ -71,13 +68,13 @@ export function routeProblems(f: RouteForm): RouteProblems {
   if (c) p.comment = c;
   return p;
 }
-export const firstProblem = (p: RouteProblems): string | null => p.tries ?? p.name ?? p.wall ?? p.comment ?? null;
+export const firstProblem = (p: RouteProblems): string | null => p.name ?? p.wall ?? p.comment ?? null;
 
 // R6: a new record. `gym` is the gym of the session form: its slug and its name. The form must have a grade number.
 export function newRoute(f: RouteForm, date: string, id: string, gym: { slug: string; name: string }): StoredRoute {
   return {
     id, date, source: "app", source_id: null, kind: f.kind, grade: gradeOf(f) as string, rope: ropeOf(f), result: f.result, repeat: f.repeat,
-    tries: triesOf(f.tries) as number, name: text(f.name), wall: text(f.wall), colour: null, colour2: null, comment: text(f.comment),
+    name: text(f.name), wall: text(f.wall), colour: null, colour2: null, comment: text(f.comment),
     gym: gym.name, gym_slug: gym.slug, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: f.colour, colour2_chip: null,
     drills: [], tags: {},
   };
@@ -102,7 +99,7 @@ export const withRow = (rows: RouteRow[], row: RouteRow): RouteRow[] => [...rows
 // What the list and the form read from a stored route. A value that the app cannot read is empty here, and its key is in `bad`.
 export interface RouteRow {
   id: string; kind: string; grade: string | null; num: string | null; letter: string | null; rope: string | null; result: string | null;
-  repeat: boolean; tries: number; name: string; wall: string; colour: string | null; comment: string; gym: string | null; gym_slug: string | null; bad: string[];
+  repeat: boolean; name: string; wall: string; colour: string | null; comment: string; gym: string | null; gym_slug: string | null; bad: string[];
   hex: string | null; // the hex colours "#FF0000" or "#FF0000/#FFFFFF" of a route with no colour chip, else null (R29)
   cl: number | null; ffl: number | null; // the tags lead_confidence (CL) and fall_fear (FFL): a whole number 1 to 5, else null (R26)
 }
@@ -131,7 +128,6 @@ export function readRoute(id: string, raw: unknown): RouteRow | null {
     id, kind: pick("kind", raw.kind, (x) => KINDS.includes(x as string), "route"), grade, num: m ? m[1] : null, letter: m?.[2] ?? null,
     rope: pick("rope", raw.rope, (x) => ROPES.some((r) => r[0] === x), null), result: pick("result", raw.result, (x) => RESULTS.some((r) => r[0] === x), null),
     repeat: pick("repeat", raw.repeat, (x) => typeof x === "boolean", false),
-    tries: pick("tries", raw.tries, (x) => typeof x === "number" && Number.isInteger(x) && x >= 1 && x <= TRIES_MAX, 1),
     name: str("name", raw.name), wall: str("wall", raw.wall_chip ?? raw.wall), comment: str("comment", raw.comment),
     colour: pick<string | null>("colour_chip", raw.colour_chip, (x) => typeof x === "string", null),
     gym: pick<string | null>("gym", raw.gym, (x) => typeof x === "string", null), gym_slug: pick<string | null>("gym_slug", raw.gym_slug, (x) => typeof x === "string", null),
@@ -151,7 +147,7 @@ export function readRoutes(items: { id: string; data: unknown }[]): RouteRow[] {
 
 // R12: the form that a stored route fills.
 export const formOf = (r: RouteRow): RouteForm => ({
-  kind: r.kind, num: r.num, letter: r.letter, rope: r.rope, result: r.result, repeat: r.repeat, tries: String(r.tries), name: r.name, wall: r.wall,
+  kind: r.kind, num: r.num, letter: r.letter, rope: r.rope, result: r.result, repeat: r.repeat, name: r.name, wall: r.wall,
   colour: r.colour, comment: r.comment, editing: r.id,
 });
 
@@ -159,7 +155,7 @@ export const formOf = (r: RouteRow): RouteForm => ({
 // is not in it, so a stored value stays: also a name with a trailing space, a value that the form cannot show, and a value that
 // another device changed meanwhile. The form must have no problem and a grade number.
 export interface RouteChanges {
-  kind?: string; grade?: string | null; rope?: string | null; result?: string | null; repeat?: boolean; tries?: number;
+  kind?: string; grade?: string | null; rope?: string | null; result?: string | null; repeat?: boolean;
   name?: string | null; wall?: string | null; colour?: string | null; comment?: string | null;
 }
 export function changesOf(f: RouteForm, row: RouteRow): RouteChanges {
@@ -169,7 +165,6 @@ export function changesOf(f: RouteForm, row: RouteRow): RouteChanges {
   if (ropeOf(f) !== row.rope) c.rope = ropeOf(f);
   if (f.result !== row.result) c.result = f.result;
   if (f.repeat !== row.repeat) c.repeat = f.repeat;
-  if (triesOf(f.tries) !== row.tries) c.tries = triesOf(f.tries) as number;
   if (f.name !== row.name) c.name = text(f.name);
   if (f.wall !== row.wall) c.wall = text(f.wall);
   if (f.colour !== row.colour) c.colour = f.colour;
@@ -190,7 +185,6 @@ export function applyChanges(stored: unknown, c: RouteChanges, id: string, date:
   if (c.rope !== undefined) rec.rope = c.rope;
   if (c.result !== undefined) rec.result = c.result;
   if (c.repeat !== undefined) rec.repeat = c.repeat;
-  if (c.tries !== undefined) rec.tries = c.tries;
   if (c.name !== undefined) rec.name = c.name;
   if (c.comment !== undefined) rec.comment = c.comment;
   if (c.wall !== undefined) { rec.wall = c.wall; rec.wall_chip = null; }

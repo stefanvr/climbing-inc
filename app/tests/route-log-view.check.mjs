@@ -41,7 +41,7 @@ const browser = await launchOffline(chromium);
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 const rec = (date, over = {}) => ({ date, location: "location-a", gym_slug: GYM_A, focus: "projecting", intensity: "hard", additions: ["bouldering"], feel: 3, lead_confidence: null, symptoms: { ...SYM }, note: "Stored note.", ...over });
 const route = (date, n, over = {}) => ({
-  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, tries: 1, name: null, wall: null,
+  id: `${date}-app-${n}`, date, source: "app", source_id: null, kind: "route", grade: "6a+", rope: "top_rope", result: "flash", repeat: false, name: null, wall: null,
   colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: GYM_A, extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null,
   drills: [], tags: {}, ...over,
 });
@@ -249,7 +249,7 @@ await check("R1", "below the session form: the heading Routes, the empty line an
   eq(await p.locator("#r-list").innerText(), "No routes on this date.", "empty line");
   eq(await p.locator("#r-form legend").innerText(), "Add route", "legend");
   const labels = await p.locator("#r-form .field > .lab, #r-form .field > label").allInnerTexts();
-  eq(labels, ["Kind", "Name (optional)", "Grade", "Rope", "Result", "Repeat", "Tries", "Wall (optional)", "Hold colour (optional)", "Comment (optional)"], "field order");
+  eq(labels, ["Kind", "Name (optional)", "Grade", "Rope", "Result", "Repeat", "Wall (optional)", "Hold colour (optional)", "Comment (optional)"], "field order");
   eq(await btn(p).innerText(), "Add", "button");
   const y = await p.evaluate(() => [document.querySelector("#app .s-form").getBoundingClientRect().bottom, document.querySelector("#app .routes").getBoundingClientRect().top]);
   if (!(y[1] >= y[0])) throw new Error(`Routes is not below the session form: ${y}`);
@@ -282,7 +282,7 @@ await check("R2", "a session location without a gym shows the note in place of t
   await rready(n.p);
   await n.context.close();
 });
-await check("R3", "the form starts as route; grade, rope and result empty; repeat off; tries 1; the grade value; a second press clears; a boulder hides Rope", async () => {
+await check("R3", "the form starts as route; grade, rope and result empty; repeat off; the grade value; a second press clears; a boulder hides Rope", async () => {
   const { p, context } = await view();
   await ready(p); await rready(p);
   eq(await pressed(p, "Kind"), ["route"], "kind");
@@ -292,7 +292,6 @@ await check("R3", "the form starts as route; grade, rope and result empty; repea
   eq(await group(p, "Rope").getByRole("button").allInnerTexts(), ["top-rope", "lead"], "ropes");
   eq(await group(p, "Result").getByRole("button").allInnerTexts(), ["Onsight", "Flash", "Redpoint", "Go"], "results");
   for (const g of ["Grade number", "Grade letter", "Rope", "Result", "Repeat"]) eq(await pressed(p, g), [], `${g} none`);
-  eq(await p.locator("#r-tries").inputValue(), "1", "tries");
   eq(await p.locator("#r-grade-val").innerText(), "", "no grade value");
   await press(p, "Grade letter", "a");
   eq(await p.locator("#r-grade-val").innerText(), "", "a letter alone is no grade");
@@ -403,7 +402,6 @@ await check("R6", "Add stores the record of routes.md with the gym of the sessio
   await p.getByLabel("Other gym").selectOption("nl-gym-b-city-b");
   await rready(p);
   await press(p, "Kind", "boulder"); await press(p, "Grade number", "4"); await press(p, "Repeat", "Repeat");
-  await p.locator("#r-tries").fill("3");
   await add(p);
   await p.waitForFunction(() => Object.keys(window.__rdb).length === 2, null, T);
   const b = await rstored(p, `${NOW}-app-2`);
@@ -412,7 +410,7 @@ await check("R6", "Add stores the record of routes.md with the gym of the sessio
   eq(await p.locator("#r-list .rep").count(), 1, "the repeat sign");
   await context.close();
 });
-await check("R7", "Add without a grade number says Choose a grade.; tries and the lengths give a message at the field and store nothing; the limits store", async () => {
+await check("R7", "Add without a grade number says Choose a grade.; the lengths give a message at the field and store nothing; the limits store", async () => {
   const { p, context } = await view();
   await ready(p); await rready(p);
   await add(p);
@@ -422,15 +420,6 @@ await check("R7", "Add without a grade number says Choose a grade.; tries and th
   eq(await rstatus(p), "Choose a grade.", "a letter alone");
   eq(Object.keys(await rdb(p)).length, 0, "nothing stored");
   await press(p, "Grade number", "5");
-  // The limits are route-log-data R7; here one bad value shows the message at the field and at the button.
-  await p.locator("#r-tries").fill("0");
-  await add(p);
-  eq(await p.locator("#r-triesmsg").innerText(), "Tries must be a whole number from 1 to 999.", "the message at the field");
-  eq(await rstatus(p), "Tries must be a whole number from 1 to 999.", "and at the button");
-  eq(Object.keys(await rdb(p)).length, 0, "nothing stored for bad tries");
-  await p.locator("#r-tries").fill("999");
-  eq(await p.locator("#r-triesmsg").innerText(), "", "the message goes away");
-  await p.locator("#r-tries").fill("1");
   await p.locator("#r-name").fill("a".repeat(201));
   await add(p);
   eq(await p.locator("#r-namemsg").innerText(), "The name is too long: 201 of 200 characters.", "message at the name");
@@ -513,13 +502,13 @@ await check("R11", "a failed add keeps the input, shows the message at the butto
   await context.close();
 });
 await check("R12", "a change loads the route, keeps its id, gym, hex colours and every field not changed; Cancel returns the focus to the line; Saved. returns the form to its start", async () => {
-  const stored = route(NOW, 1, { name: "Route A ", colour: "#008000", colour_chip: "green", wall: "Wall C", comment: "c ", tries: 4, extra: { project: true, zlaggable_id: "z" }, gym: "Old Name", gym_slug: "nl-gym-b-city-b" });
+  const stored = route(NOW, 1, { name: "Route A ", colour: "#008000", colour_chip: "green", wall: "Wall C", comment: "c ", extra: { project: true, zlaggable_id: "z" }, gym: "Old Name", gym_slug: "nl-gym-b-city-b" });
   const { p, context } = await view({ routes: [stored, route(NOW, 2, { grade: "5c", result: null, rope: null, kind: "boulder" })], walls: { "nl-gym-b-city-b": ["Wall B", "Wall C"], [GYM_A]: ["Other"] } });
   await ready(p); await rready(p);
   await p.locator("#r-list .rsel").first().click();
   eq(await btn(p).innerText(), "Save", "button Save");
   eq(await p.locator("#r-cancel").count(), 1, "button Cancel");
-  eq([await pressed(p, "Grade number"), await pressed(p, "Grade letter"), await pressed(p, "Result"), await pressed(p, "Hold colour"), await p.locator("#r-tries").inputValue(), await p.locator("#r-name").inputValue()], [["6"], ["a+"], ["Flash"], ["green"], "4", "Route A "], "loaded");
+  eq([await pressed(p, "Grade number"), await pressed(p, "Grade letter"), await pressed(p, "Result"), await pressed(p, "Hold colour"), await p.locator("#r-name").inputValue()], [["6"], ["a+"], ["Flash"], ["green"], "Route A "], "loaded");
   eq(await group(p, "Wall").getByRole("button").allInnerTexts(), ["Wall B", "Wall C"], "the wall chips of the gym of the route, not of the session form");
   eq(await pressed(p, "Wall"), ["Wall C"], "wall pressed");
   await p.locator("#r-cancel").click();
@@ -700,7 +689,7 @@ await check("R18", "an add that fails after the climber left the date shows the 
   await context.close();
 });
 await check("R19", "a malformed stored route shows what can be read, writes one console error, never says undefined; the other routes and the form work; a change keeps what it cannot read", async () => {
-  const bad = route(NOW, 1, { rope: "kayak", grade: "17", tries: "many", result: 5, name: "Odd one" });
+  const bad = route(NOW, 1, { rope: "kayak", grade: "17", result: 5, name: "Odd one" });
   delete bad.drills;
   const { p, context } = await view({ routes: [bad, route(NOW, 2, { grade: "5c" })] });
   await ready(p); await rready(p);
@@ -754,36 +743,36 @@ await check("R16", "a failed read of the routes shows in the alert at the top to
   await l.context.close();
 });
 await check("R17", "a change that a draft restores compares against the row that it started from: a field that another device changed meanwhile stays as the server holds it", async () => {
-  const { p, context } = await view({ routes: [route(NOW, 1, { result: "flash", tries: 2 })] });
+  const { p, context } = await view({ routes: [route(NOW, 1, { result: "flash", name: "Old" })] });
   await ready(p); await rready(p);
   await p.locator("#r-list .rsel").first().click();
   await p.evaluate(() => { window.__leave(); });
   await p.evaluate(() => { window.__rdb[`${window.__now}-app-1`].result = "redpoint"; window.__show(); });
   await ready(p); await rready(p);
   eq([await btn(p).innerText(), await pressed(p, "Result")], ["Save", ["Flash"]], "the draft shows the old value");
-  await p.locator("#r-tries").fill("5");
+  await p.locator("#r-name").fill("New");
   await btn(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   const r = await rstored(p, `${NOW}-app-1`);
-  eq([r.result, r.tries], ["redpoint", 5], "the untouched field stays as the server holds it");
+  eq([r.result, r.name], ["redpoint", "New"], "the untouched field stays as the server holds it");
   await context.close();
 });
-await check("R10", "values set directly before the press, with no input event, are stored by Add and by Save (name, tries, wall, comment)", async () => {
+await check("R10", "values set directly before the press, with no input event, are stored by Add and by Save (name, wall, comment)", async () => {
   const set = (p, v) => p.evaluate((x) => { for (const [id, val] of Object.entries(x)) document.getElementById(id).value = val; }, v);
   const { p, context } = await view({ routes: [route(NOW, 1)] });
   await ready(p); await rready(p);
   await fillGrade(p);
-  await set(p, { "r-name": "Quick", "r-tries": "4", "r-wall": "Muur", "r-comment": "Note" });
+  await set(p, { "r-name": "Quick", "r-wall": "Muur", "r-comment": "Note" });
   await add(p);
   await p.getByText("Added.", { exact: true }).waitFor(T);
   const a = await rstored(p, `${NOW}-app-2`);
-  eq([a.name, a.tries, a.wall, a.comment], ["Quick", 4, "Muur", "Note"], "Add");
+  eq([a.name, a.wall, a.comment], ["Quick", "Muur", "Note"], "Add");
   await p.locator("#r-list .rsel").first().click();
-  await set(p, { "r-name": "Changed", "r-tries": "7", "r-wall": "Wall B", "r-comment": "More" });
+  await set(p, { "r-name": "Changed", "r-wall": "Wall B", "r-comment": "More" });
   await btn(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   const c = await rstored(p, `${NOW}-app-1`);
-  eq([c.name, c.tries, c.wall, c.comment], ["Changed", 7, "Wall B", "More"], "Save");
+  eq([c.name, c.wall, c.comment], ["Changed", "Wall B", "More"], "Save");
   await context.close();
 });
 await check("R10", "a date step does not clear the guard of a save that runs for another date: a second press during a save of the new date stores nothing twice", async () => {

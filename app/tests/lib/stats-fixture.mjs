@@ -1,7 +1,7 @@
 // The fixture routes of the Stats checks (scenarios/analyse.md, AN1 to AN14): stored route records and the numbers that Stats works out from
 // them. Dates are fixed and in the past of any later day. No check reads the clock. The expected values are written out here, not
 // computed with the code under test.
-const base = { source: "app", source_id: null, kind: "route", tries: 1, name: null, wall: null, colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a",
+const base = { source: "app", source_id: null, kind: "route", name: null, wall: null, colour: null, colour2: null, comment: null, gym: "Gym A", gym_slug: "nl-gym-a-city-a",
   extra: { project: false, zlaggable_id: null }, wall_chip: null, colour_chip: null, colour2_chip: null, drills: [], tags: {} };
 export const stored = (id, over) => ({ ...base, id, date: id.slice(0, 10), repeat: false, ...over });
 const r = (id, grade, rope, result, repeat = false, over = {}) => stored(id, { grade, rope, result, repeat, ...over });

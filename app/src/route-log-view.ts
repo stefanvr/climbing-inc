@@ -185,7 +185,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     const status = el("p", { id: "r-status", role: "status" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; };
     const msg = (id: string) => el("p", { class: "err", id });
-    const msgs = { tries: msg("r-triesmsg"), name: msg("r-namemsg"), wall: msg("r-wallmsg"), comment: msg("r-commentmsg") };
+    const msgs = { name: msg("r-namemsg"), wall: msg("r-wallmsg"), comment: msg("r-commentmsg") };
     const showProblems = () => { const p = routeProblems(rf); for (const k of Object.keys(msgs) as (keyof typeof msgs)[]) msgs[k].textContent = p[k] ?? ""; };
 
     // The draft: input that differs from the start stays in memory by date (R17).
@@ -217,11 +217,10 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     const resG = chipGroup("Result", RESULTS.map(([v, t]) => ({ value: v, text: t })), (v) => rf.result === v, toggle("result"), "results");
     const repG = chipGroup("Repeat", [{ value: "repeat", text: "Repeat" }], () => rf.repeat, () => { rf.repeat = !rf.repeat; after(); });
     const nameIn = el("input", { type: "text", id: "r-name", autocomplete: "off", "aria-describedby": "r-namemsg" }) as HTMLInputElement;
-    const triesIn = el("input", { type: "text", id: "r-tries", inputmode: "numeric", autocomplete: "off", "aria-describedby": "r-triesmsg" }) as HTMLInputElement;
     const commentIn = el("input", { type: "text", id: "r-comment", autocomplete: "off", "aria-describedby": "r-commentmsg" }) as HTMLInputElement;
-    const onType = (input: HTMLInputElement, key: "name" | "tries" | "comment") => input.addEventListener("input", () => { rf[key] = input.value; showProblems(); changed(); });
-    onType(nameIn, "name"); onType(triesIn, "tries"); onType(commentIn, "comment");
-    const readInputs = () => { rf.name = nameIn.value; rf.tries = triesIn.value; rf.comment = commentIn.value; if (wallIn) rf.wall = wallIn.value; }; // a value typed directly before the press
+    const onType = (input: HTMLInputElement, key: "name" | "comment") => input.addEventListener("input", () => { rf[key] = input.value; showProblems(); changed(); });
+    onType(nameIn, "name"); onType(commentIn, "comment");
+    const readInputs = () => { rf.name = nameIn.value; rf.comment = commentIn.value; if (wallIn) rf.wall = wallIn.value; }; // a value typed directly before the press
 
     // Wall: chips of the gym route list of the gym of the form; the typed text without a list. A stored wall that no chip offers is
     // one extra chip.
@@ -288,7 +287,6 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
         ropeField,
         wide("Result", [resG, el("div", { class: "tryrow" }, [
           el("div", { class: "field" }, [el("span", { class: "lab" }, ["Repeat"]), repG]),
-          el("div", { class: "field" }, [el("label", { for: "r-tries" }, ["Tries"]), triesIn, msgs.tries]),
         ])]),
         wallField,
         colourField,
@@ -312,7 +310,7 @@ export function renderRoutes(o: RoutesOptions): RoutesPart {
     }
     // Everything that the form shows follows `rf`.
     const paint = () => {
-      nameIn.value = rf.name; triesIn.value = rf.tries; commentIn.value = rf.comment;
+      nameIn.value = rf.name; commentIn.value = rf.comment;
       renderWall(); renderColour(); refresh();
     };
     const reset = () => { rf = emptyRouteForm(); editing = null; more = false; o.drafts.delete(forDate); paint(); };

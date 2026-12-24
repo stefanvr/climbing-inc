@@ -12,7 +12,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 - **R1** Given Session on a date at a gym location, with no route. Then below the
   session form the heading "Routes" shows, the line "No routes on this date.", and
   a form with the legend "Add route" (no fold, R24), shown under the pressed tab "Add" (I68). The form has, in this order: Kind, Name
-  (optional), Grade, Rope, Result, Repeat and Tries, Wall (optional), Hold colour
+  (optional), Grade, Rope, Result, Repeat, Wall (optional), Hold colour
   (optional), Comment (optional), and the button "Add".
 - **R2** Given a session form whose location has no gym (a Basecamp location
   without a gym, or none). Then Routes shows "Routes belong to a gym. Pick a gym
@@ -22,8 +22,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 - **R3** Given the form at the start. Then Kind has "route" pressed. Grade has the
   number chips 2 to 7 and the letter chips a, a+, b, b+, c and c+, none pressed,
   and no grade value. Rope has top-rope and lead, none pressed. Result has Onsight,
-  Flash, Redpoint and Go, none pressed. Repeat is not pressed and Tries shows
-  1. A second press on a pressed Grade, Rope or Result chip clears it. Number 6 and
+  Flash, Redpoint and Go, none pressed. Repeat is not pressed. A second press on a pressed Grade, Rope or Result chip clears it. Number 6 and
   letter a+ show the grade "6a+", number 4 alone "4", a letter alone nothing. When
   the climber presses "boulder", Rope does not show. Pressing "route" shows it
   again.
@@ -46,7 +45,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 - **R6** Given the form with the number 6, the letter a+, rope top-rope, result
   flash, the name " Route A ", the wall "Wall C", the colour green, and a
   comment. When the climber presses "Add", then one route record is stored with the
-  fields and the example of `routes.md`: id `{date}-app-1`, `source` "app",
+  22 fields and the example of `routes.md`: id `{date}-app-1`, `source` "app",
   `source_id` null, grade "6a+", `rope` "top_rope", `name` "Route A", `wall`
   "Wall C", `wall_chip` null, `colour_chip` "green", the hex colours null, `gym` and
   `gym_slug` of the location that the session form shows (also before its Save),
@@ -54,10 +53,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   status line says "Added.", the route shows last in the list, and the form returns
   to its start. Empty texts are null. A boulder stores a null rope.
 - **R7** Given a form without a grade number. When the climber presses "Add", then
-  nothing is stored and the status line says "Choose a grade." Given Tries "0",
-  "1000", "2.5", "abc" or empty. Then a message shows at the field ("Tries must be
-  a whole number from 1 to 999."), also in the status line, and nothing is stored;
-  1 and 999 store. Given a name of 201 characters, a wall of 201 or a comment of
+  nothing is stored and the status line says "Choose a grade." Given a name of 201 characters, a wall of 201 or a comment of
   1001. Then a message names the length ("The name is too long: 201 of 200
   characters.") and nothing is stored; 200, 200 and 1000 store.
 - **R8** Given routes with the ids `{date}-app-2`, `-app-9` and `-app-10`. Then the
@@ -123,7 +119,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   "route" ("Fri 25 Dec 2026, route: Not saved. Try again later."), also in the next
   view, and the input of the route stays.
 - **R19** Given a stored route with data that the app never writes (a rope "kayak", a
-  grade 17, a tries "many", a missing key). Then the date shows what can be read, the
+  grade 17, a missing key). Then the date shows what can be read, the
   rest as empty, never "undefined", one console error for the route, and the other
   routes and the form work. A change that does not touch the field keeps the stored
   value.
@@ -134,10 +130,9 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   the climber and nobody else. They refuse a key that is not a date, a date that
   differs from the id prefix, a date far in the future, an extra key, a missing key,
   a kind, rope or result out of its list, a null kind, a boulder with a rope, a grade
-  out of the pattern, a repeat that is no boolean, tries 0, 1000, 2.5 or a text, a
+  out of the pattern, a repeat that is no boolean, a
   name or wall of 201 characters, a comment of 1001 characters, an empty gym slug and
-  a gym slug of 101 characters. They pass the limits (200, 200, 1000, tries 1 and
-  999, a null rope for a boulder). An update that changes the date or the source is
+  a gym slug of 101 characters. They pass the limits (200, 200, 1000, a null rope for a boulder). A tries value of 0, 1000, 2.5 or a text is refused when the key is present. An update that changes the date or the source is
   refused.
 - **R21** Given sessions and routes stored for the climber. Then the group "Visited
   gyms" of the select "Other gym" lists the gyms of both. The session form shows at
@@ -175,6 +170,10 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
 - **R30** Given a stored route with the result "go". Then the date shows it as "go": the dot, the result chip "Go" in the change form, the Stats
   table and the gym route Best pill. The rules accept the result "go" and refuse "attempt". The app does not read a stored "attempt" as "go":
   the reader treats it as an invalid result (the result is empty and the console names the key).
+- **R31** Given a stored route that holds a `tries` value. Then the date shows it with no bad key and no console error, the form has no field for
+  tries, and a change of the route writes the record without `tries`. A new route is stored without `tries` (22 keys, R6).
+- **R32** Given a route record without `tries`. Then the rules accept it. Until `migrate-tries.mjs` ran on live (I79), they also accept a record with
+  `tries` from 1 to 999 and refuse a `tries` that is 0, 1000, 2.5, a text or null. `PROVISIONAL: the optional key leaves the rules in a later item, after the migration ran.`
 
 ## Layout
 
