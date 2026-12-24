@@ -49,7 +49,8 @@ the Gym list for climbing gyms.
 - Coaching note: a short text on how to run the exercise. The note shows on
   every card, under the label "Coaching note". `locked`
 - Safety note: a short text on the safety of the exercise. The note shows on
-  every card, in the style of Stop, under the label "Safety note". `locked`
+  every card in a box with a solid red line and a reddish background, in the
+  form of the note of the planning week, under the label "Safety note". `locked`
 - Picture: an optional picture of right and wrong form. It has an alt text
   and may have a caption. The picture is a WebP file in the repository.
   A picture caption shows when the data has one. The file is

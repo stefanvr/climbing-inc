@@ -141,6 +141,9 @@ header.intro ul.howto li { margin: 0 0 4px; }
 .ex .gaps { margin: 12px 0 0; padding: 8px 12px; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); border-radius: 12px; }
 .ex .gaps .label { color: var(--warn); font-weight: 600; }
 .ex .gaps ul { margin: 4px 0 0; }
+/* #62: the safety note stands out in red, in the form of the planning week note. */
+.ex .safety { margin: 12px 0 0; padding: 8px 12px; color: var(--fg); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border-left: 4px solid var(--danger); }
+.ex .safety .label { color: var(--danger); font-weight: 600; }
 .ex figure.pic-fig { margin: 12px 0 0; }
 .ex button.pic { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: transparent; border-radius: 12px; overflow: hidden; cursor: zoom-in; min-height: 0; box-shadow: none; }
 .ex button.pic img { display: block; width: 100%; height: auto; }

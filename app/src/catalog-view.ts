@@ -10,7 +10,7 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   return n;
 }
 const items = (list: string[]): El => el("ul", {}, list.map((t) => el("li", {}, [t])));
-const line = (label: string, text: string): El => el("p", {}, [el("span", { class: "label" }, [label + ":"]), " " + text]);
+const line = (label: string, text: string, cls?: string): El => el("p", cls ? { class: cls } : {}, [el("span", { class: "label" }, [label + ":"]), " " + text]);
 const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.fromEntries(list.map((r) => [r.id, r]));
 
 // Display labels of the concept (concept/01-catalog.md); the data holds lowercase ids.
@@ -77,7 +77,7 @@ function exerciseCard(e: Exercise, pictureUrl: (id: string) => string): El {
   if (e.common_errors?.length) kids.push(el("h4", {}, ["Common errors"]), items(e.common_errors));
   if (e.stop) kids.push(line("Stop", e.stop));
   if (e.coaching_note) kids.push(line("Coaching note", e.coaching_note));
-  if (e.safety_note) kids.push(line("Safety note", e.safety_note));
+  if (e.safety_note) kids.push(line("Safety note", e.safety_note, "safety"));
   if (e.suggested_dose) kids.push(line("Suggested dose", e.suggested_dose));
   // No unit: no line (C7).
   const units = ([] as string[]).concat(e.unit ?? []);

@@ -105,8 +105,9 @@ structure rules only.
   `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
-  "Safety note". The safety note has the style of Stop. Every card shows both
-  notes. `locked`
+  "Safety note". The safety note shows in a box with a solid red line and a reddish
+  background, in the form of the note of the planning week. Every card shows
+  both notes. `locked`
 - **C32** Given an exercise with a picture. When its card shows, then the
   card loads the picture file with the card and gives it the alt text of the
   data. When the climber clicks the picture, then it opens at full size. When

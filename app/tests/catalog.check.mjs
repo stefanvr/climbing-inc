@@ -444,7 +444,8 @@ await check("C37", "the exercise filter sits in the bottom dock at 320, 375 and 
     await pg.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await pg.waitForTimeout(100);
     await pg.locator("#app .chips.types button.chip", { hasText: /^Core$/ }).click();
     await pg.locator('#app .chips.types button.chip[aria-pressed="true"]').filter({ hasText: "Core" }).waitFor(T);
-    await pg.waitForTimeout(900);
+    // The jump scrolls smoothly: wait until the position holds for 300 ms (a longer page takes longer than a fixed wait).
+    await pg.evaluate(() => new Promise((res) => { let last = -1, since = performance.now(); const tick = () => { if (scrollY !== last) { last = scrollY; since = performance.now(); } if (performance.now() - since > 300) res(); else requestAnimationFrame(tick); }; tick(); }));
     const jump = await pg.evaluate(() => {
       const h = [...document.querySelectorAll("#app h2")].find((x) => x.textContent === "Exercise entries").getBoundingClientRect();
       const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
@@ -464,21 +465,22 @@ await check("C37", "the dock with the exercise filter shows on Fitness only: no 
   for (const h of ["#training", "#location"]) { await open(h); if (await page.locator("#app .dock, body > .dock:not([hidden])").count()) throw new Error(`${h}: a dock shows`); }
 });
 
-await check("C31", "every card shows the coaching note under Coaching note and the safety note under Safety note, in the style of Stop", async () => {
+await check("C31", "every card shows the coaching note under Coaching note and the safety note under Safety note, in a red-marked box", async () => {
   await open("#fitness");
   for (const t of TYPE_ORDER) {
     await pressChip(TYPE_LABEL[t]);
     const cards = await page.locator("article.ex").evaluateAll((as) => as.map((a) => {
       const lab = (txt) => [...a.querySelectorAll("p")].find((p) => p.querySelector(":scope > .label")?.textContent === txt + ":");
       const st = lab("Stop"), sf = lab("Safety note"), co = lab("Coaching note");
-      const css = (p) => p ? { cls: p.className, color: getComputedStyle(p).color, fs: getComputedStyle(p).fontSize, lab: getComputedStyle(p.querySelector(".label")).color } : null;
+      const css = (p) => p ? { cls: p.className, color: getComputedStyle(p).color, fs: getComputedStyle(p).fontSize, bar: getComputedStyle(p).borderLeftWidth, bg: getComputedStyle(p).backgroundColor, lab: getComputedStyle(p.querySelector(".label")).color } : null;
       return { id: a.id.replace("ex-", ""), co: co?.textContent, sf: sf?.textContent, st: css(st), sfc: css(sf) };
     }));
     for (const c of cards) {
       const e = exById[c.id];
       if (c.co !== "Coaching note: " + e.coaching_note) throw new Error(`${c.id}: coaching note "${c.co}"`);
       if (c.sf !== "Safety note: " + e.safety_note) throw new Error(`${c.id}: safety note "${c.sf}"`);
-      if (c.st && JSON.stringify(c.st) !== JSON.stringify(c.sfc)) throw new Error(`${c.id}: safety note style ${JSON.stringify(c.sfc)} differs from Stop ${JSON.stringify(c.st)}`);
+      if (c.sfc.cls !== "safety" || c.sfc.bar === "0px" || c.sfc.bg === "rgba(0, 0, 0, 0)") throw new Error(`${c.id}: safety note is no red box ${JSON.stringify(c.sfc)}`);
+      if (c.st && c.st.cls === "safety") throw new Error(`${c.id}: Stop shows in the red box`);
     }
   }
 });
