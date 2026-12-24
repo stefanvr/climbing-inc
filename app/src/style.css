@@ -163,14 +163,14 @@ details.dr .dr-short { color: var(--muted); }
 details.dr .dr-desc { background: var(--holiday); color: var(--fg); padding: 12px 16px; border-top: 1px solid var(--line); }
 details.dr .dr-desc ul { margin: 0; }
 details.dr .dr-check { background: var(--tint); color: var(--fg); padding: 12px 16px; border-top: 1px solid var(--line); }
-/* #61: a drill card shows the fold button of Today on the right: a round 44 px outline with a chevron, down when closed, up when open. */
-.skill details.dr > summary { position: relative; padding-right: 64px; }
-.skill details.dr > summary::before { content: ""; position: absolute; top: 50%; right: 10px; width: 44px; height: 44px; margin-top: -22px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px; }
-.skill details.dr > summary::after { content: ""; position: absolute; top: 50%; right: 24px; width: 16px; height: 16px; margin-top: -8px; background: var(--muted); transition: transform .15s;
+/* #61: a fold card (a drill, a gym route row, the gym import panel) shows the fold button of Today on the right: a round 44 px outline with a chevron, down when closed, up when open. */
+details.dr > summary { position: relative; padding-right: 64px; }
+details.dr > summary::before { content: ""; position: absolute; top: 50%; right: 10px; width: 44px; height: 44px; margin-top: -22px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px; }
+details.dr > summary::after { content: ""; position: absolute; top: 50%; right: 24px; width: 16px; height: 16px; margin-top: -8px; background: var(--muted); transition: transform .15s;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
-.skill details.dr[open] > summary::after { transform: rotate(180deg); }
-@media (hover: hover) { .skill details.dr > summary:hover::before { background: var(--tint); border-color: var(--muted); } .skill details.dr > summary:hover::after { background: var(--fg); } }
-@media (prefers-reduced-motion: reduce) { .skill details.dr > summary::after { transition: none; } }
+details.dr[open] > summary::after { transform: rotate(180deg); }
+@media (hover: hover) { details.dr > summary:hover::before { background: var(--tint); border-color: var(--muted); } details.dr > summary:hover::after { background: var(--fg); } }
+@media (prefers-reduced-motion: reduce) { details.dr > summary::after { transition: none; } }
 ul.lgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 ul.lgrid > li.lcard { margin: 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
 ul.lgrid h3 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font: 600 18px/1.2 var(--display); text-transform: none; letter-spacing: 0; color: var(--fg); }
@@ -708,7 +708,7 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .gr-cols, details.dr > summary.gr-cols { display: grid; grid-template-columns: minmax(0, 1fr) 44px 32px 76px; gap: 2px 8px; align-items: center; }
 .gr-cols.gr-cols-grade, details.dr > summary.gr-cols.gr-cols-grade { grid-template-columns: minmax(0, 1fr) 44px; }
 .gr-cols .gr-main { display: grid; gap: 2px; min-width: 0; }
-.gr-head { padding: 0 12px 4px; font: 600 11px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.gr-head { padding: 0 64px 4px 12px; font: 600 11px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .gr-head span { font: inherit; }
 .gr-cols .gr-grade, .gr-cols .gr-logs { text-align: right; }
 .gr-logs { font-variant-numeric: tabular-nums; }
@@ -731,6 +731,9 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .gr-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .gr-grade { flex: none; font-weight: 600; }
 .gr-rows details.dr > summary .gr-main > .dr-short { padding-left: 24px; }
+/* #61: in the light look the open details of a gym route take the card surface, so they read as part of the card. The dark look keeps its panel colour. */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .gr-rows details.dr .dr-desc { background: var(--surface); } }
+:root[data-theme="light"] .gr-rows details.dr .dr-desc { background: var(--surface); }
 .gr dl.facts dd .swatch { vertical-align: -1px; }
 .gr-import .dr-desc .hint { margin: 0 0 12px; }
 
