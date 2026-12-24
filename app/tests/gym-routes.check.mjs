@@ -99,10 +99,10 @@ await check("G1", "Track shows Measure, Today, Session, Training, Menu in this o
   await p.setViewportSize({ width: 375, height: 740 });
 });
 
-await check("G3", "without a stored list Menu shows one fold with \"No gym route list yet.\" and the import control, and no other fold", async () => {
+await check("G3", "without a stored list Menu shows one section with \"No gym route list yet.\" and the import control, and no other section", async () => {
   await show(p, "#menu");
   await p.getByText("No gym route list yet.", { exact: true }).waitFor(T);
-  eq(await p.locator("#app > details.fold > summary > h2").allTextContents(), ["Gym routes"], "folds");
+  eq(await p.locator("#app > h2").allTextContents(), ["Gym routes"], "sections");
   await p.getByLabel("Pasted gym route list").waitFor(T);
   await p.getByRole("button", { name: "Import", exact: true }).waitFor(T);
   const t = await p.locator("#app").innerText();

@@ -2,7 +2,7 @@
 
 The Track group shows the views of `concept/04-track/`. So far Today, Menu,
 Session, Training and Measure have moved in. Session holds the routes of its date, Training the notes of its date. Today shows the planned work of a date and holds its log. Menu
-has one fold: Gym routes. Track is private: signed out, it shows the sign-in
+has one section: Gym routes, with no fold. Track is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The data of the climber is in Cloud Firestore:
 `climbers/{uid}/gymRouteLists/{gym}`, `climbers/{uid}/days/{date}`,
 `climbers/{uid}/sessions/{date}` and `climbers/{uid}/measures/{date}`. The scenarios of Menu are numbered G1 and up,

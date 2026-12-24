@@ -104,11 +104,12 @@ await check("G1", "the Track row shows Measure, Today, Session, Training, Menu; 
   }
 });
 
-await check("G2", "Menu has the heading and one fold, Gym routes; no fold or placeholder for the other folds", async () => {
+await check("G2", "Menu has the heading and one section, Gym routes, with no fold; no placeholder for other sections", async () => {
   const { p, context } = await view([GYM_A]);
   eq(await p.locator("#app > h1").allTextContents(), ["Menu"], "h1");
-  eq(await p.locator("#app > details.fold > summary > h2").allTextContents(), ["Gym routes"], "folds");
-  eq(await p.locator("#app > details.fold").count(), 1, "one fold");
+  eq(await p.locator("#app > h2").allTextContents(), ["Gym routes"], "sections");
+  eq(await p.locator("#app details.fold, #app > h2 > *").count(), 0, "no fold");
+  eq(await p.locator("#app > h2").evaluate((h) => getComputedStyle(h, "::before").content), "none", "no chevron");
   const t = await text(p);
   for (const w of ["Warm-up", "Skills and drills", "later version"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
   await context.close();
@@ -126,7 +127,7 @@ await check("G3", "without a list: \"No gym route list yet.\", the help text, a 
   await context.close();
 });
 
-await check("G9", "the fold shows the gym name, the date of the list and the shown ropes and boulders; ropes first, in the order of the import", async () => {
+await check("G9", "the section shows the gym name, the date of the list and the shown ropes and boulders; ropes first, in the order of the import", async () => {
   const { p, context } = await view([GYM_A]);
   eq(await p.locator(".gr-sum").textContent(), "Gym A · list of 19 Dec 2026 · 6 ropes · 4 boulders", "summary line");
   eq(await pressed(p, ".gr-kind"), ["Ropes"], "kind");
@@ -438,7 +439,7 @@ await check("G19", "Menu has no horizontal scroll at 375 px and 320 px, with the
   }
 });
 
-// ---- The top of the fold (point 2: only two gym routes showed on a phone), the import card, and what must stay in view.
+// ---- The top of the Gym routes section (point 2: only two gym routes showed on a phone), the import card, and what must stay in view.
 const WALLS = ["Wall 1", "Wall 2", "Wall 4", "Wall 3", "Wall 5 with a long name"]; // generic wall names, some long
 const BOULDER_WALL = "Boulder Wall 1";
 // A made-up list with the shape of the real one: n ropes on the five real walls and 10 boulders on one wall.

@@ -1,13 +1,14 @@
 # Menu
 
 Menu answers one question: what can the climber do in this session? The
-climber scans it before or during a session. It will hold three folds: Warm-up,
-Skills and drills, and Gym routes. Only Gym routes has moved in; Menu shows
-no placeholder for the others.
+climber scans it before or during a session. It holds one section so far:
+Gym routes. Menu has no folds. `PROVISIONAL: Menu gets a rethink later; the
+planned folds Warm-up and Skills and drills are not part of this spec.`
 
 - Menu is the view `#menu` in the group Track. It is the last view in the row
   of the group, after Training. Track still opens on Today. `locked`
-- The fold Gym routes starts open. Nothing saves its state.
+- The section Gym routes shows its content always. It has no chevron and no
+  open or closed state. Nothing saves a state.
 - The climber's own data holds the gym route lists. The climber imports them;
   the app never writes the other records.
 
@@ -20,7 +21,7 @@ alone is not a gym route: it means a logged climb.
 ### Import
 
 - The climber runs a bookmarklet on 8a.nu. It puts a JSON text on the
-  clipboard. The climber pastes the text into the import control of the fold.
+  clipboard. The climber pastes the text into the import control of the section.
 - Each import replaces the whole list of that gym. The list of another gym
   stays.
 - The text is untrusted. The app reads it as data and shows every text as
@@ -80,9 +81,9 @@ alone is not a gym route: it means a logged climb.
 
 ### View
 
-- The fold shows the gym name, the date of the list, and the number of shown
+- The section shows the gym name, the date of the list, and the number of shown
   ropes and boulders. With more than one list, a choice by gym comes first.
-- The top of the fold is short, because a real list has more than a hundred
+- The top of the section is short, because a real list has more than a hundred
   gym routes and a phone shows few: the filters take two lines, and the first
   gym routes show on the first screen. The kind (Ropes, Boulders) is two
   chips. The wall and the maximum grade are two select fields side by side,
@@ -112,7 +113,7 @@ alone is not a gym route: it means a logged climb.
   data has one; the data has none yet.
 - Colour never carries information alone: each swatch has a text alternative
   with the colour name.
-- Without a list the fold says "No gym route list yet." and shows the import
+- Without a list the section says "No gym route list yet." and shows the import
   control with a short help text.
 - Logs and best result: a log (a stored route of the climber) belongs to a
   gym route when its 8a.nu id (`extra.zlaggable_id`) is the id of the gym
@@ -141,7 +142,7 @@ alone is not a gym route: it means a logged climb.
   of the kind keeps it. `PROVISIONAL: the chip stands in the row of the maximum
   grade, left of it. The label is "Not sent only". A switch of the kind or of
   the gym keeps the chip as it is.`
-- When the logs do not load, the fold shows the gym routes without the columns
+- When the logs do not load, the section shows the gym routes without the columns
   Logs and Best and without the chip, and says "The logs did not load. Try
   again later." `PROVISIONAL: the wording of this message and the choice to
   show the list without the columns.`

@@ -365,7 +365,7 @@ await check("A10", "hash routes open their views, none with a placeholder", asyn
     else if (hash === "#strategy" || hash === "#plan") await page.getByText("No Strategy data yet.", { exact: true }).waitFor(T); // Strategy shows the plan record (plan.md)
     else if (hash === "#planning") await page.getByText("No Planning data yet.", { exact: true }).waitFor(T); // Planning shows the plan record (plan.md)
     else if (hash === "#today") await page.getByText("No Plan data yet.", { exact: true }).waitFor(T); // Today shows the plan record; this user has none (track/today.md, T11)
-    else if (hash === "#menu") await page.getByText("No gym route list yet.", { exact: true }).waitFor(T); // Menu shows the fold Gym routes (track/menu.md)
+    else if (hash === "#menu") await page.getByText("No gym route list yet.", { exact: true }).waitFor(T); // Menu shows the section Gym routes (track/menu.md)
     else if (hash === "#session") await page.getByRole("button", { name: "Save", exact: true }).waitFor(T); // Session shows the form (track/session.md, S1)
     else if (hash === "#training-log") await page.getByText("No training notes on this date.", { exact: true }).waitFor(T); // Training shows the notes of the date (track/training.md, N1)
     else if (hash === "#analyse") await page.getByText("No stats yet. They appear here once routes are logged.", { exact: true }).waitFor(T); // Stats shows the logged routes (analyse.md, AN1)
