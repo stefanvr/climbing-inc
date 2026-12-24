@@ -97,7 +97,7 @@
             "wall": "1450 Wand",
             "colour": "#76D2B6",
             "colour2": null,
-            "comment": "Ex: edge outside",
+            "comment": "Ex: edge outside ",
             "gym": "IVY Climbing",
             "gym_id": "ivy-nl",
             "extra": {
@@ -124,7 +124,7 @@
             "wall": "1450 Wand",
             "colour": "#76D2B6",
             "colour2": null,
-            "comment": "Ex: edge inside",
+            "comment": "Ex: edge inside ",
             "gym": "IVY Climbing",
             "gym_id": "ivy-nl",
             "extra": {
