@@ -56,7 +56,7 @@ await test("I55", "an old day file that says result attempt imports as go, for b
   eq(R.importRows(day(old(dTl)), maps, []).map((r) => r.result), R.importRows(day(dTl), maps, []).map((r) => r.result), "TopLogger");
   eq(R.importRows(day(old(d8)), maps, []).some((r) => r.result === "go"), true, "a go is there");
 });
-await test("I55", "8a.nu rows (day data in the order of the bookmarklet, newest ascent id first): oldest ascent id first, the rope and the result of the day data, a project is an attempt, a route without result needs one", () => {
+await test("I55", "8a.nu rows (day data in the order of the bookmarklet, newest ascent id first): oldest ascent id first, the rope and the result of the day data, a project is a go, a route without result needs one", () => {
   const rows = rows8();
   eq(rows.map((r) => r.id), ["2026-12-22-8a2001", "2026-12-22-8a2002", "2026-12-22-8a2003", "2026-12-22-8a2004", "2026-12-22-8a2005", "2026-12-22-8a2006", "2026-12-22-8a2007"], "order and ids");
   eq(rows.map((r) => [r.record.rope, r.result, r.needsResult]), [["top_rope", null, true], ["top_rope", "redpoint", false], ["lead", "onsight", false], ["lead", "go", false], ["top_rope", "redpoint", false], ["top_rope", null, true], ["lead", null, true]], "rope and result");

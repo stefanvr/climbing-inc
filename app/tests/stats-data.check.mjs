@@ -38,7 +38,7 @@ await test("AN2", "a route counts when it has a grade and a rope and is no bould
   const st = S.computeStats(counted(), false);
   eq(tiles(st), TILES, "the boulder and the route without a rope change no tile (not Start, not Highest)");
 });
-await test("AN3", "a send is a route with the result onsight, flash or redpoint: an attempt and a route without a result are none, and no number counts them but Start", () => {
+await test("AN3", "a send is a route with the result onsight, flash or redpoint: a go and a route without a result are none, and no number counts them but Start", () => {
   eq(["onsight", "flash", "redpoint"].map((result) => S.isSend({ result })), [true, true, true], "sends");
   eq(["go", null].map((result) => S.isSend({ result })), [false, false], "no sends");
   const st = S.computeStats(counted(), false);
@@ -56,12 +56,12 @@ await test("AN4", "the six tiles, in order, with their values and labels", () =>
   eq(tiles(S.computeStats(counted(), false)), TILES, "tiles");
   eq(S.computeStats(counted(), false).tiles.length, 6, "six");
 });
-await test("AN5", "Start is the month and year of the first counted route, an attempt and a repeat included", () => {
+await test("AN5", "Start is the month and year of the first counted route, a go and a repeat included", () => {
   const a = (id, over) => stored(id, { grade: "5a", rope: "top_rope", result: "go", ...over });
   eq(S.computeStats(counted([a("2027-01-12-app-1", {}), a("2026-11-30-app-1", { repeat: true })]), false).tiles[0], { value: "Nov 2026", label: "Start" }, "start");
   eq(S.computeStats(counted([a("2027-12-31-app-1", {})]), false).tiles[0].value, "Dec 2027", "december");
 });
-await test("AN6", "Highest is the hardest send of each rope; an attempt does not count; with no send it is a dash", () => {
+await test("AN6", "Highest is the hardest send of each rope; a go does not count; with no send it is a dash", () => {
   const t = tiles(S.computeStats(counted([stored("2026-03-02-app-1", { grade: "6b", rope: "top_rope", result: "go" }), stored("2026-03-02-app-2", { grade: "5c+", rope: "top_rope", result: "flash" })]), false));
   eq([t[1], t[2]], [["5c+", "Highest: top-rope"], ["–", "Highest: lead"]], "highest");
 });
@@ -70,11 +70,11 @@ await test("AN7", "First sends counts the sends that are not repeats, Lead share
   const t = tiles(S.computeStats(counted(two), false));
   eq([t[4], t[5]], [["33%", "First sends (1 of 3)"], ["33%", "Lead share (1 of 3)"]], "one third");
   const att = tiles(S.computeStats(counted([stored("2026-03-02-app-1", { grade: "5a", rope: "lead", result: "go" })]), false));
-  eq(att.slice(3), [["0", "Ascents logged"], ["–", "First sends (0 of 0)"], ["–", "Lead share (0 of 0)"]], "only an attempt");
+  eq(att.slice(3), [["0", "Ascents logged"], ["–", "First sends (0 of 0)"], ["–", "Lead share (0 of 0)"]], "only a go");
   const third = [0, 1].map((n) => stored(`2026-03-02-app-${n + 1}`, { grade: "5a", rope: n ? "lead" : "top_rope", result: "flash" })).concat([stored("2026-03-02-app-3", { grade: "5a", rope: "top_rope", result: "flash" })]);
   eq(tiles(S.computeStats(counted(third), false)).slice(4), [["100%", "First sends (3 of 3)"], ["33%", "Lead share (1 of 3)"]], "100 and 33");
 });
-await test("AN8", "the table has one row for each grade and rope with a counted route, easiest grade first, top-rope before lead, with OS, FL, RP, attempts, sends and first sends", () => {
+await test("AN8", "the table has one row for each grade and rope with a counted route, easiest grade first, top-rope before lead, with OS, FL, RP, go, sends and first sends", () => {
   eq(rows(S.computeStats(counted(), false)), ROWS, "rows");
   const row = S.computeStats(counted(), false).rows[3];
   eq(Object.keys(row).sort(), ["first", "fl", "go", "grade", "os", "rope", "rp", "sends"], "keys");
@@ -93,7 +93,7 @@ await test("AN9", "Hide repeats takes the repeats out of the rows and keeps ever
   S.computeStats(counted(), true);
   eq(JSON.stringify(counted()), input, "the input stays");
 });
-await test("AN10", "the pyramid has one row for each grade, hardest first; each side has its segments in the order OS, FL, RP, attempts without the empty ones, and the sends", () => {
+await test("AN10", "the pyramid has one row for each grade, hardest first; each side has its segments in the order OS, FL, RP, go without the empty ones, and the sends", () => {
   const p = S.pyramidRows(S.computeStats(counted(), false).rows);
   eq(p.map((x) => x.grade), ["6a+", "6a", "5b", "5a"], "grades");
   const seg = (b) => (b ? [b.segments.map((s) => `${s.kind}:${s.n}`), b.sends] : null);

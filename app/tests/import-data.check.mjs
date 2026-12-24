@@ -73,15 +73,15 @@ await test("I2", "a second run on the same input writes the same bytes", () => {
 await test("I3", "the picks os, fl, rp and go give onsight, flash, redpoint and go", () => {
   eq(["2026-12-11-8a9181041", "2026-12-11-8a102", "2026-12-11-8a107", "2026-12-11-8a104"].map((id) => byId(base.routes, id).result), ["onsight", "flash", "redpoint", "go"], "results");
 });
-await test("I4", "a pick wins after an earlier send; a row without a pick after an earlier send is a redpoint; an earlier attempt gives no redpoint", () => {
+await test("I4", "a pick wins after an earlier send; a row without a pick after an earlier send is a redpoint; an earlier go gives no redpoint", () => {
   eq(byId(base.routes, "2026-12-11-8a103").result, "redpoint", "pick rp after an earlier send (lead onsight of the same route)");
   eq(byId(base.routes, "2026-12-11-8a110").result, "redpoint", "no pick, earlier send of route 1");
   const picked = run((d) => { d.csv = d.csv.replace("2026-12-11;6a;;;103;rp;repeat", "2026-12-11;6a;;;103;go;"); });
   eq(byId(picked.routes, "2026-12-11-8a103").result, "go", "pick go keeps the pick after an earlier send");
-  eq(byId(base.routes, "2026-12-11-8a106").result, "onsight", "pick os after an earlier attempt only");
-  const attemptOnly = run((d) => { ascent(d, 100).type = "go"; d.csv = d.csv.replace("2026-12-11;6a;;;103;rp;repeat", "2026-12-11;6a;;;103;go;"); });
-  eq(byId(attemptOnly.routes, "2026-12-11-8a110").result, null, "no pick, the earlier ascent is an attempt only");
-  eq(byId(attemptOnly.routes, "2026-12-11-8a103").result, "go", "a pick still gives its result");
+  eq(byId(base.routes, "2026-12-11-8a106").result, "onsight", "pick os after an earlier go only");
+  const goOnly = run((d) => { ascent(d, 100).type = "go"; d.csv = d.csv.replace("2026-12-11;6a;;;103;rp;repeat", "2026-12-11;6a;;;103;go;"); });
+  eq(byId(goOnly.routes, "2026-12-11-8a110").result, null, "no pick, the earlier ascent is a go only");
+  eq(byId(goOnly.routes, "2026-12-11-8a103").result, "go", "a pick still gives its result");
 });
 await test("I5", "a row without a pick has the result null", () => {
   eq(byId(base.routes, "2026-12-11-8a105").result, null, "no pick");
@@ -160,12 +160,12 @@ await test("I38", "the drills and tags of a route come from the comment: Warmup:
 });
 await test("I41", "the rows follow the normalize rules of v1: result, rope, grade, name, colours, comment and the kind of a TopLogger boulder", () => {
   const lead = byId(base.routes, "2026-12-10-8a111");
-  eq([lead.rope, lead.result, lead.name, lead.comment], ["lead", "go", "Named route", "Warmup: silent feet, watch feet\nCL:3"], "type go: an unfinished lead climb is an attempt, the comment is trimmed");
+  eq([lead.rope, lead.result, lead.name, lead.comment], ["lead", "go", "Named route", "Warmup: silent feet, watch feet\nCL:3"], "type go: an unfinished lead climb is a go, the comment is trimmed");
   eq([byId(base.routes, "2026-12-10-8a112").result, byId(base.routes, "2026-12-10-8a113").result, byId(base.routes, "2026-12-09-8a109").result], ["flash", "onsight", "redpoint"], "types f, os and rp");
   eq(byId(base.routes, "2026-12-09-8a109").name, null, "the route name equals the gym name");
   eq(byId(base.routes, "2026-12-09-8a109").grade, "6a+", "grade in lower case");
   const proj = run((d) => { const a = ascent(d, 113); a.project = true; });
-  eq(byId(proj.routes, "2026-12-10-8a113").result, "go", "a project is an attempt");
+  eq(byId(proj.routes, "2026-12-10-8a113").result, "go", "a project is a go");
   eq(byId(base.routes, "2026-12-10-8a112").colour2_chip, "white", "colour2");
   const b = byId(base.routes, "2026-12-08-tlzzboulder");
   eq([b.kind, b.rope, b.result, b.grade, b.wall], ["boulder", null, "onsight", "5c", "Croco"], "boulder");
