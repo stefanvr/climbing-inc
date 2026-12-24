@@ -95,8 +95,8 @@ structure rules only.
 - **C37** Given Fitness. When it shows, then the exercise filter (C30) is the
   content of the bottom dock, fixed at the bottom of the screen at 320, 375 and
   1280 px, and no part of the filter sticks under the top bar. The chips are
-  at least 44 px high, have the chip look and pressed state of L10, share the
-  width, and show their full text with no sideways scroll at 320 and 375 px.
+  at least 44 px high, have the chip look and pressed state of L10, and show their full text with no sideways scroll at 320 and 375 px. Below 600 px the Warm-up chip fills the
+  first row and the other chips share the rows below it.
   The dock stays at the bottom while the climber scrolls, and the end of the
   view stays clear of the dock. A press on a chip changes the type and jumps to the
   top of that selection: the heading "Exercise entries" sits just under the top bar (visible, not behind it) and the focus stays on the chip. The same holds for a press on the chip that is already pressed; with reduced motion the jump is instant. The dock shows on Fitness only: on Training and Location no

@@ -101,8 +101,8 @@ the Gym list for climbing gyms.
   is pressed first; there is no chip for all types. The filter sits in the
   bottom dock, the same dock as the Stopwatch on Today and Measure, and the
   dock shows on Fitness only (C37). The chips fit in the dock at 320 and
-  375 px with no sideways scroll: they share the width and wrap to a second
-  row. A press shows that type and jumps to the top of that selection: the page scrolls so that the heading "Exercise entries" sits just under the top bar, also when the chip is already pressed. The focus stays on the chip, and with reduced motion the jump is instant. The page keeps
+  375 px with no sideways scroll: below 600 px the Warm-up chip fills the first
+  row and the other chips share the rows below it. A press shows that type and jumps to the top of that selection: the page scrolls so that the heading "Exercise entries" sits just under the top bar, also when the chip is already pressed. The focus stays on the chip, and with reduced motion the jump is instant. The page keeps
   room under its footer for the dock. The dock stays at the bottom while the
   climber scrolls. `locked`
   `PROVISIONAL: the dock shows on Fitness only, not on other Catalog views; the heading "Exercise entries" stays above the cards.`

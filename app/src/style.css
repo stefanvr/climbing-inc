@@ -135,7 +135,11 @@ header.intro ul.howto li { margin: 0 0 4px; }
 /* C30, C37: the exercise filter sits in the bottom dock of Fitness. The chips wrap in two rows on a narrow screen and fill one row from 600px; the page keeps room under its last element for the dock. */
 .dock .chips.types { margin: 0; justify-content: center; gap: 8px; }
 .dock .chips.types .chip { flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 8px 14px; font-size: 15px; }
+/* Mobile: the Warm-up chip is the biggest; it fills the first row, the other four share the rows below it. */
+@media (max-width: 599px) { .dock .chips.types .chip { padding-inline: 6px; } .dock .chips.types .chip[data-type="warmup"] { flex-basis: 100%; } }
 .wrap:has(> #app > .types-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
+/* At 320 px the chips take three rows and the dock is 165px high. */
+@media (max-width: 359px) { .wrap:has(> #app > .types-dock) { padding-bottom: calc(188px + env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 600px) { .wrap:has(> #app > .types-dock) { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } }
 .ex-list { min-width: 0; }
 .ex .gaps { margin: 12px 0 0; padding: 8px 12px; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); border-radius: 12px; }
