@@ -23,7 +23,7 @@ const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 const dump = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
 const PREFIX = { "8a.nu": "8a", toplogger: "tl" };
-const CLASSES = { os: "onsight", fl: "flash", rp: "redpoint", att: "go" };
+const CLASSES = { os: "onsight", fl: "flash", rp: "redpoint", go: "go" };
 const COPY = ["date", "source", "source_id", "kind", "grade", "rope", "result", "repeat"];
 const COPY_AFTER = ["name", "wall", "colour", "colour2", "comment", "gym"];
 const missing = { wall: new Set(), colour: new Set(), exercise: new Set(), "comment tag": new Set() };
@@ -104,7 +104,7 @@ function readClassify(file) {
     const cells = line.split(";");
     if (cells.length !== head.length) throw new Stop(`Import stopped, nothing written. 8a-classify.csv line ${n + 2}: ${cells.length} cells, expected ${head.length}`);
     const [, , , , id, cls, rep] = cells.map((c) => c.trim());
-    if (cls && !(cls.toLowerCase() in CLASSES)) throw new Stop(`Import stopped, nothing written. 8a-classify.csv line ${n + 2}: unknown classification "${cls}" (use os, fl, rp or att)`);
+    if (cls && !(cls.toLowerCase() in CLASSES)) throw new Stop(`Import stopped, nothing written. 8a-classify.csv line ${n + 2}: unknown classification "${cls}" (use os, fl, rp or go)`);
     table[id] = { result: CLASSES[cls.toLowerCase()] ?? null, repeat: Boolean(rep) };
   });
   return table;

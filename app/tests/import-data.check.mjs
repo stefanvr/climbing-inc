@@ -70,16 +70,16 @@ await test("I2", "a second run on the same input writes the same bytes", () => {
   const again = run(() => {});
   if (readFileSync(join(base.out, HISTORY), "utf8") !== readFileSync(join(again.out, HISTORY), "utf8")) throw new Error(`${HISTORY} differs`);
 });
-await test("I3", "the picks os, fl, rp and att give onsight, flash, redpoint and attempt", () => {
+await test("I3", "the picks os, fl, rp and go give onsight, flash, redpoint and go", () => {
   eq(["2026-12-11-8a9181041", "2026-12-11-8a102", "2026-12-11-8a107", "2026-12-11-8a104"].map((id) => byId(base.routes, id).result), ["onsight", "flash", "redpoint", "go"], "results");
 });
 await test("I4", "a pick wins after an earlier send; a row without a pick after an earlier send is a redpoint; an earlier attempt gives no redpoint", () => {
   eq(byId(base.routes, "2026-12-11-8a103").result, "redpoint", "pick rp after an earlier send (lead onsight of the same route)");
   eq(byId(base.routes, "2026-12-11-8a110").result, "redpoint", "no pick, earlier send of route 1");
-  const picked = run((d) => { d.csv = d.csv.replace("2026-12-11;6a;;;103;rp;repeat", "2026-12-11;6a;;;103;att;"); });
-  eq(byId(picked.routes, "2026-12-11-8a103").result, "go", "pick att keeps the pick after an earlier send");
+  const picked = run((d) => { d.csv = d.csv.replace("2026-12-11;6a;;;103;rp;repeat", "2026-12-11;6a;;;103;go;"); });
+  eq(byId(picked.routes, "2026-12-11-8a103").result, "go", "pick go keeps the pick after an earlier send");
   eq(byId(base.routes, "2026-12-11-8a106").result, "onsight", "pick os after an earlier attempt only");
-  const attemptOnly = run((d) => { ascent(d, 100).type = "go"; d.csv = d.csv.replace("2026-12-11;6a;;;103;rp;repeat", "2026-12-11;6a;;;103;att;"); });
+  const attemptOnly = run((d) => { ascent(d, 100).type = "go"; d.csv = d.csv.replace("2026-12-11;6a;;;103;rp;repeat", "2026-12-11;6a;;;103;go;"); });
   eq(byId(attemptOnly.routes, "2026-12-11-8a110").result, null, "no pick, the earlier ascent is an attempt only");
   eq(byId(attemptOnly.routes, "2026-12-11-8a103").result, "go", "a pick still gives its result");
 });

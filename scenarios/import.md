@@ -16,7 +16,7 @@ data changes only after an approved seed run. A retired id is never used again. 
 
 ## Result
 
-- **I3** Given classify picks `os`, `fl`, `rp` and `att`. Then the routes have the results onsight,
+- **I3** Given classify picks `os`, `fl`, `rp` and `go`. Then the routes have the results onsight,
   flash, redpoint and go, in that order. `locked`
 - **I4** Given a top-rope ascent with a pick, of a route that the climber sent earlier in the log. Then it
   keeps its pick. Given a top-rope ascent without a pick, of a route that the climber sent earlier. Then its
@@ -56,7 +56,7 @@ data changes only after an approved seed run. A retired id is never used again. 
 
 - **I41** Given raw 8a.nu ascents of the types `go`, `f`, `os` and `rp`, a project, a route name equal to the gym name, and a
   TopLogger boulder and lead climb. Then the rows follow the v1 normalize rules (`concept/05-import.md`, Normalize): an
-  unfinished lead climb and a project are a go (the result "go"; the day data says "attempt"), the types give flash, onsight and redpoint, the name equal to the gym
+  unfinished lead climb and a project are a go (the result "go"; the day data says "go", and an old day file "attempt"), the types give flash, onsight and redpoint, the name equal to the gym
   name is null, the grade has lower case, the comment is trimmed, a boulder has the kind "boulder" and no rope. `locked`
 - **I42** Given rows dated before, on and after 2026-12-12. Then `routes-history.json` holds only the rows dated before
   2026-12-12, newest date first. `locked`
@@ -129,7 +129,7 @@ I63 and I67.
   `source_id` or a `kind`, a boulder of 8a.nu, a list under the name `routes`) gives the line "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet." and no preview.
   A day without a row gives "No routes for <date>.". `locked`
 - **I55** Given 8a.nu day data. Then the rows are in the order of the ascent id, oldest first. The rope and the result are those
-  of the day data; a project ascent is a go (the day data says "attempt"; the record says "go"). A row without a result has the four
+  of the day data; a project ascent is a go (the day data says "go", and an old day file "attempt"; the record says "go"). A row without a result has the four
   result buttons Onsight, Flash, Redpoint and Go, also a lead route. `locked`
 - **I56** Given TopLogger day data. Then the rows are the routes and then the boulders. A route starts at the `rope` of its
   row, and the climber can change it. The result comes from the day data; a row without a result has the four result buttons, as in I55. A boulder is a
