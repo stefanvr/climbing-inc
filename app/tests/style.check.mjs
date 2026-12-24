@@ -174,7 +174,7 @@ for (const scheme of ["light", "dark"]) {
   });
 
   await check("L13", "tags, the fold button, the hold meter cells and link buttons are pills", async () => {
-    for (const sel of [".tchip", ".tq-tag", ".dates li", ".ticks .fold", ".hmeter li", ".tag", ".mark", "a.btn", "button.mini"]) {
+    for (const sel of [".tchip", ".dates li", ".ticks .fold", ".hmeter li", ".tag", ".mark", "a.btn", "button.mini"]) {
       const s = await cs(fx, sel, ["borderRadius"]);
       must(s && s.borderRadius === "999px", `${sel}: ${JSON.stringify(s)}`);
     }

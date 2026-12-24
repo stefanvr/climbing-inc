@@ -49,7 +49,8 @@ the Gym list for climbing gyms.
 - Coaching note: a short text on how to run the exercise. The note shows on
   every card, under the label "Coaching note". `locked`
 - Safety note: a short text on the safety of the exercise. The note shows on
-  every card, in the style of Stop, under the label "Safety note". `locked`
+  every card in a box with a solid red line and a reddish background, in the
+  form of the note of the planning week, under the label "Safety note". `locked`
 - Picture: an optional picture of right and wrong form. It has an alt text
   and may have a caption. The picture is a WebP file in the repository.
   A picture caption shows when the data has one. The file is
@@ -100,8 +101,8 @@ the Gym list for climbing gyms.
   is pressed first; there is no chip for all types. The filter sits in the
   bottom dock, the same dock as the Stopwatch on Today and Measure, and the
   dock shows on Fitness only (C37). The chips fit in the dock at 320 and
-  375 px with no sideways scroll: they share the width and wrap to a second
-  row. A press shows that type and jumps to the top of that selection: the page scrolls so that the heading "Exercise entries" sits just under the top bar, also when the chip is already pressed. The focus stays on the chip, and with reduced motion the jump is instant. The page keeps
+  375 px with no sideways scroll: below 600 px the Warm-up chip fills the first
+  row and the other chips share the rows below it. A press shows that type and jumps to the top of that selection: the page scrolls so that the heading "Exercise entries" sits just under the top bar, also when the chip is already pressed. The focus stays on the chip, and with reduced motion the jump is instant. The page keeps
   room under its footer for the dock. The dock stays at the bottom while the
   climber scrolls. `locked`
   `PROVISIONAL: the dock shows on Fitness only, not on other Catalog views; the heading "Exercise entries" stays above the cards.`

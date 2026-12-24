@@ -53,7 +53,7 @@ const view = async ({ maps = null, notes = [], routes = [], now = NOW, date = nu
   const p = await context.newPage();
   p.errors = [];
   p.on("console", (m) => { if (m.type() === "error") p.errors.push(m.text()); });
-  await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
+  await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="topbar-stand-in" style="height:125px"></div><main class="wrap"><section id="app"></section></main>'); // the stand-in holds the place of the top bar, 125 px high: the sticky date bar (top: 125px) sits below it, as in the app
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, keepJs, notesJs, routeJs]) await p.addScriptTag({ path: f });
   await p.evaluate(([cat, n, rs, ns, dt, maps]) => {

@@ -36,6 +36,7 @@ Track date. The date bar sets it.
   render that comes from another read.
 - Today, Session, Training and Measure show the same date bar. A step on one shows the same date
   on the others.
+- The date bar stays in view below the top bar while the page scrolls. `locked`
 
 ## Stopwatch
 

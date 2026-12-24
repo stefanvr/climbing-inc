@@ -28,7 +28,8 @@ structure rules only.
   is a link to that URL.
 - **C5** Given a drill of a skill. When Training shows, then the drill shows
   its title and its short description. When the climber opens it, then it
-  shows the complete description on `--holiday` and the check on `--tint`.
+  shows the complete description on `--holiday` and the check on `--tint`. The
+  drill card shows the fold button on the right (`scenarios/style.md`, L13).
 
 ## Fitness catalog
 
@@ -95,8 +96,8 @@ structure rules only.
 - **C37** Given Fitness. When it shows, then the exercise filter (C30) is the
   content of the bottom dock, fixed at the bottom of the screen at 320, 375 and
   1280 px, and no part of the filter sticks under the top bar. The chips are
-  at least 44 px high, have the chip look and pressed state of L10, share the
-  width, and show their full text with no sideways scroll at 320 and 375 px.
+  at least 44 px high, have the chip look and pressed state of L10, and show their full text with no sideways scroll at 320 and 375 px. Below 600 px the Warm-up chip fills the
+  first row and the other chips share the rows below it.
   The dock stays at the bottom while the climber scrolls, and the end of the
   view stays clear of the dock. A press on a chip changes the type and jumps to the
   top of that selection: the heading "Exercise entries" sits just under the top bar (visible, not behind it) and the focus stays on the chip. The same holds for a press on the chip that is already pressed; with reduced motion the jump is instant. The dock shows on Fitness only: on Training and Location no
@@ -105,8 +106,9 @@ structure rules only.
   `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
-  "Safety note". The safety note has the style of Stop. Every card shows both
-  notes. `locked`
+  "Safety note". The safety note shows in a box with a solid red line and a reddish
+  background, in the form of the note of the planning week. Every card shows
+  both notes. `locked`
 - **C32** Given an exercise with a picture. When its card shows, then the
   card loads the picture file with the card and gives it the alt text of the
   data. When the climber clicks the picture, then it opens at full size. When

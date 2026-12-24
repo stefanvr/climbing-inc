@@ -135,12 +135,19 @@ header.intro ul.howto li { margin: 0 0 4px; }
 /* C30, C37: the exercise filter sits in the bottom dock of Fitness. The chips wrap in two rows on a narrow screen and fill one row from 600px; the page keeps room under its last element for the dock. */
 .dock .chips.types { margin: 0; justify-content: center; gap: 8px; }
 .dock .chips.types .chip { flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 8px 14px; font-size: 15px; }
+/* Mobile: the Warm-up chip is the biggest; it fills the first row, the other four share the rows below it. */
+@media (max-width: 599px) { .dock .chips.types .chip { padding-inline: 6px; } .dock .chips.types .chip[data-type="warmup"] { flex-basis: 100%; } }
 .wrap:has(> #app > .types-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
+/* At 320 px the chips take three rows and the dock is 165px high. */
+@media (max-width: 359px) { .wrap:has(> #app > .types-dock) { padding-bottom: calc(188px + env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 600px) { .wrap:has(> #app > .types-dock) { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } }
 .ex-list { min-width: 0; }
 .ex .gaps { margin: 12px 0 0; padding: 8px 12px; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); border-radius: 12px; }
 .ex .gaps .label { color: var(--warn); font-weight: 600; }
 .ex .gaps ul { margin: 4px 0 0; }
+/* #62: the safety note stands out in red, in the form of the planning week note. */
+.ex .safety { margin: 12px 0 0; padding: 8px 12px; color: var(--fg); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border-left: 4px solid var(--danger); }
+.ex .safety .label { color: var(--danger); font-weight: 600; }
 .ex figure.pic-fig { margin: 12px 0 0; }
 .ex button.pic { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: transparent; border-radius: 12px; overflow: hidden; cursor: zoom-in; min-height: 0; box-shadow: none; }
 .ex button.pic img { display: block; width: 100%; height: auto; }
@@ -156,6 +163,14 @@ details.dr .dr-short { color: var(--muted); }
 details.dr .dr-desc { background: var(--holiday); color: var(--fg); padding: 12px 16px; border-top: 1px solid var(--line); }
 details.dr .dr-desc ul { margin: 0; }
 details.dr .dr-check { background: var(--tint); color: var(--fg); padding: 12px 16px; border-top: 1px solid var(--line); }
+/* #61: a fold card (a drill, a gym route row, the gym import panel, the Session card) shows the fold button of Today on the right: a round 44 px outline with a chevron, down when closed, up when open. */
+:is(details.dr, details.fold-card) > summary { position: relative; padding-right: 64px; }
+:is(details.dr, details.fold-card) > summary::before { content: ""; position: absolute; top: 50%; right: 10px; width: 44px; height: 44px; margin-top: -22px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px; }
+:is(details.dr, details.fold-card) > summary::after { content: ""; position: absolute; top: 50%; right: 24px; width: 16px; height: 16px; margin-top: -8px; background: var(--muted); transition: transform .15s;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+:is(details.dr, details.fold-card)[open] > summary::after { transform: rotate(180deg); }
+@media (hover: hover) { :is(details.dr, details.fold-card) > summary:hover::before { background: var(--tint); border-color: var(--muted); } :is(details.dr, details.fold-card) > summary:hover::after { background: var(--fg); } }
+@media (prefers-reduced-motion: reduce) { :is(details.dr, details.fold-card) > summary::after { transition: none; } }
 ul.lgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 ul.lgrid > li.lcard { margin: 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
 ul.lgrid h3 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font: 600 18px/1.2 var(--display); text-transform: none; letter-spacing: 0; color: var(--fg); }
@@ -377,6 +392,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .gradeval { margin: 8px 0 0; font: 600 20px var(--mono); }
 .chips + .chips { margin-top: 8px; }
 .chips.period { margin: 0 0 12px; } /* Stats: the same 12px below as the date bar */
+/* Stats: the period chips have the size of the arrow buttons; the period picker stays in view below the top bar, as the date bar does. */
+.chips.period .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+.period-slot { display: contents; }
+.daynav.period-nav { position: sticky; top: calc(var(--topbar-h, 125px) + 12px); z-index: 4; background: var(--bg); box-shadow: 0 -12px 0 var(--bg), 0 12px 0 var(--bg); }
 .field[hidden] { display: none; }
 .gradeval:empty { display: none; }
 .tryrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-top: 10px; }
@@ -470,18 +489,6 @@ ul.lgrid ol.lsteps li.rot::after { background: var(--fl); box-shadow: 0 0 0 3px 
 ul.lgrid ol.lsteps li.rot .tick { color: var(--fl); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 ul.lgrid .tick { color: var(--accent); }
-ul.lgrid details.tq > summary { cursor: pointer; display: grid; gap: 2px; list-style: none; }
-ul.lgrid details.tq > summary::-webkit-details-marker { display: none; }
-ul.lgrid details.tq > summary::before { content: "\25B8"; position: absolute; right: 14px; color: var(--muted); }
-ul.lgrid details.tq[open] > summary::before { content: "\25BE"; }
-ul.lgrid details.tq > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-ul.lgrid li.lcard:has(details.tq) { position: relative; }
-ul.lgrid .tq-name { font-weight: 700; color: var(--fg); }
-ul.lgrid .tq-meta { color: var(--muted); font-size: 14px; }
-ul.lgrid details.tq h5 { margin: 12px 0 4px; font-size: 14px; color: var(--fg); }
-ul.lgrid ul.tq-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
-ul.lgrid ul.tq-log li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-ul.lgrid .tq-tag { display: inline-block; margin: 2px 4px 0 0; padding: 0 8px; border: 1px solid var(--line); background: var(--tint); color: var(--fg); font-size: 13px; }
 ul.lgrid p.lnote { margin: 8px 0 0; font-size: 14px; }
 ul.lgrid .lcard > p:not(.lnote) { margin: 0; }
 .draft { color: var(--muted); }
@@ -652,7 +659,7 @@ fieldset { scroll-margin-top: 144px; }
 /* Guide-only parts in the Airy look. Pills for tags and the fold button; tiles and cards as surfaces. The guide keeps the 1px line on the week block, banner, note, tail, dock and dialog. */
 .stats { gap: 12px; border: 0; background: none; }
 .hmeter li { border-radius: 999px; }
-.tchip, ul.lgrid .tq-tag, .dates li { border-radius: 999px; }
+.tchip, .dates li { border-radius: 999px; }
 .tchip { overflow: hidden; }
 .tchip button, .trresults li button, .recent li:not(.routeli) > button { box-shadow: none; border-radius: 0; }
 .ticks .fold { box-shadow: none; border-radius: 999px; }
@@ -693,7 +700,7 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .gr-cols, details.dr > summary.gr-cols { display: grid; grid-template-columns: minmax(0, 1fr) 44px 32px 76px; gap: 2px 8px; align-items: center; }
 .gr-cols.gr-cols-grade, details.dr > summary.gr-cols.gr-cols-grade { grid-template-columns: minmax(0, 1fr) 44px; }
 .gr-cols .gr-main { display: grid; gap: 2px; min-width: 0; }
-.gr-head { padding: 0 12px 4px; font: 600 11px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.gr-head { padding: 0 64px 4px 12px; font: 600 11px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .gr-head span { font: inherit; }
 .gr-cols .gr-grade, .gr-cols .gr-logs { text-align: right; }
 .gr-logs { font-variant-numeric: tabular-nums; }
@@ -716,24 +723,27 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .gr-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .gr-grade { flex: none; font-weight: 600; }
 .gr-rows details.dr > summary .gr-main > .dr-short { padding-left: 24px; }
+/* #61: in the light look the open details of a gym route take the card surface, so they read as part of the card. The dark look keeps its panel colour. */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .gr-rows details.dr .dr-desc { background: var(--surface); } }
+:root[data-theme="light"] .gr-rows details.dr .dr-desc { background: var(--surface); }
 .gr dl.facts dd .swatch { vertical-align: -1px; }
 .gr-import .dr-desc .hint { margin: 0 0 12px; }
 
 /* Today (scenarios/track/, T1 to T16): a row is a list item that wraps; a tick and value fields join it later. */
 .daynav.t-nav { flex-wrap: wrap; }
 .daynav.t-nav .datepick { flex: 1 1 120px; }
+/* #66: the date bar stays in view 12 px below the sticky top bar while the page scrolls; main.ts sets the top bar height as --topbar-h. */
+.daynav.t-nav { position: sticky; top: calc(var(--topbar-h, 125px) + 12px); z-index: 4; background: var(--bg); box-shadow: 0 -12px 0 var(--bg), 0 12px 0 var(--bg); } /* stuck 12 px below the top bar (L15); the shadow is a band of page colour, so the layout keeps its gaps */
 .ticks .t-item { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; padding: 10px 12px; overflow-wrap: anywhere; }
 .ticks .t-note { color: var(--muted); font-size: 0.9em; }
 .ticks .t-dose { flex: 0 1 auto; margin-left: 12px; padding: 10px 0; font: 500 14px var(--mono); }
 /* Session and Routes (S22 to S24, R24): a collapsible card. The summary line is the title and, when closed, a short summary; the fieldset inside
    keeps its fields but loses its own card, and its legend stays for screen readers only. */
 details.fold-card, .r-card { background: var(--surface); border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin: 0 0 16px; padding: 0; min-width: 0; }
-details.fold-card > summary { cursor: pointer; list-style: none; display: block; min-height: 44px; padding: 12px 14px; font: 600 16px/1.3 var(--display); overflow-wrap: anywhere; }
+details.fold-card > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 64px; padding: 12px 64px 12px 14px; font: 600 16px/1.3 var(--display); overflow-wrap: anywhere; }
 details.fold-card > summary::-webkit-details-marker { display: none; }
-details.fold-card > summary::before { content: "\25B8"; display: inline-block; width: 1.2em; color: var(--muted); }
-details.fold-card[open] > summary::before { content: "\25BE"; }
 details.fold-card > summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
-details.fold-card > summary .fold-sum { display: block; margin: 2px 0 0 1.2em; font: 400 14px/1.4 var(--body); color: var(--muted); }
+details.fold-card > summary .fold-sum { display: block; margin: 2px 0 0; font: 400 14px/1.4 var(--body); color: var(--muted); }
 details.fold-card > summary .fold-sum:empty, details.fold-card > summary .fold-sum.none, details.fold-card[open] > summary .fold-sum { display: none; }
 details.fold-card > fieldset, .r-card > fieldset { border: 0; border-radius: 0; box-shadow: none; background: transparent; margin: 0; padding: 0 14px 14px; }
 .r-card > fieldset { padding-top: 14px; } /* no summary line above the fields of the Add tab */

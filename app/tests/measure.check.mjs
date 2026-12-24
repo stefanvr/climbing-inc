@@ -105,6 +105,9 @@ await check("M22", "L15: the date bar starts 12 px below the top bar, and the fo
     return [bar.top - top.bottom, document.getElementById("m-form").getBoundingClientRect().top - bar.bottom];
   });
   eq(g.map((x) => Math.abs(x - 12) < 0.5), [true, true], `gaps ${g.join(", ")}`);
+  // The date bar sticks 12 px below the real top bar: --topbar-h holds the height of nav.top (#bar has display: contents).
+  const stick = await p.evaluate(() => [document.querySelector("nav.top").getBoundingClientRect().height + 12, parseFloat(getComputedStyle(document.querySelector(".daynav")).top)]);
+  eq(Math.abs(stick[0] - stick[1]) < 0.5, true, `the sticky top is ${stick[1]}, the top bar plus 12 is ${stick[0]}`);
 });
 await check("M6", "Save stores the record of measure.md and the history shows it; the record is still there after a reload (M11); the step is stored with its unit", async () => {
   await row(plain.row.id).locator("select").selectOption(plain.step);
