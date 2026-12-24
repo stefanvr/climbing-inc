@@ -222,7 +222,7 @@ await check("R24", "the heading and the list always show; the Add route form is 
 await check("R1", "below the session form: the heading Routes, the empty line and the form with the legend, the fields in order and the button Add", async () => {
   const { p, context } = await view();
   await ready(p);
-  eq(await p.locator("#app .routes h2").innerText(), "Routes", "heading");
+  eq(await p.locator("#app .routes h2").textContent(), "Routes", "heading");
   eq(await p.locator("#r-list").innerText(), "No routes on this date.", "empty line");
   eq(await p.locator("#r-form legend").innerText(), "Add route", "legend");
   const labels = await p.locator("#r-form .field > .lab, #r-form .field > label").allInnerTexts();

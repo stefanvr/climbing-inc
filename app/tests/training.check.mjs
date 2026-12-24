@@ -96,7 +96,7 @@ await seedRoute(DAY, 1, { grade: "6a+", name: "Route A" });
 await seedRoute(DAY, 2, { grade: "5c", result: "attempt" });
 await check("N1", "Training shows the heading, the empty line and the form on the signed-in page", async () => {
   await open(p);
-  eq(await p.locator("#app .notes h2").innerText(), "Training notes", "heading");
+  eq(await p.locator("#app .notes h2").textContent(), "Training notes", "heading");
   eq(await p.locator("#n-empty").innerText(), "No training notes on this date.", "empty");
   eq(await form.locator('[role="group"], input[type="checkbox"]').count(), 0, "no group of routes, approach, skills or drills");
   await shot("empty");

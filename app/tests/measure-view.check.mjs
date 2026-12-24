@@ -111,7 +111,7 @@ await check("M1", "the date bar, the form with one row for each test value in pl
   eq(await p.locator(".daynav .datetext").innerText(), "Tue 22 Dec 2026", "date bar");
   eq(await p.locator("#m-form .m-row").evaluateAll((l) => l.map((r) => r.dataset.id)), IDS, "rows in plan order");
   eq(await p.locator("#m-form .m-row .lab").allInnerTexts(), ["Test a", "Test b", "Test c", "Test d", "Test e"], "labels");
-  eq(await p.locator("#app .measure h2").innerText(), "History", "heading below the form");
+  eq(await p.locator("#app .measure h2").textContent(), "History", "heading below the form");
   eq(await p.locator("#m-empty").innerText(), "No measures yet.", "empty history");
   eq(await p.evaluate(() => { const f = document.getElementById("m-form"), h = document.querySelector("#app .measure h2"); return !!(f.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "History stands below the form");
   eq(await save(p).innerText(), "Save", "button");

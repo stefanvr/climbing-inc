@@ -68,7 +68,7 @@ nav.top .row.main a.in-group { background: var(--accent-fill); color: var(--on-a
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, tr[tabindex]:focus-visible, select:focus-visible, label:has(input:focus-visible) { outline: 3px solid var(--warn); outline-offset: 2px; }
 header.hero { padding-block: 28px 8px; }
 h1 { font: 600 clamp(28px, 6vw, 40px)/1.1 var(--display); margin: 0 0 6px; letter-spacing: -0.01em; }
-h2 { font: 600 24px/1.2 var(--display); margin: 0 0 16px; padding-top: 8px; border-top: 2px solid var(--fg); }
+h2 { font: 600 16px/1.3 var(--display); margin: 32px 0 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 h3 { font: 600 16px/1.3 var(--display); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 h4 { font: 600 14px/1.3 var(--display); margin: 16px 0 6px; letter-spacing: .04em; color: var(--muted); }
 p { margin: 0 0 12px; }
@@ -291,7 +291,7 @@ body.has-dock .wrap { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0p
 #sw-copied { font-size: 13px; color: var(--on-shell-muted); }
 dialog#sw { border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 16px 20px 20px; width: min(92vw, 360px); text-align: center; }
 dialog#sw::backdrop { background: rgba(0, 0, 0, .55); }
-dialog#sw h2 { border-top: 0; padding-top: 0; margin-bottom: 8px; font-size: 20px; }
+dialog#sw h2 { margin-bottom: 8px; font: 600 18px/1.2 var(--display); text-transform: none; letter-spacing: 0; color: var(--fg); }
 .sw-digits { font-size: 72px; font-weight: 700; line-height: 1.1; }
 .sw-digits.lead { color: var(--muted); }
 .sw-secs { margin: 0 0 12px; color: var(--muted); }
@@ -398,7 +398,7 @@ dialog#sw h2 { border-top: 0; padding-top: 0; margin-bottom: 8px; font-size: 20p
 code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
 .hint { font-size: 13px; color: var(--muted); }
 /* Look: Elevated Airy (applied). Borderless floating surfaces, generous radii, soft shadows, pill buttons and chips. The tokens above do not change. The nav keeps the rounded box main selector (8px, filled when active) and the underline in the sub row. This block follows the end of app/src/style.css. */
-h2 { border-top: 0; padding-top: 0; letter-spacing: -0.02em; }
+
 nav.top { position: sticky; top: 0; margin: 0; border: 0; border-radius: 0; padding: 12px max(12px, calc((100% - 856px) / 2)); box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
 nav.top .row.main { padding-bottom: 8px; }
 nav.top .row.sub { border-top-color: color-mix(in srgb, var(--shell-line) 50%, transparent); }
@@ -446,7 +446,7 @@ fieldset > legend + * { clear: both; }
 /* Session and Routes (S22 to S24, R24): a collapsible card. The summary line is the title and, when closed, a short summary; the fieldset inside
    keeps its fields but loses its own card, and its legend stays for screen readers only. */
 details.fold-card { background: var(--surface); border: 0; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin: 0 0 16px; padding: 0; min-width: 0; }
-details.fold-card > summary { cursor: pointer; list-style: none; display: block; min-height: 44px; padding: 12px 14px; font: 600 16px/1.3 var(--display); overflow-wrap: anywhere; }
+details.fold-card > summary { cursor: pointer; list-style: none; display: block; min-height: 44px; padding: 12px 14px; font: 600 18px/1.2 var(--display); overflow-wrap: anywhere; }
 details.fold-card > summary::-webkit-details-marker { display: none; }
 details.fold-card > summary::before { content: "\25B8"; display: inline-block; width: 1.2em; color: var(--muted); }
 details.fold-card[open] > summary::before { content: "\25BE"; }
@@ -488,13 +488,13 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
 </div>
 <div class="sg-el">
   <div class="sg-note"><h3>Type scale</h3>
-    <p>Body is 16px with a 1.5 line height. No heading has a rule above it. h3 and h4 are muted; h3 is uppercase. Numbers use <code>.num</code>: mono with tabular figures. Wide tables and chips keep 15px or more; hints and marks go down to 12px.</p>
-    <p>The first thing on a view is its title, <code>h1.view-title</code>: 24px, weight 600, display font, letter spacing -0.02em, no rule above it (L3). A section heading inside a view, such as a Fitness exercise type, is small, muted and uppercase.</p></div>
+    <p>Body is 16px with a 1.5 line height. No heading has a rule above or below it, except the side quest card, which keeps a rule below its title. Numbers use <code>.num</code>: mono with tabular figures. Wide tables and chips keep 15px or more; hints and marks go down to 12px.</p>
+    <p>The view title, <code>h1.view-title</code>, is hidden (L3). Three kinds of heading follow. A <strong>section heading</strong> stands on the page above its cards: 16px, weight 600, display font, uppercase, muted (L17). A <strong>card title</strong> stands inside a card: 18px, weight 600, display font, normal case, <code>--fg</code> (L18). A <strong>sub-heading</strong> inside a card is 14px, weight 600, normal case, muted (L19). Both kinds stay in one view: Session shows Climbing session as a card title and Routes as a section heading (L20). Table headers, the names of list rows and the hidden view titles keep their own looks.</p></div>
   <div class="demo">
     <h1>h1 600 clamp(28px, 6vw, 40px) display</h1>
-    <h2 style="margin-top:12px">h2 600 24px display</h2>
-    <h3>h3 600 16px display, uppercase, .06em</h3>
-    <h4>h4 600 14px display, .04em</h4>
+    <h2 style="margin-top:12px">Section heading: 600 16px display, uppercase, .06em, muted</h2>
+    <h3 style="margin:8px 0;font-size:18px;text-transform:none;letter-spacing:0;color:var(--fg)">Card title: 600 18px display, normal case, fg</h3>
+    <h4 style="margin:8px 0">Sub-heading: 600 14px display, normal case, muted</h4>
     <p>p 400 16px body</p>
     <p class="hint" style="font-size:13px;color:var(--muted)">hint 13px muted</p>
     <p><span class="num" style="font-size:26px;font-weight:500">26</span> stat figure: mono 26px, weight 500</p>
@@ -523,7 +523,7 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
     <div class="sg-box" style="border:0;border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--muted) 60%, transparent);background:var(--surface)">1px inset --muted at 60% (empty)</div>
     <div class="sg-box" style="border:0;border-radius:999px;box-shadow:0 4px 14px color-mix(in srgb, var(--accent-fill) 40%, transparent);background:var(--accent-fill);color:var(--on-accent);font-weight:700">Pressed chip: --accent-fill, no border, accent shadow</div>
     <div class="sg-box" style="border-left:4px solid var(--tr);background:var(--surface)">4px left --tr (note)</div>
-    <div class="sg-box" style="border:0;font:600 24px/1.2 var(--display);letter-spacing:-0.02em">View title: no rule above</div>
+    <div class="sg-box" style="border:0;font:600 16px/1.3 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Section heading: no rule above</div>
   </div>
 </div>
 
@@ -730,7 +730,7 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
 <h2 id="forms">Forms and inputs</h2>
 <div class="sg-el">
   <div class="sg-note"><h3>Fieldset, field, input, select, textarea</h3>
-    <p><code>fieldset</code>: card surface (no border, 18px radius, soft shadow) on <code>--surface</code>, 14px padding. Its <code>legend</code> sits inside the card, above the first field, as a small heading (16px, weight 600); it does not straddle the card edge (L7). <code>.fields</code>: a grid with columns of at least 190px, 14px gap. <code>.field.wide</code> spans the row. A label is weight 500; a hint is 13px muted.</p>
+    <p><code>fieldset</code>: card surface (no border, 18px radius, soft shadow) on <code>--surface</code>, 14px padding. Its <code>legend</code> sits inside the card, above the first field, with the card title look (18px, weight 600); it does not straddle the card edge (L7). <code>.fields</code>: a grid with columns of at least 190px, 14px gap. <code>.field.wide</code> spans the row. A label is weight 500; a hint is 13px muted.</p>
     <p>Input, select and textarea: 44px high, 16px (so a phone does not zoom), mono, <code>--bg</code> fill, no border, 12px radius, a 1px inset ring in <code>--muted</code> and a soft inner shadow. A textarea uses the body font. Disabled: opacity .6. The action row (<code>.actions</code>) holds the button and a status line.</p>
     <p class="sg-tok">Tokens: --line, --surface, --bg, --muted, --fg.</p></div>
   <div class="demo">
@@ -747,7 +747,7 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
 </div>
 <div class="sg-el">
   <div class="sg-note"><h3>Collapsible card</h3>
-    <p><code>details.fold-card</code>: a card (surface, 18px radius, soft shadow) with a summary line as its title (16px, weight 600, at least 44px high, a marker that turns from right to down). A closed card may show a short summary in muted 14px text under the title (<code>.fold-sum</code>); an open card hides it. The fieldset inside has no card of its own, and its legend is for screen readers only. Used by Session (Climbing session) and Routes (Add route).</p>
+    <p><code>details.fold-card</code>: a card (surface, 18px radius, soft shadow) with a summary line as its title (18px, weight 600, at least 44px high, a marker that turns from right to down). A closed card may show a short summary in muted 14px text under the title (<code>.fold-sum</code>); an open card hides it. The fieldset inside has no card of its own, and its legend is for screen readers only. Used by Session (Climbing session) and Routes (Add route).</p>
     <p class="sg-tok">Tokens: --surface, --muted, --warn.</p></div>
   <div class="demo">
     <details class="fold-card"><summary>Climbing session<span class="fold-sum">Focus technique · Intensity easy · Feel 4</span></summary><fieldset><legend>Climbing session</legend><p>Fields</p></fieldset></details>
