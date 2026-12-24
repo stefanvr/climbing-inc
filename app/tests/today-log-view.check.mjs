@@ -339,7 +339,7 @@ await check("T26", "while the day loads the planned rows show at once with disab
   eq(await p.locator("#app input:not([type=date])").evaluateAll((is) => is.some((i) => i.disabled)), false, "enabled");
   await context.close();
 });
-await check("T26", "a failed read shows an alert and no tick and no field; the next date still reads", async () => {
+await check("T26", "a failed read shows an alert and no tick and no log field; the next date still reads", async () => {
   const { p, context } = await view();
   await ready(p);
   await p.evaluate(() => { window.__fail.read = "unavailable"; });

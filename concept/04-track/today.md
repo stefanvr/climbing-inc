@@ -111,7 +111,7 @@ date has the log; a later date has none.
 - Today reads the day record from the server each time a date shows. While it
   loads, the planned rows show at once, with the ticks and fields disabled.
   After a failed read Today says "The log of this day did not load. Try again
-  later." and shows no tick and no field, so that nothing overwrites a day that
+  later." and shows no tick and no log field, so that nothing overwrites a day that
   the app did not read. A late read or save never lands in another date.
 - A logged day keeps its ticks and values when the plan changes. An item with a
   log that the plan no longer asks on that date still shows, with its log and
