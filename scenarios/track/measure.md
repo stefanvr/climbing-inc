@@ -84,6 +84,9 @@ structure rules only.
 - **M19** Given a history row of an earlier date. Then the row is a button that the keyboard reaches. When the
   climber presses it, then the Track date is the date of that row, the form shows that measure, and Today,
   Session and Training show the same date.
+- **M25** Given Measure. When the climber picks a date in the date input of the date bar (T52), then Measure shows the form
+  and the measure of the picked date, reads it, reports it as the Track date and keeps the focus on the date control. Given a
+  later date, then it shows the line of M14. `locked`
 
 ## Unsaved input
 

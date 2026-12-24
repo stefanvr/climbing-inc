@@ -1,4 +1,4 @@
-// Drives N1 to N14, N18, N21, N24 to N29 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
+// Drives N1 to N14, N18, N21, N24 to N30 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
 // store and a fake route store that the check controls, rendered with the stylesheet of the app, without sign-in and without the
 // emulators. Every date is fixed: NOW is the current date of the page, and no check reads the real clock. Set TRAINING_SHOTS to a
 // folder to write screenshots (375 px light and dark: empty, cards; failed; 320 px).
@@ -390,6 +390,22 @@ await check("N10", "two fast presses store one note and the button keeps the foc
   await p.evaluate(() => { window.__nhold.add = false; window.__nsettle("add"); });
   await ready(p);
   eq((await p.locator("#n-list .ntext").allInnerTexts()).filter((t) => t === "Slow").length, 1, "the slow note shows once");
+  await context.close();
+});
+await check("N30", "a pick in the date input of the date bar shows the notes of the picked date, reads them and reports it as the Track date; a later date shows the line", async () => {
+  const { p, context } = await view({ notes: [note(D2, 1, { text: "Picked" })] });
+  await ready(p);
+  eq(await cardIds(p), [], "no card on the current date");
+  const input = p.getByLabel("Choose a date", { exact: true });
+  await input.fill(D2);
+  await ready(p);
+  eq([await cardIds(p), await p.locator(".daynav .datetext").innerText()], [[`${D2}-app-1`], "Mon 21 Dec 2026"], "the notes of the picked date");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "date", "the focus stays on the date control");
+  eq(await p.evaluate(() => window.__state.date), D2, "the Track date follows the pick");
+  await input.fill("2026-12-23");
+  await settled(p, "none");
+  eq(await p.locator("#n-form").count(), 0, "a later date has no form");
+  eq(await p.evaluate(() => window.__state.date), "2026-12-23", "the later date is the Track date");
   await context.close();
 });
 await check("N11", "a failed read shows the line in the alert and in place of the cards without the alert role; a late read of an older date shows nothing; a read waits for the save of its date", async () => {
