@@ -485,18 +485,6 @@ ul.lgrid ol.lsteps li.rot::after { background: var(--fl); box-shadow: 0 0 0 3px 
 ul.lgrid ol.lsteps li.rot .tick { color: var(--fl); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 ul.lgrid .tick { color: var(--accent); }
-ul.lgrid details.tq > summary { cursor: pointer; display: grid; gap: 2px; list-style: none; }
-ul.lgrid details.tq > summary::-webkit-details-marker { display: none; }
-ul.lgrid details.tq > summary::before { content: "\25B8"; position: absolute; right: 14px; color: var(--muted); }
-ul.lgrid details.tq[open] > summary::before { content: "\25BE"; }
-ul.lgrid details.tq > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-ul.lgrid li.lcard:has(details.tq) { position: relative; }
-ul.lgrid .tq-name { font-weight: 700; color: var(--fg); }
-ul.lgrid .tq-meta { color: var(--muted); font-size: 14px; }
-ul.lgrid details.tq h5 { margin: 12px 0 4px; font-size: 14px; color: var(--fg); }
-ul.lgrid ul.tq-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
-ul.lgrid ul.tq-log li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-ul.lgrid .tq-tag { display: inline-block; margin: 2px 4px 0 0; padding: 0 8px; border: 1px solid var(--line); background: var(--tint); color: var(--fg); font-size: 13px; }
 ul.lgrid p.lnote { margin: 8px 0 0; font-size: 14px; }
 ul.lgrid .lcard > p:not(.lnote) { margin: 0; }
 .draft { color: var(--muted); }
@@ -667,7 +655,7 @@ fieldset { scroll-margin-top: 144px; }
 /* Guide-only parts in the Airy look. Pills for tags and the fold button; tiles and cards as surfaces. The guide keeps the 1px line on the week block, banner, note, tail, dock and dialog. */
 .stats { gap: 12px; border: 0; background: none; }
 .hmeter li { border-radius: 999px; }
-.tchip, ul.lgrid .tq-tag, .dates li { border-radius: 999px; }
+.tchip, .dates li { border-radius: 999px; }
 .tchip { overflow: hidden; }
 .tchip button, .trresults li button, .recent li:not(.routeli) > button { box-shadow: none; border-radius: 0; }
 .ticks .fold { box-shadow: none; border-radius: 999px; }

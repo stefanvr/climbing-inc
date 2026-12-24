@@ -47,8 +47,8 @@ renders yet.
 - **L12** Given an alert (a failed sign-in). Then it is a card surface (L1) with a
   1px inset line in `--danger`, because the line carries its meaning. The update bar
   (`app-shell.md`, A35) has the same surface with a 1px inset line in `--accent`.
-- **L13** Given a tag (`.tag`, `.mark`, a tag chip, a date in the test list, a
-  tag in a side quest log), the fold button of a tick row, a health meter cell, a
+- **L13** Given a tag (`.tag`, `.mark`, a tag chip, a date in the test list),
+  the fold button of a tick row, a health meter cell, a
   link button or a mini button. Then it is a pill (radius 999px). A link button has
   the shadow of a button. A fold card (a drill card of the Catalog, a gym route row and
   the gym import panel of Menu, the Session card) shows the fold button of Today on
