@@ -9,9 +9,6 @@ export const NUMBERS = ["2", "3", "4", "5", "6", "7"];
 export const LETTERS = ["a", "a+", "b", "b+", "c", "c+"];
 export const ROPES: [string, string][] = [["top_rope", "top-rope"], ["lead", "lead"]];
 export const RESULTS: [string, string][] = [["onsight", "Onsight"], ["flash", "Flash"], ["redpoint", "Redpoint"], ["go", "Go"]];
-// PROVISIONAL: a stored result "attempt" (the former name of "go") reads as "go" until the live migration (scripts/migrate-go.mjs) ran. Every
-// reader of a stored result calls this; a later item removes it.
-export const readResult = (v: unknown): unknown => (v === "attempt" ? "go" : v);
 // The hold colours: a fixed list, not the colours of the logged routes. The four after "More" show when the climber presses it.
 export const COLOURS = ["yellow", "blue", "green", "pink", "white", "purple", "red", "black", "orange", "grey"];
 export const MORE_COLOURS = ["mint", "pink/white", "white/yellow", "black/white"];
@@ -132,7 +129,7 @@ export function readRoute(id: string, raw: unknown): RouteRow | null {
   const m = grade ? GRADE.exec(grade) : null;
   const row: RouteRow = {
     id, kind: pick("kind", raw.kind, (x) => KINDS.includes(x as string), "route"), grade, num: m ? m[1] : null, letter: m?.[2] ?? null,
-    rope: pick("rope", raw.rope, (x) => ROPES.some((r) => r[0] === x), null), result: pick("result", readResult(raw.result), (x) => RESULTS.some((r) => r[0] === x), null),
+    rope: pick("rope", raw.rope, (x) => ROPES.some((r) => r[0] === x), null), result: pick("result", raw.result, (x) => RESULTS.some((r) => r[0] === x), null),
     repeat: pick("repeat", raw.repeat, (x) => typeof x === "boolean", false),
     tries: pick("tries", raw.tries, (x) => typeof x === "number" && Number.isInteger(x) && x >= 1 && x <= TRIES_MAX, 1),
     name: str("name", raw.name), wall: str("wall", raw.wall_chip ?? raw.wall), comment: str("comment", raw.comment),

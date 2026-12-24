@@ -122,8 +122,8 @@
 - **G31** Given the logs of the climber. Then the app reads them from
   `climbers/{uid}/routes`, all dates, each time Menu shows, and writes
   nothing. The rules stay as they are.
-- **G32** Given a stored log with the result "attempt" (the former name of "go"). Then Best shows the pill "Go" for it, with the text alternative
-  "top-rope go" or "lead go". `PROVISIONAL: a stored result "attempt", the former name of "go", reads as "go" and the rules accept both until the live migration ran (I77).`
+- **G32** Given a stored log with the result "go". Then Best shows the pill "Go" for it, with the text alternative "top-rope go" or "lead go".
+  A stored result "attempt" gives no pill.
 
 ## Data and rules
 

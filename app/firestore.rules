@@ -120,8 +120,8 @@ service cloud.firestore {
       // R20 (scenarios/track/routes.md): the logged route, climbers/{uid}/routes/{id}. Only the signed-in owner reads, creates,
       // updates and deletes it. The keys are exactly the 23 of the record (concept/04-track/routes.md, Route record). `date` is a date that
       // exists, not later than tomorrow in the time zone UTC+14 (as for the sessions), and the id of the document (and the
-      // field `id`) starts with it and a dash. PROVISIONAL: the result list holds "attempt", the former name of "go", until the live migration
-      // (scripts/migrate-go.mjs) ran; a later item removes it. The rules check the values that a rule can check: kind, rope and result from
+      // field `id`) starts with it and a dash.
+      // The result list holds "go"; a stored "attempt" is refused. The rules check the values that a rule can check: kind, rope and result from
       // their lists (kind not null, a boulder without a rope), the grade of the form 6a+ or 4, a boolean repeat, tries a whole
       // number from 1 to 999, name and wall of at most 200 characters, a comment of at most 1000, and a gym slug of 1 to 100
       // characters. An update keeps `date` and `source`. The app keeps the same limits and shows a message (route-log.ts).
@@ -139,7 +139,7 @@ service cloud.firestore {
             && d.kind in ["route", "boulder"]
             && (d.rope == null || d.rope in ["top_rope", "lead"])
             && (d.kind != "boulder" || d.rope == null)
-            && (d.result == null || d.result in ["onsight", "flash", "redpoint", "go", "attempt"])
+            && (d.result == null || d.result in ["onsight", "flash", "redpoint", "go"])
             && d.grade is string && d.grade.matches("^[2-7]([abc][+]?)?$")
             && d.repeat is bool
             && d.tries is int && d.tries >= 1 && d.tries <= 999

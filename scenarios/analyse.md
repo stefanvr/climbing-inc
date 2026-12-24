@@ -110,5 +110,4 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 - **AN29** Given a signed-in climber with routes and a plan record with test entries. When Stats opens, then it shows the current cycle.
   A chip and the arrows change the period, and next is disabled at the current one. When the climber leaves Stats and comes back, then
   Stats opens on the current cycle again. `locked`
-- **AN30** Given a stored route with the result "attempt" (the former name of "go"). Then Stats counts it as a go: the table and the pyramid
-  show it in Go. `PROVISIONAL: a stored result "attempt" reads as "go" until the live migration ran (I77).`
+- **AN30** Given a stored route with the result "go". Then Stats counts it as a go: the table and the pyramid show it in Go.

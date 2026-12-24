@@ -43,9 +43,9 @@ await test("R20", "an account creates, replaces and deletes a route of the past"
   await assertSucceeds(deleteDoc(mine("2026-12-11-app-1")));
   if ((await getDoc(mine("2026-12-11-app-1"))).exists()) throw new Error("not deleted");
 });
-await test("R20", "the rules accept the results onsight, flash, redpoint, go and, until the live migration ran, attempt", async () => {
-  // PROVISIONAL: "attempt" leaves the rules in a later item, after the migration ran.
-  for (const result of ["onsight", "flash", "redpoint", "go", "attempt", null]) await assertSucceeds(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result })));
+await test("R20", "the rules accept the results onsight, flash, redpoint, go and none, and refuse attempt", async () => {
+  for (const result of ["onsight", "flash", "redpoint", "go", null]) await assertSucceeds(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result })));
+  await assertFails(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result: "attempt" })));
   await assertFails(setDoc(mine("2026-12-11-app-2"), route("2026-12-11", 2, { result: "tried" })));
 });
 await test("R20", "an account cannot read, query, write or delete the route of another account", async () => {

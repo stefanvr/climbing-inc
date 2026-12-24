@@ -172,9 +172,9 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   The form of such a route has no colour chip pressed. At 375 px the page has no horizontal scroll. `locked`,
   `PROVISIONAL: the hex as plain text, no dot.`
 
-- **R30** Given a stored route with the result "attempt" (the former name of "go"). Then the date shows it as "go": the dot, the result chip "Go" in the
-  change form, the Stats table and the gym route Best pill all read it as "go", with no console error. The rules accept the result "go" and,
-  until the live migration ran, "attempt". `PROVISIONAL: a stored result "attempt", the former name of "go", reads as "go" and the rules accept both until the live migration ran (I77).`
+- **R30** Given a stored route with the result "go". Then the date shows it as "go": the dot, the result chip "Go" in the change form, the Stats
+  table and the gym route Best pill. The rules accept the result "go" and refuse "attempt". The app does not read a stored "attempt" as "go":
+  the reader treats it as an invalid result (the result is empty and the console names the key).
 
 ## Layout
 

@@ -301,9 +301,11 @@ test("G28", "best result of each rope: OS > FL > RP > Att.; top-rope first; pill
     eq(P.routeResult({ id: 1, kind: "rope" }, l).pills[0].result, order[Math.max(i, j)], `best of ${order[i]} and ${order[j]}`);
   }
 });
-test("G32", "a stored result \"attempt\" counts as \"go\" in the best result (until the live migration ran)", () => {
-  const raw = [stored(1, { result: "attempt" }, { zlaggable_id: 900001 }), stored(2, { rope: "lead", result: "attempt" }, { zlaggable_id: 900001 })];
+test("G32", "a stored log with the result \"go\" shows the pill Go; a stored result \"attempt\" is no result", () => {
+  const raw = [stored(1, { result: "go" }, { zlaggable_id: 900001 }), stored(2, { rope: "lead", result: "go" }, { zlaggable_id: 900001 })];
   eq(P.routeResult({ id: 900001, kind: "rope" }, P.gymLogs(raw)).pills.map((p) => [p.text, p.words]), [["Go", "top-rope go"], ["Go", "lead go"]], "pills");
+  const old = [stored(1, { result: "attempt" }, { zlaggable_id: 900001 })];
+  eq(P.routeResult({ id: 900001, kind: "rope" }, P.gymLogs(old)).pills, [], "attempt gives no pill");
 });
 test("G29", "Not sent only hides each gym route with OS, FL or RP on any rope; attempts only and no logs stay; it works with the other filters", () => {
   const logs = P.gymLogs(RAW);

@@ -158,7 +158,7 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
   stored routes of that date that the app knows, or the next free number when
   that id exists. The app creates the document in a transaction that reads the id,
   so that two devices never write the same route.
-- The stored result is "go", not "attempt". `PROVISIONAL: a stored "attempt" (the former name) reads as "go" in the app, and the rules accept both, until the live migration (`app/scripts/migrate-go.mjs`) ran.`
+- The stored result is "go", not "attempt". The rules refuse a stored "attempt", and the app does not read it as "go".
 - The fields, all present: `id`, `date`, `source` ("app"), `source_id` (null),
   `kind` (route or boulder), `grade` (a text such as "6a+"), `rope` (top_rope or
   lead, null for a boulder or none), `result` (onsight, flash, redpoint,

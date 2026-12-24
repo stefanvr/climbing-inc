@@ -48,8 +48,8 @@ await test("AN3", "a send is a route with the result onsight, flash or redpoint:
   const none = S.computeStats(counted([stored("2026-02-15-app-1", { grade: "4", rope: "lead", result: null })]), false);
   eq([tiles(none), none.rows, none.onlyRepeats], [[["Feb 2026", "Start"], ["–", "Highest: top-rope"], ["–", "Highest: lead"], ["0", "Ascents logged"], ["–", "First sends (0 of 0)"], ["–", "Lead share (0 of 0)"]], [], false], "only a route without a result");
 });
-await test("AN30", "a stored result \"attempt\" counts as \"go\" in the table and the pyramid (until the live migration ran)", () => {
-  const st = S.computeStats(counted([stored("2026-03-02-app-1", { grade: "5a", rope: "lead", result: "attempt" })]), false);
+await test("AN30", "a stored result \"go\" counts as a go in the table and the pyramid", () => {
+  const st = S.computeStats(counted([stored("2026-03-02-app-1", { grade: "5a", rope: "lead", result: "go" })]), false);
   eq(rows(st), [["5a", "Lead", 0, 0, 0, 1, 0, 0]], "table");
 });
 await test("AN4", "the six tiles, in order, with their values and labels", () => {

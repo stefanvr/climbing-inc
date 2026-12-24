@@ -112,14 +112,14 @@ await test("R19", "a malformed stored route shows what can be read, writes one c
   eq(quiet(() => R.readRoute("x", null))[1].length, 1, "null is no route and says so");
   eq(JSON.stringify(R.readRoute(bad.id, { ...bad, name: undefined })).includes("undefined"), false, "no undefined");
 });
-await test("R30", "a stored result \"attempt\" reads as \"go\" without a bad key; a stored \"go\" reads as it is; the form shows the label Go", () => {
-  // PROVISIONAL: the reader maps "attempt" until the live migration (scripts/migrate-go.mjs) ran.
+await test("R30", "a stored result \"go\" reads as it is; a stored result \"attempt\" is no result (bad key result); the form shows the label Go", () => {
   const rec = R.newRoute(form({ result: "flash" }), D, `${D}-app-1`, GYM);
   const [old, errs] = quiet(() => R.readRoute(rec.id, { ...rec, result: "attempt" }));
-  eq([old.result, old.bad, errs.length], ["go", [], 0], "attempt reads as go");
-  eq(R.readRoute(rec.id, { ...rec, result: "go" }).result, "go", "go reads as go");
+  eq([old.result, old.bad, errs.length], [null, ["result"], 1], "attempt is not read as go");
+  const go = R.readRoute(rec.id, { ...rec, result: "go" });
+  eq([go.result, go.bad], ["go", []], "go reads as go");
   eq(R.RESULTS.map((r) => r[1]), ["Onsight", "Flash", "Redpoint", "Go"], "labels");
-  eq(R.formOf(old).result, "go", "the form holds go");
+  eq(R.formOf(go).result, "go", "the form holds go");
 });
 await test("R6", "a boulder row has no rope; a wall chip shows as the wall", () => {
   const row = R.readRoute("a", { ...R.newRoute(form(), D, "a", GYM), kind: "boulder", rope: "lead", wall_chip: "Wall B", wall: "x" });
