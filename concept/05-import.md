@@ -98,8 +98,9 @@ below name what differs from a route that the app writes.
   (sector, set_at, rating, recommended, wall_id, grade_value, tick_type, foreknowledge) are dropped.
   `locked`
 - The route record has no `tries`. The history import and the day import drop the value of the source: the raw files and the day data of
-  the bookmarklets still hold it. 22 history rows have tries 2 (21 8a.nu lead redpoints of 2025 and 1 TopLogger boulder of 2026-08-13); the
-  user corrects them in the raw files later, and they stay redpoints until then. `locked` (user, backlog 93)
+  the bookmarklets still hold it. No row of the raw files holds tries above 1: the 22 rows that had tries 2 (21 8a.nu lead redpoints of 2025
+  and 1 TopLogger boulder of 2026-08-13) hold tries 1 and stay one redpoint each. The correction at the source (8a.nu, TopLogger) is a backlog
+  item. `locked` (user, backlog 93)
 
 ## Seed files
 
