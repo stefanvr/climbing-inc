@@ -9,7 +9,7 @@ import { join } from "node:path";
 const app = new URL("..", import.meta.url).pathname;
 const repo = join(app, "..");
 const fixture = join(app, "tests/fixtures/import");
-const KEYS = ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "tries", "name", "wall", "colour", "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"];
+const KEYS = ["id", "date", "source", "source_id", "kind", "grade", "rope", "result", "repeat", "name", "wall", "colour", "colour2", "comment", "gym", "gym_slug", "extra", "wall_chip", "colour_chip", "colour2_chip", "drills", "tags"];
 const HISTORY = "routes-history.json";
 const CUT = "2026-12-12";
 const HAR = "raw/2026-12-16-ascents.har.json";
@@ -96,20 +96,20 @@ await test("I7", "a TopLogger climb on 2026-12-08 has the id 2026-12-08-tl<climb
   if (!x) throw new Error("no route");
   eq([x.source, x.source_id], ["toplogger", "ds9wswe7vgetvzesia0xn"], "fields");
 });
-await test("I8", "tries 0 becomes 1", () => {
-  eq(byId(base.routes, "2026-12-11-8a9181041").tries, 1, "tries");
+await test("I8", "a row with tries 0 gives a route without tries", () => {
+  eq("tries" in byId(base.routes, "2026-12-11-8a9181041"), false, "tries");
 });
-await test("I9", "every route has exactly the keys of the route record, in order, and a grade, tries, kind and ids that the rules accept", () => {
+await test("I9", "every route has exactly the keys of the route record, in order, and a grade, kind and ids that the rules accept", () => {
   for (const x of base.routes) {
     eq(Object.keys(x), KEYS, `keys of ${x.id}`);
-    if (!/^[2-7]([abc]\+?)?$/.test(x.grade) || !Number.isInteger(x.tries) || x.tries < 1 || x.tries > 999) throw new Error(`${x.id}: grade or tries`);
+    if (!/^[2-7]([abc]\+?)?$/.test(x.grade)) throw new Error(`${x.id}: grade`);
     if (!x.id.startsWith(`${x.date}-`)) throw new Error(`${x.id}: id does not start with the date`);
     if (!Array.isArray(x.drills) || x.tags === null || typeof x.tags !== "object" || Array.isArray(x.tags)) throw new Error(`${x.id}: drills or tags`);
   }
   eq(new Set(base.routes.map((x) => x.id)).size, base.routes.length, "unique ids");
 });
-await test("I10", "tries null becomes 1", () => {
-  eq(byId(base.routes, "2026-12-11-8a102").tries, 1, "tries");
+await test("I10", "a row with tries null gives a route without tries", () => {
+  eq("tries" in byId(base.routes, "2026-12-11-8a102"), false, "tries");
 });
 await test("I11", "a route has the gym and the gym_slug of the mapping; a gym id that the mapping lacks stops the script with nothing written", () => {
   const a = byId(base.routes, "2026-12-11-8a102");
