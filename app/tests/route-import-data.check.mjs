@@ -1,4 +1,4 @@
-// Drives I54 to I61, I63 and I71 (scenarios/import.md, Day import): the pure rules of the day import (src/route-import.ts), on the small fixture
+// Drives I54 to I61, I63 and I71, I76 (scenarios/import.md, Day import): the pure rules of the day import (src/route-import.ts), on the small fixture
 // files of tests/fixtures/route-import (a mapping and a day file of each source). No browser, no emulator. The real mapping files pass
 // only the parity check (I63), as the structure check of P1 allows.
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -159,6 +159,23 @@ await test("I71", "the note is the comment without its tags, when that text is n
   const first = rows.find((r) => r.record.comment === "CL:3 slippery start");
   eq([first.note, first.tag], ["note: slippery start", null], "a note row");
   eq(rows.filter((r) => r.tag).every((r) => r.note === null), true, "a drill comment is no note");
+});
+await test("I76", "a line that starts with \"Note:\" carries a note, also in a drill comment; the parts join with a space; an empty Note: line gives none; a Note: line is no drill text and raises no report", () => {
+  const cases = [
+    ["Warmup: free\nNote: wet holds", "wet holds"], ["Warm-up: fast\nnote : a\nNOTE:b", "a b"], ["Ex: fast\nCL:3 Note: tired", "tired"],
+    ["slippery start\nNote: long reach", "slippery start long reach"], ["Note: first\nthen text\nNote: last", "first then text last"],
+    ["Note:", null], ["Note:   \nNote:", null], ["Warmup: free\nNote:", null], ["Warmup: free\nCL:5", null], ["Note: 5 tries", "5 tries"], ["Note:5", "5"], ["a Note: b", "a Note: b"],
+  ];
+  for (const [c, n] of cases) eq(R.noteOf(c), n, `note of ${JSON.stringify(c)}`);
+  const reports = [];
+  const report = (k, w) => reports.push([k, w]);
+  eq(R.drillsOf(maps, "Warmup: silent feet\nNote: not a drill, nor this", report), R.drillsOf(maps, "Warmup: silent feet"), "drills ignore the Note: line");
+  eq([R.drillChipOf(maps, "Warmup: silent feet\nNote: x"), R.drillChipOf(maps, "Note: x\nEx: fast")], ["warmup", "ex"], "the approach ignores the Note: line");
+  eq(R.parseComment(maps, "Note: x CL:3", report).tags, { lead_confidence: 3 }, "tags in a Note: line still count");
+  eq(reports, [], "no report for a Note: line");
+  const rows = R.importRows(day({ ...d8, rows: d8.rows.map((r, i) => ({ ...r, comment: i === 0 ? "Warmup: fast\nNote: wet holds" : r.comment })) }), maps, []);
+  const first = rows.find((r) => r.record.comment === "Warmup: fast\nNote: wet holds");
+  eq([first.note, first.tag, first.record.drills], ["note: wet holds", "warm-up: fast", []], "the preview row of a drill comment with a note");
 });
 
 process.exit(failed ? 1 : 0);

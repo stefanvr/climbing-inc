@@ -1,4 +1,4 @@
-// Drives R1 to R5, R25, R26, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
+// Drives R1 to R5, R25, R26, R27, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set ROUTE_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -160,6 +160,16 @@ await check("R25", "a route with a note shows it as a muted middle column betwee
   eq(await li(1).locator(".rnote").evaluate((e) => getComputedStyle(e).color !== getComputedStyle(document.body).color), true, "muted");
   eq(await overflow(p) <= 0, true, "no horizontal scroll");
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator("#r-list").screenshot({ path: join(SHOTS, "route-log-view-note-375.png") }); }
+  await context.close();
+});
+await check("R27", "a drill comment with a Note: line shows that note in the middle column; a plain comment with a Note: line shows both; an empty Note: line shows none", async () => {
+  const { p, context } = await view({ routes: [route(NOW, 1, { comment: "Warmup: free\nNote: wet holds" }), route(NOW, 2, { comment: "slippery start\nNote: long reach" }), route(NOW, 3, { comment: "Ex: fast\nNote:" }), route(NOW, 4, { comment: "Warmup: free\nCL:5" })] });
+  await ready(p); await rready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  eq(await li(1).locator(".rnote").innerText(), "wet holds", "the note of a drill comment");
+  eq(await li(2).locator(".rnote").innerText(), "slippery start long reach", "text and Note: line");
+  eq(await li(2).locator(".rnote").getAttribute("title"), "slippery start long reach", "the full text is the title");
+  for (const n of [3, 4]) eq(await li(n).locator(".rnote").count(), 0, `no note on ${n}`);
   await context.close();
 });
 await check("R26", "the scores CL and FFL show as two chips above the note in the middle column; a score without note shows the chips only; a bad value shows no chip; no score keeps the layout", async () => {

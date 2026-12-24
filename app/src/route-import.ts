@@ -15,11 +15,14 @@ export interface ImportMaps {
 export type Report = (kind: "wall" | "colour" | "exercise" | "comment tag", what: string) => void;
 
 // The comment without its tags, and the tags {field: value}. An unknown code, a value outside the range or a value that is no whole number
-// adds no tag and a report. The last value of a code counts. "Ex:" and "Warmup:" are drill codes, not tags.
-export function parseComment(maps: ImportMaps, comment: string | null | undefined, report?: Report): { text: string; tags: Record<string, number> } {
+// adds no tag and a report. The last value of a code counts. "Ex:", "Warmup:" and "Note:" are text prefixes, not tags. The lines of the comment that
+// start with "Note:" are not in `text`: `notes` holds their parts, and `parts` the text and the notes in comment order (see noteOf).
+const NOTE_LINE = /^\s*note\s*:(.*)$/i; // PROVISIONAL: "Note:" matches case-insensitive, with optional spaces before the colon
+export function parseComment(maps: ImportMaps, comment: string | null | undefined, report?: Report): { text: string; tags: Record<string, number>; notes: string[]; parts: string[] } {
   const known = Object.fromEntries(Object.entries(maps.commentTags).map(([k, v]) => [k.toUpperCase(), v]));
   const tags: Record<string, number> = {};
-  const text = (comment ?? "").replace(/(?<![\w-])([A-Za-z]+):([^\s,;]+)/g, (whole, code: string, value: string) => {
+  const stripped = (comment ?? "").replace(/(?<![\w-])([A-Za-z]+):([^\s,;]+)/g, (whole, code: string, value: string) => {
+    if (code.toLowerCase() === "note") return whole;
     const entry = known[code.toUpperCase()];
     if (!/^[0-9]+$/.test(value)) {
       if (["ex", "warmup"].includes(code.toLowerCase())) return whole;
@@ -28,8 +31,19 @@ export function parseComment(maps: ImportMaps, comment: string | null | undefine
     else if (!(entry.min <= Number(value) && Number(value) <= entry.max)) report?.("comment tag", `${code}:${value} (outside ${entry.min} to ${entry.max})`);
     else tags[entry.field] = Number(value);
     return " ";
-  });
-  return { text: text.replace(/^[\s,;]+/, "").trim(), tags };
+  }).replace(/^[\s,;]+/, "");
+  const rest: string[] = [], notes: string[] = [], parts: string[] = [];
+  let run: string[] = [];
+  const flush = () => { const t = run.join("\n").trim(); if (t) parts.push(t); run = []; };
+  for (const line of stripped.split("\n")) {
+    const m = NOTE_LINE.exec(line);
+    if (!m) { rest.push(line); run.push(line); continue; }
+    flush();
+    const n = m[1].trim();
+    if (n) { notes.push(n); parts.push(n); }
+  }
+  flush();
+  return { text: rest.join("\n").trim(), tags, notes, parts };
 }
 
 // The drill comment starts with Warmup:, Warm-up: or Ex:; its parts map alone, and the drills join in first-seen order.
@@ -51,12 +65,15 @@ export function drillChipOf(maps: ImportMaps, comment: string | null | undefined
   const m = /^(warm-?up|ex)\s*:/i.exec(parseComment(maps, comment).text);
   return m ? (m[1].toLowerCase() === "ex" ? "ex" : "warmup") : null;
 }
-// The note of a route: the comment with its tags stripped, when that text is no drill comment (Warmup:, Warm-up: or Ex:). Null when the text
-// is empty. Import and the route list use this one rule. The tag strip needs no mapping: every `code:number` leaves the text, known or not.
+// The note of a route: the text of its comment with the tags stripped, when that text is no drill comment (Warmup:, Warm-up: or Ex:), and the
+// text after "Note:" of each line that starts with it, all joined with a single space in comment order. A drill comment gives its "Note:" lines only.
+// Null when nothing is left. Import, the route list and the training note use this one rule. The tag strip needs no mapping: every `code:number`
+// leaves the text, known or not. PROVISIONAL: several parts join with a space; an empty "Note:" line gives no note; a "Note:" line is no drill text.
 const DRILL_COMMENT = /^(?:warm-?up|ex)\s*:/i;
 export function noteOf(comment: string | null | undefined): string | null {
-  const text = parseComment({ commentTags: {} } as unknown as ImportMaps, comment).text;
-  return text === "" || DRILL_COMMENT.test(text) ? null : text;
+  const { text, notes, parts } = parseComment({ commentTags: {} } as unknown as ImportMaps, comment);
+  const joined = (DRILL_COMMENT.test(text) ? notes : parts).join(" ");
+  return joined === "" ? null : joined;
 }
 export const tagsOf = (maps: ImportMaps, comment: string | null | undefined, report?: Report) => parseComment(maps, comment, report).tags;
 

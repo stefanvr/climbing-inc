@@ -31,10 +31,10 @@ never sits in the session record.
   Tries do not show. The comment shows only as a note (below). A route without a result has the dot "no
   result". A line has two buttons: the text of the line, which loads the route into
   the form, and "Delete".
-- The note of a route is its comment without the tags (`05-import.md`), when that text does not start with
-  `Warmup:`, `Warm-up:` or `Ex:`. A comment typed in the form counts as an imported one. A line with a note shows it as a
+- The note of a route is the one rule of `05-import.md` (Day import): its comment without the tags when that text is no drill comment,
+  and the text of each "Note:" line, also in a drill comment. A comment typed in the form counts as an imported one. A line with a note shows it as a
   middle column between the text of the line (left) and "Delete" (right); a line without a note keeps its layout. The note is
-  muted, wraps to at most two lines with an ellipsis, and its full text is its title. A drill comment shows nothing on the
+  muted, wraps to at most two lines with an ellipsis, and its full text is its title. A drill comment without a "Note:" line shows nothing on the
   line. Only the list of Session › Routes has the column. `PROVISIONAL: the two-line limit; a comment typed in the form counts as a note.`
 - The scores CL (confidence lead) and FFL (fall fear lead) are the tags `lead_confidence` and `fall_fear` of the stored route
   (`05-import.md`). A score shows as a small chip in the middle column, above the note text: "CL 3", then "FFL 2", with the

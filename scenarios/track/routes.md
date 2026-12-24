@@ -159,6 +159,9 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   note text in the middle column; the second line shows the chips only; the third shows no chip for the bad value; the last keeps its
   layout. The chips have the accessible names "confidence lead 3" and "fall fear lead 2". At 375 px the page has no horizontal scroll
   and the text of the line keeps its width. `locked`, `PROVISIONAL: the chip look is the look of the marks; the chips are above the note text.`
+- **R27** Given routes of the date whose comments are a drill comment with a "Note:" line, a plain comment with a "Note:" line, a drill comment
+  with an empty "Note:" line, and a drill comment with tags only. Then the first line shows the text of its Note: line as the note in the middle
+  column; the second shows its plain text and its Note: line, joined with a space; the others show no column. `locked`
 
 ## Layout
 

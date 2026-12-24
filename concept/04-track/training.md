@@ -112,15 +112,17 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   when it has text. The notes show in the order of `created`. `PROVISIONAL: the title "Training note"; the order rule (an
   automatic note has no number in its id and comes after the manual notes of the same created); the mark "Automatic"
   and its place.`
-- A route line of the automatic note (layout A) has these three lines, from the route record (`drills`, `comment`) and the
+- A route line of the automatic note (layout A) has these lines, from the route record (`drills`, `comment`) and the
   training catalog:
   1. The result dot, the grade and the rope as in Session, and the approach of the route (Warmup or Ex) as a mark at the
      right end of the same line. A route with no approach has no mark.
   2. The name, wall and colour of the route, as in Session.
   3. The skill chips of the route's drills, then its drill chips, in catalog order. A skill chip has a solid outline, as a
      tag; a drill chip has a dashed outline. A route with no drill has no line 3.
-  The line shows no raw comment, no note text and no CL or FFL chip; those stay on the route and on the Session route
-  line. `locked` (2026-12-23), `PROVISIONAL: no note text and no CL or FFL chip on the training note route line.`
+  4. Below line 3, the scores and the note of the route, as on the Session route line (`routes.md`): the chips "CL 3" and "FFL 2" with
+     the same look, labels and accessible names, then the note text (`05-import.md`, Day import), muted, at most two lines with an
+     ellipsis, its full text as the title. A route with neither a valid score nor a note has no line 4 and keeps its layout.
+  The line shows no raw comment; only the note shows. `locked` (2026-12-23, line 4: user), `PROVISIONAL: the two-line limit.`
 - A route whose approach is Warmup or Ex but whose drills the mapping does not know shows the mark and no chips.
 - Only a route that the date did not hold before the save adds to the note. A re-import of a route that the
   date holds adds nothing, so after the climber deletes the automatic note, a re-import of the same routes

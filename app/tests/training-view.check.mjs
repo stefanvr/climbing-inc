@@ -1,4 +1,4 @@
-// Drives N1 to N14, N18, N21, N24 to N27 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
+// Drives N1 to N14, N18, N21, N24 to N29 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
 // store and a fake route store that the check controls, rendered with the stylesheet of the app, without sign-in and without the
 // emulators. Every date is fixed: NOW is the current date of the page, and no check reads the real clock. Set TRAINING_SHOTS to a
 // folder to write screenshots (375 px light and dark: empty, cards; failed; 320 px).
@@ -651,7 +651,7 @@ await check("N24", "Rebuild notes is an icon button right of the heading Trainin
   eq(await later.p.getByRole("button", { name: "Rebuild notes" }).count(), 0, "a later date has none");
   await later.context.close();
 });
-await check("N25", "the route lines of the automatic note show no raw comment, no note text and no CL or FFL chip; a manual note card shows none", async () => {
+await check("N25", "the route lines of the automatic note show no raw comment; a manual note card shows none", async () => {
   const r1 = route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nCL:3" }), r2 = route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu" });
   const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", routes: [r1.id, r2.id], chips: ["warmup"] });
   const manual = note(NOW, 1, { routes: [r1.id], created: `${NOW}T11:00:00.000Z` });
@@ -659,7 +659,7 @@ await check("N25", "the route lines of the automatic note show no raw comment, n
   await ready(p);
   const lines = cardOf(p, auto.id).locator(".nroutes li");
   eq(await lines.count(), 2, "two route lines");
-  eq([await lines.nth(0).locator(".rcomment, .rnote, .rscores").count(), await lines.nth(0).innerText().then((t) => /CL|FFL|drill a/.test(t))], [0, false], "no raw comment, no chip");
+  eq([await lines.nth(0).locator(".rcomment").count(), await lines.nth(0).innerText().then((t) => /drill a/.test(t))], [0, false], "no raw comment");
   eq(await lines.nth(1).locator(".rcomment").count(), 0, "no comment, no line");
   eq(await cardOf(p, manual.id).locator(".rcomment").count(), 0, "a manual card shows none");
   await context.close();
@@ -701,6 +701,39 @@ await check("N26", "a route line of the automatic note: the approach mark right-
   eq(await d.p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "dark: no horizontal scroll");
   await shot(d.p, "auto-notes-r3-375-dark.png");
   await d.context.close();
+});
+await check("N28", "a route line of the automatic note shows line 4 below the chips: the scores CL and FFL, then the note, muted, two lines at most, the full text as title; a drill comment shows its Note: line", async () => {
+  const rs = [
+    route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nNote: wet holds", drills: ["TEST-101"], tags: { lead_confidence: 3, fall_fear: 2 } }),
+    route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", comment: "slippery start, the crimp on the left is wet in the morning and the last move is a long reach for the sloper and then some more words" }),
+    route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu", tags: { lead_confidence: 4 } }),
+  ];
+  const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", routes: rs.map((r) => r.id), chips: ["warmup"] });
+  const { p, context } = await view({ maps: MAPS, notes: [auto], routes: rs });
+  await ready(p);
+  const li = (n) => cardOf(p, auto.id).locator(`.nroutes li[data-id="${NOW}-8a${n}"]`);
+  eq(await li(1).evaluate((e) => [...e.querySelector(".routetext").children].map((c) => c.className.split(" ")[0])), ["rl1", "rchips", "rnote"], "line 4 comes after the chips");
+  eq(await li(1).locator(".rnote").innerText(), "CL 3\nFFL 2\nwet holds", "chips above the note");
+  eq([await li(1).getByRole("img", { name: "confidence lead 3" }).count(), await li(1).getByRole("img", { name: "fall fear lead 2" }).count()], [1, 1], "accessible names");
+  eq(await li(1).locator(".rnote").getAttribute("title"), "wet holds", "title");
+  eq(await li(2).locator(".rnote").getAttribute("title") !== null, true, "plain comment: title");
+  eq(await li(2).locator(".rnote .rtxt").evaluate((e) => { const cs = getComputedStyle(e); return Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : cs.lineHeight)) <= 2; }), true, "two lines at most");
+  eq(await li(2).locator(".rnote").evaluate((e) => getComputedStyle(e).color !== getComputedStyle(document.body).color), true, "muted");
+  eq(await li(3).locator(".rnote").innerText(), "CL 4", "chips only");
+  eq(await cardOf(p, auto.id).locator(".rcomment").count(), 0, "no raw comment");
+  eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "no horizontal scroll");
+  await shot(p, "auto-notes-note-375-light.png");
+  eq(p.errors, [], "console errors");
+  await context.close();
+});
+await check("N29", "a route line of the automatic note without a note and without a score has no line 4 and keeps its layout", async () => {
+  const rs = [route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a", drills: ["TEST-101"], tags: { lead_confidence: 6 } }), route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", comment: "CL:3" }), route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu" })];
+  const auto = note(NOW, 1, { id: `${NOW}-auto`, origin: "auto", routes: rs.map((r) => r.id), chips: ["warmup"] });
+  const { p, context } = await view({ maps: MAPS, notes: [auto], routes: rs });
+  await ready(p);
+  for (const n of [1, 2, 3]) eq(await cardOf(p, auto.id).locator(`.nroutes li[data-id="${NOW}-8a${n}"] .rnote`).count(), 0, `no line 4 on ${n}`);
+  eq(await cardOf(p, auto.id).locator(`.nroutes li[data-id="${NOW}-8a1"]`).evaluate((e) => [...e.querySelector(".routetext").children].map((c) => c.className.split(" ")[0])), ["rl1", "rchips"], "line 3 stays, no line 4");
+  await context.close();
 });
 await check("N27", "a manual note stored with tags, routes and chips shows them and its editor holds the Text box only; Save keeps them", async () => {
   const n = note(NOW, 1, { text: "Old", tags: ["TEST-001", "TEST-104"], routes: [`${NOW}-app-1`], chips: ["ex"] });
