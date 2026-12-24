@@ -205,6 +205,22 @@ await check("T57", "a browser without a wake lock runs the stopwatch without an 
   } finally { await c.context.close(); }
 });
 
+await check("T60", "a dock hide drops the pending Copied line: after a return to Today within 6 s the line is empty", async () => {
+  await open(p, "today");
+  await dock(p).getByRole("button", { name: "Stopwatch", exact: true }).click();
+  await dlg(p).getByRole("button", { name: "Start", exact: true }).click();
+  await waitDigits(p, "0:01");
+  await dlg(p).getByRole("button", { name: "Stop", exact: true }).click();
+  const n = await readSecs(p);
+  await dlg(p).getByRole("button", { name: "Close" }).click();
+  await p.locator("#sw-copied", { hasText: `Copied ${n} s` }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#menu"; });
+  await p.waitForFunction(() => !document.body.classList.contains("has-dock"), null, T);
+  await p.evaluate(() => { location.hash = "#today"; });
+  await p.waitForFunction(() => document.body.classList.contains("has-dock"), null, T);
+  eq(await copied(p).innerText(), "", "the line after the return to Today");
+});
+
 await check("T57", "the stopwatch writes nothing to the database", async () => {
   eq(writes, [], "requests of the Write channel");
   eq(await everything(), dbBefore, "the records of the climber");

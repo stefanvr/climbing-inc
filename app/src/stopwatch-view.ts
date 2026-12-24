@@ -113,6 +113,7 @@ export function mountStopwatch(clock: () => number = Date.now): StopwatchDock {
       if (on && !mounted) { document.body.append(dock, dialog); mounted = true; }
       dock.hidden = !on;
       document.body.classList.toggle("has-dock", on);
+      if (!on) { window.clearTimeout(clearLine); line.textContent = ""; } // a pending "Copied" line does not outlive the hide
       if (!on && dialog.open) { sw.reset(); stopTicking(); wake.release(); dialog.close(); }
     },
   };
