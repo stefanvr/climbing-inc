@@ -702,9 +702,9 @@ await check("N26", "a route line of the automatic note: the approach mark right-
   await shot(d.p, "auto-notes-r3-375-dark.png");
   await d.context.close();
 });
-await check("N28", "a route line of the automatic note shows line 4 below the chips: the scores CL and FFL, then the note, muted, two lines at most, the full text as title; a drill comment shows its Note: line", async () => {
+await check("N28", "a route line of the automatic note shows the note as line 4 below the chips, in the text colour, two lines at most, the full text as title, and the scores FFL and CL right-aligned under the approach mark; a drill comment shows its Note: line", async () => {
   const rs = [
-    route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", comment: "Warmup: drill a\nNote: wet holds", drills: ["TEST-101"], tags: { lead_confidence: 3, fall_fear: 2 } }),
+    route(NOW, 1, { id: `${NOW}-8a1`, source: "8a.nu", name: "Edges", wall: "Wall F", comment: "Warmup: drill a\nNote: wet holds", drills: ["TEST-101"], tags: { lead_confidence: 3, fall_fear: 2 } }),
     route(NOW, 2, { id: `${NOW}-8a2`, source: "8a.nu", comment: "slippery start, the crimp on the left is wet in the morning and the last move is a long reach for the sloper and then some more words" }),
     route(NOW, 3, { id: `${NOW}-8a3`, source: "8a.nu", tags: { lead_confidence: 4 } }),
   ];
@@ -712,14 +712,18 @@ await check("N28", "a route line of the automatic note shows line 4 below the ch
   const { p, context } = await view({ maps: MAPS, notes: [auto], routes: rs });
   await ready(p);
   const li = (n) => cardOf(p, auto.id).locator(`.nroutes li[data-id="${NOW}-8a${n}"]`);
-  eq(await li(1).evaluate((e) => [...e.querySelector(".routetext").children].map((c) => c.className.split(" ")[0])), ["rl1", "rchips", "rnote"], "line 4 comes after the chips");
-  eq(await li(1).locator(".rnote").innerText(), "CL 3\nFFL 2\nwet holds", "chips above the note");
+  eq(await li(1).evaluate((e) => [...e.querySelector(".routetext").children].map((c) => c.className.split(" ")[0])), ["rl1", "rrow", "rchips", "rnote"], "line 4 comes after the chips");
+  eq(await li(1).locator(".rrow .rl2").innerText(), "Edges \u00b7 Wall F", "line 2 keeps its text");
+  eq(await li(1).locator(".rscores .mark").allInnerTexts(), ["FFL 2", "CL 3"], "FFL, then CL");
+  eq(await li(1).locator(".rnote").innerText(), "wet holds", "the note holds no chip");
   eq([await li(1).getByRole("img", { name: "confidence lead 3" }).count(), await li(1).getByRole("img", { name: "fall fear lead 2" }).count()], [1, 1], "accessible names");
+  const right = await li(1).evaluate((e) => { const m = e.querySelector(".appr").getBoundingClientRect(), s = e.querySelector(".rscores").getBoundingClientRect(), l1 = e.querySelector(".rl1").getBoundingClientRect(); return [Math.abs(m.right - s.right), s.top >= l1.bottom - 0.5]; });
+  eq([right[0] <= 2, right[1]], [true, true], "the chips are right-aligned under the approach mark");
   eq(await li(1).locator(".rnote").getAttribute("title"), "wet holds", "title");
   eq(await li(2).locator(".rnote").getAttribute("title") !== null, true, "plain comment: title");
-  eq(await li(2).locator(".rnote .rtxt").evaluate((e) => { const cs = getComputedStyle(e); return Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : cs.lineHeight)) <= 2; }), true, "two lines at most");
-  eq(await li(2).locator(".rnote").evaluate((e) => getComputedStyle(e).color !== getComputedStyle(document.body).color), true, "muted");
-  eq(await li(3).locator(".rnote").innerText(), "CL 4", "chips only");
+  eq(await li(2).locator(".rnote").evaluate((e) => { const cs = getComputedStyle(e); return Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : cs.lineHeight)) <= 2; }), true, "two lines at most");
+  eq(await li(2).locator(".rnote").evaluate((e) => getComputedStyle(e).color === getComputedStyle(document.body).color), true, "the text colour");
+  eq([await li(3).locator(".rscores .mark").allInnerTexts(), await li(3).locator(".rnote").count()], [["CL 4"], 0], "chips only");
   eq(await cardOf(p, auto.id).locator(".rcomment").count(), 0, "no raw comment");
   eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "no horizontal scroll");
   await shot(p, "auto-notes-note-375-light.png");

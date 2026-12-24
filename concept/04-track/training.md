@@ -119,9 +119,11 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   2. The name, wall and colour of the route, as in Session.
   3. The skill chips of the route's drills, then its drill chips, in catalog order. A skill chip has a solid outline, as a
      tag; a drill chip has a dashed outline. A route with no drill has no line 3.
-  4. Below line 3, the scores and the note of the route, as on the Session route line (`routes.md`): the chips "CL 3" and "FFL 2" with
-     the same look, labels and accessible names, then the note text (`05-import.md`, Day import), muted, at most two lines with an
-     ellipsis, its full text as the title. A route with neither a valid score nor a note has no line 4 and keeps its layout.
+  The scores FFL and CL of the route (`routes.md`) show as chips, right-aligned at the right end of line 2, under the approach mark: "FFL 2",
+  then "CL 3", with the look, labels and accessible names of the Session route line. A route with no name, wall or colour shows the chips on a
+  line of their own, at the right.
+  4. Below line 3, the note of the route (`05-import.md`, Day import) in the text colour (not muted), at most two lines with an ellipsis, its
+     full text as the title. A route with no note has no line 4; a route with neither a valid score nor a note keeps its layout.
   The line shows no raw comment; only the note shows. `locked` (2026-12-23, line 4: user), `PROVISIONAL: the two-line limit.`
 - A route whose approach is Warmup or Ex but whose drills the mapping does not know shows the mark and no chips.
 - Only a route that the date did not hold before the save adds to the note. A re-import of a route that the

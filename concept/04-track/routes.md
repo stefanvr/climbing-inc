@@ -32,15 +32,15 @@ never sits in the session record.
   result". A line has two buttons: the text of the line, which loads the route into
   the form, and "Delete".
 - The note of a route is the one rule of `05-import.md` (Day import): its comment without the tags when that text is no drill comment,
-  and the text of each "Note:" line, also in a drill comment. A comment typed in the form counts as an imported one. A line with a note shows it as a
-  middle column between the text of the line (left) and "Delete" (right); a line without a note keeps its layout. The note is
-  muted, wraps to at most two lines with an ellipsis, and its full text is its title. A drill comment without a "Note:" line shows nothing on the
-  line. Only the list of Session › Routes has the column. `PROVISIONAL: the two-line limit; a comment typed in the form counts as a note.`
+  and the text of each "Note:" line, also in a drill comment. A comment typed in the form counts as an imported one. A line with a note
+  shows it as a line under the name line of the text (line 2), in the text colour (not muted), left of "Delete"; it wraps to at most
+  two lines with an ellipsis, and its full text is its title. A drill comment without a "Note:" line shows nothing on the line. Only the
+  list of Session › Routes shows the note. `PROVISIONAL: the two-line limit; a comment typed in the form counts as a note.`
 - The scores CL (confidence lead) and FFL (fall fear lead) are the tags `lead_confidence` and `fall_fear` of the stored route
-  (`05-import.md`). A score shows as a small chip in the middle column, above the note text: "CL 3", then "FFL 2", with the
-  accessible names "confidence lead 3" and "fall fear lead 2". A tag that is no whole number from 1 to 5 shows no chip. A line with a
-  score and no note shows the column with the chips only; a line with neither keeps its layout. Only the list of Session › Routes
-  shows the chips. `PROVISIONAL: the chip look is the look of the marks Warmup and Ex; the chips are above the note text.`
+  (`05-import.md`). A score shows as a small chip in a middle column between the text of the line (left) and "Delete" (right), right-aligned:
+  "FFL 2", then "CL 3", with the accessible names "fall fear lead 2" and "confidence lead 3". A tag that is no whole number from 1 to 5 shows no
+  chip. A line with no score has no middle column and keeps its layout. Only the list of Session › Routes shows the chips on this line;
+  the line of the automatic training note shows them too (`training.md`). `PROVISIONAL: the chip look is the look of the marks Warmup and Ex.`
 - A date without a route shows "No routes on this date."
 - The list comes from the server by a query on `date`, each time a date shows.
   A read waits until the saves of that date have ended. The list changes only after

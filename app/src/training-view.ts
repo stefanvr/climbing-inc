@@ -5,7 +5,7 @@
 import { dateBar } from "./date-bar";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import { readRoutes, type RouteRow, type RouteStore, type StoredRoute } from "./route-log";
-import { noteColumn, routeSpans } from "./route-log-view";
+import { noteLine, routeSpans, scoresOf } from "./route-log-view";
 import { drillChipOf, type ImportMaps } from "./route-import";
 import {
   CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, describeRebuildError, emptyNoteForm, emptyProblem, firstProblem, formOf, isStartForm,
@@ -106,15 +106,21 @@ export function renderNotes(o: NotesOptions): El[] {
         .map((r) => el("li", { class: "routeli", "data-id": r.id }, [el("span", { class: "routetext" }, auto ? autoSpans(r) : routeSpans(r))]));
       return lines.length ? el("ul", { class: "recent nroutes" }, lines) : null;
     };
-    // N26: a route line of the automatic note: the line of Session, the approach at the right end of line 1, the skill chips and the drill chips, then the scores and the note (N28); no raw comment (N25).
+    // N26: a route line of the automatic note: the line of Session, the approach at the right end of line 1, the skill chips and the drill chips, the scores at the right end of line 2 and the note below the chips (N28); no raw comment (N25).
     const autoSpans = (r: RouteRow): El[] => {
       const spans = routeSpans(r);
+      const scores = scoresOf(r); // N28: right-aligned under the approach mark, at the right end of line 2
+      if (scores) {
+        const l2 = spans.find((x) => x.classList.contains("rl2"));
+        const row = el("span", { class: "rrow" }, l2 ? [l2, scores] : [scores]);
+        if (l2) spans.splice(spans.indexOf(l2), 1, row); else spans.push(row);
+      }
       const approach = o.maps ? drillChipOf(o.maps, r.comment) : null;
       if (approach) spans[0].append(el("span", { class: "mark nchip appr" }, [CHIP_TEXT[approach]]));
       const c = routeChips(routeDrills.get(r.id) ?? [], o.catalog.skills.map((s) => ({ id: s.id, drills: s.drills ?? [] })), order);
       if (c.skills.length || c.drills.length) spans.push(el("span", { class: "rchips" }, [...c.skills.map((t) => el("span", { class: "ntag" }, [titleOf(t)])), ...c.drills.map((t) => el("span", { class: "ntag drill" }, [titleOf(t)]))]));
-      const col = noteColumn(r); // N28: line 4, the chips CL and FFL above the note text
-      if (col) spans.push(col);
+      const nl = noteLine(r); // N28: the note, below the drill chips
+      if (nl) spans.push(nl);
       return spans;
     };
     // An automatic note shows the mark only: its chips are on the route lines (N21). A manual note shows its tags and approaches.
