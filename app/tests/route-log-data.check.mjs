@@ -116,6 +116,13 @@ await test("R6", "a boulder row has no rope; a wall chip shows as the wall", () 
   const row = R.readRoute("a", { ...R.newRoute(form(), D, "a", GYM), kind: "boulder", rope: "lead", wall_chip: "Wall B", wall: "x" });
   eq([row.rope, row.wall], [null, "Wall B"], "row");
 });
+await test("R29", "a route with hex colours and no colour chip reads them as the hex text; a chip wins; the chip colour stays the form colour", () => {
+  const base = R.newRoute(form(), D, "a", GYM);
+  const hex = (o) => R.readRoute("a", { ...base, colour_chip: null, colour: null, colour2: null, ...o });
+  eq([hex({ colour: "#FF0000" }).hex, hex({ colour: "#FF0000", colour2: "#FFFFFF" }).hex, hex({ colour: "#FF0000" }).colour], ["#FF0000", "#FF0000/#FFFFFF", null], "hex, pair, no chip");
+  eq(hex({ colour2: "#FFFFFF" }).hex, "#FFFFFF", "the second hex alone");
+  eq([hex({}).hex, hex({ colour_chip: "green", colour: "#FF0000" }).hex], [null, null], "none, chip wins");
+});
 await test("R11", "the messages: a lost connection, another cause, a route that is gone, a failed delete", () => {
   eq(R.describeRouteError("save", { code: "unavailable" }), "Not saved. Check the connection and try again.", "lost");
   eq(R.describeRouteError("save", new Error("x")), "Not saved. Try again later.", "other");

@@ -60,7 +60,8 @@ export function routeSpans(r: RouteRow): El[] {
   const l1 = [dot, el("span", { class: "rtitle" }, [[r.grade ?? "no grade", rope].filter(Boolean).join(" ")])];
   if (r.repeat) l1.push(el("span", { class: "rep", role: "img", "aria-label": "repeat" }, ["↻"]));
   // Line 2: name, wall and the hold colour as a colour dot (R28); a colour with no swatch keeps its word.
-  const colour = r.colour?.trim() ?? "";
+  const colour = r.colour?.trim() || r.hex || "";
+  // (a hex colour has no swatch: it shows as text, R29)
   const sw = colour ? swatch(colour) : null;
   const words = [r.name.trim(), r.wall.trim(), sw ? "" : colour].filter(Boolean).join(" · ");
   const kids: (El | string)[] = words ? [words] : [];

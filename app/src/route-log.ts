@@ -103,6 +103,7 @@ export const withRow = (rows: RouteRow[], row: RouteRow): RouteRow[] => [...rows
 export interface RouteRow {
   id: string; kind: string; grade: string | null; num: string | null; letter: string | null; rope: string | null; result: string | null;
   repeat: boolean; tries: number; name: string; wall: string; colour: string | null; comment: string; gym: string | null; gym_slug: string | null; bad: string[];
+  hex: string | null; // the hex colours "#FF0000" or "#FF0000/#FFFFFF" of a route with no colour chip, else null (R29)
   cl: number | null; ffl: number | null; // the tags lead_confidence (CL) and fall_fear (FFL): a whole number 1 to 5, else null (R26)
 }
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -134,9 +135,13 @@ export function readRoute(id: string, raw: unknown): RouteRow | null {
     name: str("name", raw.name), wall: str("wall", raw.wall_chip ?? raw.wall), comment: str("comment", raw.comment),
     colour: pick<string | null>("colour_chip", raw.colour_chip, (x) => typeof x === "string", null),
     gym: pick<string | null>("gym", raw.gym, (x) => typeof x === "string", null), gym_slug: pick<string | null>("gym_slug", raw.gym_slug, (x) => typeof x === "string", null),
-    bad, cl: score(raw.tags, "lead_confidence"), ffl: score(raw.tags, "fall_fear"),
+    hex: null, bad, cl: score(raw.tags, "lead_confidence"), ffl: score(raw.tags, "fall_fear"),
   };
   if (row.kind === "boulder") row.rope = null;
+  if (!row.colour) { // R29: no chip, so the hex colours are the colour of the line
+    const hexes = [raw.colour, raw.colour2].filter((x): x is string => typeof x === "string" && x.trim() !== "");
+    if (hexes.length) row.hex = hexes.map((x) => x.trim()).join("/");
+  }
   if (bad.length) console.error(`Routes: the stored route ${id} holds data that the app does not read (${bad.join(", ")}).`);
   return row;
 }

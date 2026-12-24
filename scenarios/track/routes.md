@@ -167,6 +167,10 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   name "Hold colour: green" and the title "green"; the colour with no swatch keeps its word; no colour shows no dot. The Training route line and the
   import preview rows show the same. At 375 px the page has no horizontal scroll. `locked`,
   `PROVISIONAL: a colour with no swatch keeps its word; the " · " before the dot stays.`
+- **R29** Given routes of the date with a hex colour and no colour chip, with two hex colours and no chip, with only a second hex colour and no chip, and with a hex colour and a chip.
+  Then line 2 shows the hex as text in place of the colour ("#FF0000"; "#FF0000/#FFFFFF"; the second alone "#FFFFFF"), with no dot; the route with a chip keeps the dot of R28.
+  The form of such a route has no colour chip pressed. At 375 px the page has no horizontal scroll. `locked`,
+  `PROVISIONAL: the hex as plain text, no dot.`
 
 ## Layout
 

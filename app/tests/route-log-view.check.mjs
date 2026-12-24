@@ -1,4 +1,4 @@
-// Drives R1 to R5, R25, R26, R27, R28, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
+// Drives R1 to R5, R25, R26, R27, R28, R29, R7 to R19, R21 and R22 (scenarios/track/routes.md) on a fixture page: the Session view function of
 // src/session-view.ts with its routes, a fake session store and a fake route store that the check controls, rendered with the
 // stylesheet of the app, without sign-in and without the emulators. Every date is fixed: NOW is the current date of the page,
 // and no check reads the real clock. Set ROUTE_VIEW_SHOTS to a folder to write screenshots (375 px).
@@ -181,6 +181,17 @@ await check("R28", "line 2 shows the hold colour as a colour dot with the colour
   eq([await li(2).locator(".rl2 .swatch.split").count(), await li(2).locator(".rcolour").getAttribute("aria-label"), (await li(2).locator(".rl2").innerText()).trim()], [1, "Hold colour: white/yellow", ""], "split dot, no word");
   eq([await li(3).locator(".rl2").innerText(), await li(3).locator(".rcolour").count()], ["C · teal", 0], "no swatch keeps the word");
   eq([await li(4).locator(".rcolour").count(), await li(4).locator(".rl2").innerText()], [0, "D"], "no colour, no dot");
+  eq(await overflow(p) <= 0, true, "no horizontal scroll");
+  await context.close();
+});
+await check("R29", "a route with hex colours and no colour chip shows the hex as text on line 2, no dot; a chip keeps the dot", async () => {
+  const { p, context } = await view({ routes: [route(NOW, 1, { name: "A", colour: "#FF0000" }), route(NOW, 2, { colour: "#FF0000", colour2: "#FFFFFF" }), route(NOW, 3, { name: "C", colour: "#FF0000", colour_chip: "green" }), route(NOW, 4, { colour2: "#FFFFFF" })] });
+  await ready(p); await rready(p);
+  const li = (n) => p.locator(`#r-list li[data-id="${NOW}-app-${n}"]`);
+  eq(await li(4).locator(".rl2").innerText(), "#FFFFFF", "the second hex alone");
+  eq([await li(1).locator(".rl2").innerText(), await li(1).locator(".rcolour").count()], ["A · #FF0000", 0], "hex text");
+  eq(await li(2).locator(".rl2").innerText(), "#FF0000/#FFFFFF", "pair");
+  eq([(await li(3).locator(".rl2").innerText()).trim(), await li(3).locator(".rcolour").count()], ["C ·", 1], "the chip keeps the dot");
   eq(await overflow(p) <= 0, true, "no horizontal scroll");
   await context.close();
 });
