@@ -15,7 +15,7 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 
 // A domain module is a file that is neither a view, a store nor the shell, and holds no DOM or Firebase code.
 const files = readdirSync(SRC).filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"));
-const domain = files.filter((f) => !/-view\.ts$|-store\.ts$/.test(f) && !["main.ts", "firebase.ts", "date-bar.ts", "keep-focus.ts", "update.ts", "routes.ts", "ordered-store.ts"].includes(f));
+const domain = files.filter((f) => !/-view\.ts$|-store\.ts$/.test(f) && !["main.ts", "firebase.ts", "date-bar.ts", "keep-focus.ts", "update.ts", "routes.ts", "ordered-store.ts", "route-lines.ts"].includes(f));
 
 test("AR1", "domain modules import no view module", () => {
   const bad = [];
@@ -25,6 +25,23 @@ test("AR1", "domain modules import no view module", () => {
     }
   }
   eq(bad, [], "view imports in domain modules");
+});
+
+// A type-only import is erased at build time and makes no cycle.
+test("AR5", "the modules of src/ have no import cycle", () => {
+  const names = new Set(files.map((f) => f.replace(/\.ts$/, "")));
+  const graph = new Map(files.map((f) => [f.replace(/\.ts$/, ""), [...readFileSync(SRC + f, "utf8").matchAll(/^\s*(?:import|export)(?!\s+type\b)\b[^;]*?\bfrom\s+"\.\/([^"]+)"/gms)].map((m) => m[1]).filter((m) => names.has(m))]));
+  const state = new Map();
+  const cycles = [];
+  const walk = (n, path) => {
+    if (state.get(n) === 2) return;
+    if (state.get(n) === 1) { cycles.push([...path.slice(path.indexOf(n)), n].join(" > ")); return; }
+    state.set(n, 1);
+    for (const m of graph.get(n) ?? []) walk(m, [...path, n]);
+    state.set(n, 2);
+  };
+  for (const n of graph.keys()) walk(n, []);
+  eq(cycles, [], "import cycles");
 });
 
 const { build } = await import("vite");

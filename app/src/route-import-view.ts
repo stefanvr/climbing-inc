@@ -2,7 +2,7 @@
 // data of 8a.nu and TopLogger. Pure DOM: the rules are in route-import.ts, the writes go through the route store. The part keeps its state
 // while the date changes, so that "Go to <date>" shows the preview on the new date.
 import { dayLabel, fullDayLabel } from "./plan-logic";
-import { routeSpans } from "./route-log-view";
+import { routeSpans } from "./route-lines";
 import { readRoute, ROPES, type RouteRow, type RouteStore } from "./route-log";
 import { autoId, autoNote, mergeAuto, type AutoRoute, type AutoTarget } from "./training-notes";
 import {

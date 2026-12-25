@@ -204,6 +204,11 @@ I63 and I67.
   shows and nothing is saved. A `tries` of 0, 1 or none passes, and the import ignores the value: no saved route holds `tries`. `locked` for
   TopLogger (user, backlog 93), `PROVISIONAL: 8a.nu reject rule is a director default`, `PROVISIONAL: the wording of the line`
 
+- **I80** Given a day file in which two rows hold the same `source_id` (an 8a.nu ascent id or a TopLogger climb id; a number and its text form
+  count as the same id). When the climber pastes it, then the file is refused as a whole with one line that names the id ("Ascent <id> is in the
+  file twice. Nothing is imported." for 8a.nu, "Climb <id> is in the file twice. Nothing is imported." for TopLogger), no preview shows and
+  nothing is saved. A file whose `source_id` values all differ passes. `locked` (user, backlog 71), `PROVISIONAL: the wording of the line`
+
 ## Retired
 
 The ids below belonged to the old-app import, the day files and the generated sessions, days, measures and notes. The rules

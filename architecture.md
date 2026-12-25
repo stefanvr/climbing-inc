@@ -26,15 +26,16 @@ Each area of `app/src/` has up to three modules. `<area>` is the area name.
 - Shared modules: `routes.ts` (hash routes, public views), `keep-focus.ts`
   (focus after a redraw), `date-bar.ts` (shared date), `firebase.ts`
   (initialisation), `ordered-store.ts` (queue of writes), `signin-error.ts`
-  (sign-in messages), `update.ts` (the update bar; it uses the DOM),
+  (sign-in messages), `route-lines.ts` (the route line text of the route views; it uses the DOM), `update.ts` (the update bar; it uses the DOM),
   `main.ts` (the shell that assembles the views). `proposed`
 - The architecture checks of `app/tests/layers-data.check.mjs` have the IDs
-  AR1 to AR4. `proposed`
+  AR1 to AR5. `proposed`
   - AR1. No domain module imports a view module.
   - AR2. `isLaterDate` of `plan-logic.ts` is true only for a date after today.
   - AR3. The five date views call `isLaterDate` and hold no copy of its rule.
   - AR4. The scripts of `app/scripts` import `WEEKDAYS`, `weekdayOf` and
     `activeItems` from `plan-logic.ts` and define no copy.
+  - AR5. The modules of `src/` have no import cycle; a type-only import counts for none.
 - Not every area has all three modules. An area gets a module when it has
   content for it. `proposed`
 

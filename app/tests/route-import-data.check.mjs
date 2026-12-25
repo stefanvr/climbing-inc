@@ -50,6 +50,14 @@ await test("I78", "a day file with a row of more than 1 try is refused as a whol
   eq(R.importRows(day(d8), maps, []).every((r) => !("tries" in r.record)), true, "no row keeps tries");
 });
 
+await test("I80", "a day file with two rows of the same source_id is refused as a whole, with one line that names the id", () => {
+  const dup = (d, i, j) => JSON.stringify({ ...d, rows: d.rows.map((r, k) => (k === j ? { ...r, source_id: d.rows[i].source_id } : r)) });
+  eq(R.readDay(dup(dTl, 0, 1)), { error: `Climb ${dTl.rows[0].source_id} is in the file twice. Nothing is imported.` }, "TopLogger");
+  eq(R.readDay(dup(d8, 0, 2)), { error: `Ascent ${d8.rows[0].source_id} is in the file twice. Nothing is imported.` }, "8a.nu");
+  eq(R.readDay(JSON.stringify({ ...d8, rows: d8.rows.map((r, k) => (k === 1 ? { ...r, source_id: String(d8.rows[0].source_id) } : r)) })).error, `Ascent ${d8.rows[0].source_id} is in the file twice. Nothing is imported.`, "a number and its text are the same id");
+  eq("day" in R.readDay(JSON.stringify(d8)) && "day" in R.readDay(JSON.stringify(dTl)), true, "distinct ids pass");
+});
+
 await test("I55", "an old day file that says result attempt imports as go, for both sources", () => {
   const old = (d) => ({ ...d, rows: d.rows.map((r) => (r.result === "go" ? { ...r, result: "attempt" } : r)) });
   eq(R.importRows(day(old(d8)), maps, []).map((r) => r.result), R.importRows(day(d8), maps, []).map((r) => r.result), "8a.nu");

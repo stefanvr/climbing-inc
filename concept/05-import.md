@@ -149,7 +149,7 @@ The paste box of Session > Routes (`04-track/routes.md`) reads day data (`glossa
 preview, and saves the ticked routes. The data is `{source, date, rows}`: one row per route or boulder, with the fields that
 `tools/8a-day.md` and `tools/toplogger-day.md` give. Another shape is no day data. A row needs a `source_id` and a `kind` (`route`;
 `boulder` only for TopLogger). The bookmarklets that make the day data are in `tools/` (Day bookmarklets). The rules are in
-`app/src/route-import.ts`; the scenarios are I54 to I70.
+`app/src/route-import.ts`; the scenarios are I54 to I70, I78 and I80.
 
 - The tab "Import" of the route logging card (`04-track/routes.md`, Import) shows one paste box for the day data of both sources. The source of the data tells them apart
   (`source`). The box holds a text area and the button "Read". A paste alone saves nothing. `locked`
@@ -178,6 +178,10 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   writing it), except that a day file with a row of more than 1 try is refused as a whole: the line "<climb> has <n> tries. Log each go as its
   own route. Nothing is imported." names the climb (its name, else its grade and `source_id`), and nothing is saved. A `tries` of 0, 1 or
   none passes. The rule holds for both sources. `locked` for TopLogger (user, backlog 93), `PROVISIONAL: 8a.nu reject rule is a director default`,
+  `PROVISIONAL: the wording of the line`
+- A day file in which two rows hold the same `source_id` is refused as a whole: the line "Ascent <id> is in the file twice. Nothing is
+  imported." (8a.nu) or "Climb <id> is in the file twice. Nothing is imported." (TopLogger) names the id, no preview shows and nothing is
+  saved. A number and its text form are the same id. The check runs in `readDay`, before the rows are read. `locked` (user, backlog 71),
   `PROVISIONAL: the wording of the line`
 - A grade that is no grade of the app gives "<grade> is not a grade of the app. Not imported."; no grade gives "Unknown grade. Not
   imported.". The grade rule is that of the route record. `PROVISIONAL: the wording`

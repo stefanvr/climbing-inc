@@ -5,7 +5,7 @@
 import { dateBar } from "./date-bar";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import { readRoutes, type RouteRow, type RouteStore, type StoredRoute } from "./route-log";
-import { noteLine, routeSpans, scoresOf } from "./route-log-view";
+import { noteLine, routeSpans, scoresOf } from "./route-lines";
 import { drillChipOf, type ImportMaps } from "./route-import";
 import {
   CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, describeRebuildError, emptyNoteForm, emptyProblem, firstProblem, formOf, isStartForm,
