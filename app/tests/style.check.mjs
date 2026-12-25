@@ -9,7 +9,7 @@ import { launchOffline } from "./lib/offline.mjs";
 
 const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
-const DIST = new URL("../dist/assets/", import.meta.url).pathname;
+const DIST = `${process.env.CLIMBING_INC_DIST ? `${process.env.CLIMBING_INC_DIST}/` : new URL("../dist/", import.meta.url).pathname}assets/`;
 const css = readdirSync(DIST).filter((f) => f.endsWith(".css")).map((f) => readFileSync(DIST + f, "utf8")).join("\n");
 const fixture = readFileSync(new URL("./fixtures/style-fixture.html", import.meta.url), "utf8");
 

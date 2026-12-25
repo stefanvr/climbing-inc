@@ -39,17 +39,27 @@ command from `app/` (`cd app`), plain, without a `nix develop` prefix.
   port above moves by that number: the preview of that machine is at `http://localhost:5373`. Unset, empty or 0 gives the ports above.
   The value is a whole number from 0 up; the highest port may not pass 65535. Choose an offset that keeps the two machines' ports apart
   (200 does): an offset must not overlap the base ports, and `app/scripts/ports.mjs` rejects one that does and names the port. `app/scripts/ports.mjs` is the only reader of the variable; with an offset it writes the emulator configs to `app/.emulators/` (ignored by git).
+  A check run has one port block for each worker (see Commands). Block n moves the check ports (the emulators of `firebase.test.json` and
+  `vite preview`) up by 10 times n, on top of the offset; block 0 holds the ports above. A block never holds a dev port, Vite or a base port.
+  The run picks its free blocks by itself, from a random start, so two runs on one machine (two agents, two worktrees) run at once on
+  different ports. If a port is still busy, the run stops and names the port, the command that finds its program, and the offset variable.
 - Whole check (catalog data check, type check, build, emulator, Chromium
   through the app shell, catalog and style scenarios):
   `npm test`
-  The scenarios are in
+  The emulator checks run in parallel workers. `npm test -- --workers N` sets the number; the default is one worker for every 3 cores, at most 8,
+  and `--workers 1` runs the checks one after another. Each worker has its own Auth and Firestore emulators, its own copy of the app
+  build and its own port block, so workers share no data and no port. The queue holds the checks longest first (the times of the last runs
+  are in `test-timings.json` in the git directory; a check without a time counts as the longest). Each check prints its whole output when it
+  ends. Every check runs, also after a failure; the summary lists each failed check and the exit status is 1. Only a full run without a failure
+  records the pass. `app/scripts/test.mjs` and `app/scripts/test-worker.mjs` hold the details. The scenarios are in
   `scenarios/app-shell.md`, `scenarios/catalog.md`, `scenarios/track/`, `scenarios/analyse.md` and `scenarios/style.md`. The catalog data
   (`../data/catalog/`) is bundled into the build; `app/scripts/check-catalog.mjs`
   stops `npm run build`, `npm test` and `npm run deploy` when it breaks a rule.
 
 - Quick check while building (no browser, no build; the data, rules, store and seed checks, with the emulators):
   `npm run test:fast`
-  Both `npm test` and `test:fast` print the time of each step and a summary, slowest first.
+  It uses the same parallel runner and the same `--workers N`. Both `npm test` and `test:fast` print the time of each step, a summary
+  slowest first, and the time of each worker.
   Browser checks other than `app-shell` sign in through a test hook that only the `npm test` build holds (`tests/lib/signin.mjs`, A36).
   Browser checks need no internet: `tests/lib/offline.mjs` stubs the external hosts (`architecture.md` › Checks and layers).
 - Reuse a pass: `npm run test:reuse` prints `REUSED` when a full

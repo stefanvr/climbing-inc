@@ -4,6 +4,8 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   // The catalog data lives in ../data, outside the Vite root.
   server: { fs: { allow: [".", "../data"] } },
+  // A worker of `npm test` builds and serves its own copy (scripts/test-worker.mjs); every other build uses dist/.
+  build: { outDir: process.env.CLIMBING_INC_DIST || "dist", emptyOutDir: true },
   plugins: [
     VitePWA({
       // A new service worker waits until the user presses "Reload" (src/update.ts).
