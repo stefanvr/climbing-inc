@@ -1,7 +1,7 @@
 # Analyse
 
 Analyse turns the logged work into numbers. It reads Track and Planning and writes nothing. So far two views have
-moved in: Stats and Progress. Stats comes first, Progress second.
+moved in: Stats and Progress. Stats comes first, Progress second. Both views use the period chips and the period picker of Periods, with one shared choice.
 
 ## Stats
 
@@ -67,13 +67,13 @@ When y is 0, the two percent values show "–".
 
 ## Periods
 
-A row of chips in the bottom dock picks the period. Every number follows it: the tiles, the pyramid and the table count only the
-routes of the period. Start is the first counted route in the period.
+A row of chips in the bottom dock picks the period. The same chips and the same period picker serve both views of Analyse, Stats and Progress, and one choice is
+shared: the period that the climber picks on one view shows on the other (see "The shared choice" below). On Stats every number follows the period: the
+tiles, the pyramid and the table count only the routes of the period. Start is the first counted route in the period. On Progress the share of each card follows it (see Progress).
 
 - The chips are, in this order: "All time", "Cycle", "Quarter" and "Year". One chip is pressed (the group is
   named "Period"); a chip is never unpressed, as on Fitness. On a narrow screen (up to 599 px) the chip "All time" reads "All" and
-  the chip "Quarter" reads "Q"; the accessible name stays "All time" and "Quarter". Up to 599 px the chips have narrow padding, as on Fitness: from 360 px wide the five chips (the four periods and Hide repeats) stand in one row, and below 360 px they may take two rows. Stats opens on Cycle, showing the current cycle. The choice is not kept: when the climber leaves Stats and
-  comes back, Stats opens on the current cycle again. A press of a chip shows the current period of that chip; the step of an earlier
+  the chip "Quarter" reads "Q"; the accessible name stays "All time" and "Quarter". Up to 599 px the chips have narrow padding, as on Fitness: from 360 px wide the five chips (the four periods and Hide repeats) stand in one row, and below 360 px they may take two rows. Analyse opens on Cycle, showing the current cycle, on both views. A press of a chip shows the current period of that chip; the step of an earlier
   chip is not kept.
 - Cycle, Quarter and Year have the period picker at the top of the view, above the tiles: the button "Previous period" (‹), the label
   of the period, and the button "Next period" (›), in the look of the date bar (`design/style-guide.html`, Date bar). The label is
@@ -103,10 +103,22 @@ routes of the period. Start is the first counted route in the period.
   read it; they do not change.
 - The chips and the period picker fit 375 px and 320 px (see Fit to the phone).
 
+### The shared choice
+
+- The chip and the step (‹ ›) are one choice for the group Analyse. A period that the climber picks on Stats shows on Progress, and back. The
+  choice stays while the climber moves between the views of Analyse. When the climber leaves Analyse for any view outside the group, the choice
+  resets to the current cycle. `locked` (user decision, backlog #114)
+- The toggle chip "Hide repeats" belongs to Stats only. It is not on Progress, and the dock of Progress holds the four period chips only. Its own
+  choice stays as before: it lasts until the climber leaves Stats.
+- The period picker of Progress has the look, the place and the behaviour of the one of Stats: 44 px high, in view below the top bar while the page scrolls, the label
+  announced when it changes, Next disabled at the current period.
+- The period logic is one module that both views use: the bounds, the labels and the limits of the steps. The two views differ only in the first day
+  that Previous allows (see the first period of Progress). `PROVISIONAL: on Progress, Previous stops at the first period that holds a planned item: the first planned day is the date of the first start entry of the activations of Planning.`
+
 ## Progress
 
 Progress shows one card for each side quest of Program: "Side quest steps". It reads the plan record (Program, Schedule and
-Planning), the Fitness Catalog and the day records of the last 14 days (`04-track/today.md`, Day record), and never writes. The
+Planning), the Fitness Catalog and the day records of the chosen period (`04-track/today.md`, Day record), and never writes. The
 trends of the test values come later, as a section of the same view below the cards. `locked`
 `PROVISIONAL: the view name "Progress", its hash "#progress", the heading "Side quest steps" and the status words "good", "fair", "low", "very low" and "no data".`
 
@@ -115,20 +127,21 @@ trends of the test values come later, as a section of the same view below the ca
 - The card header reads "<quest name> — <current step name>". The quest name is the title of the side quest set, in bold. The dash is muted.
   The step name is in the status colour and semibold. The card shows no percentage and no badge. After the header text, a hidden text gives
   the status in words for a screen reader: "good", "fair", "low", "very low" or "no data".
-- The current step is the step of the side quest that is active in Planning on today (`03-plan.md`, Schedule, Side quest days; the
+- The current step is the step of the side quest that is active in Planning on the last day of the period (`03-plan.md`, Schedule, Side quest days; the
   started exercises of a set, or the current step of a ladder). Its name is the Catalog title of the active micro exercise; several active
-  exercises join with ", " in data order. The steps of the side quest are the steps of its set, in data order (`steps`, else `exercises`).
+  exercises join with ", " in data order. For the current period the last day is today; for an earlier period it is the last day of that period. The steps of the side quest are the steps of its set, in data order (`steps`, else `exercises`).
   `PROVISIONAL: a side quest of a set with no active micro exercise shows the set title as the step name and fills no segment; a side quest with habits and no set has one step, named by the title of its side quest, and one filled segment.`
 - Under the header, a numbered bar has one segment for each step. The segments up to and including the current step carry the status
   colour with a contrasting number. With several active exercises the current step is the last of them in the set. The later segments
   are light grey with a grey number. A side quest with one step shows one segment. The bar shows no ring and no other mark.
-- The status follows the share of the planned items that the climber ticked. The window is the last 14 days, up to and including today. The
+- The status follows the share of the planned items that the climber ticked. The window is the chosen period (see Periods), which replaces the
+  14 days of the first version. The current period runs up to and including today; an earlier period runs from its first to its last day, and a later day than today never counts. The
   planned items of a day are the habits and the micro exercises that the plan plans on that day (Today, `04-track/today.md`). An item that
   the climber added and the plan did not plan never counts. A tick is a day record whose item has `done: true`. The share is the
   ticked items of the side quest divided by its planned items, as a whole percent (rounded). A day without a record has no tick.
   `PROVISIONAL: the percent is rounded to a whole number before the limits apply.`
 - The limits: 90 and above is green ("good"), 50 to 89 is yellow ("fair"), 11 to 49 is orange ("low"), and 10 and below is red ("very low").
-  A side quest with no planned item in the 14 days has the status "no data": a grey card with the bar in neutral grey.
+  A side quest with no planned item in the period has the status "no data": a grey card with the bar in neutral grey. A period with nothing planned shows grey cards.
 - The colours are tokens of `style.css`: green is `--ok`, yellow `--caution`, orange `--alert-orange`, red `--danger`. Each has a light
   and a dark value, and the step text reaches 4.5 to 1 on the card. In light mode the yellow step text uses the text colour
   (`--caution-ink`), because no yellow reaches 4.5 to 1 as text on the card; the filled yellow segments are bright yellow with dark numbers.
@@ -137,3 +150,7 @@ trends of the test values come later, as a section of the same view below the ca
 - While the reads run, Progress shows its heading only. A plan record without Program, Schedule or Planning shows the line
   "No Plan data yet.". A failed read shows the line "The progress did not load. Try again later."
   `PROVISIONAL: the wording of the failure line.`
+- The period of Progress uses the chips, the picker and the cycle bounds of Periods (the test dates of Planning). The day that a period starts is the later of its first
+  day and the first planned day; All time counts from the first planned day up to today. Previous is disabled at the first period that holds a planned item.
+  `PROVISIONAL: Analyse opens on Cycle on both views; All time on Progress counts from the first planned day (the date of the first start entry of the activations) up to today; a period with nothing planned shows grey "no data" cards.`
+- Progress reads only the day records of the dates of the chosen period that lie up to today.

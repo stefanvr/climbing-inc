@@ -38,7 +38,10 @@ const MIXED = Object.fromEntries(dates.map((d, i) => {
 
 const browser = await launchOffline(chromium);
 // `days` maps a date to its stored day; the fake store answers at once unless the check holds the read or makes it fail.
-const view = async ({ p: plan_ = plan(), days = MIXED, width = 375, scheme = "light", hold = false, fail = false } = {}) => {
+// The default plan has a test on 12 Dec 2026, so that the current cycle is the 14 days of the days above. `choice` is the shared choice of Analyse
+// (src/period.ts): a page that passes the same object to another view shows the same period.
+const withTest = (p = plan(), from = "2026-12-12") => { p.planning.entries = [{ id: "t", kind: "test", from }]; return p; };
+const view = async ({ p: plan_ = withTest(), days = MIXED, width = 375, scheme = "light", hold = false, fail = false, choice = null, now = NOW } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
   const p = await context.newPage();
   p.errors = [];
@@ -46,20 +49,20 @@ const view = async ({ p: plan_ = plan(), days = MIXED, width = 375, scheme = "li
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   await p.addScriptTag({ path: viewJs });
-  await p.evaluate(([pl, ds, h, f, cat, now]) => {
-    window.__reads = 0; window.__release = null;
+  await p.evaluate(([pl, ds, h, f, cat, now, ch]) => {
+    window.__reads = 0; window.__release = null; window.__asked = []; window.__choice = ch;
     window.__store = {
       plan: () => { window.__reads++; if (f) return Promise.reject(Object.assign(new Error("read failed"), { code: "unavailable" })); return h ? new Promise((res) => { window.__release = () => res(structuredClone(pl)); }) : Promise.resolve(structuredClone(pl)); },
-      days: (list) => Promise.resolve(list.map((d) => ds[d] ?? null)),
+      days: (list) => { window.__asked.push(list); return Promise.resolve(list.map((d) => ds[d] ?? null)); },
     };
     window.__inst = null;
     window.__show = () => {
-      window.__inst = window.ProgressView.showProgress(window.__inst, { store: window.__store, cat, now });
+      window.__inst = window.ProgressView.showProgress(window.__inst, { store: window.__store, cat, now, ...(window.__choice ? { choice: window.__choice } : {}) });
       const h1 = Object.assign(document.createElement("h1"), { className: "view-title", textContent: "Progress" });
       document.getElementById("app").replaceChildren(h1, ...window.__inst.kids);
     };
     window.__show();
-  }, [plan_, days, hold, fail, catalog(), NOW]);
+  }, [plan_, days, hold, fail, catalog(), now, choice]);
   return { p, context };
 };
 const state = (p, s) => p.waitForFunction((x) => document.querySelector("#app .analyse")?.dataset.state === x, s, T);
@@ -180,6 +183,113 @@ await check("AN40", "at 1100 px the cards stand in columns of at least 260 px", 
   if (g.cols < 2 || g.min < 260) throw new Error(`columns ${g.cols}, narrowest card ${g.min}`);
   await context.close();
 });
+
+// The periods of Progress (AN42 to AN47). The plan has tests on 1 Oct and 12 Dec 2026; set-a ticks every second day of the quarter.
+const QUARTER = (() => { const o = {}; for (let i = 0; i < 86; i++) { const d = new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10); if (i % 2 === 0) o[d] = day(d, ["exercise:set-a:ex-b"]); } return o; })();
+const twoTests = () => { const p = plan(); p.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }]; return p; };
+const chipsOf = (p) => p.locator(".dock button").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
+const pressed = (p) => p.locator(".chips.period .chip[aria-pressed=true]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
+const labelOf = (p) => p.locator(".period-nav .datetext").innerText();
+const statuses = (p) => p.locator(".hcard").evaluateAll((l) => l.map((c) => c.dataset.status));
+await check("AN42", "four period chips in the dock and no Hide repeats; Progress opens on Cycle with the picker above the heading; All time has no picker", async () => {
+  const { p, context } = await view({ p: twoTests(), days: QUARTER });
+  await state(p, "ready");
+  eq(await chipsOf(p), ["All time", "Cycle", "Quarter", "Year"], "the chips of the dock");
+  eq(await p.locator(".dock .chips.period").getAttribute("aria-label"), "Period", "the group is named Period");
+  eq(await p.locator(".dock .chip[aria-pressed]").count(), 4, "four chips");
+  eq(await p.getByRole("button", { name: "Hide repeats" }).count(), 0, "no Hide repeats chip");
+  eq([await pressed(p), await labelOf(p)], [["Cycle"], "12 Dec – 25 Dec"], "opens on the current cycle");
+  eq(await p.evaluate(() => { const n = document.querySelector(".period-nav"), h = document.querySelector(".analyse h2"); return n.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING ? "above" : "below"; }), "above", "the picker stands above the heading");
+  await p.getByRole("button", { name: "All time", exact: true }).click();
+  eq([await pressed(p), await p.locator(".period-nav").count()], [["All time"], 0], "All time has no picker");
+  await context.close();
+  const c = await view({ p: { strategy: { text: "s" } } });
+  await state(c.p, "empty");
+  eq([await c.p.locator(".dock").count(), await c.p.locator(".period-nav").count()], [0, 0], "no plan, no dock and no picker");
+  await c.context.close();
+});
+await check("AN44", "the share follows the chip: the cycle is fair (7 of 14), the quarter fair (43 of 86), the year low; the days that the view asks for are those of the period up to today", async () => {
+  const { p, context } = await view({ p: twoTests(), days: QUARTER });
+  await state(p, "ready");
+  const setA = async () => (await cardsOf(p)).find((c) => c.quest === "Set A").cls[0];
+  eq(await setA(), "h-caution", "cycle: 7 of 14 is 50");
+  await p.getByRole("button", { name: "Quarter", exact: true }).click();
+  await p.waitForFunction(() => document.querySelector(".period-nav .datetext")?.textContent === "Q4 2026", null, T);
+  eq(await setA(), "h-caution", "quarter: 43 of 86 is 50");
+  await p.getByRole("button", { name: "Year", exact: true }).click();
+  await p.waitForFunction(() => document.querySelector(".hcard.h-alert .hname b")?.textContent === "Set A", null, T);
+  eq(await setA(), "h-alert", "year: 43 of 359 is 12, low");
+  eq(await p.evaluate(() => window.__asked.map((l) => [l.length, l[0], l.at(-1)])), [[14, "2026-12-12", "2026-12-25"], [86, "2026-10-01", "2026-12-25"], [359, "2026-01-01", "2026-12-25"]], "the dates asked from the store: the period up to today, nothing else");
+  await context.close();
+});
+await check("AN45", "an earlier period shows the step that was active on its last day", async () => {
+  const pl = twoTests();
+  pl.planning.activations.push({ id: "9", date: "2026-11-01", change: "stop", side_quest: "set-a", exercise: "ex-b" }, { id: "10", date: "2026-11-01", change: "start", side_quest: "set-a", exercise: "ex-c" });
+  const { p, context } = await view({ p: pl, days: QUARTER });
+  await state(p, "ready");
+  const step = async () => (await cardsOf(p)).find((c) => c.quest === "Set A").step;
+  eq([await step(), await labelOf(p)], ["Exercise C", "12 Dec – 25 Dec"], "today");
+  await p.getByRole("button", { name: "Previous period" }).click();
+  await p.getByRole("button", { name: "Previous period" }).click();
+  await p.waitForFunction(() => document.querySelector(".period-nav .datetext")?.textContent === "1 Jan – 30 Sep", null, T);
+  eq(await step(), "Exercise B", "the step on 30 Sep");
+  await context.close();
+});
+await check("AN43", "the shared choice: a page that gets the same choice object shows the period of the other view, and a press changes it", async () => {
+  const { p, context } = await view({ p: twoTests(), days: QUARTER, choice: { kind: "quarter", back: 1 } });
+  await state(p, "ready");
+  eq([await pressed(p), await labelOf(p)], [["Quarter"], "Q3 2026"], "the choice of the other view");
+  await p.getByRole("button", { name: "Next period" }).click();
+  eq(await p.evaluate(() => window.__choice), { kind: "quarter", back: 0 }, "a step writes the choice");
+  await p.getByRole("button", { name: "Cycle", exact: true }).click();
+  eq(await p.evaluate(() => window.__choice), { kind: "cycle", back: 0 }, "a chip writes the choice");
+  await context.close();
+  const c = await view({ p: twoTests(), days: QUARTER, choice: { kind: "year", back: 5 } });
+  await state(c.p, "ready");
+  eq([await pressed(c.p), await labelOf(c.p), await c.p.evaluate(() => window.__choice)], [["Year"], "2026", { kind: "year", back: 0 }], "a choice past the first period is clamped");
+  await c.context.close();
+});
+await check("AN46", "Next is disabled at the current period and Previous at the first period with a planned day; the focus moves to the other arrow; the label is announced; a period with nothing planned shows grey cards", async () => {
+  const { p, context } = await view({ p: twoTests(), days: QUARTER });
+  await state(p, "ready");
+  const dis = () => p.evaluate(() => [document.querySelector("[aria-label='Previous period']").disabled, document.querySelector("[aria-label='Next period']").disabled]);
+  eq(await dis(), [false, true], "current cycle");
+  await p.getByRole("button", { name: "Previous period" }).click();
+  await p.getByRole("button", { name: "Previous period" }).click();
+  await p.waitForFunction(() => document.querySelector(".period-nav .datetext")?.textContent === "1 Jan – 30 Sep", null, T);
+  eq(await dis(), [true, false], "the first cycle");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Next period", "the focus moved off the disabled arrow");
+  eq(await p.locator(".sr-only[role=status]").innerText(), "1 Jan – 30 Sep", "the label is announced");
+  await context.close();
+  const empty = plan(); empty.planning.activations = [];
+  const c = await view({ p: empty, days: {} });
+  await state(c.p, "ready");
+  eq(await statuses(c.p), ["no data", "no data", "no data", "no data", "no data"], "nothing planned: grey cards");
+  await c.context.close();
+});
+for (const scheme of ["light", "dark"]) {
+  await check("AN47", `${scheme}: the picker is 44 px high and sticks 12 px below the top bar; the dock holds the chips at least 44 px high; no sideways scroll at 375 and 320 px`, async () => {
+    for (const width of [375, 320]) {
+      const { p, context } = await view({ p: twoTests(), days: QUARTER, width, scheme });
+      await state(p, "ready");
+      if (width === 375 && SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `analyse-period-progress-${scheme}.png`) }); } // the viewport as the climber sees it: picker, cards and dock
+      await p.evaluate(() => { const bar = document.createElement("nav"); bar.className = "top"; bar.style.cssText = "position:fixed;top:0;left:0;right:0;height:60px"; document.body.prepend(bar); document.documentElement.style.setProperty("--topbar-h", "60px"); const d = document.createElement("div"); d.style.height = "2400px"; document.querySelector(".period-body").after(d); });
+      await noHorizontalScroll(p, `Progress with the dock at ${width}`);
+      if (scheme === "dark") await darkTokens(p, `Progress with the dock at ${width}`, [{ selector: ".hcard", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
+      const sizes = await p.evaluate(() => ({
+        nav: document.querySelector(".period-nav").getBoundingClientRect().height,
+        chips: [...document.querySelectorAll(".dock .chip")].map((c) => Math.round(c.getBoundingClientRect().height)),
+        dock: getComputedStyle(document.querySelector(".dock")).position,
+        inside: [...document.querySelectorAll(".dock .chip")].every((c) => c.getBoundingClientRect().right <= innerWidth && c.getBoundingClientRect().left >= 0),
+      }));
+      eq([sizes.nav, sizes.dock, sizes.inside, sizes.chips.every((h) => h >= 44)], [44, "fixed", true, true], `sizes at ${width}`);
+      await p.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+      await p.waitForTimeout(120);
+      eq(await p.evaluate(() => ({ pos: getComputedStyle(document.querySelector(".period-nav")).position, gap: Math.round(document.querySelector(".period-nav").getBoundingClientRect().top - document.querySelector("nav.top").getBoundingClientRect().bottom) })), { pos: "sticky", gap: 12 }, `sticky at ${width}`);
+      await context.close();
+    }
+  });
+}
 
 await browser.close();
 console.log(failed ? `${failed} FAILED` : "all passed");

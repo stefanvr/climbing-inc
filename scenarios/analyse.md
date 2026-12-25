@@ -1,7 +1,7 @@
 # Scenarios: analyse
 
 The Analyse group shows numbers of the log (`concept/06-analyse.md`). So far Stats and Progress have moved in. The scenarios are numbered AN1
-and up. AN21 to AN29 and AN31 hold the periods. Stats is private: signed out, it shows the sign-in screen (`app-shell.md`, A25). The dates are fixed, and no check depends
+and up. AN21 to AN29 and AN31 hold the periods of Stats, and AN42 to AN47 those of Progress. Stats is private: signed out, it shows the sign-in screen (`app-shell.md`, A25). The dates are fixed, and no check depends
 on the real date. A "route record" is `climbers/{uid}/routes/{id}`. The checks name the routes of the fixture
 `app/tests/lib/stats-fixture.mjs` (architecture, P1): nine records, seven that Stats counts (one of them has no result) and two that it leaves out. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system asks for dark) hold for Stats.
@@ -111,8 +111,8 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   focus stays on the pressed arrow; when that arrow becomes disabled, the focus moves to the other arrow. The view reads the routes and
   the plan record once. `locked`
 - **AN29** Given a signed-in climber with routes and a plan record with test entries. When Stats opens, then it shows the current cycle.
-  A chip and the arrows change the period, and next is disabled at the current one. When the climber leaves Stats and comes back, then
-  Stats opens on the current cycle again. `locked`
+  A chip and the arrows change the period, and next is disabled at the current one. When the climber leaves Analyse (a view outside the group) and comes back, then
+  Stats opens on the current cycle again; the shared choice of AN43 replaces the earlier rule "the choice is not kept when the climber leaves Stats". `locked` (changed by backlog #114)
 - **AN30** Given a stored route with the result "go". Then Stats counts it as a go: the table and the pyramid show it in Go.
 
 ## The dock and the picker
@@ -129,24 +129,24 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 
 ## Progress
 
-The scenarios AN33 to AN41 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, no
-browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40 on a fixture page) and
-`app/tests/stats.check.mjs` (AN41 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
+The scenarios AN33 to AN47 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, AN43 to AN46, no
+browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40, AN42 to AN47 on a fixture page) and
+`app/tests/stats.check.mjs` (AN41 and the shared choice of AN43 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
 
 - **AN33** Given a plan record with several side quests in Program. Then Progress has one card for each side quest, in the order of Program, also a side
   quest that has habits and no set. The heading "Side quest steps" shows above the cards. `locked`
-- **AN34** Given a side quest with a ladder and an active micro exercise on today. Then the header reads "<set title> — <title of the active exercise>", and the
+- **AN34** Given a side quest with a ladder and an active micro exercise on the last day of the period (today for the current period; AN45 for an earlier one). Then the header reads "<set title> — <title of the active exercise>", and the
   bar has one segment for each step of the set, numbered from 1; the segments up to and including the active step are filled and the later
   segments are not. Given a set with two active exercises. Then the step name joins the titles with ", " in data order and the fill reaches the last
   active step of the set. Given a side quest with one step. Then the bar has one segment. A card shows no percentage, no badge and no ring on a segment. `locked`
   `PROVISIONAL: a set with no active exercise shows the set title as the step name and no filled segment; a side quest with habits and no set shows one filled segment named by the title of the side quest.`
-- **AN35** Given day records of the last 14 days. Then the share counts the planned habits and micro exercises of the side quest that the plan plans on each day
-  from today back 13 days (14 days, today included), and the planned items that are ticked. A day outside the window counts for nothing. An item that the plan
+- **AN35** Given day records of the chosen period. Then the share counts the planned habits and micro exercises of the side quest that the plan plans on each day
+  of the period, and the planned items that are ticked. The period replaces the 14 days of the first version (changed by backlog #114; the scenarios AN44 and AN45 hold the periods). A day outside the period counts for nothing. An item that the plan
   does not plan on a day, an item that the climber added (key with `added:`) and an activity row count for no side quest. A day without a record plans its items and ticks none. `locked`
 - **AN36** Given the share of a side quest, as a whole percent. Then 100 and 90 give "good", 89 and 50 give "fair", 49 and 11 give "low", and 10 and 0 give "very low". The card
   has the class of its status, and after the header the hidden text "good", "fair", "low" or "very low". `locked`
   `PROVISIONAL: the percent is rounded to a whole number before the limits apply; the status words.`
-- **AN37** Given a side quest with no planned item in the 14 days. Then its status is "no data": the card is grey, its hidden text reads "no data", and the filled
+- **AN37** Given a side quest with no planned item in the period. Then its status is "no data": the card is grey, its hidden text reads "no data", and the filled
   segments of its bar are neutral grey. `locked`
 - **AN38** Given a plan record that lacks Program, Schedule or Planning. Then Progress shows the line "No Plan data yet." and no card. Given a read that fails. Then it shows the line "The progress did not load. Try again
   later." and no card. Given a read that has not ended. Then it shows its heading only. `locked`
@@ -159,3 +159,15 @@ browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/
 - **AN41** Given a signed-in climber. Then the group Analyse holds the views Stats and Progress, in this order. `#progress` opens Progress with the heading "Progress" and the
   view link has `aria-current="page"`. `locked`
   `PROVISIONAL: the view name and the hash.`
+- **AN42** Given Progress with a plan record. Then four chips stand in the group "Period" in the bottom dock, in the order and with the names of AN21, and no other chip: there is no "Hide repeats". Progress opens on Cycle, showing the
+  current cycle with its label. All time has no period picker; Cycle, Quarter and Year have one, above the heading "Side quest steps". Given a plan record without Program, Schedule or Planning. Then no dock and no picker show. `locked` (backlog #114)
+- **AN43** Given the shared choice. When the climber picks Quarter and steps back once on Stats and opens Progress, then Progress shows Quarter and the same label; a step on Progress shows on Stats when the climber goes back. A press of a chip
+  or an arrow changes the choice on whichever view the climber is on. When the climber leaves Analyse for any other view and comes back, then the choice is the current cycle again, on both views. The choice of "Hide repeats" is not part of it. `locked` (backlog #114)
+- **AN44** Given a period of the chips. Then the share of a side quest counts the planned items and the ticks of every day of the period, up to today: for the current cycle from the latest test date up to today, for a quarter and a year their calendar days up to today, and for All time from
+  the first planned day up to today. The limits of AN36, the counting of planned items only and the grey card of AN37 stay as they are. `locked` (backlog #114)
+  `PROVISIONAL: the first planned day is the date of the first start entry of the activations of Planning.`
+- **AN45** Given an earlier period. Then the header and the bar show the step that Planning has active on the last day of that period, and the share counts the days of that period only. Given the current period. Then they show today's step. `locked` (backlog #114)
+- **AN46** Given Progress. Then Next is disabled at the current period, and Previous is disabled at the first period that holds a planned item: no period that ends before the first planned day has a ‹ step. A period with nothing planned shows grey "no data" cards. The cycle bounds are the ones of AN22 and AN23, with the first planned day in place of the first route. `locked` (backlog #114)
+  `PROVISIONAL: Previous stops at the first period that holds a planned item; a period with nothing planned shows grey cards.`
+- **AN47** Given Progress with cycle, quarter or year, at 375 and 320 px, in light and in dark. Then the period picker is 44 px high, stays 12 px below the bottom of the top bar while the page scrolls, announces its label when it changes, and the dock has the markup of AN31 with the four chips at least 44 px high.
+  The page has no horizontal scroll. Progress reads only the day records of the dates of the period up to today. `locked` (backlog #114)

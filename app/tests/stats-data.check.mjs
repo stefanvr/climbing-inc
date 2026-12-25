@@ -172,6 +172,15 @@ await test("AN25", "limits: next is disabled at the current period; prev is disa
   eq([P("quarter", 3)[3], P("quarter", 4)[3], P("year", 0)[3], P("year", 1)[3], P("cycle", 3)[3]], [true, false, true, false, false], "prev");
   eq(P("quarter", 0, { routes: [] })[3], false, "no route, no prev");
 });
+await test("AN43", "the period logic takes the first day from the context: a first day replaces the first route, and a step past the first period is clamped", () => {
+  eq(P("cycle", 0, { routes: [], first: "2026-01-01" }), ["2026-12-14", "2026-12-22", "14 Dec – 22 Dec", true, false], "a first day without routes");
+  eq(S.clampBack("cycle", 9, ctxOf()), 3, "cycle: four cycles, the first is 3 back");
+  eq(S.clampBack("quarter", 9, ctxOf()), 4, "quarter: Q4 2025 is the first");
+  eq(S.clampBack("year", 9, ctxOf()), 1, "year: 2025 is the first");
+  eq(S.clampBack("all", 9, ctxOf()), 0, "all time does not step");
+  eq(S.clampBack("cycle", 1, ctxOf()), 1, "a step that exists stays");
+  eq(S.clampBack("cycle", 5, ctxOf({ routes: [] })), 0, "no first day, no step back");
+});
 await test("AN26", "everything follows the period: the routes in it, Start is its first route, the repeats filter works inside it; an empty period has no routes", () => {
   const all = counted(PERIOD_ROUTES), inP = (k, b = 0, o = {}) => S.routesIn(all, S.period(k, b, ctxOf(o))).map((x) => x.date);
   eq(inP("cycle", 0), ["2026-12-14", "2026-12-20", "2026-12-21"], "current cycle");

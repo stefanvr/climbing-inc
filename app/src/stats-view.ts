@@ -3,7 +3,9 @@
 // comes from another read gives the same nodes back (showStats), so that the choice of the chip stays. The look is the style guide:
 // Stat tiles, Grade pyramid chart, Tables.
 import { toggleChip } from "./toggle-chip";
-import { DEFAULT_PERIOD, EMPTY, NO_ROUTES, ONLY_REPEATS, PERIODS, READ_FAILED, computeStats, period, pyramidRows, REPEATS_LABEL, routesIn, statRoutes, testDates, type Bar, type Kind, type PeriodKind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
+import { EMPTY, NO_ROUTES, ONLY_REPEATS, READ_FAILED, computeStats, pyramidRows, REPEATS_LABEL, routesIn, statRoutes, testDates, type Bar, type Kind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
+import { newChoice, type PeriodChoice } from "./period";
+import { periodBar } from "./period-view";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (Node | string)[] = []): El {
@@ -20,8 +22,9 @@ function svg(tag: string, attrs: Record<string, string | number> = {}, kids: (No
   return n;
 }
 
-// `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date.
-export interface StatsOptions { store: StatsStore; now: string }
+// `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date. `choice` is the period choice that Stats shares with Progress (AN43);
+// without it the view keeps a choice of its own.
+export interface StatsOptions { store: StatsStore; now: string; choice?: PeriodChoice }
 export interface StatsInstance { store: StatsStore; kids: El[] }
 // A render that comes from another read asks again with the same store and gets the same nodes.
 export function showStats(prev: StatsInstance | null, o: StatsOptions): StatsInstance {
@@ -75,24 +78,21 @@ export function renderStats(o: StatsOptions): El[] {
 
   function ready(routes: StatRoute[], tests: string[]) {
     if (!routes.length) { paint("empty", [el("p", { class: "empty" }, [EMPTY])]); return; }
-    let hide = false, kind: PeriodKind = DEFAULT_PERIOD, back = 0;
+    let hide = false;
     let observer: ResizeObserver | null = null;
     const body = el("div", { class: "period-body" });
-    const chips = el("div", { class: "chips period", role: "group", "aria-label": "Period" });
     // The toggle chip is the last chip of the dock and stands outside the one-of group "Period" (AN31). It hides while the period has no route.
     let redraw: (() => void) | null = null;
     const toggle = toggleChip(REPEATS_LABEL, {}, (on) => { hide = on; redraw?.(); });
-    const dock = el("div", { class: "dock period-dock" }, [el("div", { class: "chips period-row" }, [chips, toggle])]); // the chips stand in the bottom dock, as the filter of Fitness (AN31)
-    const slot = el("div", { class: "period-slot" });
-    const live = el("p", { class: "sr-only", role: "status" });
-    const chipOf = new Map<PeriodKind, El>();
-    const current = () => period(kind, back, { now: o.now, tests, routes });
+    // The chips and the picker are the shared bar of period-view.ts; the first day of the data is the first counted route.
+    const bar = periodBar({ choice: o.choice ?? newChoice(), ctx: { now: o.now, tests, routes }, onShow: () => drawBody() });
+    const dock = el("div", { class: "dock period-dock" }, [el("div", { class: "chips period-row" }, [bar.chips, toggle])]); // the chips stand in the bottom dock, as the filter of Fitness (AN31)
 
     // The body of the period: the tiles, the chart, the legend with the button, and the table; or the line of an empty period.
     function drawBody() {
       observer?.disconnect();
       redraw = null;
-      const inPeriod = routesIn(routes, current());
+      const inPeriod = routesIn(routes, bar.current());
       const first = computeStats(inPeriod, false);
       toggle.hidden = !first;
       if (!first) { body.replaceChildren(el("p", { class: "empty" }, [NO_ROUTES])); return; }
@@ -134,36 +134,8 @@ export function renderStats(o: StatsOptions): El[] {
       observer.observe(chart);
     }
 
-    // The row of the arrows: ‹ label ›. It stays while the chip steps, so that the pressed arrow keeps the focus.
-    const prev = el("button", { type: "button", class: "arrow ghost", "aria-label": "Previous period" }, ["‹"]) as HTMLButtonElement;
-    const next = el("button", { type: "button", class: "arrow ghost", "aria-label": "Next period" }, ["›"]) as HTMLButtonElement;
-    const text = el("span", { class: "datetext" });
-    const nav = el("div", { class: "daynav period-nav" }, [prev, el("div", { class: "datepick" }, [text]), next]);
-
-    function show(announce: boolean, focus?: El) {
-      const p = current(), steps = PERIODS.find((x) => x.kind === kind)?.steps ?? false;
-      for (const [k, c] of chipOf) c.setAttribute("aria-pressed", String(k === kind));
-      if (steps) { if (slot.firstChild !== nav) slot.replaceChildren(nav); text.textContent = p.label; } else slot.replaceChildren();
-      prev.disabled = !p.hasPrev; next.disabled = !p.hasNext;
-      if (announce && steps) live.textContent = p.label;
-      drawBody();
-      // A pressed arrow that is now disabled gives the focus to the other one.
-      if (focus === prev && prev.disabled && !next.disabled) next.focus();
-      else if (focus === next && next.disabled && !prev.disabled) prev.focus();
-    }
-    for (const x of PERIODS) {
-      // Both names are in the chip; the stylesheet shows one (up to 599 px the short one). `aria-label` keeps the full name.
-      const named = x.short !== x.label;
-      const c = el("button", { type: "button", class: "chip", "aria-pressed": "false", ...(named ? { "aria-label": x.label } : {}) },
-        named ? [el("span", { class: "long" }, [x.label]), el("span", { class: "short", "aria-hidden": "true" }, [x.short])] : [x.label]);
-      c.addEventListener("click", () => { kind = x.kind; back = 0; show(false); });
-      chipOf.set(x.kind, c);
-      chips.append(c);
-    }
-    prev.addEventListener("click", () => { back++; show(true, prev); });
-    next.addEventListener("click", () => { back--; show(true, next); });
-    paint("ready", [slot, live, body, dock]);
-    show(false);
+    paint("ready", [bar.slot, bar.live, body, dock]);
+    bar.refresh();
   }
 
   Promise.all([o.store.all(), o.store.plan()]).then(([items, plan]) => ready(statRoutes(items), testDates(plan)), (e) => {
