@@ -184,6 +184,11 @@ the Firestore emulator (on the signed-in page). A "day record" is
   opens, and in a closed row with no summary. The summary follows a change of a value, shows only
   while the row is closed, and is no part of the tick name. The
   domain function `valueSummary` gives the text. `PROVISIONAL: the exact wording and the separators.` `PROVISIONAL: a long summary wraps; no clamp.`
+- **T62** Given an earlier date with a stored day. Then a row with value fields and a stored value starts closed and shows its summary of
+  the stored values (T59), also when the row is not ticked; its fold arrow "Values of <title>" shows and a press opens the row. A row with
+  value fields and no stored value starts open, and the activity row (a tick only) has no summary. On the current date an unticked row
+  with a stored value starts open as before (T58). `locked`
+  `PROVISIONAL: a row of an earlier date with no stored value starts open.`
 - **T29** Given the log on a phone. Then a checkbox is named after its row; a field
   is named "<title>, <side>, rep <n> (<unit>)" without the parts that do not
   apply, for example "Exercise B, left, rep 2 (seconds)" and "Exercise B

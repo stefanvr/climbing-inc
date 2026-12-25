@@ -171,6 +171,13 @@ export function setValue(item: StoredItem, f: { unit: Unit; rep: number | null; 
 // T58: a row with value fields folds. A tick closes it, an untick opens it, and a ticked row starts closed on every show.
 export const rowFolds = (specs: FieldSpec[]): boolean => specs.length > 0;
 export const startsClosed = (done: boolean, specs: FieldSpec[]): boolean => done && rowFolds(specs);
+// T62: on an earlier date a row with value fields that holds a stored value starts closed too, also when it is not ticked, and shows its values as the summary.
+// A row with no stored value stays open. PROVISIONAL: a row of an earlier date with no stored value starts open.
+export const isEarlierDate = (date: string, now: string): boolean => date < now;
+export const startsClosedOnDate = (done: boolean, specs: FieldSpec[], earlier: boolean, values: StoredValue[]): boolean =>
+  rowFolds(specs) && (done || (earlier && values.length > 0));
+// The fold arrow shows for a ticked row, and for a row of an earlier date that holds a stored value.
+export const showsFoldArrow = (done: boolean, earlier: boolean, values: StoredValue[]): boolean => done || (earlier && values.length > 0);
 // T59: the summary of the values of a closed ticked row, for example "Left 30, 30, 28 s · Right 30, 29, 27 s · 20 mm · 10 kg".
 // A line of fields gives its values in field order; an empty field is left out; a line without a value is left out.
 // PROVISIONAL: the exact wording and the separators of the summary.

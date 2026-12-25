@@ -144,6 +144,17 @@ test("T58", "a row folds when it has value fields; an activity and an exercise w
   eq(L.startsClosed(false, spec("exercise-b", { reps: 3 })), false, "unticked");
   eq(L.startsClosed(true, []), false, "ticked without fields");
 });
+test("T62", "on an earlier date a row with value fields and a stored value starts closed, ticked or not; with no stored value it starts open; on the current date only a ticked row starts closed", () => {
+  const f = spec("exercise-b", { reps: 3 }), v = [{ unit: "seconds", rep: 1, side: "left", value: 30 }];
+  eq([L.isEarlierDate("2026-12-21", "2026-12-22"), L.isEarlierDate("2026-12-22", "2026-12-22"), L.isEarlierDate("2026-12-23", "2026-12-22")], [true, false, false], "earlier");
+  eq(L.startsClosedOnDate(false, f, true, v), true, "earlier, unticked, with a value");
+  eq(L.startsClosedOnDate(true, f, true, v), true, "earlier, ticked");
+  eq(L.startsClosedOnDate(false, f, true, []), false, "earlier, no value");
+  eq(L.startsClosedOnDate(false, f, false, v), false, "current date, unticked");
+  eq(L.startsClosedOnDate(true, f, false, []), true, "current date, ticked");
+  eq(L.startsClosedOnDate(false, [], true, v), false, "no value fields: a tick only");
+  eq([L.showsFoldArrow(false, true, v), L.showsFoldArrow(false, true, []), L.showsFoldArrow(true, false, []), L.showsFoldArrow(false, false, v)], [true, false, true, false], "the arrow");
+});
 test("T59", "the summary of the values: sides with their reps, the edge and the weight; an empty field is left out", () => {
   const fb = spec("exercise-b", { reps: 3 });
   const all = [v("seconds", 1, "left", 30), v("seconds", 2, "left", 30), v("seconds", 3, "left", 28), v("seconds", 1, "right", 30), v("seconds", 2, "right", 29), v("seconds", 3, "right", 27), v("mm-edge", null, null, 20), v("kg", null, null, 10)];
