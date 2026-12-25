@@ -695,6 +695,9 @@ table.gyms th, table.gyms td { padding: 8px 4px; overflow-wrap: break-word; } /*
 .update-bar:empty { display: none; }
 .update-bar p { margin: 0; }
 .has-update-bar .wrap { padding-bottom: calc(48px + var(--update-bar-h, 0px) + 8px + env(safe-area-inset-bottom, 0px)); }
+/* A35: on a page with a bottom dock the bar stands just above it; the page keeps room for the dock, the bar and a gap. The dock rules of the wrap set their own padding, so this one must win. */
+.update-bar { bottom: calc(var(--dock-h, 0px) + max(8px, env(safe-area-inset-bottom, 0px))); }
+body.has-update-bar .wrap { padding-bottom: calc(var(--dock-h, 0px) + var(--update-bar-h, 0px) + 56px + env(safe-area-inset-bottom, 0px)) !important; }
 
 /* Menu › Gym routes (scenarios/track/): the rows are details.dr cards; the swatch is the chip swatch. */
 .gr .chips { margin: 0 0 12px; }

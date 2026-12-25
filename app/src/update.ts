@@ -16,6 +16,20 @@ export function startUpdates(): void {
     document.body.classList.toggle("has-update-bar", region.childElementCount > 0);
   }).observe(region);
 
+  // A page with a bottom dock (.dock, fixed): the bar stands just above it (style.css, --dock-h) and the page keeps room for both (A35).
+  const measureDock = (): void => {
+    const dock = document.querySelector<HTMLElement>(".dock:not([hidden])");
+    const h = dock && getComputedStyle(dock).position === "fixed" ? dock.offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", `${h}px`);
+  };
+  const docks = new ResizeObserver(measureDock);
+  new MutationObserver(() => {
+    docks.disconnect();
+    for (const d of document.querySelectorAll(".dock")) docks.observe(d);
+    measureDock();
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  measureDock();
+
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
