@@ -19,6 +19,11 @@ export const SKILL_TYPE_ORDER = ["move", "body", "feet"];
 // C40: the skills that the filter shows: those of the types that are on; with none on, every skill.
 export const skillsOfTypes = (skills: Skill[], on: string[]): Skill[] => (on.length ? skills.filter((s) => on.includes(s.type)) : skills);
 
+// C2: the skills by level, beginner first; the skills of one level keep the data order. The input stays as it is.
+export const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];
+export const skillsByLevel = (skills: Skill[]): Skill[] =>
+  skills.map((s, i) => ({ s, i })).sort((a, b) => (LEVEL_ORDER.indexOf(a.s.level) - LEVEL_ORDER.indexOf(b.s.level)) || (a.i - b.i)).map((x) => x.s);
+
 // The exercise types in the order of the Fitness filter (scenarios/catalog.md, C30). Warm-up is the first and the one pressed at the start.
 export const EXERCISE_TYPE_ORDER = ["warmup", "core", "mobility", "strength", "balance"];
 

@@ -1,6 +1,6 @@
 // The helper Available routes (scenarios/track/helpers.md, G2 to G15, G28 to G30, H6, H7). Pure DOM functions: the lists and the Catalog gyms come in as
 // arguments, and the write goes out through `save`. The heading belongs to the dialog of the dock (helpers-view.ts).
-import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, parseImport, routeListView, routeResult, shownRoutes, startWall, type GymLog, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
+import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, importCounts, parseImport, routeListView, routeResult, startWall, type GymLog, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
 import type { Gym } from "./gym";
 
 type El = HTMLElement;
@@ -187,10 +187,8 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
     if (gym !== r.list.gym) { gym = r.list.gym; wall = null; maxGrade = null; }
     kind = defaultKind(r.list.gym_routes, o.now);
     text.value = "";
-    const shown = shownRoutes(r.list.gym_routes, o.now);
-    const ropes = shown.filter((g) => g.kind === "rope").length;
-    const hidden = r.list.gym_routes.length - shown.length;
-    statusEl.textContent = `Imported ${gymName(o.gyms, r.list.gym)}: ${plural(ropes, "rope", "ropes")} and ${plural(shown.length - ropes, "boulder", "boulders")}${hidden ? ` (${hidden} hidden after their end date)` : ""}.`;
+    const { ropes, boulders, hidden } = importCounts(r.list.gym_routes, o.now);
+    statusEl.textContent = `Imported ${gymName(o.gyms, r.list.gym)}: ${plural(ropes, "rope", "ropes")} and ${plural(boulders, "boulder", "boulders")}${hidden ? ` (${hidden} hidden after their end date)` : ""}.`;
     renderPick();
     placePanel(); // a list exists now: the control stands below it
     renderBody();

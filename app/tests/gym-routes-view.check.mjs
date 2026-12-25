@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { darkTokens } from "./lib/layout.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const fixtureText = readFileSync(new URL("./fixtures/gym-routes-fixture.json", import.meta.url), "utf8");
@@ -672,9 +673,7 @@ if (SHOTS) {
 
 await check("V6", "with a dark system, Available routes uses the dark tokens", async () => {
   const { p, context } = await view([GYM_A], "2026-12-20", { colorScheme: "dark" });
-  const r = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, row: getComputedStyle(document.querySelector(".gr-rows > details")).backgroundColor }));
-  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
-  if (r.row === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  await darkTokens(p, "Available routes", [{ selector: ".gr-rows > details", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
   await context.close();
 });
 

@@ -13,6 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
 
 const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -125,7 +126,6 @@ const show = async (page, hash) => {
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
 };
 const text = (page) => page.locator("#app").innerText();
-const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 
 const none = await session("No Record", "plan-norecord@example.com");
@@ -363,8 +363,7 @@ await check("V5", "Planning has no horizontal scroll at 375 px", async () => {
   await p.setViewportSize({ width: 375, height: 740 });
   await show(p, `${TODAY}#planning`);
   await waitPlanning(p);
-  const o = await overflow(p);
-  if (o > 0) throw new Error(`overflows by ${o}px`);
+  await noHorizontalScroll(p);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "planning-light.png", fullPage: true });
   await p.setViewportSize({ width: 1280, height: 800 });
@@ -380,12 +379,7 @@ await check("V6", "with a dark system, Planning uses the dark tokens", async () 
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkplanning@example.com")).uid}`).set(real);
   await show(p, `${TODAY}#planning`);
   await waitPlanning(p);
-  const r = await p.evaluate(() => ({
-    bg: getComputedStyle(document.body).backgroundColor,
-    card: getComputedStyle(document.querySelector("#app .week")).backgroundColor,
-  }));
-  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
-  if (r.card === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  await darkTokens(p, "Planning", [{ selector: "#app .week", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "planning-dark.png", fullPage: true });
   await c.close();
@@ -465,8 +459,7 @@ await check("V5", "Program has no horizontal scroll at 375 px", async () => {
   await p.setViewportSize({ width: 375, height: 740 });
   await show(p, "#program");
   await waitProgram(p);
-  const o = await overflow(p);
-  if (o > 0) throw new Error(`overflows by ${o}px`);
+  await noHorizontalScroll(p);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "program-light.png", fullPage: true });
   await p.setViewportSize({ width: 1280, height: 800 });
@@ -482,12 +475,7 @@ await check("V6", "with a dark system, Program uses the dark tokens", async () =
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkprogram@example.com")).uid}`).set(real);
   await show(p, "#program");
   await waitProgram(p);
-  const r = await p.evaluate(() => ({
-    bg: getComputedStyle(document.body).backgroundColor,
-    sbg: getComputedStyle(document.querySelector("#app .scroll")).backgroundColor,
-  }));
-  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
-  if (r.sbg === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  await darkTokens(p, "the page", [{ selector: "#app .scroll", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "program-dark.png", fullPage: true });
   await c.close();
@@ -575,8 +563,7 @@ await check("V5", "Schedule has no horizontal scroll at 375 px", async () => {
   await p.setViewportSize({ width: 375, height: 740 });
   await show(p, "#schedule");
   await waitSchedule(p);
-  const o = await overflow(p);
-  if (o > 0) throw new Error(`overflows by ${o}px`);
+  await noHorizontalScroll(p);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "schedule-light.png", fullPage: true });
   await p.setViewportSize({ width: 1280, height: 800 });
@@ -592,12 +579,7 @@ await check("V6", "with a dark system, Schedule uses the dark tokens", async () 
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkschedule@example.com")).uid}`).set(real);
   await show(p, "#schedule");
   await waitSchedule(p);
-  const r = await p.evaluate(() => ({
-    bg: getComputedStyle(document.body).backgroundColor,
-    sbg: getComputedStyle(document.querySelector("#app .scroll")).backgroundColor,
-  }));
-  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
-  if (r.sbg === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  await darkTokens(p, "the page", [{ selector: "#app .scroll", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "schedule-dark.png", fullPage: true });
   await c.close();
@@ -608,8 +590,7 @@ await check("V5", "Strategy has no horizontal scroll at 375 px", async () => {
   await p.setViewportSize({ width: 375, height: 740 });
   await show(p, "#strategy");
   await waitStrategy(p);
-  const o = await overflow(p);
-  if (o > 0) throw new Error(`overflows by ${o}px`);
+  await noHorizontalScroll(p);
   mkdirSync(SHOTS, { recursive: true });
   await p.screenshot({ path: SHOTS + "strategy-light.png", fullPage: true });
   await p.setViewportSize({ width: 1280, height: 800 });
@@ -625,11 +606,7 @@ await check("V6", "with a dark system, Strategy uses the dark tokens", async () 
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-dark@example.com")).uid}`).set(real);
   await show(p, "#strategy");
   await waitStrategy(p);
-  const r = await p.evaluate(() => ({
-    bg: getComputedStyle(document.body).backgroundColor,
-    fg: getComputedStyle(document.querySelector("#app > div.ex > p")).color,
-  }));
-  if (r.bg !== "rgb(26, 26, 26)" || r.fg !== "rgb(245, 247, 250)") throw new Error(JSON.stringify(r));
+  await darkTokens(p, "Strategy", [{ selector: "#app > div.ex > p", prop: "color", is: "rgb(245, 247, 250)" }]);
   await p.screenshot({ path: SHOTS + "strategy-dark.png", fullPage: true });
   await c.close();
 });

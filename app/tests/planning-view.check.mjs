@@ -9,6 +9,7 @@ import { EXPECTED } from "./fixtures/plan/planning-rows.mjs";
 import { fixtureCatalog, fixturePlan, fixtureTraining } from "./lib/plan-fixture.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 // P1 (architecture.md): the rows are checked on the plan fixture (generic items, fixtures/plan/). The real plan only has to render:
@@ -366,8 +367,7 @@ await check("P38", "the view has no control that changes the plan (fixture and r
 await check("V5", "Planning has no horizontal scroll at 375 px", async () => {
   for (const [planning, data] of [[real.planning], [fx], [realPlan.planning, REAL_DATA]]) {
     const { p, context } = await view(planning, "2026-12-20", {}, data);
-    const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    if (o > 0) throw new Error(`overflows by ${o}px`);
+    await noHorizontalScroll(p, "Planning");
     if (planning === real.planning && SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-light.png"), fullPage: true }); }
     await context.close();
   }
@@ -375,16 +375,12 @@ await check("V5", "Planning has no horizontal scroll at 375 px", async () => {
 
 await check("V6", "with a dark system, Planning uses the dark tokens", async () => {
   const { p, context } = await view(realPlan.planning, "2026-12-20", { colorScheme: "dark" }, REAL_DATA);
-  const r = await p.evaluate(() => ({
-    bg: getComputedStyle(document.body).backgroundColor,
-    card: getComputedStyle(document.querySelector("#app .week")).backgroundColor,
-    scroll: getComputedStyle(document.querySelector("#app .week .scroll")).backgroundColor,
-  }));
-  if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));
-  if (r.card === "rgb(255, 255, 255)" || r.scroll === "rgb(255, 255, 255)") throw new Error(`light surface in dark: ${JSON.stringify(r)}`);
+  await darkTokens(p, "Planning", [
+    { selector: "#app .week", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" },
+    { selector: "#app .week .scroll", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" },
+  ]);
   if (SHOTS) await p.screenshot({ path: join(SHOTS, "planning-dark.png"), fullPage: true });
-  const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (o > 0) throw new Error(`overflows by ${o}px`);
+  await noHorizontalScroll(p, "Planning in dark");
   await context.close();
 });
 

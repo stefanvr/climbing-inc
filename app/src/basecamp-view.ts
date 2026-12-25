@@ -1,5 +1,5 @@
 // The Profile and Setup views (scenarios/basecamp.md, B1-B12). Pure DOM functions: the record comes in as an argument.
-import type { Basecamp } from "./basecamp";
+import { isBaseLocation, newestFirst, type Basecamp } from "./basecamp";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -11,14 +11,6 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ym = (s: string) => ({ y: s.slice(0, 4), m: MONTHS[parseInt(s.slice(5, 7), 10) - 1] });
-
-// Today as YYYY-MM-DD. The check sets the date with ?today=YYYY-MM-DD (the test hook of B2).
-export function today(): string {
-  const t = new URLSearchParams(location.search).get("today");
-  if (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 // B2: whole years on the given date.
 export function age(birth: string, now: string): number {
@@ -43,9 +35,9 @@ function line(label: string, text: string): El {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // B2, B3, B23: the age and the health timeline, newest start first. Each sits in a card.
-export function renderProfile(b: Basecamp, now: string = today()): El[] {
+export function renderProfile(b: Basecamp, now: string): El[] {
   const out: El[] = [el("h2", {}, ["Details"]), el("div", { class: "ex" }, [el("dl", { class: "facts" }, [el("dt", {}, ["Age"]), el("dd", {}, [String(age(b.profile.birth_date, now))])])])];
-  const health = [...(b.profile.health ?? [])].sort((x, y) => (x.start < y.start ? 1 : x.start > y.start ? -1 : 0));
+  const health = newestFirst(b.profile.health);
   if (health.length) {
     out.push(el("h2", {}, ["Health"]));
     out.push(el("div", { class: "ex" }, [el("ol", { class: "timeline" }, health.map((h) => el("li", {}, [
@@ -62,7 +54,7 @@ export function renderProfile(b: Basecamp, now: string = today()): El[] {
 export function renderSetup(b: Basecamp): El[] {
   return [el("h2", {}, ["Locations"]), el("div", { class: "ex" }, [el("ul", { class: "setup" }, b.setup.locations.map((l) => {
     const kids: El[] = [el("b", {}, [l.name])];
-    if (l.id === b.setup.base_location_id) kids.push(el("span", { class: "mark" }, ["Base location"]));
+    if (isBaseLocation(b, l)) kids.push(el("span", { class: "mark" }, ["Base location"]));
     kids.push(line("Activities", l.activities.map(cap).join(", ")));
     if (l.equipment?.length) {
       kids.push(el("p", {}, [el("span", { class: "label" }, ["Equipment:"])]));
