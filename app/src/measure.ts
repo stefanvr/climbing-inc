@@ -223,8 +223,8 @@ export function resultLine(r: MeasureResult, rows: TestRow[], cat: FitnessCatalo
 
 // M26: only an earlier date starts closed; the current date starts open (a later date shows no card, M14).
 export const sectionStartsOpen = (date: string, now: string): boolean => date >= now;
-// M27: the summary of the closed card: each stored result as the history row shows it, then the note. PROVISIONAL: the separator " · " and the label
-// "Note: " are those of the Climbing session summary (S24). A stored measure with nothing to show gives no text.
+// M27: the summary of the closed card: each stored result as the history row shows it, then the note, as the Climbing session
+// summary (S24). A stored measure with nothing to show gives no text.
 export function measureSummary(stored: StoredMeasure | null, rows: TestRow[], cat: FitnessCatalog): string {
   if (!stored) return NO_MEASURE_LOGGED;
   const parts = stored.results.map((r) => resultLine(r, rows, cat));
