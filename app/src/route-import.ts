@@ -109,6 +109,8 @@ export interface Day { source: "8a.nu" | "toplogger"; date: string; rows: Raw[] 
 export const NOT_DAY = "This is not day data of 8a.nu or TopLogger. Copy it again with the bookmarklet."; // PROVISIONAL: the wording
 // A route has no tries: a climb with more than 1 try in the day data refuses the whole file (nothing is saved). PROVISIONAL: the wording
 export const manyTries = (r: Raw) => `${str(r.name) ?? `${typeof r.grade === "string" ? r.grade : "Unknown grade"} (${String(r.source_id)})`} has ${r.tries} tries. Log each go as its own route. Nothing is imported.`;
+// A source_id twice in one file would give two rows one id: the whole file is refused. PROVISIONAL: the wording
+export const duplicateId = (source: Day["source"], id: unknown) => `${source === "8a.nu" ? "Ascent" : "Climb"} ${String(id)} is in the file twice. Nothing is imported.`;
 export const noRoutes = (date: string) => `No routes for ${date}.`;
 const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
 const validDate = (d: unknown): d is string => {
@@ -125,6 +127,12 @@ export function readDay(text: string): { day: Day } | { error: string } {
   const source = v.source, rows = v.rows as unknown[];
   if (!rows.every((r) => validRow(r, source))) return { error: NOT_DAY };
   if (rows.length === 0) return { error: noRoutes(v.date) };
+  const seen = new Set<string>();
+  for (const r of rows as Raw[]) {
+    const id = String(r.source_id);
+    if (seen.has(id)) return { error: duplicateId(source, r.source_id) };
+    seen.add(id);
+  }
   const many = (rows as Raw[]).find((r) => typeof r.tries === "number" && r.tries > 1);
   if (many) return { error: manyTries(many) };
   return { day: { source, date: v.date, rows: rows as Raw[] } };
