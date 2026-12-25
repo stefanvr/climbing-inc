@@ -1,5 +1,5 @@
 // Drives AN33 to AN38 (scenarios/analyse.md): the pure model of Progress (src/progress.ts): the cards in plan order, the current step and
-// the bar, the share of planned items ticked in the last 14 days, the status limits, and the grey card. No browser, no Firebase. The
+// the bar, the share of planned items ticked in the chosen period, the status limits, and the grey card. No browser, no Firebase. The
 // module is bundled with vite. The plan and the Catalog are the generic fixture of tests/lib/progress-fixture.mjs; today is fixed.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,11 +19,13 @@ const out = mkdtempSync(join(tmpdir(), "progress-data-"));
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "p"), emptyOutDir: true, minify: false, lib: { entry: SRC + "progress.ts", formats: ["es"], fileName: "p" } } });
 const P = await import(pathToFileURL(join(out, "p", "p.js")).href);
 
-const cards = (p = plan(), days = {}) => P.progressCards(p, catalog(), days, NOW);
+// The first tests use the window of 14 days, 12 to 25 Dec 2026, as the period: the dates and the last day go to the model.
+const WINDOW = () => P.daysBetween("2026-12-12", NOW);
+const cards = (p = plan(), days = {}) => P.progressCards(p, catalog(), days, WINDOW(), NOW);
 const byQuest = (cs, q) => cs.find((c) => c.quest === q);
 // Every day of the window ticks the items of set-a (key "exercise:set-a:ex-b") from `from` on, `n` of them from the oldest planned day.
 const ladderDays = (dates) => Object.fromEntries(dates.map((d) => [d, day(d, ["exercise:set-a:ex-b"])]));
-const lastDays = (n) => Array.from({ length: n }, (_, i) => P.windowDates(NOW)[13 - i]);
+const lastDays = (n) => Array.from({ length: n }, (_, i) => WINDOW()[13 - i]);
 
 await test("AN33", "one card for each side quest of Program, in the order of Program, also a side quest with a habit and no set", () => {
   eq(cards().map((c) => c.quest), ["Set B", "Set A", "Set H", "Set C", "Set D"], "plan order");
@@ -48,9 +50,10 @@ await test("AN34", "a set with no active exercise shows the set title and fills 
   const h = byQuest(cards(), "Set H");
   eq([h.step, h.steps, h.filled], ["Set H", 1, 1], "habit only");
 });
-await test("AN35", "the window is the last 14 days, today included, oldest first", () => {
-  const w = P.windowDates(NOW);
+await test("AN35", "the dates of a period run from its first to its last day, oldest first, and are empty when the first is after the last", () => {
+  const w = WINDOW();
   eq([w.length, w[0], w[13]], [14, "2026-12-12", "2026-12-25"], "window");
+  eq(P.daysBetween("2026-12-25", "2026-12-24"), [], "empty");
 });
 await test("AN35", "the share counts the planned items of the side quest in the window: set-a plans 14 micro days, set-b 6 micro days plus 14 habit days", () => {
   const cs = cards();
@@ -83,7 +86,7 @@ await test("AN36", "the limits: 100 and 90 good, 89 and 50 fair, 49 and 11 low, 
 });
 await test("AN36", "a card takes the status of its share: 9 of 10 planned is good, 5 of 10 fair, 1 of 9 low, 1 of 10 very low", () => {
   const st = (n, tickedDays) => {
-    const p = plan({ start: P.windowDates(NOW)[14 - n] });
+    const p = plan({ start: WINDOW()[14 - n] });
     return byQuest(cards(p, ladderDays(tickedDays)), "Set A");
   };
   const g = st(10, lastDays(9)), f = st(10, lastDays(5)), l = st(9, lastDays(1)), v = st(10, lastDays(1));
@@ -93,7 +96,7 @@ await test("AN36", "a card takes the status of its share: 9 of 10 planned is goo
   eq([v.percent, v.status], [10, "very low"], "10");
 });
 await test("AN36", "the percent is rounded to a whole number before the limits apply (PROVISIONAL)", () => {
-  const p = plan({ start: P.windowDates(NOW)[14 - 3] });
+  const p = plan({ start: WINDOW()[14 - 3] });
   eq(byQuest(cards(p, ladderDays(lastDays(2))), "Set A").percent, 67, "2 of 3");
 });
 await test("AN37", "a side quest with no planned item in the window has the status no data and no percent", () => {
@@ -103,6 +106,73 @@ await test("AN37", "a side quest with no planned item in the window has the stat
 });
 await test("AN38", "the lines of Progress", () => {
   eq([P.HEADING, P.NO_PLAN, P.READ_FAILED], ["Side quest steps", "No Plan data yet.", "The progress did not load. Try again later."], "lines");
+});
+
+// The periods of Progress (AN44 to AN46): the chips of Stats, with the first planned day in place of the first route. The plan has tests on 1 Oct and 12 Dec 2026.
+const tested = (extra = []) => { const p = plan({ extra }); p.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }]; return p; };
+const ctxOf = (p) => P.progressContext(p, NOW);
+const range = (p, kind, back = 0) => { const r = P.progressPeriod(p, kind, back, NOW); return [r.period.label, r.dates.length, r.dates[0] ?? null, r.dates.at(-1) ?? null, r.end]; };
+const percentA = (p, kind, back, days) => { const r = P.progressPeriod(p, kind, back, NOW); return byQuest(P.progressCards(p, catalog(), days, r.dates, r.end), "Set A"); };
+const tickAll = (dates) => Object.fromEntries(dates.map((d) => [d, day(d, ["exercise:set-a:ex-b"])]));
+await test("AN46", "the first planned day is the date of the first start entry of the activations; a plan without one gives none", () => {
+  eq(P.firstPlannedDay(plan()), "2026-01-01", "first");
+  eq(P.firstPlannedDay(plan({ start: "2025-06-01" })), "2025-06-01", "an earlier start");
+  eq(P.firstPlannedDay({ planning: { activations: [], entries: [] } }), null, "none");
+  eq(P.firstPlannedDay(null), null, "no plan");
+});
+await test("AN44", "the periods run up to today: the current cycle, quarter and year; a later day than today never counts", () => {
+  const p = tested();
+  eq(range(p, "cycle"), ["12 Dec – 25 Dec", 14, "2026-12-12", "2026-12-25", "2026-12-25"], "cycle");
+  eq(range(p, "quarter"), ["Q4 2026", 86, "2026-10-01", "2026-12-25", "2026-12-25"], "quarter ends today, not on 31 Dec");
+  eq(range(p, "year"), ["2026", 359, "2026-01-01", "2026-12-25", "2026-12-25"], "year ends today, not on 31 Dec");
+  eq(range(p, "all"), [null, 359, "2026-01-01", "2026-12-25", "2026-12-25"], "all time from the first planned day");
+});
+await test("AN44", "the share is counted over the chosen period: a cycle of 14 days, a quarter of 86, a year of 359 and All time of 359", () => {
+  const p = tested();
+  const days = tickAll(P.daysBetween("2026-10-01", "2026-12-25").filter((d, i) => i % 2 === 0)); // 43 of the 86 days of the quarter
+  const at = (kind) => { const c = percentA(p, kind, 0, days); return [c.planned, c.ticked, c.percent, c.status]; };
+  eq(at("quarter"), [86, 43, 50, "fair"], "quarter");
+  eq(at("cycle"), [14, 7, 50, "fair"], "cycle: 12 Dec is the 72nd day of the quarter, so 7 of the 14 days are ticked");
+  eq(at("year"), [359, 43, 12, "low"], "year: 43 of 359");
+  eq(at("all"), [359, 43, 12, "low"], "all time");
+});
+await test("AN44", "planned items only: an item that the plan does not plan, or that the climber added, is not counted in a long period either", () => {
+  const p = tested();
+  const days = { "2026-11-10": day("2026-11-10", [], { "added:exercise:set-a:ex-a": { done: true, exercise: "ex-a", values: [], added: 1 } }) };
+  eq(percentA(p, "quarter", 0, days).ticked, 0, "added item");
+});
+await test("AN45", "the step is the one that Planning has active on the last day of the period: an earlier period shows its own step, the current one today's", () => {
+  const p = tested([{ id: "9", date: "2026-11-01", change: "stop", side_quest: "set-a", exercise: "ex-b" }, { id: "10", date: "2026-11-01", change: "start", side_quest: "set-a", exercise: "ex-c" }]);
+  const stepOf = (kind, back) => { const r = P.progressPeriod(p, kind, back, NOW), c = byQuest(P.progressCards(p, catalog(), {}, r.dates, r.end), "Set A"); return [r.period.label, r.end, c.step, c.filled]; };
+  eq(stepOf("cycle", 0), ["12 Dec – 25 Dec", "2026-12-25", "Exercise C", 3], "today");
+  eq(stepOf("cycle", 1), ["1 Oct – 11 Dec", "2026-12-11", "Exercise C", 3], "the cycle before");
+  eq(stepOf("cycle", 2), ["1 Jan – 30 Sep", "2026-09-30", "Exercise B", 2], "an earlier step on the last day of an earlier cycle");
+});
+await test("AN46", "the limits of the steps: next is disabled at the current period; previous is disabled at the first period that holds a planned item", () => {
+  const p = tested();
+  const lim = (kind, back) => { const x = P.progressPeriod(p, kind, back, NOW).period; return [x.hasPrev, x.hasNext]; };
+  eq([lim("cycle", 0), lim("cycle", 1), lim("cycle", 2)], [[true, false], [true, true], [false, true]], "cycle: 12 Dec, 1 Oct, then the first cycle from 1 Jan");
+  eq([lim("quarter", 0), lim("quarter", 3), lim("year", 0)], [[true, false], [false, true], [false, false]], "quarter back to Q1 2026, and the year 2026 is the first");
+  eq(P.progressPeriod(p, "year", 4, NOW).period.label, "2026", "a step past the first period stays on it");
+  eq(P.progressPeriod(p, "quarter", 9, NOW).period.label, "Q1 2026", "a quarter past the first stays on Q1 2026");
+});
+await test("AN46", "a plan with nothing planned gives no dates, and every card is grey with no data", () => {
+  const p = plan(); p.planning.activations = [];
+  const r = P.progressPeriod(p, "cycle", 0, NOW);
+  eq([r.dates.length, r.period.hasPrev], [0, false], "no dates");
+  eq(P.progressCards(p, catalog(), {}, r.dates, r.end).map((c) => c.status), ["no data", "no data", "no data", "no data", "no data"], "grey cards");
+});
+await test("AN46", "a period that holds no planned day shows grey cards: a plan that starts on 20 Dec has no day before it", () => {
+  const p = plan({ start: "2026-12-20" }); p.planning.activations = p.planning.activations.map((a) => ({ ...a, date: "2026-12-20" }));
+  const r = P.progressPeriod(p, "cycle", 0, NOW);
+  eq([r.period.label, r.dates[0], r.dates.length], ["20 Dec – 25 Dec", "2026-12-20", 6], "the cycle starts at the first planned day");
+});
+await test("AN43", "the choice is clamped to the periods that exist: a step back that passes the first period stays on it", () => {
+  const p = tested();
+  eq(P.clampBack("cycle", 7, ctxOf(p)), 2, "cycle");
+  eq(P.clampBack("year", 3, ctxOf(p)), 0, "year");
+  eq(P.clampBack("all", 3, ctxOf(p)), 0, "all");
+  eq(P.clampBack("quarter", 1, ctxOf(p)), 1, "a step that exists stays");
 });
 
 console.log(failed ? `${failed} FAILED` : "all passed");

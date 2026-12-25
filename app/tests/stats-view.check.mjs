@@ -31,7 +31,7 @@ const modelJs = await bundle("stats.ts", "Stats", "sm");
 const browser = await launchOffline(chromium);
 // A page as the app has it. The fake store answers with `routes` (the stored items) at once, unless the check holds the read
 // (`__hold`) or makes it fail (`__fail`). `__reads` counts the reads.
-const view = async ({ routes = items(), plan = null, now = "2026-04-02", width = 375, height = 900, scheme = "light", hold = false, fail = false, failPlan = false } = {}) => {
+const view = async ({ routes = items(), plan = null, now = "2026-04-02", width = 375, height = 900, scheme = "light", hold = false, fail = false, failPlan = false, choice = null } = {}) => {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
   const p = await context.newPage();
   p.errors = [];
@@ -39,7 +39,8 @@ const view = async ({ routes = items(), plan = null, now = "2026-04-02", width =
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   for (const f of [viewJs, modelJs]) await p.addScriptTag({ path: f });
-  await p.evaluate(([rs, h, f, pl, fp, nw]) => {
+  await p.evaluate(([rs, h, f, pl, fp, nw, ch]) => {
+    window.__choice = ch;
     window.__items = rs; window.__reads = 0; window.__planReads = 0; window.__release = null;
     window.__store = { plan: () => {
       window.__planReads++;
@@ -52,12 +53,12 @@ const view = async ({ routes = items(), plan = null, now = "2026-04-02", width =
     } };
     window.__inst = null;
     window.__show = () => {
-      window.__inst = window.StatsView.showStats(window.__inst, { store: window.__store, now: nw });
+      window.__inst = window.StatsView.showStats(window.__inst, { store: window.__store, now: nw, ...(window.__choice ? { choice: window.__choice } : {}) });
       const h1 = Object.assign(document.createElement("h1"), { className: "view-title", textContent: "Stats" });
       document.getElementById("app").replaceChildren(h1, ...window.__inst.kids);
     };
     window.__show();
-  }, [routes, hold, fail, plan, failPlan, now]);
+  }, [routes, hold, fail, plan, failPlan, now, choice]);
   return { p, context };
 };
 const state = (p, s) => p.waitForFunction((x) => document.querySelector("#app .analyse")?.dataset.state === x, s, T);
@@ -251,6 +252,20 @@ await check("AN21", "Stats opens on the Cycle chip with the current cycle: the f
   eq(await bars(p), ["6c lead os 1", "6b lead rp 1", "5c+ top os 1"], "the chart follows the period");
   eq(await p.evaluate(() => [window.__reads, window.__planReads]), [1, 1], "one read of the routes and one of the plan");
   await context.close();
+});
+await check("AN43", "the shared choice: Stats shows the period of the choice object and writes a chip and a step to it; a choice past the first period is clamped", async () => {
+  const { p, context } = await periodPage({ choice: { kind: "quarter", back: 1 } });
+  await state(p, "ready");
+  eq([await pressed(p), await label(p), (await tiles(p))[3][0]], [["Quarter"], "Q3 2026", "2"], "the period of the choice");
+  await arrow(p, "next").click();
+  eq(await p.evaluate(() => window.__choice), { kind: "quarter", back: 0 }, "a step writes the choice");
+  await chip(p, "Year").click();
+  eq(await p.evaluate(() => window.__choice), { kind: "year", back: 0 }, "a chip writes the choice");
+  await context.close();
+  const c = await periodPage({ choice: { kind: "year", back: 9 } });
+  await state(c.p, "ready");
+  eq([await label(c.p), await c.p.evaluate(() => window.__choice)], ["2025", { kind: "year", back: 1 }], "clamped to the first year with a route");
+  await c.context.close();
 });
 await check("AN28", "a chip changes the period: Quarter shows Q4 2026, Year shows 2026, All time has no stepper; the tiles follow", async () => {
   const { p, context } = await periodPage();

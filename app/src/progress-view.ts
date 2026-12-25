@@ -1,9 +1,11 @@
 // Analyse › Progress (scenarios/analyse.md, AN33 to AN38): the heading "Side quest steps" and one card for each side quest of Program.
-// It reads the plan record and the day records of the window once through the store; a render that comes from another read gives the same
+// It reads the plan record once and the day records of the chosen period through the store (the chips and the picker are the shared bar of period-view.ts); a render that comes from another read gives the same
 // nodes back (showProgress). The look is the style guide: health cards (`.hgrid`, `.hcard`, `.hmeter`).
 import type { FitnessCatalog } from "./catalog";
 import type { Plan } from "./plan";
-import { HEADING, NO_PLAN, READ_FAILED, STATUS_CLASS, progressCards, windowDates, type Card, type ProgressStore } from "./progress";
+import { HEADING, NO_PLAN, READ_FAILED, STATUS_CLASS, progressCards, progressContext, progressPeriod, type Card, type ProgressStore } from "./progress";
+import { newChoice, type PeriodChoice } from "./period";
+import { periodBar } from "./period-view";
 import { hasTodayData } from "./today";
 
 type El = HTMLElement;
@@ -15,7 +17,8 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (Node | strin
 }
 
 // `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date.
-export interface ProgressOptions { store: ProgressStore; cat: FitnessCatalog; now: string }
+// `choice` is the period choice that Progress shares with Stats (AN43); without it the view keeps a choice of its own.
+export interface ProgressOptions { store: ProgressStore; cat: FitnessCatalog; now: string; choice?: PeriodChoice }
 export interface ProgressInstance { store: ProgressStore; now: string; kids: El[] }
 export function showProgress(prev: ProgressInstance | null, o: ProgressOptions): ProgressInstance {
   if (prev && prev.store === o.store && prev.now === o.now) return prev;
@@ -35,16 +38,30 @@ function card(c: Card): El {
 export function renderProgress(o: ProgressOptions): El[] {
   const node = el("div", { class: "analyse progress", "data-state": "loading" });
   const paint = (state: string, kids: El[]) => { node.dataset.state = state; node.replaceChildren(...kids); };
-  o.store.plan().then(async (plan) => {
-    if (!hasTodayData(plan as Plan | null)) { paint("empty", [el("p", { class: "empty" }, [NO_PLAN])]); return; }
-    const dates = windowDates(o.now);
-    const stored = await o.store.days(dates);
-    const days = Object.fromEntries(dates.map((d, i) => [d, stored[i]]));
-    const cards = progressCards(plan as Parameters<typeof progressCards>[0], o.cat, days, o.now);
-    paint("ready", [el("h2", {}, [HEADING]), el("div", { class: "hgrid" }, cards.map(card))]);
-  }).catch((e) => {
+  const fail = (e: unknown) => {
     console.error("Reading the plan record or the day records for Progress failed:", e);
     paint("failed", [el("p", { class: "err" }, [READ_FAILED])]);
-  });
+  };
+  o.store.plan().then((plan) => {
+    if (!hasTodayData(plan as Plan | null)) { paint("empty", [el("p", { class: "empty" }, [NO_PLAN])]); return; }
+    const choice = o.choice ?? newChoice();
+    const body = el("div", { class: "period-body" });
+    // A press while a read runs makes the older read give way: only the latest period paints.
+    let seq = 0;
+    async function load(): Promise<void> {
+      const mine = ++seq;
+      const r = progressPeriod(plan, choice.kind, choice.back, o.now);
+      const stored = await o.store.days(r.dates);
+      if (mine !== seq) return;
+      const days = Object.fromEntries(r.dates.map((d, i) => [d, stored[i]]));
+      const cards = progressCards(plan as Parameters<typeof progressCards>[0], o.cat, days, r.dates, r.end);
+      body.replaceChildren(el("h2", {}, [HEADING]), el("div", { class: "hgrid" }, cards.map(card)));
+      if (node.dataset.state !== "ready") paint("ready", [bar.slot, bar.live, body, dock]);
+    }
+    // The dock holds the four period chips only: "Hide repeats" belongs to Stats (AN42).
+    const bar = periodBar({ choice, ctx: progressContext(plan, o.now), onShow: () => { load().catch(fail); } });
+    const dock = el("div", { class: "dock period-dock" }, [el("div", { class: "chips period-row" }, [bar.chips])]);
+    bar.refresh();
+  }, fail);
   return [node];
 }

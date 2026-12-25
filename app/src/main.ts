@@ -26,6 +26,7 @@ import type { StatsStore } from "./stats";
 import { showProgress, type ProgressInstance } from "./progress-view";
 import { progressStore } from "./progress-store";
 import type { ProgressStore } from "./progress";
+import { newChoice, type PeriodChoice } from "./period";
 import { measureStore } from "./measure-store";
 import { measureGate, type MeasureForm, type MeasureStore } from "./measure";
 import { showNotes, type NotesInstance } from "./training-view";
@@ -136,11 +137,13 @@ const state = {
   // Analyse › Progress: the same.
   progress: null as ProgressInstance | null,
   progressStore: null as { uid: string; store: ProgressStore } | null,
+  // The period choice that Stats and Progress share (concept/06-analyse.md, The shared choice). It lives while the route is in the group Analyse.
+  period: null as PeriodChoice | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.progress = null; state.progressStore = null; state.sessionStore = null; state.trackDate = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.progress = null; state.progressStore = null; state.period = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -263,17 +266,19 @@ function measureView(user: User): El[] {
   return state.measure.kids;
 }
 
-// Progress: the plan record and the day records of the last 14 days, which Progress reads itself, and the Catalog.
+const analysePeriod = (): PeriodChoice => (state.period ??= newChoice());
+
+// Progress: the plan record and the day records of the chosen period, which Progress reads itself, and the Catalog.
 function progressView(user: User): El[] {
   if (state.progressStore?.uid !== user.uid) state.progressStore = { uid: user.uid, store: progressStore(db, user.uid) };
-  state.progress = showProgress(state.progress, { store: state.progressStore.store, cat: fitnessCatalog as FitnessCatalog, now: today() });
+  state.progress = showProgress(state.progress, { store: state.progressStore.store, cat: fitnessCatalog as FitnessCatalog, now: today(), choice: analysePeriod() });
   return state.progress.kids;
 }
 
 // Stats: the logged routes of the climber, across all dates, and the test dates of the plan record, which Stats reads itself.
 function statsView(user: User): El[] {
   if (state.statsStore?.uid !== user.uid) state.statsStore = { uid: user.uid, store: statsStore(db, user.uid) };
-  state.stats = showStats(state.stats, { store: state.statsStore.store, now: today() });
+  state.stats = showStats(state.stats, { store: state.statsStore.store, now: today(), choice: analysePeriod() });
   return state.stats.kids;
 }
 
@@ -485,6 +490,7 @@ function renderSignedIn(user: User): void {
   if (route !== "stats") state.stats = null;
   if (route !== "progress") state.progress = null;
   if (groupOf(route).id !== "track") state.trackDate = null;
+  if (groupOf(route).id !== "analyse") state.period = null; // leaving Analyse resets the period choice
   // Available routes keeps its nodes across a render (renderAvailableRoutes): a node that comes back keeps the keyboard focus. Today builds new
   // nodes: the date control with the same data-keep takes the focus.
   replaceKeepingFocus(app, route === "profile" ? viewProfile(user) : viewFor(route, user));

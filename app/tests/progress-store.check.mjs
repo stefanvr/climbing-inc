@@ -41,6 +41,13 @@ await test("AN39", "the store reads the plan record and the day records of the d
   eq(await bob.plan(), null, "bob has no plan record");
   eq(await bob.days(["2026-12-25"]), [day("2026-12-25", ["habit:habit-h"])], "bob reads his own day");
 });
+await test("AN39", "a long period is one range read: a year of dates gives the days that exist, a missing day as null, and a day outside the dates asked stays out", async () => {
+  const s = Store.progressStore(alice, "alice");
+  const dates = []; for (let d = new Date(Date.UTC(2026, 0, 1)); d <= new Date(Date.UTC(2026, 11, 24)); d.setUTCDate(d.getUTCDate() + 1)) dates.push(d.toISOString().slice(0, 10));
+  const got = await s.days(dates);
+  eq([got.length, got.filter((x) => x !== null).length, got.at(-1)], [dates.length, 1, day("2026-12-24", ["habit:habit-b"])], "the year up to 24 Dec: only that day exists, and 25 Dec is outside");
+  eq(await s.days([]), [], "no dates, no read");
+});
 await test("AN39", "the store has no write call, and the reads need no change of the security rules: the owner reads, another user does not", async () => {
   eq(Object.keys(Store.progressStore(alice, "alice")).sort(), ["days", "plan"], "only reads");
   const bob = env.authenticatedContext("bob").firestore();

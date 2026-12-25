@@ -129,9 +129,9 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 
 ## Progress
 
-The scenarios AN33 to AN41 and AN42 to AN47 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, no
-browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40 on a fixture page) and
-`app/tests/stats.check.mjs` (AN41 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
+The scenarios AN33 to AN47 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, AN43 to AN46, no
+browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40, AN42 to AN47 on a fixture page) and
+`app/tests/stats.check.mjs` (AN41 and the shared choice of AN43 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
 
 - **AN33** Given a plan record with several side quests in Program. Then Progress has one card for each side quest, in the order of Program, also a side
   quest that has habits and no set. The heading "Side quest steps" shows above the cards. `locked`

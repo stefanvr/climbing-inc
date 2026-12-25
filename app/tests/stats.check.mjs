@@ -1,4 +1,4 @@
-// Drives AN20, AN29, AN32 and AN41 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
+// Drives AN20, AN29 (with the shared choice of AN43), AN32 and AN41 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
 // emulator (emulators:exec sets the hosts): Analyse › Stats of a signed-in climber reads the logged routes of the Firestore record
 // across all dates and shows the tiles, the chart and the table of the fixture (tests/lib/stats-fixture.mjs), and the button Hide
 // repeats works. The numbers come from the fixture, written out there. The view on a fixture page is in stats-view.check.mjs.
@@ -89,10 +89,12 @@ await check("AN20", "a route that the climber logs later shows when the view ope
   await p.waitForFunction(() => document.querySelector("#stats .stat:nth-child(3) b")?.textContent === "6b", null, T);
   eq((await tiles())[3], ["5", "Ascents logged"], "ascents");
 });
-await check("AN29", "Stats opens on the current cycle of the test entries in the plan record; a chip and the arrows change the period; the choice goes when the climber leaves the view", async () => {
+await check("AN29", "Stats opens on the current cycle of the test entries in the plan record; a chip and the arrows change the period; the choice is shared with Progress and goes when the climber leaves Analyse", async () => {
   for (const d of await adminDb.collection(`climbers/${uid}/routes`).listDocuments()) await d.delete();
   for (const r of PERIOD_ROUTES) await adminDb.doc(`climbers/${uid}/routes/${r.id}`).set(r);
-  await adminDb.doc(`plans/${uid}`).set(PERIOD_PLAN);
+  // The plan record of the Progress fixture with the test entries of PERIOD_PLAN: Stats reads the test dates, Progress reads the whole plan (AN43).
+  const merged = progressPlan(); merged.planning.entries = PERIOD_PLAN.planning.entries;
+  await adminDb.doc(`plans/${uid}`).set(merged);
   await open("#stats", `&today=${PERIOD_NOW}`);
   const pressed = () => p.locator(".chips.period .chip[aria-pressed=true]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
   const label = () => p.locator(".period-nav .datetext").innerText();
@@ -104,12 +106,28 @@ await check("AN29", "Stats opens on the current cycle of the test entries in the
   eq([await pressed(), await label(), (await tiles())[3][0]], [["Quarter"], "Q3 2026", "2"], "Q3 2026");
   await p.getByRole("button", { name: "Next period" }).click();
   eq(await p.getByRole("button", { name: "Next period" }).isDisabled(), true, "next is disabled at the current quarter");
+  // AN43: the choice is shared by the views of Analyse and goes when the climber leaves the group.
+  await p.evaluate(() => { location.hash = "#progress"; });
+  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  await p.locator(".period-nav").waitFor(T);
+  eq([await pressed(), await label()], [["Quarter"], "Q4 2026"], "Progress shows the period of Stats");
+  eq(await p.locator(".dock .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "no Hide repeats on Progress");
+  await p.getByRole("button", { name: "Previous period" }).click();
+  eq(await label(), "Q3 2026", "a step on Progress");
+  await p.evaluate(() => { location.hash = "#stats"; });
+  await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
+  await p.locator(".period-nav").waitFor(T);
+  eq([await pressed(), await label()], [["Quarter"], "Q3 2026"], "Stats shows the period of Progress");
   await p.evaluate(() => { location.hash = "#profile"; });
   await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
   await p.evaluate(() => { location.hash = "#stats"; });
   await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
   await p.locator(".chips.period").waitFor(T);
-  eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "the choice is not kept");
+  eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "leaving Analyse resets the choice");
+  await p.evaluate(() => { location.hash = "#progress"; });
+  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  await p.locator(".period-nav").waitFor(T);
+  eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "Progress opens on the current cycle too");
 });
 await check("AN32", "the period picker stays in view 12 px below the top bar when the page scrolls, on Cycle, Quarter and Year; All time has none", async () => {
   await open("#stats", `&today=${PERIOD_NOW}`);
@@ -143,7 +161,8 @@ await check("AN32", "the period picker stays in view 12 px below the top bar whe
 });
 // The first browser client of a fresh emulator logs one failed connection, which the SDK retries. A serial run met it in an earlier check;
 // a worker of npm test starts a fresh emulator pair, so stats.check.mjs may be that client. Any other console error still fails.
-eq(errors.filter((e) => !/Failed to load resource|Could not reach Cloud Firestore backend\. Connection failed 1 times/.test(e)), [], "console errors");
+// The generic plan of the Progress fixture names items that the real Catalog of the app lacks (P1, P56): Progress logs that for each day it counts.
+eq(errors.filter((e) => !/Failed to load resource|Could not reach Cloud Firestore backend\. Connection failed 1 times|^Today: the Catalog has no /.test(e)), [], "console errors");
 await check("AN41", "Analyse holds Stats and Progress; #progress opens Progress with the cards of the plan record and the day records", async () => {
   await adminDb.doc(`plans/${uid}`).set(progressPlan());
   await adminDb.doc(`climbers/${uid}/days/2026-12-25`).set(progressDay("2026-12-25", ["exercise:set-a:ex-b"]));
