@@ -36,6 +36,11 @@ const browser = await launchOffline(chromium);
 const context = await browser.newContext();
 context.setDefaultTimeout(8000);
 const page = await context.newPage();
+// Training starts with Move on (C40). A check of every skill turns it off first.
+const openAllSkills = async () => {
+  await open("#training");
+  await page.locator("#app .dock button.chip.toggle[aria-pressed=true]").click();
+};
 const open = async (hash) => {
   await page.goto(URL_ + hash);
   await page.reload();
@@ -99,14 +104,14 @@ await check("C1", "Catalog shows Training, Fitness and Location in the second ro
 });
 
 await check("C2", "Training lists one card per skill, sorted by level, data order within a level", async () => {
-  await open("#training");
+  await openAllSkills();
   const ids = await page.locator("article.skill").evaluateAll((a) => a.map((x) => x.id));
   const want = sortedSkills.map((s) => "skill-" + s.id);
   if (JSON.stringify(ids) !== JSON.stringify(want)) throw new Error(`order: ${ids}`);
 });
 
 await check("C3", "a skill card shows title, type, level with band, description, What to look at, Common errors, Sources and drills", async () => {
-  await open("#training");
+  await openAllSkills();
   for (const s of training.skills) {
     const card = page.locator("#skill-" + s.id);
     const text = norm(await card.innerText());
@@ -119,7 +124,7 @@ await check("C3", "a skill card shows title, type, level with band, description,
 });
 
 await check("C4", "a source with a URL is a link to that URL", async () => {
-  await open("#training");
+  await openAllSkills();
   let n = 0;
   for (const s of training.skills) for (const src of s.sources) {
     if (!src.url) continue;
@@ -131,7 +136,7 @@ await check("C4", "a source with a URL is a link to that URL", async () => {
 });
 
 await check("C5", "a drill shows title and short description; opened, it shows the complete description on --holiday and the check on --tint", async () => {
-  await open("#training");
+  await openAllSkills();
   const s = sortedSkills[0];
   const d = drillById[s.drills[0]];
   const dr = page.locator("#skill-" + s.id + " details.dr").first();
@@ -708,18 +713,16 @@ await check("C20", "a gym without disciplines does not show while a filter is on
   if (await page.locator("table.gyms tbody tr").count() !== gyms.length) throw new Error("not every gym shows again");
 });
 
-await check("C40", "Training has a dock with the toggle chips Move, Body and Feet: none on at the start, several may be on, a press filters, keeps the level sort and jumps to the top of the skill list", async () => {
+await check("C40", "Training has a dock with the toggle chips Move, Body and Feet: Move on at the start, several may be on, a press filters, keeps the level sort and jumps to the top of the skill list", async () => {
   await page.setViewportSize({ width: 390, height: 700 });
   await open("#training");
   const chips = () => page.locator("#app > .dock .chips.toggles button.chip.toggle").evaluateAll((bs) => bs.map((b) => [b.textContent.trim(), b.getAttribute("aria-pressed")]));
-  if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "false"], ["Body", "false"], ["Feet", "false"]])) throw new Error(`chips: ${JSON.stringify(await chips())}`);
+  if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "true"], ["Body", "false"], ["Feet", "false"]])) throw new Error(`chips: ${JSON.stringify(await chips())}`);
   const shown = () => page.locator("#app article.skill:visible").evaluateAll((as) => as.map((a) => a.id.replace("skill-", "")));
   const want = (types) => sortedSkills.filter((s) => !types.length || types.includes(s.type)).map((s) => s.id);
-  if (JSON.stringify(await shown()) !== JSON.stringify(want([]))) throw new Error("not every skill shows at the start");
+  if (JSON.stringify(await shown()) !== JSON.stringify(want(["move"]))) throw new Error("only the Move skills show at the start");
   const press = async (label) => { await page.locator("#app .dock button.chip.toggle", { hasText: new RegExp("^" + label + "$") }).click(); await page.evaluate(() => new Promise((res) => { let last = -1, since = performance.now(); const tick = () => { if (scrollY !== last) { last = scrollY; since = performance.now(); } if (performance.now() - since > 300) res(); else requestAnimationFrame(tick); }; tick(); })); };
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-  await press("Move");
-  if (JSON.stringify(await shown()) !== JSON.stringify(want(["move"]))) throw new Error(`Move: ${await shown()}`);
   await press("Feet");
   if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "true"], ["Body", "false"], ["Feet", "true"]])) throw new Error(`two on: ${JSON.stringify(await chips())}`);
   if (JSON.stringify(await shown()) !== JSON.stringify(want(["move", "feet"]))) throw new Error(`Move and Feet: ${await shown()}`);
@@ -732,7 +735,7 @@ await check("C40", "Training has a dock with the toggle chips Move, Body and Fee
   if (await page.locator("#app .dock").count() !== 1) throw new Error("no dock");
   await page.reload();
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
-  if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "false"], ["Body", "false"], ["Feet", "false"]])) throw new Error("the choice was kept");
+  if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "true"], ["Body", "false"], ["Feet", "false"]])) throw new Error("the start state is not Move on, others off");
 });
 
 await check("C41", "the dock of Location and of Training sits at the bottom at 320, 375 and 1280 px, with 44 px chips, no sideways scroll and room under the end of the page", async () => {

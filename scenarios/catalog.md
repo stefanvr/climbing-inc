@@ -22,14 +22,14 @@ structure rules only.
   sorted by level: beginner, intermediate, advanced. Skills of one level keep
   the data order. The skill filter (C40) can hide skills.
 - **C40** Given Training. When it shows, then a bottom dock (C37) holds the
-  toggle chips Move, Body and Feet, in this order, none on, and every skill
-  shows. When the climber presses a chip, then it is on (`aria-pressed`, the
+  toggle chips Move, Body and Feet, in this order. Move is on and the others
+  are off, so only the Move skills show. When the climber presses a chip, then it is on (`aria-pressed`, the
   toggle look of `style.md`, L21) and only the skills of the types that are on
   show, sorted as in C2. Several chips may be on. When the climber presses an
   on chip, then it is off; with none on, every skill shows. A press jumps to the
   top of the skill list: the first shown card sits just under the top bar, and
-  the focus stays on the chip. The choice is not saved. `locked`
-  `PROVISIONAL: at the start no chip is on; the choice is not saved.`
+  the focus stays on the chip. The choice is not saved: a new visit starts with Move on. `locked`
+  `PROVISIONAL: the choice is not saved.`
 - **C3** Given a skill. When Training shows, then its card shows the title,
   the type, the level with its grade band, the description, What to look at,
   Common errors, Sources and its drills.
