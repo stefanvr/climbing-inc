@@ -132,7 +132,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   a kind, rope or result out of its list, a null kind, a boulder with a rope, a grade
   out of the pattern, a repeat that is no boolean, a
   name or wall of 201 characters, a comment of 1001 characters, an empty gym slug and
-  a gym slug of 101 characters. They pass the limits (200, 200, 1000, a null rope for a boulder). A tries value of 0, 1000, 2.5 or a text is refused when the key is present. An update that changes the date or the source is
+  a gym slug of 101 characters. They pass the limits (200, 200, 1000, a null rope for a boulder). A record with `tries` is refused (R32). An update that changes the date or the source is
   refused.
 - **R21** Given sessions and routes stored for the climber. Then the group "Visited
   gyms" of the select "Other gym" lists the gyms of both. The session form shows at
@@ -172,8 +172,7 @@ location "Location A" of the Basecamp fixture. The real data passes the structur
   the reader treats it as an invalid result (the result is empty and the console names the key).
 - **R31** Given a stored route that holds a `tries` value. Then the date shows it with no bad key and no console error, the form has no field for
   tries, and a change of the route writes the record without `tries`. A new route is stored without `tries` (22 keys, R6).
-- **R32** Given a route record without `tries`. Then the rules accept it. Until `migrate-tries.mjs` ran on live (I79), they also accept a record with
-  `tries` from 1 to 999 and refuse a `tries` that is 0, 1000, 2.5, a text or null. `PROVISIONAL: the optional key leaves the rules in a later item, after the migration ran.`
+- **R32** Given a route record with the key `tries`, with any value. Then the rules refuse it, on create, replace and update. The record has exactly the 22 keys (R6).
 
 ## Layout
 
