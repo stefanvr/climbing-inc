@@ -429,6 +429,9 @@ test("P26", "dayList: a run of 3 or more consecutive days is a range, other days
   const f = fn("dayList");
   eq([f(["monday", "tuesday", "wednesday", "friday"]), f(["friday", "thursday", "wednesday", "tuesday"]), f(["wednesday", "friday", "sunday"]), f(["monday", "tuesday"]), f(["saturday", "sunday", "monday"]), f([])],
     ["Mon–Wed, Fri", "Tue–Fri", "Wed, Fri, Sun", "Mon, Tue", "Mon, Sat, Sun", ""], "day lists");
+  // The threshold: exactly 3 days make a range, 2 days do not, wherever they sit in the list. The example days of the scenario.
+  eq([f(["wednesday", "thursday", "friday"]), f(["monday", "tuesday", "thursday", "friday"]), f(["tuesday", "wednesday", "friday", "saturday", "sunday"]), f(["wednesday", "sunday"]), f(["friday"])],
+    ["Wed–Fri", "Mon, Tue, Thu, Fri", "Tue, Wed, Fri–Sun", "Wed, Sun", "Fri"], "the 3-day threshold");
 });
 
 test("P35", "planningRows: the lines for a start, a dose change, a stop, a note, a test with no text and a skip, with the doses (P36)", () => {
