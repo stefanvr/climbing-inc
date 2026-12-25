@@ -27,9 +27,8 @@ the first slice. The stopwatch sits in the dock (`index.md`, Stopwatch). The cur
 - On the current date the card starts open. Only an earlier date starts closed (a later date shows no card).
   The state of a date stays while the view lives. `locked`
 - A closed card shows after the title the stored results, each as a history row shows it, then "Note: <text>",
-  separated by " · ". A date without a stored measure shows "(no measure logged)". An open card shows no summary. The domain
-  module decides the text; the view shows it.
-  `PROVISIONAL: the separator " · " and the label "Note: " are those of the Climbing session summary.` `locked`
+  separated by " · ". A date without a stored measure shows "(no measure logged)". A stored measure with no results and no
+  note shows no summary text. An open card shows no summary. The domain module decides the text; the view shows it. `locked`
 - Input that the climber has not saved stays in a closed card, and the form says "Not saved yet." when it opens.
 - The form shows one row for each test value of Program, in the order of the plan data
   (`data/maintained/plan.json` › `program.test_values`; `concept/03-plan.md`, Program). `locked`
