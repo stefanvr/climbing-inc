@@ -38,6 +38,11 @@ const gymOut = mkdtempSync(join(tmpdir(), "gym-data-"));
 await build({ configFile: false, logLevel: "silent", build: { outDir: gymOut, emptyOutDir: true, minify: false, lib: { entry: new URL("../src/gym.ts", import.meta.url).pathname, formats: ["es"], fileName: "g" } } });
 const G = await import(pathToFileURL(join(gymOut, "g.js")).href);
 
+// The level sort of Training (C2) lives in src/catalog.ts: bundled with Vite and called here, without a browser.
+const catOut = mkdtempSync(join(tmpdir(), "catalog-data-"));
+await build({ configFile: false, logLevel: "silent", build: { outDir: catOut, emptyOutDir: true, minify: false, lib: { entry: new URL("../src/catalog.ts", import.meta.url).pathname, formats: ["es"], fileName: "c" } } });
+const C = await import(pathToFileURL(join(catOut, "c.js")).href);
+
 let failed = 0;
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const test = (id, msg, fn) => {
@@ -289,6 +294,13 @@ test("C38", "with a list of visited slugs only those gyms show, together with th
   eq(names(G.visibleGyms(GL, "country", ["rope"], ["beta", "charlie", "alpha"])), ["beta", "charlie"], "visited and discipline");
   eq(names(G.visibleGyms(GL, "name", [], [])), [], "an empty list shows none");
   eq(names(G.visibleGyms(GL, "name", [], null)).length, 5, "null shows all");
+});
+
+test("C2", "skillsByLevel: beginner, intermediate, advanced; data order within a level; the input stays", () => {
+  const mk = (id, level) => ({ id, level });
+  const skills = [mk("a", "advanced"), mk("b1", "beginner"), mk("i1", "intermediate"), mk("b2", "beginner"), mk("a2", "advanced"), mk("i2", "intermediate")];
+  eq(C.skillsByLevel(skills).map((s) => s.id), ["b1", "b2", "i1", "i2", "a", "a2"], "order");
+  eq(skills.map((s) => s.id), ["a", "b1", "i1", "b2", "a2", "i2"], "input unchanged");
 });
 
 // C36 (P1): the catalog specs and scenarios name no item of the real content data. The names are read from the data.

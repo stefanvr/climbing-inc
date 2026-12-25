@@ -1,5 +1,5 @@
 // The Catalog views (scenarios/catalog.md). Pure DOM functions: the data comes in as arguments.
-import { EXERCISE_TYPE_ORDER, SKILL_TYPE_ORDER, exercisesOfType, skillsOfTypes } from "./catalog";
+import { EXERCISE_TYPE_ORDER, SKILL_TYPE_ORDER, exercisesOfType, skillsByLevel, skillsOfTypes } from "./catalog";
 import { toggleChip } from "./toggle-chip";
 import type { Drill, Exercise, FitnessCatalog, SideQuestSet, Skill, TrainingCatalog } from "./catalog";
 
@@ -17,7 +17,6 @@ const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.
 // Display labels of the concept (concept/01-catalog.md); the data holds lowercase ids.
 const SKILL_TYPE: Record<string, string> = { feet: "FEET", body: "BODY", move: "MOVE" };
 const LEVEL: Record<string, string> = { beginner: "Beginner · up to 5b", intermediate: "Intermediate · 5c–6b", advanced: "Advanced · 6b+" };
-const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];
 const EXERCISE_TYPE: Record<string, string> = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
 const UNIT_CARD: Record<string, string> = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
 const SIDE_CARD: Record<string, string> = { leg: "per leg", hand: "per hand" };
@@ -56,10 +55,7 @@ function jumpTo(target: El): void {
 // The dock holds the toggle chips Move, Body and Feet (C40): none on shows every skill; a press jumps to the top of the list.
 export function renderTraining(catalog: TrainingCatalog): El[] {
   const drills = byId(catalog.drills);
-  const sorted = catalog.skills
-    .map((s, i) => ({ s, i }))
-    .sort((a, b) => (LEVEL_ORDER.indexOf(a.s.level) - LEVEL_ORDER.indexOf(b.s.level)) || (a.i - b.i))
-    .map((x) => x.s);
+  const sorted = skillsByLevel(catalog.skills);
   const cards = sorted.map((s) => skillCard(s, drills));
   const on: string[] = [];
   const chips = el("div", { class: "chips toggles", role: "group", "aria-label": "Skill type" });

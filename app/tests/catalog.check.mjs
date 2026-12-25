@@ -104,15 +104,6 @@ await check("C2", "Training lists one card per skill, sorted by level, data orde
   if (JSON.stringify(ids) !== JSON.stringify(want)) throw new Error(`order: ${ids}`);
 });
 
-await check("C2", "the level sort holds for mixed levels (fixture): beginner, intermediate, advanced, data order within a level", async () => {
-  const p = await bundlePage();
-  const mk = (id, level) => ({ id, title: id, type: "feet", level, description: "d", look_at: [], common_errors: [], sources: [], drills: [] });
-  const ids = await p.evaluate((skills) => window.CatalogView.renderTraining({ skills, drills: [] }).map((a) => a.id).filter((id) => id), [mk("a", "advanced"), mk("b1", "beginner"), mk("i1", "intermediate"), mk("b2", "beginner"), mk("a2", "advanced"), mk("i2", "intermediate")]);
-  const want = ["skill-b1", "skill-b2", "skill-i1", "skill-i2", "skill-a", "skill-a2"];
-  if (JSON.stringify(ids) !== JSON.stringify(want)) throw new Error(JSON.stringify(ids));
-  await p.close();
-});
-
 await check("C3", "a skill card shows title, type, level with band, description, What to look at, Common errors, Sources and drills", async () => {
   await open("#training");
   for (const s of training.skills) {
