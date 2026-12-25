@@ -116,7 +116,7 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 
 ## The dock and the picker
 
-- **AN31** Given Stats with routes, at 320, 375 and 1280 px. Then the four period chips are the content of the bottom dock: the dock is fixed at the
+- **AN31** Given Stats with routes, at 320, 360, 375 and 1280 px. Then the four period chips are the content of the bottom dock: the dock is fixed at the
   bottom of the screen, the chips are at least 44 px high, stay inside the dock and show their full text with no sideways scroll, and no chip
   sticks under the top bar. The dock stays at the bottom while the page scrolls, and the end of the view stays clear of the dock. A press on a
   chip changes the period and does not scroll the page. The dock has the markup and the classes of the dock of Fitness (C37): a div with the class dock holding one chips group. Given a view with

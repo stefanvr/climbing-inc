@@ -324,14 +324,14 @@ await check("AN27", "a plan record that cannot be read gives the failed line and
   await context.close();
 });
 // AN31: the period chips stand in the bottom dock, as the exercise filter of Fitness (C37).
-for (const width of [320, 375, 1280]) {
+for (const width of [320, 360, 375, 1280]) {
   await check("AN31", `at ${width} px the four period chips are the content of the bottom dock: fixed at the bottom, at least 44 px high, inside the dock, the end of the view clear of the dock, a press changes the period and does not scroll the page`, async () => {
     const { p, context } = await periodPage({ width, height: 700 });
     await state(p, "ready");
-    await p.evaluate(() => { const b = document.querySelector(".period-body"); for (let i = 0; i < 3; i++) { const d = document.createElement("div"); d.style.height = "600px"; b.append(d); } });
+    await p.evaluate(() => { const d = document.createElement("div"); d.id = "filler"; d.style.height = "1800px"; document.querySelector(".period-body").after(d); }); // a long page: the filler stays in the view when the period changes
     const geo = () => p.evaluate(() => {
       const dock = document.querySelector(".dock"), chips = document.querySelector(".chips.period"), d = dock?.getBoundingClientRect();
-      const last = document.querySelector(".period-body").lastElementChild.getBoundingClientRect();
+      const last = document.querySelector("#filler").getBoundingClientRect();
       return { n: document.querySelectorAll(".dock").length, inDock: !!dock?.contains(chips), pos: dock && getComputedStyle(dock).position, kids: dock?.children.length, chipsPos: getComputedStyle(chips).position,
         dockTop: d?.top, dockBottom: d?.bottom, h: innerHeight, endBottom: last.bottom, sw: document.documentElement.scrollWidth - innerWidth, y: scrollY,
         cb: [...chips.children].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, h: r.height, over: b.scrollWidth > b.clientWidth + 1 }; }) };

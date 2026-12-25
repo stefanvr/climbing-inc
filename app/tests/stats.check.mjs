@@ -112,7 +112,7 @@ await check("AN29", "Stats opens on the current cycle of the test entries in the
 });
 await check("AN32", "the period picker stays in view 12 px below the top bar when the page scrolls, on Cycle, Quarter and Year; All time has none", async () => {
   await open("#stats", `&today=${PERIOD_NOW}`);
-  await p.evaluate(() => { const b = document.querySelector(".period-body"); for (let i = 0; i < 4; i++) { const d = document.createElement("div"); d.style.height = "600px"; b.append(d); } });
+  await p.evaluate(() => { const d = document.createElement("div"); d.style.height = "2400px"; document.querySelector(".period-body").after(d); }); // a long page: the filler stays in the view when the period changes
   const gap = () => p.evaluate(() => {
     const nav = document.querySelector(".period-nav"), bar = document.querySelector("nav.top, header.top");
     return nav ? { pos: getComputedStyle(nav).position, gap: Math.round(nav.getBoundingClientRect().top - bar.getBoundingClientRect().bottom), y: scrollY } : null;
@@ -127,6 +127,15 @@ await check("AN32", "the period picker stays in view 12 px below the top bar whe
       // At the top of the page the picker stands in the flow, below the heading; once the page scrolls past it, it holds 12 px below the bar.
       if (y > 0) eq([g.y > 0, g.gap], [true, 12], `${name} at scroll ${y}`);
     }
+  }
+  // Set STATS_SHOTS to a folder: screenshots of the scrolled view with the dock and the sticky picker.
+  if (process.env.STATS_SHOTS) {
+    await p.getByRole("button", { name: "Quarter", exact: true }).click();
+    for (const [w, h] of [[390, 844], [1280, 800]]) {
+      await p.setViewportSize({ width: w, height: h });
+      for (const y of [0, 600]) { await p.evaluate((t) => window.scrollTo({ top: t, behavior: "instant" }), y); await p.waitForTimeout(250); await p.screenshot({ path: `${process.env.STATS_SHOTS}/stats-${w}-y${y}.png` }); }
+    }
+    await p.setViewportSize({ width: 375, height: 900 });
   }
   await p.getByRole("button", { name: "All time", exact: true }).click();
   eq(await gap(), null, "All time has no picker");

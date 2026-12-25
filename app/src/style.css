@@ -130,7 +130,8 @@ header.intro ul.howto { margin: 0; padding-left: 22px; }
 header.intro ul.howto li { margin: 0 0 4px; }
 /* Fitness filter, cards, notes, gaps, pictures (C29-C32). */
 /* C30, C37: the exercise filter sits in the bottom dock of Fitness. The chips wrap in two rows on a narrow screen and fill one row from 600px; the page keeps room under its last element for the dock. */
-.dock .chips.types { margin: 0; justify-content: center; gap: 8px; }
+.dock :is(.chips.types, .chips.period) { margin: 0; justify-content: center; gap: 8px; }
+.dock .chips.period .chip { flex: 1 1 auto; min-width: 0; }
 .dock .chips.types .chip { flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 8px 14px; font-size: 15px; }
 /* Mobile: the Warm-up chip is the biggest; it fills the first row, the other four share the rows below it. */
 @media (max-width: 599px) { .dock .chips.types .chip { padding-inline: 6px; } .dock .chips.types .chip[data-type="warmup"] { flex-basis: 100%; } }
@@ -395,7 +396,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .chips.results .chip { font-family: var(--body); font-weight: 700; }
 .gradeval { margin: 8px 0 0; font: 600 20px var(--mono); }
 .chips + .chips { margin-top: 8px; }
-.chips.period { margin: 0 0 12px; } /* Stats: the same 12px below as the date bar */
+/* Stats (AN31): the period chips stand in the bottom dock, as the filter of Fitness; the page keeps room under its last element for the dock. */
+.wrap:has(.period-dock) { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+/* At 320 px the four chips take two rows of two, and the dock is 113px high. */
+@media (max-width: 359px) { .dock .chips.period .chip { flex-basis: calc(50% - 4px); padding-inline: 6px; } .wrap:has(.period-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); } }
 /* Stats: the period chips have the size of the arrow buttons; the period picker stays in view below the top bar, as the date bar does. */
 .chips.period .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
 .period-slot { display: contents; }

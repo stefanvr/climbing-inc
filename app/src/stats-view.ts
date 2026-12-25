@@ -78,6 +78,7 @@ export function renderStats(o: StatsOptions): El[] {
     let observer: ResizeObserver | null = null;
     const body = el("div", { class: "period-body" });
     const chips = el("div", { class: "chips period", role: "group", "aria-label": "Period" });
+    const dock = el("div", { class: "dock period-dock" }, [chips]); // the chips stand in the bottom dock, as the filter of Fitness (AN31)
     const slot = el("div", { class: "period-slot" });
     const live = el("p", { class: "sr-only", role: "status" });
     const chipOf = new Map<PeriodKind, El>();
@@ -156,7 +157,7 @@ export function renderStats(o: StatsOptions): El[] {
     }
     prev.addEventListener("click", () => { back++; show(true, prev); });
     next.addEventListener("click", () => { back--; show(true, next); });
-    paint("ready", [chips, slot, live, body]);
+    paint("ready", [slot, live, body, dock]);
     show(false);
   }
 
