@@ -1,4 +1,4 @@
-// The measure of one date (scenarios/track/measure.md, M1 to M14, M18): the rows of the form from Program and the Catalog, the form,
+// The measure of one date (scenarios/track/measure.md, M1 to M14, M18, M26, M27): the rows of the form from Program and the Catalog, the form,
 // the refusals, the merge into the measure of the date, the stored shape (concept/04-track/measure.md, Measure record), the order of
 // the history, the reading of a stored record that may be malformed, and the order of saves and reads. Pure functions, no DOM and no
 // Firebase: the view (measure-view.ts) and the store (measure-store.ts) use them.
@@ -11,6 +11,7 @@ import { orderedRuns } from "./ordered-store";
 export const LATER = "A measure can be logged on its date or later.";
 export const READ_FAILED = "The measures did not load. Try again later.";
 export const NO_MEASURES = "No measures yet.";
+export const NO_MEASURE_LOGGED = "(no measure logged)"; // the summary of a closed card on a date without a stored measure
 export const SAVED = "Saved.";
 export const NOTHING_TO_SAVE = "Nothing to save."; // a save with every field empty and no note
 export const UNSAVED = "Not saved yet."; // as in Session: the form holds input that differs from the stored measure
@@ -218,4 +219,15 @@ export function resultLine(r: MeasureResult, rows: TestRow[], cat: FitnessCatalo
   const row = rows.find((x) => x.id === r.id);
   const title = r.step === null ? null : cat.exercises.find((e) => e.id === r.step)?.title ?? r.step;
   return `${row?.label ?? r.id}${r.side ? `, ${r.side}` : ""}: ${r.value} ${r.unit}${title ? ` (${title})` : ""}`;
+}
+
+// M26: only an earlier date starts closed; the current date starts open (a later date shows no card, M14).
+export const sectionStartsOpen = (date: string, now: string): boolean => date >= now;
+// M27: the summary of the closed card: each stored result as the history row shows it, then the note. PROVISIONAL: the separator " · " and the label
+// "Note: " are those of the Climbing session summary (S24). A stored measure with nothing to show gives no text.
+export function measureSummary(stored: StoredMeasure | null, rows: TestRow[], cat: FitnessCatalog): string {
+  if (!stored) return NO_MEASURE_LOGGED;
+  const parts = stored.results.map((r) => resultLine(r, rows, cat));
+  if (stored.note.trim()) parts.push(`Note: ${stored.note.trim()}`);
+  return parts.join(" \u00b7 ");
 }

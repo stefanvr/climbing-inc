@@ -429,6 +429,9 @@ test("P26", "dayList: a run of 3 or more consecutive days is a range, other days
   const f = fn("dayList");
   eq([f(["monday", "tuesday", "wednesday", "friday"]), f(["friday", "thursday", "wednesday", "tuesday"]), f(["wednesday", "friday", "sunday"]), f(["monday", "tuesday"]), f(["saturday", "sunday", "monday"]), f([])],
     ["Mon–Wed, Fri", "Tue–Fri", "Wed, Fri, Sun", "Mon, Tue", "Mon, Sat, Sun", ""], "day lists");
+  // The threshold: exactly 3 days make a range, 2 days do not, wherever they sit in the list. The example days of the scenario.
+  eq([f(["wednesday", "thursday", "friday"]), f(["monday", "tuesday", "thursday", "friday"]), f(["tuesday", "wednesday", "friday", "saturday", "sunday"]), f(["wednesday", "sunday"]), f(["friday"])],
+    ["Wed–Fri", "Mon, Tue, Thu, Fri", "Tue, Wed, Fri–Sun", "Wed, Sun", "Fri"], "the 3-day threshold");
 });
 
 test("P35", "planningRows: the lines for a start, a dose change, a stop, a note, a test with no text and a skip, with the doses (P36)", () => {
@@ -487,6 +490,19 @@ test("P34", "isThisWeek: true for the Monday of the week of the date only", () =
   const on = (now) => ["2027-03-01", "2027-03-08", "2027-03-15"].map((m) => f(m, now));
   eq([on("2027-03-03"), on("2027-03-07"), on("2027-03-08"), on("2027-03-10"), on("2027-03-15"), on("2027-04-05")],
     [[true, false, false], [true, false, false], [false, true, false], [false, true, false], [false, false, true], [false, false, false]], "this week");
+});
+
+test("P51", "splitWeeks: Current holds the weeks from the Monday of the previous week on, oldest first; History holds the older weeks, newest first", () => {
+  const f = fn("splitWeeks");
+  const weeks = ["2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04", "2027-01-25"];
+  eq(f(weeks, "2027-01-04"), { current: ["2026-12-28", "2027-01-04", "2027-01-25"], history: ["2026-12-21", "2026-12-14", "2026-12-07"] }, "2027-01-04");
+  eq(f(weeks, "2027-01-10"), { current: ["2026-12-28", "2027-01-04", "2027-01-25"], history: ["2026-12-21", "2026-12-14", "2026-12-07"] }, "Sunday of the same week");
+  eq(f(weeks, "2027-01-11"), { current: ["2027-01-04", "2027-01-25"], history: ["2026-12-28", "2026-12-21", "2026-12-14", "2026-12-07"] }, "Monday of the next week");
+  eq(f(weeks, "2026-12-20"), { current: weeks, history: [] }, "all current");
+  eq(f(weeks, "2026-03-01"), { current: weeks, history: [] }, "a date before every week");
+  eq(f(weeks, "2028-01-01"), { current: [], history: [...weeks].reverse() }, "a date after every week");
+  eq(f(["2026-12-14", "2026-12-28"], "2027-01-04"), { current: ["2026-12-28"], history: ["2026-12-14"] }, "a previous week without a card");
+  eq(f([], "2027-01-04"), { current: [], history: [] }, "no week");
 });
 
 test("P48", "drillGroup: the items of the drill entries of a week in data order with their ids, then the texts with a capital and a period; null without an entry", () => {

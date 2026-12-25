@@ -39,7 +39,8 @@ export function findDay(T, plan, cat, today) {
     const multi = w.micro.find((m) => { const u = units(m.exercise); return u[0] === "seconds" && u.includes("kg") && exercise(m.exercise).per_side && (m.doseRaw?.reps ?? 1) >= 2; });
     if (w.activity.label === "No activity" && none && one && multi && [none, one].every((h) => p.habits.some((x) => x.key === h.key))) return { work, exercise, units, day: d, prev: addDays(d, -1), none, one, multi };
   }
-  throw new Error(`no day of the plan has no activity, a habit without a unit, a habit with one unit, a micro exercise with several units (seconds first, kg, a side, two reps or more) and both habits on the day before; searched ${first} to ${last}`);
+  const window = last < first ? `none: the plan starts ${first}, later than tomorrow ${last}` : `${first} to ${last}`;
+  throw new Error(`no day of the plan has no activity, a habit without a unit, a habit with one unit, a micro exercise with several units (seconds first, kg, a side, two reps or more) and both habits on the day before; searched ${window}`);
 }
 
 export async function realToday() {

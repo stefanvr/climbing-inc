@@ -190,6 +190,10 @@ await check("C7", "an exercise card shows title, type, How, Look at, Common erro
     else { none++; if (text.includes("Log unit")) throw new Error(`${e.id}: unit line without a unit`); }
     if (e.suggested_dose) { doses++; if (!text.includes("Suggested dose: " + e.suggested_dose)) throw new Error(`${e.id}: dose`); }
     else if (text.includes("Suggested dose")) throw new Error(`${e.id}: dose line without a dose`);
+    // Order: type, Suggested dose, Log unit, then How (C7).
+    const at = (s) => text.indexOf(s);
+    const order = [at(TYPE_LABEL[e.type]), e.suggested_dose ? at("Suggested dose:") : null, unitLine ? at("Log unit:") : null, e.how ? at("How:") : null].filter((v) => v !== null);
+    if (order.some((v, i) => i && v <= order[i - 1])) throw new Error(`${e.id}: line order (type, dose, Log unit, How): ${order}`);
   }
   if (!units || !none || !sides || !doses || !several) throw new Error(`data does not cover every case: ${units} ${none} ${sides} ${doses}`);
 });
@@ -289,12 +293,13 @@ await check("C24", "each exercise with the property draft shows the muted tag Dr
   for (const e of fitness.exercises) if (e.how?.startsWith("Draft")) throw new Error(`${e.id}: How starts with Draft`);
   await open("#fitness");
   const tagged = [];
+  const mutedTag = await page.evaluate(() => { const p = document.createElement("div"); p.style.color = "var(--muted)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
   for (const t of TYPE_ORDER) {
     await pressChip(TYPE_LABEL[t]);
-    const cards = await page.locator("article.ex").evaluateAll((as) => as.map((a) => ({ id: a.id, meta: a.querySelector(".meta").textContent, tag: [...a.querySelectorAll(".meta .draft")].map((x) => x.textContent) })));
+    const cards = await page.locator("article.ex").evaluateAll((as) => as.map((a) => ({ id: a.id, meta: a.querySelector(".meta").textContent, tag: [...a.querySelectorAll(".meta .draft")].map((x) => x.textContent), tagColor: [...a.querySelectorAll(".meta .draft")].map((x) => getComputedStyle(x).color) })));
     for (const c of cards) {
       const e = exById[c.id.replace("ex-", "")];
-      if (e.draft) { tagged.push(e.id); if (c.meta !== TYPE_LABEL[e.type] + " · Draft" || c.tag[0] !== "Draft") throw new Error(`${c.id}: meta "${c.meta}"`); }
+      if (e.draft) { tagged.push(e.id); if (c.meta !== TYPE_LABEL[e.type] + " · Draft" || c.tag[0] !== "Draft") throw new Error(`${c.id}: meta "${c.meta}"`); if (c.tagColor[0] !== mutedTag) throw new Error(`${c.id}: the Draft tag is ${c.tagColor[0]}, not the muted colour ${mutedTag}`); }
       else if (c.meta !== TYPE_LABEL[e.type] || c.tag.length) throw new Error(`${c.id}: meta "${c.meta}"`);
     }
   }

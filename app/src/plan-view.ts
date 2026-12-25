@@ -1,7 +1,7 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
 import type { Plan, Planning, Program, Schedule } from "./plan";
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import { activeMicroExercises, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, planningRows, rowsOfWeek, routineRows, sideQuestsInUse, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
+import { activeMicroExercises, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, planningRows, rowsOfWeek, routineRows, sideQuestsInUse, splitWeeks, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -132,7 +132,8 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
   ];
 }
 
-// P33 to P36, P48: the timeline of Planning. One card per week that has an item: a table of Day and Change in date order.
+// P33 to P36, P48, P51 to P54: the timeline of Planning. One card per week that has an item: a table of Day and Change in date order.
+// The cards stand in the section Current and in the fold section History (closed at each show); the domain splits them.
 // Planning reads the habits of Program and the titles, the units and the sides of the Catalog. `now` is the current date (YYYY-MM-DD).
 export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatalog, now: string, training: TrainingCatalog): El[] {
   const ordered = planningRows(pl, program, cat);
@@ -145,7 +146,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
       ...g.texts.map((t) => el("p", {}, [t])),
     ]);
   };
-  return weekStarts(ordered, pl).map((m) => {
+  const card = (m: string): El => {
     const thisWeek = isThisWeek(m, now);
     const head: (El | string)[] = [`Week of ${dayLabel(m)} (${weekLabel(m)})`];
     if (thisWeek) head.push(" ", el("span", { class: "mark" }, ["this week"]));
@@ -161,5 +162,10 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
       ])])] : []),
       ...(group ? [group] : []),
     ]);
-  });
+  };
+  const { current, history } = splitWeeks(weekStarts(ordered, pl), now);
+  return [
+    ...(current.length ? [el("h2", {}, ["Current"]), ...current.map(card)] : []),
+    ...(history.length ? [el("details", { class: "fold-section" }, [el("summary", {}, [el("h2", {}, ["History"])]), ...history.map(card)])] : []),
+  ];
 }

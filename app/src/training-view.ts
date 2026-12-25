@@ -20,6 +20,7 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   return n;
 }
 const UNSAVED = "Not saved yet."; // PROVISIONAL: the wording of this line (as in Session)
+const ADD_CHIP = "Add";
 export interface CatalogTags { skills: { id: string; title: string; drills?: string[] }[]; drills: { id: string; title: string }[] }
 
 export interface NotesOptions {
@@ -56,6 +57,7 @@ export function renderNotes(o: NotesOptions): El[] {
   let rows: NoteRow[] = [];
   let routeRows: RouteRow[] = [];
   let routeDrills = new Map<string, string[]>(); // the stored `drills` of each route of the date
+  let addOpen = false; // the chip Add is pressed and the add card shows; it stays while the view lives (N31)
   const busyDates = new Set<string>(); // the dates with an add, a change or a delete that runs: a step to another date keeps them
   const skills = o.catalog.skills, drills = o.catalog.drills;
   const order = [...skills, ...drills].map((x) => x.id);
@@ -96,9 +98,9 @@ export function renderNotes(o: NotesOptions): El[] {
     const syncEmpty = () => { empty.hidden = list.children.length > 0; };
     const cards = new Map<string, El>();
 
-    const add = el("button", { type: "button", id: "n-add" }, ["Add"]);
+    const save = el("button", { type: "button", id: "n-save", class: "nsave" }, ["Save"]);
     const syncBusy = () => {
-      for (const b of [add, ...list.querySelectorAll<El>("button.nedit, button.nsave, button.ncancel, button.ndel, button.nrebuild")]) { if (busyNow()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
+      for (const b of [save, ...list.querySelectorAll<El>("button.nedit, button.nsave, button.ncancel, button.ndel, button.nrebuild")]) { if (busyNow()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
     };
     // The route lines of a note, in the order of its routes. A route that no longer exists shows nothing.
     const routeLines = (ids: string[], auto: boolean): El | null => {
@@ -128,7 +130,7 @@ export function renderNotes(o: NotesOptions): El[] {
       ...n.tags.map((t) => el("span", { class: "ntag" }, [titleOf(t)])), ...n.chips.map((c) => el("span", { class: "mark nchip" }, [CHIP_TEXT[c]])),
     ]);
 
-    // After a delete the focus goes to the Edit button of the next card, else of the previous card, else the first control of the form.
+    // After a delete the focus goes to the Edit button of the next card, else of the previous card, else the chip Add.
     const focusAfterDelete = (next: El | null, prev: El | null, first: El) => {
       const edit = (c: El | null) => c?.querySelector<El>("button.nedit") ?? null;
       for (let c = next; c; c = c.nextElementSibling as El | null) { const b = edit(c); if (b) { b.focus(); return; } }
@@ -145,7 +147,7 @@ export function renderNotes(o: NotesOptions): El[] {
       else setAlert(`${fullDayLabel(forDate)}, training note: ${text}`);
     };
 
-    let firstControl: El = add;
+    let firstControl: El = save;
     function makeCard(initial: NoteRow, restore?: { form: NoteForm; base: NoteRow }): El {
       let row = initial; // the note as the server holds it
       const art = el("article", { class: "tech ncard", "data-id": row.id });
@@ -235,7 +237,13 @@ export function renderNotes(o: NotesOptions): El[] {
       return art;
     }
 
-    // The add form: its input lives in memory by date.
+    // The chip Add and the add card (N31): a press on the pressed chip hides the card and keeps its input. PROVISIONAL: a press on the pressed chip unpresses it.
+    const chip = el("button", { type: "button", class: "chip", id: "n-tab-add" }, [ADD_CHIP]);
+    const syncAdd = () => { chip.setAttribute("aria-pressed", String(addOpen)); formNode.hidden = !addOpen; };
+    chip.addEventListener("click", () => { addOpen = !addOpen; syncAdd(); });
+    const chips = el("div", { class: "chips n-tabs", id: "n-tabs", role: "group", "aria-label": "Training note" }, [chip]);
+    firstControl = chip;
+    // The add card: its input lives in memory by date.
     const addF: NoteForm = { ...emptyNoteForm(), ...structuredClone(o.drafts.get(forDate)?.add ?? emptyNoteForm()) };
     const addUnsaved = el("p", { class: "hint s-unsaved", id: "n-unsaved" });
     const status = el("p", { id: "n-status", role: "status" });
@@ -248,10 +256,9 @@ export function renderNotes(o: NotesOptions): El[] {
       status.textContent = "";
     };
     const fields = buildFields(addF, "n", changedAdd);
-    firstControl = fields.first;
     addUnsaved.textContent = isStartForm(addF) ? "" : UNSAVED;
 
-    add.addEventListener("click", () => {
+    save.addEventListener("click", () => {
       if (busyNow()) return;
       fields.readInputs(); fields.showProblems();
       const problem = emptyProblem(addF) ?? firstProblem(noteProblems(addF));
@@ -273,8 +280,8 @@ export function renderNotes(o: NotesOptions): El[] {
           list.insertBefore(card, (after && cards.get(after.id)) || null);
           syncEmpty();
         }
-        say("Added.");
-        if (sameNoteForm(addF, snapshot)) { Object.assign(addF, emptyNoteForm()); fields.sync(); fields.showProblems(); addUnsaved.textContent = ""; } // the form returns to its start; the focus stays
+        if (sameNoteForm(addF, snapshot)) { Object.assign(addF, emptyNoteForm()); fields.sync(); fields.showProblems(); addUnsaved.textContent = ""; } // the card returns to its start
+        addOpen = false; syncAdd(); chip.focus(); // the card hides, the chip is unpressed and takes the focus
       }, (e) => {
         busyDates.delete(forDate);
         console.error("Saving the note failed:", e);
@@ -292,15 +299,16 @@ export function renderNotes(o: NotesOptions): El[] {
     }
     if (dd) { for (const id of [...dd.cards.keys()]) if (!cards.has(id)) dd.cards.delete(id); tidy(forDate); } // a note that is gone drops its input
     syncEmpty();
-    const form = el("fieldset", { id: "n-form", class: "r-form n-form" }, [
-      el("legend", {}, ["Add training note"]),
+    const formNode = el("fieldset", { id: "n-form", class: "r-form n-form" }, [
+      el("legend", {}, ["Training note"]),
       el("div", { class: "fields session" }, fields.nodes),
-      el("div", { class: "actions" }, [add, status]),
+      el("div", { class: "actions" }, [save, status]),
       addUnsaved,
     ]);
+    syncAdd();
     syncBusy();
     const rebuild = rebuildPart(forDate, mine, busyNow, syncBusy);
-    return [rebuild ? el("div", { class: "nhead" }, [heading, rebuild.btn]) : heading, ...(rebuild ? [rebuild.status] : []), list, empty, form];
+    return [rebuild ? el("div", { class: "nhead" }, [heading, rebuild.btn]) : heading, ...(rebuild ? [rebuild.status] : []), list, empty, chips, formNode];
   }
 
   // N24: the icon button "Rebuild notes" (in the row of the heading) and its status line (under that row). PROVISIONAL: the glyph and the wording.

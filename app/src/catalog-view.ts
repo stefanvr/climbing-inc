@@ -73,15 +73,15 @@ function exerciseCard(e: Exercise, pictureUrl: (id: string) => string): El {
   if (e.draft) meta.push(" · ", el("span", { class: "draft" }, ["Draft"]));
   const kids: (El | string)[] = [el("h3", {}, [e.title]), el("p", { class: "meta" }, meta)];
   if (e.suggested_dose) kids.push(line("Suggested dose", e.suggested_dose));
+  // No unit: no line. It stands after the dose and before How (C7).
+  const units = ([] as string[]).concat(e.unit ?? []);
+  if (units.length) kids.push(line("Log unit", units.map((u) => UNIT_CARD[u]).join(", ") + (e.per_side ? " " + SIDE_CARD[e.per_side] : "")));
   if (e.how) kids.push(line("How", e.how));
   if (e.look_at?.length) kids.push(el("h4", {}, ["Look at"]), items(e.look_at));
   if (e.common_errors?.length) kids.push(el("h4", {}, ["Common errors"]), items(e.common_errors));
   if (e.stop) kids.push(line("Stop", e.stop));
   if (e.coaching_note) kids.push(line("Coaching note", e.coaching_note));
   if (e.safety_note) kids.push(line("Safety note", e.safety_note, "safety"));
-  // No unit: no line (C7).
-  const units = ([] as string[]).concat(e.unit ?? []);
-  if (units.length) kids.push(line("Log unit", units.map((u) => UNIT_CARD[u]).join(", ") + (e.per_side ? " " + SIDE_CARD[e.per_side] : "")));
   // Content gaps of a warm-up exercise (C29).
   if (e.content_gaps?.length) kids.push(el("div", { class: "gaps" }, [el("span", { class: "label" }, ["Content gaps"]), items(e.content_gaps)]));
   if (e.picture) kids.push(pictureBlock(e, pictureUrl(e.id)));

@@ -1,4 +1,4 @@
-// The Measure view (scenarios/track/measure.md, M1 to M5, M11 to M15, M18, M19): the test values of one date. Pure DOM functions: the
+// The Measure view (scenarios/track/measure.md, M1 to M5, M11 to M15, M18, M19, M26 to M28): the test values of one date. Pure DOM functions: the
 // program record, the Catalog and the measure store come in as arguments. The date bar is the one of Today (date-bar.ts). A render that
 // comes from another read gives the same nodes back (showMeasure), so that the form, the focus and the typed value stay.
 import { dateBar } from "./date-bar";
@@ -6,7 +6,7 @@ import type { FitnessCatalog } from "./catalog";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Program } from "./plan";
 import {
-  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, SAVED, UNSAVED, extraStep, formOf, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sameForm, sideKey, sidesFor,
+  LATER, NOTHING_TO_SAVE, NO_MEASURES, READ_FAILED, UNSAVED, extraStep, formOf, measureSummary, mergeMeasure, noteProblem, prepareSave, readMeasure, readMeasures, resultLine, sameForm, sectionStartsOpen, sideKey, sidesFor,
   testRows, unitFor, valueKey, type MeasureForm, type MeasureStore, type Side, type StoredMeasure, type TestRow,
 } from "./measure";
 import { describeSaveError } from "./today-log";
@@ -43,6 +43,7 @@ export function renderMeasure(o: MeasureOptions): El[] {
   let focusKey: string | null = null; // the history row that the climber pressed: its row takes the focus when the date has shown
   const rows = testRows(o.program, o.cat);
   const order = rows.map((r) => r.id);
+  const foldOpen = new Map<string, boolean>(); // M26: the open or closed state of the card by date; it lives as long as the view
 
   const alertBox = el("div", { class: "alert m-alert", role: "alert" });
   const setAlert = (text: string) => { alertBox.textContent = text || (readFailed ? READ_FAILED : ""); };
@@ -81,7 +82,17 @@ export function renderMeasure(o: MeasureOptions): El[] {
       const same = sameForm(f, base);
       if (same) o.drafts.delete(forDate); else o.drafts.set(forDate, structuredClone(f));
       unsaved.textContent = same ? "" : UNSAVED;
+      clearSaved(); // "Saved." goes at the next change of the form
     };
+    let current = stored; // the stored measure that the summary shows; a good save replaces it
+    // M27, M28: the summary line of the closed card. The domain gives the text. After a good save the summary line ends with "Saved." in a live region.
+    const sumText = document.createTextNode("");
+    const savedEl = el("span", { class: "fold-saved", role: "status" });
+    const sumEl = el("span", { class: "fold-sum", id: "m-summary" });
+    sumEl.append(sumText, savedEl);
+    const refreshSum = () => { sumEl.classList.toggle("none", !sumText.data && !savedEl.textContent); };
+    const summarise = () => { sumText.data = measureSummary(current, rows, o.cat); refreshSum(); };
+    const clearSaved = () => { savedEl.textContent = ""; refreshSum(); };
     let saving = false;
     const status = el("p", { id: "m-status", role: "status" });
     const say = (text: string, bad = false) => { status.textContent = text; status.className = bad ? "err" : "good"; };
@@ -152,14 +163,21 @@ export function renderMeasure(o: MeasureOptions): El[] {
       save.setAttribute("aria-disabled", "true");
       setAlert(""); say("");
       const snapshot = structuredClone(f);
-      o.store.save(forDate, (old) => mergeMeasure(old, p.entries, p.note, forDate, order)).then(() => {
+      o.store.save(forDate, (old) => mergeMeasure(old, p.entries, p.note, forDate, order)).then((rec) => {
         saving = false; save.removeAttribute("aria-disabled");
         const d = o.drafts.get(forDate);
         if (d && sameForm(d, snapshot)) o.drafts.delete(forDate); // input that the climber changed during the save stays
         base = snapshot;
         unsaved.textContent = sameForm(f, base) ? "" : UNSAVED;
         if (mine !== shown) return;
-        say(SAVED);
+        // M28: the card closes, the summary shows the stored measure and ends with "Saved.", and the focus moves to the summary line.
+        say("");
+        current = rec;
+        foldOpen.set(forDate, false);
+        fold.open = false;
+        savedEl.textContent = " Saved.";
+        summarise();
+        (fold.querySelector("summary") as HTMLElement).focus();
         refreshHistory();
       }, (e) => {
         saving = false; save.removeAttribute("aria-disabled");
@@ -183,7 +201,11 @@ export function renderMeasure(o: MeasureOptions): El[] {
       unsaved,
     ]);
     unsaved.textContent = sameForm(f, base) ? "" : UNSAVED;
-    return [form, el("h2", {}, ["History"]), history];
+    summarise();
+    const fold = el("details", { class: "fold-card m-fold" }, [el("summary", {}, ["Measure", sumEl]), form]) as HTMLDetailsElement;
+    fold.open = foldOpen.get(forDate) ?? sectionStartsOpen(forDate, o.now);
+    fold.addEventListener("toggle", () => { foldOpen.set(forDate, fold.open); if (fold.open) clearSaved(); });
+    return [el("h2", {}, ["Log"]), fold, el("h2", {}, ["History"]), history];
   }
 
   function show(d: string): void {

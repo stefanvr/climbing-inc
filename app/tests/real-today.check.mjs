@@ -34,6 +34,13 @@ test("T51", "no fitting day: the error names the condition and the window", () =
   try { findDay(T, shifted, cat, first); } catch (e) { msg = e.message; }
   ok(msg.includes("no day of the plan has no activity") && msg.includes(first) && msg.includes(addDays(first, 1)), `message: ${msg}`);
 });
+test("T51", "the clock before the plan start: the error names the plan start and tomorrow, never a window that ends before it starts", () => {
+  const before = addDays(first, -5);
+  let msg = "";
+  try { findDay(T, shifted, cat, before); } catch (e) { msg = e.message; }
+  ok(msg.includes("later than tomorrow") && msg.includes(first) && msg.includes(addDays(before, 1)), `message: ${msg}`);
+  ok(!msg.includes(`searched ${first} to`), `the window reads start after end: ${msg}`);
+});
 
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
 console.log("real-today checks passed");

@@ -10,21 +10,27 @@ real catalog passes the structure rules only.
 ## Cards and form
 
 - **N1** Given Training on a date without a note and without a route. Then the date
-  bar, the heading "Training notes", the line "No training notes on this date." and a
-  form with the legend "Add training note" show. The form has the group Text and the button "Add", and
-  no group of routes, approach, skills or drills. `locked`
+  bar, the heading "Training notes", the line "No training notes on this date." and below them the chip "Add"
+  show, not pressed, and no card shows. A press on "Add" shows the card with the title "Training note", the group Text,
+  the button "Save" and a status line. The card has no "Cancel", no "Delete", and no group of routes, approach, skills or
+  drills. `locked`, `PROVISIONAL: a press on the pressed chip hides the card (N31).`
 - **N2** Given a date later than the current date. Then Training shows the date bar and
   the line "Training notes can be logged on the current date or an earlier date." It shows
   no form and no card, reads nothing and stores nothing.
 - **N30** Given Training. When the climber picks a date in the date input of the date bar (T52), then Training shows the notes
   of the picked date, reads them, reports it as the Track date and keeps the focus on the date control. Given a later date, then
   it shows the line of N2. `locked`
-- **N3** Given the form on a date with the text " Note text A ". When the climber
-  presses "Add", then one note record is stored with the fields of
+- **N31** Given Training on a current or an earlier date. Then the chip "Add" is not pressed at the start and the add card is
+  hidden. A press on "Add" presses it, shows the add card and keeps the focus on the chip. A second press unpresses it and hides
+  the card; the typed text stays, and "Not saved yet." shows when the card opens again. The choice stays while the view lives,
+  also across a step to another date. A new show of the view starts with the chip not pressed. The chip is a pill, at least 44 px
+  high. `PROVISIONAL: a press on the pressed chip unpresses it and hides the card.`
+- **N3** Given the add card on a date with the text " Note text A ". When the climber
+  presses "Save", then one note record is stored with the fields of
   `training.md`: id `{date}-app-1`, text "Note text A", tags [], routes [],
   `skill` null, `origin` "app" and chips []. `created`
-  is an ISO time. The status line says "Added.", the card shows last in the list,
-  collapsed, and the form returns to its start. The focus stays on the button "Add". A
+  is an ISO time. The add card hides, the chip "Add" is unpressed, the new note shows last in the list,
+  collapsed, and the card is at its start when it opens again. The focus goes to the chip "Add". A
   second note gets the number 2.
 - **N4** Given a stored note with tags, a route, the chip Warmup and a text. Then its card
   is collapsed and shows the title "Training note", the titles of its tags, the mark
@@ -47,30 +53,30 @@ real catalog passes the structure rules only.
   its trailing space stays.
 - **N7** Given a stored note. When the climber presses "Delete", then the note leaves the list
   and the store after the server confirms, without a question. The focus goes to the "Edit" button
-  of the next card, else of the previous card, else the first control of the add form (the Text box). Given a
+  of the next card, else of the previous card, else the chip "Add". Given a
   failed delete. Then the card stays and "Not deleted. Try again later." shows in the card. `locked`
-- **N8** Given a form without text. When the climber presses "Add", then nothing
+- **N8** Given the add card without text. When the climber presses "Save", then nothing
   is stored and the status line says "Add text first." Given a text of 5001
   characters. Then a message names the length ("The text is too long: 5001 of 5000
   characters.") at the field and nothing is stored; 5000 stores. Given 17 tags or 51 routes, as the
   pure model checks them, the model gives a message and stores nothing. `PROVISIONAL: the wording of the first line.`
-- **N9** Given a failed add (no connection, or another cause). Then the status line at the button
+- **N9** Given a failed Save of the add card (no connection, or another cause). Then the status line at the button
   says "Not saved. Check the connection and try again." or "Not saved. Try again later." in the
   error style, the alert at the top stays empty, the input stays, nothing is stored later and
   the message is inside the view at 375 px after the press. The next press works. A failed
   save in an open card shows its message in that card, in the same way.
-- **N10** Given two presses on "Add" in a row, before the server answers. Then one note is stored
+- **N10** Given two presses on "Save" of the add card in a row, before the server answers. Then one note is stored
   and the button keeps the focus. A press on "Edit", "Save", "Cancel" or "Delete" while an add
   runs does nothing. A text typed or set directly before the press, with no input event, is
-  stored by "Add" and by "Save". A step to another date during a save does not end the guard.
+  stored by the "Save" of the add card and by the "Save" of a note card. A step to another date during a save does not end the guard.
 - **N11** Given a failed read of the notes, or of the routes. Then the alert at the top shows "The
   training notes of this day did not load. Try again later."; the same line stands in place of the
   cards and the form without the alert role. A late read of an older date writes no alert and
   shows nothing. A read waits for a save of the same date. The read is a query on the date from the
   server.
-- **N12** Given input in the add form and in an open card. When the climber steps to another
+- **N12** Given input in the add card, also while it is hidden, and in an open card. When the climber steps to another
   date and back, leaves the view and comes back, or the page renders after another read, then the
-  input is still there and the form and the card show "Not saved yet." A good add or save clears
+  input is still there and the add card (when it shows) and the card show "Not saved yet." A good add or save clears
   the input that it stored. A restored change compares against the note that it started from:
   a field that another device changed meanwhile, and that the climber did not touch, stays as the
   server holds it. A note that another device deleted drops its input, and a save of a change of

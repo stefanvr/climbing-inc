@@ -32,7 +32,7 @@ await test("npm run dev seeds the emulators from data/seed, and nothing else see
   const ports = readFileSync(`${cwd}scripts/ports.mjs`, "utf8"); // npm run dev calls it; it builds the emulator command
   if (dev !== "node scripts/ports.mjs dev" || !ports.includes("emulators:exec") || !ports.includes("demo-climbing-inc") || !/seed-dev\.mjs.*vite/.test(ports)) throw new Error(dev);
 });
-await test("the dev seed writes basecamp, plan, the days, the measures, the routes, the sessions and the notes of one dev climber", async () => {
+await test("I34 the dev seed writes basecamp, plan, the days, the measures, the routes, the sessions and the notes of one dev climber", async () => {
   const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stdout}${r.stderr}`);
   const user = await auth.getUserByEmail("dev-climber@example.com");
@@ -77,7 +77,7 @@ await test("every file of data/maintained and data/seed/track is loaded by the d
   if (unknown.length) throw new Error(`not loaded by the dev seed: ${unknown.join(", ")}`);
   for (const [f, ok] of Object.entries(loaded)) if (!existsSync(`${root}${f}`) || !(await ok())) throw new Error(`${f} is not loaded`);
 });
-await test("a second run changes nothing and succeeds", async () => {
+await test("I34 a second run changes nothing and succeeds", async () => {
   const r = spawnSync("node", ["scripts/seed-dev.mjs"], { cwd, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`exit ${r.status}: ${r.stdout}${r.stderr}`);
   eq((await auth.listUsers()).users.filter((u) => u.email === "dev-climber@example.com").length, 1, "one account");

@@ -79,6 +79,7 @@ const group = (scope, name) => scope.getByRole("group", { name, exact: true });
 const chip = (scope, g, name) => group(scope, g).getByRole("button", { name, exact: true });
 const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 const form = p.locator("#n-form");
+const fillAdd = async (box, text) => { if ((await p.locator("#n-tab-add").getAttribute("aria-pressed")) !== "true") await p.locator("#n-tab-add").click(); await box.fill(text); };
 const card = (id) => p.locator(`#n-list article[data-id="${id}"]`);
 const shot = async (name) => {
   if (!SHOTS) return;
@@ -94,17 +95,18 @@ const shot = async (name) => {
 
 await seedRoute(DAY, 1, { grade: "6a+", name: "Route A" });
 await seedRoute(DAY, 2, { grade: "5c", result: "go" });
-await check("N1", "Training shows the heading, the empty line and the form on the signed-in page", async () => {
+await check("N1", "Training shows the heading, the empty line, the chip Add and its card on the signed-in page", async () => {
   await open(p);
   eq(await p.locator("#app .notes h2").textContent(), "Training notes", "heading");
   eq(await p.locator("#n-empty").innerText(), "No training notes on this date.", "empty");
+  await p.locator("#n-tab-add").click();
   eq(await form.locator('[role="group"], input[type="checkbox"]').count(), 0, "no group of routes, approach, skills or drills");
   await shot("empty");
 });
 await check("N19", "Add stores the record of training.md; it is still there after a reload; the session and the routes are not touched", async () => {
-  await p.locator("#n-text").fill(" Note text A ");
-  await p.locator("#n-add").click();
-  await p.getByText("Added.", { exact: true }).waitFor(T);
+  await fillAdd(p.locator("#n-text"), " Note text A ");
+  await p.locator("#n-save").click();
+  await p.waitForFunction(() => document.getElementById("n-form").hidden, null, T);
   const r = await stored(`${DAY}-app-1`);
   const created = r.created; delete r.created;
   eq(r, { id: `${DAY}-app-1`, date: DAY, text: "Note text A", tags: [], routes: [], skill: null, origin: "app", chips: [] }, "record");
@@ -115,9 +117,9 @@ await check("N19", "Add stores the record of training.md; it is still there afte
   eq(await card(`${DAY}-app-1`).getAttribute("data-state"), "collapsed", "collapsed");
 });
 await check("N19", "a second note, a change and a delete store what they show; a reload shows the result", async () => {
-  await p.locator("#n-text").fill("Second");
-  await p.locator("#n-add").click();
-  await p.getByText("Added.", { exact: true }).waitFor(T);
+  await fillAdd(p.locator("#n-text"), "Second");
+  await p.locator("#n-save").click();
+  await p.waitForFunction(() => document.getElementById("n-form").hidden, null, T);
   eq((await stored(`${DAY}-app-2`)).chips, [], "second note");
   await card(`${DAY}-app-1`).locator(".nedit").click();
   await card(`${DAY}-app-1`).locator("textarea").fill("Note text B");
@@ -149,9 +151,9 @@ await check("N17", "the delete of a route in Session takes it out of the note th
 });
 await check("N9", "without a network an add and a delete show their message at the button or in the card, store and remove nothing, also when the network is back; the input stays", async () => {
   const before = await allNotes();
-  await p.locator("#n-text").fill("offline note");
+  await fillAdd(p.locator("#n-text"), "offline note");
   await context.route(FIRESTORE, (r) => r.abort());
-  await p.locator("#n-add").click();
+  await p.locator("#n-save").click();
   const t0 = Date.now();
   await p.locator("#app #n-status", { hasText: "Not saved." }).waitFor({ timeout: 40000 });
   console.log(`  status: ${await p.locator("#n-status").innerText()}`);
@@ -165,8 +167,8 @@ await check("N9", "without a network an add and a delete show their message at t
   await context.unroute(FIRESTORE);
   await sleep(4000); // a queued write would land now
   eq(await allNotes(), before, "nothing written or removed when the network is back");
-  await p.locator("#n-add").click();
-  await p.getByText("Added.", { exact: true }).waitFor(T);
+  await p.locator("#n-save").click();
+  await p.waitForFunction(() => document.getElementById("n-form").hidden, null, T);
   eq((await stored(`${DAY}-app-5`)).text, "offline note", "saved at last");
 });
 await check("N19", "an offline delete of a route keeps the route and the notes as they were", async () => {

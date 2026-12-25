@@ -47,8 +47,8 @@ test("A37", "no live file names concept/00-training-inc.md, concept/style-guide.
 
 // A38: the climber says "test", never "re-test". The joined form is also out of every live file: no word, no part of an identifier,
 // no field, key or variable. The word is built from parts, so that this file does not hold it. The log and the import area are out of scope (skipFile, skipDir).
-const re = (s) => `re${s}`;
-const secondTest = new RegExp(`${re("-?test")}`, "i");
+// The form is a word or follows a separator ("last_retest"), or it is a camel-case part ("lastRetest"). A word that merely contains the letters, such as "pretest", is no hit.
+const secondTest = new RegExp(`(?<![A-Za-z])[Rr][Ee]-?[Tt][Ee][Ss][Tt]|(?<=[a-z])Re-?[Tt]est`);
 const wordLine = /^- \*\*A38\*\*/;
 test("A38", "no live spec, scenario, source, script, test, glossary or data file says the hyphen or the joined form of the second test, as a word or as part of a name", () => {
   const h = hits(secondTest, wordLine);
