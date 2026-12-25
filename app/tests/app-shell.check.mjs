@@ -199,6 +199,42 @@ await check("A7", "user cancelled: no alert, the signed-out page", async () => {
   await context.close();
 });
 
+// A39: the emulator cannot end a redirect with an empty result by itself. The check starts the sign-in in a tab (the
+// press sets the marker), leaves the Google page with a plain load of the app (as Back does), and so gets the empty result.
+// Cookies that block the result are not built; the code mapping is checked directly.
+await check("A39", "an empty redirect result after a started sign-in shows the alert; a later reload shows none", async () => {
+  const { describeEmptyResult, MSG_EMPTY } = await import("../src/signin-error.ts");
+  const msg = "Sign-in did not finish. Try again, or allow cookies for this site.";
+  if (MSG_EMPTY !== msg) throw new Error(`MSG_EMPTY is "${MSG_EMPTY}"`);
+  const r = describeEmptyResult(true, false);
+  if (r?.message !== msg || r.code !== null) throw new Error(`started and signed out maps to ${JSON.stringify(r)}`);
+  if (describeEmptyResult(false, false) !== null) throw new Error("no started sign-in still gives a problem");
+  if (describeEmptyResult(true, true) !== null) throw new Error("a signed-in user gets a problem");
+  const { context, page } = await fresh();
+  await page.goto(URL_);
+  await signInBtn(page).click();
+  await page.waitForURL(AUTH_HANDLER, T);
+  await page.goto(URL_);
+  const alert = page.getByRole("alert");
+  await alert.getByText(msg).waitFor(T);
+  if ((await alert.innerText()).trim() !== msg) throw new Error(`alert says "${await alert.innerText()}"`);
+  if (await alert.locator("small").count()) throw new Error("the alert holds a code");
+  const btn = signInBtn(page);
+  if (await btn.isDisabled()) throw new Error("button is disabled");
+  const f = await activeInfo(page);
+  if (f.role !== "alert") throw new Error(`focus is on ${f.tag}, not the alert`);
+  const above = await page.evaluate(() => {
+    const a = document.querySelector('[role="alert"]'), b = document.querySelector("button");
+    return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  if (!above) throw new Error("alert is not above the button");
+  await page.reload();
+  await expectSignedOut(page);
+  await sleep(500);
+  if (await alertText(page)) throw new Error(`alert after a plain reload: ${await alertText(page)}`);
+  await context.close();
+});
+
 await check("A19", "after Back from Google the button is enabled and reads Sign in with Google", async () => {
   const { context, page } = await fresh();
   // The page stays where it is, as when Google is left with Back: a dismissed beforeunload dialog cancels the navigation.
