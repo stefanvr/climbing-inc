@@ -150,7 +150,7 @@ I63 and I67.
   disabled while a ticked row has no result, and the line says "Pick a result for each route (<n> left)." The save writes the
   picks. `locked`
 - **I62** Given the records of both sources and a boulder. When they are written to Cloud Firestore, then the security rules of
-  the routes accept them, also a second write of the same ids. `locked`
+  the routes accept them, also a second write of the same ids. A record without a gym slug is refused. `locked`
 - **I63** Given the seed script. Then it imports the mapping rules from the module of the day import, and the rules give the
   stored drills and tags of every route of `routes-history.json`. `locked`
 - **I64** Given Session on a date. Then the tab "Import" of the route logging card (I68) shows one paste box with a text area and

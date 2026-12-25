@@ -16,6 +16,9 @@ real catalog passes the structure rules only.
 - **N2** Given a date later than the current date. Then Training shows the date bar and
   the line "Training notes can be logged on the current date or an earlier date." It shows
   no form and no card, reads nothing and stores nothing.
+- **N30** Given Training. When the climber picks a date in the date input of the date bar (T52), then Training shows the notes
+  of the picked date, reads them, reports it as the Track date and keeps the focus on the date control. Given a later date, then
+  it shows the line of N2. `locked`
 - **N3** Given the form on a date with the text " Note text A ". When the climber
   presses "Add", then one note record is stored with the fields of
   `training.md`: id `{date}-app-1`, text "Note text A", tags [], routes [],

@@ -1,4 +1,4 @@
-// Drives M1 to M5, M11 to M15, M18 and M19 (scenarios/track/measure.md) on a fixture page: the view function of src/measure-view.ts with a
+// Drives M1 to M5, M11 to M15, M18, M19 and M25 (scenarios/track/measure.md) on a fixture page: the view function of src/measure-view.ts with a
 // fake store that the check controls, rendered with the stylesheet of the app, without sign-in and without the emulators. The domain
 // decisions (merge, refusals, order) are proved in measure-data; this check proves that the view calls them and shows the result. Every
 // date is fixed: NOW is the current date of the page, and no check reads the real clock. Set MEASURE_SHOTS to a folder to write screenshots.
@@ -307,6 +307,21 @@ await check("M15", "a step of the date bar shows the form of the new date, reads
   eq(await p.evaluate(() => window.__dates), ["2026-12-22", "2026-12-21", "2026-12-22"], "the Track date follows each press");
   eq(await p.evaluate(() => document.activeElement?.textContent), "Today", "the focus stays on the pressed button");
   eq(await p.evaluate(() => window.__calls.filter((c) => c.type === "read").map((c) => c.date)), ["2026-12-21", "2026-12-22", "2026-12-21", "2026-12-22"], "each date reads again");
+  await context.close();
+});
+await check("M25", "a pick in the date input of the date bar shows the form of the picked date, reads it and reports it as the Track date; a later date shows the line", async () => {
+  const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-21" }] });
+  await ready(p);
+  const input = p.getByLabel("Choose a date", { exact: true });
+  await input.fill("2026-12-21");
+  await ready(p);
+  eq([await inputs(p, "test-e").inputValue(), await p.locator(".daynav .datetext").innerText()], ["70.5", "Mon 21 Dec 2026"], "the form of the picked date");
+  eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "date", "the focus stays on the date control");
+  eq(await p.evaluate(() => window.__dates), ["2026-12-21"], "the Track date follows the pick");
+  eq(await p.evaluate(() => window.__calls.filter((c) => c.type === "read").map((c) => c.date)), [NOW, "2026-12-21"], "the picked date reads");
+  await input.fill("2026-12-24");
+  eq(await p.locator("#m-form").count(), 0, "a later date has no form");
+  eq(await p.evaluate(() => window.__dates), ["2026-12-21", "2026-12-24"], "the later date is the Track date");
   await context.close();
 });
 await check("M20", "unsaved input of a date stays when the climber steps to another date and back, leaves the view and comes back, or a render comes from another read; a good save drops it", async () => {
