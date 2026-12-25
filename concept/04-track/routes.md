@@ -216,5 +216,6 @@ choice and the focus stay.
 - A control is at least 44 px high. Every control stays inside the card of the
   form at 375, 360 and 320 px, and the page has no horizontal scroll, in light and
   in dark.
+- A tick box inside a label row counts as the row: the row is at least 44 px high; the box may be smaller. `locked`
 - A chip group has a group name and a state, and works by keyboard. A control that
   the climber used keeps the keyboard focus, except where this part names a move.

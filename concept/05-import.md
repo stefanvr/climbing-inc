@@ -159,7 +159,7 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   the gym slug, the wall chip and the colour chips, with the mapping files of `data/import/mapping/`. The gym of a row is found
   by its `gym_id`: the TopLogger gym id, or the crag slug of 8a.nu (`8a.json`, `crag_slugs`). A row with a gym that the mapping lacks
   shows "Gym <name> is not known." and is not imported. `locked` (rule), `PROVISIONAL: the wording`
-- Read shows one row per route: the route line of the list, with a tick "Import" (on), and for a row that cannot import one line
+- Read shows one row per route: the route line of the list, with a tick "Import" (on; the row is the control, see `concept/04-track/routes.md` › States), and for a row that cannot import one line
   and a disabled tick. A reading error shows one line under Read and saves nothing: "This is not day data of 8a.nu or TopLogger.
   Copy it again with the bookmarklet." and "No routes for <date>.". `locked`,
   `PROVISIONAL: the wording of the first line`
