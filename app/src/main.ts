@@ -2,7 +2,7 @@ import "./style.css";
 import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut, type User } from "firebase/auth";
 import { auth, db } from "./firebase";
 import { GROUPS, firstRoute, groupOf, isPublic, namesView, routeFromHash, viewLabel } from "./routes";
-import { describeSignInError, type SignInProblem } from "./signin-error";
+import { describeEmptyResult, describeSignInError, type SignInProblem } from "./signin-error";
 import type { FitnessCatalog, TrainingCatalog } from "./catalog";
 import { renderFitness, renderTraining } from "./catalog-view";
 import { visitedSlugs, type Gym } from "./gym";
@@ -326,7 +326,7 @@ function applyLive(): void {
   const showUser = !!state.user;
   const alertKids: El[] = showUser
     ? (state.signOutError ? [el("p", {}, ["Sign-out did not work. Try again."])] : [])
-    : (state.problem ? [el("p", {}, [state.problem.message]), el("small", {}, [state.problem.code])] : []);
+    : (state.problem ? [el("p", {}, [state.problem.message]), ...(state.problem.code ? [el("small", {}, [state.problem.code])] : [])] : []);
   alertEl.replaceChildren(...alertKids);
   const loading = !state.authKnown || !state.redirectKnown;
   statusEl.textContent = loading ? "Signing in…" : (!showUser && state.signedOutNote ? "You are signed out." : "");
@@ -358,14 +358,29 @@ function restoreHash(): void {
   } catch { /* storage blocked */ }
 }
 
+// A39: the tab remembers that it started a sign-in, until the page reads it after the return.
+const STARTED_KEY = "climbing-inc.signInStarted";
+function markStarted(on: boolean): void {
+  try { if (on) sessionStorage.setItem(STARTED_KEY, "1"); else sessionStorage.removeItem(STARTED_KEY); } catch { /* storage blocked: nothing shows */ }
+}
+function takeStarted(): boolean {
+  try {
+    const started = sessionStorage.getItem(STARTED_KEY) !== null;
+    sessionStorage.removeItem(STARTED_KEY);
+    return started;
+  } catch { return false; }
+}
+
 function startSignIn(): void {
   rememberHash();
+  markStarted(true);
   state.opening = true;
   state.problem = null;
   state.signedOutNote = false;
   render();
   signInWithRedirect(auth, new GoogleAuthProvider()).catch((e) => {
     console.error("Sign-in failed:", e);
+    markStarted(false);
     state.opening = false;
     state.problem = describeSignInError(e);
     render(state.problem ? "alert" : null);
@@ -500,27 +515,37 @@ window.addEventListener("hashchange", () => {
 
 // Back from Google can restore this page from the back-forward cache with the button still disabled.
 window.addEventListener("pageshow", (e) => {
-  if (e.persisted && state.opening) { state.opening = false; render(); }
+  if (e.persisted && state.opening) { markStarted(false); state.opening = false; render(); }
 });
 
 // After the return from Google, getRedirectResult reports a failure, and onAuthStateChanged reports the user.
 // A failure shows only while the user is signed out: it never outlives a sign-in.
 let focusAfter: Focus = null;
+// A39: an empty result after a started sign-in is a problem once the auth state is known and no user is signed in.
+let emptyAfterStart = false;
+function settleEmpty(): boolean {
+  if (!emptyAfterStart || !state.redirectKnown || !state.authKnown) return false;
+  emptyAfterStart = false;
+  const problem = describeEmptyResult(true, !!state.user);
+  if (problem) { state.problem = problem; focusAfter = "alert"; }
+  return !!problem;
+}
+const startedBeforeReturn = takeStarted();
 getRedirectResult(auth)
-  .then((result) => { if (!result) forgetHash(); }) // no result: no sign-in came back (a cancel), the picked view is forgotten
+  .then((result) => { if (!result) { forgetHash(); emptyAfterStart = startedBeforeReturn; } }) // no result: no sign-in came back (a cancel), the picked view is forgotten
   .catch((e) => {
     forgetHash();
     console.error("Sign-in by redirect failed:", e);
     if (!state.user) { state.problem = describeSignInError(e); if (state.problem) focusAfter = "alert"; }
   })
-  .finally(() => { state.redirectKnown = true; render(focusAfter); });
+  .finally(() => { state.redirectKnown = true; settleEmpty(); render(focusAfter); });
 
 onAuthStateChanged(auth, (user) => {
   state.authKnown = true;
   state.user = user;
   loadRecord(user);
-  if (user) { restoreHash(); state.problem = null; state.signedOutNote = false; state.signOutError = false; state.opening = false; focusAfter = null; }
-  render();
+  if (user) { restoreHash(); state.problem = null; state.signedOutNote = false; state.signOutError = false; state.opening = false; focusAfter = null; emptyAfterStart = false; }
+  render(settleEmpty() ? "alert" : null);
 });
 
 render();
