@@ -1,4 +1,4 @@
-// Drives P33, P34, P37, P38, P44, P45, P48, P50 to P54, V5 and V6 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
+// Drives P33, P34, P37, P38, P44, P45, P48, P50 to P55, V5 and V6 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
 // bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // The signed-in run of the same view is in plan.check.mjs. Set PLANNING_SHOTS to a folder to write screenshots.
 import { createRequire } from "node:module";
@@ -335,6 +335,31 @@ await check("P48", "a week with a drill entry shows the group Drills after the t
   const real7 = await view(real.planning, "2026-12-20");
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await real7.p.screenshot({ path: join(SHOTS, "planning-drills.png"), fullPage: true }); }
   await real7.context.close();
+});
+
+// P55: an item that the Catalog lacks shows its raw id with the muted mark; the other cards and lines show as usual.
+const unknownFx = {
+  activations: [
+    { id: "z1", date: "2027-03-01", change: "start", side_quest: "set-b", exercise: "exercise-zz", dose: { reps: 3 } },
+    { id: "z2", date: "2027-03-02", change: "start", side_quest: "set-b", exercise: "exercise-a", dose: { reps: 3 } },
+  ],
+  entries: [{ id: "d1", kind: "drills", week: "2027-03-08", items: [{ id: "TEST-999" }, { id: "TEST-001" }] }],
+};
+await check("P55", "an item that the Catalog lacks shows its raw id with the muted mark and the other cards show as usual", async () => {
+  const { p, context } = await view(unknownFx, "2027-03-03");
+  const cs = await cards(p);
+  if (cs.length !== 2) throw new Error(`cards: ${cs.map((c) => c.heading)}`);
+  const want = [["Mon", "Start exercise-zz (not in Catalog) in Set B, 3 reps"], ["Tue", "Start Exercise A in Set B, 3 reps"]];
+  if (JSON.stringify(cs[0].rows) !== JSON.stringify(want)) throw new Error(`rows: ${JSON.stringify(cs[0].rows)}`);
+  if (JSON.stringify(cs[1].drills) !== JSON.stringify(["TEST-999 (not in Catalog)", "Skill A (TEST-001)"])) throw new Error(`drills: ${JSON.stringify(cs[1].drills)}`);
+  const marks = await p.locator("#app .week .mark:not(h3 .mark)").evaluateAll((ms) => ms.map((m) => [m.textContent, getComputedStyle(m).color, getComputedStyle(document.body).color]));
+  if (marks.length !== 2 || marks.some((m) => m[0] !== "(not in Catalog)" || m[1] === m[2])) throw new Error(`marks: ${JSON.stringify(marks)}`);
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "planning-unknown-light.png"), fullPage: true }); }
+  await noHorizontalScroll(p, "Planning with an unknown item");
+  await context.close();
+  const dark = await view(unknownFx, "2027-03-03", { colorScheme: "dark" });
+  if (SHOTS) await dark.p.screenshot({ path: join(SHOTS, "planning-unknown-dark.png"), fullPage: true });
+  await dark.context.close();
 });
 
 await check("P37", 'without Planning data the page shows "No Planning data yet." and no card', async () => {

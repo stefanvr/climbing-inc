@@ -521,6 +521,26 @@ test("P48", "drillGroup: the items of the drill entries of a week in data order 
   eq(f(pl, FXT, "2027-03-22"), null, "no entry");
 });
 
+test("P55", "planningRows and drillGroup: an item that the Catalog lacks shows its raw id and the mark, with no failure; the other lines stay", () => {
+  const pl = { activations: [
+    { id: "z1", date: "2027-03-01", change: "start", side_quest: "set-b", exercise: "exercise-zz", dose: { reps: 3 } },
+    { id: "z2", date: "2027-03-02", change: "start", side_quest: "set-zz", exercise: "exercise-a" },
+    { id: "z3", date: "2027-03-03", change: "stop", side_quest: "set-e", habit: "habit-zz" },
+    { id: "z4", date: "2027-03-04", change: "start", side_quest: "set-b", exercise: "exercise-a", dose: { reps: 1 } },
+  ], entries: [], warmup_doses: [{ date: "2027-03-05", item: "item-zz", dose: { reps: 2 } }] };
+  eq(rowsOf(pl, "2027-03-01").map((r) => r.text), [
+    "Start exercise-zz (not in Catalog) in Set B, 3 reps",
+    "Start Exercise A in set-zz (not in Catalog)",
+    "Stop habit-zz (not in Catalog) (habit)",
+    "Start Exercise A in Set B, 1 rep",
+    "item-zz (not in Catalog): 2 reps (warm-up)",
+  ], "rows");
+  const d = { activations: [], entries: [{ id: "d1", kind: "drills", week: "2027-03-01", items: [{ id: "TEST-999" }, { id: "TEST-001" }] }] };
+  eq(fn("drillGroup")(d, FXT, "2027-03-01"), { items: ["TEST-999 (not in Catalog)", "Skill A (TEST-001)"], texts: [] }, "drill items");
+  eq(fn("catalogTitle")(undefined, "x-1"), "x-1 (not in Catalog)", "title");
+  eq(fn("catalogTitle")("Title", "x-1"), "Title", "known title");
+});
+
 test("P23", "routineRows: the day, the activity and the week cells of each weekday: the focus of week A and week B, one spanned cell for week A only, an empty spanned cell for a test day or no activity, a dash for no session and for no rhythm", () => {
   const routine = { monday: null, tuesday: "climbing", wednesday: "fitness", thursday: "climbing", friday: "test", saturday: "fitness", sunday: "climbing" };
   const rhythms = [

@@ -1,7 +1,7 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
 import type { Plan, Planning, Program, Schedule } from "./plan";
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import { activeMicroExercises, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, planningRows, rowsOfWeek, routineRows, sideQuestsInUse, splitWeeks, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
+import { activeMicroExercises, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, NOT_IN_CATALOG, planningRows, rowsOfWeek, routineRows, sideQuestsInUse, splitWeeks, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -49,6 +49,12 @@ export function renderNoSchedule(): El {
 export function renderNoPlanning(): El {
   return el("p", { class: "empty" }, ["No Planning data yet."]);
 }
+
+// P55: the mark of an item that the Catalog lacks shows muted, inside the text that the domain made.
+const marked = (text: string): (El | string)[] => {
+  const [head, ...rest] = text.split(NOT_IN_CATALOG);
+  return rest.length ? [head, ...rest.flatMap((r) => [el("span", { class: "mark" }, [NOT_IN_CATALOG]), r])] : [text];
+};
 
 const DASH = "–";
 const table = (head: string[], rows: (El | string)[][]): El =>
@@ -148,7 +154,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
     if (!g) return null;
     return el("div", { class: "drills" }, [
       el("h4", {}, ["Drills"]),
-      ...(g.items.length ? [el("ul", { class: "items" }, g.items.map((t) => el("li", {}, [t])))] : []),
+      ...(g.items.length ? [el("ul", { class: "items" }, g.items.map((t) => el("li", {}, marked(t))))] : []),
       ...g.texts.map((t) => el("p", {}, [t])),
     ]);
   };
@@ -164,7 +170,7 @@ export function renderPlanning(pl: Planning, program: Program, cat: FitnessCatal
       ...(notes.length ? [el("div", { class: "week-notes" }, [notes.length === 1 ? el("p", {}, [notes[0]]) : el("ul", {}, notes.map((t) => el("li", {}, [t])))])] : []),
       ...(inWeek.length ? [el("div", { class: "scroll" }, [el("table", {}, [
         el("thead", {}, [el("tr", {}, ["Day", "Change"].map((h) => el("th", {}, [h])))]),
-        el("tbody", {}, inWeek.map((r) => el("tr", {}, [el("td", { class: "when" }, [r.day]), el("td", {}, [r.text])]))),
+        el("tbody", {}, inWeek.map((r) => el("tr", {}, [el("td", { class: "when" }, [r.day]), el("td", {}, marked(r.text))]))),
       ])])] : []),
       ...(group ? [group] : []),
     ]);
