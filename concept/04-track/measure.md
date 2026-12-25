@@ -1,7 +1,7 @@
 # Measure
 
-Measure shows the test values of Program for one date in Track: an entry form, and
-the history of the measures, newest first. A measure is one test day. This part holds
+Measure shows the test values of Program for one date in Track: an entry form in a fold card
+under the heading "Log", and the history of the measures, newest first. A measure is one test day. This part holds
 the first slice. The stopwatch sits in the dock (`index.md`, Stopwatch). The current step is part of Plan (Fitness progression).
 
 ## Scope
@@ -13,7 +13,7 @@ the first slice. The stopwatch sits in the dock (`index.md`, Stopwatch). The cur
   value and side. `locked`
 - The climber logs a measure on the current date and on an earlier date. On a later date
   Measure shows no form, no history, no read and no save, and one line: "A measure can be
-  logged on its date or later." `locked`
+  logged on its date or later." It shows no heading "Log" and no card either. `locked`
 - The plan's cycle sets the test day. Measure does not enforce it: the climber can
   measure on any earlier date. `locked`
 - Measure needs a network (`index.md`, Common log rules). A failed save shows the same
@@ -21,6 +21,16 @@ the first slice. The stopwatch sits in the dock (`index.md`, Stopwatch). The cur
 
 ## Form
 
+- The section heading "Log" stands above the form card, and the heading "History" below it
+  (`scenarios/style.md`, L17). The form is a fold card with the title "Measure" in its summary line
+  (L13, L18). A press on the summary line, or Space or Enter on it, opens and closes the card. `locked`
+- On the current date the card starts open. Only an earlier date starts closed (a later date shows no card).
+  The state of a date stays while the view lives. `locked`
+- A closed card shows after the title the stored results, each as a history row shows it, then "Note: <text>",
+  separated by " · ". A date without a stored measure shows "(no measure logged)". An open card shows no summary. The domain
+  module decides the text; the view shows it.
+  `PROVISIONAL: the separator " · " and the label "Note: " are those of the Climbing session summary.` `locked`
+- Input that the climber has not saved stays in a closed card, and the form says "Not saved yet." when it opens.
 - The form shows one row for each test value of Program, in the order of the plan data
   (`data/maintained/plan.json` › `program.test_values`; `concept/03-plan.md`, Program). `locked`
 - A ladder test has a step select and a value field. The select offers the steps of the set of
@@ -41,8 +51,10 @@ the first slice. The stopwatch sits in the dock (`index.md`, Stopwatch). The cur
 - The form has one optional note. `locked`
 - Opening a date that holds a measure shows its stored results in the form.
 - "Save" writes the entered results into the measure of the date, and creates the measure
-  when the date has none. A good save says "Saved." in the status line next to the button. A save with every field empty and no
-  note stores nothing and says "Nothing to save." there, in the good style. A failed save keeps the input and shows its message there, in the error style. `locked`
+  when the date has none. A good save closes the card; its summary line shows the stored measure and ends with "Saved."; the focus
+  moves to the summary line; "Saved." goes at the next open of the card or the next change of the form. A save with every
+  field empty and no note stores nothing and says "Nothing to save." in the status line, in the good style. A failed save keeps
+  the card open and the input, and shows its message in the status line, in the error style. `locked`
 
 ## Unsaved input
 
@@ -56,12 +68,12 @@ the first slice. The stopwatch sits in the dock (`index.md`, Stopwatch). The cur
 
 ## History
 
-- The heading "History" stands below the form. The history lists the measures, newest
+- The heading "History" stands below the form card. The history lists the measures, newest
   first, by date. A row shows the date and the results of its measure, each with its value,
   side, step and unit as stored. The step shows as the Catalog title of its exercise, and as the stored id when the Catalog
   lacks the exercise. `locked`
-- A row of the history is a button. A press sets the Track date to the date of that row: the
-  form shows that measure, and Today, Session and Training follow the same date. `locked`
+- A row of the history is a button. A press sets the Track date to the date of that row: Measure shows that date (an earlier
+  date with the card closed and its summary showing the measure), and Today, Session and Training follow the same date. `locked`
 - Without a measure, the history shows "No measures yet." `locked`
 - The seed baseline shows in the history like any other measure.
 

@@ -10,9 +10,10 @@ structure rules only.
 
 ## Form
 
-- **M1** Given Measure on a date without a measure. Then the date bar, the form and the history
-  show. The form has one row for each test value of Program, in plan order. The history shows
-  "No measures yet." `locked`
+- **M1** Given Measure on the current date without a measure. Then the date bar, the section heading "Log",
+  the card with the form, the section heading "History" and the history show, in this order. The card is open
+  and its summary line holds the title "Measure". The form has one row for each test value of Program, in plan
+  order. The history shows "No measures yet." `locked`
 - **M2** Given the row of a ladder test. Then it has a step select with the empty choice "Step"
   and the steps of the set of its side quest, in set order. The select of `test-a` offers
   "Exercise A", "Exercise B", "Exercise C" and "Exercise D", the Catalog titles of the steps; the option
@@ -32,8 +33,8 @@ structure rules only.
   When the climber presses "Save", then one measure record is stored with the key `{date}` and two
   results, each with exactly `id`, `side`, `value`, `step` and `unit`. The `test-a` result is
   `{id: "test-a", side: null, value: 7, step: "exercise-a", unit: "reps"}`. The `test-e` result is
-  `{id: "test-e", side: null, value: 70.5, step: null, unit: "kg"}`. The status line says "Saved." and
-  the history shows the date first. `locked`
+  `{id: "test-e", side: null, value: 70.5, step: null, unit: "kg"}`. The card closes, its
+  summary line ends with "Saved." (M28) and the history shows the date first. `locked`
 - **M7** Given a stored ladder result with step `exercise-a` and unit "reps". When the Catalog later
   gives that exercise another unit, then the stored result keeps its step and its unit.
 - **M8** Given a stored measure with `test-a` 7. When the climber enters `test-a` 8 on the same
@@ -46,19 +47,20 @@ structure rules only.
   every field empty and no note calls no write and stores nothing, and the status line says "Nothing to save." in the good
   style. `locked`
 - **M11** Given a date that holds a measure. When the date shows, then the form shows the stored steps and
-  values.
+  values. On an earlier date the card is closed (M26) and its summary shows the measure (M27); the form
+  holds the stored steps and values.
 - **M12** Given a failed save (no connection, or another cause). Then the status line says "Not saved.
-  Check the connection and try again." or "Not saved. Try again later." in the error style, the input
-  stays and nothing is stored later.
+  Check the connection and try again." or "Not saved. Try again later." in the error style, the card stays
+  open, the input stays and nothing is stored later.
 
 ## History
 
 - **M13** Given measures on three dates. Then the history lists them newest first. A row shows the date and
   each result with its value, side, step and unit as stored. The step shows as its Catalog title, for example
   "Test a: 7 reps (Exercise A)"; an exercise that the Catalog lacks shows as its stored id. `locked`
-- **M14** Given an earlier date. Then Measure shows the form. Given a date later than the current date. Then
-  Measure shows the date bar and the line "A measure can be logged on its date or later.", no form and
-  no history, and reads and stores nothing. `locked` Measure does not
+- **M14** Given an earlier date. Then Measure shows the heading "Log" and the card, closed (M26). Given a date
+  later than the current date. Then Measure shows the date bar and the line "A measure can be logged on its date
+  or later.", no heading "Log", no card and no history, and reads and stores nothing. `locked` Measure does not
   enforce the test day of the cycle. `locked`
 - **M15** Given the Track date changed in another view. Then Measure shows the form and the measure of the same
   date, and a step of the date bar in Measure shows the same date in Today, Session and Training.
@@ -82,10 +84,10 @@ structure rules only.
 - **M18** Given a ladder row with a value and no step chosen. When the climber presses "Save", then "Pick a
   step." shows at the step select and nothing is stored. `locked`
 - **M19** Given a history row of an earlier date. Then the row is a button that the keyboard reaches. When the
-  climber presses it, then the Track date is the date of that row, the form shows that measure, and Today,
-  Session and Training show the same date.
-- **M25** Given Measure. When the climber picks a date in the date input of the date bar (T52), then Measure shows the form
-  and the measure of the picked date, reads it, reports it as the Track date and keeps the focus on the date control. Given a
+  climber presses it, then the Track date is the date of that row, Measure shows that date with the card closed and its
+  summary showing that measure (M27), and Today, Session and Training show the same date.
+- **M25** Given Measure. When the climber picks a date in the date input of the date bar (T52), then Measure shows the card
+  (closed on an earlier date, M26) and the measure of the picked date, reads it, reports it as the Track date and keeps the focus on the date control. Given a
   later date, then it shows the line of M14. `locked`
 
 ## Unsaved input
@@ -97,6 +99,25 @@ structure rules only.
   own draft. Given a measure that another device stored while the form holds input. Then the form shows the input, and the next
   save merges it into the stored measure: the results that the input does not name stay. `locked`
 
+## Card
+
+- **M26** Given Measure on a date that shows the card. Then the form is a fold card (`scenarios/style.md`, L13) with the title
+  "Measure" in a summary line, and its fields inside. A press on the summary line, or Space or Enter on it, opens and closes
+  the card. On the current date the card starts open. Only an earlier date starts closed (a later date shows no card, M14). The state of a date stays
+  while the climber steps to other dates and back, as long as the view lives. The history below stays outside the card
+  and shows in both states. `locked`
+- **M27** Given Measure with the card closed. Then the summary line shows each stored result as the history row shows it
+  (M13), then the note as "Note: <text>", separated by " · ", such as "Test a: 7 reps (Exercise A) · Test e: 70.5 kg · Note: Felt
+  strong". The current date and an earlier date show the same text. Given a date without a stored measure, the summary shows
+  "(no measure logged)". A stored measure with nothing to show gives no summary text. With the card open, no summary text shows.
+  Input that the climber has not saved does not change the summary; it stays in the closed card, and the form says "Not saved
+  yet." when the card opens. The summary text is the decision of the domain module (`-data` check); the view shows it.
+  `PROVISIONAL: the separator " · " and the label "Note: " are those of the Climbing session summary (S24).` `locked`
+- **M28** Given the card open and a good save. Then the card closes (the stored closed state of that date), the summary
+  line shows the stored measure and ends with "Saved.", and the keyboard focus moves to the summary line. A live region in
+  the summary line announces "Saved." once. "Saved." goes at the next open of the card or the next change of the form. The
+  status line stays empty. A failed save keeps the card open and shows its message in the status line (M12). `locked`
+
 ## Change of sides
 
 - **M21** Given a stored measure with `test-c` without a side (a step whose exercise has no side). When the climber
@@ -107,8 +128,8 @@ structure rules only.
 
 ## Layout
 
-- **M22** Given Measure on any date. Then the date bar starts 12 px below the top bar (L15) and the form, or the line of a
-  later date, starts 12 px below the date bar, as in Today and Session. `PROVISIONAL: the 12 px (L15).`
+- **M22** Given Measure on any date. Then the date bar starts 12 px below the top bar (L15) and the heading "Log", or the line of a
+  later date, starts 12 px below the date bar, and the card starts 12 px below the heading, as in Today and Session. `PROVISIONAL: the 12 px (L15).`
 
 ## Stopwatch
 

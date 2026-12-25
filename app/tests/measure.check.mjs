@@ -1,4 +1,4 @@
-// Drives M6, M11, M12, M15 and M19 (scenarios/track/measure.md) in Chromium against `vite preview` of the production build, the Auth
+// Drives M1, M6, M11, M12, M15, M19 and M22 (scenarios/track/measure.md) in Chromium against `vite preview` of the production build, the Auth
 // emulator and the Firestore emulator (emulators:exec sets the hosts): the signed-in page saves a measure, reloads, steps the Track date
 // through the views of Track, opens a date from a row of the history, and fails offline. The ?today= hook fixes the current date of the
 // page. The rules use the real clock, so every stored date is in the past of any later day. No assertion reads the clock. Set
@@ -94,15 +94,17 @@ await check("M1", "Measure is the first item of the Track bar, shows the date ba
   eq(await nav.locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training", "Menu"], "the Track views");
   await marked("Measure").waitFor(T);
   eq(await p.locator("#m-form .m-row").count(), 5, "five test values");
+  eq(await p.locator("#app .measure h2").allInnerTexts(), ["LOG", "HISTORY"], "the Log and History headings");
+  eq(await p.locator("#app .measure details.m-fold").evaluate((d) => d.open), true, "the card is open on the current date");
   eq(await p.locator("#m-empty").innerText(), "No measures yet.", "empty history");
   eq(await dateText(), "Thu 17 Dec 2026", "the current date");
 });
-await check("M22", "L15: the date bar starts 12 px below the top bar, and the form 12 px below the date bar", async () => {
+await check("M22", "L15: the date bar starts 12 px below the top bar, and the Log heading 12 px below the date bar", async () => {
   await open(p);
   await p.evaluate(() => window.scrollTo(0, 0));
   const g = await p.evaluate(() => {
     const top = document.querySelector("nav.top").getBoundingClientRect(), bar = document.querySelector(".daynav").getBoundingClientRect();
-    return [bar.top - top.bottom, document.getElementById("m-form").getBoundingClientRect().top - bar.bottom];
+    return [bar.top - top.bottom, document.querySelector("#app .measure h2").getBoundingClientRect().top - bar.bottom];
   });
   eq(g.map((x) => Math.abs(x - 12) < 0.5), [true, true], `gaps ${g.join(", ")}`);
   // The date bar sticks 12 px below the real top bar: --topbar-h holds the height of nav.top (#bar has display: contents).
@@ -155,12 +157,12 @@ await check("M15", "the Track date is shared by Measure, Today, Session and Trai
   eq(await dateText(), "Sun 13 Dec 2026", "stepped on Training");
   await nav.getByRole("link", { name: "Measure", exact: true }).click();
   await marked("Measure").waitFor(T);
-  await p.locator("#m-form").waitFor(T);
+  await p.locator("#m-form").waitFor({ state: "attached", ...T });
   eq(await dateText(), "Sun 13 Dec 2026", "on Measure");
   await nav.getByRole("link", { name: "Plan", exact: true }).click();
   await nav.getByRole("link", { name: "Track", exact: true }).click();
   await nav.getByRole("link", { name: "Measure", exact: true }).click();
-  await p.locator("#m-form").waitFor(T);
+  await p.locator("#m-form").waitFor({ state: "attached", ...T });
   eq(await dateText(), "Thu 17 Dec 2026", "after leaving Track");
 });
 await check("M19", "a press on a row of the history sets the Track date: the form shows that measure and Today, Session and Training show the same date", async () => {
@@ -169,7 +171,9 @@ await check("M19", "a press on a row of the history sets the Track date: the for
   eq(await p.locator("#m-history .m-hrow .m-hdate").allInnerTexts(), ["Thu 17 Dec 2026", "Mon 14 Dec 2026"], "two rows, newest first");
   await p.locator('#m-history .m-hrow[data-date="2026-12-14"]').click();
   await p.waitForFunction(() => document.querySelector(".daynav .datetext")?.textContent === "Mon 14 Dec 2026" && document.querySelector(".daynav")?.dataset.log === "ready", null, T);
-  eq([await row(own.id).locator("input").inputValue(), await p.locator("#m-note").inputValue()], ["70.5", "baseline"], "the form shows that measure");
+  eq(await p.locator("#app .measure details.m-fold").evaluate((d) => d.open), false, "the card is closed on an earlier date");
+  eq(await p.locator("#m-summary").innerText(), `${R.line(OWN)} \u00b7 Note: baseline`, "the summary shows that measure");
+  eq([await row(own.id).locator("input").inputValue(), await p.locator("#m-note").inputValue()], ["70.5", "baseline"], "the form holds that measure");
   for (const view of ["Today", "Session", "Training"]) {
     await nav.getByRole("link", { name: view, exact: true }).click();
     await marked(view).waitFor(T);
@@ -191,12 +195,13 @@ await check("M12", "without a network Save shows its message at the button, stor
   await open(p);
   const before = await allMeasures();
   await row(own.id).locator("input").fill("80");
+  eq(await p.locator("#app .measure details.m-fold").evaluate((d) => d.open), true, "the card is open before the save");
   await context.route(FIRESTORE, (r) => r.abort());
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await p.locator("#app #m-status", { hasText: "Not saved." }).waitFor({ timeout: 40000 });
   eq(await p.locator("#m-status").innerText(), "Not saved. Check the connection and try again.", "message");
   eq(await p.locator("#app .m-alert").innerText(), "", "the top alert stays empty");
-  eq(await row(own.id).locator("input").inputValue(), "80", "the input stays");
+  eq([await row(own.id).locator("input").inputValue(), await p.locator("#app .measure details.m-fold").evaluate((d) => d.open)], ["80", true], "the input stays and the card stays open");
   if (SHOTS) { await p.mouse.move(0, 0); await p.locator("#m-status").scrollIntoViewIfNeeded(); await sleep(800); await p.screenshot({ path: `${SHOTS}/measure-failed-light.png` }); }
   await context.unroute(FIRESTORE);
   await sleep(4000); // a queued write would land now

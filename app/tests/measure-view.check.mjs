@@ -1,4 +1,4 @@
-// Drives M1 to M5, M11 to M15, M18, M19 and M25 (scenarios/track/measure.md) on a fixture page: the view function of src/measure-view.ts with a
+// Drives M1 to M5, M11 to M15, M18, M19, M25 to M28 (scenarios/track/measure.md) on a fixture page: the view function of src/measure-view.ts with a
 // fake store that the check controls, rendered with the stylesheet of the app, without sign-in and without the emulators. The domain
 // decisions (merge, refusals, order) are proved in measure-data; this check proves that the view calls them and shows the result. Every
 // date is fixed: NOW is the current date of the page, and no check reads the real clock. Set MEASURE_SHOTS to a folder to write screenshots.
@@ -103,6 +103,11 @@ const histDates = (p) => hist(p).evaluateAll((l) => l.map((b) => b.dataset.date)
 const alertText = (p) => p.locator("#app .m-alert").innerText();
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, name), fullPage: true }); } };
+const card = (p) => p.locator("#app .measure details.m-fold");
+const isOpen = (p) => card(p).evaluate((d) => d.open);
+const summary = (p) => card(p).locator("> summary");
+const sumText = (p) => p.locator("#m-summary").evaluate((s) => s.textContent);
+const openCard = async (p) => { if (!(await isOpen(p))) await summary(p).click(); };
 const IDS = ["test-a", "test-b", "test-c", "test-d", "test-e"];
 
 await check("M1", "the date bar, the form with one row for each test value in plan order, and the history with its empty line", async () => {
@@ -111,9 +116,11 @@ await check("M1", "the date bar, the form with one row for each test value in pl
   eq(await p.locator(".daynav .datetext").innerText(), "Tue 22 Dec 2026", "date bar");
   eq(await p.locator("#m-form .m-row").evaluateAll((l) => l.map((r) => r.dataset.id)), IDS, "rows in plan order");
   eq(await p.locator("#m-form .m-row .lab").allInnerTexts(), ["Test a", "Test b", "Test c", "Test d", "Test e"], "labels");
-  eq(await p.locator("#app .measure h2").textContent(), "History", "heading below the form");
+  eq(await p.locator("#app .measure h2").allTextContents(), ["Log", "History"], "the section headings");
+  eq([await isOpen(p), await summary(p).evaluate((e) => e.firstChild.textContent)], [true, "Measure"], "the card is open on the current date and its title is Measure");
+  eq(await p.evaluate(() => { const h = document.querySelector("#app .measure h2"), c = document.querySelector("#app .measure details.m-fold"); return !!(h.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "Log stands above the card");
   eq(await p.locator("#m-empty").innerText(), "No measures yet.", "empty history");
-  eq(await p.evaluate(() => { const f = document.getElementById("m-form"), h = document.querySelector("#app .measure h2"); return !!(f.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "History stands below the form");
+  eq(await p.evaluate(() => { const f = document.getElementById("m-form"), h = document.querySelectorAll("#app .measure h2")[1]; return !!(f.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "History stands below the form");
   eq(await save(p).innerText(), "Save", "button");
   eq(await status(p), "", "no status");
   eq(p.errors, [], "console errors");
@@ -175,7 +182,7 @@ await check("M6", "Save stores the record of measure.md for the date, says Saved
   await save(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   eq((await db(p))[NOW], { date: NOW, note: "", results: [res("test-a", null, 15, "exercise-a", "reps"), res("test-e", null, 70.5, null, "kg")] }, "the record");
-  eq(await p.locator("#m-status").evaluate((s) => s.className), "good", "good style");
+  eq([await isOpen(p), await sumText(p)], [false, "Test a: 15 reps (Exercise A) \u00b7 Test e: 70.5 kg Saved."], "a good save closes the card and the summary ends with Saved.");
   await p.waitForFunction(() => document.querySelectorAll("#m-history .m-hrow").length === 2, null, T);
   eq(await histDates(p), [NOW, "2026-12-14"], "newest first, the saved date first");
   eq(await calls(p, "save"), [NOW], "one save");
@@ -228,7 +235,7 @@ await check("M12", "a failed save shows its message in the error style at the bu
   await p.waitForFunction(() => /Not saved/.test(document.getElementById("m-status").textContent), null, T);
   eq(await status(p), "Not saved. Check the connection and try again.", "connection");
   eq(await p.locator("#m-status").evaluate((s) => s.className), "err", "error style");
-  eq([await alertText(p), await inputs(p, "test-e").inputValue(), await db(p)], ["", "90", {}], "alert empty, input stays, nothing stored");
+  eq([await alertText(p), await inputs(p, "test-e").inputValue(), await db(p), await isOpen(p)], ["", "90", {}, true], "alert empty, input stays, nothing stored, the card stays open");
   await p.evaluate(() => { window.__fail.save = "internal"; });
   await save(p).click();
   await p.waitForFunction(() => /Try again later/.test(document.getElementById("m-status").textContent), null, T);
@@ -252,6 +259,7 @@ await check("M12", "a failure after the climber left the date shows in the alert
   eq(await alertText(p), "Tue 22 Dec 2026: Not saved. Try again later.", "alert with the date");
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
+  await openCard(p);
   await inputs(p, "test-e").fill("91");
   await p.evaluate(() => { window.__hold.save = true; });
   await save(p).click();
@@ -278,6 +286,7 @@ await check("M14", "a date later than the current date shows the line and no for
   const { p, context } = await view({ date: "2026-12-23" });
   await settled(p, "none");
   eq(await p.locator("#app .measure").innerText(), "A measure can be logged on its date or later.", "the line");
+  eq([await p.locator("#app .measure h2").count(), await card(p).count()], [0, 0], "no Log heading and no card");
   eq(await p.locator(".daynav .datetext").innerText(), "Wed 23 Dec 2026", "the date bar shows");
   eq([await p.locator("#m-form").count(), await p.locator("#m-history, #m-empty").count()], [0, 0], "no form, no history");
   eq(await p.evaluate(() => window.__calls.length), 0, "no read");
@@ -291,7 +300,7 @@ await check("M14", "a date later than the current date shows the line and no for
   await ready(s.p);
   await s.p.getByRole("button", { name: "Previous day" }).click();
   await ready(s.p);
-  eq([await s.p.locator("#m-form").count(), await s.p.evaluate(() => window.__state.date)], [1, "2026-12-21"], "an earlier date shows the form");
+  eq([await s.p.locator("#m-form").count(), await s.p.evaluate(() => window.__state.date), await s.p.locator("#app .measure h2").first().innerText(), await isOpen(s.p)], [1, "2026-12-21", "LOG", false], "an earlier date shows the Log heading and the closed card");
   await s.context.close();
 });
 await check("M15", "a step of the date bar shows the form of the new date, reads it again and reports it as the Track date; Today returns to the current date", async () => {
@@ -309,13 +318,14 @@ await check("M15", "a step of the date bar shows the form of the new date, reads
   eq(await p.evaluate(() => window.__calls.filter((c) => c.type === "read").map((c) => c.date)), ["2026-12-21", "2026-12-22", "2026-12-21", "2026-12-22"], "each date reads again");
   await context.close();
 });
-await check("M25", "a pick in the date input of the date bar shows the form of the picked date, reads it and reports it as the Track date; a later date shows the line", async () => {
+await check("M25", "a pick in the date input of the date bar shows the card of the picked date, reads it and reports it as the Track date; a later date shows the line", async () => {
   const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-21" }] });
   await ready(p);
   const input = p.getByLabel("Choose a date", { exact: true });
   await input.fill("2026-12-21");
   await ready(p);
   eq([await inputs(p, "test-e").inputValue(), await p.locator(".daynav .datetext").innerText()], ["70.5", "Mon 21 Dec 2026"], "the form of the picked date");
+  eq(await isOpen(p), false, "the card of an earlier date is closed");
   eq(await p.evaluate(() => document.activeElement?.getAttribute("data-keep")), "date", "the focus stays on the date control");
   eq(await p.evaluate(() => window.__dates), ["2026-12-21"], "the Track date follows the pick");
   eq(await p.evaluate(() => window.__calls.filter((c) => c.type === "read").map((c) => c.date)), [NOW, "2026-12-21"], "the picked date reads");
@@ -324,6 +334,100 @@ await check("M25", "a pick in the date input of the date bar shows the form of t
   eq(await p.evaluate(() => window.__dates), ["2026-12-21", "2026-12-24"], "the later date is the Track date");
   await context.close();
 });
+await check("M26", "the card starts closed on an earlier date and open on the current date; a press, Space or Enter on the summary line opens and closes it; the state of a date stays while the view lives", async () => {
+  const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-21" }] });
+  await ready(p);
+  eq([await isOpen(p), await p.locator("#app .measure h2").count()], [true, 2], "open on the current date, Log and History");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq(await isOpen(p), false, "closed on an earlier date");
+  eq(await p.locator("#m-note").isVisible(), false, "the fields are hidden");
+  await summary(p).click();
+  eq([await isOpen(p), await p.locator("#m-note").isVisible()], [true, true], "a press opens");
+  await summary(p).focus();
+  await p.keyboard.press("Enter");
+  eq(await isOpen(p), false, "Enter closes");
+  await p.keyboard.press("Space");
+  eq(await isOpen(p), true, "Space opens");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await ready(p);
+  await summary(p).click();
+  eq(await isOpen(p), false, "the current date closes");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq(await isOpen(p), true, "the earlier date stays open after a step away and back");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await ready(p);
+  eq(await isOpen(p), false, "the current date stays closed");
+  eq(await summary(p).evaluate((s) => getComputedStyle(s, "::before").width), "44px", "the fold button is 44 px wide");
+  await context.close();
+});
+await check("M27", "the closed card shows the title Measure and a summary of the stored results and the note; without a stored measure it shows (no measure logged); an open card shows no summary; unsaved input stays in a closed card", async () => {
+  const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-21", note: "Felt strong" }, { date: NOW, note: "", results: [res("test-e", null, 90, null, "kg")] }] });
+  await ready(p);
+  eq(await p.locator("#m-summary").isVisible(), false, "an open card shows no summary");
+  await summary(p).click();
+  eq([await isOpen(p), await sumText(p), await p.locator("#m-summary").isVisible()], [false, "Test e: 90 kg", true], "closed on the current date: the same summary rule");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq(await sumText(p), "Test a: 7 reps (Exercise A) \u00b7 Test b: 18 seconds (Exercise E) \u00b7 Test c, left: 3 seconds (Exercise G) \u00b7 Test c, right: 4 seconds (Exercise G) \u00b7 Test e: 70.5 kg \u00b7 Note: Felt strong", "an earlier date: results and note");
+  eq(await summary(p).evaluate((s) => s.firstChild.textContent), "Measure", "the title");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq([await isOpen(p), await sumText(p)], [false, "(no measure logged)"], "an earlier date without a measure");
+  await summary(p).click();
+  await inputs(p, "test-e").fill("5");
+  eq(await p.locator("#m-summary").isVisible(), false, "an open card shows no summary");
+  await summary(p).click();
+  eq(await sumText(p), "(no measure logged)", "unsaved input does not change the summary");
+  eq(await p.locator("#m-unsaved").isVisible(), false, "the closed card hides Not saved yet.");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  await summary(p).click();
+  eq([await inputs(p, "test-e").inputValue(), await p.locator("#m-unsaved").innerText(), await p.locator("#m-unsaved").isVisible()], ["5", "Not saved yet.", true], "the input stays and the line shows when the card opens");
+  eq(p.errors, [], "console errors");
+  await context.close();
+});
+await check("M28", "a good save closes the card, ends the summary with Saved. and moves the focus to the summary line; Saved. goes at the next open; a failed save keeps the card open", async () => {
+  const { p, context } = await view({ date: "2026-12-21" });
+  await ready(p);
+  await openCard(p);
+  await inputs(p, "test-e").fill("90");
+  await p.evaluate(() => { window.__fail.save = "unavailable"; });
+  await save(p).click();
+  await p.waitForFunction(() => /Not saved/.test(document.getElementById("m-status").textContent), null, T);
+  eq([await isOpen(p), await status(p), await p.locator("#m-summary").isVisible()], [true, "Not saved. Check the connection and try again.", false], "a failed save keeps the card open");
+  await p.evaluate(() => { window.__fail.save = null; });
+  await save(p).click();
+  await p.getByText("Saved.", { exact: true }).waitFor(T);
+  eq(await isOpen(p), false, "the card closes");
+  eq(await sumText(p), "Test e: 90 kg Saved.", "the summary shows the stored measure and ends with Saved., not (no measure logged)");
+  eq(await p.evaluate(() => document.activeElement === document.querySelector("#app .measure details.m-fold > summary")), true, "the focus is on the summary line");
+  eq(await p.locator("#m-summary [role=status]").count(), 1, "a live region holds Saved.");
+  eq(await status(p), "", "the status line is empty");
+  await summary(p).click();
+  await summary(p).click();
+  eq(await sumText(p), "Test e: 90 kg", "Saved. goes at the next open");
+  await p.getByRole("button", { name: "Next day" }).click();
+  await ready(p);
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq([await isOpen(p), await sumText(p)], [false, "Test e: 90 kg"], "the closed state stays after a step away and back");
+  await context.close();
+});
+if (SHOTS) for (const scheme of ["light", "dark"]) {
+  const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-14", note: "Felt strong" }, { date: NOW, note: "", results: [res("test-e", null, 90, null, "kg")] }], opts: { colorScheme: scheme } });
+  await ready(p);
+  await shot(p, `measure-current-open-${scheme}.png`);
+  await p.getByLabel("Choose a date", { exact: true }).fill("2026-12-14");
+  await ready(p);
+  await shot(p, `measure-past-with-measure-${scheme}.png`);
+  await p.getByLabel("Choose a date", { exact: true }).fill("2026-12-15");
+  await ready(p);
+  await shot(p, `measure-past-no-measure-${scheme}.png`);
+  await context.close();
+}
 await check("M20", "unsaved input of a date stays when the climber steps to another date and back, leaves the view and comes back, or a render comes from another read; a good save drops it", async () => {
   const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-20" }] });
   await ready(p);
@@ -334,6 +438,7 @@ await check("M20", "unsaved input of a date stays when the climber steps to anot
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
   eq([await inputs(p, "test-e").inputValue(), await p.locator("#m-note").inputValue()], ["", ""], "the other date has its own form");
+  await openCard(p);
   await inputs(p, "test-e").fill("77");
   await p.getByRole("button", { name: "Next day" }).click();
   await ready(p);
@@ -344,6 +449,7 @@ await check("M20", "unsaved input of a date stays when the climber steps to anot
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
   eq(await inputs(p, "test-e").inputValue(), "77", "the draft of the other date");
+  await openCard(p);
   await save(p).click();
   await p.getByText("Saved.", { exact: true }).waitFor(T);
   eq(await p.evaluate(() => [...window.__drafts.keys()]), ["2026-12-22"], "a good save drops the draft of its date");
@@ -353,6 +459,7 @@ await check("M20", "unsaved input of a date stays when the climber steps to anot
   await ready(p);
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
+  await openCard(p);
   await inputs(p, "test-e").fill("90");
   eq(await p.evaluate(() => [...window.__drafts.keys()].sort()), ["2026-12-20", "2026-12-22"], "input that differs from the stored measure is a draft");
   await inputs(p, "test-e").fill("70.5"); // the stored value: the form equals the stored measure again
@@ -376,6 +483,7 @@ await check("M20", "the form says Not saved yet. while it holds input that diffe
   eq(await hint.innerText(), "", "a good save clears it");
   await p.getByRole("button", { name: "Previous day" }).click();
   await ready(p);
+  await openCard(p);
   await inputs(p, "test-e").fill("5");
   await p.getByRole("button", { name: "Next day" }).click();
   await p.getByRole("button", { name: "Previous day" }).click();
@@ -416,11 +524,13 @@ await check("M20", "a measure that another device stored meanwhile does not repl
   eq((await db(p))[NOW], { date: NOW, note: "other device", results: [res("test-a", null, 15, "exercise-a", "reps"), res("test-b", null, 18, "exercise-e", "seconds"), res("test-e", null, 88, null, "kg")] }, "merged into the stored measure");
   await context.close();
 });
-await check("M22", "L15: the form starts 12 px below the date bar, as in Today and Session", async () => {
+await check("M22", "L15: the Log heading starts 12 px below the date bar and the card follows it, as in Today and Session", async () => {
   const { p, context } = await view();
   await ready(p);
-  const gap = await p.evaluate(() => document.getElementById("m-form").getBoundingClientRect().top - document.querySelector(".daynav").getBoundingClientRect().bottom);
-  eq(Math.abs(gap - 12) < 0.5, true, `the gap between the date bar and the form is ${gap}px`);
+  const gap = await p.evaluate(() => document.querySelector("#app .measure h2").getBoundingClientRect().top - document.querySelector(".daynav").getBoundingClientRect().bottom);
+  eq(Math.abs(gap - 12) < 0.5, true, `the gap between the date bar and the Log heading is ${gap}px`);
+  const gapCard = await p.evaluate(() => document.querySelector("#app .measure details.m-fold").getBoundingClientRect().top - document.querySelector("#app .measure h2").getBoundingClientRect().bottom);
+  eq(Math.abs(gapCard - 12) < 0.5, true, `the gap between the Log heading and the card is ${gapCard}px`);
   const alone = await view({ date: "2026-12-23" });
   await settled(alone.p, "none");
   const gap2 = await alone.p.evaluate(() => document.querySelector(".m-later").getBoundingClientRect().top - document.querySelector(".daynav").getBoundingClientRect().bottom);
@@ -445,7 +555,7 @@ await check("M18", "a ladder value without a step shows Pick a step. at the step
   eq((await db(p))[NOW].results.map((r) => [r.id, r.step, r.unit]), [["test-b", "exercise-e", "seconds"], ["test-e", null, "kg"]], "stored");
   await context.close();
 });
-await check("M19", "a row of the history is a button that the keyboard reaches; a press sets the Track date, shows that measure, reads again, and the focus stays on the row", async () => {
+await check("M19", "a row of the history is a button that the keyboard reaches; a press sets the Track date, shows that date with the card closed and its summary, reads again, and the focus stays on the row", async () => {
   const { p, context } = await view({ measures: [{ ...BASE, date: "2026-12-14" }, { date: "2026-12-20", note: "", results: [res("test-e", null, 90, null, "kg")] }] });
   await ready(p);
   eq(await hist(p).first().evaluate((b) => b.tagName), "BUTTON", "a button");
@@ -458,7 +568,8 @@ await check("M19", "a row of the history is a button that the keyboard reaches; 
   await p.waitForFunction(() => document.querySelector(".daynav .datetext")?.textContent === "Mon 14 Dec 2026", null, T);
   await ready(p);
   eq(await p.evaluate(() => window.__state.date), "2026-12-14", "the Track date is the date of the row");
-  eq([await select(p, "test-a").inputValue(), await inputs(p, "test-e").inputValue()], ["exercise-a", "70.5"], "the form shows that measure");
+  eq([await isOpen(p), await sumText(p)], [false, "Test a: 7 reps (Exercise A) \u00b7 Test b: 18 seconds (Exercise E) \u00b7 Test c, left: 3 seconds (Exercise G) \u00b7 Test c, right: 4 seconds (Exercise G) \u00b7 Test e: 70.5 kg"], "the card is closed and its summary shows that measure");
+  eq([await select(p, "test-a").inputValue(), await inputs(p, "test-e").inputValue()], ["exercise-a", "70.5"], "the form holds that measure");
   eq(await p.evaluate(() => document.activeElement?.dataset.date), "2026-12-14", "the focus is on the row");
   eq(await p.locator(".daynav + .alert + p.sr-only, .sr-only[role=status]").first().innerText(), "Mon 14 Dec 2026", "the live region announces the date");
   await hist(p).first().click();
@@ -500,8 +611,6 @@ for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
     await ready(p);
     await select(p, "test-c").selectOption("exercise-g");
     await inputs(p, "test-c").nth(0).fill("12");
-    await save(p).click(); // refuses nothing here: a valid value
-    await p.getByText("Saved.", { exact: true }).waitFor(T);
     eq(await overflow(p), 0, "overflow");
     const small = await p.evaluate(() => [...document.querySelectorAll("#app .measure button, #app .measure input, #app .measure select, #app .measure textarea")].filter((e) => e.getBoundingClientRect().height < 44 && e.offsetParent !== null).map((e) => e.tagName + ":" + (e.dataset.id || e.id || e.textContent).slice(0, 12)));
     eq(small, [], "controls under 44 px");
@@ -514,6 +623,9 @@ for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
     eq(outside, [], "controls outside the content box of the form");
     const dark = await p.evaluate(() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return m[0] + m[1] + m[2] < 300; });
     eq(dark, scheme === "dark", "dark tokens");
+    await save(p).click(); // refuses nothing here: a valid value
+    await p.getByText("Saved.", { exact: true }).waitFor(T);
+    eq(await overflow(p), 0, "overflow with the closed card");
     if (width === 375) await shot(p, `measure-${scheme}.png`);
     await context.close();
   });

@@ -1,4 +1,4 @@
-// Drives M1 to M11, M13, M14 and M18 (scenarios/track/measure.md): the pure model of Measure (the rows of Program, the steps and the
+// Drives M1 to M11, M13, M14, M18, M26 and M27 (scenarios/track/measure.md): the pure model of Measure (the rows of Program, the steps and the
 // units from the Catalog, the form, the refusals, the merge into the measure of a date, the order of the history, the reading of a
 // malformed record, the order of saves and reads), without a browser. The module src/measure.ts is bundled with vite. Every date is
 // fixed: no check reads the clock.
@@ -230,6 +230,18 @@ await test("M1", "measureGate shows nothing while the plan loads or after a fail
   const g = M.measureGate({ program });
   eq(g.show, "form", "a record with Program");
   eq(g.program === program, true, "the Program itself");
+});
+
+await test("M26", "the card of the form starts closed on an earlier date and open on the current date (a later date shows no card)", () => {
+  eq([M.sectionStartsOpen("2026-12-21", "2026-12-22"), M.sectionStartsOpen("2026-12-22", "2026-12-22"), M.sectionStartsOpen("2026-12-23", "2026-12-22")], [false, true, true], "start state");
+});
+await test("M27", "the summary of the closed card shows each stored result as the history row does, then the note; no stored measure gives (no measure logged)", () => {
+  eq(M.NO_MEASURE_LOGGED, "(no measure logged)", "wording");
+  eq(M.measureSummary(null, ROWS, cat), "(no measure logged)", "no stored measure");
+  eq(M.measureSummary(BASE, ROWS, cat), "Test a: 7 reps (Exercise A) \u00b7 Test b: 18 seconds (Exercise E) \u00b7 Test c, left: 3 seconds (Exercise G) \u00b7 Test c, right: 4 seconds (Exercise G) \u00b7 Test e: 70.5 kg", "results as the history row shows them");
+  eq(M.measureSummary({ date: D, note: "Felt strong", results: [res("test-e", null, 90, null, "kg")] }, ROWS, cat), "Test e: 90 kg \u00b7 Note: Felt strong", "the note follows");
+  eq(M.measureSummary({ date: D, note: "Felt strong", results: [] }, ROWS, cat), "Note: Felt strong", "a note alone");
+  eq(M.measureSummary({ date: D, note: "", results: [] }, ROWS, cat), "", "a stored measure with nothing to show gives no text");
 });
 
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
