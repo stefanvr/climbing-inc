@@ -269,6 +269,11 @@ Planning may read Program, Schedule, the Catalog
 - An item that the Catalog lacks keeps its line: the raw id stands in the place of the title,
   followed by the muted mark "(not in Catalog)", and the rest of Planning shows as usual. The
   domain makes this title, not the view (P55). `PROVISIONAL: the wording of the mark.`
+- Program, Schedule and the warm-up routines (also in the helper Warm-up) follow the same rule for an
+  item id that the Catalog lacks: the side quest title, the habit and warm-up exercise titles, the micro
+  set and the exercise of the cycle test. A micro set that the Catalog lacks shows no form in brackets. A
+  warm-up item whose exercise the Catalog lacks shows its planned dose in bold with no unit, else a dash
+  (P56, P57). `PROVISIONAL: the wording of the mark.`
 - A row for an activation is an action, not a sentence: "Start …", "Stop …" and
   a dose change end with no period. The text of a note, a test, a skip and a drill
   entry ends with a period.

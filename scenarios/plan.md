@@ -10,8 +10,8 @@ The checks name items of the fixture `app/tests/fixtures/plan/` (architecture, P
 structure rules only. The app bundles the real Catalog, so the signed-in views check the seeded real record
 and work out the expected rows from the data and the Catalog, with no literal item.
 The checks are `app/tests/plan.check.mjs` (views),
-`app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48, P50 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P23, P30, P31, P39 to P43, P46, P47, P49), `app/tests/plan-rules.check.mjs`
+`app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48, P50, P55, P57 on a fixture page, without sign-in),
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P23, P30, P31, P39 to P43, P46, P47, P49, P56), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
@@ -153,7 +153,7 @@ field `planning` of the plan record. The check sets the current date with the
 test hook `?today=YYYY-MM-DD`. Week letters follow the rhythm rule of
 `concept/03-plan.md` › Schedule: week A is an odd ISO week, week B an even one.
 The example data is the fixture `app/tests/fixtures/plan/fixture-plan.json` › `planning`. The checks of
-P33 to P38 and P51 to P55 also run on a fixture page without sign-in
+P33 to P38, P51 to P55 and P57 also run on a fixture page without sign-in
 (`app/tests/planning-view.check.mjs`).
 
 - **P33** Given the activations, notes, tests and skips. When Planning shows, then
@@ -265,6 +265,22 @@ P33 to P38 and P51 to P55 also run on a fixture page without sign-in
   and line shows as usual. Example: a start of the exercise id "exercise-zz"
   in the set "Set B" shows "Start exercise-zz (not in Catalog) in Set B, 3 reps"; a drill item "TEST-999"
   shows "TEST-999 (not in Catalog)". `PROVISIONAL: the wording of the mark.`
+- **P56** Given an item id that the Catalog lacks, in Program, Schedule or the
+  warm-up routines. When the domain makes the title of the exercise, the side
+  quest set or the micro set, then it is the raw id followed by the mark "(not in
+  Catalog)", as in P55. The label of a micro set that the Catalog lacks has no
+  form in brackets: "<id> (not in Catalog)". A set that the Catalog holds keeps
+  "<title> (<form>)". `PROVISIONAL: the wording of the mark.`
+- **P57** Given a plan record whose Program, Schedule or warm-up routines name
+  an item id that the Catalog lacks: the side quest of a test value, a side
+  quest, a habit exercise, the set of a micro exercise, the exercise of a warm-up
+  item, or the exercise that the cycle test replaces. When Program, Schedule or
+  the helper Warm-up shows, then the view does not fail and shows no
+  "undefined". Each such title shows as in P55: the raw id and the muted mark
+  "(not in Catalog)", and every other row and view shows as usual. A micro set
+  that the Catalog lacks shows no form (P56). A warm-up item whose exercise the
+  Catalog lacks shows a planned dose (P44) in bold with no unit, and a dash when
+  it has no planned dose. `PROVISIONAL: the wording of the mark.`
 
 ## Data
 
