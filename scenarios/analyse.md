@@ -121,8 +121,8 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   bottom of the screen, the chips are at least 44 px high, stay inside the dock and show their full text with no sideways scroll, and no chip
   sticks under the top bar. The dock stays at the bottom while the page scrolls, and the end of the view stays clear of the dock. A press on a
   chip changes the period and does not scroll the page. The dock has the markup and the classes of the dock of Fitness (C37): a div with the class dock holding one row of chips. The row holds the group "Period" and, after it,
-  the toggle chip "Hide repeats" (backlog #107): it is the last chip of the dock, a toggle that is not in the group, at least 44 px high, and it also fits at 320 and 375 px. Given a view with
-  no routes. Then no dock shows. `locked` (user decision, backlog #100)
+  the toggle chip "Hide repeats" (backlog #107): it is the last chip of the dock, a toggle that is not in the group, at least 44 px high, and it also fits at 320 and 375 px. At 360 and 375 px all five chips stand in one row, with Hide repeats pressed or not; at 320 px they may take two rows. Given a view with
+  no routes. Then no dock shows. `locked` (user decision, backlog #100; user decision 2026-12-25, backlog #107)
   `PROVISIONAL: a press on a chip does not scroll the page.`
 - **AN32** Given Stats on the chip Cycle, Quarter or Year, and a page that scrolls. When the climber scrolls, then the period picker stays in
   view 12 px below the bottom of the top bar and above the scrolled content. Given All time. Then no period picker shows. `locked` (backlog #83)

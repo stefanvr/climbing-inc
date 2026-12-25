@@ -407,10 +407,12 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .chips + .chips { margin-top: 8px; }
 /* Stats (AN31): the period chips stand in the bottom dock, as the filter of Fitness; the page keeps room under its last element for the dock. */
 .wrap:has(.period-dock) { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
-/* Up to 599 px the chips take two rows (short names All and Q, then Hide repeats), and the dock is 113px high. */
-@media (max-width: 599px) { .wrap:has(.period-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); } }
+/* Below 360 px the chips take two rows (short names All and Q, then Hide repeats), and the dock is 113px high. */
+@media (max-width: 359px) { .wrap:has(.period-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); } }
 /* Stats: the period chips have the size of the arrow buttons; the period picker stays in view below the top bar, as the date bar does. */
 .chips.period .chip, .chips.period-row > .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+/* Phone: narrow chip padding, as the Fitness dock, so the five chips take one row from 360 px. */
+@media (max-width: 599px) { .chips.period .chip, .chips.period-row > .chip { padding-inline: 6px; } }
 .period-slot { display: contents; }
 .daynav.period-nav { position: sticky; top: calc(var(--topbar-h, 125px) + 12px); z-index: 4; background: var(--bg); box-shadow: 0 -12px 0 var(--bg), 0 12px 0 var(--bg); }
 .field[hidden] { display: none; }

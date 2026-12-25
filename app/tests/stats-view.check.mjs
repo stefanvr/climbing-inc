@@ -358,6 +358,13 @@ for (const width of [320, 360, 375, 1280]) {
     await chip(p, "Quarter").click();
     await p.waitForTimeout(400);
     eq([await pressed(p), await label(p), await p.evaluate(() => scrollY)], [["Quarter"], "Q4 2026", 300], "a press changes the period and keeps the scroll position");
+    if (width === 360 || width === 375) { // backlog #107: one row from 360 px, with Hide repeats pressed or not. No row count at 320 px: the check runs offline, so the web font does not load and the fallback font is narrower than on a phone.
+      const rows = () => p.evaluate(() => new Set([...document.querySelectorAll(".dock .chip")].map((b) => Math.round(b.getBoundingClientRect().top))).size);
+      const want = 1;
+      eq(await rows(), want, `rows of chips, Hide repeats not pressed`);
+      await button(p).click();
+      eq(await rows(), want, `rows of chips, Hide repeats pressed`);
+    }
     await shot(p, `stats-dock-${width}.png`);
     await context.close();
   });

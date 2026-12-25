@@ -72,7 +72,7 @@ routes of the period. Start is the first counted route in the period.
 
 - The chips are, in this order: "All time", "Cycle", "Quarter" and "Year". One chip is pressed (the group is
   named "Period"); a chip is never unpressed, as on Fitness. On a narrow screen (up to 599 px) the chip "All time" reads "All" and
-  the chip "Quarter" reads "Q"; the accessible name stays "All time" and "Quarter". `PROVISIONAL: the short names All and Q show at 599 px and below.` Stats opens on Cycle, showing the current cycle. The choice is not kept: when the climber leaves Stats and
+  the chip "Quarter" reads "Q"; the accessible name stays "All time" and "Quarter". Up to 599 px the chips have narrow padding, as on Fitness: from 360 px wide the five chips (the four periods and Hide repeats) stand in one row, and below 360 px they may take two rows. Stats opens on Cycle, showing the current cycle. The choice is not kept: when the climber leaves Stats and
   comes back, Stats opens on the current cycle again. A press of a chip shows the current period of that chip; the step of an earlier
   chip is not kept.
 - Cycle, Quarter and Year have the period picker at the top of the view, above the tiles: the button "Previous period" (‹), the label
