@@ -1,6 +1,6 @@
-// The Menu view (scenarios/track/, G2 to G15, G28 to G30). Pure DOM functions: the lists and the Catalog gyms come in as
-// arguments, and the write goes out through `save`. Menu holds one section so far: Gym routes.
-import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, parseImport, routeListView, routeResult, shownRoutes, type GymLog, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
+// The helper Available routes (scenarios/track/helpers.md, G2 to G15, G28 to G30, H6, H7). Pure DOM functions: the lists and the Catalog gyms come in as
+// arguments, and the write goes out through `save`. The heading belongs to the dialog of the dock (helpers-view.ts).
+import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, parseImport, routeListView, routeResult, shownRoutes, startWall, type GymLog, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
 import type { Gym } from "./gym";
 
 type El = HTMLElement;
@@ -67,25 +67,27 @@ function row(g: GymRoute, logs: GymLog[] | null): El {
 // The gym name of a list: the Catalog name, or the slug when the Catalog no longer has the gym.
 const gymName = (gyms: Gym[], slug: string): string => gyms.find((g) => g.slug === slug)?.name ?? slug;
 
-export interface MenuOptions {
+export interface AvailableRoutesOptions {
   lists: GymRouteList[]; // the stored lists, one per gym
   gyms: Gym[]; // the Catalog gym list
   now: string; // today, YYYY-MM-DD
   save: (list: GymRouteList) => Promise<void>; // writes one list (the first client write of the app)
   logs: GymLog[] | null; // the logs of the climber (G31); null when they did not load (G30)
+  lastWall?: string | null; // the wall that the climber chose last, from the device (H7); null with no choice yet
+  onWall?: (wall: string | null) => void; // a tap on a wall chip: the wall now pressed, or null after a release
   clock?: () => Date; // the time of now, for the check of the import date; the real time when absent
 }
 
 // The section Gym routes: the choice of gym, the filters, the rows and the import control. Without a list the import
 // control stands on top and open; with a list it stands below the list, so that the filters and the first rows
 // come first on a phone.
-function gymRoutesBody(o: MenuOptions): El[] {
+function gymRoutesBody(o: AvailableRoutesOptions): El[] {
   let lists = [...o.lists];
   let gym: string | null = lists[0]?.gym ?? null;
   let kind: Kind = "rope";
   let wall: string | null = null;
   let maxGrade: string | null = null;
-  let notSent = false;
+  let notSent = true; // H6: the dialog starts with "Not sent only" pressed
 
   const current = (): GymRouteList | undefined => lists.find((l) => l.gym === gym);
 
@@ -130,7 +132,7 @@ function gymRoutesBody(o: MenuOptions): El[] {
     const kindRow = el("div", { class: "chips gr-kind", role: "group", "aria-label": "Kind" }, (["rope", "boulder"] as Kind[]).map((k) => chip(KIND_LABEL[k], k === kind, () => { kind = k; wall = null; maxGrade = null; renderBody(() => body.querySelector('.gr-kind [aria-pressed="true"]')); })));
     // The walls are chips like the Wall chips of the route log: no chip pressed means all walls; a tap on the pressed chip releases it.
     const wallRow = el("div", { class: "chips gr-wall", role: "group", "aria-label": "Wall" }, walls.map((w) => {
-      const b = chip(w, w === wall, () => { wall = wall === w ? null : w; renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-wall .chip")].find((c) => c.textContent === w) ?? null); });
+      const b = chip(w, w === wall, () => { wall = wall === w ? null : w; o.onWall?.(wall); renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-wall .chip")].find((c) => c.textContent === w) ?? null); });
       return b;
     }));
     const select = el("select", { id: "gr-grade" }, [el("option", { value: "" }, ["Any"]), ...grades.map((g) => el("option", { value: g }, [g]))]) as HTMLSelectElement;
@@ -199,7 +201,10 @@ function gymRoutesBody(o: MenuOptions): El[] {
     statusEl.scrollIntoView?.({ block: "start" });
   };
 
-  if (lists.length) { kind = defaultKind(lists[0].gym_routes, o.now); }
+  if (lists.length) {
+    kind = defaultKind(lists[0].gym_routes, o.now);
+    wall = startWall(routeListView(lists[0].gym_routes, o.now, kind, null, null).walls, o.lastWall ?? null); // H7
+  }
   panel.open = lists.length === 0;
   placePanel();
   renderPick();
@@ -207,24 +212,25 @@ function gymRoutesBody(o: MenuOptions): El[] {
   return [empty, slotTop, statusEl, pick, body, slotBottom];
 }
 
-function section(title: string, body: El[]): El[] {
-  return [el("h2", {}, [title]), el("div", { class: "gr" }, body)];
+// G2: one section with no heading of its own (the heading is the title of the dialog) and no fold.
+function section(body: El[]): El[] {
+  return [el("div", { class: "gr" }, body)];
 }
 
-// F3: main.ts renders the page again when another read ends. The nodes of Menu hold the pasted text, the filters, the
+// F3: main.ts renders the page again when another read ends. The nodes of the dialog hold the pasted text, the filters, the
 // state of the import card and the result of an import, so a render with the same `lists` array gets the same nodes. A new
 // read gives a new array and so a new view. The nodes stay with the array until the array goes (a WeakMap).
 const built = new WeakMap<GymRouteList[], { logs: GymLog[] | null; nodes: El[] }>();
 
 // G2: the view title (h1) is the caller's. One section, no fold; no placeholder for other sections. A new read of the logs (each
-// time Menu shows, G31) gives a new `logs` value and so a new view.
-export function renderMenu(o: MenuOptions): El[] {
+// time the dialog opens, G31) gives a new `logs` value and so a new view.
+export function renderAvailableRoutes(o: AvailableRoutesOptions): El[] {
   let b = built.get(o.lists);
-  if (!b || b.logs !== o.logs) { b = { logs: o.logs, nodes: section("Gym routes", gymRoutesBody(o)) }; built.set(o.lists, b); }
+  if (!b || b.logs !== o.logs) { b = { logs: o.logs, nodes: section(gymRoutesBody(o)) }; built.set(o.lists, b); }
   return b.nodes;
 }
 
 // G8: the read of the lists failed. The section shows the message and no import control.
-export function renderMenuFailed(): El[] {
-  return section("Gym routes", [el("div", { class: "alert", role: "alert" }, [el("p", {}, ["The gym route lists did not load. Try again later."])])]);
+export function renderAvailableRoutesFailed(): El[] {
+  return section([el("div", { class: "alert", role: "alert" }, [el("p", {}, ["The gym route lists did not load. Try again later."])])]);
 }

@@ -132,6 +132,12 @@ export const shownRoutes = (routes: GymRoute[], today: string): GymRoute[] => ro
 // G10: the kind that shows first: rope when any shown gym route is a rope, else boulder.
 export const defaultKind = (routes: GymRoute[], today: string): Kind => (shownRoutes(routes, today).some((r) => r.kind === "rope") ? "rope" : "boulder");
 
+// H7: the wall that the list starts with: the wall chosen last, when the shown gym routes of the kind have it, else none (all walls).
+export const startWall = (walls: string[], last: string | null): string | null => (last !== null && walls.includes(last) ? last : null);
+
+// H7: the key under which the device keeps the wall chosen last (the browser storage, no database).
+export const LAST_WALL_KEY = "climbing-inc.lastWall";
+
 // G18: a sort key for a French or Font grade: 4a < 4b < 4c < 5a < 5a+; 5 < 5+ < 6A < 6A+. null when unknown.
 export function gradeKey(grade: string | null | undefined): number | null {
   const m = /^(\d)([a-cA-C]?)(\+?)$/.exec(grade ?? "");
@@ -164,7 +170,7 @@ export interface GymLog { gymRouteId: number; rope: Rope | null; result: Result 
 
 const RESULT_ORDER: Result[] = ["go", "redpoint", "flash", "onsight"]; // the lowest first: OS > FL > RP > Go
 const RESULT_LABEL: Record<Result, string> = { onsight: "OS", flash: "FL", redpoint: "RP", go: "Go" };
-// PROVISIONAL (concept/04-track/menu.md): the rope order is top-rope first. The rope shows in the fill of the pill, not in its text.
+// PROVISIONAL (concept/04-track/helpers.md): the rope order is top-rope first. The rope shows in the fill of the pill, not in its text.
 const ROPE_WORDS: Record<Rope, string> = { top_rope: "top-rope", lead: "lead" };
 
 // G14, G31: the logs of the stored routes of the climber (all dates) that carry a 8a.nu id. Only a whole number is an id; a stored

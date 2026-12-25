@@ -12,11 +12,12 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   return n;
 }
 
-export type HelperId = "warmup";
+export type HelperId = "warmup" | "routes";
 
 // Label, dialog title and id of each helper, in the order of the buttons. PROVISIONAL: the labels and the order (helpers.md, Dock).
 const HELPERS: { id: HelperId; label: string }[] = [
   { id: "warmup", label: "Warm-up" },
+  { id: "routes", label: "Available routes" },
 ];
 
 export interface HelpersOptions {
