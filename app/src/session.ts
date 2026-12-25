@@ -5,7 +5,7 @@
 import type { Basecamp, Location } from "./basecamp";
 import type { Gym } from "./gym";
 import type { Plan } from "./plan";
-import { plannedClimbingFocus } from "./today";
+import { plannedClimbingFocus, type DayActivity } from "./today";
 import { orderedRuns } from "./ordered-store";
 
 export const FOCI = ["endurance", "projecting", "strength", "technique"];
@@ -156,8 +156,10 @@ export function gymGroups(gyms: Gym[], visited: string[]): { visited: Gym[]; mor
 
 // S23, S24: the summary line of a closed form. The current date shows four fields; an earlier date shows every field that is not
 // empty. An empty field is left out. The view shows the text and decides nothing. The labels, the order and the separator are decided by the user.
-// S22: only an earlier date starts closed; the current date and a later date start open (a later date shows no form, S12).
-export const sectionStartsOpen = (date: string, now: string): boolean => date >= now;
+// S22: an earlier date starts closed. The current date and a later date start open when their activity is Climbing, and closed when it is
+// Fitness, a test or none (the activity that Today shows). A plan that cannot tell the activity (null) keeps them open. A later date shows no form (S12).
+// PROVISIONAL: without a Schedule the section starts open.
+export const sectionStartsOpen = (date: string, now: string, activity: DayActivity | null = null): boolean => date >= now && (activity === null || activity === "climbing");
 // An earlier date without a stored session has the kind "none": its summary does not follow the defaults of the plan.
 export type SummaryKind = "today" | "past" | "none";
 export const summaryKind = (date: string, now: string, stored: boolean): SummaryKind => (date < now ? (stored ? "past" : "none") : "today");

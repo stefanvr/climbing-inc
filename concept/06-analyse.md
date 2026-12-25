@@ -46,7 +46,8 @@ When y is 0, the two percent values show "–".
   with a counted route, the hardest on top. Lead bars run left from the middle and top-rope bars run right. Each bar is stacked from
   the middle outward: onsight (OS), flash (FL), redpoint (RP), go. A bar has no empty segment. The number after a bar counts
   the sends of that bar. The legend stands above the chart.
-- The button "Hide repeats" takes the repeats out of the chart and the table, and reads "Show repeats" while they are hidden. The
+- The toggle chip "Hide repeats" takes the repeats out of the chart and the table. Its label stays "Hide repeats"; the chip is
+  pressed (`aria-pressed`) while the repeats are hidden. It stands in the bottom dock (see Periods). The
   tiles keep all routes. The choice lasts until the climber leaves the view. When only repeats are logged and they are hidden, the
   chart says "Only repeats are logged so far." and the table has no rows.
 - The table has the columns Grade, Rope, OS, FL, RP, Go, Sends and First, and one row for each grade and rope with at least one
@@ -70,15 +71,17 @@ A row of chips in the bottom dock picks the period. Every number follows it: the
 routes of the period. Start is the first counted route in the period.
 
 - The chips are, in this order: "All time", "Cycle", "Quarter" and "Year". One chip is pressed (the group is
-  named "Period"); a chip is never unpressed, as on Fitness. Stats opens on Cycle, showing the current cycle. The choice is not kept: when the climber leaves Stats and
+  named "Period"); a chip is never unpressed, as on Fitness. On a narrow screen (up to 599 px) the chip "All time" reads "All" and
+  the chip "Quarter" reads "Q"; the accessible name stays "All time" and "Quarter". `PROVISIONAL: the short names All and Q show at 599 px and below.` Stats opens on Cycle, showing the current cycle. The choice is not kept: when the climber leaves Stats and
   comes back, Stats opens on the current cycle again. A press of a chip shows the current period of that chip; the step of an earlier
   chip is not kept.
 - Cycle, Quarter and Year have the period picker at the top of the view, above the tiles: the button "Previous period" (‹), the label
   of the period, and the button "Next period" (›), in the look of the date bar (`design/style-guide.html`, Date bar). The label is
   announced when it changes. "All time" has no picker.
 - The period chips are the content of the bottom dock, the same dock as the exercise filter of Fitness (`01-catalog.md`, Fitness):
-  fixed at the bottom of the screen, the chips at least 44 px high, in one group, with the chip look and the pressed state of the style
-  guide. The dock stays at the bottom while the page scrolls, and the end of the view stays clear of the dock. The dock shows when the
+  fixed at the bottom of the screen, the chips at least 44 px high, with the chip look and the pressed state of the style
+  guide. The toggle chip "Hide repeats" is the last chip of the dock, after "Year". It is an on/off toggle (toggle chip look,
+  `scenarios/style.md`, L21), not a part of the one-of group "Period". The dock shows it while the period has a counted route. The dock stays at the bottom while the page scrolls, and the end of the view stays clear of the dock. The dock shows when the
   view shows the chips. `locked`
   `PROVISIONAL: a press on a chip changes the period in place and does not scroll the page.`
 - The period picker is 44 px high, as high as the chips. It stays in view below the top bar while the page scrolls, as the date bar does
@@ -94,8 +97,8 @@ routes of the period. Start is the first counted route in the period.
   counted route up to today.
 - The label of a cycle shows its dates as day and month: "15 Dec – 11 Jan".
 - A period without a counted route shows the line "No routes in this period." in place of the tiles, the chart, the table and
-  the button; the chips and the period picker stay.
-- The button "Hide repeats" works inside the period, and its choice stays when the period changes.
+  the chip "Hide repeats"; the period chips and the period picker stay.
+- The chip "Hide repeats" works inside the period, and its choice stays when the period changes.
 - Analyse reads the plan record (`plans/{uid}`, the field `planning`) only for the test dates. The rules of Firestore let the owner
   read it; they do not change.
 - The chips and the period picker fit 375 px and 320 px (see Fit to the phone).

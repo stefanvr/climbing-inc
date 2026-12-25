@@ -8,7 +8,8 @@ export const EMPTY = "No stats yet. They appear here once routes are logged.";
 export const ONLY_REPEATS = "Only repeats are logged so far.";
 export const READ_FAILED = "The stats did not load. Try again later.";
 export const NO_ROUTES = "No routes in this period.";
-export const repeatsLabel = (hidden: boolean): string => (hidden ? "Show repeats" : "Hide repeats");
+// The toggle chip in the dock: the label stays; the pressed state shows that the repeats are hidden (AN15).
+export const REPEATS_LABEL = "Hide repeats";
 
 // A route that Stats counts: a route (not a boulder) with a grade and a rope. `date` is null when the record holds no date.
 export interface StatRoute { date: string | null; grade: string; rope: "top_rope" | "lead"; result: string | null; repeat: boolean }
@@ -122,11 +123,12 @@ export function testDates(plan: unknown): string[] {
 // AN21 to AN26: the period of the numbers. `back` counts the steps back from the current period (0 is the current one). `from` and `to`
 // are the first and the last day (null: no bound).
 export type PeriodKind = "all" | "cycle" | "quarter" | "year";
-export const PERIODS: { kind: PeriodKind; label: string; steps: boolean }[] = [
-  { kind: "all", label: "All time", steps: false },
-  { kind: "cycle", label: "Cycle", steps: true },
-  { kind: "quarter", label: "Quarter", steps: true },
-  { kind: "year", label: "Year", steps: true },
+// `short` is the name that the chip shows on a narrow screen (AN21); the full `label` stays the accessible name.
+export const PERIODS: { kind: PeriodKind; label: string; short: string; steps: boolean }[] = [
+  { kind: "all", label: "All time", short: "All", steps: false },
+  { kind: "cycle", label: "Cycle", short: "Cycle", steps: true },
+  { kind: "quarter", label: "Quarter", short: "Q", steps: true },
+  { kind: "year", label: "Year", short: "Year", steps: true },
 ];
 export const DEFAULT_PERIOD: PeriodKind = "cycle";
 export interface Period { kind: PeriodKind; from: string | null; to: string | null; label: string | null; hasPrev: boolean; hasNext: boolean }

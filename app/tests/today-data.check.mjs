@@ -66,6 +66,15 @@ test("T6", "test date Friday 2027-01-29: Test; no Exercise B; Exercise J", () =>
 test("T6", "the replaced exercise has a row on the Friday before the test", () => {
   eq(micro(work("2027-01-22")).map((m) => m[0]).includes("Exercise B"), true, "row");
 });
+test("S22", "dayActivity gives the activity that Today shows: climbing, fitness, test, none; a plan without Schedule gives null", () => {
+  const kinds = ["2026-12-22", "2026-12-20", "2027-01-29", "2026-12-25", "2026-12-21"].map((d) => T.dayActivity(real, d));
+  eq(kinds, ["climbing", "fitness", "test", "none", "none"], "Tue, Sun, test Friday, plain Friday, Monday");
+  eq([T.dayActivity(null, "2026-12-22"), T.dayActivity({ ...real, schedule: undefined }, "2026-12-22")], [null, null], "no Schedule");
+  for (const d of ["2026-12-22", "2026-12-20", "2027-01-29", "2026-12-25", "2026-12-21"]) {
+    const l = work(d).activity.label;
+    eq([T.dayActivity(real, d), l], [{ Climbing: "climbing", Fitness: "fitness", Test: "test", "No activity": "none" }[l], l], `the same as Today's row on ${d}`);
+  }
+});
 test("T6", "a plain Monday shows No activity", () => {
   eq(act(work("2026-12-21")), ["No activity", null], "Monday");
 });

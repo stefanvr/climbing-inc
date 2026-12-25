@@ -280,7 +280,7 @@ for (const scheme of ["light", "dark"]) {
       await app.evaluate(() => window.scrollTo(0, 0));
       const g = await app.evaluate(() => {
         const bar = document.querySelector("nav.top, header.top").getBoundingClientRect();
-        let first = [...document.getElementById("app").children].find((e) => !e.matches("h1.view-title"));
+        let first = [...document.getElementById("app").children].find((e) => !e.matches("h1.view-title") && !e.hidden);
         return { tag: first.tagName.toLowerCase() + (first.className ? "." + first.className : ""), gap: first.getBoundingClientRect().top - bar.bottom };
       });
       seen.push(`${h} ${g.tag}`);

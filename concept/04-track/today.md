@@ -79,6 +79,14 @@ date has the log; a later date has none.
 - A closed ticked row has a fold arrow (a button of 44 px, named "Values of <title>", with `aria-expanded`). A press
   on the arrow opens the row again while the item stays ticked, so that the climber edits values without an
   untick; a second press closes it. The arrow saves nothing.
+- On an earlier date a row with value fields that holds a stored value starts
+  closed and shows its stored values as the summary, as the Measure card does on
+  an earlier date (`measure.md`, Form). This holds also for a row that is not
+  ticked. The fold arrow shows on such a row, and a press on it opens the row. A
+  row of an earlier date with no stored value starts open. On the current date
+  nothing changes. The activity row has a tick only, so it has no values and no
+  closed state. `locked`
+  `PROVISIONAL: a row of an earlier date with no stored value starts open, so the climber can still enter values.`
 - An unticked row is open. An untick opens the row. A ticked row starts closed on every show of Today: another
   date, a return to Today, a reload. An error of a failed value save opens the row.
 - The keyboard focus stays on the tick after a tick or an untick. `PROVISIONAL: the focus stays on the tick.`

@@ -361,7 +361,7 @@ await check("A10", "hash routes open their views, none with a placeholder", asyn
     await page.evaluate((h) => { location.hash = h; }, hash);
     await page.getByRole("heading", { name: view, level: 1 }).waitFor(T);
     if (group !== "Catalog" && hash !== "#profile" && hash !== "#nonsense" && hash !== "#session" && hash !== "#training-log" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
-    if (group === "Catalog") await page.locator("article").first().waitFor(T); // the catalog (catalog.md)
+    if (group === "Catalog") await page.locator("article:not([hidden])").first().waitFor(T); // the catalog (catalog.md)
     else if (hash === "#strategy" || hash === "#plan") await page.getByText("No Strategy data yet.", { exact: true }).waitFor(T); // Strategy shows the plan record (plan.md)
     else if (hash === "#planning") await page.getByText("No Planning data yet.", { exact: true }).waitFor(T); // Planning shows the plan record (plan.md)
     else if (hash === "#today") await page.getByText("No Plan data yet.", { exact: true }).waitFor(T); // Today shows the plan record; this user has none (track/today.md, T11)

@@ -26,9 +26,10 @@ the Gym list for climbing gyms.
   more on, a skill shows when its type is one of them. The level sort stays.
   A press shows or hides the skills and jumps to the top of the skill list:
   the first card sits just under the top bar, as a press on a Fitness chip
-  jumps to its cards. At the start no chip is on. The choice is not saved. The
+  jumps to its cards. At the start the chip Move is on, so only the Move skills
+  show; the others are off. The choice is not saved. The
   page keeps room under its last card for the dock. `locked`
-  `PROVISIONAL: at the start no chip is on; the choice is not saved.`
+  `PROVISIONAL: the choice is not saved.`
   `PROVISIONAL: the toggle chip look, to settle in a tuning round (scenarios/style.md, L21).`
 
 ### Drill

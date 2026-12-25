@@ -129,10 +129,14 @@ test("S13", "two forms are the same when their values are the same, and a note d
   eq(S.sameForm(a, { ...a, additions: ["lead"] }), false, "additions");
 });
 const names = { location: (id) => (id === "location-a" ? "Location A" : null), gym: (slug) => gyms.find((g) => g.slug === slug)?.name ?? null };
-test("S22", "the section starts open on the current date and on a later date, and closed only on an earlier date; the summary kind follows the same line", () => {
-  eq(S.sectionStartsOpen("2026-12-22", "2026-12-22"), true, "current date");
-  eq(S.sectionStartsOpen("2026-12-23", "2026-12-22"), true, "later date");
-  eq(S.sectionStartsOpen("2026-12-21", "2026-12-22"), false, "earlier date");
+test("S22", "the section starts open on the current date and on a later date when the activity is Climbing, and closed on an earlier date and when the activity is Fitness, Test or none; the summary kind follows the date line", () => {
+  eq(S.sectionStartsOpen("2026-12-22", "2026-12-22", "climbing"), true, "current date, climbing");
+  eq(S.sectionStartsOpen("2026-12-23", "2026-12-22", "climbing"), true, "later date, climbing");
+  eq(S.sectionStartsOpen("2026-12-21", "2026-12-22", "climbing"), false, "earlier date");
+  eq(["fitness", "test", "none"].map((a) => S.sectionStartsOpen("2026-12-22", "2026-12-22", a)), [false, false, false], "current date, not climbing");
+  eq(["fitness", "test", "none"].map((a) => S.sectionStartsOpen("2026-12-23", "2026-12-22", a)), [false, false, false], "later date, not climbing");
+  eq(S.sectionStartsOpen("2026-12-22", "2026-12-22", null), true, "no Schedule: open");
+  eq(S.sectionStartsOpen("2026-12-22", "2026-12-22"), true, "no activity given: open");
   eq([S.summaryKind("2026-12-22", "2026-12-22", false), S.summaryKind("2026-12-23", "2026-12-22", false), S.summaryKind("2026-12-21", "2026-12-22", true)], ["today", "today", "past"], "kind");
   eq([S.summaryKind("2026-12-21", "2026-12-22", false), S.summaryKind("2026-12-22", "2026-12-22", false)], ["none", "today"], "an earlier date without a stored session");
 });

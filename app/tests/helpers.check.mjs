@@ -275,6 +275,8 @@ await check("H10", "the update bar stands above the dock of helpers on Session a
   for (const hash of ["#session", "#training-log"]) {
     await show(p, hash);
     await dock(p).waitFor(T);
+    // 2026-12-20 is a Fitness day, so the Session form starts closed (S22): open it, so that the page is taller than the window.
+    if (hash === "#session") { await p.locator("details.s-fold").waitFor({ ...T, state: "attached" }); await p.evaluate(() => { document.querySelector("details.s-fold").open = true; }); }
     await p.evaluate(() => {
       const bar = document.querySelector("[data-update-bar]");
       const text = document.createElement("p"); text.textContent = "A new version is ready.";

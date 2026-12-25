@@ -11,6 +11,7 @@ import {
   ADDITIONS, FOCI, INTENSITIES, LEVELS, SYMPTOMS, chooseGym, climbingLocations, defaultForm, gymGroups, gymSelectValue, noteProblem, pressLocation, readSession,
   sameForm, sectionStartsOpen, sessionSummary, summaryKind, toStored, unknownGym, type SessionForm, type SessionStore,
 } from "./session";
+import { dayActivity } from "./today";
 import { describeSaveError } from "./today-log";
 import { READ_FAILED as ROUTES_READ_FAILED, type RouteDraft, type RouteStore } from "./route-log";
 import { renderRoutes } from "./route-log-view";
@@ -267,7 +268,7 @@ export function renderSession(o: SessionOptions): El[] {
     unsaved.textContent = enabled && !sameForm(cur, saved) ? UNSAVED : "";
     summarise();
     const card = el("details", { class: "fold-card s-fold" }, [el("summary", {}, ["Climbing session", sumEl]), form]) as HTMLDetailsElement;
-    card.open = foldOpen.get(forDate) ?? sectionStartsOpen(forDate, o.now);
+    card.open = foldOpen.get(forDate) ?? sectionStartsOpen(forDate, o.now, dayActivity(o.plan, forDate));
     card.addEventListener("toggle", () => { foldOpen.set(forDate, card.open); if (card.open) clearSaved(); });
     refreshSum();
     return card;

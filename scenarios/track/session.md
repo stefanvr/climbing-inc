@@ -110,9 +110,10 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
 - **S22** Given Session on a date that the form shows on. Then the
   form of the climbing session is a collapsible section with the title "Climbing
   session" in a summary line, and its fields inside. A press on the summary line,
-  or Space or Enter on it, opens and closes the section. On the current date the
-  section starts open. On a later date it starts open too (S12: a later date shows
-  no form, so only the rule holds there). Only an earlier date starts closed. The state of a date
+  or Space or Enter on it, opens and closes the section. An earlier date starts
+  closed. The current date starts open when its activity is Climbing and closed when it is
+  Fitness, Test or No activity, the activity that Today shows for that date (`concept/04-track/today.md`, Parts). A later date follows the same
+  rule (S12: a later date shows no form, so only the rule holds there). A plan without a Schedule keeps the section open. The state of a date
   stays while the climber steps to other dates and back. The routes below stay outside the
   section and show in both states (R24).
   `locked`

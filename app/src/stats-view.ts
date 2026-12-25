@@ -1,8 +1,9 @@
 // Analyse › Stats (scenarios/analyse.md): renders the stats of the logged routes (stats.ts): the chips and the arrows of the period, the six
-// tiles, the chart "Ascents by grade and style", the button that hides the repeats, and the table. It reads the routes once through the store; a render that
-// comes from another read gives the same nodes back (showStats), so that the choice of the button stays. The look is the style guide:
+// tiles, the chart "Ascents by grade and style", the toggle chip that hides the repeats (in the dock), and the table. It reads the routes once through the store; a render that
+// comes from another read gives the same nodes back (showStats), so that the choice of the chip stays. The look is the style guide:
 // Stat tiles, Grade pyramid chart, Tables.
-import { DEFAULT_PERIOD, EMPTY, NO_ROUTES, ONLY_REPEATS, PERIODS, READ_FAILED, computeStats, period, pyramidRows, repeatsLabel, routesIn, statRoutes, testDates, type Bar, type Kind, type PeriodKind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
+import { toggleChip } from "./toggle-chip";
+import { DEFAULT_PERIOD, EMPTY, NO_ROUTES, ONLY_REPEATS, PERIODS, READ_FAILED, computeStats, period, pyramidRows, REPEATS_LABEL, routesIn, statRoutes, testDates, type Bar, type Kind, type PeriodKind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (Node | string)[] = []): El {
@@ -78,7 +79,10 @@ export function renderStats(o: StatsOptions): El[] {
     let observer: ResizeObserver | null = null;
     const body = el("div", { class: "period-body" });
     const chips = el("div", { class: "chips period", role: "group", "aria-label": "Period" });
-    const dock = el("div", { class: "dock period-dock" }, [chips]); // the chips stand in the bottom dock, as the filter of Fitness (AN31)
+    // The toggle chip is the last chip of the dock and stands outside the one-of group "Period" (AN31). It hides while the period has no route.
+    let redraw: (() => void) | null = null;
+    const toggle = toggleChip(REPEATS_LABEL, {}, (on) => { hide = on; redraw?.(); });
+    const dock = el("div", { class: "dock period-dock" }, [el("div", { class: "chips period-row" }, [chips, toggle])]); // the chips stand in the bottom dock, as the filter of Fitness (AN31)
     const slot = el("div", { class: "period-slot" });
     const live = el("p", { class: "sr-only", role: "status" });
     const chipOf = new Map<PeriodKind, El>();
@@ -87,11 +91,12 @@ export function renderStats(o: StatsOptions): El[] {
     // The body of the period: the tiles, the chart, the legend with the button, and the table; or the line of an empty period.
     function drawBody() {
       observer?.disconnect();
+      redraw = null;
       const inPeriod = routesIn(routes, current());
       const first = computeStats(inPeriod, false);
+      toggle.hidden = !first;
       if (!first) { body.replaceChildren(el("p", { class: "empty" }, [NO_ROUTES])); return; }
       const tiles = el("div", { class: "stats", id: "stats" }, first.tiles.map((t) => el("div", { class: "stat" }, [el("b", {}, [t.value]), el("span", {}, [t.label])])));
-      const toggle = el("button", { type: "button", class: "ghost mini" });
       const chart = el("div", { class: "chart" });
       const tbody = el("tbody");
       // The width that the drawing has: the box without its padding; a box that is not on the page yet gives the width of the style guide.
@@ -102,8 +107,6 @@ export function renderStats(o: StatsOptions): El[] {
       };
       const draw = () => {
         const st = computeStats(inPeriod, hide) as Stats;
-        toggle.textContent = repeatsLabel(hide);
-        toggle.setAttribute("aria-pressed", String(hide));
         if (st.onlyRepeats) {
           chart.removeAttribute("role"); chart.removeAttribute("aria-label");
           chart.replaceChildren(el("p", { class: "prov" }, [ONLY_REPEATS]));
@@ -118,11 +121,10 @@ export function renderStats(o: StatsOptions): El[] {
           ...[r.os, r.fl, r.rp, r.go, r.sends, r.first].map((n) => el("td", { class: "n" }, [String(n)])),
         ])));
       };
-      toggle.addEventListener("click", () => { hide = !hide; draw(); });
+      redraw = draw;
       draw();
       const legend = el("ul", { class: "legend", "aria-label": "Legend" }, [
         ...KEYS.map(([k, text]) => el("li", {}, [el("i", { style: `background:var(${COLOUR[k]})` }), text])),
-        el("li", { class: "legend-tool" }, [toggle]),
       ]);
       const head = el("thead", {}, [el("tr", {}, ["Grade", "Rope", "OS", "FL", "RP", "Go", "Sends", "First"].map((h, i) => el("th", i > 1 ? { class: "n" } : {}, [h])))]);
       body.replaceChildren(tiles, el("h2", {}, ["Ascents by grade and style"]), legend, chart, el("h2", {}, ["Table"]), el("div", { class: "scroll" }, [el("table", { class: "grades" }, [head, tbody])]));
@@ -150,7 +152,10 @@ export function renderStats(o: StatsOptions): El[] {
       else if (focus === next && next.disabled && !prev.disabled) prev.focus();
     }
     for (const x of PERIODS) {
-      const c = el("button", { type: "button", class: "chip", "aria-pressed": "false" }, [x.label]);
+      // Both names are in the chip; the stylesheet shows one (up to 599 px the short one). `aria-label` keeps the full name.
+      const named = x.short !== x.label;
+      const c = el("button", { type: "button", class: "chip", "aria-pressed": "false", ...(named ? { "aria-label": x.label } : {}) },
+        named ? [el("span", { class: "long" }, [x.label]), el("span", { class: "short", "aria-hidden": "true" }, [x.short])] : [x.label]);
       c.addEventListener("click", () => { kind = x.kind; back = 0; show(false); });
       chipOf.set(x.kind, c);
       chips.append(c);

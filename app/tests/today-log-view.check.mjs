@@ -524,6 +524,31 @@ await check("T58", "ticked rows start closed on every show: a reload, another da
   eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "back on the date: closed again");
   await context.close();
 });
+await check("T62", "on an earlier date a row with a stored value starts closed with its summary, ticked or not; a row with no stored value starts open; the arrow opens a row; on the current date an unticked row starts open", async () => {
+  const E = "2026-12-24";
+  const vals = (n) => [{ unit: "seconds", rep: 1, side: null, value: n }];
+  const items = { [PLANK]: { done: false, exercise: "exercise-h", values: vals(30) }, [SQ]: { done: true, exercise: "exercise-i", values: vals(12) } };
+  const { p, context } = await view({ db: { [E]: { date: E, items }, [NOW]: { date: NOW, items: { [PLANK]: items[PLANK] } } } });
+  await ready(p);
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), true, "current date, unticked: open");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq(await p.evaluate(() => document.querySelector(".daynav .datetext")?.textContent.includes("24 Dec")), true, "on the earlier date");
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), false, "earlier, unticked with a value: closed");
+  eq(await row(p, PLANK).locator(".t-sum").innerText(), "30 s", "summary of the unticked row");
+  eq(await row(p, SQ).locator(".t-sum").innerText(), "12 s", "summary of the ticked row");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "still unticked");
+  await folded(p, PLANK).click();
+  eq(await field(p, PLANK, "seconds:1:-").isVisible(), true, "opened by the arrow");
+  eq(await p.getByRole("checkbox", { name: "Exercise H" }).isChecked(), false, "the arrow ticks nothing");
+  await context.close();
+  const none = await view({ db: { [E]: { date: E, items: {} } } });
+  await ready(none.p);
+  await none.p.getByRole("button", { name: "Previous day" }).click();
+  await ready(none.p);
+  eq(await field(none.p, PLANK, "seconds:1:-").isVisible(), true, "earlier, no stored value: open");
+  await none.context.close();
+});
 await check("T59", "a closed ticked row shows its title and a summary of its values; an empty field is left out; the summary follows a change of a value", async () => {
   const fbValues = [...[[1, "left", 30], [2, "left", 30], [3, "left", 28], [1, "right", 30], [2, "right", 29], [3, "right", 27]].map(([rep, side, value]) => ({ unit: "seconds", rep, side, value })), { unit: "mm-edge", rep: null, side: null, value: 20 }, { unit: "kg", rep: null, side: null, value: 10 }];
   const plan = structuredClone(real);

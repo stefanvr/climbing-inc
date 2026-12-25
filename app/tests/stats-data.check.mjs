@@ -88,7 +88,8 @@ await test("AN9", "Hide repeats takes the repeats out of the rows and keeps ever
   eq([only.rows, only.onlyRepeats, only.tiles[3].value], [[], true, "1"], "only repeats");
   eq(S.computeStats(counted(ONLY_REPEATS), false).onlyRepeats, false, "shown repeats");
   eq(S.ONLY_REPEATS, "Only repeats are logged so far.", "the line of the chart");
-  eq([S.repeatsLabel(false), S.repeatsLabel(true)], ["Hide repeats", "Show repeats"], "the button");
+  eq(S.REPEATS_LABEL, "Hide repeats", "the toggle chip keeps one label");
+  eq(S.PERIODS.map((x) => [x.label, x.short]), [["All time", "All"], ["Cycle", "Cycle"], ["Quarter", "Q"], ["Year", "Year"]], "the labels and the short names of the period chips");
   const input = JSON.stringify(counted());
   S.computeStats(counted(), true);
   eq(JSON.stringify(counted()), input, "the input stays");

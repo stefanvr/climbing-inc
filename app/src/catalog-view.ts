@@ -52,25 +52,28 @@ function jumpTo(target: El): void {
 }
 
 // The view title (h1) is the caller's. Skills sort by level; skills of one level keep the data order.
-// The dock holds the toggle chips Move, Body and Feet (C40): none on shows every skill; a press jumps to the top of the list.
+// The dock holds the toggle chips Move, Body and Feet (C40): Move is on at the start; none on shows every skill; a press jumps to the top of the list.
 export function renderTraining(catalog: TrainingCatalog): El[] {
   const drills = byId(catalog.drills);
   const sorted = skillsByLevel(catalog.skills);
   const cards = sorted.map((s) => skillCard(s, drills));
-  const on: string[] = [];
+  const on: string[] = ["move"]; // C40: Move is on when the view opens
   const chips = el("div", { class: "chips toggles", role: "group", "aria-label": "Skill type" });
   const show = (): void => {
     const ids = new Set(skillsOfTypes(sorted, on).map((s) => s.id));
     for (const c of cards) c.hidden = !ids.has(c.id.replace("skill-", ""));
   };
   for (const t of SKILL_TYPE_ORDER) {
-    chips.append(toggleChip(SKILL_TYPE[t][0] + SKILL_TYPE[t].slice(1).toLowerCase(), { "data-type": t }, (isOn) => {
+    const chip = toggleChip(SKILL_TYPE[t][0] + SKILL_TYPE[t].slice(1).toLowerCase(), { "data-type": t }, (isOn) => {
       if (isOn) on.push(t); else on.splice(on.indexOf(t), 1);
       show();
       const first = cards.find((c) => !c.hidden);
       if (first) jumpTo(first);
-    }));
+    });
+    if (on.includes(t)) chip.setAttribute("aria-pressed", "true");
+    chips.append(chip);
   }
+  show();
   return [...cards, el("div", { class: "dock skill-dock" }, [chips])];
 }
 

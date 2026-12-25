@@ -10,7 +10,7 @@ import type { Plan } from "./plan";
 import { addChoices, plannedWork, type AddChoice, type AddChoices, type TodayPlan } from "./today";
 import {
   NOT_SAVED, UNIT_NAME, UNIT_SHORT, addedRow, clearsNotSaved, describeSaveError, emptyItem, fieldsFor, mergeLog, needsCommit, newAddedItem, notSavedFields, parseValue, partOfKey,
-  plannedValue, rowFolds, setTick, setValue, showsSessionLink, startsClosed, storedValue, valueSummary, valueText,
+  isEarlierDate, plannedValue, rowFolds, setTick, setValue, showsFoldArrow, showsSessionLink, startsClosed, startsClosedOnDate, storedValue, valueSummary, valueText,
   type DayStore, type FieldSpec, type ItemChange, type LogRow, type StoredDay, type StoredItem,
 } from "./today-log";
 
@@ -185,17 +185,18 @@ export function renderToday(o: TodayOptions): El[] {
     vals.id = fold.getAttribute("aria-controls")!;
     fold.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if (folds) (li.querySelector(":scope > .t-rm") ?? vals).before(fold);
+    const earlier = isEarlierDate(forDate, o.now); // T62: a row of an earlier date with a stored value starts closed
     let closed = false;
     const setClosed = (c: boolean) => {
       closed = c && folds;
       li.classList.toggle("closed", closed);
-      fold.hidden = !box.checked;
+      fold.hidden = !showsFoldArrow(box.checked, earlier, want.values);
       fold.setAttribute("aria-expanded", String(!closed));
       sum.textContent = closed ? valueSummary(specs, want.values) : "";
       sum.hidden = !sum.textContent;
       label.classList.toggle("has-sum", !sum.hidden); // the summary takes the place of the dose
     };
-    setClosed(startsClosed(want.done, specs));
+    setClosed(startsClosedOnDate(want.done, specs, earlier, want.values));
     fold.addEventListener("click", () => setClosed(!closed));
 
     const flushPrefill = () => { // a field that starts with the value of the dose is logged with the first save of the item
@@ -231,7 +232,7 @@ export function renderToday(o: TodayOptions): El[] {
         if (mine !== shown || pending > 0) return; // a later save of this item decides the state
         want = structuredClone(confirmed);
         box.checked = want.done;
-        setClosed(startsClosed(want.done, specs));
+        setClosed(startsClosedOnDate(want.done, specs, earlier, want.values));
         const texts = Object.fromEntries(specs.map((f) => [f.id, inputs.get(f.id)!.value]));
         for (const id of notSavedFields(specs, texts, want, prefilled)) problem(id, NOT_SAVED);
       });
