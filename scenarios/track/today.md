@@ -340,3 +340,7 @@ The stopwatch of Today and Measure (`concept/04-track/index.md`, Stopwatch). Mea
 - **T57** Given the stopwatch in use on Today or Measure. Then it writes nothing to the database (no request of the write
   channel, no changed record) and the date bar stays usable. The screen wake lock is requested when Start is pressed and
   released at Stop or Close. A browser without a wake lock, or a refusal of the lock, gives no error.
+- **T60** Given the dock shows "Copied <n> s" after Close. When the climber leaves Today and Measure within 6 s and returns, then
+  the dock shows no line.
+- **T61** Given the stopwatch runs (it holds the screen wake lock). When the browser drops the lock because the tab hides and the
+  tab then shows again, then the stopwatch requests the lock again. After Stop or Close a tab that shows again requests nothing.

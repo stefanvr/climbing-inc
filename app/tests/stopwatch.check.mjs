@@ -205,6 +205,50 @@ await check("T57", "a browser without a wake lock runs the stopwatch without an 
   } finally { await c.context.close(); }
 });
 
+await check("T60", "a dock hide drops the pending Copied line: after a return to Today within 6 s the line is empty", async () => {
+  await open(p, "today");
+  await dock(p).getByRole("button", { name: "Stopwatch", exact: true }).click();
+  await dlg(p).getByRole("button", { name: "Start", exact: true }).click();
+  await waitDigits(p, "0:01");
+  await dlg(p).getByRole("button", { name: "Stop", exact: true }).click();
+  const n = await readSecs(p);
+  await dlg(p).getByRole("button", { name: "Close" }).click();
+  await p.locator("#sw-copied", { hasText: `Copied ${n} s` }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#menu"; });
+  await p.waitForFunction(() => !document.body.classList.contains("has-dock"), null, T);
+  await p.evaluate(() => { location.hash = "#today"; });
+  await p.waitForFunction(() => document.body.classList.contains("has-dock"), null, T);
+  eq(await copied(p).innerText(), "", "the line after the return to Today");
+});
+
+await check("T61", "the wake lock is requested again when the tab shows again while the stopwatch runs, and not after Stop", async () => {
+  const stubs = () => {
+    window.__wake = { requests: 0, releases: 0 };
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: () => { window.__wake.requests++; return Promise.resolve({ release: () => { window.__wake.releases++; return Promise.resolve(); } }); } } });
+    window.__setVisibility = (state) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+  };
+  const b = await session("Stopwatch Visibility", "stopwatch-visibility@example.com", stubs);
+  try {
+    await open(b.page, "today");
+    await dock(b.page).getByRole("button", { name: "Stopwatch", exact: true }).click();
+    await dlg(b.page).getByRole("button", { name: "Start", exact: true }).click();
+    await waitDigits(b.page, "0:00");
+    eq(await b.page.evaluate(() => window.__wake.requests), 1, "requests after Start");
+    await b.page.evaluate(() => window.__setVisibility("hidden"));
+    eq(await b.page.evaluate(() => window.__wake.requests), 1, "requests while the tab is hidden");
+    await b.page.evaluate(() => window.__setVisibility("visible"));
+    await b.page.waitForFunction(() => window.__wake.requests === 2, null, T);
+    await dlg(b.page).getByRole("button", { name: "Stop", exact: true }).click();
+    await b.page.waitForFunction(() => window.__wake.releases >= 1, null, T);
+    await b.page.evaluate(() => { window.__setVisibility("hidden"); window.__setVisibility("visible"); });
+    await sleep(300);
+    eq(await b.page.evaluate(() => window.__wake.requests), 2, "requests after Stop and a new show");
+  } finally { await b.context.close(); }
+});
+
 await check("T57", "the stopwatch writes nothing to the database", async () => {
   eq(writes, [], "requests of the Write channel");
   eq(await everything(), dbBefore, "the records of the climber");
