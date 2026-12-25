@@ -204,14 +204,6 @@ I63 and I67.
   shows and nothing is saved. A `tries` of 0, 1 or none passes, and the import ignores the value: no saved route holds `tries`. `locked` for
   TopLogger (user, backlog 93), `PROVISIONAL: 8a.nu reject rule is a director default`, `PROVISIONAL: the wording of the line`
 
-## Migration of tries
-
-- **I79** Given a climber with routes that hold `tries` and routes that do not, and a second climber with the same routes. When
-  `migrate-tries.mjs <email>` runs without `--yes`, then it prints the number of routes, the number of routes with `tries` and the id of each such
-  route, and writes nothing. With `--yes` it deletes the field `tries` from those routes only, keeps every other field and record, and leaves the
-  second climber as it is. A second run finds nothing to change and writes nothing. With one emulator host set, or no account, it exits 1 and
-  writes nothing. `locked` (user, backlog 93: a dry-run-first migration takes `tries` out of the live records)
-
 ## Retired
 
 The ids below belonged to the old-app import, the day files and the generated sessions, days, measures and notes. The rules

@@ -164,8 +164,7 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
   `colour2`, `comment`, `gym` (the name of the gym), `gym_slug`, `extra`
   (`{project: false, zlaggable_id: null}`), `wall_chip`, `colour_chip`,
   `colour2_chip`, `drills` (an empty list) and `tags` (an empty map). That is 22 keys. A record has no `tries`: a route is one go, and the
-  climber logs each go as its own route. The app does not read or write a stored `tries`; a change of a route that holds it drops it.
-  `PROVISIONAL: a record that holds tries stays valid until migrate-tries.mjs ran on live (I79); a later item removes the optional key from the rules.`
+  climber logs each go as its own route. The app does not read or write a stored `tries`, and the rules refuse a record with `tries`.
   Meaning of the keys that the text above and below does not state: `id` is the id of
   the document; `date` is the date of the route; `source` names where the record
   came from and `source_id` is the id of the route in that source; `name` is the name of the route; `comment` is the free text of the route;
@@ -178,7 +177,7 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
 - `gym_slug` and `gym` of a new route come from the gym of the session form. A
   change keeps both.
 - The security rules let only the signed-in owner read, create, update and
-  delete a route. They check that the keys are the 22 above (and, until the migration ran, `tries` as an optional key: a whole number from 1 to 999), that `date` is
+  delete a route. They check that the keys are the 22 above, that `date` is
   a valid date that is not later than tomorrow in the time zone UTC+14 and that the
   id starts with it, kind, rope and result from their lists or null (kind not
   null), a boulder without a rope, a grade of the form `^[2-7]([abc]\+?)?$`, a

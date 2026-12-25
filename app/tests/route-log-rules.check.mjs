@@ -38,7 +38,6 @@ await test("R20", "an account reads and queries its own routes", async () => {
 await test("R20", "an account creates, replaces and deletes a route of the past", async () => {
   await assertSucceeds(setDoc(mine("2026-12-11-app-1"), route("2026-12-11")));
   await assertSucceeds(setDoc(mine("2026-12-11-app-1"), route("2026-12-11", 1, { result: "go", name: null })));
-  await assertSucceeds(updateDoc(mine("2026-12-11-app-1"), { tries: 3 }));
   await assertSucceeds(setDoc(mine("2020-02-29-app-12"), route("2020-02-29", 12)));
   await assertSucceeds(deleteDoc(mine("2026-12-11-app-1")));
   if ((await getDoc(mine("2026-12-11-app-1"))).exists()) throw new Error("not deleted");
@@ -83,7 +82,6 @@ await refuse("a boulder with a rope", `${D}-app-1`, route(D, 1, { kind: "boulder
 await refuse("a result out of its list", `${D}-app-1`, route(D, 1, { result: "send" }));
 for (const g of ["1", "1a", "8", "8a", "6d", "6A", "6a++", "", "6a+x", "V3", null, 6, "6 a", "a6"]) await refuse(`the grade ${JSON.stringify(g)}`, `${D}-app-1`, route(D, 1, { grade: g }));
 await refuse("a repeat that is no boolean", `${D}-app-1`, route(D, 1, { repeat: "yes" }));
-for (const t of [0, 1000, 2.5, "3", -1, null, true]) await refuse(`tries ${JSON.stringify(t)}`, `${D}-app-1`, route(D, 1, { tries: t }));
 await refuse("a name of 201 characters", `${D}-app-1`, route(D, 1, { name: "a".repeat(201) }));
 await refuse("a name that is a number", `${D}-app-1`, route(D, 1, { name: 4 }));
 await refuse("a wall of 201 characters", `${D}-app-1`, route(D, 1, { wall: "a".repeat(201) }));
@@ -96,15 +94,15 @@ await refuse("an extra that is no map", `${D}-app-1`, route(D, 1, { extra: "x" }
 await refuse("drills that is no list", `${D}-app-1`, route(D, 1, { drills: {} }));
 await refuse("tags that is no map", `${D}-app-1`, route(D, 1, { tags: [] }));
 
-await test("R32", "the rules accept a route without tries and, until migrate-tries ran, a route with tries 1 to 999; they refuse a bad tries", async () => {
+await test("R32", "the rules refuse a route with the key tries, whatever its value, on create, replace and update", async () => {
   await assertSucceeds(setDoc(mine(`${D}-app-1`), route(D, 1)));
-  await assertSucceeds(setDoc(mine(`${D}-app-2`), route(D, 2, { tries: 1 })));
-  await assertSucceeds(setDoc(mine(`${D}-app-3`), route(D, 3, { tries: 999 })));
-  await assertFails(setDoc(mine(`${D}-app-4`), route(D, 4, { tries: 0 })));
+  for (const t of [1, 999, 0, 1000, 2.5, "3", null]) await assertFails(setDoc(mine(`${D}-app-2`), route(D, 2, { tries: t })));
+  await assertFails(setDoc(mine(`${D}-app-1`), route(D, 1, { tries: 1 })));
+  await assertFails(updateDoc(mine(`${D}-app-1`), { tries: 1 }));
 });
-await test("R20", "the rules pass the limits: 200, 200 and 1000 characters, tries 1 and 999, a boulder without a rope, a grade without a letter", async () => {
-  await assertSucceeds(setDoc(mine(`${D}-app-1`), route(D, 1, { name: "a".repeat(200), wall: "a".repeat(200), comment: "a".repeat(1000), tries: 999 })));
-  await assertSucceeds(setDoc(mine(`${D}-app-2`), route(D, 2, { kind: "boulder", rope: null, grade: "4", tries: 1, result: null, repeat: true })));
+await test("R20", "the rules pass the limits: 200, 200 and 1000 characters, a boulder without a rope, a grade without a letter", async () => {
+  await assertSucceeds(setDoc(mine(`${D}-app-1`), route(D, 1, { name: "a".repeat(200), wall: "a".repeat(200), comment: "a".repeat(1000) })));
+  await assertSucceeds(setDoc(mine(`${D}-app-2`), route(D, 2, { kind: "boulder", rope: null, grade: "4", result: null, repeat: true })));
   await assertSucceeds(setDoc(mine(`${D}-app-3`), route(D, 3, { grade: "7c+", gym_slug: "a".repeat(100), name: null, wall: null, colour_chip: null })));
   await assertSucceeds(setDoc(mine(`${D}-tlabc`), route(D, 1, { id: `${D}-tlabc`, source: "toplogger", source_id: "abc" })));
 });
@@ -112,7 +110,6 @@ await test("R20", "the rules refuse an update that changes the date or the sourc
   await assertFails(setDoc(mine(`${D}-app-1`), route(D, 1, { date: "2026-12-15" })));
   await assertFails(setDoc(mine(`${D}-app-1`), route(D, 1, { source: "8a.nu" })));
   await assertFails(updateDoc(mine(`${D}-app-1`), { extra2: "x" }));
-  await assertFails(updateDoc(mine(`${D}-app-1`), { tries: 0 }));
   await assertFails(updateDoc(mine(`${D}-app-1`), { date: "2026-12-15" }));
   await assertFails(updateDoc(mine(`${D}-app-1`), { source: "8a.nu" }));
 });
