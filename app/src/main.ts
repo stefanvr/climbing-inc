@@ -23,6 +23,9 @@ import { showMeasure, type MeasureInstance } from "./measure-view";
 import { showStats, type StatsInstance } from "./stats-view";
 import { statsStore } from "./stats-store";
 import type { StatsStore } from "./stats";
+import { showProgress, type ProgressInstance } from "./progress-view";
+import { progressStore } from "./progress-store";
+import type { ProgressStore } from "./progress";
 import { measureStore } from "./measure-store";
 import { measureGate, type MeasureForm, type MeasureStore } from "./measure";
 import { showNotes, type NotesInstance } from "./training-view";
@@ -130,11 +133,14 @@ const state = {
   // Analyse › Stats: its nodes and the store of the signed-in user. The nodes live while the view shows.
   stats: null as StatsInstance | null,
   statsStore: null as { uid: string; store: StatsStore } | null,
+  // Analyse › Progress: the same.
+  progress: null as ProgressInstance | null,
+  progressStore: null as { uid: string; store: ProgressStore } | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.sessionStore = null; state.trackDate = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.progress = null; state.progressStore = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -255,6 +261,13 @@ function measureView(user: User): El[] {
   const now = today();
   state.measure = showMeasure(state.measure, { program: gate.program, cat: fitnessCatalog as FitnessCatalog, date: state.trackDate ?? now, now, store: userStores(user).measures, drafts: userStores(user).measureDrafts, onDate: (d) => { state.trackDate = d; } });
   return state.measure.kids;
+}
+
+// Progress: the plan record and the day records of the last 14 days, which Progress reads itself, and the Catalog.
+function progressView(user: User): El[] {
+  if (state.progressStore?.uid !== user.uid) state.progressStore = { uid: user.uid, store: progressStore(db, user.uid) };
+  state.progress = showProgress(state.progress, { store: state.progressStore.store, cat: fitnessCatalog as FitnessCatalog, now: today() });
+  return state.progress.kids;
 }
 
 // Stats: the logged routes of the climber, across all dates, and the test dates of the plan record, which Stats reads itself.
@@ -456,6 +469,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
   if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
   if (route === "stats" && user) return [el("h1", { class: "view-title" }, ["Stats"]), ...statsView(user)];
+  if (route === "progress" && user) return [el("h1", { class: "view-title" }, ["Progress"]), ...progressView(user)];
   if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[], user ? visitedReader(user) : undefined)];
   return [el("h1", { class: "view-title" }, [viewLabel(route)])];
 }
@@ -469,6 +483,7 @@ function renderSignedIn(user: User): void {
   if (route !== "training-log") state.training = null;
   if (route !== "measure") state.measure = null;
   if (route !== "stats") state.stats = null;
+  if (route !== "progress") state.progress = null;
   if (groupOf(route).id !== "track") state.trackDate = null;
   // Available routes keeps its nodes across a render (renderAvailableRoutes): a node that comes back keeps the keyboard focus. Today builds new
   // nodes: the date control with the same data-keep takes the focus.

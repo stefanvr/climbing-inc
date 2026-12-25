@@ -1,4 +1,4 @@
-// Drives AN20, AN29 and AN32 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
+// Drives AN20, AN29, AN32 and AN41 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
 // emulator (emulators:exec sets the hosts): Analyse › Stats of a signed-in climber reads the logged routes of the Firestore record
 // across all dates and shows the tiles, the chart and the table of the fixture (tests/lib/stats-fixture.mjs), and the button Hide
 // repeats works. The numbers come from the fixture, written out there. The view on a fixture page is in stats-view.check.mjs.
@@ -11,6 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { NOW as PROGRESS_NOW, day as progressDay, plan as progressPlan } from "./lib/progress-fixture.mjs";
 import { PERIOD_NOW, PERIOD_PLAN, PERIOD_ROUTES, ROUTES, ROWS, ROWS_NO_REPEATS, TILES } from "./lib/stats-fixture.mjs";
 
 const PORT = previewPort(4176);
@@ -56,7 +57,7 @@ const table = () => p.locator("table.grades tbody tr").evaluateAll((l) => l.map(
 
 await check("AN20", "Analyse holds the view Stats; a climber without a logged route sees the line \"No stats yet. They appear here once routes are logged.\"", async () => {
   await open("#stats");
-  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats"], "views of Analyse");
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress"], "views of Analyse");
   eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Stats", "current");
   eq(await p.locator("nav.top .row.main a.in-group").innerText(), "Analyse", "group");
   eq(await p.locator("#app .empty").innerText(), "No stats yet. They appear here once routes are logged.", "line");
@@ -143,6 +144,20 @@ await check("AN32", "the period picker stays in view 12 px below the top bar whe
 // The first browser client of a fresh emulator logs one failed connection, which the SDK retries. A serial run met it in an earlier check;
 // a worker of npm test starts a fresh emulator pair, so stats.check.mjs may be that client. Any other console error still fails.
 eq(errors.filter((e) => !/Failed to load resource|Could not reach Cloud Firestore backend\. Connection failed 1 times/.test(e)), [], "console errors");
+await check("AN41", "Analyse holds Stats and Progress; #progress opens Progress with the cards of the plan record and the day records", async () => {
+  await adminDb.doc(`plans/${uid}`).set(progressPlan());
+  await adminDb.doc(`climbers/${uid}/days/2026-12-25`).set(progressDay("2026-12-25", ["exercise:set-a:ex-b"]));
+  await p.goto(`${URL_}?load=${++loads}&today=${PROGRESS_NOW}#progress`);
+  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  await p.waitForFunction(() => document.querySelector("#app .analyse")?.dataset.state === "ready", null, T);
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress"], "views of Analyse");
+  eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Progress", "current");
+  eq(await p.locator("nav.top .row.main a.in-group").innerText(), "Analyse", "group");
+  eq(await p.locator(".hcard .hname b").allInnerTexts(), ["set-b", "set-a", "set-h", "set-c", "set-d"].map((x) => `${x} (not in Catalog)`), "cards in plan order (the app holds the real Catalog, which lacks the generic sets of the fixture, P56)");
+  eq(await p.locator(".hcard").evaluateAll((l) => l.map((c) => c.dataset.status)), ["very low", "very low", "very low", "no data", "very low"], "one tick of 14 is very low; Set C plans nothing");
+  eq(await p.title(), "Progress · climbing-inc", "title");
+});
+
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

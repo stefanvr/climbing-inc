@@ -1,7 +1,7 @@
 # Analyse
 
-Analyse turns the logged routes into numbers. It reads Track and Planning (the test dates) and writes nothing. So far one view has
-moved in: Stats. Progress markers come later.
+Analyse turns the logged work into numbers. It reads Track and Planning and writes nothing. So far two views have
+moved in: Stats and Progress. Stats comes first, Progress second.
 
 ## Stats
 
@@ -63,7 +63,7 @@ When y is 0, the two percent values show "–".
 ### Out of this step
 
 - Boulders do not count.
-- Stats shows no historical numbers of an earlier log and no progress markers.
+- Stats shows no historical numbers of an earlier log. The progress markers are the view Progress.
 
 ## Periods
 
@@ -102,3 +102,38 @@ routes of the period. Start is the first counted route in the period.
 - Analyse reads the plan record (`plans/{uid}`, the field `planning`) only for the test dates. The rules of Firestore let the owner
   read it; they do not change.
 - The chips and the period picker fit 375 px and 320 px (see Fit to the phone).
+
+## Progress
+
+Progress shows one card for each side quest of Program: "Side quest steps". It reads the plan record (Program, Schedule and
+Planning), the Fitness Catalog and the day records of the last 14 days (`04-track/today.md`, Day record), and never writes. The
+trends of the test values come later, as a section of the same view below the cards. `locked`
+`PROVISIONAL: the view name "Progress", its hash "#progress", the heading "Side quest steps" and the status words "good", "fair", "low", "very low" and "no data".`
+
+- The view is the second view of the group Analyse, after Stats. It shows the heading "Side quest steps", and below it the cards of
+  the side quests of Program, in the order of Program. A side quest with no habit and no set also has a card.
+- The card header reads "<quest name> — <current step name>". The quest name is the title of the side quest set, in bold. The dash is muted.
+  The step name is in the status colour and semibold. The card shows no percentage and no badge. After the header text, a hidden text gives
+  the status in words for a screen reader: "good", "fair", "low", "very low" or "no data".
+- The current step is the step of the side quest that is active in Planning on today (`03-plan.md`, Schedule, Side quest days; the
+  started exercises of a set, or the current step of a ladder). Its name is the Catalog title of the active micro exercise; several active
+  exercises join with ", " in data order. The steps of the side quest are the steps of its set, in data order (`steps`, else `exercises`).
+  `PROVISIONAL: a side quest of a set with no active micro exercise shows the set title as the step name and fills no segment; a side quest with habits and no set has one step, named by the title of its side quest, and one filled segment.`
+- Under the header, a numbered bar has one segment for each step. The segments up to and including the current step carry the status
+  colour with a contrasting number. With several active exercises the current step is the last of them in the set. The later segments
+  are light grey with a grey number. A side quest with one step shows one segment. The bar shows no ring and no other mark.
+- The status follows the share of the planned items that the climber ticked. The window is the last 14 days, up to and including today. The
+  planned items of a day are the habits and the micro exercises that the plan plans on that day (Today, `04-track/today.md`). An item that
+  the climber added and the plan did not plan never counts. A tick is a day record whose item has `done: true`. The share is the
+  ticked items of the side quest divided by its planned items, as a whole percent (rounded). A day without a record has no tick.
+  `PROVISIONAL: the percent is rounded to a whole number before the limits apply.`
+- The limits: 90 and above is green ("good"), 50 to 89 is yellow ("fair"), 11 to 49 is orange ("low"), and 10 and below is red ("very low").
+  A side quest with no planned item in the 14 days has the status "no data": a grey card with the bar in neutral grey.
+- The colours are tokens of `style.css`: green is `--ok`, yellow `--caution`, orange `--alert-orange`, red `--danger`. Each has a light
+  and a dark value, and the step text reaches 4.5 to 1 on the card. In light mode the yellow step text uses the text colour
+  (`--caution-ink`), because no yellow reaches 4.5 to 1 as text on the card; the filled yellow segments are bright yellow with dark numbers.
+- The cards stand in a grid: one column on a phone, columns of at least 260 px, a gap of 14 px. The view fits 375 px and 320 px with no
+  sideways scroll.
+- While the reads run, Progress shows its heading only. A plan record without Program, Schedule or Planning shows the line
+  "No Plan data yet.". A failed read shows the line "The progress did not load. Try again later."
+  `PROVISIONAL: the wording of the failure line.`
