@@ -365,6 +365,7 @@ await check("N10", "two fast presses store one note and the button keeps the foc
   const { p, context } = await view({ notes: [note(NOW, 1, { text: "x" }), note(NOW, 2, { text: "y" })] });
   await ready(p);
   await fillAdd(p, "Fast");
+  await cardOf(p, `${NOW}-app-2`).locator(".nedit").click(); // card 2 is open, so that its Delete shows
   await p.evaluate(() => { window.__nhold.add = true; });
   await saveBtn(p).focus();
   await saveBtn(p).click(); await saveBtn(p).click({ force: true });
@@ -372,10 +373,14 @@ await check("N10", "two fast presses store one note and the button keeps the foc
   eq(await saveBtn(p).getAttribute("aria-disabled"), "true", "guarded");
   eq(await p.evaluate(() => document.activeElement?.id), "n-save", "the button keeps the focus");
   await cardOf(p, `${NOW}-app-1`).locator(".nedit").click({ force: true });
-  eq(await states(p), ["collapsed", "collapsed"], "Edit does nothing while the add runs");
+  eq(await states(p), ["collapsed", "open"], "Edit does nothing while the add runs");
+  await cardOf(p, `${NOW}-app-2`).locator(".ndel").click({ force: true });
+  await p.waitForTimeout(200); // a guard that failed would call the store within this time
+  eq([(await ncalls(p, "remove")).length, await cardIds(p)], [0, [`${NOW}-app-1`, `${NOW}-app-2`]], "Delete does nothing while the add runs: no call, the card stays");
   await p.evaluate(() => { window.__nhold.add = false; window.__nsettle("add"); });
   await added(p);
   eq(Object.keys(await ndb(p)).length, 3, "one note stored");
+  eq([(await ncalls(p, "remove")).length, Object.keys(await ndb(p)).includes(`${NOW}-app-2`)], [0, true], "the guarded Delete never reached the store, not even after the add ended");
   // a value set with no input event
   await chipAdd(p).click();
   await p.evaluate(() => { document.getElementById("n-text").value = "Direct"; });
