@@ -153,7 +153,7 @@ field `planning` of the plan record. The check sets the current date with the
 test hook `?today=YYYY-MM-DD`. Week letters follow the rhythm rule of
 `concept/03-plan.md` › Schedule: week A is an odd ISO week, week B an even one.
 The example data is the fixture `app/tests/fixtures/plan/fixture-plan.json` › `planning`. The checks of
-P33 to P38 and P51 to P54 also run on a fixture page without sign-in
+P33 to P38 and P51 to P55 also run on a fixture page without sign-in
 (`app/tests/planning-view.check.mjs`).
 
 - **P33** Given the activations, notes, tests and skips. When Planning shows, then
@@ -257,6 +257,14 @@ P33 to P38 and P51 to P54 also run on a fixture page without sign-in
   Space or Enter with the focus on it, then History opens and the chevron turns
   up; the same press closes it again. The control is no button that changes the
   record (P38).
+- **P55** Given Planning that names an item id that the Catalog lacks: a Fitness
+  exercise or set id in an activation or a habit, the exercise of a warm-up
+  item, or a skill or drill id in a drill entry. When Planning shows, then it
+  does not fail. The line or the drill item shows the raw id followed by the
+  muted mark "(not in Catalog)" in the place of the title, and every other card
+  and line shows as usual. Example: a start of the exercise id "exercise-zz"
+  in the set "Set B" shows "Start exercise-zz (not in Catalog) in Set B, 3 reps"; a drill item "TEST-999"
+  shows "TEST-999 (not in Catalog)". `PROVISIONAL: the wording of the mark.`
 
 ## Data
 

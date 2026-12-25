@@ -266,6 +266,9 @@ Planning may read Program, Schedule, the Catalog
   and a habit adds " (habit)". A start with a dose adds ", <dose>". A note shows
   its text, and ", until <day>" when it has an "until" date. A test or a skip shows its
   text; a test with no text shows "Test". Titles come from the Catalog.
+- An item that the Catalog lacks keeps its line: the raw id stands in the place of the title,
+  followed by the muted mark "(not in Catalog)", and the rest of Planning shows as usual. The
+  domain makes this title, not the view (P55). `PROVISIONAL: the wording of the mark.`
 - A row for an activation is an action, not a sentence: "Start …", "Stop …" and
   a dose change end with no period. The text of a note, a test, a skip and a drill
   entry ends with a period.

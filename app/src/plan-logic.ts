@@ -123,6 +123,11 @@ export function routineRows(sc: Schedule): RoutineRow[] {
   });
 }
 
+// P55: the mark of an item that the Catalog lacks. The title of such an item is its raw id followed by the mark.
+// `PROVISIONAL: the wording of the mark.`
+export const NOT_IN_CATALOG = "(not in Catalog)";
+export const catalogTitle = (title: string | undefined, id: string): string => title ?? `${id} ${NOT_IN_CATALOG}`;
+
 const sentence = (t: string) => (/\.$/.test(t) ? t : `${t}.`);
 // A day in the week of `monday` shows the weekday only; a day in another week keeps its date.
 const dayIn = (monday: string, d: string) => (mondayOf(d) === monday ? shortDay(weekdayOf(d)) : dayLabel(d));
@@ -141,13 +146,15 @@ export function planningRows(pl: Planning, program: Program, cat: FitnessCatalog
   const rows: PlanningRow[] = [];
   const add = (date: string, text: string, note = false) => rows.push({ date, day: shortDay(weekdayOf(date)), text, note });
   pl.activations.forEach((a) => {
-    const e = ex[a.habit ? habitExercise[a.habit] : a.exercise!];
-    const name = e.title + (a.habit ? " (habit)" : ` in ${sets[a.side_quest].title}`);
+    const id = a.habit ? (habitExercise[a.habit] ?? a.habit) : a.exercise!;
+    const e: Exercise | undefined = ex[id];
+    const name = catalogTitle(e?.title, id) + (a.habit ? " (habit)" : ` in ${catalogTitle(sets[a.side_quest]?.title, a.side_quest)}`);
     add(a.date, a.change === "start" ? `Start ${name}${a.dose ? `, ${doseText(a.dose, e)}` : ""}` : a.change === "stop" ? `Stop ${name}` : `${name}: ${doseText(a.dose!, e)}`);
   });
   (pl.warmup_doses ?? []).forEach((c) => {
-    const e = ex[warmupExercise[c.item]];
-    add(c.date, `${e.title}: ${doseText(c.dose, e)} (warm-up)`);
+    const id = warmupExercise[c.item] ?? c.item;
+    const e: Exercise | undefined = ex[id];
+    add(c.date, `${catalogTitle(e?.title, id)}: ${doseText(c.dose, e)} (warm-up)`);
   });
   pl.entries.filter((e): e is PlanningEntry => e.kind === "note")
     .forEach((e) => add(e.from, e.until ? `${e.text}, until ${dayIn(mondayOf(e.from), e.until)}.` : sentence(e.text), true));
@@ -183,7 +190,7 @@ export function drillGroup(pl: Planning, training: TrainingCatalog, monday: stri
   if (!es.length) return null;
   const titleOf = Object.fromEntries([...training.skills, ...training.drills].map((x) => [x.id, x.title]));
   return {
-    items: es.flatMap((e) => (e.items ?? []).map((it) => `${titleOf[it.id]} (${it.id})`)),
+    items: es.flatMap((e) => (e.items ?? []).map((it) => (titleOf[it.id] ? `${titleOf[it.id]} (${it.id})` : catalogTitle(undefined, it.id)))),
     texts: es.filter((e) => e.text).map((e) => cap(sentence(e.text!))),
   };
 }
