@@ -100,7 +100,7 @@ await check("N1", "Training shows the heading, the empty line, the chip Add and 
   eq(await p.locator("#app .notes h2").textContent(), "Training notes", "heading");
   eq(await p.locator("#n-empty").innerText(), "No training notes on this date.", "empty");
   await p.locator("#n-tab-add").click();
-  eq(await form.locator('[role="group"], input[type="checkbox"]').count(), 0, "no group of routes, approach, skills or drills");
+  eq([await form.locator("input[type=checkbox], .nroutepick").count(), await form.locator("[role=group]").evaluateAll((l) => l.map((g) => g.getAttribute("aria-label")))], [0, ["Skills and drills", "Approach"]], "the groups Skills and drills and Approach, no group of routes");
   await shot("empty");
 });
 await check("N19", "Add stores the record of training.md; it is still there after a reload; the session and the routes are not touched", async () => {

@@ -353,6 +353,13 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .chip.toggle::before { content: none; }
 .chip.toggle[aria-pressed="true"]::before { content: "\2713"; margin-right: 6px; font-weight: 700; }
 .chip.toggle:disabled { opacity: .5; cursor: not-allowed; }
+/* N32: the tag chips of the note form look as the chips of a route line: a skill has a solid outline, a drill a dashed one. The ring sits inside the chip, so a pressed chip keeps its look. */
+.chip.tagchip { outline: 1px solid currentColor; outline-offset: -4px; }
+.chip.tagchip.tag-drill { outline-style: dashed; }
+.chip.tagchip:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+.tggroup { display: flex; flex-direction: column; gap: 8px; }
+.tggroup .tgblock { display: flex; flex-direction: column; gap: 8px; }
+.tggroup .tgblock > .chips { margin-top: 0; }
 .chip .swatch { display: inline-block; vertical-align: -1px; margin-right: 8px; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); flex-shrink: 0; }
 .chip .swatch.split { background: linear-gradient(135deg, var(--sw1) 50%, var(--sw2) 50%); }
 @media (hover: hover) { .chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-fill); color: var(--on-accent); } }

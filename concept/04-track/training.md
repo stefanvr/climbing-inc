@@ -69,7 +69,7 @@ The editor of a manual note has the same groups (Note cards).
 
 - Skills and drills: toggle chips (`scenarios/style.md`, L21), one for each skill and each drill of the training catalog.
   The chips are in groups by skill, in catalog order: the chip of a skill, and on the row under it the chips of the drills
-  that the skill lists, in catalog order. A skill chip has a solid outline and a drill chip a dashed outline, as the chips of a
+  that the skill lists, in catalog order. A drill that no skill lists comes last, in a row of its own. `PROVISIONAL: the place of a drill that no skill lists.` A drill that two skills list shows in both rows, with the same state. A skill chip has a solid outline and a drill chip a dashed outline, as the chips of a
   route line (Automatic notes). Each chip toggles only itself: a drill and its skill are independent. A chip is pressed
   when the note holds its tag.
 - Approach: the toggle chips "Warmup" and "Ex", in this order (`glossary.md`, Approach). A chip is pressed when the note holds

@@ -163,10 +163,10 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
   order. A skill chip has a solid outline and a drill chip a dashed outline. The group "Approach" shows the toggle chips "Warmup" and "Ex", in this
   order. No chip is pressed at the start. The card has no group of routes. At 375 px, in light and dark, the page has no horizontal scroll
   and every chip is at least 44 px high. `locked` (2026-12-25), `PROVISIONAL: the group labels "Skills and drills" and "Approach".`
-- **N33** Given the add card with the text empty, the chips of a drill, of a skill that comes later in the catalog than a drill that it does not list, and of
-  Ex and Warmup pressed in that order. When the climber presses "Save", then the stored note has `tags` with the pressed skills first and the
-  pressed drills after them, each in catalog order, and `chips` ["warmup", "ex"], whatever the order of the presses. A note with a tag and no
-  text is stored. A note with an approach and no text is not stored: "Add text first." `locked`, `PROVISIONAL: an approach alone is no content.`
+- **N33** Given the add card with no text, and the chips of a drill, of a skill and of Ex and Warmup pressed in any order. When the climber presses
+  "Save", then the stored note has `tags` with the pressed skills first and the pressed drills after them, each in catalog order, and `chips`
+  ["warmup", "ex"], whatever the order of the presses. A note with a tag and no text is stored. A note with an approach and no text is not
+  stored: "Add text first." `locked`, `PROVISIONAL: an approach alone is no content.`
 - **N34** Given a manual note stored with tags and chips. When the climber presses "Edit", then the editor shows the Text box, the group "Skills and drills" and the group
   "Approach", with the chips of the stored tags and approaches pressed. When the climber changes the chips and saves, then the record stores the new
   `tags` and `chips` in the order of N33, keeps `routes`, `id`, `created`, `date`, `origin` and `skill`, and the card shows them. A tag that the catalog lacks stays in
