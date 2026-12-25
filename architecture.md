@@ -85,22 +85,12 @@ The guide holds the general rule.
   `locked`
 - Layout, the keyboard, focus and the round trip through the store stay at the
   browser layer. `proposed`
+- Scenario rules V5 (no horizontal scroll at 375 px) and V6 (dark tokens) have
+  one implementation, `app/tests/lib/layout.mjs`. Each view check calls it. `proposed`
 
 ## Departures
 
 Known places where the code departs from the guide. The user picks a code
-slice later. Each item is `open`. Lines are from the working tree at commit
-`a5c7adf`.
+slice later. Each item is `open`.
 
-1. Domain decisions in render code. Guide rule: a decision lives in a pure
-   function. No check can call these without a browser.
-   - `basecamp-view.ts:16` `today()` reads the clock, not passed in; `:48`
-     newest-first sort; `:62-66` base-location mark in `renderSetup`.
-   - `catalog-view.ts:50-53` level sort in `renderTraining`. The Fitness card
-     order and the type filter are in the domain: `ladderOrder` and
-     `exercisesOfType` in `catalog.ts`.
-2. Scenario IDs proven at two layers (the same assertion in a `-data` check
-   and in a view or full check). Guide rule: the lowest truthful layer.
-   - Scenario rules V5 (no horizontal scroll at 375 px) and V6 (dark tokens)
-     run in six checks: `basecamp`, `catalog`, `gym-routes-view`,
-     `measure-view`, `plan` and `planning-view`.
+None open.
