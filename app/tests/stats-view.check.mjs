@@ -64,7 +64,7 @@ const state = (p, s) => p.waitForFunction((x) => document.querySelector("#app .a
 const tiles = (p) => p.locator("#stats .stat").evaluateAll((l) => l.map((e) => [e.querySelector("b").textContent, e.querySelector("span").textContent]));
 const table = (p) => p.locator("table.grades tbody tr").evaluateAll((l) => l.map((r) => [...r.children].map((c, i) => (i > 1 ? Number(c.textContent) : c.textContent))));
 const heads = (p) => p.locator("table.grades thead th").evaluateAll((l) => l.map((e) => e.textContent)); // the CSS makes them upper case
-const button = (p) => p.getByRole("button", { name: /repeats$/ });
+const button = (p) => p.locator(".dock").getByRole("button", { name: /Hide repeats$/ }); // the check mark of an on chip is part of the name
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, name), fullPage: true }); } };
 // The bars of the chart as the view drew them: grade, side, kind and count of each segment.
@@ -97,7 +97,7 @@ await check("AN14", "the view shows the six tiles, the chart with its legend and
   eq(await p.locator("#app h2").allTextContents(), ["Ascents by grade and style", "Table"], "headings");
   eq(await heads(p), ["Grade", "Rope", "OS", "FL", "RP", "Go", "Sends", "First"], "columns");
   eq(await table(p), ROWS, "rows");
-  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Go", "Hide repeats"], "legend above the chart, with the button");
+  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Go"], "legend above the chart");
   eq(await p.evaluate(() => { const l = document.querySelector(".legend"), c = document.querySelector(".chart"); return !!(l.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "the legend stands above the chart");
   eq(await p.evaluate(() => {
     const s = [...document.querySelectorAll(".chart svg > text")].map((t) => t.textContent);
@@ -115,20 +115,21 @@ await check("AN14", "the view shows the six tiles, the chart with its legend and
   eq(geo, { leftOfMid: true, rightOfMid: true, order: true, lead6: true }, "geometry");
   await context.close();
 });
-await check("AN15", "Hide repeats takes the repeats out of the chart and the table and reads Show repeats; the tiles keep all; the button keeps the focus; a second press brings them back", async () => {
+await check("AN15", "Hide repeats is a toggle chip that keeps its label and is pressed while the repeats are out; the tiles keep all; the chip keeps the focus; a second press brings them back", async () => {
   const { p, context } = await view();
   await state(p, "ready");
   eq(await button(p).getAttribute("aria-pressed"), "false", "not pressed");
   await button(p).focus();
   await button(p).click();
-  eq(await button(p).innerText(), "Show repeats", "label");
+  eq(await button(p).innerText(), "Hide repeats", "label");
   eq(await button(p).getAttribute("aria-pressed"), "true", "pressed");
   eq(await table(p), ROWS_NO_REPEATS, "rows without repeats");
   eq(await bars(p), ["6a+ top go 1", "6a lead rp 1", "5b lead fl 1", "5b lead go 1", "5a top os 1"], "bars without the repeat");
   eq(await tiles(p), TILES, "tiles");
-  eq(await p.evaluate(() => document.activeElement?.textContent), "Show repeats", "focus");
+  eq(await p.evaluate(() => document.activeElement?.textContent), "Hide repeats", "focus");
+  eq(await p.getByText("Show repeats").count(), 0, "no Show repeats text");
   await button(p).click();
-  eq(await button(p).innerText(), "Hide repeats", "label back");
+  eq(await button(p).getAttribute("aria-pressed"), "false", "not pressed again");
   eq(await table(p), ROWS, "rows back");
   eq(await p.evaluate(() => window.__reads), 1, "one read for the whole time");
   await context.close();
@@ -156,7 +157,7 @@ await check("AN17", "a read that fails shows the line \"The stats did not load. 
   await state(ok.p, "ready");
   await button(ok.p).click();
   eq(await ok.p.evaluate(() => { const before = window.__inst; window.__show(); return [before === window.__inst, window.__reads]; }), [true, 1], "same instance, one read");
-  eq(await button(ok.p).innerText(), "Show repeats", "the choice stays");
+  eq(await button(ok.p).getAttribute("aria-pressed"), "true", "the choice stays");
   await ok.context.close();
 });
 await check("AN18", "the tiles show 3 to a row on a wide page and 2 to a row at 375 px, filled by column: the three tiles of the first row stand in the left column", async () => {
@@ -191,7 +192,7 @@ for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
     eq(dark, scheme === "dark", "dark tokens");
     const fills = await p.evaluate(() => [...document.querySelectorAll(".chart rect")].map((r) => getComputedStyle(r).fill));
     eq(fills.every((f) => f && f !== "none" && f !== "rgb(0, 0, 0)"), true, "bars have a token fill");
-    eq(await p.evaluate(() => Math.round(document.querySelector(".legend button").getBoundingClientRect().height) >= 32), true, "button height");
+    eq(await p.evaluate(() => Math.round(document.querySelector(".dock button.toggle").getBoundingClientRect().height) >= 44), true, "toggle chip height");
     // The fit (AN19): nothing is wider than its box, neither box scrolls, the drawing has the width of its box at scale 1 (the text keeps its size), and the eight columns stay.
     const fit = await p.evaluate(() => {
       const bad = [];
@@ -227,14 +228,22 @@ const periodPage = (o = {}) => view({ routes: items(PERIOD_ROUTES), plan: PERIOD
 const chip = (p, name) => p.locator(".chips.period").getByRole("button", { name, exact: true });
 const label = (p) => p.locator(".period-nav .datetext").innerText();
 const arrow = (p, which) => p.getByRole("button", { name: which === "prev" ? "Previous period" : "Next period" });
-const pressed = (p) => p.locator(".chips.period .chip[aria-pressed=true]").allInnerTexts();
+const pressed = (p) => p.locator(".chips.period .chip[aria-pressed=true]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)); // the full name, as a screen reader says it
 const TILES_CYCLE = [["Dec 2026", "Start"], ["5c+", "Highest: top-rope"], ["6c", "Highest: lead"], ["3", "Ascents logged"], ["67%", "First sends (2 of 3)"], ["67%", "Lead share (2 of 3)"]];
 const TILES_Q3 = [["Sep 2026", "Start"], ["6b", "Highest: top-rope"], ["6b+", "Highest: lead"], ["2", "Ascents logged"], ["100%", "First sends (2 of 2)"], ["50%", "Lead share (1 of 2)"]];
 await check("AN21", "Stats opens on the Cycle chip with the current cycle: the four chips, one pressed, the label with the dates, and the tiles, chart and table of its routes only", async () => {
   const { p, context } = await periodPage();
   await state(p, "ready");
-  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Cycle", "Quarter", "Year"], "chips");
+  // At 375 px (the mobile rule, up to 599 px) the short names show; the accessible names stay in full (AN21, backlog #108).
+  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All", "Cycle", "Q", "Year"], "chips, short names");
+  eq(await p.locator(".chips.period .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "accessible names");
+  eq(await p.getByRole("button", { name: "All time", exact: true }).count() + await p.getByRole("button", { name: "Quarter", exact: true }).count(), 2, "buttons found by the full names");
   eq(await p.locator(".chips.period").getAttribute("aria-label"), "Period", "group name");
+  eq(await p.locator(".chips.period .chip.toggle").count(), 0, "the toggle chip is not in the Period group");
+  const wide = await periodPage({ width: 700 });
+  await state(wide.p, "ready");
+  eq(await wide.p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Cycle", "Quarter", "Year"], "chips, full names from 600 px");
+  await wide.context.close();
   eq(await pressed(p), ["Cycle"], "pressed");
   eq(await label(p), "14 Dec – 22 Dec", "label");
   eq(await tiles(p), TILES_CYCLE, "tiles");
@@ -286,7 +295,7 @@ await check("AN28", "the arrows step the period: previous goes back, next goes f
   eq(await label(p), "20 Apr – 6 Sep", "next cycle");
   await context.close();
 });
-await check("AN28", "the repeats button works inside the period and its choice stays when the period changes", async () => {
+await check("AN28", "the Hide repeats chip works inside the period and its choice stays when the period changes", async () => {
   const { p, context } = await periodPage();
   await state(p, "ready");
   await button(p).click();
@@ -294,17 +303,17 @@ await check("AN28", "the repeats button works inside the period and its choice s
   eq((await tiles(p))[3], ["3", "Ascents logged"], "the tiles keep the repeats");
   await chip(p, "Quarter").click();
   await arrow(p, "prev").click();
-  eq([await button(p).innerText(), await table(p)], ["Show repeats", [["6b", "TR", 0, 1, 0, 0, 1, 1], ["6b+", "Lead", 0, 1, 0, 0, 1, 1]]], "still hidden in Q3");
+  eq([await button(p).getAttribute("aria-pressed"), await table(p)], ["true", [["6b", "TR", 0, 1, 0, 0, 1, 1], ["6b+", "Lead", 0, 1, 0, 0, 1, 1]]], "still hidden in Q3");
   await context.close();
 });
-await check("AN26", "a period without a route shows the line \"No routes in this period.\" with the chips and the arrows, and no tiles, chart, table or button; stepping back brings the routes", async () => {
+await check("AN26", "a period without a route shows the line \"No routes in this period.\" with the chips and the arrows, and no tiles, chart, table or Hide repeats chip; stepping back brings the routes", async () => {
   const { p, context } = await periodPage({ now: "2027-01-03" });
   await state(p, "ready");
   eq([await label(p), (await tiles(p))[0]], ["14 Dec – 3 Jan", ["Dec 2026", "Start"]], "the cycle goes on");
   await chip(p, "Quarter").click();
   eq(await label(p), "Q1 2027", "label");
   eq(await p.locator("#app .empty").innerText(), "No routes in this period.", "line");
-  eq(await p.locator("#stats, .chart, table, .legend button").count(), 0, "no body");
+  eq(await p.locator("#stats, .chart, table, .legend button, .dock button.toggle:visible").count(), 0, "no body");
   eq([await p.locator(".chips.period .chip").count(), await arrow(p, "prev").isDisabled(), await arrow(p, "next").isDisabled()], [4, false, true], "chips and arrows stay");
   await arrow(p, "prev").click();
   eq([await label(p), (await tiles(p))[3]], ["Q4 2026", ["3", "Ascents logged"]], "Q4 2026 has its routes");
@@ -325,19 +334,19 @@ await check("AN27", "a plan record that cannot be read gives the failed line and
 });
 // AN31: the period chips stand in the bottom dock, as the exercise filter of Fitness (C37).
 for (const width of [320, 360, 375, 1280]) {
-  await check("AN31", `at ${width} px the four period chips are the content of the bottom dock: fixed at the bottom, at least 44 px high, inside the dock, the end of the view clear of the dock, a press changes the period and does not scroll the page`, async () => {
+  await check("AN31", `at ${width} px the period chips and the chip Hide repeats are the content of the bottom dock: fixed at the bottom, at least 44 px high, inside the dock, the end of the view clear of the dock, a press changes the period and does not scroll the page`, async () => {
     const { p, context } = await periodPage({ width, height: 700 });
     await state(p, "ready");
     await p.evaluate(() => { const d = document.createElement("div"); d.id = "filler"; d.style.height = "1800px"; document.querySelector(".period-body").after(d); }); // a long page: the filler stays in the view when the period changes
     const geo = () => p.evaluate(() => {
-      const dock = document.querySelector(".dock"), chips = document.querySelector(".chips.period"), d = dock?.getBoundingClientRect();
+      const dock = document.querySelector(".dock"), chips = document.querySelector(".dock .chips.period-row"), d = dock?.getBoundingClientRect();
       const last = document.querySelector("#filler").getBoundingClientRect();
       return { n: document.querySelectorAll(".dock").length, inDock: !!dock?.contains(chips), pos: dock && getComputedStyle(dock).position, kids: dock?.children.length, chipsPos: getComputedStyle(chips).position,
         dockTop: d?.top, dockBottom: d?.bottom, h: innerHeight, endBottom: last.bottom, sw: document.documentElement.scrollWidth - innerWidth, y: scrollY,
-        cb: [...chips.children].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, h: r.height, over: b.scrollWidth > b.clientWidth + 1 }; }) };
+        cb: [...chips.querySelectorAll(".chip")].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, h: r.height, over: b.scrollWidth > b.clientWidth + 1 }; }) };
     });
     const top = await geo();
-    eq([top.n, top.inDock, top.pos, top.kids, top.chipsPos !== "sticky", top.cb.length], [1, true, "fixed", 1, true, 4], "one fixed dock with the chips");
+    eq([top.n, top.inDock, top.pos, top.kids, top.chipsPos !== "sticky", top.cb.length], [1, true, "fixed", 1, true, 5], "one fixed dock with the four period chips and the toggle chip");
     eq(Math.abs(top.dockBottom - top.h) <= 1, true, "the dock is at the bottom");
     for (const c of top.cb) eq([c.h >= 43.5, c.l >= 0, c.r <= width, c.t >= top.dockTop, c.b <= top.dockBottom + 1, c.over], [true, true, true, true, true, false], `chip ${JSON.stringify(c)}`);
     await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
@@ -359,10 +368,10 @@ await check("AN31", "a view with no routes shows no dock", async () => {
   eq(await p.locator(".dock, .chips").count(), 0, "no dock, no chips");
   await context.close();
 });
-await check("AN31", "the dock of Stats has the markup of the Fitness dock: a div with the class dock, holding one chips group", async () => {
+await check("AN31", "the dock of Stats has the markup of the Fitness dock: a div with the class dock, holding one row of chips: the group Period, then the toggle chip Hide repeats as the last chip", async () => {
   const { p, context } = await periodPage();
   await state(p, "ready");
-  eq(await p.evaluate(() => { const d = document.querySelector(".dock"); return [d.tagName, d.className.split(" ").includes("dock"), d.firstElementChild.className, d.firstElementChild.getAttribute("role"), d.firstElementChild.firstElementChild.className]; }), ["DIV", true, "chips period", "group", "chip"], "dock markup");
+  eq(await p.evaluate(() => { const d = document.querySelector(".dock"), row = d.firstElementChild, g = row.children[0], t = row.children[1], all = [...d.querySelectorAll(".chip")]; return [d.tagName, d.className.split(" ").includes("dock"), d.children.length, row.className, g.className, g.getAttribute("role"), g.children.length, t.tagName, t.getAttribute("aria-pressed"), t.textContent, all[all.length - 1] === t, t.getAttribute("aria-label")]; }), ["DIV", true, 1, "chips period-row", "chips period", "group", 4, "BUTTON", "false", "Hide repeats", true, null], "dock markup");
   await context.close();
 });
 await check("AN19", "screenshots of the periods: Cycle and Quarter at 375 px and on a wide page", async () => {

@@ -130,8 +130,13 @@ header.intro ul.howto { margin: 0; padding-left: 22px; }
 header.intro ul.howto li { margin: 0 0 4px; }
 /* Fitness filter, cards, notes, gaps, pictures (C29-C32). */
 /* C30, C37: the exercise filter sits in the bottom dock of Fitness. The chips wrap in two rows on a narrow screen and fill one row from 600px; the page keeps room under its last element for the dock. */
-.dock :is(.chips.types, .chips.period, .chips.toggles) { margin: 0; justify-content: center; gap: 8px; }
-.dock .chips.period .chip { flex: 1 1 auto; min-width: 0; }
+.dock :is(.chips.types, .chips.period, .chips.period-row, .chips.toggles) { margin: 0; justify-content: center; gap: 8px; }
+.dock .chips.period .chip, .dock .chips.period-row > .chip { flex: 1 1 auto; min-width: 0; }
+/* Stats: the group "Period" and the toggle chip "Hide repeats" share one row of the dock; the group adds no box of its own. */
+.dock .chips.period-row > .chips.period { display: contents; }
+.chips.period-row > .chip[hidden] { display: none; }
+.chips.period .chip .short { display: none; }
+@media (max-width: 599px) { .chips.period .chip .long { display: none; } .chips.period .chip .short { display: inline; } }
 .dock :is(.chips.types, .chips.toggles) .chip { flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 8px 14px; font-size: 15px; }
 /* Mobile: the Warm-up chip is the biggest; it fills the first row, the other four share the rows below it. */
 @media (max-width: 599px) { .dock :is(.chips.types, .chips.toggles) .chip { padding-inline: 6px; } .dock .chips.types .chip[data-type="warmup"] { flex-basis: 100%; } }
@@ -402,10 +407,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .chips + .chips { margin-top: 8px; }
 /* Stats (AN31): the period chips stand in the bottom dock, as the filter of Fitness; the page keeps room under its last element for the dock. */
 .wrap:has(.period-dock) { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
-/* At 320 px the four chips take two rows of two, and the dock is 113px high. */
-@media (max-width: 359px) { .dock .chips.period .chip { flex-basis: calc(50% - 4px); padding-inline: 6px; } .wrap:has(.period-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); } }
+/* Up to 599 px the chips take two rows (short names All and Q, then Hide repeats), and the dock is 113px high. */
+@media (max-width: 599px) { .wrap:has(.period-dock) { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); } }
 /* Stats: the period chips have the size of the arrow buttons; the period picker stays in view below the top bar, as the date bar does. */
-.chips.period .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+.chips.period .chip, .chips.period-row > .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
 .period-slot { display: contents; }
 .daynav.period-nav { position: sticky; top: calc(var(--topbar-h, 125px) + 12px); z-index: 4; background: var(--bg); box-shadow: 0 -12px 0 var(--bg), 0 12px 0 var(--bg); }
 .field[hidden] { display: none; }

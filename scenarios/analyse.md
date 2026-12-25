@@ -13,7 +13,7 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
 
 - **AN1** Given no route that Stats counts: no route, only boulders, only routes without a rope, or only routes without a grade.
   When Stats shows, then the line "No stats yet. They appear here once routes are logged." shows below the heading, and no chip,
-  tile, chart, table or button. `locked`
+  tile, chart, table or toggle chip. `locked`
 - **AN2** Given a boulder, a route without a rope and a route without a grade among the routes. Then Stats leaves them out of
   every number: of the fixture, seven routes count. `locked`
 - **AN3** Given the counted routes. Then a route with the result onsight, flash or redpoint is a send. A go is not a send,
@@ -52,28 +52,28 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
 - **AN14** Given the routes of the store. When Stats shows, then the view shows what the domain works out: the six tiles of AN4,
   the headings "Ascents by grade and style" and "Table", the table of AN8 with the columns Grade, Rope, OS, FL, RP, Go, Sends and
   First, and the pyramid: the grade rows hardest first, the lead bars left of the middle, the top-rope bars right of it, the
-  segments in the colours of the style guide, and the number of sends after each bar. The legend and the button stand above the
+  segments in the colours of the style guide, and the number of sends after each bar. The legend stands above the
   chart, and the two side captions Lead and Top-rope stand in the chart. `locked`
-- **AN15** Given Stats with a repeat. When the climber presses "Hide repeats", then the repeat leaves the chart and the table, the
-  button reads "Show repeats" and is pressed, the tiles keep their values, and the keyboard focus stays on the button. A second press
-  brings the repeat back. The view reads the routes once. `locked`
+- **AN15** Given Stats with a repeat. When the climber presses the toggle chip "Hide repeats" in the dock, then the repeat leaves the chart and the table, the
+  chip keeps its label "Hide repeats" and is pressed (`aria-pressed`), the tiles keep their values, and the keyboard focus stays on the chip. A second press
+  brings the repeat back and the chip is not pressed. The view reads the routes once. The text "Show repeats" shows nowhere. `locked`
 - **AN16** Given only a repeat. When the climber presses "Hide repeats", then the chart says "Only repeats are logged so far." in
   place of the drawing, and the table has no row. `locked`
 - **AN17** Given a read that has not ended. Then the view shows its heading and no stats. Given a read that fails. Then the line "The
   stats did not load. Try again later." shows and no stats. A render that comes from another read gives the same nodes back, with the
-  choice of the button. `locked`
+  choice of the toggle chip. `locked`
 - **AN18** Given a page 1100 px wide. Then the tiles show 3 in a row. Given a page 375 px wide. Then they show 2 in a row, filled
   by column: the first three tiles stand in the left column. `locked`
 - **AN19** Given a page 375 or 320 px wide, in light and in dark. Then the page has no horizontal scroll, the chips (in the dock) and the period picker stay inside
   the page with controls at least 44 px high, and neither the chart box nor the table box scrolls: no element is wider than its box (`concept/06-analyse.md`, Fit to the phone). The pyramid scales to its
-  box, however many routes a side holds. The dark tokens show in dark, and the button is at least 32 px high. `locked` (user
+  box, however many routes a side holds. The dark tokens show in dark, and the toggle chip "Hide repeats" is at least 44 px high. `locked` (user
   decision 2026-12-22)
 
 ## App
 
 - **AN20** Given a signed-in climber. Then the group Analyse holds one view, Stats, and `#analyse` opens it. A climber without a
   logged route sees the line of AN1. A climber with the routes of the fixture on several dates sees the tiles, the chart and the table
-  of AN14. The button of AN15 works, and the choice goes when the climber leaves the view. The period picker of AN21 shows. A route logged later shows when the
+  of AN14. The toggle chip of AN15 works, and the choice goes when the climber leaves the view. The period picker of AN21 shows. A route logged later shows when the
   view opens again. `locked`
 
 ## Periods
@@ -81,7 +81,8 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
 The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 Nov 2025 to 21 Dec 2026, a plan record with tests on 20 Apr,
 7 Sep and 14 Dec 2026, a skip, a note and a test on 4 Jan 2027, and "today" 22 Dec 2026. The rules are in `concept/06-analyse.md` › Periods.
 
-- **AN21** Given Stats with routes. When it shows, then four chips stand in a group named "Period": All time, Cycle, Quarter and Year.
+- **AN21** Given Stats with routes. When it shows, then four chips stand in a group named "Period": All time, Cycle, Quarter and Year. Up to 599 px
+  wide, the chips read "All", "Cycle", "Q" and "Year", and the accessible names stay "All time", "Cycle", "Quarter" and "Year"; from 600 px they read in full.
   Cycle is pressed and shows the current cycle, with its label, and the tiles, the chart and the table count only the
   routes of that cycle. All time has no period picker; Cycle, Quarter and Year have one. `locked` (user decision, backlog #26; Year to date
   goes, backlog #82)
@@ -99,7 +100,7 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   period; previous is disabled at 3 Nov to 19 Apr for the cycle, at Q4 2025 for the quarter and at 2025 for the year. `locked` (user decision, backlog #26; the previous limit 2026-12-23)
 - **AN26** Given a period. Then the tiles, the chart and the table count only its routes, Start is its first counted route, and
   Hide repeats works inside it. A route without a date is in All time only. Given a period with no counted route. Then the line "No
-  routes in this period." shows in place of the tiles, the chart, the table and the button, and the chips and the arrows stay.
+  routes in this period." shows in place of the tiles, the chart, the table and the chip "Hide repeats", and the period chips and the arrows stay.
   `locked` (user decision, backlog #26; the empty-period line 2026-12-23)
 - **AN27** Given the plan record. Then the test dates follow `concept/06-analyse.md` › Periods; a record that is no map, entries that are no list
   and a test without a date give none, and a date that two tests share counts once. The store reads `plans/{uid}` from the server, and gives null
@@ -116,10 +117,11 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 
 ## The dock and the picker
 
-- **AN31** Given Stats with routes, at 320, 360, 375 and 1280 px. Then the four period chips are the content of the bottom dock: the dock is fixed at the
+- **AN31** Given Stats with routes, at 320, 360, 375 and 1280 px. Then the period chips and the chip "Hide repeats" are the content of the bottom dock: the dock is fixed at the
   bottom of the screen, the chips are at least 44 px high, stay inside the dock and show their full text with no sideways scroll, and no chip
   sticks under the top bar. The dock stays at the bottom while the page scrolls, and the end of the view stays clear of the dock. A press on a
-  chip changes the period and does not scroll the page. The dock has the markup and the classes of the dock of Fitness (C37): a div with the class dock holding one chips group. Given a view with
+  chip changes the period and does not scroll the page. The dock has the markup and the classes of the dock of Fitness (C37): a div with the class dock holding one row of chips. The row holds the group "Period" and, after it,
+  the toggle chip "Hide repeats" (backlog #107): it is the last chip of the dock, a toggle that is not in the group, at least 44 px high, and it also fits at 320 and 375 px. Given a view with
   no routes. Then no dock shows. `locked` (user decision, backlog #100)
   `PROVISIONAL: a press on a chip does not scroll the page.`
 - **AN32** Given Stats on the chip Cycle, Quarter or Year, and a page that scrolls. When the climber scrolls, then the period picker stays in

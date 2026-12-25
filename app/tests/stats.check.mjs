@@ -71,14 +71,14 @@ await check("AN20", "with routes on several dates the view shows the six tiles, 
   eq(await p.title(), "Stats · climbing-inc", "title");
 });
 await check("AN20", "Hide repeats works in the app and the choice goes when the climber leaves the view", async () => {
-  await p.getByRole("button", { name: "Hide repeats" }).click();
+  await p.getByRole("button", { name: /Hide repeats$/ }).click();
   eq(await table(), ROWS_NO_REPEATS, "rows");
   eq(await tiles(), TILES, "tiles");
   await p.evaluate(() => { location.hash = "#profile"; });
   await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
   await p.evaluate(() => { location.hash = "#stats"; });
   await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
-  await p.getByRole("button", { name: "Hide repeats" }).waitFor(T);
+  await p.getByRole("button", { name: /Hide repeats$/ }).waitFor(T);
   eq(await table(), ROWS, "rows again");
 });
 await check("AN20", "a route that the climber logs later shows when the view opens again", async () => {
@@ -93,9 +93,9 @@ await check("AN29", "Stats opens on the current cycle of the test entries in the
   for (const r of PERIOD_ROUTES) await adminDb.doc(`climbers/${uid}/routes/${r.id}`).set(r);
   await adminDb.doc(`plans/${uid}`).set(PERIOD_PLAN);
   await open("#stats", `&today=${PERIOD_NOW}`);
-  const pressed = () => p.locator(".chips.period .chip[aria-pressed=true]").allInnerTexts();
+  const pressed = () => p.locator(".chips.period .chip[aria-pressed=true]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
   const label = () => p.locator(".period-nav .datetext").innerText();
-  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Cycle", "Quarter", "Year"], "chips");
+  eq(await p.locator(".chips.period .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "chips");
   eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "opens on the current cycle");
   eq((await tiles()).slice(0, 4).map((t) => t[0]), ["Dec 2026", "5c+", "6c", "3"], "tiles of the cycle");
   await p.getByRole("button", { name: "Quarter", exact: true }).click();
