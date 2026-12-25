@@ -1,4 +1,4 @@
-// Drives P33, P34, P37, P38, P44, P45, P48, P50, V5 and V6 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
+// Drives P33, P34, P37, P38, P44, P45, P48, P50 to P54, V5 and V6 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
 // bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // The signed-in run of the same view is in plan.check.mjs. Set PLANNING_SHOTS to a folder to write screenshots.
 import { createRequire } from "node:module";
@@ -47,7 +47,7 @@ const view = async (planning, now, opts = {}, data = { program: real.program, ca
   }, [planning, data.program, data.cat, now, data.training]);
   return { p, context };
 };
-const cards = (p) => p.locator("#app > div.week").evaluateAll((cs) => cs.map((c) => ({
+const cards = (p) => p.locator("#app div.week").evaluateAll((cs) => cs.map((c) => ({
   heading: c.querySelector("h3").firstChild.textContent.trim(),
   mark: c.querySelector("h3 .mark")?.textContent ?? null,
   current: c.getAttribute("aria-current"),
@@ -113,6 +113,115 @@ await check("P34", "the card of this week has aria-current=date and the tag \"th
   const cs = await cards(r.p);
   if (cs[1].current !== "date" || cs[1].mark !== "this week" || cs.some((c, i) => i !== 1 && (c.current || c.mark))) throw new Error("real data: the week of Mon 14 Dec only");
   await r.context.close();
+});
+
+// P51 to P54: Current and History. The fixture plan has the weeks of Mon 7, 14, 21, 28 Dec, 4, 11 and 25 Jan.
+// With the current date 2027-01-04 the previous week is the week of Mon 28 Dec.
+const HIST_NOW = "2027-01-04";
+const CURRENT = ["Week of Mon 28 Dec (A)", "Week of Mon 4 Jan (A)", "Week of Mon 11 Jan (B)", "Week of Mon 25 Jan (B)"];
+const HISTORY = ["Week of Mon 21 Dec (B)", "Week of Mon 14 Dec (A)", "Week of Mon 7 Dec (B)"];
+const outline = (p) => p.locator("#app").evaluate((a) => [...a.children].map((n) => n.tagName === "H2" ? `h2:${n.textContent}` : n.tagName === "DETAILS" ? `details[${n.open ? "open" : "closed"}]:${n.querySelector(":scope > summary > h2")?.textContent}:${[...n.querySelectorAll(".week h3")].map((h) => h.firstChild.textContent.trim()).join("|")}` : n.classList.contains("week") ? `week:${n.querySelector("h3").firstChild.textContent.trim()}` : n.tagName.toLowerCase()));
+
+await check("P51", "Current holds the cards from the previous week on, oldest first, History the older cards; a section with no card shows no heading", async () => {
+  const { p, context } = await view(real.planning, HIST_NOW);
+  const want = ["h1", "h2:Current", ...CURRENT.map((c) => `week:${c}`), `details[closed]:History:${HISTORY.join("|")}`];
+  const got = await outline(p);
+  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`outline: ${JSON.stringify(got)}`);
+  const cur = await p.locator("#app > div.week h3").evaluateAll((hs) => hs.map((h) => h.firstChild.textContent.trim()));
+  if (JSON.stringify(cur) !== JSON.stringify(CURRENT)) throw new Error(`current: ${JSON.stringify(cur)}`);
+  // L17: both headings have the section look.
+  const look = await p.evaluate(() => [...document.querySelectorAll("#app h2")].map((h) => { const c = getComputedStyle(h); return `${c.fontSize} ${c.fontWeight} ${c.textTransform} ${c.color}`; }));
+  if (look.length !== 2 || look[0] !== look[1] || !look[0].startsWith("16px 600 uppercase")) throw new Error(`look: ${JSON.stringify(look)}`);
+  await context.close();
+  // The current date inside the first week: no History. A date after every week: no Current.
+  const a = await view(real.planning, "2026-12-20");
+  const gotA = await outline(a.p);
+  if (JSON.stringify(gotA) !== JSON.stringify(["h1", "h2:Current", ...["Week of Mon 7 Dec (B)", "Week of Mon 14 Dec (A)", "Week of Mon 21 Dec (B)", "Week of Mon 28 Dec (A)", "Week of Mon 4 Jan (A)", "Week of Mon 11 Jan (B)", "Week of Mon 25 Jan (B)"].map((c) => `week:${c}`)])) throw new Error(`2026-12-20: ${JSON.stringify(gotA)}`);
+  await a.context.close();
+  const b = await view(real.planning, "2028-01-01");
+  const gotB = await outline(b.p);
+  const all = ["Week of Mon 25 Jan (B)", "Week of Mon 11 Jan (B)", "Week of Mon 4 Jan (A)", "Week of Mon 28 Dec (A)", ...HISTORY];
+  if (JSON.stringify(gotB) !== JSON.stringify(["h1", `details[closed]:History:${all.join("|")}`])) throw new Error(`2028-01-01: ${JSON.stringify(gotB)}`);
+  await b.context.close();
+  // P34: the tag stays on the card of the current week, in Current.
+  const t = await view(real.planning, HIST_NOW);
+  const mark = await t.p.locator('#app > div.week[aria-current="date"] h3').evaluate((h) => [h.firstChild.textContent.trim(), h.querySelector(".mark")?.textContent]);
+  if (JSON.stringify(mark) !== JSON.stringify(["Week of Mon 4 Jan (A)", "this week"])) throw new Error(`mark: ${JSON.stringify(mark)}`);
+  await t.context.close();
+});
+
+await check("P52", "History stands below Current, newest week first", async () => {
+  const { p, context } = await view(real.planning, HIST_NOW);
+  const order = await p.evaluate(() => { const h = document.querySelector("#app details"), w = [...document.querySelectorAll("#app > div.week")].pop(); return Boolean(w.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); });
+  if (!order) throw new Error("History is not below the last Current card");
+  const heads = await p.locator("#app details div.week h3").evaluateAll((hs) => hs.map((h) => h.firstChild.textContent.trim()));
+  if (JSON.stringify(heads) !== JSON.stringify(HISTORY)) throw new Error(`history: ${JSON.stringify(heads)}`);
+  await context.close();
+});
+
+await check("P53", "History is a fold section: heading in the summary, 44 px fold button on its line, chevron down, closed at each show, cards on the page", async () => {
+  const { p, context } = await view(real.planning, HIST_NOW, { reducedMotion: "reduce" });
+  const d = p.locator("#app > details");
+  if ((await d.count()) !== 1 || (await d.evaluate((n) => n.open))) throw new Error("History is not one closed details");
+  if ((await p.locator("#app details div.week").first().isVisible())) throw new Error("a History card shows while closed");
+  const info = await d.evaluate((n) => {
+    const s = n.querySelector(":scope > summary"), b = getComputedStyle(s, "::before"), a = getComputedStyle(s, "::after"), h = s.querySelector("h2");
+    const sr = s.getBoundingClientRect(), hr = h.getBoundingClientRect();
+    const first = n.querySelector("div.week");
+    const hc = getComputedStyle(document.querySelector("#app > h2"));
+    const dc = getComputedStyle(n);
+    return { w: b.width, h: b.height, r: b.borderTopLeftRadius, line: b.borderTopWidth, t: a.transform, pos: b.position, right: b.right,
+      sameLook: [h.style.cssText === "", getComputedStyle(h).fontSize === hc.fontSize, getComputedStyle(h).textTransform === hc.textTransform, getComputedStyle(h).color === hc.color],
+      sumH: sr.height, sumW: sr.width, headRight: hr.right, sumRight: sr.right, parentIsCard: first.parentElement === n, shadow: dc.boxShadow, bg: dc.backgroundColor, radius: dc.borderRadius };
+  });
+  if (info.w !== "44px" || info.h !== "44px" || info.line !== "1px" || parseFloat(info.r) < 20) throw new Error(`fold button: ${JSON.stringify(info)}`);
+  if (info.t !== "none") throw new Error(`chevron not down when closed: ${info.t}`);
+  if (info.sameLook.includes(false)) throw new Error(`heading look: ${JSON.stringify(info)}`);
+  if (info.sumH < 44) throw new Error(`summary line shorter than the button: ${info.sumH}`);
+  if (info.shadow !== "none" || info.bg !== "rgba(0, 0, 0, 0)") throw new Error(`the section is a card: ${JSON.stringify(info)}`);
+  // Nothing saves the state: a new render closes History again.
+  await d.locator("summary").click();
+  if (!(await d.evaluate((n) => n.open))) throw new Error("press did not open");
+  await p.evaluate(([pl, prog, c, n, t]) => document.getElementById("app").replaceChildren(...window.PlanView.renderPlanning(pl, prog, c, n, t)), [real.planning, real.program, cat, HIST_NOW, training]);
+  if (await p.locator("#app > details").evaluate((n) => n.open)) throw new Error("History stayed open after a new show");
+  if (SHOTS) {
+    mkdirSync(SHOTS, { recursive: true });
+    await p.screenshot({ path: join(SHOTS, "planning-history-closed-light.png"), fullPage: true });
+    await p.locator("#app > details summary").click();
+    await p.screenshot({ path: join(SHOTS, "planning-history-open-light.png"), fullPage: true });
+  }
+  await context.close();
+  const dk = await view(realPlan.planning, "2027-01-04", { colorScheme: "dark", reducedMotion: "reduce" }, REAL_DATA);
+  if (SHOTS) {
+    await dk.p.screenshot({ path: join(SHOTS, "planning-history-closed-dark.png"), fullPage: true });
+    await dk.p.locator("#app > details summary").click();
+    await dk.p.screenshot({ path: join(SHOTS, "planning-history-open-dark.png"), fullPage: true });
+  }
+  await dk.context.close();
+});
+
+await check("P54", "a press, Space or Enter on the History line opens and closes it; the chevron follows", async () => {
+  const { p, context } = await view(real.planning, HIST_NOW, { reducedMotion: "reduce" });
+  const d = p.locator("#app > details");
+  const state = () => d.evaluate((n) => ({ open: n.open, t: getComputedStyle(n.querySelector("summary"), "::after").transform }));
+  const want = async (open, how) => {
+    const st = { ...(await state()), shows: await d.locator("div.week").first().isVisible() };
+    if (st.open !== open || st.shows !== open || (st.t === "none") === open) throw new Error(`${how}: ${JSON.stringify(st)}`);
+  };
+  await d.locator("summary h2").click();
+  await want(true, "press on the heading");
+  await d.locator("summary").click({ position: { x: 300, y: 20 } });
+  await want(false, "press on the line");
+  await d.locator("summary").focus();
+  await p.keyboard.press("Space");
+  await want(true, "Space opens");
+  await p.keyboard.press("Space");
+  await want(false, "Space closes");
+  await p.keyboard.press("Enter");
+  await want(true, "Enter opens");
+  await p.keyboard.press("Enter");
+  await want(false, "Enter closes");
+  await context.close();
 });
 
 await check("P50", "the notes of a week stand above its table with no date, highlighted; one note is a line, several are a bullet list; the table holds no note row", async () => {
@@ -234,6 +343,7 @@ await check("P37", 'without Planning data the page shows "No Planning data yet."
   await p.addScriptTag({ path: bundle });
   await p.evaluate(() => document.getElementById("app").append(window.PlanView.renderNoPlanning()));
   if ((await p.locator("#app").innerText()) !== "No Planning data yet.") throw new Error(await p.locator("#app").innerText());
+  if (await p.locator("#app h2, #app details, #app .week").count()) throw new Error("a heading or a card shows");
   await context.close();
 });
 
@@ -243,6 +353,11 @@ await check("P38", "the view has no control that changes the plan (fixture and r
     if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable], #app a").count()) throw new Error("a control on Planning");
     await context.close();
   }
+  // The fold line of History (P53) is a view control: the only one, and it is no form control.
+  const h = await view(real.planning, "2027-01-04");
+  if (await h.p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable], #app a").count()) throw new Error("a control on Planning with History");
+  if ((await h.p.locator("#app summary").count()) !== 1) throw new Error("History has no fold line");
+  await h.context.close();
   const { p, context } = await view(real.planning, "2026-12-20");
   if (await p.locator("#app button, #app input, #app textarea, #app select, #app [contenteditable], #app a").count()) throw new Error("a control on Planning");
   await context.close();

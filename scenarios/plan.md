@@ -153,12 +153,12 @@ field `planning` of the plan record. The check sets the current date with the
 test hook `?today=YYYY-MM-DD`. Week letters follow the rhythm rule of
 `concept/03-plan.md` › Schedule: week A is an odd ISO week, week B an even one.
 The example data is the fixture `app/tests/fixtures/plan/fixture-plan.json` › `planning`. The checks of
-P33 to P38 also run on a fixture page without sign-in
+P33 to P38 and P51 to P54 also run on a fixture page without sign-in
 (`app/tests/planning-view.check.mjs`).
 
 - **P33** Given the activations, notes, tests and skips. When Planning shows, then
   the view has the heading "Planning", then one card per week that has at
-  least one item, in date order. A week without an item has no card. An item
+  least one item, in the sections of P51. A week without an item has no card. An item
   belongs to the week of its date (of its "from" date for a note, a test or a
   skip). A card starts with the heading "Week of <Mon d Mon> (<A or B>)" and
   holds a table with the columns Day and Change. The table has one row per
@@ -168,13 +168,13 @@ P33 to P38 also run on a fixture page without sign-in
   "Test text A.", Tue | "Start Exercise G (habit)", Tue |
   "Start Exercise H (habit), 1 × 30 s" and Fri | "Start Exercise B in
   Set A, 3 reps". The week of Mon 18 Jan has no card. With the
-  fixture the view has 7 cards; the first, the week of Mon 7 Dec, has
-  the group "Drills" only (P48). `locked`
+  fixture and the current date 2026-12-20 the view has 7 cards, all in Current;
+  the first, the week of Mon 7 Dec, has the group "Drills" only (P48). `locked`
 - **P34** Given the current date. When Planning shows, then the card of the
   week of the current date has `aria-current="date"` and the tag "this week"
   in its heading. No other card has the tag. A current date in a week without
-  a card marks no card. Example: with the current date 2026-12-20, the week of
-  Mon 14 Dec.
+  a card marks no card. The card of the current week always stands in Current
+  (P51). Example: with the current date 2026-12-20, the week of Mon 14 Dec.
 - **P35** Given the items of a week. When Planning shows the rows, then the
   Day cell shows the weekday only (Mon to Sun). The Change cell shows, for an
   activation, "Start <exercise title>", "Stop <exercise title>" or
@@ -198,10 +198,11 @@ P33 to P38 also run on a fixture page without sign-in
   hand". The dose never shows seconds that the climber logs.
 - **P37** Given a signed-in user who has no plan record, or a record without
   Planning data. When Planning shows, then the page shows "No Planning data
-  yet." and no card.
+  yet." and no card, and no heading "Current" or "History".
 - **P38** Given a signed-in user and a plan record that the seed script wrote.
   When Planning shows, then it shows that record, and the page has no control
-  that changes it.
+  that changes it. The fold line of History (P53) is a view control, not a
+  change of the record.
 - **P48** Given drill entries. When Planning shows a week with a drill entry,
   then the card holds, after the table, the group "Drills": one item line per
   item of the drill entries of the week, in data order, entry by entry, each as
@@ -209,7 +210,7 @@ P33 to P38 also run on a fixture page without sign-in
   with a capital first letter and a final period. An entry with no items shows
   only its text. A week with only drill entries has a card with the group and no
   table. A week without a drill entry has no group.
-  Example: the week of Mon 7 Dec shows "Skill A (TEST-001)", "Skill B
+  Example (current date 2026-12-20): the week of Mon 7 Dec shows "Skill A (TEST-001)", "Skill B
   (TEST-002)", then "Drills text A."; the week of Mon 14 Dec shows its
   table, then the two items of its two entries, "Drill A (TEST-101)" and
   "Drill B (TEST-102)". `locked`
@@ -232,6 +233,30 @@ P33 to P38 also run on a fixture page without sign-in
   come first, then the warm-up assignments, then the tests and skips; the notes are no rows (P50).
   Example: Wed | "Warm-up A: 3 reps (warm-up)". `PROVISIONAL: the row ends
   with no period, as an action.`
+- **P51** Given the week cards and the current date. When Planning shows, then
+  the previous week is the Monday-to-Sunday week before the week of the current
+  date. The section "Current" holds the week cards from the Monday of the
+  previous week on, in date order, oldest first, the future weeks included. The
+  section "History" holds the week cards before that Monday. "Current" and
+  "History" are section headings (`style.md`, L17). Current has no fold. A
+  section with no week card shows no heading. `PROVISIONAL: no empty line for
+  an empty section.` Example: with the fixture and the current date 2027-01-04,
+  Current holds the weeks of Mon 28 Dec, 4 Jan, 11 Jan and 25 Jan; History
+  holds the weeks of Mon 21 Dec, 14 Dec and 7 Dec. With the current date
+  2026-12-20 Current holds all 7 cards and History is not shown.
+- **P52** Given History with week cards. When Planning shows, then History
+  stands below Current, and its cards run from the newest week to the oldest.
+  Example (current date 2027-01-04): Mon 21 Dec, Mon 14 Dec, Mon 7 Dec.
+- **P53** Given History. When Planning shows, then History is a fold section
+  (`style.md`, L13): the heading "History" with the fold button on its line at
+  the right, a round outline of 44 px, chevron down when closed. History starts
+  closed at each show of Planning, and its week cards are hidden. Nothing
+  saves the state. The week cards of an open History stand on the page, below
+  the heading, as cards (`style.md`, L1), not inside another card.
+- **P54** Given History. When the user presses the heading line, or presses
+  Space or Enter with the focus on it, then History opens and the chevron turns
+  up; the same press closes it again. The control is no button that changes the
+  record (P38).
 
 ## Data
 

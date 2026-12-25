@@ -241,7 +241,13 @@ Planning may read Program, Schedule, the Catalog
 ### View
 
 - Planning shows a timeline: one card per week that has an item. A week
-  without an item has no card. The cards run in date order.
+  without an item has no card. The cards stand in two sections. "Current" holds
+  the cards from the Monday of the previous week on, in date order (oldest
+  first), the future weeks included. "History" holds the older cards, newest
+  first; it stands below Current and starts closed (a fold section: the heading
+  line opens and closes it; nothing saves the state). A section with no card
+  shows no heading. The previous week is the Monday-to-Sunday week before the
+  week of the current date.
 - An item belongs to the week of its date: the date of an activation or of a
   warm-up assignment, the "from" date of a note, a test or a skip. A drill entry
   belongs to its `week`. The week starts on Monday.

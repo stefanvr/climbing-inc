@@ -492,6 +492,19 @@ test("P34", "isThisWeek: true for the Monday of the week of the date only", () =
     [[true, false, false], [true, false, false], [false, true, false], [false, true, false], [false, false, true], [false, false, false]], "this week");
 });
 
+test("P51", "splitWeeks: Current holds the weeks from the Monday of the previous week on, oldest first; History holds the older weeks, newest first", () => {
+  const f = fn("splitWeeks");
+  const weeks = ["2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04", "2027-01-25"];
+  eq(f(weeks, "2027-01-04"), { current: ["2026-12-28", "2027-01-04", "2027-01-25"], history: ["2026-12-21", "2026-12-14", "2026-12-07"] }, "2027-01-04");
+  eq(f(weeks, "2027-01-10"), { current: ["2026-12-28", "2027-01-04", "2027-01-25"], history: ["2026-12-21", "2026-12-14", "2026-12-07"] }, "Sunday of the same week");
+  eq(f(weeks, "2027-01-11"), { current: ["2027-01-04", "2027-01-25"], history: ["2026-12-28", "2026-12-21", "2026-12-14", "2026-12-07"] }, "Monday of the next week");
+  eq(f(weeks, "2026-12-20"), { current: weeks, history: [] }, "all current");
+  eq(f(weeks, "2026-03-01"), { current: weeks, history: [] }, "a date before every week");
+  eq(f(weeks, "2028-01-01"), { current: [], history: [...weeks].reverse() }, "a date after every week");
+  eq(f(["2026-12-14", "2026-12-28"], "2027-01-04"), { current: ["2026-12-28"], history: ["2026-12-14"] }, "a previous week without a card");
+  eq(f([], "2027-01-04"), { current: [], history: [] }, "no week");
+});
+
 test("P48", "drillGroup: the items of the drill entries of a week in data order with their ids, then the texts with a capital and a period; null without an entry", () => {
   const pl = { activations: [], entries: [
     { id: "d2", kind: "drills", week: "2027-03-01", items: [{ id: "TEST-101" }, { id: "TEST-102" }], text: "later entry" },
