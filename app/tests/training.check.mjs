@@ -35,7 +35,7 @@ const DAY = "2026-12-17";
 const GYM = "nl-gym-a-city-a"; // a route record of the fixture gym A: the check names no real gym
 const { skill: SKILL, drill: DRILL } = realTraining(); // the first skill and the first drill of the real Catalog (the app bundles it)
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--bypass-lock", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {

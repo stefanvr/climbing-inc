@@ -35,7 +35,7 @@ const DAY = "2026-12-17", EARLIER = "2026-12-15";
 const R = await realSession(); // the gym of the base location of the real Basecamp record, worked out from the data (the app bundles the real Catalog)
 const GYM = R.base.gym;
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--bypass-lock", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
