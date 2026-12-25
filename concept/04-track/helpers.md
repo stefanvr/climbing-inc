@@ -1,16 +1,63 @@
-# Menu
+# Helpers
 
-Menu answers one question: what can the climber do in this session? The
-climber scans it before or during a session. It holds one section so far:
-Gym routes. Menu has no folds. `PROVISIONAL: Menu gets a rethink later; the
-planned folds Warm-up and Skills and drills are not part of this spec.`
+A helper is a tool that opens in a dialog over the page, from a button in a bottom dock. Session and
+Training show the dock of helpers. It holds two helpers: Warm-up and Available routes. Today and
+Measure show the Stopwatch dock instead (`index.md`, Stopwatch). The Track view Menu does not exist:
+the helpers took its place. `locked`
 
-- Menu is the view `#menu` in the group Track. It is the last view in the row
-  of the group, after Training. Track still opens on Today. `locked`
-- The section Gym routes shows its content always. It has no chevron and no
-  open or closed state. Nothing saves a state.
-- The climber's own data holds the gym route lists. The climber imports them;
-  the app never writes the other records.
+## Dock
+
+- The dock of helpers is the element `.dock`, a bar fixed at the bottom of the page, the same element
+  as the Stopwatch dock. So the update bar stands above it (`scenarios/app-shell.md`, A35). `locked`
+- It shows on Session and on Training, on every date, and in each state of the view: also with the
+  line "No Plan data yet.", and on a later date with no form. It shows on no other view. The
+  Stopwatch dock and the dock of helpers never show together.
+- It holds the buttons "Warm-up" and "Available routes", in this order. `PROVISIONAL: the button
+  labels and their order are defaults of the director, from the words of the climber.`
+- A button opens a modal dialog with the label of the button as its heading. The page behind the
+  dialog is inert. The dialog has the button "Close". Close, and Esc in the same way, close the
+  dialog. `PROVISIONAL: the dialog titles and the button Close are defaults of the director, as in
+  the Stopwatch.`
+- A dialog is built each time it opens. It shows the Track date of the page.
+- Leaving Session and Training (a hash change to another view) drops an open dialog.
+- A helper writes nothing to the database. The one exception is the import of Available routes.
+- The hash `#menu` names no view: the app treats it as an unknown hash. `PROVISIONAL: no alias for
+  #menu.`
+
+## Warm-up
+
+Warm-up answers one question: what is in my warm-up today?
+
+- The dialog shows every warm-up routine of Plan › Program, in the order of Program. Each routine
+  has its title as a heading and a table of its items with the columns Exercise and Dose, as
+  Program shows them (`03-plan.md`, Program view). The dose of an item is the dose that applies on
+  the Track date: the latest warm-up assignment of Planning on or before that date, in bold; without
+  one, the suggested dose of the exercise in the Catalog. Program uses the same rule for the
+  current date. The code of Program and of Warm-up is one.
+- A climber with no plan record, or a record without a Program, sees "No Program data yet." While
+  the plan record loads, the dialog shows "Loading…". After a failed read it shows "The plan did not
+  load. Try again later." `PROVISIONAL: the line for a missing Program is the line of Program; the
+  wording of the failed read.`
+
+## Available routes
+
+Available routes answers one question: what can the climber do in this session? It is the
+helper that holds the gym routes of the former Menu view. The dialog holds the section below,
+with no heading of its own: the heading of the dialog is "Available routes". The section has no
+chevron and no open or closed state. Nothing saves a state.
+
+- Each time the dialog opens, the app reads the logs of the climber again (G31). Until the lists
+  and the logs have loaded, the dialog shows "Loading…". `PROVISIONAL: the wording of the loading
+  line.`
+- The climber's own data holds the gym route lists. The climber imports them; the app never writes
+  the other records.
+- The dialog starts with the chip "Not sent only" pressed and with the wall that the climber chose
+  last. The app keeps the wall chosen last on the device of the climber only (the browser storage
+  of the device, no database): a tap on a wall chip keeps its wall, a tap on the pressed chip keeps
+  "no wall". With no choice yet, no wall chip is pressed and all walls show. A kept wall that the
+  shown gym routes of the kind lack does not apply: all walls show. `PROVISIONAL: a release of a
+  wall chip counts as a choice of all walls; one device-wide wall for all gyms; a switch of the kind
+  or of the gym keeps nothing.`
 
 ## Gym routes
 
@@ -92,9 +139,9 @@ alone is not a gym route: it means a logged climb.
 - Without a list the import control stands on top and open. With a list it
   stands below the list and starts closed.
 - A render that comes from another read (the record or the plan ends after
-  Menu shows) keeps what the climber sees: the pasted text, the filters, the
-  state of the import control and the result of an import that ended. Leaving
-  Menu and coming back may keep or reset the filters. An import that ends
+  the dialog opens) keeps what the climber sees: the pasted text, the filters, the
+  state of the import control and the result of an import that ended. Closing
+  the dialog and opening it again starts the filters again (the start of the dialog). An import that ends
   after a render still shows its result.
 - A gym route past its end date is hidden from the day after its end date. It
   stays in the stored data.
@@ -118,7 +165,7 @@ alone is not a gym route: it means a logged climb.
 - Logs and best result: a log (a stored route of the climber) belongs to a
   gym route when its 8a.nu id (`extra.zlaggable_id`) is the id of the gym
   route. Nothing else matches: not the name, the grade or the wall. The app
-  reads the logs of the climber, all dates, each time Menu shows. `locked`
+  reads the logs of the climber, all dates, each time the dialog opens. `locked`
 - The column Logs is the number of logs of the gym route. A go counts as
   a log. A log without a result counts too. A gym route without logs shows 0.
   `PROVISIONAL: the count includes every log, as in the first version.`
@@ -138,7 +185,7 @@ alone is not a gym route: it means a logged climb.
 - The filter "Not sent only" is a chip. Pressed, it hides each gym route that
   has the best result OS, FL or RP on any rope. A gym route with go results only,
   or without logs, stays. It works with the kind, the wall and the maximum
-  grade. It starts not pressed; a tap on the pressed chip releases it. A switch
+  grade. It starts pressed (above); a tap on the pressed chip releases it. A switch
   of the kind keeps it. `PROVISIONAL: the chip stands in the row of the maximum
   grade, left of it. The label is "Not sent only". A switch of the kind or of
   the gym keeps the chip as it is.`

@@ -12,7 +12,7 @@ leaves room for them.
 - Gyms map: the view Location may grow a map of the gyms, like the user's gym
   project.
 - Gym routes: the gym route lists of the climber's gyms, imported from 8a.nu
-  (Track › Menu). Later the climber's log marks the gym routes that the
+  (Track › Available routes). Later the climber's log marks the gym routes that the
   climber sent.
 
 Nothing goes past these five. Example: coaches do not share routines.

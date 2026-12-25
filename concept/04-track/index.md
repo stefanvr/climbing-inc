@@ -1,18 +1,18 @@
 # Track
 
-Track holds what the climber does and uses in a session. So far five views have
-moved in: Today, with its log, Menu, with one fold, Gym routes, Session, with the routes of its date, Training, with the notes of its date, and Measure, with the test values of its date.
+Track holds what the climber does and uses in a session. So far four views have
+moved in: Today, with its log, Session, with the routes of its date, Training, with the notes of its date, and Measure, with the test values of its date. Session and Training hold the dock of helpers.
 
 The parts of this document, one for each view:
 
 - `today.md`: Today, the planned work of one date and its log, and the day record.
 - `session.md`: Session, the form of the climbing session of one date.
 - `routes.md`: Routes, the route list and the route form below the session form.
-- `menu.md`: Menu, with the fold Gym routes.
+- `helpers.md`: the dock of helpers on Session and Training, and its helpers Warm-up and Available routes (the gym routes).
 - `training.md`: Training, the training notes of one date: the note cards and the form of a manual note.
 - `measure.md`: Measure, the test values of one date: the entry form, the history of the measures and the measure record.
 
-The stopwatch (below) belongs to Today and Measure together.
+The stopwatch (below) belongs to Today and Measure together. The dock of helpers belongs to Session and Training together (`helpers.md`).
 
 ## Track date
 
@@ -40,7 +40,7 @@ Track date. The date bar sets it.
 
 ## Stopwatch
 
-The stopwatch times a hold. Today and Measure show it; no other view does. The scenarios are T54 to T57, T60 and T61 in
+The stopwatch times a hold. Today and Measure show it; no other view does (Session and Training show the dock of helpers, `helpers.md`). The scenarios are T54 to T57, T60 and T61 in
 `scenarios/track/today.md`; Measure points to them (M24).
 
 - A dock, a bar fixed at the bottom of the page, holds the button "Stopwatch" and the line of the last copy. The stopwatch dock shows on

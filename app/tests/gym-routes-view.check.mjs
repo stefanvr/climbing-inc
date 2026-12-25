@@ -1,4 +1,4 @@
-// Drives G2, G3, G5 to G15, G19 and G28 to G30 (scenarios/track/) on a fixture page: the Menu view function from
+// Drives G1 to G3, G5 to G15, G19, G28 to G30, H6 and H7 (scenarios/track/helpers.md) on a fixture page: the view function of Available routes from
 // src/gym-routes-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the
 // emulators. The fixture is a made-up list (tests/fixtures/gym-routes-fixture.json). The signed-in run is in
 // gym-routes.check.mjs. Set GYM_SHOTS to a folder to write screenshots (375 px, light and dark).
@@ -42,25 +42,29 @@ const LOGS = P.gymLogs([
 const OTHER = { ...GYM_A, gym: "nl-gym-b-city-b", extracted_at: "2026-12-10T10:00:00Z", gym_routes: GYM_A.gym_routes.slice(0, 4).map((g, i) => ({ ...g, id: 800 + i, name: `Other ${i + 1}` })) };
 
 const browser = await launchOffline(chromium);
-// A page with the Menu view. `lists` is the stored lists; `now` the date of today; `fail` makes the write fail.
-const view = async (lists, now = "2026-12-20", opts = {}, logs = LOGS) => {
+// A page with the view of Available routes. `lists` is the stored lists; `now` the date of today; `fail` makes the write fail.
+// `extra.fresh` keeps the start of the dialog (the chip "Not sent only" pressed); without it the helper releases the chip, so that the older
+// checks see all gym routes. `extra.lastWall` is the wall chosen last (H7); `window.__walls` collects the walls that the view reports.
+const view = async (lists, now = "2026-12-20", opts = {}, logs = LOGS, extra = {}) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 740 }, ...opts });
   const p = await context.newPage();
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="app"></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   await p.addScriptTag({ path: bundle });
-  await p.evaluate(([l, g, d, lg]) => {
+  await p.evaluate(([l, g, d, lg, last]) => {
     window.__saves = [];
+    window.__walls = [];
     window.__fail = null; // null, or the fields of the error that the write throws (a code, for example)
     window.__delay = 0; // ms that a write takes
     const h = document.createElement("h1");
     h.className = "view-title";
-    h.textContent = "Menu";
-    document.getElementById("app").replaceChildren(h, ...window.GymView.renderMenu({
-      lists: l, gyms: g, now: d, logs: lg, clock: () => new Date("2026-12-20T12:00:00Z"),
+    h.textContent = "Session";
+    document.getElementById("app").replaceChildren(h, ...window.GymView.renderAvailableRoutes({
+      lists: l, gyms: g, now: d, logs: lg, lastWall: last, onWall: (w) => window.__walls.push(w), clock: () => new Date("2026-12-20T12:00:00Z"),
       save: async (list) => { if (window.__delay) await new Promise((r) => setTimeout(r, window.__delay)); if (window.__fail) throw Object.assign(new Error("write failed"), window.__fail); window.__saves.push(list); },
     }));
-  }, [lists, gyms, now, logs]);
+  }, [lists, gyms, now, logs, extra.lastWall ?? null]);
+  if (!extra.fresh && logs !== null && (await p.getByRole("button", { name: "Not sent only" }).count())) await p.getByRole("button", { name: "Not sent only" }).click();
   return { p, context };
 };
 const rows = (p) => p.locator(".gr-rows > details").evaluateAll((ds) => ds.map((d) => d.querySelector(".gr-name").textContent));
@@ -71,7 +75,7 @@ const paste = async (p, t) => { if (!(await p.locator("#gr-text").isVisible())) 
 
 // The top bar of the app, built as renderNav in main.ts builds it, from GROUPS in routes.ts, with the stylesheet of the app.
 // The signed-in run of the same bar is in gym-routes.check.mjs.
-await check("G1", "the Track row shows Measure, Today, Session, Training, Menu; Menu is #menu; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
+await check("G1", "the Track row shows Measure, Today, Session, Training; #menu shows no Track view; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
   for (const width of [375, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 740 } });
     const p = await context.newPage();
@@ -85,7 +89,7 @@ await check("G1", "the Track row shows Measure, Today, Session, Training, Menu; 
       const main = mk("div", { className: "row main" });
       for (const g of GROUPS) main.append(mk("a", { href: "#" + firstRoute(g), textContent: g.label, className: g === track ? "in-group" : "" }));
       const sub = mk("div", { className: "row sub" });
-      for (const v of track.views) { const a = mk("a", { href: "#" + v.id, textContent: v.label }); if (v.id === "menu") a.setAttribute("aria-current", "page"); sub.append(a); }
+      for (const v of track.views) { const a = mk("a", { href: "#" + v.id, textContent: v.label }); if (v.id === "training-log") a.setAttribute("aria-current", "page"); sub.append(a); }
       const nav = mk("nav", { className: "top" }); nav.append(main, sub);
       document.getElementById("bar").append(nav);
       const cut = [...nav.querySelectorAll(".row a")].filter((a) => a.scrollWidth > a.clientWidth).map((a) => a.textContent);
@@ -94,9 +98,9 @@ await check("G1", "the Track row shows Measure, Today, Session, Training, Menu; 
         cut, rowOver: sub.scrollWidth - sub.clientWidth, over: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
-    eq(r.labels, ["Measure", "Today", "Session", "Training", "Menu"], "labels");
-    eq(r.hrefs, ["#measure", "#today", "#session", "#training-log", "#menu"], "hrefs");
-    eq([r.first, r.menu], ["today", "menu"], "first view and #menu");
+    eq(r.labels, ["Measure", "Today", "Session", "Training"], "labels");
+    eq(r.hrefs, ["#measure", "#today", "#session", "#training-log"], "hrefs");
+    eq([r.first, r.menu], ["today", "profile"], "first view and #menu");
     if (r.cut.length || r.rowOver > 0 || r.over > 0) throw new Error(`at ${width}px: cut ${r.cut}, row overflow ${r.rowOver}, page overflow ${r.over}`);
     if (SHOTS && width === 375) await p.screenshot({ path: join(SHOTS, "gym-routes-nav-375.png") });
     if (SHOTS && width === 320) await p.screenshot({ path: join(SHOTS, "gym-routes-nav-320.png") });
@@ -104,12 +108,11 @@ await check("G1", "the Track row shows Measure, Today, Session, Training, Menu; 
   }
 });
 
-await check("G2", "Menu has the heading and one section, Gym routes, with no fold; no placeholder for other sections", async () => {
+await check("G2", "Available routes holds one section of gym routes with no heading of its own and no fold; no placeholder for other sections", async () => {
   const { p, context } = await view([GYM_A]);
-  eq(await p.locator("#app > h1").allTextContents(), ["Menu"], "h1");
-  eq(await p.locator("#app > h2").allTextContents(), ["Gym routes"], "sections");
-  eq(await p.locator("#app details.fold, #app > h2 > *").count(), 0, "no fold");
-  eq(await p.locator("#app > h2").evaluate((h) => getComputedStyle(h, "::before").content), "none", "no chevron");
+  eq(await p.locator("#app > h2").count(), 0, "the dialog holds the heading, not the section");
+  eq(await p.locator("#app > .gr").count(), 1, "one section");
+  eq(await p.locator("#app details.fold").count(), 0, "no fold");
   const t = await text(p);
   for (const w of ["Warm-up", "Skills and drills", "later version"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
   await context.close();
@@ -261,7 +264,7 @@ await check("G13", "an open row: set date, end date, height, sector and second c
   if (!/Second colour\s*white/.test(d)) throw new Error(`Delta: ${d}`);
   const g = await open("Test Golf");
   for (const w of ["Sector", "Height", "Set", "Ends"]) if (g.includes(w)) throw new Error(`Golf shows "${w}": ${g}`);
-  if (await p.locator("#app a").count()) throw new Error("a link in Menu");
+  if (await p.locator("#app a").count()) throw new Error("a link in Available routes");
   if ((await text(p)).includes("Test Setter")) throw new Error("setter shown");
   if (SHOTS) {
     const el = p.locator(".gr-rows > details", { hasText: "Test Delta" }).first();
@@ -311,13 +314,14 @@ await check("G14", "the logs of a gym route are the logs with its 8a.nu id: a gy
 });
 
 await check("G29", "the chip Not sent only hides the sent gym routes, works with the other filters, keeps the focus", async () => {
-  const { p, context } = await view([GYM_A]);
+  const { p, context } = await view([GYM_A], "2026-12-20", {}, LOGS, { fresh: true });
   const chip = p.getByRole("button", { name: "Not sent only" });
-  eq(await chip.getAttribute("aria-pressed"), "false", "starts not pressed");
-  const before = await rows(p);
+  eq(await chip.getAttribute("aria-pressed"), "true", "starts pressed (H6)");
+  const after = await rows(p);
   await chip.click();
   eq(await p.evaluate(() => document.activeElement.textContent), "Not sent only", "focus");
-  const after = await rows(p);
+  const before = await rows(p);
+  await chip.click();
   for (const n of ["Test Alpha", "Test Charlie"]) if (after.includes(n)) throw new Error(`${n} stays`);
   for (const n of ["Test Bravo", "Test Delta", "Test Golf"]) if (!after.includes(n)) throw new Error(`${n} is gone`);
   await wallChip(p, "Wall 1").click();
@@ -420,14 +424,14 @@ await check("G8", "a failed write shows the message and keeps the list; a failed
   const q = await c.newPage();
   await q.setContent('<main id="app"></main>');
   await q.addScriptTag({ path: bundle });
-  await q.evaluate(() => document.getElementById("app").replaceChildren(...window.GymView.renderMenuFailed()));
+  await q.evaluate(() => document.getElementById("app").replaceChildren(...window.GymView.renderAvailableRoutesFailed()));
   const t = await q.locator("#app").innerText();
   if (!t.includes("The gym route lists did not load. Try again later.")) throw new Error(t);
   if (await q.locator("textarea, button").count()) throw new Error("an import control after a failed read");
   await c.close();
 });
 
-await check("G19", "Menu has no horizontal scroll at 375 px and 320 px, with the list, an open row and the import panel", async () => {
+await check("G19", "Available routes has no horizontal scroll at 375 px and 320 px, with the list, an open row and the import panel", async () => {
   for (const width of [375, 320]) {
     const { p, context } = await view([GYM_A, OTHER], "2026-12-20", { viewport: { width, height: 740 } });
     await p.locator(".gr-rows > details").first().locator("summary").click();
@@ -575,13 +579,13 @@ await check("G8", "a failed write names its cause: the connection, a newer store
   await context.close();
 });
 
-// F3: another read ends and main.ts renders the page again. The Menu view called again with the same lists keeps its state.
+// F3: another read ends and main.ts renders the page again. The view of Available routes called again with the same lists keeps its state.
 await check("G4", "a render that comes from another read keeps the pasted text, the filters, the open card and the result of an import", async () => {
   const { p, context } = await view([BIG]);
-  const again = (fresh) => p.evaluate((f) => { window.__o.lists = f ? [...window.__o.lists] : window.__o.lists; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); return null; }, fresh);
+  const again = (fresh) => p.evaluate((f) => { window.__o.lists = f ? [...window.__o.lists] : window.__o.lists; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderAvailableRoutes(window.__o)); return null; }, fresh);
   await p.evaluate(() => { const a = document.getElementById("app"); window.__h = a.firstChild; });
   // The helper `view` does not keep its options: rebuild them as main.ts would, with the same array every time.
-  await p.evaluate(([l, g]) => { window.__o = { lists: l, gyms: g, now: "2026-12-20", clock: () => new Date("2026-12-20T12:00:00Z"), save: async (x) => { await new Promise((r) => setTimeout(r, window.__delay)); window.__saves.push(x); } }; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderMenu(window.__o)); }, [[BIG], gyms]);
+  await p.evaluate(([l, g]) => { window.__o = { lists: l, gyms: g, now: "2026-12-20", clock: () => new Date("2026-12-20T12:00:00Z"), save: async (x) => { await new Promise((r) => setTimeout(r, window.__delay)); window.__saves.push(x); } }; document.getElementById("app").replaceChildren(window.__h, ...window.GymView.renderAvailableRoutes(window.__o)); }, [[BIG], gyms]);
   await wallChip(p, "Wall 3").click();
   await p.locator("details.gr-import > summary").click();
   await p.locator("#gr-text").fill("half pasted text");
@@ -614,6 +618,39 @@ await check("G4", "a double click on Import saves once", async () => {
   await context.close();
 });
 
+await check("H6", "the view starts with the chip Not sent only pressed and the sent gym routes hidden; without logs there is no chip", async () => {
+  const { p, context } = await view([GYM_A], "2026-12-20", {}, LOGS, { fresh: true });
+  eq(await pressed(p, ".gr-sent"), ["Not sent only"], "chip pressed");
+  eq(await pressed(p, ".gr-wall"), [], "no wall chip pressed with no wall chosen before");
+  const shown = await rows(p);
+  for (const n of ["Test Alpha", "Test Charlie"]) if (shown.includes(n)) throw new Error(`${n} (sent) shows`);
+  await p.getByRole("button", { name: "Not sent only" }).click();
+  eq((await rows(p)).includes("Test Alpha"), true, "a tap on the pressed chip shows the sent gym routes");
+  await context.close();
+  const failedLogs = await view([GYM_A], "2026-12-20", {}, null, { fresh: true });
+  eq(await failedLogs.p.getByRole("button", { name: "Not sent only" }).count(), 0, "no chip without logs");
+  eq((await rows(failedLogs.p)).length, 6, "all ropes show without logs");
+  await failedLogs.context.close();
+});
+
+await check("H7", "the wall chosen last starts pressed; a wall that the list lacks does not apply; a tap on a wall chip reports the wall, a release reports none", async () => {
+  const first = await view([GYM_A], "2026-12-20", {}, LOGS, { fresh: true });
+  const walls = await first.p.locator(".gr-wall button").allTextContents();
+  eq(walls.length > 1, true, "the fixture has walls");
+  await first.context.close();
+  const { p, context } = await view([GYM_A], "2026-12-20", {}, LOGS, { fresh: true, lastWall: walls[1] });
+  eq(await pressed(p, ".gr-wall"), [walls[1]], "the last wall starts pressed");
+  const shown = await p.locator(".gr-rows > details .dr-short").allTextContents();
+  eq([...new Set(shown)].every((w) => w === walls[1]), true, "the list shows that wall only");
+  await wallChip(p, walls[1]).click();
+  await wallChip(p, walls[0]).click();
+  eq(await p.evaluate(() => window.__walls), [null, walls[0]], "reported walls: a release, then a choice");
+  await context.close();
+  const lacking = await view([GYM_A], "2026-12-20", {}, LOGS, { fresh: true, lastWall: "No such wall" });
+  eq(await pressed(lacking.p, ".gr-wall"), [], "a wall that the list lacks does not apply");
+  await lacking.context.close();
+});
+
 // Screenshots: 375 px, light and dark: the empty state, the import, the list and an open row.
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
@@ -633,7 +670,7 @@ if (SHOTS) {
   }
 }
 
-await check("V6", "with a dark system, Menu uses the dark tokens", async () => {
+await check("V6", "with a dark system, Available routes uses the dark tokens", async () => {
   const { p, context } = await view([GYM_A], "2026-12-20", { colorScheme: "dark" });
   const r = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, row: getComputedStyle(document.querySelector(".gr-rows > details")).backgroundColor }));
   if (r.bg !== "rgb(26, 26, 26)") throw new Error(JSON.stringify(r));

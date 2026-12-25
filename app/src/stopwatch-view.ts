@@ -114,11 +114,15 @@ export function mountStopwatch(clock: () => number = Date.now): StopwatchDock {
 
   // The nodes enter the page when the dock shows for the first time: the signed-out screens hold no button of the stopwatch.
   let mounted = false;
+  let shown = false;
   return {
     show(on) {
       if (on && !mounted) { document.body.append(dock, dialog); mounted = true; }
       dock.hidden = !on;
-      document.body.classList.toggle("has-dock", on);
+      // The dock of helpers shares the class has-dock (helpers-view.ts): each dock changes it only for its own show and hide.
+      if (on) document.body.classList.add("has-dock");
+      else if (shown) document.body.classList.remove("has-dock");
+      shown = on;
       if (!on) { window.clearTimeout(clearLine); line.textContent = ""; } // a pending "Copied" line does not outlive the hide
       if (!on && dialog.open) { sw.reset(); stopTicking(); wake.release(); dialog.close(); }
     },

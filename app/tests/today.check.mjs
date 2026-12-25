@@ -160,12 +160,12 @@ await check("T10", "a render of the real page keeps the browsed date; moving to 
   await p.waitForFunction(() => !document.querySelector("[data-old]"), null, T); // the heading of the page was replaced; Today keeps its own nodes
   eq(await dateText(p), "Tue 22 Dec 2026", "after the render");
   const nav = p.getByRole("navigation");
-  await nav.getByRole("link", { name: "Menu", exact: true }).click();
-  await marked(p, "Menu").waitFor(T);
+  await nav.getByRole("link", { name: "Training", exact: true }).click();
+  await marked(p, "Training").waitFor(T);
   await nav.getByRole("link", { name: "Today", exact: true }).click();
   await marked(p, "Today").waitFor(T);
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
-  eq(await dateText(p), "Tue 22 Dec 2026", "after Menu: the Track date stays");
+  eq(await dateText(p), "Tue 22 Dec 2026", "after Training: the Track date stays");
   await nav.getByRole("link", { name: "Plan", exact: true }).click();
   await nav.getByRole("link", { name: "Track", exact: true }).click();
   await marked(p, "Today").waitFor(T);

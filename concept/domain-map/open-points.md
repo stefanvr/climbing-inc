@@ -15,12 +15,12 @@ No open points.
 
 ### Track
 
-- **Menu on the concept map.** `open` The domain map is a concept map. The Menu
-  view and its gym route list are not on it. The user decides whether and how
-  they belong there. Details of the Menu stay in `04-track/menu.md`.
+- **Available routes on the concept map.** `open` The domain map is a concept map. The
+  helper Available routes and its gym route list are not on it. The user decides whether and how
+  they belong there. Details stay in `04-track/helpers.md`.
 - **Track views.** The map lists Measure, Today, Climbing session and Training
-  session. The app has Measure, Today, Session, Training and Menu
-  (`app/src/routes.ts`). The map has no Menu view. The map calls the last two
+  session. The app has Measure, Today, Session and Training
+  (`app/src/routes.ts`). The map calls the last two
   views "Climbing session" and "Training session". The app labels them
   "Session" and "Training". Both Catalog and Track hold a view "Training";
   the hash `training-log` separates them in the code. Do the two views keep
@@ -29,15 +29,15 @@ No open points.
   Today, Session and Training notes, as if Routes were a view. In the
   concept, Routes is a part of Session (`04-track/routes.md`,
   `04-track/index.md`).
-- **Menu and gym route lists.** The app has Track › Menu with the fold Gym
-  routes (`04-track/menu.md`). A paste of a bookmarklet text from 8a.nu
+- **Available routes and gym route lists.** The app has the helper Available routes on Session and
+  Training, with the gym routes (`04-track/helpers.md`). A paste of a bookmarklet text from 8a.nu
   replaces the gym route list of one gym. The Catalog gym field `slug8a`
-  links the lists (`01-catalog.md`). The map has no box for the Menu or the
+  links the lists (`01-catalog.md`). The map has no box for the helper or the
   lists. The map has no import of this kind. In the future, the log marks the
   gym routes that the climber sent (`direction.md`).
 - **"Logged track" and stored gym route lists.** The map card "Logged
   track" says "What the climber did, per date". The app also stores the gym
-  route lists per climber (`04-track/menu.md`). A gym route list is not
+  route lists per climber (`04-track/helpers.md`). A gym route list is not
   something the climber did. In which zone and data column does a stored
   gym route list belong?
 - **Today and Session link.** The map shows two arrows "record" from Today:
@@ -86,7 +86,7 @@ No open points.
   classification mapping, then seed data in `data/seed/track`. The script
   seeds only the route history before 2026-12-12. The day file path is the in-app
   day import on Session > Routes (`05-import.md`, Day import). The imports in the app are the day import
-  and the gym route list paste (`04-track/menu.md`).
+  and the gym route list paste (`04-track/helpers.md`).
 - **Snapshot.** All Track data is app data. The data from 2026-12-12 on is a
   snapshot, like a backup: fixed seed files, seeded once at the switch to this
   app, and usable for a dev environment. The map does not show it.

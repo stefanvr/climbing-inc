@@ -1,4 +1,4 @@
-// Drives G1, G3 to G6, G8, G19, G26, G30 and G31 (scenarios/track/) in Chromium against `vite preview` of the production
+// Drives G1, G3 to G6, G8, G19, G26, G30 and G31 (scenarios/track/helpers.md) in Chromium against `vite preview` of the production
 // build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts). The import is the first
 // client write of the app: the check reads the stored document with the Admin SDK. The view itself is checked on a
 // fixture page in gym-routes-view.check.mjs. The fixture list is made up; a real list holds the names of setters.
@@ -63,6 +63,18 @@ const show = async (page, hash) => {
   await page.goto(`${URL_}?today=${TODAY}&load=${++loads}${hash}`); // a new query makes a full load, so the page reads the lists again
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
 };
+// Available routes is a dialog of the dock of Session and Training (helpers.md): open it from the dock, on Training.
+const routesDialog = (page) => page.locator("dialog#helper-routes");
+// The dialog starts with "Not sent only" pressed (H6); the older scenarios of this file need all gym routes, so the helper releases the chip once
+// the content shows. The dialog shows "Loading…" until the lists and the logs have loaded.
+const openRoutes = async (page) => {
+  await page.locator(".dock").getByRole("button", { name: "Available routes", exact: true }).click();
+  await routesDialog(page).waitFor(T);
+  await routesDialog(page).locator(".gr-sum, .gr-empty:not([hidden]), .alert").first().waitFor({ timeout: 20000 });
+  const chip = routesDialog(page).getByRole("button", { name: "Not sent only", exact: true });
+  if ((await chip.count()) && (await chip.getAttribute("aria-pressed")) === "true") await chip.click();
+};
+const showRoutes = async (page, hash = "#training-log") => { await show(page, hash); await openRoutes(page); };
 const listDoc = (uid, gym = GYM) => adminDb.doc(`climbers/${uid}/gymRouteLists/${gym}`);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const paste = async (p, t) => {
@@ -74,21 +86,23 @@ const paste = async (p, t) => {
 const me = await session("Menu Climber", "gym-menu@example.com", { viewport: { width: 375, height: 740 } });
 const p = me.page;
 
-await check("G1", "Track shows Measure, Today, Session, Training, Menu in this order; Menu is #menu; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
+await check("G1", "Track shows Measure, Today, Session, Training in this order; #menu shows no Track view; the group opens on Today; no label is cut off at 375 and 320 px", async () => {
   await show(p, "#today");
   const nav = p.getByRole("navigation");
-  eq(await nav.locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training", "Menu"], "second row");
-  eq(await nav.locator(".row.sub a").evaluateAll((as) => as.map((a) => a.getAttribute("href"))), ["#measure", "#today", "#session", "#training-log", "#menu"], "hrefs");
+  eq(await nav.locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training"], "second row");
+  eq(await nav.locator(".row.sub a").evaluateAll((as) => as.map((a) => a.getAttribute("href"))), ["#measure", "#today", "#session", "#training-log"], "hrefs");
   // location.hash changes before the hashchange event renders the bar: wait for the marked link, not for the hash.
   const marked = (name) => nav.locator('.row.sub a[aria-current="page"]', { hasText: name });
   await nav.getByRole("link", { name: "Basecamp" }).click();
   await marked("Profile").waitFor(T);
   await nav.getByRole("link", { name: "Track" }).click();
   await marked("Today").waitFor(T);
-  await nav.getByRole("link", { name: "Menu", exact: true }).click();
-  await marked("Menu").waitFor(T);
-  eq(await nav.locator('.row.sub a[aria-current="page"]').innerText(), "Menu", "current");
-  eq(await p.evaluate(() => location.hash), "#menu", "hash");
+  await p.evaluate(() => { location.hash = "#menu"; });
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  eq(await nav.getByRole("link", { name: "Menu", exact: true }).count(), 0, "no link Menu");
+  eq(await nav.locator('.row.sub a[aria-current="page"]').innerText(), "Profile", "the hash #menu opens the default view");
+  await nav.getByRole("link", { name: "Track" }).click();
+  await marked("Today").waitFor(T);
   for (const width of [375, 320]) {
     await p.setViewportSize({ width, height: 740 });
     const cut = await nav.locator(".row a").evaluateAll((as) => as.filter((a) => a.scrollWidth > a.clientWidth).map((a) => a.textContent));
@@ -99,25 +113,25 @@ await check("G1", "Track shows Measure, Today, Session, Training, Menu in this o
   await p.setViewportSize({ width: 375, height: 740 });
 });
 
-await check("G3", "without a stored list Menu shows one section with \"No gym route list yet.\" and the import control, and no other section", async () => {
-  await show(p, "#menu");
+await check("G3", "without a stored list Available routes shows one section with \"No gym route list yet.\" and the import control, and no other section", async () => {
+  await showRoutes(p);
   await p.getByText("No gym route list yet.", { exact: true }).waitFor(T);
-  eq(await p.locator("#app > h2").allTextContents(), ["Gym routes"], "sections");
+  eq(await routesDialog(p).locator("h2").allTextContents(), ["Available routes"], "the heading of the dialog is the only heading");
   await p.getByLabel("Pasted gym route list").waitFor(T);
   await p.getByRole("button", { name: "Import", exact: true }).waitFor(T);
-  const t = await p.locator("#app").innerText();
-  for (const w of ["Warm-up", "Skills and drills", "later version"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
+  const t = await routesDialog(p).innerText();
+  for (const w of ["Skills and drills", "later version"]) if (t.includes(w)) throw new Error(`shows "${w}"`);
 });
 
 await check("G4", "an import stores the list under the Catalog gym, shows the counts and the list, and the list is there after a reload", async () => {
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.getByText("No gym route list yet.", { exact: true }).waitFor(T);
   await paste(p, fixtureText);
   await p.locator(".gr-status", { hasText: `Imported ${REAL_GYM.name}: 6 ropes and 4 boulders (2 hidden after their end date).` }).waitFor(T);
   eq(await p.locator(".gr-sum").textContent(), `${REAL_GYM.name} · list of 19 Dec 2026 · 6 ropes · 4 boulders`, "list shows");
   const snap = await listDoc(me.uid).get();
   if (!snap.exists) throw new Error("no document under the Catalog gym");
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-sum").waitFor(T);
   eq(await p.locator(".gr-sum").textContent(), `${REAL_GYM.name} · list of 19 Dec 2026 · 6 ropes · 4 boulders`, "after reload");
   eq(await p.locator(".gr-rows > details .gr-name").allTextContents(), ["Test Alpha", "Test Bravo", "Test Charlie", "Test Delta", "Test Foxtrot", "Test Golf"], "rows");
@@ -131,7 +145,7 @@ await check("G26", "the stored document has the fields of the list and of each g
   if (JSON.stringify(d).includes("Test Setter") || JSON.stringify(d).includes("setter")) throw new Error("a setter is stored");
 });
 
-await check("G31", "Menu reads the logs of all dates each time it shows, matches them by the 8a.nu id, and writes nothing to the routes", async () => {
+await check("G31", "Available routes reads the logs of all dates each time the dialog opens, matches them by the 8a.nu id, and writes nothing to the routes", async () => {
   const col = adminDb.collection(`climbers/${me.uid}/routes`);
   const log = (date, n, id, result, rope = "top_rope") => col.doc(`${date}-app-${n}`).set({ id: `${date}-app-${n}`, date, kind: "route", rope, result, extra: { project: false, zlaggable_id: id } });
   await log("2026-12-01", 1, 900001, "flash");
@@ -141,31 +155,31 @@ await check("G31", "Menu reads the logs of all dates each time it shows, matches
   const snapshot = async () => JSON.stringify((await col.get()).docs.map((d) => [d.id, d.updateTime.toMillis()]).sort());
   const before = await snapshot();
   const cols = async (name) => p.locator(".gr-rows > details", { hasText: name }).first().evaluate((d) => [d.querySelector(".gr-logs").textContent, [...d.querySelectorAll(".gr-best .res")].map((x) => x.textContent)]);
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-rows > details").first().waitFor(T);
   eq(await cols("Test Alpha"), ["2", ["FL", "Go"]], "logs of two dates");
   eq(await cols("Test Bravo"), ["1", ["Go"]], "second gym route");
   eq((await cols("Test Charlie"))[0], "0", "no log");
-  await log("2026-12-13", 1, 900003, "onsight"); // a log that is added while Menu is not shown
-  await p.evaluate(() => { location.hash = "#today"; });
-  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
-  await p.evaluate(() => { location.hash = "#menu"; }); // no full load: the same page comes back to Menu
+  await log("2026-12-13", 1, 900003, "onsight"); // a log that is added while the dialog is closed
+  await routesDialog(p).getByRole("button", { name: "Close", exact: true }).click();
+  await routesDialog(p).waitFor({ state: "hidden", ...T });
+  await openRoutes(p); // no full load: the same page opens the dialog again
   await p.locator(".gr-rows > details", { hasText: "Test Charlie" }).first().locator(".gr-logs", { hasText: /^1$/ }).waitFor(T);
-  eq(await cols("Test Charlie"), ["1", ["OS"]], "the log that came in while Menu was away shows");
+  eq(await cols("Test Charlie"), ["1", ["OS"]], "the log that came in while the dialog was closed shows");
   const after = await snapshot();
   const added = JSON.parse(after).length - JSON.parse(before).length;
   eq(added, 1, "only the added log is new");
-  eq(JSON.parse(after).filter(([id, t]) => JSON.parse(before).some(([i, u]) => i === id && u !== t)).length, 0, "Menu changed no stored route");
+  eq(JSON.parse(after).filter(([id, t]) => JSON.parse(before).some(([i, u]) => i === id && u !== t)).length, 0, "Available routes changed no stored route");
 });
 
 await check("G30", "when the read of the logs fails the list shows without Logs and Best, without the chip, with the message", async () => {
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-rows > details").first().waitFor(T);
-  await p.evaluate(() => { location.hash = "#today"; });
-  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
-  await me.context.setOffline(true); // the lists are in the page; only the read of the logs on the next show fails
+  await routesDialog(p).getByRole("button", { name: "Close", exact: true }).click();
+  await routesDialog(p).waitFor({ state: "hidden", ...T });
+  await me.context.setOffline(true); // the lists are in the page; only the read of the logs on the next opening fails
   try {
-    await p.evaluate(() => { location.hash = "#menu"; });
+    await openRoutes(p);
     await p.getByText("The logs did not load. Try again later.").waitFor({ timeout: 20000 });
     eq(await p.locator(".gr-head, .gr-logs, .gr-best").count(), 0, "no columns");
     eq(await p.getByRole("button", { name: "Not sent only" }).count(), 0, "no chip");
@@ -174,7 +188,7 @@ await check("G30", "when the read of the logs fails the list shows without Logs 
 });
 
 await check("G4", "a render that comes from another read keeps the pasted text and the open import card", async () => {
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-sum").waitFor(T);
   await p.locator("details.gr-import > summary").click();
   await p.locator("#gr-text").fill("half pasted text");
@@ -186,7 +200,7 @@ await check("G4", "a render that comes from another read keeps the pasted text a
 });
 
 await check("G5", "an import replaces the whole list of the gym", async () => {
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-sum").waitFor(T);
   const d = structuredClone(fixture);
   d.extracted_at = "2026-12-19T18:00:00Z"; // a fixed date in the past: after the fixture (19 Dec 17:50:11), never later than the real clock
@@ -198,7 +212,7 @@ await check("G5", "an import replaces the whole list of the gym", async () => {
 });
 
 await check("G6", "a refused import shows its reason and leaves the stored list", async () => {
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-sum").waitFor(T);
   const before = (await listDoc(me.uid).get()).data();
   await paste(p, "not json");
@@ -207,7 +221,7 @@ await check("G6", "a refused import shows its reason and leaves the stored list"
 });
 
 await check("G8", "a newer stored list shows \"The list was not saved. A newer list of this gym is stored.\" and the stored list stays", async () => {
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-sum").waitFor(T);
   // A newer list arrives from elsewhere after the page has read the lists: the page does not know it, the rules do.
   const elsewhere = { ...(await listDoc(me.uid).get()).data(), extracted_at: "2027-01-01T00:00:00Z" };
@@ -224,7 +238,7 @@ await check("G8", "a newer stored list shows \"The list was not saved. A newer l
 const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.replace(/\./g, "\\.")}/`); // VITE_FIRESTORE_EMULATOR_HOST of the test build (scripts/demo-env.mjs)
 await check("G8", "without a network a write shows the message within 15 seconds, the button works again, and nothing is written later", async () => {
   await listDoc(me.uid).set({ ...(await listDoc(me.uid).get()).data(), extracted_at: "2026-12-19T17:50:11Z" });
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".gr-sum").waitFor(T);
   const before = (await listDoc(me.uid).get()).data();
   await p.context().route(FIRESTORE, (r) => r.abort());
@@ -243,7 +257,7 @@ await check("G8", "without a network a write shows the message within 15 seconds
 
 await check("G8", "without a network the read shows \"The gym route lists did not load. Try again later.\" and not the empty state", async () => {
   await p.context().route(FIRESTORE, (r) => r.abort());
-  await show(p, "#menu");
+  await showRoutes(p);
   await p.locator(".alert", { hasText: "The gym route lists did not load. Try again later." }).waitFor({ timeout: 15000 });
   const t = await p.locator("#app").innerText();
   if (t.includes("No gym route list yet.")) throw new Error("the empty state shows");
@@ -251,8 +265,8 @@ await check("G8", "without a network the read shows \"The gym route lists did no
   await p.context().unroute(FIRESTORE);
 });
 
-await check("G19", "Menu has no horizontal scroll at 375 px and shows the dark tokens with a dark system", async () => {
-  await show(p, "#menu");
+await check("G19", "Available routes has no horizontal scroll at 375 px and shows the dark tokens with a dark system", async () => {
+  await showRoutes(p);
   await p.locator(".gr-sum").waitFor(T);
   await p.locator(".gr-rows > details").first().locator("summary").click();
   const o = await overflow(p);
@@ -265,7 +279,7 @@ await check("G19", "Menu has no horizontal scroll at 375 px and shows the dark t
   await q.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
   const uid = (await adminAuth.getUserByEmail("gym-dark@example.com")).uid;
   await listDoc(uid).set((await listDoc(me.uid).get()).data());
-  await show(q, "#menu");
+  await showRoutes(q);
   await q.locator(".gr-sum").waitFor(T);
   const r = await q.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, row: getComputedStyle(document.querySelector(".gr-rows > details")).backgroundColor }));
   if (r.bg !== "rgb(26, 26, 26)" || r.row === "rgb(255, 255, 255)") throw new Error(JSON.stringify(r));

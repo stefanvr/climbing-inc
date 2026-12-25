@@ -1,20 +1,63 @@
-# Scenarios: track, Menu
+# Scenarios: track, Helpers
 
-## Shell
+The dock of helpers on Session and Training, the helper Warm-up and the helper Available routes
+(`concept/04-track/helpers.md`). The scenarios G1 to G32 are the scenarios of the former view Menu;
+Available routes holds them. The scenarios H1 to H8 are new.
+
+## Shell and dock
 
 - **G1** Given a signed-in user on Track. When the page shows the group, then
-  the second row shows Measure, Today, Session, Training and Menu, in this
-  order. Menu is the hash `#menu`. The group still opens on Today. At 375 px and
+  the second row shows Measure, Today, Session and Training, in this order. The
+  hash `#menu` shows no Track view and the row has no link "Menu". The group still opens on Today. At 375 px and
   at 320 px no label is cut off and the row has no horizontal overflow. `locked`
+- **H1** Given a signed-in climber on Session or on Training, on the current date, on an
+  earlier date and on a later date, and in each state of the view (also with "No Plan data yet."). Then the page has
+  the element `.dock`, fixed at the bottom, with the buttons "Warm-up" and "Available routes", in this
+  order, and the body has the class `has-dock`. No Stopwatch button shows there. `locked`
+- **H2** Given Today, Measure, or the old hash `#menu`. Then the page shows no button "Warm-up" and no button
+  "Available routes": Today and Measure show the Stopwatch dock alone (T54, M24). Leaving Session for Today
+  drops the buttons "Warm-up" and "Available routes", and leaving Today for Session drops the button "Stopwatch".
+- **H3** Given the dock of helpers. When the climber presses a button, then a modal dialog opens with
+  the label of the button as its heading, and the page behind is inert. The dialog has the button
+  "Close". Close, and Esc, close the dialog and the focus returns to the button. A change of the hash to
+  another view closes an open dialog. `PROVISIONAL: the titles, as in the Stopwatch.`
 
-## Menu
+## Warm-up
 
-- **G2** Given Menu. When the view shows, then it has the heading "Menu" and one
-  section, "Gym routes". The section heading has the look of a section heading
-  (`style.md`, L17), with no chevron and no open or closed state: its content
-  always shows. Menu has no fold. The page shows no placeholder for Warm-up or
+- **H4** Given a plan record with a Program that holds warm-up routines. When the climber opens
+  Warm-up, then the dialog shows each routine of Program in the order of Program: its title as a
+  heading and a table of its items with the columns Exercise and Dose. For the current date, the
+  rows are the rows of the table of Program. For another Track date, the dose of an item is the
+  latest warm-up assignment of Planning on or before that date, and the suggested dose of the
+  Catalog exercise when there is none (P44). The code is the code of Program.
+- **H5** Given a climber without a plan record, or with a plan record without a Program. When the climber
+  opens Warm-up, then the dialog shows "No Program data yet." and no table.
+
+## Available routes: the start
+
+- **H6** Given the dock of helpers and a stored gym route list. When the climber opens Available routes,
+  then the dialog opens with the chip "Not sent only" pressed, the Ropes chip pressed (G11, when the list has
+  ropes) and, with no wall chosen before, no wall chip pressed. The gym routes that the climber sent
+  (OS, FL or RP) are hidden. A tap on the pressed chip shows them again. Until the lists and the logs have loaded, the dialog shows "Loading…".
+- **H7** Given the climber pressed a wall chip in Available routes. When the climber closes the dialog and
+  opens it again, also after a reload, then that wall chip is pressed, and the list shows its gym routes. A tap on the pressed chip
+  releases it, and the next opening starts with no wall chip pressed. The wall is kept in the browser storage of the device
+  and in no database record. A kept wall that the shown gym routes of the kind lack does not apply: no wall chip is pressed.
+  `PROVISIONAL: a release counts as a choice of all walls; one wall for all gyms; the kind and the gym keep nothing.`
+- **H9** Given Available routes with a list, at 390 px and at 320 px. Then the name of a gym route breaks only between
+  words: no word of a name splits over two lines. The page and the dialog have no sideways scroll.
+- **H10** Given the update bar shows on Session or on Track › Training. Then the bar stands above the dock of helpers
+  (A35): the bottom of the bar is at or above the top of the dock, and the last element of the page that is in the flow ends above the bar.
+- **H8** Given Available routes. Then it shows what the section Gym routes of the former Menu showed (G2 to G32), with
+  the gym route import below the list. Opening the dialog reads the logs again (G31).
+
+## Available routes
+
+- **G2** Given Available routes. When the dialog opens, then it has the heading "Available routes" and
+  the section of the gym routes, with no heading of its own, no chevron and no open or closed state: its content
+  always shows. The dialog has no fold. It shows no placeholder for Warm-up or
   for Skills and drills, and not "comes in a later version".
-- **G3** Given a signed-in climber without a stored list. When Menu shows, then
+- **G3** Given a signed-in climber without a stored list. When the dialog opens, then
   the section says "No gym route list yet." and shows the import control, on top
   and open: a short help text ("Run the bookmarklet on 8a.nu, then paste its
   text here."), a text area and the button "Import". Given a stored list, then
@@ -52,7 +95,7 @@
   names the cause: "The list was not saved. Check the connection and try again."
   for a lost connection, "The list was not saved. A newer list of this gym is
   stored." when the stored list is newer, and "The list was not saved. Try
-  again later." for any other failure. The stored list stays. Given a failed read of the lists, then Menu shows the
+  again later." for any other failure. The stored list stays. Given a failed read of the lists, then the dialog shows the
   alert "The gym route lists did not load. Try again later." and no import
   control. Given no network, then the write shows the same message within 15
   seconds, the button works again, and nothing is written when the network is
@@ -66,7 +109,7 @@
   the date of the list and the number of shown ropes and boulders. The rows are
   in the order of the import, for the kind that is chosen (Ropes first, when it
   has a row).
-- **G10** Given a gym route with an end date before today. When Menu shows, then
+- **G10** Given a gym route with an end date before today. When the dialog opens, then
   the row is hidden from the day after its end date, and shown on its end date.
   The stored list still holds it.
 - **G11** Given filters. The kind is two chips, Ropes and Boulders. The wall
@@ -99,7 +142,7 @@
   a log with the same name, grade or wall but another id does not belong to
   it. Logs shows the number of logs, go logs and logs without a result
   included; a gym route without logs shows 0.
-- **G15** Given two stored lists. When Menu shows, then a choice "Gym" comes
+- **G15** Given two stored lists. When the dialog opens, then a choice "Gym" comes
   first and the list of the chosen gym shows. With one list there is no choice.
 
 - **G28** Given the logs of a rope gym route. Then Best shows one pill for
@@ -109,7 +152,7 @@
   pill is open. A boulder has one open pill. A gym route without a pill shows
   a dash. A pill has a text alternative with the full words and the rope, for
   example "Best result top-rope flash". `PROVISIONAL: the rope order
-  (concept/04-track/menu.md).`
+  (concept/04-track/helpers.md).`
 - **G29** Given the chip "Not sent only" in the filters. When it is pressed,
   then each gym route with the best result OS, FL or RP on any rope is hidden;
   a gym route with go results only, or without logs, stays. It works with the
@@ -120,7 +163,7 @@
   columns Logs and Best and without the chip, and the message "The logs did not
   load. Try again later."
 - **G31** Given the logs of the climber. Then the app reads them from
-  `climbers/{uid}/routes`, all dates, each time Menu shows, and writes
+  `climbers/{uid}/routes`, all dates, each time the dialog opens, and writes
   nothing. The rules stay as they are.
 - **G32** Given a stored log with the result "go". Then Best shows the pill "Go" for it, with the text alternative "top-rope go" or "lead go".
   A stored result "attempt" gives no pill.
@@ -137,7 +180,7 @@
   and keeps the order of the import.
 - **G18** Given the grade order. Then the sort key puts 4a before 4b, 4c before 5a,
   5a before 5a+, 5 before 5+ and 5+ before 6A.
-- **G19** Given Menu on the signed-in page at 375 px. Then the page has no
+- **G19** Given Available routes on the signed-in page at 375 px. Then the page has no
   horizontal overflow (V5), and with a dark system the dark tokens show (V6).
 - **G20** Given a signed-in climber. Then the climber reads, creates and replaces
   a list under their own key `climbers/{uid}/gymRouteLists/{gym}`, when the list

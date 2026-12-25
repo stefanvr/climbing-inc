@@ -112,11 +112,14 @@ for (const [id, hash, name] of [["T54", "today", "Today"], ["M24", "measure", "M
   });
 }
 
-await check("T54", "the dock shows on Today and Measure only", async () => {
-  for (const hash of ["session", "training-log", "menu", "profile"]) {
+await check("T54", "the button Stopwatch shows on Today and Measure only", async () => {
+  for (const hash of ["session", "training-log", "profile"]) {
     await open(p, hash, false);
-    eq([hash, await p.locator(".dock").evaluateAll((l) => l.filter((d) => !d.hidden && getComputedStyle(d).display !== "none").length)], [hash, 0], "visible docks");
-    eq([hash, await p.evaluate(() => document.body.classList.contains("has-dock"))], [hash, false], "has-dock");
+    eq([hash, await p.getByRole("button", { name: "Stopwatch", exact: true }).count()], [hash, 0], "Stopwatch buttons");
+    // Session and Training show the dock of helpers (H1); the other views show no dock.
+    const helpers = hash === "profile" ? 0 : 1;
+    eq([hash, await p.locator(".dock").evaluateAll((l) => l.filter((d) => !d.hidden && getComputedStyle(d).display !== "none").length)], [hash, helpers], "visible docks");
+    eq([hash, await p.evaluate(() => document.body.classList.contains("has-dock"))], [hash, helpers === 1], "has-dock");
   }
 });
 
@@ -214,7 +217,7 @@ await check("T60", "a dock hide drops the pending Copied line: after a return to
   const n = await readSecs(p);
   await dlg(p).getByRole("button", { name: "Close" }).click();
   await p.locator("#sw-copied", { hasText: `Copied ${n} s` }).waitFor(T);
-  await p.evaluate(() => { location.hash = "#menu"; });
+  await p.evaluate(() => { location.hash = "#profile"; });
   await p.waitForFunction(() => !document.body.classList.contains("has-dock"), null, T);
   await p.evaluate(() => { location.hash = "#today"; });
   await p.waitForFunction(() => document.body.classList.contains("has-dock"), null, T);

@@ -161,7 +161,7 @@ structure rules only.
 
 - **C36** Given the specs and scenarios of the Catalog area
   (`concept/01-catalog.md`, `scenarios/catalog.md` and G25 of
-  `scenarios/track/menu.md`). Then none names an item of the content data of
+  `scenarios/track/helpers.md`). Then none names an item of the content data of
   `data/catalog/`: the id or title of an exercise, a skill, a drill or a side
   quest set, the hero title, or the name, slug or `slug8a` of a gym. A
   scenario that needs such an item names an item of the fixture

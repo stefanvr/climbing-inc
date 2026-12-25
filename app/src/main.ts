@@ -9,9 +9,9 @@ import { visitedSlugs, type Gym } from "./gym";
 import { renderGyms } from "./gym-view";
 import type { Basecamp } from "./basecamp";
 import { renderNoRecord, renderProfile, renderSetup, today } from "./basecamp-view";
-import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy } from "./plan-view";
+import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, renderWarmupRoutines } from "./plan-view";
 import type { Plan } from "./plan";
-import { renderMenu, renderMenuFailed } from "./gym-routes-view";
+import { renderAvailableRoutes, renderAvailableRoutesFailed } from "./gym-routes-view";
 import { todayGate } from "./today";
 import { renderNoToday, showToday, type TodayInstance } from "./today-view";
 import { dayStore } from "./today-store";
@@ -31,7 +31,7 @@ import type { AutoTarget, DateDraft, NoteStore } from "./training-notes";
 import type { RouteDraft, RouteStore } from "./route-log";
 import { sessionRecords, type SessionForm, type SessionStore } from "./session";
 import { replaceKeepingFocus } from "./keep-focus";
-import { STORED_NEWER, gymLogs, type GymLog, type GymRouteList } from "./gym-routes";
+import { LAST_WALL_KEY, STORED_NEWER, gymLogs, type GymLog, type GymRouteList } from "./gym-routes";
 import { collection, doc, getDoc, getDocsFromServer, runTransaction } from "firebase/firestore";
 import trainingCatalog from "../../data/catalog/training-catalog.json";
 import fitnessCatalog from "../../data/catalog/fitness-catalog.json";
@@ -51,11 +51,21 @@ const pictureUrls = import.meta.glob("../../data/catalog/pictures/*.webp", { eag
 const pictureUrl = (id: string): string => pictureUrls[`../../data/catalog/pictures/${id}.webp`];
 import { startUpdates } from "./update";
 import { mountStopwatch } from "./stopwatch-view";
+import { mountHelpers } from "./helpers-view";
 
 startUpdates();
 
 // The dock with the stopwatch (concept/04-track/index.md, Stopwatch): one for the whole app, outside the views. It shows on Today and Measure.
 const stopwatch = mountStopwatch();
+
+// The dock of helpers (concept/04-track/helpers.md): Warm-up and Available routes. It shows on Session and Training. Each dialog is built
+// when it opens and again after each render that comes from a read, so a dialog that opened while the data loaded fills in.
+const helpers = mountHelpers({
+  build: (id) => (id === "warmup" ? warmupDialog() : state.user ? availableRoutesDialog(state.user) : []),
+  // G31: Available routes reads the logs each time it opens; a close drops them.
+  opened: (id) => { if (id === "routes") { state.gymLogs = undefined; state.gymLogsAsked = false; } },
+  closed: (id) => { if (id === "routes") { state.gymLogs = undefined; state.gymLogsAsked = false; } },
+});
 
 const APP_NAME = "climbing-inc";
 const TAGLINE = "A climbing training companion that helps you build, follow and understand your training.";
@@ -98,7 +108,7 @@ const state = {
   plan: undefined as Plan | null | "failed" | undefined,
   // The climber's gym route lists (G3, G8): undefined while they load, "failed" when the read failed.
   gymLists: undefined as GymRouteList[] | "failed" | undefined,
-  // The climber's logs for Menu (G31): read each time Menu shows. undefined while they load or when Menu is not shown, "failed" when
+  // The climber's logs for Available routes (G31): read each time the dialog opens. undefined while they load or when the dialog is closed, "failed" when
   // the read failed. `gymLogsAsked` keeps one read for one show.
   gymLogs: undefined as GymLog[] | "failed" | undefined,
   gymLogsAsked: false,
@@ -251,17 +261,17 @@ function statsView(user: User): El[] {
   return state.stats.kids;
 }
 
-// The record part of Menu: nothing while the lists load. The import is the one client write of the app (G4).
-function menuView(user: User): El[] {
+// The content of Available routes: nothing while the lists or the logs load (the dialog shows "Loading…"). The import is the one client write of the app (G4).
+function availableRoutesDialog(user: User): El[] {
   const lists = state.gymLists;
   if (lists === undefined) return [];
-  if (lists === "failed") return renderMenuFailed();
-  // G31: the logs are read each time Menu shows. A render that comes from another read finds them in the state.
+  if (lists === "failed") return renderAvailableRoutesFailed();
+  // G31: the logs are read each time the dialog opens. A render that comes from another read finds them in the state.
   if (!state.gymLogsAsked) {
     state.gymLogsAsked = true;
     getDocsFromServer(collection(db, "climbers", user.uid, "routes")).then(
       (snap) => { if (state.recordUid !== user.uid || !state.gymLogsAsked) return; state.gymLogs = gymLogs(snap.docs.map((d) => ({ id: d.id, data: d.data() as unknown }))); render(); },
-      (e) => { console.error("Reading the logs for Menu failed:", e); if (state.recordUid === user.uid && state.gymLogsAsked) { state.gymLogs = "failed"; render(); } },
+      (e) => { console.error("Reading the logs for Available routes failed:", e); if (state.recordUid === user.uid && state.gymLogsAsked) { state.gymLogs = "failed"; render(); } },
     );
   }
   if (state.gymLogs === undefined) return [];
@@ -276,11 +286,29 @@ function menuView(user: User): El[] {
       tx.set(ref, list);
     }, { maxAttempts: 2 });
     if (state.recordUid !== user.uid || !Array.isArray(state.gymLists)) return;
-    // In place: the array is the key of the Menu view (renderMenu), and a new array would start a new view.
+    // In place: the array is the key of the view (renderAvailableRoutes), and a new array would start a new view.
     const at = state.gymLists.findIndex((l) => l.gym === list.gym);
     if (at >= 0) state.gymLists[at] = list; else state.gymLists.push(list);
   };
-  return renderMenu({ lists, gyms: gymList as Gym[], now: today(), logs: state.gymLogs === "failed" ? null : state.gymLogs, save });
+  return renderAvailableRoutes({ lists, gyms: gymList as Gym[], now: today(), logs: state.gymLogs === "failed" ? null : state.gymLogs, save, lastWall: readLastWall(), onWall: keepLastWall });
+}
+
+// H7: the wall chosen last stays on this device (the browser storage), not in the database. A release keeps "no wall". A blocked storage keeps nothing.
+function readLastWall(): string | null {
+  try { return localStorage.getItem(LAST_WALL_KEY); } catch { return null; }
+}
+function keepLastWall(wall: string | null): void {
+  try { if (wall === null) localStorage.removeItem(LAST_WALL_KEY); else localStorage.setItem(LAST_WALL_KEY, wall); } catch { /* storage blocked: the wall is not kept */ }
+}
+
+// The content of Warm-up (H4, H5): the warm-up routines of Program with the dose of the Track date, as Program shows them for today. Nothing
+// while the plan record loads (the dialog shows "Loading…").
+function warmupDialog(): El[] {
+  const p = state.plan;
+  if (p === undefined) return [];
+  if (p === "failed") return [el("p", { class: "empty" }, ["The plan did not load. Try again later."])]; // PROVISIONAL: the wording (helpers.md)
+  if (p === null || !p.program) return [renderNoProgram()];
+  return renderWarmupRoutines(p.program, fitnessCatalog as FitnessCatalog, p.planning, state.trackDate ?? today(), "h3");
 }
 
 // The alert and the status line are live regions. They stay in the page and receive their text after
@@ -409,7 +437,6 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "session" && user) return [el("h1", { class: "view-title" }, ["Session"]), ...sessionView(user)];
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
   if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
-  if (route === "menu" && user) return [el("h1", { class: "view-title" }, ["Menu"]), ...menuView(user)];
   if (route === "stats" && user) return [el("h1", { class: "view-title" }, ["Stats"]), ...statsView(user)];
   if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[], user ? visitedReader(user) : undefined)];
   return [el("h1", { class: "view-title" }, [viewLabel(route)])];
@@ -424,20 +451,21 @@ function renderSignedIn(user: User): void {
   if (route !== "training-log") state.training = null;
   if (route !== "measure") state.measure = null;
   if (route !== "stats") state.stats = null;
-  if (route !== "menu") { state.gymLogs = undefined; state.gymLogsAsked = false; }
   if (groupOf(route).id !== "track") state.trackDate = null;
-  // Menu keeps its nodes across a render (renderMenu): a node that comes back keeps the keyboard focus. Today builds new
+  // Available routes keeps its nodes across a render (renderAvailableRoutes): a node that comes back keeps the keyboard focus. Today builds new
   // nodes: the date control with the same data-keep takes the focus.
   replaceKeepingFocus(app, route === "profile" ? viewProfile(user) : viewFor(route, user));
   document.title = `${viewLabel(route)} · ${APP_NAME}`;
   stopwatch.show(route === "today" || route === "measure");
+  helpers.show(route === "session" || route === "training-log" ? route : null);
+  helpers.refresh();
 }
 
 function render(focus: Focus = null): void {
   document.title = APP_NAME;
   if (focus) pendingFocus = focus;
   setTimeout(applyLive, 0);
-  if (!(state.authKnown && state.redirectKnown && state.user)) stopwatch.show(false); // renderSignedIn shows it on Today and Measure
+  if (!(state.authKnown && state.redirectKnown && state.user)) { stopwatch.show(false); helpers.show(null); } // renderSignedIn shows them on their views
   if (!state.authKnown || !state.redirectKnown) {
     // S1
     renderBarPlain();

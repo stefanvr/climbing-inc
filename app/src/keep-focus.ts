@@ -1,5 +1,5 @@
 // A render that comes from another read puts new nodes in the page. The control that has the keyboard focus must
-// keep it, with its text selection: a node that comes back keeps the focus (Menu and Today keep their nodes), and a
+// keep it, with its text selection: a node that comes back keeps the focus (Available routes and Today keep their nodes), and a
 // new node with the same `data-keep` takes it (the date bar of a fresh Today view).
 // A node that is in both lists stays where it is, so that a focused field is never detached: a detached field
 // loses its focus, and a browser may fire a change event for the half-typed text.

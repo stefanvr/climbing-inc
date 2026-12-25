@@ -104,9 +104,9 @@ export const SPEC_FILES = {
   plan: ["concept/03-plan.md", "scenarios/plan.md"],
   today: ["concept/04-track/today.md", "scenarios/track/today.md"],
   // The Track parts of 5c. Today has its own guard (T50); Menu holds G25, which is the Catalog guard.
-  track: ["concept/04-track/measure.md", "concept/04-track/session.md", "concept/04-track/routes.md", "concept/04-track/training.md", "concept/04-track/menu.md",
-    "scenarios/track/measure.md", "scenarios/track/session.md", "scenarios/track/routes.md", "scenarios/track/training.md", "scenarios/track/menu.md"],
+  track: ["concept/04-track/measure.md", "concept/04-track/session.md", "concept/04-track/routes.md", "concept/04-track/training.md", "concept/04-track/helpers.md",
+    "scenarios/track/measure.md", "scenarios/track/session.md", "scenarios/track/routes.md", "scenarios/track/training.md", "scenarios/track/helpers.md"],
 };
-// scenarios/track/menu.md holds the Catalog line G25 only.
-export const MENU_FILE = "scenarios/track/menu.md";
+// scenarios/track/helpers.md holds the Catalog line G25 only.
+export const MENU_FILE = "scenarios/track/helpers.md";
 export const onlyG25 = (f, t) => f !== MENU_FILE || /^- \*\*G25\*\*/.test(t) || /^ {2}\(`catalog\.md`, C22/.test(t);

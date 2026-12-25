@@ -72,7 +72,8 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 ## Track
 | term | meaning | status |
 |---|---|---|
-| Menu | The Track view that shows what the climber can do in a session, in sections (`concept/04-track/menu.md`). | locked |
+| Helper | A tool that opens in a dialog over the page, from a button in the bottom dock of Session and Training: Warm-up and Available routes (`concept/04-track/helpers.md`). | locked |
+| Available routes | The helper that shows the gym routes of the gyms of the climber, with the import of the gym route lists (`concept/04-track/helpers.md`). | locked |
 | Gym route | One route or boulder that is on the wall of a gym now. It is not a logged climb. | locked |
 | Gym route list | All gym routes of one gym, from one import. | locked |
 | Today | The Track view that shows the planned work of one date: the activity, the habits and the micro exercises. It holds the log of the date (`concept/04-track/today.md`). | locked |

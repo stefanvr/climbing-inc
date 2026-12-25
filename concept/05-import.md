@@ -197,7 +197,7 @@ preview, and saves the ticked routes. The data is `{source, date, rows}`: one ro
   (`04-track/training.md`). `locked` (user), `PROVISIONAL: a comment typed in the route form counts as a note, as an imported one;
   "Note:" matches in any case with spaces before the colon; the parts join with a space; an empty "Note:" line gives no note.`
 - A record has the 22 keys of the route record (`04-track/routes.md`, Route record). `extra` is `{project, zlaggable_id}`: `zlaggable_id` is the 8a.nu gym route id
-  of the row, and null for a TopLogger row or a row without a whole-number id. Menu › Gym routes matches a log to a gym route by it.
+  of the row, and null for a TopLogger row or a row without a whole-number id. Available routes matches a log to a gym route by it.
   There is no single-try mark. `locked`
 - A re-import writes the same ids. A row of a route that the date already holds says "saved" and starts from the rope and the result
   that the climber picked before: a result of the day data wins. `locked`

@@ -91,7 +91,7 @@ await check("S1", "Session shows the heading, the date bar and the form with the
   eq(await pressed(p, "Focus"), [R.form(DAY).focus], "focus");
   eq(await pressed(p, "Location"), [R.locationName], "location");
   await marked(p, "Session").waitFor(T);
-  eq(await p.getByRole("navigation").locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training", "Menu"], "views");
+  eq(await p.getByRole("navigation").locator(".row.sub a").allInnerTexts(), ["Measure", "Today", "Session", "Training"], "views");
   await shot("empty");
 });
 await check("S7", "Save stores the session; after a reload the stored values show; the record has the ten keys", async () => {
@@ -174,12 +174,12 @@ await check("S20", "the Track date is shared by Today and Session and stays acro
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
   eq(await dateText(p), "Tue 15 Dec 2026", "on Today");
   await p.getByRole("button", { name: "Previous day" }).click();
-  await nav.getByRole("link", { name: "Menu", exact: true }).click();
-  await marked(p, "Menu").waitFor(T);
+  await nav.getByRole("link", { name: "Training", exact: true }).click();
+  await marked(p, "Training").waitFor(T);
   await nav.getByRole("link", { name: "Session", exact: true }).click();
   await marked(p, "Session").waitFor(T);
   await p.locator("#s-save").waitFor({ ...T, state: "attached" }); // a past date starts closed (S22)
-  eq(await dateText(p), "Mon 14 Dec 2026", "on Session after Menu");
+  eq(await dateText(p), "Mon 14 Dec 2026", "on Session after Training");
   await nav.getByRole("link", { name: "Plan", exact: true }).click();
   await nav.getByRole("link", { name: "Track", exact: true }).click();
   await marked(p, "Today").waitFor(T);
