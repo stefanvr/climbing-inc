@@ -1,6 +1,6 @@
 # Scenarios: analyse
 
-The Analyse group shows numbers of the log (`concept/06-analyse.md`). So far Stats has moved in. The scenarios are numbered AN1
+The Analyse group shows numbers of the log (`concept/06-analyse.md`). So far Stats and Progress have moved in. The scenarios are numbered AN1
 and up. AN21 to AN29 and AN31 hold the periods. Stats is private: signed out, it shows the sign-in screen (`app-shell.md`, A25). The dates are fixed, and no check depends
 on the real date. A "route record" is `climbers/{uid}/routes/{id}`. The checks name the routes of the fixture
 `app/tests/lib/stats-fixture.mjs` (architecture, P1): nine records, seven that Stats counts (one of them has no result) and two that it leaves out. The shell
@@ -126,3 +126,36 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   `PROVISIONAL: a press on a chip does not scroll the page.`
 - **AN32** Given Stats on the chip Cycle, Quarter or Year, and a page that scrolls. When the climber scrolls, then the period picker stays in
   view 12 px below the bottom of the top bar and above the scrolled content. Given All time. Then no period picker shows. `locked` (backlog #83)
+
+## Progress
+
+The scenarios AN33 to AN41 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, no
+browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40 on a fixture page) and
+`app/tests/stats.check.mjs` (AN41 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
+
+- **AN33** Given a plan record with several side quests in Program. Then Progress has one card for each side quest, in the order of Program, also a side
+  quest that has habits and no set. The heading "Side quest steps" shows above the cards. `locked`
+- **AN34** Given a side quest with a ladder and an active micro exercise on today. Then the header reads "<set title> — <title of the active exercise>", and the
+  bar has one segment for each step of the set, numbered from 1; the segments up to and including the active step are filled and the later
+  segments are not. Given a set with two active exercises. Then the step name joins the titles with ", " in data order and the fill reaches the last
+  active step of the set. Given a side quest with one step. Then the bar has one segment. A card shows no percentage, no badge and no ring on a segment. `locked`
+  `PROVISIONAL: a set with no active exercise shows the set title as the step name and no filled segment; a side quest with habits and no set shows one filled segment named by the title of the side quest.`
+- **AN35** Given day records of the last 14 days. Then the share counts the planned habits and micro exercises of the side quest that the plan plans on each day
+  from today back 13 days (14 days, today included), and the planned items that are ticked. A day outside the window counts for nothing. An item that the plan
+  does not plan on a day, an item that the climber added (key with `added:`) and an activity row count for no side quest. A day without a record plans its items and ticks none. `locked`
+- **AN36** Given the share of a side quest, as a whole percent. Then 100 and 90 give "good", 89 and 50 give "fair", 49 and 11 give "low", and 10 and 0 give "very low". The card
+  has the class of its status, and after the header the hidden text "good", "fair", "low" or "very low". `locked`
+  `PROVISIONAL: the percent is rounded to a whole number before the limits apply; the status words.`
+- **AN37** Given a side quest with no planned item in the 14 days. Then its status is "no data": the card is grey, its hidden text reads "no data", and the filled
+  segments of its bar are neutral grey. `locked`
+- **AN38** Given a plan record that lacks Program, Schedule or Planning. Then Progress shows the line "No Plan data yet." and no card. Given a read that fails. Then it shows the line "The progress did not load. Try again
+  later." and no card. Given a read that has not ended. Then it shows its heading only. `locked`
+  `PROVISIONAL: the wording of the failure line.`
+- **AN39** Given a climber with day records on several dates and a plan record. When the store reads, then it gives the plan record and the day records of the dates asked,
+  from the server, a missing day as null, and nothing of another climber. The store has no write. The read needs no change of the security rules and no index. `locked`
+- **AN40** Given Progress at 375 and 320 px, in light and in dark, with cards of several statuses. Then the page has no horizontal scroll. The cards stand in one column
+  on a phone, in a grid of columns of at least 260 px with a gap of 14 px, and the dark tokens show in dark. The status colours come from the tokens `--ok`, `--caution`,
+  `--alert-orange` and `--danger`; the step text of a card reaches 4.5 to 1 on the card, in light and in dark, and the yellow step text uses the text colour in light. `locked`
+- **AN41** Given a signed-in climber. Then the group Analyse holds the views Stats and Progress, in this order. `#progress` opens Progress with the heading "Progress" and the
+  view link has `aria-current="page"`. `locked`
+  `PROVISIONAL: the view name and the hash.`
