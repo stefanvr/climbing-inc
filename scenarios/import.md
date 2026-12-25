@@ -28,8 +28,8 @@ data changes only after an approved seed run. A retired id is never used again. 
 
 - **I6** Given an 8a.nu ascent with the ascent id 9181041 on 2026-12-11. Then the route has the id
   `2026-12-11-8a9181041`, the `source` "8a.nu" and the `source_id` "9181041". `locked`
-- **I7** Given a TopLogger climb with the climb id `ds9wswe7vgetvzesia0xn` on 2026-12-11. Then the route has
-  the id `2026-12-11-tlds9wswe7vgetvzesia0xn`, the `source` "toplogger" and the `source_id` the climb id text. `locked`
+- **I7** Given a TopLogger climb with the climb id `ds9wswe7vgetvzesia0xn` on 2026-12-08. Then the route has
+  the id `2026-12-08-tlds9wswe7vgetvzesia0xn`, the `source` "toplogger" and the `source_id` the climb id text. `locked`
 - **I8** Given a row with `tries` 0. Then the route has no `tries`: the record has 22 keys. `locked`
 - **I9** Given the seed data. Then every route of `routes-history.json` and of the snapshot `routes.json` has exactly the
   keys of the route record and passes the security rules of routes (`concept/04-track/routes.md`, Route record). The seed
