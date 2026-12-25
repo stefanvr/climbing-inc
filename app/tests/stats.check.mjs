@@ -27,7 +27,7 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--bypass-lock", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 process.on("exit", () => preview.kill());
 for (let i = 0; i < 50; i++) {
   try { if ((await fetch(URL_)).ok) break; } catch {}
@@ -140,7 +140,9 @@ await check("AN32", "the period picker stays in view 12 px below the top bar whe
   await p.getByRole("button", { name: "All time", exact: true }).click();
   eq(await gap(), null, "All time has no picker");
 });
-eq(errors.filter((e) => !/Failed to load resource/.test(e)), [], "console errors");
+// The first browser client of a fresh emulator logs one failed connection, which the SDK retries. A serial run met it in an earlier check;
+// a worker of npm test starts a fresh emulator pair, so stats.check.mjs may be that client. Any other console error still fails.
+eq(errors.filter((e) => !/Failed to load resource|Could not reach Cloud Firestore backend\. Connection failed 1 times/.test(e)), [], "console errors");
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

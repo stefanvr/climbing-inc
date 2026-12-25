@@ -4,6 +4,7 @@
 // no two workers run one check. Each check's whole output goes to <run dir>/results/ when it ends; the runner prints it.
 // A worker that runs a browser check first builds its own copy of the app in <run dir>/dist-b<block>: the build holds the emulator
 // hosts of this worker's block (scripts/demo-env.mjs), and `vite preview` serves it (CLIMBING_INC_DIST, vite.config.ts).
+// Vite locks one build or preview for each project; `--bypass-lock` lets the workers build and serve side by side.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -42,7 +43,7 @@ for (const file of queue) {
   }
   if (!built && browser.has(file)) {
     built = true;
-    const build = run("npx", ["vite", "build"], demoBuildEnv);
+    const build = run("npx", ["vite", "build", "--bypass-lock"], demoBuildEnv);
     put(`results/build-b${block}.json`, { file: `vite build (block ${block})`, block, ...build, silent: build.status === 0 });
     if (build.status !== 0) failed = true;
   }

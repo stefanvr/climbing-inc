@@ -36,7 +36,7 @@ const DAY = "2026-12-17", EARLIER = "2026-12-15"; // a Thursday and a Tuesday of
 const R = await realSession(); // the defaults of the real plan and Basecamp, worked out from the data (the app bundles the real Catalog)
 const SYM = { fingers: "none", ankle: "none", knee: "none", fatigue: "none" };
 
-const preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npx", ["vite", "preview", "--bypass-lock", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const stop = () => preview.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
