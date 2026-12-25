@@ -14,7 +14,7 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
   the page has the heading "Session", the date bar and a form with the legend
   "Climbing session" (a collapsible section, S22). The form has, in this order: Location, Focus, Intensity,
   Additions, Feel, Lead confidence, Symptoms, Note (optional), and the button
-  "Save". The row of views shows Measure, Today, Session, Training and Menu,
+  "Save". The row of views shows Measure, Today, Session and Training,
   and Session has `aria-current="page"`. Below the form, Routes shows
   (`routes.md`, R1). Session shows no import. `locked`
 - **S2** Given the Basecamp fixture. Then Location shows the chip "Location A",
@@ -173,7 +173,7 @@ A "session record" is `climbers/{uid}/sessions/{date}`.
   before. A row of fitness, a test and "No activity" have no link. `locked`
 - **S20** Given the Track date. When the climber steps to a date on Today and opens
   Session, then Session shows that date; a step on Session shows the same date on
-  Today. The date stays when the climber moves between Today, Menu and Session.
+  Today. The date stays when the climber moves between Today, Training and Session.
   When the climber leaves the group Track and comes back, then the view shows the
   current date.
 - **S21** Given Session at 375 px and at 320 px, light and dark. Then the page has no

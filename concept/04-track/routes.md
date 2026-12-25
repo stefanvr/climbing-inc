@@ -90,7 +90,7 @@ route, shows the form with the route. Add, Save and Cancel leave it as it is. `l
   characters. A longer text gives a message at the field ("The name is too long: 201
   of 200 characters."), and the button does nothing until the text fits.
 - Wall: chips with the walls of the gym route list of the gym of the form (Track
-  › Menu, the field `wall` of its gym routes), each wall once, in name order. At
+  › Available routes, the field `wall` of its gym routes), each wall once, in name order. At
   most one chip is pressed, and a second press clears it. When the gym has no
   list, or the list holds no wall, Wall is typed text. A stored wall that no chip
   offers shows as one extra chip, pressed. `PROVISIONAL: the name order of the

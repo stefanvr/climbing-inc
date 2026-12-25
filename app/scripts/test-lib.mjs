@@ -71,6 +71,7 @@ const chain = [
   ["training-view", true],
   ["measure-view", true],
   ["gym-routes", true],
+  ["helpers", true],
   ["today", true],
   ["today-log", true],
   ["today-added", true],

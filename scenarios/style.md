@@ -51,7 +51,7 @@ renders yet.
   the fold button of a tick row, a health meter cell, a
   link button or a mini button. Then it is a pill (radius 999px). A link button has
   the shadow of a button. A fold card (a drill card of the Catalog, a gym route row and
-  the gym import panel of Menu, the Session card, the Measure card) shows the fold button of Today on
+  the gym import panel of Available routes, the Session card, the Measure card) shows the fold button of Today on
   the right: a round outline of 44 px with a chevron, down when closed, up when open.
   A fold section (the heading "History" of Planning) has the same button on the right of
   its heading line; its cards stand below the heading on the page, not inside a card.
@@ -69,7 +69,7 @@ renders yet.
   stays inside its box. `locked`
 - **L17** Given a section heading: a heading that stands on the page above its
   cards (a direct heading of a view, Session > Routes, Training notes, the
-  Stats headings, Menu > Gym routes, Measure > Log and History, Planning > Current and History, and the Fitness hero title, which stays the visible h1 of its view). Then it is 16px, weight 600, in the
+  Stats headings, Available routes, Measure > Log and History, Planning > Current and History, and the Fitness hero title, which stays the visible h1 of its view). Then it is 16px, weight 600, in the
   display font, uppercase, in `--muted`, with no rule above or below it. One
   rule makes this look. `locked`
 - **L18** Given a card title: a heading that stands inside a card (a skill card,

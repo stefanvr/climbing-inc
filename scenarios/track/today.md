@@ -326,8 +326,8 @@ The stopwatch of Today and Measure (`concept/04-track/index.md`, Stopwatch). Mea
 
 - **T54** Given Today, signed in. Then the dock holds the button "Stopwatch". The button opens the modal dialog "Stopwatch": the
   digits "0:00", the line "0 s", the hint "Starts after 5 seconds. Close copies the seconds.", and the buttons "Start" and
-  "Close". A button of the page behind the dialog takes no focus. The dock of the Stopwatch shows on Today and Measure only: on no other view of
-  Track and not on the profile. After Close of a stopwatch that was never started the dock shows no line.
+  "Close". A button of the page behind the dialog takes no focus. The button "Stopwatch" shows on Today and Measure only: on no other view of
+  Track and not on the profile. Session and Training show the dock of helpers instead (H1). After Close of a stopwatch that was never started the dock shows no line.
 - **T55** Given a stopwatch with a clock that the check sets. Then Start gives the lead-in: the digits read 5, 4, 3, 2, 1 each
   second and the line reads "Get ready", and Stop is disabled and does nothing. After 5 s the digits count up as m:ss ("0:00",
   "0:01", "1:05") and the line reads "<n> s". Stop freezes the time; then the buttons are "Restart" and "−1 s". "−1 s" takes one

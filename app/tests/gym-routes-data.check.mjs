@@ -1,4 +1,4 @@
-// G6, G7, G10, G14, G16 to G18, G27 to G29 (scenarios/track/): the pure parser of a gym route list and its rules, without a browser.
+// G6, G7, G10, G14, G16 to G18, G27 to G29 and H7 (scenarios/track/helpers.md): the pure parser of a gym route list and its rules, without a browser.
 // src/gym-routes.ts is bundled with Vite and imported here. Set GYM_ROUTES_REAL=<snapshot.json> to also run the
 // parser on a real snapshot (it holds the names of setters: never commit it); the counts print and nothing is stored.
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -318,6 +318,13 @@ test("G29", "Not sent only hides each gym route with OS, FL or RP on any rope; a
   eq(ids("boulder", null, null, true).includes(900008), false, "boulder sent hidden");
   eq(ids("boulder", null, null, true).includes(900009), true, "boulder with attempts only stays");
   eq(P.routeListView(list, "2026-12-20", "rope", null, null, null, true).visible.length, ids("rope", null, null, false).length, "no logs list: no filter effect");
+});
+
+test("H7", "startWall: the wall chosen last applies only when the shown gym routes of the kind have it", () => {
+  eq(P.startWall(["Wall 1", "Wall 2"], "Wall 2"), "Wall 2", "a wall of the list");
+  eq(P.startWall(["Wall 1", "Wall 2"], "Wall 3"), null, "a wall that the list lacks");
+  eq(P.startWall(["Wall 1"], null), null, "no choice yet");
+  eq(P.startWall([], "Wall 1"), null, "no walls");
 });
 
 // G27 (P1): the Track specs and scenarios (Today has T50) name no item of the real content data. The names are read from the data.

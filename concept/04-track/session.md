@@ -3,7 +3,7 @@
 Session answers one question: what did the climbing of this date feel like? It
 shows the form of the climbing session of one date. It is the view `#session` in
 the group Track, directly after Today in the row of views (Measure, Today,
-Session, Training, Menu). `locked`
+Session, Training). `locked`
 
 A climbing session is the climbing of one date. A date has at most one climbing
 session. A session has a location, a focus, an intensity, additions, a feel, a

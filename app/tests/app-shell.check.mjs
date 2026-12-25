@@ -360,12 +360,11 @@ await check("A10", "hash routes open their views, none with a placeholder", asyn
   const go = async (hash, view, group) => {
     await page.evaluate((h) => { location.hash = h; }, hash);
     await page.getByRole("heading", { name: view, level: 1 }).waitFor(T);
-    if (group !== "Catalog" && hash !== "#menu" && hash !== "#profile" && hash !== "#nonsense" && hash !== "#session" && hash !== "#training-log" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
+    if (group !== "Catalog" && hash !== "#profile" && hash !== "#nonsense" && hash !== "#session" && hash !== "#training-log" && await page.getByRole("heading", { level: 2 }).count()) throw new Error("an h2 is on the page");
     if (group === "Catalog") await page.locator("article").first().waitFor(T); // the catalog (catalog.md)
     else if (hash === "#strategy" || hash === "#plan") await page.getByText("No Strategy data yet.", { exact: true }).waitFor(T); // Strategy shows the plan record (plan.md)
     else if (hash === "#planning") await page.getByText("No Planning data yet.", { exact: true }).waitFor(T); // Planning shows the plan record (plan.md)
     else if (hash === "#today") await page.getByText("No Plan data yet.", { exact: true }).waitFor(T); // Today shows the plan record; this user has none (track/today.md, T11)
-    else if (hash === "#menu") await page.getByText("No gym route list yet.", { exact: true }).waitFor(T); // Menu shows the section Gym routes (track/menu.md)
     else if (hash === "#session") await page.getByRole("button", { name: "Save", exact: true }).waitFor(T); // Session shows the form (track/session.md, S1)
     else if (hash === "#training-log") await page.getByText("No training notes on this date.", { exact: true }).waitFor(T); // Training shows the notes of the date (track/training.md, N1)
     else if (hash === "#analyse") await page.getByText("No stats yet. They appear here once routes are logged.", { exact: true }).waitFor(T); // Stats shows the logged routes (analyse.md, AN1)
@@ -380,9 +379,7 @@ await check("A10", "hash routes open their views, none with a placeholder", asyn
   await go("#analyse", "Stats", "Analyse");
   await go("#today", "Today", "Track");
   if (await page.getByText("Today comes in a later version.").count()) throw new Error("Today shows the placeholder");
-  await go("#menu", "Menu", "Track");
   await go("#session", "Session", "Track");
-  if (await page.getByText("Menu comes in a later version.").count()) throw new Error("Menu shows the placeholder");
   await go("#training-log", "Training", "Track");
   await go("#training", "Training", "Catalog");
   await go("#nonsense", "Profile", "Basecamp");

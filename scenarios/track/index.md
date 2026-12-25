@@ -1,14 +1,12 @@
 # Scenarios: track
 
-The Track group shows the views of `concept/04-track/`. So far Today, Menu,
-Session, Training and Measure have moved in. Session holds the routes of its date, Training the notes of its date. Today shows the planned work of a date and holds its log. Menu
-has one section: Gym routes, with no fold. Track is private: signed out, it shows the sign-in
+The Track group shows the views of `concept/04-track/`. So far Today, Session, Training and Measure have moved in, and the helpers of Session and Training (`helpers.md`). Session holds the routes of its date, Training the notes of its date. Today shows the planned work of a date and holds its log. The helper Available routes (the former Menu) holds the gym routes. Track is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The data of the climber is in Cloud Firestore:
 `climbers/{uid}/gymRouteLists/{gym}`, `climbers/{uid}/days/{date}`,
-`climbers/{uid}/sessions/{date}` and `climbers/{uid}/measures/{date}`. The scenarios of Menu are numbered G1 and up,
+`climbers/{uid}/sessions/{date}` and `climbers/{uid}/measures/{date}`. The scenarios of the helpers are numbered G1 and up (the gym routes) and H1 and up (the dock, Warm-up and the start of Available routes),
 the scenarios of Today T1 and up, the scenarios of Session S1 and up, the scenarios of Routes R1 and up, the scenarios of Training N1 and up, the scenarios of Measure M1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
-asks for dark) hold for Today, Menu, Session, Training and Measure.
+asks for dark) hold for Today, Session, Training, Measure and the dialogs of the helpers.
 
 The checks of Today are:
 
@@ -90,20 +88,21 @@ The checks of Measure (`measure.md`) are:
 - `app/tests/seed-dev.check.mjs`: the dev seed of `npm run dev` and the place of `data/seed`, on both emulators (`README.md` › Dev seed);
 - `app/tests/measure.check.mjs`: M1, M6, M8, M12, M14, M15, M17, M19 and M22 on the signed-in page, with both emulators.
 
-The checks of Menu are:
+The checks of the helpers (`helpers.md`) are:
 
 - `app/tests/gym-routes-data.check.mjs`: G6 to G7 (the refusals and the
-  colour), G16 to G18, G25 and G27, the pure parser, the data rules and the guard of the Track specs, without a
+  colour), G16 to G18, G25 and G27, H7 (the start wall), the pure parser, the data rules and the guard of the Track specs, without a
   browser;
-- `app/tests/gym-routes-view.check.mjs`: G2, G7, G9 to G15 and G19 on a fixture
+- `app/tests/gym-routes-view.check.mjs`: G1 to G3, G7, G9 to G15, G19, H6 and H7 on a fixture
   page, without sign-in;
 - `app/tests/gym-routes-rules.check.mjs`: G20 to G24, the security rules, on
   the Firestore emulator;
 - `app/tests/gym-routes.check.mjs`: G1, G3 to G6, G8, G19 and G26 on the
-  signed-in page, with both emulators.
+  signed-in page, with both emulators;
+- `app/tests/helpers.check.mjs`: H1 to H7 and H10 on the signed-in page, with both emulators.
 
 The fixture is `app/tests/fixtures/gym-routes-fixture.json`: a made-up list in
 the format of the bookmarklet. No real list is in the repository, because a
 real list holds the names of setters.
 
-The scenarios of each view are in one part: `menu.md` (G1 and up), `today.md` (T1 and up), `session.md` (S1 and up), `routes.md` (R1 and up), `training.md` (N1 and up) and `measure.md` (M1 and up).
+The scenarios of each view are in one part: `helpers.md` (G1 and up, H1 and up), `today.md` (T1 and up), `session.md` (S1 and up), `routes.md` (R1 and up), `training.md` (N1 and up) and `measure.md` (M1 and up).
