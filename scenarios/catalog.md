@@ -40,7 +40,9 @@ structure rules only.
   quests holds one card per side quest set. Nothing folds: no part has a
   fold heading.
 - **C7** Given an exercise. When Fitness shows, then its card shows the title,
-  the type, How, the coaching note, the safety note (C31) and the units. It
+  the type, How, the coaching note, the safety note (C31) and the units. The
+  unit line stands right after the type line, or after the suggested dose
+  line of a warm-up exercise, and before How. It
   also shows Look at, Common errors and Stop, each only when the exercise has
   it; a card without them shows no label for them. The unit line
   has the label "Log unit" and shows Reps, Seconds, Kg or Edge mm. An
