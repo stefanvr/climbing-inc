@@ -73,8 +73,12 @@ Location, Focus, Intensity, Additions, Feel, Lead confidence, Symptoms, Note
   session"; the fields are inside. A press on the summary line opens and closes
   the section. The Routes below stay outside it. The summary line shows the fold
   button on the right (`scenarios/style.md`, L13).
-- On the current date and on a later date the section starts open. Only an
-  earlier date starts closed (a later date shows no form, S12). The state of a date stays while the view lives. `locked`
+- An earlier date starts closed. The current date and a later date start open
+  when the activity of the date is Climbing, and closed when it is Fitness, Test
+  or No activity. The activity is the one that Today's Activity row shows
+  (`today.md`, Parts: the weekly routine and the test dates). A later date shows
+  no form (S12). The state of a date stays while the view lives. `locked`
+  `PROVISIONAL: a plan without a Schedule cannot tell the activity; the section then starts open.`
 - On the current date, a closed section shows a short summary after the title:
   the focus, the intensity, the feel and the lead confidence, each with its label.
 - On an earlier date, a closed section shows every field that is not empty:

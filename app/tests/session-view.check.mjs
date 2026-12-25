@@ -566,6 +566,23 @@ await check("S22", "the form is a collapsible section titled Climbing session: o
   eq(await isOpen(p), false, "the closed state of the current date stays");
   await context.close();
 });
+await check("S22", "the section starts closed on the current date when its activity is Fitness, Test or No activity, and open on Climbing; a press opens it", async () => {
+  // The fixture plan: Tuesday climbing, Wednesday fitness, Monday and a plain Friday no activity, Friday 2027-01-29 a test date.
+  for (const [now, want, what] of [["2026-12-22", true, "climbing"], ["2026-12-23", false, "fitness"], ["2026-12-21", false, "no activity (Monday)"], ["2026-12-25", false, "no activity (Friday)"], ["2027-01-29", false, "test"]]) {
+    const { p, context } = await view({ auto: false, now });
+    await ready(p);
+    eq([what, await isOpen(p)], [what, want], "start state");
+    if (!want) {
+      await foldSummary(p).click();
+      eq(await isOpen(p), true, `${what}: opened by a press`);
+    }
+    await context.close();
+  }
+  const { p, context } = await view({ auto: false, plan: null });
+  await ready(p);
+  eq(await isOpen(p), true, "no plan: open");
+  await context.close();
+});
 await check("S7", "after a successful Save the section closes, the summary line ends with Saved., the focus moves to the summary line, and Saved. goes at the next open or the next change; the closed state stays", async () => {
   const { p, context } = await view({ auto: false });
   await ready(p);
