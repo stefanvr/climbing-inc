@@ -160,6 +160,13 @@ export function planningRows(pl: Planning, program: Program, cat: FitnessCatalog
 export const weekStarts = (rows: PlanningRow[], pl: Planning): string[] =>
   [...new Set([...rows.map((r) => mondayOf(r.date)), ...pl.entries.filter((e): e is DrillEntry => e.kind === "drills").map((e) => e.week)])].sort();
 
+// P51: the week cards of Planning in two sections. The previous week starts on the Monday before the Monday of `now`.
+// Current: the weeks from that Monday on, oldest first. History: the older weeks, newest first. `weeks` is in date order (weekStarts).
+export function splitWeeks(weeks: string[], now: string): { current: string[]; history: string[] } {
+  const from = addDays(mondayOf(now), -7);
+  return { current: weeks.filter((m) => m >= from), history: weeks.filter((m) => m < from).reverse() };
+}
+
 // The table rows of the card of the week that starts on `monday`: the rows that are no note (P50).
 export const rowsOfWeek = (rows: PlanningRow[], monday: string): PlanningRow[] => rows.filter((r) => !r.note && mondayOf(r.date) === monday);
 
