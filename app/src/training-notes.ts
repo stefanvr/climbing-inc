@@ -15,11 +15,14 @@ export const READ_FAILED = "The training notes of this day did not load. Try aga
 export const LATER = "Training notes can be logged on the current date or an earlier date."; // PROVISIONAL: the wording of this line
 export const NOTE_EMPTY = "Add text first."; // PROVISIONAL: the wording of this line
 
-// What the form holds: the text, and the id of the stored note that the form changes (null for a new note). Manual assignment of routes, tags
-// and approaches is backlog #64: the form holds none.
-export interface NoteForm { text: string; editing: string | null }
-export const emptyNoteForm = (): NoteForm => ({ text: "", editing: null });
-export const sameNoteForm = (a: NoteForm, b: NoteForm): boolean => JSON.stringify(a) === JSON.stringify(b);
+// What the form holds: the text, the tags (ids of skills and drills), the approaches (`chips`), and the id of the stored note that the form
+// changes (null for a new note). The form holds no route (backlog #113). The order of `tags` and `chips` does not count.
+export interface NoteForm { text: string; tags: string[]; chips: string[]; editing: string | null }
+export const emptyNoteForm = (): NoteForm => ({ text: "", tags: [], chips: [], editing: null });
+export const sameNoteForm = (a: NoteForm, b: NoteForm): boolean => {
+  const key = (f: NoteForm) => JSON.stringify({ text: f.text, editing: f.editing, tags: [...f.tags].sort(), chips: [...f.chips].sort() });
+  return key(a) === key(b);
+};
 export const isStartForm = (f: NoteForm): boolean => sameNoteForm(f, emptyNoteForm());
 
 // The record: climbers/{uid}/notes/{id}. The keys are listed in concept/04-track/training.md, Note record.
@@ -41,6 +44,11 @@ export function sortTags(tags: string[], order: string[]): string[] {
   const at = (t: string) => { const i = order.indexOf(t); return i < 0 ? order.length : i; };
   return tags.slice().sort((a, b) => at(a) - at(b));
 }
+// N33: a list with one id on or off, in record order (`order` lists the ids in that order; an id that it lacks comes last).
+export function toggleIn(list: string[], id: string, on: boolean, order: readonly string[]): string[] {
+  const rest = list.filter((x) => x !== id);
+  return sortTags(on ? [...rest, id] : rest, order as string[]);
+}
 // N8: the limit of the text, with a message in plain words. The text is the text that a save stores (trimmed).
 export interface NoteProblems { text?: string }
 export function noteProblems(f: NoteForm): NoteProblems {
@@ -49,14 +57,18 @@ export function noteProblems(f: NoteForm): NoteProblems {
   if (n > TEXT_LIMIT) p.text = `The text is too long: ${n} of ${TEXT_LIMIT} characters.`;
   return p;
 }
+// N37: a note holds at most 16 tags (the rules); the form counts the pressed chips and the stored tags that the catalog lacks.
+export const TAGS_LIMIT_MESSAGE = "A note holds at most 16 skills and drills. Release one first."; // PROVISIONAL: the wording of the line
+export const tagsProblem = (f: NoteForm): string | null => (f.tags.length > TAGS_MAX ? TAGS_LIMIT_MESSAGE : null);
 export const firstProblem = (p: NoteProblems): string | null => p.text ?? null;
-// N8: a note with no text is not saved, unless the stored note that the form changes holds a tag or a route.
+// N8: a note with no text is not saved, unless the form holds a tag or the stored note that the form changes holds a route. An approach alone
+// is no content. PROVISIONAL: an approach alone is no content.
 export const emptyProblem = (f: NoteForm, base?: NoteRow): string | null =>
-  f.text.trim() === "" && !(base && (base.tags.length > 0 || base.routes.length > 0)) ? NOTE_EMPTY : null;
+  f.text.trim() === "" && !(f.tags.length > 0 || (base && base.routes.length > 0)) ? NOTE_EMPTY : null;
 
-// N3: a new record of a manual note: the text only; no tag, no route and no approach.
-export function newNote(f: NoteForm, date: string, id: string, created: string): StoredNote {
-  return { id, date, text: f.text.trim(), tags: [], routes: [], created, skill: null, origin: "app", chips: [] };
+// N3, N33: a new record of a manual note: the text, the tags in record order and the approaches in the order warmup, ex; no route.
+export function newNote(f: NoteForm, date: string, id: string, created: string, order: readonly string[] = []): StoredNote {
+  return { id, date, text: f.text.trim(), tags: sortTags(f.tags, order as string[]), routes: [], created, skill: null, origin: "app", chips: CHIPS.filter((c) => f.chips.includes(c)) };
 }
 
 // The number at the end of the id of a manual note, or null.
@@ -180,15 +192,20 @@ export function mergeAuto(stored: unknown, add: AutoAdd, date: string, created: 
   return rec as unknown as StoredNote;
 }
 
-// N5: the form that a stored note fills: its text.
-export const formOf = (r: NoteRow): NoteForm => ({ text: r.text, editing: r.id });
+// N5, N34: the form that a stored note fills: its text, tags and approaches.
+export const formOf = (r: NoteRow): NoteForm => ({ text: r.text, tags: r.tags.slice(), chips: r.chips.slice(), editing: r.id });
 
-// N5: the fields that the climber changed, against the row that the form started from: the text only. A field that the climber did not change is
-// not in it, so a stored value stays: also a text with a trailing space, the tags, the routes and the chips, and a value that another device
-// changed meanwhile.
-export interface NoteChanges { text?: string }
-export function changesOf(f: NoteForm, base: NoteRow): NoteChanges {
-  return f.text !== base.text ? { text: f.text.trim() } : {};
+// N5, N34: the fields that the climber changed, against the row that the form started from: the text, the tags and the approaches. A field that
+// the climber did not change is not in it, so a stored value stays: also a text with a trailing space, the routes, a tag that the catalog lacks
+// (the form keeps it), and a value that another device changed meanwhile. A changed list is in record order.
+export interface NoteChanges { text?: string; tags?: string[]; chips?: string[] }
+export function changesOf(f: NoteForm, base: NoteRow, order: readonly string[] = []): NoteChanges {
+  const c: NoteChanges = {};
+  if (f.text !== base.text) c.text = f.text.trim();
+  const same = (a: string[], b: string[]) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+  if (!same(f.tags, base.tags)) c.tags = sortTags(f.tags, order as string[]);
+  if (!same(f.chips, base.chips)) c.chips = CHIPS.filter((x) => f.chips.includes(x));
+  return c;
 }
 // The record with every key of the note, a missing one empty, an unknown one dropped, because the rules allow exactly the known keys.
 function normalised(stored: unknown, id: string, date: string): Record<string, unknown> {
@@ -199,11 +216,13 @@ function normalised(stored: unknown, id: string, date: string): Record<string, u
   if (typeof rec.date !== "string") rec.date = date;
   return rec;
 }
-// N5: the record after a change. It starts from the stored document and takes the changed text only. The id, the date, the origin, the
+// N5, N34: the record after a change. It starts from the stored document and takes the changed text, tags and chips only. The id, the date, the origin, the
 // skill and `created` stay.
 export function applyChanges(stored: unknown, c: NoteChanges, id: string, date: string): StoredNote {
   const rec = normalised(stored, id, date);
   if (c.text !== undefined) rec.text = c.text;
+  if (c.tags !== undefined) rec.tags = c.tags;
+  if (c.chips !== undefined) rec.chips = c.chips;
   return rec as unknown as StoredNote;
 }
 

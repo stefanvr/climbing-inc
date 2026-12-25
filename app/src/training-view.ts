@@ -1,15 +1,16 @@
-// The Training view (scenarios/track/training.md, N1 to N14, N18, N21 to N27): the training notes of one date, as cards, and the form of a manual
-// note (the text only). Pure DOM functions: the note store, the route store, the training catalog and the unsaved input come in as arguments. The date
+// The Training view (scenarios/track/training.md, N1 to N14, N18, N21 to N27, N32 to N37): the training notes of one date, as cards, and the form of a manual
+// note (the text, the skills and drills, the approaches). Pure DOM functions: the note store, the route store, the training catalog and the unsaved input come in as arguments. The date
 // bar is the one of Today (date-bar.ts). A render that comes from another read gives the same nodes back (showNotes), so that the
 // cards, the focus and the typed text stay.
 import { dateBar } from "./date-bar";
+import { toggleChip } from "./toggle-chip";
 import { fullDayLabel, isLaterDate } from "./plan-logic";
 import { readRoutes, type RouteRow, type RouteStore, type StoredRoute } from "./route-log";
 import { noteLine, routeSpans, scoresOf } from "./route-lines";
 import { drillChipOf, type ImportMaps } from "./route-import";
 import {
-  CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, describeRebuildError, emptyNoteForm, emptyProblem, firstProblem, formOf, isStartForm,
-  newNote, nextNumber, noteProblems, readNote, readNotes, rebuildAuto, rebuildPlan, routeChips, sameNoteForm, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
+  CHIPS, CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, describeRebuildError, emptyNoteForm, emptyProblem, firstProblem, formOf, isStartForm,
+  newNote, nextNumber, noteProblems, readNote, readNotes, rebuildAuto, rebuildPlan, routeChips, sameNoteForm, tagsProblem, toggleIn, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
 } from "./training-notes";
 
 type El = HTMLElement;
@@ -72,19 +73,49 @@ export function renderNotes(o: NotesOptions): El[] {
   const draftOf = (d: string): DateDraft => { let x = o.drafts.get(d); if (!x) { x = { add: null, cards: new Map() }; o.drafts.set(d, x); } return x; };
   const tidy = (d: string) => { const x = o.drafts.get(d); if (x && !x.add && x.cards.size === 0) o.drafts.delete(d); };
 
-  // The fields of a note, shared by the add form and the editor of a card: the Text box. `f` is the form that the field shows and changes in
+  // The fields of a note, shared by the add form and the editor of a manual card: the Text box, the groups "Skills and drills" and "Approach"
+  // (N32). `tagFields` is false for the editor of an automatic note: the Text box only. `f` is the form that the fields show and change in
   // place; `changed` tells the owner that the input changed.
-  function buildFields(f: NoteForm, idp: string, changed: () => void): Fields {
+  function buildFields(f: NoteForm, idp: string, changed: () => void, tagFields = true): Fields {
     const textId = `${idp}-text`;
     const text = el("textarea", { id: textId, rows: "3", "aria-describedby": `${idp}-textmsg` }) as HTMLTextAreaElement;
     text.value = f.text;
     text.addEventListener("input", () => { f.text = text.value; showProblems(); changed(); });
     const msg = el("p", { class: "err", id: `${idp}-textmsg` });
     function showProblems(): void { msg.textContent = noteProblems(f).text ?? ""; }
-    function sync(): void { text.value = f.text; }
+    // N32: a toggle chip for each skill and each drill, in groups by skill; a drill that no skill lists comes last. A chip that shows a tag
+    // id follows the form, so a drill that two skills list shows the same state in both rows. N36: a chip toggles only its own tag.
+    const tagChips: HTMLButtonElement[] = [], approachChips: HTMLButtonElement[] = [];
+    const tagChip = (id: string, title: string, kind: "skill" | "drill") => {
+      const b = toggleChip(title, { "data-tag": id }, (on) => { f.tags = toggleIn(f.tags, id, on, order); sync(); changed(); });
+      b.classList.add("tagchip", `tag-${kind}`);
+      tagChips.push(b);
+      return b;
+    };
+    const row = (kind: string, chips: HTMLButtonElement[]) => el("div", { class: `chips tgrow tgrow-${kind}` }, chips);
+    const listed = new Set(skills.flatMap((k) => k.drills ?? []));
+    const blocks = skills.map((k) => {
+      const ds = (k.drills ?? []).map((id) => drills.find((d) => d.id === id)).filter((d): d is { id: string; title: string } => !!d);
+      return el("div", { class: "tgblock" }, [row("skill", [tagChip(k.id, k.title, "skill")]), ...(ds.length ? [row("drill", ds.map((d) => tagChip(d.id, d.title, "drill")))] : [])]);
+    });
+    const loose = drills.filter((d) => !listed.has(d.id));
+    if (loose.length) blocks.push(el("div", { class: "tgblock" }, [row("drill", loose.map((d) => tagChip(d.id, d.title, "drill")))])); // PROVISIONAL: a drill that no skill lists comes last, in a row of its own
+    const tagsId = `${idp}-tags`, apprId = `${idp}-appr`;
+    const tagGroup = el("div", { class: "tggroup", role: "group", "aria-label": "Skills and drills", id: tagsId }, blocks);
+    const apprGroup = el("div", { class: "chips agroup", role: "group", "aria-label": "Approach", id: apprId }, CHIPS.map((c) => {
+      const b = toggleChip(CHIP_TEXT[c], { "data-chip": c }, (on) => { f.chips = toggleIn(f.chips, c, on, CHIPS); sync(); changed(); });
+      approachChips.push(b);
+      return b;
+    }));
+    function sync(): void {
+      text.value = f.text;
+      for (const b of tagChips) b.setAttribute("aria-pressed", String(f.tags.includes(b.dataset.tag ?? "")));
+      for (const b of approachChips) b.setAttribute("aria-pressed", String(f.chips.includes(b.dataset.chip ?? "")));
+    }
     sync(); showProblems();
     return {
-      nodes: [el("div", { class: "field wide" }, [el("label", { for: textId }, ["Text"]), text, msg])],
+      nodes: [el("div", { class: "field wide" }, [el("label", { for: textId }, ["Text"]), text, msg]),
+        ...(tagFields ? [el("div", { class: "field wide" }, [el("span", { class: "lab" }, ["Skills and drills"]), tagGroup]), el("div", { class: "field wide" }, [el("span", { class: "lab" }, ["Approach"]), apprGroup])] : [])],
       sync, showProblems, text, first: text,
       readInputs() { f.text = text.value; }, // a value typed directly before the press
     };
@@ -176,7 +207,7 @@ export function renderNotes(o: NotesOptions): El[] {
           unsaved.textContent = same ? "" : UNSAVED;
           status.textContent = "";
         };
-        const fields = buildFields(form, `n-${row.id}`, changed);
+        const fields = buildFields(form, `n-${row.id}`, changed, row.origin !== "auto");
         const save = el("button", { type: "button", class: "nsave" }, ["Save"]);
         const cancel = el("button", { type: "button", class: "ghost ncancel" }, ["Cancel"]);
         const del = el("button", { type: "button", class: "ghost ndel" }, ["Delete"]);
@@ -190,12 +221,12 @@ export function renderNotes(o: NotesOptions): El[] {
         save.addEventListener("click", () => {
           if (busyNow()) return;
           fields.readInputs(); fields.showProblems();
-          const problem = emptyProblem(form, base) ?? firstProblem(noteProblems(form));
+          const problem = emptyProblem(form, base) ?? firstProblem(noteProblems(form)) ?? tagsProblem(form);
           if (problem) { say(problem, true); return; }
           busyDates.add(forDate); syncBusy(); say("");
           const snapshot = structuredClone(form);
           const id = row.id;
-          const ch = changesOf(snapshot, base);
+          const ch = changesOf(snapshot, base, order);
           o.store.change(forDate, id, (old) => applyChanges(old, ch, id, forDate)).then((rec) => {
             busyDates.delete(forDate);
             const d = o.drafts.get(forDate)?.cards.get(id);
@@ -261,11 +292,11 @@ export function renderNotes(o: NotesOptions): El[] {
     save.addEventListener("click", () => {
       if (busyNow()) return;
       fields.readInputs(); fields.showProblems();
-      const problem = emptyProblem(addF) ?? firstProblem(noteProblems(addF));
+      const problem = emptyProblem(addF) ?? firstProblem(noteProblems(addF)) ?? tagsProblem(addF);
       if (problem) { say(problem, true); return; }
       busyDates.add(forDate); syncBusy(); say("");
       const snapshot = structuredClone(addF);
-      o.store.add(forDate, nextNumber(rows.map((r) => r.id)), (id) => newNote(snapshot, forDate, id, new Date().toISOString())).then((rec) => {
+      o.store.add(forDate, nextNumber(rows.map((r) => r.id)), (id) => newNote(snapshot, forDate, id, new Date().toISOString(), order)).then((rec) => {
         busyDates.delete(forDate);
         const d = o.drafts.get(forDate);
         if (d?.add && sameNoteForm(d.add, snapshot)) { d.add = null; tidy(forDate); } // input that the climber changed during the save stays

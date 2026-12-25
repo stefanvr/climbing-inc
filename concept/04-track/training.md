@@ -1,10 +1,10 @@
 # Training
 
 Training shows the training notes of one date in Track: a card for each note, and
-a form to add a manual note with text. A training note is a record of its own and never sits
+a form to add a manual note with text, skills, drills and approaches. A training note is a record of its own and never sits
 in the session record or in a route record. The day import creates the automatic
-note of its date (Automatic notes). Manual assignment of routes, skills and drills to a note is
-not part of the app (backlog #64). The skill status is the Climbing progression of Plan
+note of its date (Automatic notes). The climber assigns skills, drills and approaches to a manual note
+(Form); the assignment of routes is not part of the app yet (backlog #113). The skill status is the Climbing progression of Plan
 (`glossary.md`, Climbing progression).
 
 ## Scope
@@ -36,11 +36,12 @@ not part of the app (backlog #64). The skill status is the Climbing progression 
   right. The button covers no title, tag, mark or route line.
 - "Edit" opens the card into the editor: the Text box with the stored text, and the
   buttons "Save", "Cancel" and "Delete". The focus goes to the Text box. The editor of
-  every note, manual or automatic, shows the Text box only. Several cards can be open at
+  an automatic note shows the Text box only. The editor of a manual note shows the same inputs as the add form (Form),
+  preset from the stored note. Several cards can be open at
   once. A card that is open with no change collapses when the date shows again.
-- "Save" writes only the text, when the climber changed it. Every other stored value stays
-  (tags, routes, approaches), also a value that the editor does not show. `PROVISIONAL: a stored
-  manual note keeps its routes, tags and approaches on save, also a route that no longer exists.` A good save collapses the card and
+- "Save" writes only what the climber changed: the text, the tags or the approaches. Every other stored value stays
+  (routes, and the tags and approaches of an automatic note), also a value that the editor does not show, such as a tag that the catalog lacks. `PROVISIONAL: a stored
+  manual note keeps its routes on save, also a route that no longer exists; a tag that the catalog lacks stays in the note on save.` A good save collapses the card and
   puts the focus on its "Edit" button. "Cancel" collapses the card without a change,
   also with the same focus.
 - "Delete" removes the note at once, without a question, after the server confirms.
@@ -50,8 +51,8 @@ not part of the app (backlog #64). The skill status is the Climbing progression 
   later." in the card. `PROVISIONAL: the wording of the delete messages.`
 - A change of a note that another device deleted stores nothing and says "Not saved.
   This note no longer exists." `PROVISIONAL: the wording of this line.`
-- A note that holds no text, no tag and no route is not saved: "Add text first."
-  `PROVISIONAL: the wording of this line.`
+- A note that holds no text, no tag and no route is not saved: "Add text first." An approach alone does not count.
+  `PROVISIONAL: the wording of this line; an approach alone is no content.`
 
 ## Form
 
@@ -60,14 +61,27 @@ Routes). At each show of the view it is not pressed and no card shows. A press p
 second press unpresses it and hides the card. The choice stays while the view lives, also across a date step. A
 press keeps the focus on the chip. `PROVISIONAL: a press on the pressed chip unpresses it and hides the card.`
 
-The add card has the title "Training note", the group Text, then the button "Save" with a status line. It has no
-"Cancel" and no "Delete". Hiding the card keeps the typed text, and "Not saved yet." shows when it opens again.
-It has no group for routes, approach, skills or drills (manual assignment is backlog #64). A manual note
-that the form adds has no tag, no route and no approach. `locked` (2026-12-23)
+The add card has the title "Training note", the group Text, the group "Skills and drills", the group "Approach", then the
+button "Save" with a status line. It has no "Cancel" and no "Delete". Hiding the card keeps the typed text, the tags and the
+approaches, and "Not saved yet." shows when it opens again. It has no group for routes (backlog #113). A manual note that the
+form adds has no route. `locked` (2026-12-25, `decisions.md`), `PROVISIONAL: the group labels "Skills and drills" and "Approach".`
+The editor of a manual note has the same groups (Note cards).
+
+- Skills and drills: toggle chips (`scenarios/style.md`, L21), one for each skill and each drill of the training catalog.
+  The chips are in groups by skill, in catalog order: the chip of a skill, and on the row under it the chips of the drills
+  that the skill lists, in catalog order. A drill that no skill lists comes last, in a row of its own. `PROVISIONAL: the place of a drill that no skill lists.` A drill that two skills list shows in both rows, with the same state. A skill chip has a solid outline and a drill chip a dashed outline, as the chips of a
+  route line (Automatic notes). Each chip toggles only itself: a drill and its skill are independent. A chip is pressed
+  when the note holds its tag.
+- Approach: the toggle chips "Warmup" and "Ex", in this order (`glossary.md`, Approach). A chip is pressed when the note holds
+  the approach.
 
 - Text: a text box. The text is trimmed. A text over 5000 characters gives a message
   at the field ("The text is too long: 5001 of 5000 characters.") and the button does nothing
   until the text fits.
+- A note holds at most 16 tags (the rules). A "Save" of a form that would hold more, counting the pressed chips and the stored tags that the
+  catalog lacks, stores nothing and sends nothing; the status line next to the button says "A note holds at most 16 skills and drills. Release one
+  first." in the error style. The input stays. `locked` (2026-12-25), `PROVISIONAL: the wording of the line.` The editor of a manual note
+  says it in its own status line.
 - A good Save hides the add card and unpresses the chip. The new card shows last and collapsed, the card is at its
   start when it opens again, and the focus goes to the chip. A failed one keeps the
   input and shows its message in the status line next to the button, in the error
@@ -112,7 +126,7 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   none. `PROVISIONAL: "Warm-up:" gives Warmup.` The drills of a route come from its comment and the mapping
   (`05-import.md`); the mapping entries "free" and "fast" name no drill, and "fast" stays in the comment. The comments CL and FFL stay on the route.
 - The climber edits only the text of an automatic note. Its editor shows the Text box with "Save", "Cancel" and
-  "Delete". "Delete" works as for a manual note.
+  "Delete". "Delete" works as for a manual note. A manual note has the full editor (Note cards).
 - The card of an automatic note has the title "Training note" and the mark "Automatic", and no skill, drill or approach chips
   at note level. Under the title it shows one route line for each linked route, in the order of `routes`, then the text
   when it has text. The notes show in the order of `created`. `PROVISIONAL: the title "Training note"; the order rule (an
@@ -190,11 +204,11 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   exists. The app creates the document in a transaction that reads the id, so that
   two devices never write the same note.
 - The fields, all present: `id`, `date`, `text` ("" when empty), `tags` (ids of skills
-  and drills of the training catalog, skills first, each in catalog order), `routes`
+  and drills of the training catalog, skills first, each in catalog order; a save of the form writes them in this order), `routes`
   (ids of routes of the same date, in the order of the route list), `created` (the time
   of the first save, an ISO time, never changed), `skill` (null; the automatic note has no skill),
   `origin` ("app" for a manual note, "auto" for an automatic note) and `chips` (a list
-  of "warmup" and "ex", in this order). `id` is the id of the document and `date` is
+  of "warmup" and "ex", in this order; the form writes the pressed approaches). `id` is the id of the document and `date` is
   the date of the note.
 - The security rules let only the signed-in owner read, create, update and delete a
   note. They check that the keys are exactly the nine above, that `date` is a valid date

@@ -33,14 +33,18 @@ const form = (over = {}) => ({ ...N.emptyNoteForm(), text: " Note text A ", ...o
 const stored = (over = {}) => ({ id: R1, date: D, text: "Note text A", tags: ["TEST-001", "TEST-104"], routes: [R1], created: CREATED, skill: null, origin: "app", chips: ["ex"], ...over });
 
 await test("N1", "the form starts with no text; a form with text is no start form", () => {
-  eq(N.emptyNoteForm(), { text: "", editing: null }, "start");
+  eq(N.emptyNoteForm(), { text: "", tags: [], chips: [], editing: null }, "start");
   eq(N.isStartForm(N.emptyNoteForm()), true, "start form");
   eq(N.isStartForm(form()), false, "input");
+  eq(N.isStartForm({ ...N.emptyNoteForm(), tags: ["TEST-001"] }), false, "a tag is input");
+  eq(N.isStartForm({ ...N.emptyNoteForm(), chips: ["ex"] }), false, "an approach is input");
   eq(N.sortTags(["TEST-104", "TEST-003", "TEST-001", "X-1", "TEST-101"], ORDER), ["TEST-001", "TEST-003", "TEST-101", "TEST-104", "X-1"], "skills, drills, unknown last");
 });
 await test("N3", "a new record has the nine keys of the note record, the id, trimmed text and no tag, route and chip", () => {
   const r = N.newNote(form(), D, R1, CREATED);
   eq(r, { id: R1, date: D, text: "Note text A", tags: [], routes: [], created: CREATED, skill: null, origin: "app", chips: [] }, "record");
+  const t = N.newNote(form({ tags: ["TEST-104", "TEST-003", "TEST-101"], chips: ["ex", "warmup"] }), D, R1, CREATED, ORDER);
+  eq([t.tags, t.chips, t.routes], [["TEST-003", "TEST-101", "TEST-104"], ["warmup", "ex"], []], "N33: tags skills first in catalog order, chips warmup then ex, no route");
   eq(Object.keys(r).sort(), [...N.NOTE_KEYS].sort(), "the nine keys");
   eq(N.NOTE_KEYS.length, 9, "nine");
 });
@@ -49,7 +53,10 @@ await test("N8", "a note needs a text, or stored tags or routes; the text has 50
   eq(N.emptyProblem({ ...N.emptyNoteForm(), text: "  \n " }), "Add text first.", "white space is no text");
   eq(N.emptyProblem({ ...N.emptyNoteForm(), text: "x" }), null, "text");
   const row = N.readNote(R1, stored());
-  eq(N.emptyProblem({ ...N.emptyNoteForm(), editing: R1 }, row), null, "a stored note with tags and a route may have no text");
+  eq(N.emptyProblem(N.formOf(row), row), null, "a stored note with tags and a route may have no text");
+  eq(N.emptyProblem({ ...N.emptyNoteForm(), tags: ["TEST-001"] }), null, "N33: a tag is content");
+  eq(N.emptyProblem({ ...N.emptyNoteForm(), chips: ["ex"] }), "Add text first.", "N33: an approach alone is no content");
+  eq(N.emptyProblem({ ...N.formOf(row), text: "", tags: [] }, N.readNote(R1, stored({ routes: [] }))), "Add text first.", "N34: the editor with no tag left, no text and no route");
   eq(N.emptyProblem({ ...N.emptyNoteForm(), editing: R1 }, N.readNote(R1, stored({ tags: [], routes: [] }))), "Add text first.", "a stored note with nothing else may not");
   eq(N.noteProblems(form({ text: "a".repeat(5000) })), {}, "5000 passes");
   eq(N.noteProblems(form({ text: `  ${"a".repeat(5000)}  ` })), {}, "white space does not count");
@@ -72,7 +79,7 @@ await test("N15", "the number of the next note is one more than the highest; the
 await test("N5", "a change takes the text only: the id, created, the origin, the tags, the routes and the chips stay", () => {
   const s = stored({ text: "Keep  ", chips: ["warmup", "ex"], tags: ["TEST-001", "ZZZ-9"], routes: [R1, "gone-1"], junk: 1 });
   const row = N.readNote(s.id, s);
-  eq(N.formOf(row), { text: "Keep  ", editing: s.id }, "the form holds the text");
+  eq(N.formOf(row), { text: "Keep  ", tags: ["TEST-001", "ZZZ-9"], chips: ["warmup", "ex"], editing: s.id }, "the form holds the text, the tags and the approaches");
   eq(N.changesOf(N.formOf(row), row), {}, "an untouched form changes nothing, a trailing space stays");
   const ch = N.changesOf({ ...N.formOf(row), text: "New " }, row);
   eq(ch, { text: "New" }, "the text is trimmed");
@@ -80,6 +87,25 @@ await test("N5", "a change takes the text only: the id, created, the origin, the
   eq([next.id, next.created, next.origin, next.text, next.chips, next.tags, next.routes], [s.id, CREATED, "app", "New", ["warmup", "ex"], ["TEST-001", "ZZZ-9"], [R1, "gone-1"]], "kept");
   eq("junk" in next, false, "an unknown key is dropped");
   eq(Object.keys(next).sort(), [...N.NOTE_KEYS].sort(), "the nine keys");
+});
+await test("N34", "a change takes the tags and the approaches that the climber changed, in record order; a tag that the catalog lacks stays", () => {
+  const s = stored({ tags: ["TEST-001", "ZZZ-9"], chips: ["ex"] });
+  const row = N.readNote(s.id, s);
+  const f = N.formOf(row);
+  eq(N.changesOf({ ...f, tags: ["ZZZ-9", "TEST-001"] }, row, ORDER), {}, "the same tags in another order change nothing");
+  eq(N.sameNoteForm({ ...f, tags: ["ZZZ-9", "TEST-001"] }, f), true, "the same tags in another order are the same form");
+  const ch = N.changesOf({ ...f, tags: ["TEST-104", "ZZZ-9", "TEST-001"], chips: ["ex", "warmup"] }, row, ORDER);
+  eq(ch, { tags: ["TEST-001", "TEST-104", "ZZZ-9"], chips: ["warmup", "ex"] }, "tags skills first then drills then unknown; chips warmup then ex");
+  const next = N.applyChanges(s, ch, s.id, D);
+  eq([next.tags, next.chips, next.routes, next.text], [["TEST-001", "TEST-104", "ZZZ-9"], ["warmup", "ex"], [R1], "Note text A"], "the record");
+  eq(N.toggleIn(["TEST-104"], "TEST-001", true, ORDER), ["TEST-001", "TEST-104"], "toggle on keeps the order");
+  eq(N.toggleIn(["TEST-001", "TEST-104"], "TEST-001", false, ORDER), ["TEST-104"], "toggle off");
+  eq(N.toggleIn(["ex"], "warmup", true, N.CHIPS), ["warmup", "ex"], "approaches");
+});
+await test("N37", "a note of more than 16 tags gets a message; 16 pass", () => {
+  const ids = Array.from({ length: 17 }, (_, i) => `T-${i}`);
+  eq(N.tagsProblem({ ...N.emptyNoteForm(), tags: ids.slice(0, 16) }), null, "16 pass");
+  eq(N.tagsProblem({ ...N.emptyNoteForm(), tags: ids }), "A note holds at most 16 skills and drills. Release one first.", "17");
 });
 await test("N12", "a change applies to the document that the transaction reads: a field that another device changed meanwhile stays", () => {
   const s = stored();
