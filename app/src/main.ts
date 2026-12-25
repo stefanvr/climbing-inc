@@ -9,7 +9,7 @@ import { visitedSlugs, type Gym } from "./gym";
 import { renderGyms } from "./gym-view";
 import type { Basecamp } from "./basecamp";
 import { renderNoRecord, renderProfile, renderSetup, today } from "./basecamp-view";
-import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy } from "./plan-view";
+import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, renderWarmupRoutines } from "./plan-view";
 import type { Plan } from "./plan";
 import { renderMenu, renderMenuFailed } from "./gym-routes-view";
 import { todayGate } from "./today";
@@ -51,11 +51,16 @@ const pictureUrls = import.meta.glob("../../data/catalog/pictures/*.webp", { eag
 const pictureUrl = (id: string): string => pictureUrls[`../../data/catalog/pictures/${id}.webp`];
 import { startUpdates } from "./update";
 import { mountStopwatch } from "./stopwatch-view";
+import { mountHelpers } from "./helpers-view";
 
 startUpdates();
 
 // The dock with the stopwatch (concept/04-track/index.md, Stopwatch): one for the whole app, outside the views. It shows on Today and Measure.
 const stopwatch = mountStopwatch();
+
+// The dock of helpers (concept/04-track/helpers.md): Warm-up. It shows on Session and Training. Each dialog is built when it opens and again
+// after each render that comes from a read, so a dialog that opened while the data loaded fills in.
+const helpers = mountHelpers({ build: () => warmupDialog() });
 
 const APP_NAME = "climbing-inc";
 const TAGLINE = "A climbing training companion that helps you build, follow and understand your training.";
@@ -283,6 +288,16 @@ function menuView(user: User): El[] {
   return renderMenu({ lists, gyms: gymList as Gym[], now: today(), logs: state.gymLogs === "failed" ? null : state.gymLogs, save });
 }
 
+// The content of Warm-up (H4, H5): the warm-up routines of Program with the dose of the Track date, as Program shows them for today. Nothing
+// while the plan record loads (the dialog shows "Loading…").
+function warmupDialog(): El[] {
+  const p = state.plan;
+  if (p === undefined) return [];
+  if (p === "failed") return [el("p", { class: "empty" }, ["The plan did not load. Try again later."])]; // PROVISIONAL: the wording (helpers.md)
+  if (p === null || !p.program) return [renderNoProgram()];
+  return renderWarmupRoutines(p.program, fitnessCatalog as FitnessCatalog, p.planning, state.trackDate ?? today(), "h3");
+}
+
 // The alert and the status line are live regions. They stay in the page and receive their text after
 // they are in place, so a screen reader announces the text. Each screen moves them to the place it needs.
 const alertEl = el("div", { class: "alert", role: "alert", tabindex: "-1" });
@@ -431,13 +446,15 @@ function renderSignedIn(user: User): void {
   replaceKeepingFocus(app, route === "profile" ? viewProfile(user) : viewFor(route, user));
   document.title = `${viewLabel(route)} · ${APP_NAME}`;
   stopwatch.show(route === "today" || route === "measure");
+  helpers.show(route === "session" || route === "training-log" ? route : null);
+  helpers.refresh();
 }
 
 function render(focus: Focus = null): void {
   document.title = APP_NAME;
   if (focus) pendingFocus = focus;
   setTimeout(applyLive, 0);
-  if (!(state.authKnown && state.redirectKnown && state.user)) stopwatch.show(false); // renderSignedIn shows it on Today and Measure
+  if (!(state.authKnown && state.redirectKnown && state.user)) { stopwatch.show(false); helpers.show(null); } // renderSignedIn shows them on their views
   if (!state.authKnown || !state.redirectKnown) {
     // S1
     renderBarPlain();

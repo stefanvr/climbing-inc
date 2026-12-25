@@ -63,12 +63,6 @@ const lines = (titles: string[]): El | string => (titles.length ? el("ul", { cla
 // A planned dose shows in bold (strong). Without one, the Catalog's suggested dose shows in plain text.
 export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planning, now?: string): El[] {
   const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
-  const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
-  const dose = (item: { id: string; exercise: string }): El | string => {
-    const latest = warmupDoseOn(planning, item.id, now);
-    if (latest) return el("strong", {}, [doseText(latest, ex[item.exercise])]);
-    return ex[item.exercise].suggested_dose || DASH;
-  };
   const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
   const inUse = sideQuestsInUse(g);
   return [
@@ -84,11 +78,23 @@ export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planni
       lines(q.habits.map((h) => title[h.exercise])),
       q.set ? `${sets[q.set].title} (${sets[q.set].form})` : DASH,
     ])),
-    ...g.warmup_routines.flatMap((r) => [
-      el("h2", {}, [r.title]),
-      table(["Exercise", "Dose"], r.items.map((i) => [title[i.exercise], dose(i)])),
-    ]),
+    ...renderWarmupRoutines(g, cat, planning, now, "h2"),
   ];
+}
+
+// P17, P44, H4: the warm-up routines of Program, each with a heading and a table of its items. Program shows them with the current date; the
+// helper Warm-up (concept/04-track/helpers.md) shows them with the Track date and its own heading level. One function: the rule of the dose is one.
+export function renderWarmupRoutines(g: Program, cat: FitnessCatalog, planning: Planning | undefined, now: string | undefined, heading: "h2" | "h3"): El[] {
+  const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
+  const dose = (item: { id: string; exercise: string }): El | string => {
+    const latest = warmupDoseOn(planning, item.id, now);
+    if (latest) return el("strong", {}, [doseText(latest, ex[item.exercise])]);
+    return ex[item.exercise].suggested_dose || DASH;
+  };
+  return g.warmup_routines.flatMap((r) => [
+    el(heading, {}, [r.title]),
+    table(["Exercise", "Dose"], r.items.map((i) => [ex[i.exercise].title, dose(i)])),
+  ]);
 }
 
 // A table without column heads: the first cell of each row is a row head.
