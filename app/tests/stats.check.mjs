@@ -1,4 +1,4 @@
-// Drives AN20 and AN29 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
+// Drives AN20, AN29 and AN32 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
 // emulator (emulators:exec sets the hosts): Analyse › Stats of a signed-in climber reads the logged routes of the Firestore record
 // across all dates and shows the tiles, the chart and the table of the fixture (tests/lib/stats-fixture.mjs), and the button Hide
 // repeats works. The numbers come from the fixture, written out there. The view on a fixture page is in stats-view.check.mjs.
@@ -95,7 +95,7 @@ await check("AN29", "Stats opens on the current cycle of the test entries in the
   await open("#stats", `&today=${PERIOD_NOW}`);
   const pressed = () => p.locator(".chips.period .chip[aria-pressed=true]").allInnerTexts();
   const label = () => p.locator(".period-nav .datetext").innerText();
-  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Year to date", "Cycle", "Quarter", "Year"], "chips");
+  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Cycle", "Quarter", "Year"], "chips");
   eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "opens on the current cycle");
   eq((await tiles()).slice(0, 4).map((t) => t[0]), ["Dec 2026", "5c+", "6c", "3"], "tiles of the cycle");
   await p.getByRole("button", { name: "Quarter", exact: true }).click();
@@ -109,6 +109,27 @@ await check("AN29", "Stats opens on the current cycle of the test entries in the
   await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
   await p.locator(".chips.period").waitFor(T);
   eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "the choice is not kept");
+});
+await check("AN32", "the period picker stays in view 12 px below the top bar when the page scrolls, on Cycle, Quarter and Year; All time has none", async () => {
+  await open("#stats", `&today=${PERIOD_NOW}`);
+  await p.evaluate(() => { const b = document.querySelector(".period-body"); for (let i = 0; i < 4; i++) { const d = document.createElement("div"); d.style.height = "600px"; b.append(d); } });
+  const gap = () => p.evaluate(() => {
+    const nav = document.querySelector(".period-nav"), bar = document.querySelector("nav.top, header.top");
+    return nav ? { pos: getComputedStyle(nav).position, gap: Math.round(nav.getBoundingClientRect().top - bar.getBoundingClientRect().bottom), y: scrollY } : null;
+  });
+  for (const name of ["Cycle", "Quarter", "Year"]) {
+    await p.getByRole("button", { name, exact: true }).click();
+    for (const y of [0, 400, 1500]) {
+      await p.evaluate((t) => window.scrollTo({ top: t, behavior: "instant" }), y);
+      await p.waitForTimeout(120);
+      const g = await gap();
+      eq(g.pos, "sticky", `${name}: the picker is sticky`);
+      // At the top of the page the picker stands in the flow, below the heading; once the page scrolls past it, it holds 12 px below the bar.
+      if (y > 0) eq([g.y > 0, g.gap], [true, 12], `${name} at scroll ${y}`);
+    }
+  }
+  await p.getByRole("button", { name: "All time", exact: true }).click();
+  eq(await gap(), null, "All time has no picker");
 });
 eq(errors.filter((e) => !/Failed to load resource/.test(e)), [], "console errors");
 await browser.close();

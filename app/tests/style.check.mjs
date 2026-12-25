@@ -215,6 +215,30 @@ for (const scheme of ["light", "dark"]) {
     must(b.boxShadow.includes("0px 4px 12px"), `a.btn: ${b.boxShadow}`);
   });
 
+  await check("L13", "every fold card and fold section shows the fold button of Today on the right: a 44 px round outline with a chevron, down when closed and up when open", async () => {
+    // The pseudo elements of the summary: ::before is the outline, ::after is the chevron.
+    const part = (p, sel, pseudo) => p.evaluate(([s, ps]) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e, ps), r = e.getBoundingClientRect(), sr = e.parentElement.getBoundingClientRect();
+      return { w: c.width, h: c.height, radius: c.borderTopLeftRadius, border: c.borderTopWidth, borderColor: c.borderTopColor, transform: c.transform, content: c.content, right: c.right, pad: getComputedStyle(e).paddingRight, rightGap: Math.round(sr.right - r.right) }; }, [sel, pseudo]);
+    const line = await token(fx, "--line", "color");
+    // Every kind of fold card or fold section of the app, closed (the open ones follow).
+    for (const sel of ["#f-measure", "#t-fold", "#f-dr", "#f-import", "#f-dr-open", "#f-section"]) {
+      const open = await fx.evaluate((s) => document.querySelector(s).open, sel);
+      const b = await part(fx, `${sel} > summary`, "::before"), a = await part(fx, `${sel} > summary`, "::after");
+      must(b && a, `${sel}: no summary`);
+      must(b.content !== "none" && b.w === "44px" && b.h === "44px" && b.radius === "999px" && b.border === "1px" && b.borderColor === line, `${sel}::before: ${JSON.stringify(b)}`);
+      must(a.content !== "none" && a.w === "16px" && a.h === "16px", `${sel}::after: ${JSON.stringify(a)}`);
+      must(open ? a.transform !== "none" && a.transform.startsWith("matrix(-1,") : a.transform === "none", `${sel}: chevron ${open ? "up" : "down"}: ${a.transform}`);
+      must(b.pad === "64px", `${sel}: the summary keeps 64px on the right for the button: ${b.pad}`);
+    }
+    // The button is the size of the fold button of Today (.ticks .fold.t-fold, 44 px) and sits on the right of the card.
+    const today = await cs(fx, ".ticks .fold", ["borderRadius"]);
+    must(today.borderRadius === "999px", `the fold button of Today: ${JSON.stringify(today)}`);
+    // The Catalog drill card of the built app has the same button.
+    await open("#training");
+    const dr = await part(app, "details.dr > summary", "::before");
+    must(dr && dr.w === "44px" && dr.h === "44px" && dr.radius === "999px", `details.dr in the app: ${JSON.stringify(dr)}`);
+  });
+
   await check("L14", "the week block, banner, note, tail, dock and dialog keep the line of the style guide", async () => {
     const line = await token(fx, "--line", "color");
     const w = await cs(fx, ".week", ["borderTopWidth", "borderTopColor"]);

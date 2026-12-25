@@ -1,13 +1,13 @@
 # Scenarios: analyse
 
 The Analyse group shows numbers of the log (`concept/06-analyse.md`). So far Stats has moved in. The scenarios are numbered AN1
-and up. AN21 to AN29 hold the periods. Stats is private: signed out, it shows the sign-in screen (`app-shell.md`, A25). The dates are fixed, and no check depends
+and up. AN21 to AN29 and AN31 hold the periods. Stats is private: signed out, it shows the sign-in screen (`app-shell.md`, A25). The dates are fixed, and no check depends
 on the real date. A "route record" is `climbers/{uid}/routes/{id}`. The checks name the routes of the fixture
 `app/tests/lib/stats-fixture.mjs` (architecture, P1): nine records, seven that Stats counts (one of them has no result) and two that it leaves out. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system asks for dark) hold for Stats.
 The period scenarios use the fixture dates `PERIOD_ROUTES` and `PERIOD_PLAN` of the same file, and a "today" that the check gives to the code.
 The checks are `app/tests/stats-data.check.mjs` (AN1 to AN12, AN21 to AN27, AN30, no browser), `app/tests/stats-store.check.mjs` (AN13, AN27, Firestore
-emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26 to AN28 on a fixture page) and `app/tests/stats.check.mjs` (AN20, AN29 in the app).
+emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26 to AN28, AN31 on a fixture page) and `app/tests/stats.check.mjs` (AN20, AN29, AN32 in the app).
 
 ## Which routes and numbers
 
@@ -64,7 +64,7 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
   choice of the button. `locked`
 - **AN18** Given a page 1100 px wide. Then the tiles show 3 in a row. Given a page 375 px wide. Then they show 2 in a row, filled
   by column: the first three tiles stand in the left column. `locked`
-- **AN19** Given a page 375 or 320 px wide, in light and in dark. Then the page has no horizontal scroll, the chips and the period row stay inside
+- **AN19** Given a page 375 or 320 px wide, in light and in dark. Then the page has no horizontal scroll, the chips (in the dock) and the period picker stay inside
   the page with controls at least 44 px high, and neither the chart box nor the table box scrolls: no element is wider than its box (`concept/06-analyse.md`, Fit to the phone). The pyramid scales to its
   box, however many routes a side holds. The dark tokens show in dark, and the button is at least 32 px high. `locked` (user
   decision 2026-12-22)
@@ -73,7 +73,7 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
 
 - **AN20** Given a signed-in climber. Then the group Analyse holds one view, Stats, and `#analyse` opens it. A climber without a
   logged route sees the line of AN1. A climber with the routes of the fixture on several dates sees the tiles, the chart and the table
-  of AN14. The button of AN15 works, and the choice goes when the climber leaves the view. The period row of AN21 shows. A route logged later shows when the
+  of AN14. The button of AN15 works, and the choice goes when the climber leaves the view. The period picker of AN21 shows. A route logged later shows when the
   view opens again. `locked`
 
 ## Periods
@@ -81,9 +81,10 @@ emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26
 The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 Nov 2025 to 21 Dec 2026, a plan record with tests on 20 Apr,
 7 Sep and 14 Dec 2026, a skip, a note and a test on 4 Jan 2027, and "today" 22 Dec 2026. The rules are in `concept/06-analyse.md` › Periods.
 
-- **AN21** Given Stats with routes. When it shows, then five chips stand in a group named "Period": All time, Year to date, Cycle,
-  Quarter and Year. Cycle is pressed and shows the current cycle, with its label, and the tiles, the chart and the table count only the
-  routes of that cycle. All time and Year to date have no period row; Cycle, Quarter and Year have one. `locked` (user decision, backlog #26)
+- **AN21** Given Stats with routes. When it shows, then four chips stand in a group named "Period": All time, Cycle, Quarter and Year.
+  Cycle is pressed and shows the current cycle, with its label, and the tiles, the chart and the table count only the
+  routes of that cycle. All time has no period picker; Cycle, Quarter and Year have one. `locked` (user decision, backlog #26; Year to date
+  goes, backlog #82)
 - **AN22** Given the test dates of the fixture. Then the cycles follow the rule of `concept/06-analyse.md` › Periods: the current cycle is
   14 Dec to 22 Dec 2026 ("14 Dec – 22 Dec"), the one before it 7 Sep to 13 Dec, and the one before that 20 Apr to 6 Sep. A route on 7 Sep
   is in the cycle that starts that day. The skip, the note and the test of 4 Jan 2027 start no cycle. `locked` (user decision, backlog #26)
@@ -91,9 +92,9 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   no test date. Then one cycle runs from the first counted route up to today. Given no plan record. Then the same. `locked` (user
   decision 2026-12-23)
 - **AN24** Given today, 22 Dec 2026. Then the calendar periods follow the rule of `concept/06-analyse.md` › Periods: Quarter is "Q4 2026",
-  the one before it "Q3 2026", and a year back from a quarter "Q4 2025"; Year is "2026"; Year to date runs from 1 Jan 2026 up to 22 Dec 2026.
-  Given today, 1 Jan 2027. Then Year to date runs from 1 Jan 2027 up to 1 Jan 2027 and counts the routes of that day only; given today, 31 Dec
-  2026, it counts the routes from 1 Jan 2026. `locked` (user decision, backlog #26)
+  the one before it "Q3 2026", and a year back from a quarter "Q4 2025"; Year is "2026" and runs from 1 Jan 2026 to 31 Dec 2026. Given today,
+  1 Jan 2027. Then Year is "2027" and counts the routes of that day only; given today, 31 Dec 2026, Year counts the routes from 1 Jan 2026 to 31 Dec 2026.
+  There is no period kind "Year to date". `locked` (user decision, backlog #26; Year to date goes, backlog #82)
 - **AN25** Given the arrows and the fixture. Then the limits of `concept/06-analyse.md` › Periods hold: next is disabled at the current
   period; previous is disabled at 3 Nov to 19 Apr for the cycle, at Q4 2025 for the quarter and at 2025 for the year. `locked` (user decision, backlog #26; the previous limit 2026-12-23)
 - **AN26** Given a period. Then the tiles, the chart and the table count only its routes, Start is its first counted route, and
@@ -103,7 +104,8 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 - **AN27** Given the plan record. Then the test dates follow `concept/06-analyse.md` › Periods; a record that is no map, entries that are no list
   and a test without a date give none, and a date that two tests share counts once. The store reads `plans/{uid}` from the server, and gives null
   when there is none. Given a read of the plan record that fails. Then Stats shows the line "The stats did not load. Try again later." `locked`
-- **AN28** Given the view. When the climber presses a chip, then it is pressed and shows its current period. When the climber presses
+- **AN28** Given the view. When the climber presses a chip, then it is pressed, the others are not, and it shows its current period. A press on the pressed chip
+  keeps it pressed. When the climber presses
   Previous or Next, then the label and the numbers change, a repeat choice of Hide repeats stays, the label is announced, and the keyboard
   focus stays on the pressed arrow; when that arrow becomes disabled, the focus moves to the other arrow. The view reads the routes and
   the plan record once. `locked`
@@ -111,3 +113,14 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
   A chip and the arrows change the period, and next is disabled at the current one. When the climber leaves Stats and comes back, then
   Stats opens on the current cycle again. `locked`
 - **AN30** Given a stored route with the result "go". Then Stats counts it as a go: the table and the pyramid show it in Go.
+
+## The dock and the picker
+
+- **AN31** Given Stats with routes, at 320, 375 and 1280 px. Then the four period chips are the content of the bottom dock: the dock is fixed at the
+  bottom of the screen, the chips are at least 44 px high, stay inside the dock and show their full text with no sideways scroll, and no chip
+  sticks under the top bar. The dock stays at the bottom while the page scrolls, and the end of the view stays clear of the dock. A press on a
+  chip changes the period and does not scroll the page. The dock has the markup and the classes of the dock of Fitness (C37): a div with the class dock holding one chips group. Given a view with
+  no routes. Then no dock shows. `locked` (user decision, backlog #100)
+  `PROVISIONAL: a press on a chip does not scroll the page.`
+- **AN32** Given Stats on the chip Cycle, Quarter or Year, and a page that scrolls. When the climber scrolls, then the period picker stays in
+  view 12 px below the bottom of the top bar and above the scrolled content. Given All time. Then no period picker shows. `locked` (backlog #83)
