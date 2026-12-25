@@ -222,6 +222,12 @@ test("G11", "routeListView counts the shown ropes and boulders, lists the walls 
   eq(b.visible.length, 4, "boulder rows");
   eq(P.routeListView(g, "2026-12-19", "rope", null, null).visible.length, 7, "a gym route shows through its end date");
 });
+test("G10", "importCounts: the shown ropes, the shown boulders and the gym routes hidden after their end date", () => {
+  const g = parse(fixture).list.gym_routes;
+  eq(P.importCounts(g, "2026-12-20"), { ropes: 6, boulders: 4, hidden: 2 }, "counts on 2026-12-20");
+  eq(P.importCounts(g, "2026-12-19"), { ropes: 7, boulders: 4, hidden: 1 }, "a gym route shows through its end date");
+  eq(P.importCounts([], "2026-12-20"), { ropes: 0, boulders: 0, hidden: 0 }, "no gym routes");
+});
 test("G11", "routeListView filters by wall and by max grade; no wall and no grade means all; a gym route with an unknown grade fails a max grade", () => {
   const g = parse(fixture).list.gym_routes;
   const names = (wall, max, kind = "rope") => P.routeListView(g, "2026-12-20", kind, wall, max).visible.map((r) => r.name);

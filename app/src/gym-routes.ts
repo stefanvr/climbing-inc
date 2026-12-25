@@ -129,6 +129,13 @@ export function isShown(r: Pick<GymRoute, "expires_at">, today: string): boolean
 // G10: the gym routes of a list that show today.
 export const shownRoutes = (routes: GymRoute[], today: string): GymRoute[] => routes.filter((r) => isShown(r, today));
 
+// G10: the counts of the import status: the shown ropes, the shown boulders and the gym routes hidden after their end date.
+export function importCounts(routes: GymRoute[], today: string): { ropes: number; boulders: number; hidden: number } {
+  const shown = shownRoutes(routes, today);
+  const ropes = shown.filter((g) => g.kind === "rope").length;
+  return { ropes, boulders: shown.length - ropes, hidden: routes.length - shown.length };
+}
+
 // G10: the kind that shows first: rope when any shown gym route is a rope, else boulder.
 export const defaultKind = (routes: GymRoute[], today: string): Kind => (shownRoutes(routes, today).some((r) => r.kind === "rope") ? "rope" : "boulder");
 
