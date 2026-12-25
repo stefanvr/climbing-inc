@@ -121,10 +121,9 @@ export function testDates(plan: unknown): string[] {
 
 // AN21 to AN26: the period of the numbers. `back` counts the steps back from the current period (0 is the current one). `from` and `to`
 // are the first and the last day (null: no bound).
-export type PeriodKind = "all" | "ytd" | "cycle" | "quarter" | "year";
+export type PeriodKind = "all" | "cycle" | "quarter" | "year";
 export const PERIODS: { kind: PeriodKind; label: string; steps: boolean }[] = [
   { kind: "all", label: "All time", steps: false },
-  { kind: "ytd", label: "Year to date", steps: false },
   { kind: "cycle", label: "Cycle", steps: true },
   { kind: "quarter", label: "Quarter", steps: true },
   { kind: "year", label: "Year", steps: true },
@@ -144,7 +143,6 @@ export function period(kind: PeriodKind, back: number, ctx: PeriodContext): Peri
     ({ kind, from, to, label, hasPrev: steps && first !== null && from !== null && from > first, hasNext: steps && back > 0 });
   if (kind === "all") return made(null, null, null, false);
   const year = Number(now.slice(0, 4));
-  if (kind === "ytd") return made(`${year}-01-01`, now, null, false);
   if (kind === "year") {
     const y = year - back;
     return made(`${y}-01-01`, `${y}-12-31`, String(y), true);

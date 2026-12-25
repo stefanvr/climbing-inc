@@ -61,7 +61,7 @@ const APP_NAME = "climbing-inc";
 const TAGLINE = "A climbing training companion that helps you build, follow and understand your training.";
 
 const bar = document.getElementById("bar")!;
-// The sticky date bar and period row stick 12 px below the top bar, whose height changes with the width (style.css, --topbar-h).
+// The sticky date bar and period picker stick 12 px below the top bar, whose height changes with the width (style.css, --topbar-h).
 // #bar has display: contents, so the top bar element inside it is measured; a render replaces that element.
 const topBarSize = new ResizeObserver(() => {
   document.documentElement.style.setProperty("--topbar-h", `${bar.firstElementChild?.getBoundingClientRect().height ?? 0}px`);

@@ -1,4 +1,4 @@
-// Drives AN1, AN14 to AN19 and AN21 to AN28 (scenarios/analyse.md) on a fixture page: the view function of src/stats-view.ts with a fake store that the
+// Drives AN1, AN14 to AN19, AN21 to AN28 and AN31 (scenarios/analyse.md) on a fixture page: the view function of src/stats-view.ts with a fake store that the
 // check controls, rendered with the stylesheet of the app, without sign-in and without the emulators. The decisions (which routes
 // count, the tiles, the rows, the repeats filter) are proved in stats-data; this check proves that the view calls them and shows the
 // result, and that the layout holds. Set STATS_SHOTS to a folder to write screenshots.
@@ -230,10 +230,10 @@ const arrow = (p, which) => p.getByRole("button", { name: which === "prev" ? "Pr
 const pressed = (p) => p.locator(".chips.period .chip[aria-pressed=true]").allInnerTexts();
 const TILES_CYCLE = [["Dec 2026", "Start"], ["5c+", "Highest: top-rope"], ["6c", "Highest: lead"], ["3", "Ascents logged"], ["67%", "First sends (2 of 3)"], ["67%", "Lead share (2 of 3)"]];
 const TILES_Q3 = [["Sep 2026", "Start"], ["6b", "Highest: top-rope"], ["6b+", "Highest: lead"], ["2", "Ascents logged"], ["100%", "First sends (2 of 2)"], ["50%", "Lead share (1 of 2)"]];
-await check("AN21", "Stats opens on the Cycle chip with the current cycle: the five chips, one pressed, the label with the dates, and the tiles, chart and table of its routes only", async () => {
+await check("AN21", "Stats opens on the Cycle chip with the current cycle: the four chips, one pressed, the label with the dates, and the tiles, chart and table of its routes only", async () => {
   const { p, context } = await periodPage();
   await state(p, "ready");
-  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Year to date", "Cycle", "Quarter", "Year"], "chips");
+  eq(await p.locator(".chips.period .chip").allInnerTexts(), ["All time", "Cycle", "Quarter", "Year"], "chips");
   eq(await p.locator(".chips.period").getAttribute("aria-label"), "Period", "group name");
   eq(await pressed(p), ["Cycle"], "pressed");
   eq(await label(p), "14 Dec – 22 Dec", "label");
@@ -243,15 +243,16 @@ await check("AN21", "Stats opens on the Cycle chip with the current cycle: the f
   eq(await p.evaluate(() => [window.__reads, window.__planReads]), [1, 1], "one read of the routes and one of the plan");
   await context.close();
 });
-await check("AN28", "a chip changes the period: Quarter shows Q4 2026, Year shows 2026, Year to date and All time have no stepper; the tiles follow", async () => {
+await check("AN28", "a chip changes the period: Quarter shows Q4 2026, Year shows 2026, All time has no stepper; the tiles follow", async () => {
   const { p, context } = await periodPage();
   await state(p, "ready");
   await chip(p, "Quarter").click();
   eq([await pressed(p), await label(p)], [["Quarter"], "Q4 2026"], "quarter");
   await chip(p, "Year").click();
   eq([await pressed(p), await label(p), (await tiles(p))[0], (await tiles(p))[3]], [["Year"], "2026", ["Jan 2026", "Start"], ["8", "Ascents logged"]], "year");
-  await chip(p, "Year to date").click();
-  eq([await pressed(p), await p.locator(".period-nav").count(), (await tiles(p))[0], (await tiles(p))[3]], [["Year to date"], 0, ["Jan 2026", "Start"], ["8", "Ascents logged"]], "year to date");
+  eq(await p.getByRole("button", { name: "Year to date" }).count(), 0, "no chip Year to date");
+  await chip(p, "Year").click();
+  eq(await pressed(p), ["Year"], "a press on the pressed chip keeps it pressed");
   await chip(p, "All time").click();
   eq([await pressed(p), await p.locator(".period-nav").count(), (await tiles(p))[0], (await tiles(p))[3]], [["All time"], 0, ["Nov 2025", "Start"], ["9", "Ascents logged"]], "all time");
   await chip(p, "Cycle").click();
@@ -304,7 +305,7 @@ await check("AN26", "a period without a route shows the line \"No routes in this
   eq(await label(p), "Q1 2027", "label");
   eq(await p.locator("#app .empty").innerText(), "No routes in this period.", "line");
   eq(await p.locator("#stats, .chart, table, .legend button").count(), 0, "no body");
-  eq([await p.locator(".chips.period .chip").count(), await arrow(p, "prev").isDisabled(), await arrow(p, "next").isDisabled()], [5, false, true], "chips and arrows stay");
+  eq([await p.locator(".chips.period .chip").count(), await arrow(p, "prev").isDisabled(), await arrow(p, "next").isDisabled()], [4, false, true], "chips and arrows stay");
   await arrow(p, "prev").click();
   eq([await label(p), (await tiles(p))[3]], ["Q4 2026", ["3", "Ascents logged"]], "Q4 2026 has its routes");
   await context.close();
@@ -320,6 +321,48 @@ await check("AN27", "a plan record that cannot be read gives the failed line and
   await state(p, "failed");
   eq(await p.locator("#app .err").innerText(), "The stats did not load. Try again later.", "line");
   eq(await p.locator("#stats, .chart, table, .chips").count(), 0, "no stats");
+  await context.close();
+});
+// AN31: the period chips stand in the bottom dock, as the exercise filter of Fitness (C37).
+for (const width of [320, 360, 375, 1280]) {
+  await check("AN31", `at ${width} px the four period chips are the content of the bottom dock: fixed at the bottom, at least 44 px high, inside the dock, the end of the view clear of the dock, a press changes the period and does not scroll the page`, async () => {
+    const { p, context } = await periodPage({ width, height: 700 });
+    await state(p, "ready");
+    await p.evaluate(() => { const d = document.createElement("div"); d.id = "filler"; d.style.height = "1800px"; document.querySelector(".period-body").after(d); }); // a long page: the filler stays in the view when the period changes
+    const geo = () => p.evaluate(() => {
+      const dock = document.querySelector(".dock"), chips = document.querySelector(".chips.period"), d = dock?.getBoundingClientRect();
+      const last = document.querySelector("#filler").getBoundingClientRect();
+      return { n: document.querySelectorAll(".dock").length, inDock: !!dock?.contains(chips), pos: dock && getComputedStyle(dock).position, kids: dock?.children.length, chipsPos: getComputedStyle(chips).position,
+        dockTop: d?.top, dockBottom: d?.bottom, h: innerHeight, endBottom: last.bottom, sw: document.documentElement.scrollWidth - innerWidth, y: scrollY,
+        cb: [...chips.children].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, h: r.height, over: b.scrollWidth > b.clientWidth + 1 }; }) };
+    });
+    const top = await geo();
+    eq([top.n, top.inDock, top.pos, top.kids, top.chipsPos !== "sticky", top.cb.length], [1, true, "fixed", 1, true, 4], "one fixed dock with the chips");
+    eq(Math.abs(top.dockBottom - top.h) <= 1, true, "the dock is at the bottom");
+    for (const c of top.cb) eq([c.h >= 43.5, c.l >= 0, c.r <= width, c.t >= top.dockTop, c.b <= top.dockBottom + 1, c.over], [true, true, true, true, true, false], `chip ${JSON.stringify(c)}`);
+    await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await p.waitForTimeout(200);
+    const end = await geo();
+    eq([end.y > 500, Math.abs(end.dockBottom - end.h) <= 1, end.endBottom <= end.dockTop + 0.5, end.sw], [true, true, true, 0], "scrolled to the end: the dock stays, the end is clear of it, no sideways scroll");
+    await p.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+    await p.waitForTimeout(100);
+    await chip(p, "Quarter").click();
+    await p.waitForTimeout(400);
+    eq([await pressed(p), await label(p), await p.evaluate(() => scrollY)], [["Quarter"], "Q4 2026", 300], "a press changes the period and keeps the scroll position");
+    await shot(p, `stats-dock-${width}.png`);
+    await context.close();
+  });
+}
+await check("AN31", "a view with no routes shows no dock", async () => {
+  const { p, context } = await view({ routes: [] });
+  await state(p, "empty");
+  eq(await p.locator(".dock, .chips").count(), 0, "no dock, no chips");
+  await context.close();
+});
+await check("AN31", "the dock of Stats has the markup of the Fitness dock: a div with the class dock, holding one chips group", async () => {
+  const { p, context } = await periodPage();
+  await state(p, "ready");
+  eq(await p.evaluate(() => { const d = document.querySelector(".dock"); return [d.tagName, d.className.split(" ").includes("dock"), d.firstElementChild.className, d.firstElementChild.getAttribute("role"), d.firstElementChild.firstElementChild.className]; }), ["DIV", true, "chips period", "group", "chip"], "dock markup");
   await context.close();
 });
 await check("AN19", "screenshots of the periods: Cycle and Quarter at 375 px and on a wide page", async () => {

@@ -128,11 +128,12 @@ await test("AN12", "a route with a date outside the form is counted, and Start i
 const ctxOf = (over = {}) => ({ now: PERIOD_NOW, tests: PERIOD_TESTS, routes: counted(PERIOD_ROUTES), ...over });
 const P = (kind, back = 0, over = {}) => { const x = S.period(kind, back, ctxOf(over)); return [x.from, x.to, x.label, x.hasPrev, x.hasNext]; };
 const startOf = (kind, back = 0, over = {}) => S.computeStats(S.routesIn(counted(PERIOD_ROUTES), S.period(kind, back, ctxOf(over))), false)?.tiles[0].value;
-await test("AN21", "the chips are All time, Year to date, Cycle, Quarter and Year; Cycle, Quarter and Year step, the other two do not; Stats opens on the current cycle", () => {
-  eq(S.PERIODS.map((x) => x.label), ["All time", "Year to date", "Cycle", "Quarter", "Year"], "chips");
-  eq(S.PERIODS.map((x) => x.steps), [false, false, true, true, true], "which step");
+await test("AN21", "the chips are All time, Cycle, Quarter and Year; Cycle, Quarter and Year step, All time does not; there is no Year to date; Stats opens on the current cycle", () => {
+  eq(S.PERIODS.map((x) => x.label), ["All time", "Cycle", "Quarter", "Year"], "chips");
+  eq(S.PERIODS.map((x) => x.steps), [false, true, true, true], "which step");
+  eq(S.PERIODS.some((x) => x.kind === "ytd"), false, "no year to date");
   eq(S.DEFAULT_PERIOD, "cycle", "default");
-  eq(S.period("all", 0, ctxOf()).hasPrev || S.period("ytd", 0, ctxOf()).hasPrev || S.period("ytd", 0, ctxOf()).hasNext, false, "no stepping");
+  eq(S.period("all", 0, ctxOf()).hasPrev || S.period("all", 0, ctxOf()).hasNext, false, "no stepping");
 });
 await test("AN22", "a cycle runs from a test entry up to the day before the next one; the current cycle from the latest test up to today; a skip, a note and a test after today start none", () => {
   eq(P("cycle", 0), ["2026-12-14", "2026-12-22", "14 Dec – 22 Dec", true, false], "current");
@@ -149,20 +150,19 @@ await test("AN23", "cycle: before the first test entry the cycle starts at the f
   eq(P("cycle", 0, { tests: ["2025-10-01"] }), ["2025-10-01", "2026-12-22", "1 Oct – 22 Dec", false, false], "a test before the first route");
   eq(P("cycle", 9)[0], "2025-11-03", "a step past the first cycle stays on it");
 });
-await test("AN24", "Quarter and Year are calendar periods, Year to date runs from 1 Jan up to today, All time has no bounds", () => {
+await test("AN24", "Quarter and Year are calendar periods, Year runs from 1 Jan to 31 Dec also in the current year, All time has no bounds", () => {
   eq(P("quarter", 0), ["2026-10-01", "2026-12-31", "Q4 2026", true, false], "this quarter");
   eq(P("quarter", 1), ["2026-07-01", "2026-09-30", "Q3 2026", true, true], "one back");
   eq(P("quarter", 4), ["2025-10-01", "2025-12-31", "Q4 2025", false, true], "a year back");
   eq(P("year", 0), ["2026-01-01", "2026-12-31", "2026", true, false], "this year");
   eq(P("year", 1), ["2025-01-01", "2025-12-31", "2025", false, true], "last year");
-  eq(P("ytd"), ["2026-01-01", "2026-12-22", null, false, false], "year to date");
   eq(P("all"), [null, null, null, false, false], "all time");
   eq(P("quarter", 0, { now: "2027-01-10" })[2], "Q1 2027", "a quarter across the year change");
 });
-await test("AN24", "Year to date on 1 Jan runs from 1 Jan up to 1 Jan and counts that day only; on 31 Dec it runs from 1 Jan of that year", () => {
+await test("AN24", "Year on 1 Jan is the new calendar year and counts that day only; on 31 Dec it runs from 1 Jan to 31 Dec of that year", () => {
   const routes = counted([...PERIOD_ROUTES, stored("2027-01-01-app-1", { grade: "5a", rope: "lead", result: "flash" }), stored("2027-01-01-app-2", { grade: "5b", rope: "lead", result: "go" })]);
-  const ytd = (now) => { const x = S.period("ytd", 0, { now, tests: PERIOD_TESTS, routes }); return [x.from, x.to, S.routesIn(routes, x).map((r) => r.date)]; };
-  eq(ytd("2027-01-01"), ["2027-01-01", "2027-01-01", ["2027-01-01", "2027-01-01"]], "1 Jan");
+  const ytd = (now) => { const x = S.period("year", 0, { now, tests: PERIOD_TESTS, routes }); return [x.from, x.to, S.routesIn(routes, x).map((r) => r.date)]; };
+  eq(ytd("2027-01-01"), ["2027-01-01", "2027-12-31", ["2027-01-01", "2027-01-01"]], "1 Jan");
   eq(ytd("2026-12-31"), ["2026-01-01", "2026-12-31", ["2026-01-10", "2026-04-19", "2026-04-20", "2026-09-06", "2026-09-07", "2026-12-14", "2026-12-20", "2026-12-21"]], "31 Dec");
 });
 await test("AN25", "limits: next is disabled at the current period; prev is disabled at the first period with a logged route", () => {
@@ -180,7 +180,6 @@ await test("AN26", "everything follows the period: the routes in it, Start is it
   eq(inP("quarter", 1), ["2026-09-06", "2026-09-07"], "Q3");
   eq(inP("year", 1), ["2025-11-03"], "2025");
   eq(inP("year", 0).length, 8, "2026");
-  eq(inP("ytd").length, 8, "year to date");
   eq(inP("all").length, 9, "all time");
   eq([startOf("cycle"), startOf("quarter", 1), startOf("year", 1), startOf("all")], ["Dec 2026", "Sep 2026", "Nov 2025", "Nov 2025"], "Start is the first route of the period");
   const cur = S.routesIn(all, S.period("cycle", 0, ctxOf()));
