@@ -14,6 +14,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
+import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
 
 const PORT = previewPort(4175);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -68,7 +69,6 @@ const show = async (page, hash, today = "2026-12-15") => {
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
 };
 const text = (page) => page.locator("#app").innerText();
-const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 // ---- account without a record (B8)
 const none = await session("No Record", "norecord@example.com");
@@ -324,8 +324,7 @@ await check("V5", "Profile and Setup have no horizontal scroll at 375 px", async
   for (const h of ["#profile", "#setup"]) {
     await show(p, h);
     await p.locator("ol.timeline, ul.setup").first().waitFor(T);
-    const o = await overflow(p);
-    if (o > 0) throw new Error(`${h} overflows by ${o}px`);
+    await noHorizontalScroll(p, h);
   }
   mkdirSync(SHOTS, { recursive: true });
   await show(p, "#profile");
@@ -348,12 +347,10 @@ await check("V6", "with a dark system, Profile and Setup use the dark tokens", a
   for (const h of ["#profile", "#setup"]) {
     await show(p, h);
     await p.locator("ol.timeline, ul.setup").first().waitFor(T);
-    const r = await p.evaluate(() => ({
-      bg: getComputedStyle(document.body).backgroundColor,
-      muted: getComputedStyle(document.querySelector(".label")).color,
-      fg: getComputedStyle(document.querySelector("ol.timeline .event, ul.setup b")).color,
-    }));
-    if (r.bg !== "rgb(26, 26, 26)" || r.muted !== "rgb(141, 148, 162)" || r.fg !== "rgb(245, 247, 250)") throw new Error(`${h}: ${JSON.stringify(r)}`);
+    await darkTokens(p, h, [
+      { selector: ".label", prop: "color", is: "rgb(141, 148, 162)" },
+      { selector: "ol.timeline .event, ul.setup b", prop: "color", is: "rgb(245, 247, 250)" },
+    ]);
   }
   await c.close();
 });

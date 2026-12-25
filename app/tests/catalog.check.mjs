@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
 
 const PORT = previewPort(4174);
 const URL_ = `http://127.0.0.1:${PORT}/`;
@@ -786,8 +787,7 @@ await check("V5", "Training and Fitness have no horizontal scroll at 375 px", as
   await page.setViewportSize({ width: 375, height: 740 });
   for (const h of ["#training", "#fitness"]) {
     await open(h);
-    const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    if (o > 0) throw new Error(`${h} overflows by ${o}px`);
+    await noHorizontalScroll(page, h);
   }
 });
 
@@ -799,19 +799,20 @@ await check("V6", "with a dark system, Training, Fitness and Location use the da
     await p.reload();
     await p.getByRole("heading", { level: 1 }).first().waitFor(T);
     await p.locator("article").first().waitFor({ state: "attached", ...T });
-    const r = await p.evaluate(() => {
-      const root = getComputedStyle(document.documentElement);
-      return { bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector("article")).backgroundColor, tint: root.getPropertyValue("--tint").trim(), holiday: root.getPropertyValue("--holiday").trim() };
-    });
-    if (r.bg !== "rgb(26, 26, 26)" || r.card !== "rgb(36, 36, 36)") throw new Error(`${h}: ${JSON.stringify(r)}`);
-    if (r.tint !== "#163030" || r.holiday !== "#2b2d31") throw new Error(`${h}: tokens ${JSON.stringify(r)}`);
+    await darkTokens(p, h, [
+      { selector: "article", prop: "backgroundColor", is: "rgb(36, 36, 36)" },
+      { selector: ":root", prop: "--tint", is: "#163030" },
+      { selector: ":root", prop: "--holiday", is: "#2b2d31" },
+    ]);
   }
   await p.goto(URL_ + "#location");
   await p.reload();
   await p.locator("table.gyms").waitFor(T);
-  const g = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, sheet: getComputedStyle(document.querySelector(".scroll")).backgroundColor, th: getComputedStyle(document.querySelector("table.gyms th")).color, muted: getComputedStyle(document.documentElement).getPropertyValue("--muted").trim(), link: getComputedStyle(document.querySelector("table.gyms td a")).color }));
-  if (g.bg !== "rgb(26, 26, 26)" || g.sheet !== "rgb(36, 36, 36)") throw new Error(`gyms: ${JSON.stringify(g)}`);
-  if (g.th !== "rgb(141, 148, 162)" || g.link !== "rgb(65, 199, 199)") throw new Error(`gyms table colours: ${JSON.stringify(g)}`);
+  await darkTokens(p, "gyms", [
+    { selector: ".scroll", prop: "backgroundColor", is: "rgb(36, 36, 36)" },
+    { selector: "table.gyms th", prop: "color", is: "rgb(141, 148, 162)" },
+    { selector: "table.gyms td a", prop: "color", is: "rgb(65, 199, 199)" },
+  ]);
   await c.close();
 });
 

@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
+import { bodyIsDark, darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
 import { measureCatalog, measureProgram } from "./lib/measure-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
@@ -101,7 +102,6 @@ const save = (p) => p.locator("#m-save");
 const hist = (p) => p.locator("#m-history .m-hrow");
 const histDates = (p) => hist(p).evaluateAll((l) => l.map((b) => b.dataset.date));
 const alertText = (p) => p.locator("#app .m-alert").innerText();
-const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, name), fullPage: true }); } };
 const card = (p) => p.locator("#app .measure details.m-fold");
 const isOpen = (p) => card(p).evaluate((d) => d.open);
@@ -611,7 +611,7 @@ for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
     await ready(p);
     await select(p, "test-c").selectOption("exercise-g");
     await inputs(p, "test-c").nth(0).fill("12");
-    eq(await overflow(p), 0, "overflow");
+    await noHorizontalScroll(p, "the form");
     const small = await p.evaluate(() => [...document.querySelectorAll("#app .measure button, #app .measure input, #app .measure select, #app .measure textarea")].filter((e) => e.getBoundingClientRect().height < 44 && e.offsetParent !== null).map((e) => e.tagName + ":" + (e.dataset.id || e.id || e.textContent).slice(0, 12)));
     eq(small, [], "controls under 44 px");
     const outside = await p.evaluate(() => {
@@ -621,11 +621,10 @@ for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
       return bad;
     });
     eq(outside, [], "controls outside the content box of the form");
-    const dark = await p.evaluate(() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return m[0] + m[1] + m[2] < 300; });
-    eq(dark, scheme === "dark", "dark tokens");
+    if (scheme === "dark") await darkTokens(p, "the form"); else eq(await bodyIsDark(p), false, "the light scheme stays light");
     await save(p).click(); // refuses nothing here: a valid value
     await p.getByText("Saved.", { exact: true }).waitFor(T);
-    eq(await overflow(p), 0, "overflow with the closed card");
+    await noHorizontalScroll(p, "the closed card");
     if (width === 375) await shot(p, `measure-${scheme}.png`);
     await context.close();
   });
