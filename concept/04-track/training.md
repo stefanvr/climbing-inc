@@ -45,7 +45,7 @@ not part of the app (backlog #64). The skill status is the Climbing progression 
   also with the same focus.
 - "Delete" removes the note at once, without a question, after the server confirms.
   The focus goes to the "Edit" button of the next card, else of the previous card,
-  else the first control of the add form. A failed delete leaves the card and shows
+  else the chip "Add". A failed delete leaves the card and shows
   "Not deleted. Check the connection and try again." or "Not deleted. Try again
   later." in the card. `PROVISIONAL: the wording of the delete messages.`
 - A change of a note that another device deleted stores nothing and says "Not saved.
@@ -55,15 +55,21 @@ not part of the app (backlog #64). The skill status is the Climbing progression 
 
 ## Form
 
-The form has the legend "Add training note", the group Text, then the button "Add" with a status line.
+Under the cards and the empty line stands the chip "Add" (a pill, 44 px high, as the chip "Add" of Session ›
+Routes). At each show of the view it is not pressed and no card shows. A press presses it and shows the add card; a
+second press unpresses it and hides the card. The choice stays while the view lives, also across a date step. A
+press keeps the focus on the chip. `PROVISIONAL: a press on the pressed chip unpresses it and hides the card.`
+
+The add card has the title "Training note", the group Text, then the button "Save" with a status line. It has no
+"Cancel" and no "Delete". Hiding the card keeps the typed text, and "Not saved yet." shows when it opens again.
 It has no group for routes, approach, skills or drills (manual assignment is backlog #64). A manual note
 that the form adds has no tag, no route and no approach. `locked` (2026-12-23)
 
 - Text: a text box. The text is trimmed. A text over 5000 characters gives a message
   at the field ("The text is too long: 5001 of 5000 characters.") and the button does nothing
   until the text fits.
-- A good add says "Added." in the status line, the new card shows last and collapsed,
-  and the form returns to its start without moving the focus. A failed one keeps the
+- A good Save hides the add card and unpresses the chip. The new card shows last and collapsed, the card is at its
+  start when it opens again, and the focus goes to the chip. A failed one keeps the
   input and shows its message in the status line next to the button, in the error
   style. A message goes away at the next press or the next change of the form.
 - A press does nothing while an add, a change or a delete runs for the date that
@@ -130,7 +136,7 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   date holds adds nothing, so after the climber deletes the automatic note, a re-import of the same routes
   creates no new note. A new route creates or extends the note, also after a delete.
   `PROVISIONAL: not yet confirmed by the user.`
-- The add form and a change of a route create no note and change no note. `PROVISIONAL: not yet confirmed by the user.`
+- The add card and a change of a route create no note and change no note. `PROVISIONAL: not yet confirmed by the user.`
 - A deleted route leaves each note that links it, an automatic note too (Deleted routes), and an automatic note with
   no route and no text goes. `PROVISIONAL: the rule of the deleted route applies to an automatic note, not yet
   confirmed by the user.`
@@ -148,7 +154,7 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
   `comment`, with the current mapping and the current catalog, as the import does (`05-import.md`, Day import). The
   automatic note of the date then lists every route of the date, in the order of the route list, with the tags and chips of
   the new parse; its text stays. A deleted automatic note comes back when the date holds a route. `locked` (2026-12-23),
-  `PROVISIONAL: the rebuild lists every route of the date, also one that the add form logged.`
+  `PROVISIONAL: the rebuild lists every route of the date, also one that the add card logged.`
 - A date without a route has no automatic note: the rebuild removes it when it has no text; with text it stays with its text, no routes, no tags
   and no chips. `locked` (the goes), `PROVISIONAL: the note with text stays.`
 - An automatic note with another id than `<date>-auto` (for example a note for one skill) goes when it has no text, and with text it stays
@@ -163,7 +169,7 @@ Saving a day import (`05-import.md`, Day import) creates or extends the automati
 
 ## Unsaved input
 
-- The input of the add form and of each open card stays in memory by date until it
+- The input of the add card and of each open card stays in memory by date until it
   is stored or the app closes. It survives a step to another date, another view, and a
   render from another read. A form or a card with input that differs from its start
   shows "Not saved yet."

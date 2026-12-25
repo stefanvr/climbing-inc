@@ -72,7 +72,7 @@ renders yet.
   rule makes this look. `locked`
 - **L18** Given a card title: a heading that stands inside a card (a skill card,
   a training note card, an exercise card, a side quest card, a week card, the
-  summary line of the Climbing session fold, the legends Add training note and
+  summary line of the Climbing session fold, the legends Training note (the add card) and
   Import day data, and the Stopwatch dialog title). Then it is 18px, weight 600,
   in the display font, normal case, in `--fg`. The side quest card keeps its
   rule below its title. `PROVISIONAL: the Stopwatch dialog title takes the
