@@ -60,6 +60,11 @@ await test("the dev account is linked to Google sign-in, so that the emulator si
   if (!user.providerData.some((p) => p.providerId === "google.com")) throw new Error(`providers: ${JSON.stringify(user.providerData.map((p) => p.providerId))}`);
   eq(user.displayName, "Dev Climber", "display name");
 });
+await test("I34 the dev account has the fixed uid dev-climber, so a sign-in kept from an earlier start still reads the record", async () => {
+  const user = await auth.getUserByEmail("dev-climber@example.com");
+  eq(user.uid, "dev-climber", "uid");
+  eq((await db.doc("climbers/dev-climber").get()).data(), json("data/maintained/basecamp.json"), "record at the fixed uid");
+});
 await test("every file of data/maintained and data/seed/track is loaded by the dev seed (a new file there fails until the seed loads it)", async () => {
   const user = await auth.getUserByEmail("dev-climber@example.com");
   const loaded = {
