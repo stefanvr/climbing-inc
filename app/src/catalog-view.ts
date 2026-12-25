@@ -1,5 +1,6 @@
 // The Catalog views (scenarios/catalog.md). Pure DOM functions: the data comes in as arguments.
-import { EXERCISE_TYPE_ORDER, exercisesOfType } from "./catalog";
+import { EXERCISE_TYPE_ORDER, SKILL_TYPE_ORDER, exercisesOfType, skillsOfTypes } from "./catalog";
+import { toggleChip } from "./toggle-chip";
 import type { Drill, Exercise, FitnessCatalog, SideQuestSet, Skill, TrainingCatalog } from "./catalog";
 
 type El = HTMLElement;
@@ -43,14 +44,38 @@ function skillCard(skill: Skill, drills: Record<string, Drill>): El {
   ]);
 }
 
+// A press jumps to a heading or card, just under the sticky top bar. Instant with reduced motion.
+function jumpTo(target: El): void {
+  const bar = document.querySelector("nav.top, header.top");
+  const top = target.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().bottom : 0);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "instant" : "smooth" });
+}
+
 // The view title (h1) is the caller's. Skills sort by level; skills of one level keep the data order.
+// The dock holds the toggle chips Move, Body and Feet (C40): none on shows every skill; a press jumps to the top of the list.
 export function renderTraining(catalog: TrainingCatalog): El[] {
   const drills = byId(catalog.drills);
   const sorted = catalog.skills
     .map((s, i) => ({ s, i }))
     .sort((a, b) => (LEVEL_ORDER.indexOf(a.s.level) - LEVEL_ORDER.indexOf(b.s.level)) || (a.i - b.i))
     .map((x) => x.s);
-  return sorted.map((s) => skillCard(s, drills));
+  const cards = sorted.map((s) => skillCard(s, drills));
+  const on: string[] = [];
+  const chips = el("div", { class: "chips toggles", role: "group", "aria-label": "Skill type" });
+  const show = (): void => {
+    const ids = new Set(skillsOfTypes(sorted, on).map((s) => s.id));
+    for (const c of cards) c.hidden = !ids.has(c.id.replace("skill-", ""));
+  };
+  for (const t of SKILL_TYPE_ORDER) {
+    chips.append(toggleChip(SKILL_TYPE[t][0] + SKILL_TYPE[t].slice(1).toLowerCase(), { "data-type": t }, (isOn) => {
+      if (isOn) on.push(t); else on.splice(on.indexOf(t), 1);
+      show();
+      const first = cards.find((c) => !c.hidden);
+      if (first) jumpTo(first);
+    }));
+  }
+  return [...cards, el("div", { class: "dock skill-dock" }, [chips])];
 }
 
 // The picture of a card: a wide button under the text. A click opens it at full size in a dialog; a click on it or Escape closes it (C32).
@@ -117,12 +142,7 @@ export function renderFitness(catalog: FitnessCatalog, pictureUrl: (id: string) 
   const list = el("div", { class: "ex-list" });
   const entries = el("h2", {}, ["Exercise entries"]);
   // A press jumps to the heading of the cards, just under the sticky top bar; the focus stays on the chip. Instant with reduced motion.
-  const jumpToEntries = (): void => {
-    const bar = document.querySelector("nav.top, header.top");
-    const top = entries.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().bottom : 0);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "instant" : "smooth" });
-  };
+  const jumpToEntries = (): void => jumpTo(entries);
   const chips = el("div", { class: "chips types", role: "group", "aria-label": "Exercise type" });
   const show = (type: string): void => {
     for (const b of chips.children) b.setAttribute("aria-pressed", String(b.getAttribute("data-type") === type));

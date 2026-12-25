@@ -1,5 +1,6 @@
 // The sub section Gyms of the Location view (scenarios/catalog.md, C14-C21). A pure DOM function: the data comes in as an argument.
-// The table sorts by Name or by Place (country, then name; ascending); the check boxes filter by discipline.
+// The table sorts by Name or by Place (country, then name; ascending); the toggle chips of the dock filter by discipline and by visit.
+import { toggleChip } from "./toggle-chip";
 import { disciplinesOf, visibleGyms, visitedSlugs, type Gym, type SortKey } from "./gym";
 
 type El = HTMLElement;
@@ -44,30 +45,27 @@ export function renderGyms(gyms: Gym[], readVisited?: () => Promise<string[]>): 
       } else th.removeAttribute("aria-sort");
     }
   }
-  const filter = el("div", { class: "gymfilter", role: "group", "aria-label": "Disciplines" }, disciplinesOf(gyms).map((d) => {
-    const box = el("input", { type: "checkbox", value: d }) as HTMLInputElement;
-    box.onchange = () => {
-      if (box.checked) checked.push(d); else checked.splice(checked.indexOf(d), 1);
+  // The filters are toggle chips in the bottom dock, as the filter of Fitness (C41). A press changes the table in place and does not scroll (C19).
+  const chips = el("div", { class: "chips toggles", role: "group", "aria-label": "Gym filters" }, disciplinesOf(gyms).map((d) =>
+    toggleChip(d, { "data-discipline": d }, (on) => {
+      if (on) checked.push(d); else checked.splice(checked.indexOf(d), 1);
       update();
-    };
-    return el("label", {}, [box, d]);
-  }));
-  const parts: El[] = [el("h2", {}, ["Gyms"]), filter];
+    })));
+  const parts: El[] = [el("h2", {}, ["Gyms"])];
   if (readVisited) {
-    const box = el("input", { type: "checkbox", disabled: "" }) as HTMLInputElement;
-    const note = el("span", { class: "muted", role: "status" });
-    const label = el("label", {}, [box, "Visited gyms"]);
-    box.onchange = () => { visitedOn = box.checked; update(); };
+    const note = el("p", { class: "muted", role: "status" });
+    const chip = toggleChip("Visited gyms", { "data-filter": "visited", disabled: "" }, (on) => { visitedOn = on; update(); });
     readVisited().then(
-      (slugs) => { visited = visitedSlugs(slugs); box.disabled = false; },
-      (e) => { console.error("Reading the visited gyms failed:", e); note.textContent = "Your visited gyms could not be read."; },
+      (slugs) => { visited = visitedSlugs(slugs); chip.disabled = false; },
+      (e) => { console.error("Reading the visited gyms failed:", e); note.textContent = "Your visited gyms could not be read."; parts[0].after(note); },
     );
-    parts.push(el("div", { class: "gymfilter visitedfilter", role: "group", "aria-label": "Visited" }, [label, note]));
+    chips.append(chip);
   }
   const table = el("table", { class: "gyms" }, [
     el("thead", {}, [el("tr", {}, [thName, thCountry, el("th", { scope: "col" }, ["Disciplines"])])]),
     tbody,
   ]);
   update();
-  return [...parts, el("div", { class: "scroll" }, [table])];
+  parts.push(el("div", { class: "scroll" }, [table]), el("div", { class: "dock gym-dock" }, [chips]));
+  return parts;
 }

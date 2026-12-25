@@ -13,6 +13,12 @@ export const setExercises = (set: SideQuestSet | undefined): string[] => set?.st
 export interface Hero { title: string; tagline: string }
 export interface FitnessCatalog { hero: Hero; how_to_use: string[]; footer: string; exercises: Exercise[]; side_quest_sets: SideQuestSet[] }
 
+// The skill types in the order of the Training filter (scenarios/catalog.md, C40).
+export const SKILL_TYPE_ORDER = ["move", "body", "feet"];
+
+// C40: the skills that the filter shows: those of the types that are on; with none on, every skill.
+export const skillsOfTypes = (skills: Skill[], on: string[]): Skill[] => (on.length ? skills.filter((s) => on.includes(s.type)) : skills);
+
 // The exercise types in the order of the Fitness filter (scenarios/catalog.md, C30). Warm-up is the first and the one pressed at the start.
 export const EXERCISE_TYPE_ORDER = ["warmup", "core", "mobility", "strength", "balance"];
 
