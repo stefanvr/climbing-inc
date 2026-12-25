@@ -12,8 +12,8 @@ real catalog passes the structure rules only.
 - **N1** Given Training on a date without a note and without a route. Then the date
   bar, the heading "Training notes", the line "No training notes on this date." and below them the chip "Add"
   show, not pressed, and no card shows. A press on "Add" shows the card with the title "Training note", the group Text,
-  the button "Save" and a status line. The card has no "Cancel", no "Delete", and no group of routes, approach, skills or
-  drills. `locked`, `PROVISIONAL: a press on the pressed chip hides the card (N31).`
+  the groups "Skills and drills" and "Approach" (N32), the button "Save" and a status line. The card has no "Cancel", no
+  "Delete", and no group of routes. `locked`, `PROVISIONAL: a press on the pressed chip hides the card (N31).`
 - **N2** Given a date later than the current date. Then Training shows the date bar and
   the line "Training notes can be logged on the current date or an earlier date." It shows
   no form and no card, reads nothing and stores nothing.
@@ -28,7 +28,7 @@ real catalog passes the structure rules only.
 - **N3** Given the add card on a date with the text " Note text A ". When the climber
   presses "Save", then one note record is stored with the fields of
   `training.md`: id `{date}-app-1`, text "Note text A", tags [], routes [],
-  `skill` null, `origin` "app" and chips []. `created`
+  `skill` null, `origin` "app" and chips [] (no skill, drill or approach pressed; N33 stores them). `created`
   is an ISO time. The add card hides, the chip "Add" is unpressed, the new note shows last in the list,
   collapsed, and the card is at its start when it opens again. The focus goes to the chip "Add". A
   second note gets the number 2.
@@ -39,11 +39,11 @@ real catalog passes the structure rules only.
   at 375 px and at 1200 px. A note without text shows no text. A tag that the catalog lacks
   shows its id. Notes show in the order of `created`.
 - **N5** Given the card of N4. When the climber presses "Edit", then the card shows the
-  editor with the Text box, "Save", "Cancel" and "Delete", and no group of routes, approach,
-  skills or drills, and the focus is on the Text box. Another card can be open at the same time.
+  editor with the Text box, "Save", "Cancel" and "Delete", and no group of routes (a manual note shows the groups of N34),
+  and the focus is on the Text box. Another card can be open at the same time.
   When the climber changes the text and presses "Cancel", then the card is collapsed, the stored note
   is unchanged and the focus is on "Edit". When the climber changes the text and presses "Save", then the
-  record keeps `id`, `created`, `date`, `origin`, `skill`, `tags`, `routes` and `chips`, stores the new
+  record keeps `id`, `created`, `date`, `origin`, `skill`, `tags`, `routes` and `chips` (when the climber did not touch the chips), stores the new
   text, the card is collapsed and shows it, and the focus is on "Edit". `locked`,
   `PROVISIONAL: the editor keeps the stored routes, tags and chips.`
 - **N6** Given a stored note with a text "Keep  " (trailing space), a tag that the catalog lacks,
@@ -145,8 +145,9 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
   outline, the drill chip a dashed outline), and no line 3 for a route with no drill; line 4 only for a note (N28). The card holds no tag and no
   approach mark at note level. At 375 px, in light and dark, the page has no horizontal scroll and no line sticks out of the card. `locked`,
   `PROVISIONAL: the look of the lines.`
-- **N27** Given a manual note stored with tags, routes and chips. Then its card shows them as in N4, and its editor shows the Text box only; "Save"
-  keeps its routes, tags and chips. The add form of N1 stores a note with no tag, route and chip. `locked`
+- **N27** Given a manual note stored with tags, routes and chips. Then its card shows them as in N4, and its editor shows the Text box and the groups of
+  N32, with its tags and approaches pressed (N34). "Save" with no change to the chips keeps its routes, tags and chips. Given an automatic
+  note, then its editor shows the Text box only (N35). `locked`
 - **N28** Given an automatic note that links routes with the scores `lead_confidence` 3 and `fall_fear` 2 and a drill comment with a "Note:" line; with a
   long plain comment; with a score and no note. Then each route line shows the chips "FFL 2" and "CL 3" (the labels and accessible names of R26),
   in that order, right-aligned at the right end of line 2, under the approach mark; and its note as line 4 below the chips line, in the
@@ -154,6 +155,25 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
   shows the chips only. At 375 px, in light and dark, the page has no horizontal scroll. `locked`, `PROVISIONAL: the two-line limit.`
 - **N29** Given an automatic note that links routes with no note and no valid score (a drill comment, tags only, no comment). Then their route lines
   have no line 4 and keep their layout. `locked`
+
+## Tags and approaches of a manual note
+
+- **N32** Given the add card. Then the group "Skills and drills" shows one toggle chip (L21) for each skill and each drill of the training catalog, in
+  groups by skill in catalog order: the chip of a skill, and on the row under it the chips of the drills that the skill lists, in catalog
+  order. A skill chip has a solid outline and a drill chip a dashed outline. The group "Approach" shows the toggle chips "Warmup" and "Ex", in this
+  order. No chip is pressed at the start. The card has no group of routes. At 375 px, in light and dark, the page has no horizontal scroll
+  and every chip is at least 44 px high. `locked` (2026-12-25), `PROVISIONAL: the group labels "Skills and drills" and "Approach".`
+- **N33** Given the add card with the text empty, the chips of a drill, of a skill that comes later in the catalog than a drill that it does not list, and of
+  Ex and Warmup pressed in that order. When the climber presses "Save", then the stored note has `tags` with the pressed skills first and the
+  pressed drills after them, each in catalog order, and `chips` ["warmup", "ex"], whatever the order of the presses. A note with a tag and no
+  text is stored. A note with an approach and no text is not stored: "Add text first." `locked`, `PROVISIONAL: an approach alone is no content.`
+- **N34** Given a manual note stored with tags and chips. When the climber presses "Edit", then the editor shows the Text box, the group "Skills and drills" and the group
+  "Approach", with the chips of the stored tags and approaches pressed. When the climber changes the chips and saves, then the record stores the new
+  `tags` and `chips` in the order of N33, keeps `routes`, `id`, `created`, `date`, `origin` and `skill`, and the card shows them. A tag that the catalog lacks stays in
+  `tags`. "Cancel" keeps the stored note. A change of a chip only shows "Not saved yet." `locked`, `PROVISIONAL: a tag that the catalog lacks stays on save.`
+- **N35** Given an automatic note. When the climber presses "Edit", then the editor shows the Text box only, with no chip. `locked`
+- **N36** Given the add card. When the climber presses the chip of a drill, then only that chip is pressed and the chip of its skill stays as it was; when the climber
+  presses the chip of a skill, then the chips of its drills stay as they were. A second press unpresses the chip. `locked`
 
 ## Deleted routes
 
