@@ -20,7 +20,16 @@ structure rules only.
 
 - **C2** Given skills. When Training shows, then it lists one card per skill,
   sorted by level: beginner, intermediate, advanced. Skills of one level keep
-  the data order.
+  the data order. The skill filter (C40) can hide skills.
+- **C40** Given Training. When it shows, then a bottom dock (C37) holds the
+  toggle chips Move, Body and Feet, in this order, none on, and every skill
+  shows. When the climber presses a chip, then it is on (`aria-pressed`, the
+  toggle look of `style.md`, L21) and only the skills of the types that are on
+  show, sorted as in C2. Several chips may be on. When the climber presses an
+  on chip, then it is off; with none on, every skill shows. A press jumps to the
+  top of the skill list: the first shown card sits just under the top bar, and
+  the focus stays on the chip. The choice is not saved. `locked`
+  `PROVISIONAL: at the start no chip is on; the choice is not saved.`
 - **C3** Given a skill. When Training shows, then its card shows the title,
   the type, the level with its grade band, the description, What to look at,
   Common errors, Sources and its drills.
@@ -102,9 +111,8 @@ structure rules only.
   first row and the other chips share the rows below it.
   The dock stays at the bottom while the climber scrolls, and the end of the
   view stays clear of the dock. A press on a chip changes the type and jumps to the
-  top of that selection: the heading "Exercise entries" sits just under the top bar (visible, not behind it) and the focus stays on the chip. The same holds for a press on the chip that is already pressed; with reduced motion the jump is instant. The dock shows on Fitness only: on Training and Location no
-  dock shows. The choice is still not saved (C30). `locked`
-  `PROVISIONAL: the dock shows on Fitness only.`
+  top of that selection: the heading "Exercise entries" sits just under the top bar (visible, not behind it) and the focus stays on the chip. The same holds for a press on the chip that is already pressed; with reduced motion the jump is instant. Training (C40) and Location (C41) have their own dock with the same look and
+  place; Fitness is the only dock with single-choice chips. The choice is still not saved (C30). `locked`
   `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
@@ -174,8 +182,8 @@ the director.`
 
 - **C26** Given the Catalog group. When the climber opens `#location` or the
   alias `#gyms`, then the page shows the view Location: the hidden page title
-  "Location", then the sub heading "Gyms", then the discipline filter and the
-  table. Both hashes mark Location as the current view.
+  "Location", then the sub heading "Gyms", then the table, then the dock with
+  the filter chips (C41). Both hashes mark Location as the current view.
 
 - **C14** Given the gym list. When Location shows, then it shows a table with the
   columns Name, Place and Disciplines, and one row per gym. Place shows the
@@ -192,26 +200,33 @@ the director.`
   rows are sorted by country, then by name within a country, and the mark and
   `aria-sort` move to Place. When the climber activates Name, then the rows
   sort by name again.
-- **C18** Given Gyms (in Location) at the start. When it shows, then above the table is a
-  check box for each discipline that the data holds, none is checked, and
-  every gym shows.
-- **C19** Given Gyms (in Location). When the climber checks one or more disciplines, then a
-  gym shows when it has at least one of them. The sort stays as it was.
+- **C18** Given Gyms (in Location) at the start. When it shows, then the bottom dock
+  (C41) holds a toggle chip for each discipline that the data holds, in the
+  order of the data, none is on, and every gym shows.
+- **C19** Given Gyms (in Location). When the climber presses one or more discipline chips, then they are on and a
+  gym shows when it has at least one of them. The sort stays as it was. A
+  press changes the table in place and does not scroll the page.
+  `PROVISIONAL: no scroll on a chip press.`
 - **C20** Given a gym without disciplines. When one or more disciplines are
-  checked, then the gym does not show. When none is checked, it shows again.
+  on, then the gym does not show. When none is on, it shows again.
 - **C21** Given Location at 375 px. When it shows, then the page has no horizontal
   scroll, and the gym table has none either: its three columns fit the width.
   The table stays in a scroll container as a guard. Location is public like
   the other Catalog views.
 - **C38** Given Gyms (in Location) and a signed-in climber. When it shows, then a
-  filter "Visited gyms" sits with the filters above the table, unchecked, and
-  every gym shows. The filter waits for the read of the visited gyms: the gyms
-  of the climber's stored sessions and stored routes. When the climber checks
-  it, then only the visited gyms show, together with the discipline filter, and
-  the sort stays. When the climber unchecks it, then every gym shows again. When
-  the read fails, then the filter stays off and a message says that the visited
-  gyms could not be read. Signed out, Location shows no such filter: the Catalog
+  toggle chip "Visited gyms" sits in the bottom dock (C41) with the discipline chips, off, and
+  every gym shows. The chip waits for the read of the visited gyms: the gyms
+  of the climber's stored sessions and stored routes, and cannot be pressed until the read ends. When the climber presses
+  it, then it is on and only the visited gyms show, together with the discipline filter, and
+  the sort stays. When the climber presses it again, then it is off and every gym shows again. When
+  the read fails, then the chip stays off and unusable and a message on a line under the heading "Gyms" says that the visited
+  gyms could not be read. `PROVISIONAL: the failure line stands under the heading Gyms.` Signed out, Location shows no such chip: the Catalog
   is public and the visited gyms are personal. `locked`
+- **C41** Given Location. When it shows, then the discipline chips (C18) and
+  the chip "Visited gyms" (C38) are the content of the bottom dock, fixed at
+  the bottom of the screen at 320, 375 and 1280 px, with the chip height, the
+  look and the room under the end of the page of the Fitness dock (C37), and
+  no sideways scroll. The sub heading "Gyms" and the table stand in the page. `locked`
 - **C22** Given `data/catalog/gyms.json`. When the build step reads it, then it
   stops with a message when:
   - a gym has no slug, name or country, or a slug repeats;

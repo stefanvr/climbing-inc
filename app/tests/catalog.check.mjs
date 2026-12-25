@@ -1,4 +1,4 @@
-// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34, C37, C38 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
+// Drives C1-C7, C9, C10, C13, C14-C21, C24-C34, C37, C38, C40, C41 (scenarios/catalog.md) and V5, V6 in Chromium against `vite preview` of the production build.
 // Catalog is public, so the check runs signed out.
 import { spawn } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
@@ -107,7 +107,7 @@ await check("C2", "Training lists one card per skill, sorted by level, data orde
 await check("C2", "the level sort holds for mixed levels (fixture): beginner, intermediate, advanced, data order within a level", async () => {
   const p = await bundlePage();
   const mk = (id, level) => ({ id, title: id, type: "feet", level, description: "d", look_at: [], common_errors: [], sources: [], drills: [] });
-  const ids = await p.evaluate((skills) => window.CatalogView.renderTraining({ skills, drills: [] }).map((a) => a.id), [mk("a", "advanced"), mk("b1", "beginner"), mk("i1", "intermediate"), mk("b2", "beginner"), mk("a2", "advanced"), mk("i2", "intermediate")]);
+  const ids = await p.evaluate((skills) => window.CatalogView.renderTraining({ skills, drills: [] }).map((a) => a.id).filter((id) => id), [mk("a", "advanced"), mk("b1", "beginner"), mk("i1", "intermediate"), mk("b2", "beginner"), mk("a2", "advanced"), mk("i2", "intermediate")]);
   const want = ["skill-b1", "skill-b2", "skill-i1", "skill-i2", "skill-a", "skill-a2"];
   if (JSON.stringify(ids) !== JSON.stringify(want)) throw new Error(JSON.stringify(ids));
   await p.close();
@@ -466,8 +466,14 @@ await check("C37", "the exercise filter sits in the bottom dock at 320, 375 and 
   }
 });
 
-await check("C37", "the dock with the exercise filter shows on Fitness only: no dock on Training or Location", async () => {
-  for (const h of ["#training", "#location"]) { await open(h); if (await page.locator("#app .dock, body > .dock:not([hidden])").count()) throw new Error(`${h}: a dock shows`); }
+await check("C37", "Fitness has the single-choice chips in its dock; Training and Location have a dock of toggle chips, never single-choice chips", async () => {
+  await open("#fitness");
+  if (await page.locator("#app .dock .chips.types").count() !== 1 || await page.locator("#app .dock .chips.toggles, #app .dock .chip.toggle").count()) throw new Error("Fitness dock is not single-choice");
+  for (const h of ["#training", "#location"]) {
+    await open(h);
+    if (await page.locator("#app > .dock").count() !== 1) throw new Error(`${h}: no dock`);
+    if (await page.locator("#app .dock .chips.types").count() || !(await page.locator("#app .dock .chips.toggles .chip.toggle").count())) throw new Error(`${h}: the dock holds no toggle chips`);
+  }
 });
 
 await check("C31", "every card shows the coaching note under Coaching note and the safety note under Safety note, in a red-marked box", async () => {
@@ -626,10 +632,13 @@ await check("C17", "Place sorts by country, then by name within a country; Name 
   if (m[0][1] !== "ascending" || m[1][1] !== null) throw new Error(JSON.stringify(m));
 });
 
-await check("C18", "at the start no discipline is checked and every gym shows; the check boxes are the disciplines of the data", async () => {
+const discChip = (d) => page.locator("#app .dock .chips.toggles button.chip.toggle", { hasText: new RegExp("^" + d + "$") });
+const pressDisc = async (d, on) => { await discChip(d).click(); await page.locator(`#app .dock button.chip.toggle[aria-pressed="${on}"]`).filter({ hasText: new RegExp("^" + d + "$") }).waitFor(T); };
+await check("C18", "at the start no discipline is on and every gym shows; the toggle chips in the dock are the disciplines of the data", async () => {
   await open("#location");
-  const boxes = await page.locator(".gymfilter input[type=checkbox]").evaluateAll((bs) => bs.map((b) => [b.parentElement.textContent.trim(), b.checked]));
+  const boxes = await page.locator("#app > .dock .chips.toggles button.chip.toggle").evaluateAll((bs) => bs.map((b) => [b.textContent.trim(), b.getAttribute("aria-pressed") === "true"]));
   if (JSON.stringify(boxes) !== JSON.stringify(discOrder.map((d) => [d, false]))) throw new Error(JSON.stringify(boxes));
+  if (await page.locator("#app input[type=checkbox]").count()) throw new Error("a check box shows");
   if (!discOrder.length) throw new Error("the data holds no discipline");
   if (await page.locator("table.gyms tbody tr").count() !== gyms.length) throw new Error("not every gym shows");
 });
@@ -641,7 +650,7 @@ const [dA, dB] = (() => {
 })();
 await check("C38", "signed out, Location shows no Visited gyms filter; with a reader of the visited gyms the filter waits, filters with the disciplines, keeps the sort, and a failed read keeps it off", async () => {
   await open("#location");
-  if (await page.getByLabel("Visited gyms").count()) throw new Error("the filter shows signed out");
+  if (await page.getByText("Visited gyms").count()) throw new Error("the chip shows signed out");
   const p = await gymPage();
   const state = await p.evaluate(async () => {
     const g = (name, discipline) => ({ slug: "nl-" + name.toLowerCase(), name, country: "NL", discipline });
@@ -650,24 +659,24 @@ await check("C38", "signed out, Location shows no Visited gyms filter; with a re
     const gate = new Promise((r) => { release = r; });
     document.getElementById("m").append(...window.GymView.renderGyms(gyms, () => gate.then(() => ["nl-delta", "nl-alpha", "nl-delta", "nl-zzz"])));
     const rows = () => [...document.querySelectorAll("tbody tr")].map((r) => r.cells[0].textContent);
-    const box = () => document.querySelector(".visitedfilter input");
-    const out = { before: { disabled: box().disabled, checked: box().checked, rows: rows() } };
+    const box = () => document.querySelector(".dock .chip.toggle[data-filter=visited]");
+    const out = { before: { disabled: box().disabled, checked: box().getAttribute("aria-pressed") === "true", rows: rows() } };
     release(); await new Promise((r) => setTimeout(r, 50));
     out.ready = box().disabled;
     box().click(); out.visited = rows();
-    document.querySelector('.gymfilter input[value="lead"]').click(); out.visitedLead = rows();
-    document.querySelector('.gymfilter input[value="lead"]').click();
+    document.querySelector('.dock .chip.toggle[data-discipline="lead"]').click(); out.visitedLead = rows();
+    document.querySelector('.dock .chip.toggle[data-discipline="lead"]').click();
     [...document.querySelectorAll("button.sortbtn")].find((b) => b.textContent.startsWith("Place")).click(); out.byCountry = rows();
     box().click(); out.off = rows();
     document.getElementById("m").replaceChildren(...window.GymView.renderGyms(gyms, () => Promise.reject(new Error("x"))));
     await new Promise((r) => setTimeout(r, 50));
-    out.failed = { disabled: box().disabled, text: document.querySelector(".visitedfilter [role=status]").textContent, rows: rows() };
+    out.failed = { disabled: box().disabled, text: document.querySelector("[role=status]").textContent, underHeading: !!document.querySelector("h2 + [role=status]"), rows: rows() };
     return out;
   });
   const want = JSON.stringify({
     before: { disabled: true, checked: false, rows: ["Alpha", "Bravo", "Charlie", "Delta"] }, ready: false,
     visited: ["Alpha", "Delta"], visitedLead: ["Alpha"], byCountry: ["Alpha", "Delta"], off: ["Alpha", "Bravo", "Charlie", "Delta"],
-    failed: { disabled: true, text: "Your visited gyms could not be read.", rows: ["Alpha", "Bravo", "Charlie", "Delta"] },
+    failed: { disabled: true, text: "Your visited gyms could not be read.", underHeading: true, rows: ["Alpha", "Bravo", "Charlie", "Delta"] },
   });
   if (JSON.stringify(state) !== want) throw new Error(JSON.stringify(state));
   await p.close();
@@ -676,17 +685,23 @@ await check("C38", "signed out, Location shows no Visited gyms filter; with a re
 await check("C19", "with one or more disciplines checked, a gym shows when it has at least one of them; the sort holds", async () => {
   await open("#location");
   if (!dA) throw new Error("the data has no two disciplines where one has a gym without the other");
-  await page.getByLabel(dA, { exact: true }).check();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  const y0 = await page.evaluate(() => scrollY);
+  if (y0 < 100) throw new Error(`the page does not scroll (${y0})`);
+  await pressDisc(dA, "true");
+  await page.waitForTimeout(400);
+  if (await page.evaluate(() => scrollY) !== y0) throw new Error("a chip press scrolled the page");
   const one = gyms.filter((g) => g.discipline?.includes(dA));
   await sameRows([...one].sort(byName), dA);
-  await page.getByLabel(dB, { exact: true }).check();
+  await pressDisc(dB, "true");
   const both = gyms.filter((g) => g.discipline?.some((d) => d === dA || d === dB));
   if (both.length <= one.length) throw new Error("the second discipline adds no gym");
   await sameRows([...both].sort(byName), `${dA} or ${dB}`);
   await page.getByRole("button", { name: "Place" }).click();
   await sameRows([...both].sort(byCountry), `${dA} or ${dB}, by country`);
-  await page.getByLabel(dA, { exact: true }).uncheck();
-  await page.getByLabel(dB, { exact: true }).uncheck();
+  await pressDisc(dA, "false");
+  await pressDisc(dB, "false");
   await sameRows([...gyms].sort(byCountry), "all again, by country");
 });
 
@@ -694,11 +709,62 @@ await check("C20", "a gym without disciplines does not show while a filter is on
   await open("#location");
   const none = gyms.filter((g) => !g.discipline);
   if (!none.length) throw new Error("no gym without disciplines in the data");
-  await page.getByLabel(discOrder[0], { exact: true }).check();
+  await pressDisc(discOrder[0], "true");
   const shown = await page.locator("table.gyms tbody tr").evaluateAll((rs) => rs.map((r) => r.cells[0].textContent));
   for (const g of none) if (shown.includes(g.name)) throw new Error(`${g.name} shows`);
-  await page.getByLabel(discOrder[0], { exact: true }).uncheck();
+  await pressDisc(discOrder[0], "false");
   if (await page.locator("table.gyms tbody tr").count() !== gyms.length) throw new Error("not every gym shows again");
+});
+
+await check("C40", "Training has a dock with the toggle chips Move, Body and Feet: none on at the start, several may be on, a press filters, keeps the level sort and jumps to the top of the skill list", async () => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open("#training");
+  const chips = () => page.locator("#app > .dock .chips.toggles button.chip.toggle").evaluateAll((bs) => bs.map((b) => [b.textContent.trim(), b.getAttribute("aria-pressed")]));
+  if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "false"], ["Body", "false"], ["Feet", "false"]])) throw new Error(`chips: ${JSON.stringify(await chips())}`);
+  const shown = () => page.locator("#app article.skill:visible").evaluateAll((as) => as.map((a) => a.id.replace("skill-", "")));
+  const want = (types) => sortedSkills.filter((s) => !types.length || types.includes(s.type)).map((s) => s.id);
+  if (JSON.stringify(await shown()) !== JSON.stringify(want([]))) throw new Error("not every skill shows at the start");
+  const press = async (label) => { await page.locator("#app .dock button.chip.toggle", { hasText: new RegExp("^" + label + "$") }).click(); await page.evaluate(() => new Promise((res) => { let last = -1, since = performance.now(); const tick = () => { if (scrollY !== last) { last = scrollY; since = performance.now(); } if (performance.now() - since > 300) res(); else requestAnimationFrame(tick); }; tick(); })); };
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await press("Move");
+  if (JSON.stringify(await shown()) !== JSON.stringify(want(["move"]))) throw new Error(`Move: ${await shown()}`);
+  await press("Feet");
+  if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "true"], ["Body", "false"], ["Feet", "true"]])) throw new Error(`two on: ${JSON.stringify(await chips())}`);
+  if (JSON.stringify(await shown()) !== JSON.stringify(want(["move", "feet"]))) throw new Error(`Move and Feet: ${await shown()}`);
+  const jump = await page.evaluate(() => { const c = [...document.querySelectorAll("#app article.skill")].find((a) => a.getBoundingClientRect().height > 0); const bar = document.querySelector("nav.top, header.top").getBoundingClientRect(); const a = document.activeElement; return { top: c.getBoundingClientRect().top, bar: bar.bottom, focus: a.textContent }; });
+  if (jump.top < jump.bar - 1 || jump.top > jump.bar + 30) throw new Error(`no jump to the top of the list ${JSON.stringify(jump)}`);
+  if (jump.focus !== "Feet") throw new Error(`the focus left the chip ${JSON.stringify(jump)}`);
+  await press("Move");
+  await press("Feet");
+  if (JSON.stringify(await shown()) !== JSON.stringify(want([]))) throw new Error("not every skill shows with none on");
+  if (await page.locator("#app .dock").count() !== 1) throw new Error("no dock");
+  await page.reload();
+  await page.getByRole("heading", { level: 1 }).first().waitFor(T);
+  if (JSON.stringify(await chips()) !== JSON.stringify([["Move", "false"], ["Body", "false"], ["Feet", "false"]])) throw new Error("the choice was kept");
+});
+
+await check("C41", "the dock of Location and of Training sits at the bottom at 320, 375 and 1280 px, with 44 px chips, no sideways scroll and room under the end of the page", async () => {
+  for (const h of ["#location", "#training"]) for (const width of [320, 375, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 740 } });
+    const pg = await ctx.newPage();
+    await pg.goto(URL_ + h); await pg.reload();
+    await pg.getByRole("heading", { level: 1 }).first().waitFor(T);
+    await pg.locator("#app > .dock").waitFor(T);
+    await pg.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await pg.waitForTimeout(300);
+    const g = await pg.evaluate(() => {
+      const dock = document.querySelector("#app > .dock"); const d = dock.getBoundingClientRect();
+      const end = [...document.querySelectorAll("#app > *:not(.dock)")].pop().getBoundingClientRect();
+      return { pos: getComputedStyle(dock).position, bottom: d.bottom, top: d.top, h: innerHeight, end: end.bottom, sw: document.documentElement.scrollWidth - innerWidth,
+        cb: [...dock.querySelectorAll(".chip")].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, h: r.height, t: r.top, b: r.bottom, over: b.scrollWidth > b.clientWidth + 1 }; }) };
+    });
+    const at = `${h} ${width}`;
+    if (g.pos !== "fixed" || Math.abs(g.bottom - g.h) > 1) throw new Error(`${at}: dock not fixed at the bottom ${JSON.stringify(g)}`);
+    if (g.end > g.top + 0.5) throw new Error(`${at}: the end of the page hides behind the dock (${g.end} > ${g.top})`);
+    if (g.sw > 0) throw new Error(`${at}: horizontal scroll ${g.sw}`);
+    for (const c of g.cb) if (c.h < 43.5 || c.l < 0 || c.r > width || c.t < g.top || c.b > g.bottom + 1 || c.over) throw new Error(`${at}: chip ${JSON.stringify(c)}`);
+    if (process.env.SHOT_DIR) await pg.screenshot({ path: `${process.env.SHOT_DIR}/${h.slice(1)}-dock-w${width}.png` });
+    await ctx.close();
+  }
 });
 
 await check("C21", "Location is public and has no horizontal page scroll at 375 px; the table fits its container with no scroll of its own", async () => {
@@ -712,15 +778,15 @@ await check("C21", "Location is public and has no horizontal page scroll at 375 
   if (!inside) throw new Error("the table is not in a scroll container");
 });
 
-await check("C26", "#location and the alias #gyms show Location: the hidden title, the sub heading Gyms, then the filter and the table; Location is the current view", async () => {
+await check("C26", "#location and the alias #gyms show Location: the hidden title, the sub heading Gyms, then the table and the dock with the filter chips; Location is the current view", async () => {
   for (const h of ["#location", "#gyms"]) {
     await open(h);
     const r = await page.evaluate(() => {
       const kids = [...document.querySelector("#app").children];
       const cur = [...document.querySelectorAll("nav a[aria-current='page']")].map((a) => a.textContent.trim());
-      return { h1: kids[0]?.tagName + ":" + kids[0]?.textContent, h2: kids[1]?.tagName + ":" + kids[1]?.textContent, filter: kids[2]?.classList.contains("gymfilter"), table: !!kids[3]?.querySelector("table.gyms"), cur };
+      return { h1: kids[0]?.tagName + ":" + kids[0]?.textContent, h2: kids[1]?.tagName + ":" + kids[1]?.textContent, table: !!kids[2]?.querySelector("table.gyms"), dock: kids[3]?.classList.contains("dock"), cur };
     });
-    if (r.h1 !== "H1:Location" || r.h2 !== "H2:Gyms" || !r.filter || !r.table) throw new Error(`${h}: ${JSON.stringify(r)}`);
+    if (r.h1 !== "H1:Location" || r.h2 !== "H2:Gyms" || !r.dock || !r.table) throw new Error(`${h}: ${JSON.stringify(r)}`);
     if (!r.cur.includes("Location")) throw new Error(`${h}: current view ${r.cur}`);
   }
 });

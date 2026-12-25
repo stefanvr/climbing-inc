@@ -23,7 +23,7 @@ renders yet.
 - **L4** Given an input, a select or a textarea. Then it has no border, a
   radius of 12px, and a 1px inset ring in `--muted`. An unpressed chip and an
   unchecked feel cell have the same ring. The ring shows in both themes.
-- **L5** Given a pressed chip (`aria-pressed="true"`). Then it has the fill
+- **L5** Given a pressed single-choice chip (`aria-pressed="true"`, not a toggle chip, L21). Then it has the fill
   `--accent-fill` with the text `--on-accent`, a shadow in `--accent-fill`, no
   border, no ring and no check mark (no `::before` or `::after` content). The text of the chip is its label.
 - **L6** Given a button or a chip. Then it is a pill (radius 999px) with no
@@ -86,3 +86,6 @@ renders yet.
 - **L20** Given a section heading and a card title in one view. Then both
   kinds stay: Session shows Climbing session as a card title inside its fold
   card, and Routes as a section heading above its cards. `locked`
+- **L21** Given a toggle chip (`.chip.toggle`): a chip in a row where several chips may be on (the Catalog filters of Training and Location). Then it has the shape, size and ring of a chip (L4, L6). When it is on (`aria-pressed="true"`), it has the accent fill of L5 and shows a check mark before its label, from `::before` with the content "✓". An off toggle chip shows no check mark. The label text stays the text of the chip. A disabled toggle chip shows at 50% opacity. A single-choice chip (L5, L10) never shows a check mark, so the climber sees at once that several toggle chips may be on. `locked`
+  `PROVISIONAL: the toggle chip look, to settle in a tuning round: the check mark before the label.`
+  `PROVISIONAL: a disabled toggle chip shows at 50% opacity, as other disabled buttons.`

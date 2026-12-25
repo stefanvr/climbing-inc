@@ -1,4 +1,4 @@
-// Drives L1-L16 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
+// Drives L1-L21 (scenarios/style.md) in Chromium, in the light and the dark theme: the computed styles of the
 // built app (signed out, `vite preview` of dist/) and of a fixture page with the elements that no view renders yet.
 import { spawn } from "node:child_process";
 import { previewPort } from "../scripts/ports.mjs";
@@ -117,6 +117,22 @@ for (const scheme of ["light", "dark"]) {
     must(!s.boxShadow.includes(`${muted} 0px 0px 0px 1px inset`), `ring: ${s.boxShadow}`);
     const pseudo = await fx.evaluate((q) => { const e = document.querySelector(q); return [getComputedStyle(e, "::before").content, getComputedStyle(e, "::after").content, e.textContent]; }, sel);
     must(pseudo.slice(0, 2).every((c) => c === "none" || c === "normal") && pseudo[2] === "5b", JSON.stringify(pseudo));
+  });
+
+  await check("L21", "a toggle chip keeps the chip ring when off, takes the accent fill and a check mark before the label when on; a single-choice chip has no check mark", async () => {
+    const muted = await token(fx, "--muted", "color");
+    const off = await cs(fx, '.chip.toggle[aria-pressed="false"]', ["borderTopWidth", "borderRadius", "boxShadow"]);
+    must(off.borderTopWidth === "0px" && off.borderRadius === "999px" && off.boxShadow.includes(`${muted} 0px 0px 0px 1px inset`), `off: ${JSON.stringify(off)}`);
+    const on = await cs(fx, '.chip.toggle[aria-pressed="true"]', ["backgroundColor", "color"]);
+    must(on.backgroundColor === await token(fx, "--accent-fill") && on.color === await token(fx, "--on-accent"), `on: ${JSON.stringify(on)}`);
+    const mark = (sel) => fx.evaluate((q) => { const e = document.querySelector(q); return [getComputedStyle(e, "::before").content, e.textContent]; }, sel);
+    const m = await mark('.chip.toggle[aria-pressed="true"]');
+    must(m[0] === '"\u2713"' || m[0] === '"✓"', `on mark: ${JSON.stringify(m)}`);
+    must(m[1] === "Body", `label: ${JSON.stringify(m)}`);
+    const o = await mark('.chip.toggle[aria-pressed="false"]');
+    must(o[0] === "none" || o[0] === "normal", `off mark: ${JSON.stringify(o)}`);
+    const s = await mark('#tabs .chip[aria-pressed="true"]');
+    must(s[0] === "none" || s[0] === "normal", `single-choice mark: ${JSON.stringify(s)}`);
   });
 
   await check("L6", "buttons and chips are pills with no border", async () => {

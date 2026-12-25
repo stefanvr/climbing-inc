@@ -189,21 +189,23 @@ await check("S20", "the Track date is shared by Today and Session and stays acro
   await p.locator("#s-save").waitFor({ ...T, state: "attached" });
   eq(await dateText(p), "Thu 17 Dec 2026", "Session after leaving Track");
 });
-await check("C38", "signed in, Location has the filter Visited gyms; checked, it shows the gyms of the stored sessions; unchecked, every gym shows", async () => {
+await check("C38", "signed in, Location has the toggle chip Visited gyms; on, it shows the gyms of the stored sessions; off, every gym shows", async () => {
   const gyms = JSON.parse(readFileSync(new URL("../../data/catalog/gyms.json", import.meta.url).pathname, "utf8"));
   const slugs = [...new Set((await adminDb.collection(`climbers/${uid}/sessions`).get()).docs.map((d) => d.data().gym_slug).filter(Boolean))];
   const want = gyms.filter((g) => slugs.includes(g.slug)).map((g) => g.name).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
   if (!want.length || want.length === gyms.length) throw new Error("the stored sessions need a visited gym and an unvisited one");
   await p.goto(`${URL_}?today=${DAY}&load=${++loads}#location`);
   await p.getByRole("heading", { name: "Location", level: 1 }).waitFor(T);
-  const box = p.getByLabel("Visited gyms", { exact: true });
+  const box = p.locator(".dock .chip.toggle[data-filter=visited]");
   await box.waitFor(T);
   await until(async () => !(await box.isDisabled()), "the filter waits for the read");
   const names = () => p.locator("table.gyms tbody tr td:first-child").allInnerTexts();
   eq((await names()).length, gyms.length, "every gym at the start");
-  await box.check();
+  await box.click();
+  eq(await box.getAttribute("aria-pressed"), "true", "the chip is on");
   eq(await names(), want, "visited gyms");
-  await box.uncheck();
+  await box.click();
+  eq(await box.getAttribute("aria-pressed"), "false", "the chip is off");
   eq((await names()).length, gyms.length, "every gym again");
 });
 await check("S10", "without a network Save shows the message and writes nothing, also when the network is back; the input stays", async () => {

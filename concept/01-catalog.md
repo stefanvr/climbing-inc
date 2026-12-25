@@ -18,6 +18,19 @@ the Gym list for climbing gyms.
 - Common errors.
 - Sources.
 
+### Skill filter
+
+- Training has a bottom dock, the same dock as Fitness, with the toggle chips
+  Move, Body and Feet, in this order (the skill types MOVE, BODY and FEET).
+  Several chips may be on. With no chip on, every skill shows. With one or
+  more on, a skill shows when its type is one of them. The level sort stays.
+  A press shows or hides the skills and jumps to the top of the skill list:
+  the first card sits just under the top bar, as a press on a Fitness chip
+  jumps to its cards. At the start no chip is on. The choice is not saved. The
+  page keeps room under its last card for the dock. `locked`
+  `PROVISIONAL: at the start no chip is on; the choice is not saved.`
+  `PROVISIONAL: the toggle chip look, to settle in a tuning round (scenarios/style.md, L21).`
+
 ### Drill
 
 - Title.
@@ -100,12 +113,12 @@ the Gym list for climbing gyms.
   Core, Mobility, Strength, Balance. One chip is always pressed, and Warm-up
   is pressed first; there is no chip for all types. The filter sits in the
   bottom dock, the same dock as the Stopwatch on Today and Measure, and the
-  dock shows on Fitness only (C37). The chips fit in the dock at 320 and
+  dock shows on Fitness, Training and Location, each with its own chips (C37, C40, C41). The chips fit in the dock at 320 and
   375 px with no sideways scroll: below 600 px the Warm-up chip fills the first
   row and the other chips share the rows below it. A press shows that type and jumps to the top of that selection: the page scrolls so that the heading "Exercise entries" sits just under the top bar, also when the chip is already pressed. The focus stays on the chip, and with reduced motion the jump is instant. The page keeps
   room under its footer for the dock. The dock stays at the bottom while the
   climber scrolls. `locked`
-  `PROVISIONAL: the dock shows on Fitness only, not on other Catalog views; the heading "Exercise entries" stays above the cards.`
+  `PROVISIONAL: the heading "Exercise entries" stays above the cards.`
   `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - Picture on a card: the app caches the picture files at install, so they show offline. The card loads the picture with it, and a click on the
   picture opens it at full size. The picture is wide, under
@@ -142,23 +155,31 @@ the Gym list for climbing gyms.
 - A gym has no personal field (visited, bucket list, rating, last visit,
   notes). The visited list holds the personal part
   (Track › Climbing session).
-- Visited filter: for a signed-in climber, Location shows a check box
-  "Visited gyms" with the discipline check boxes. Checked, it shows only the
-  visited gyms (see Glossary: Visited gyms), together with the discipline
-  filter. Signed out, the filter does not show (C38). `locked`
+- Visited filter: for a signed-in climber, the bottom dock of Location holds a
+  toggle chip "Visited gyms" with the discipline chips. When it is on, the
+  table shows only the visited gyms (see Glossary: Visited gyms), together
+  with the discipline filter. Signed out, the chip does not show (C38). When
+  the read fails, the chip stays off and unusable and a line under the heading
+  "Gyms" says so. `locked`
+  `PROVISIONAL: the failure line stands under the heading Gyms.`
 - The import mapping of gym ids comes with Track › Import.
 - The climbing session uses the name. The other fields stay for later use.
 - The Catalog group shows the gym list in the view Location. Location is the
   Catalog view of known places. Its sub section Gyms holds the gym list. The
   view hash is `#location`; `#gyms` stays as an alias. `PROVISIONAL: the hash
   #location and the alias #gyms are defaults of the director.` The sub
-  heading "Gyms" sits above the discipline filter and the table, in the style
+  heading "Gyms" sits above the table, in the style
   of the sub headings of other views. `PROVISIONAL: the heading position and
   style are defaults of the director.` Gyms is a table with the
   columns Name, Place and Disciplines. Place reads "<country code>, <city>", for example "NL, Amsterdam", and the code alone without a city. The table fits a 375 px width without a horizontal scroll.
   - A gym with a website has its name as a link that opens in a new tab.
   - The Name and Place headers sort the table, ascending. Name sorts by
     name. Place sorts by country, then by name. The default is Name.
-  - A check box for each discipline that the data holds filters the table. With
-    none checked, every gym shows. With one or more checked, a gym shows when
-    it has at least one of them; a gym without disciplines does not show.
+  - The filters sit in the bottom dock of Location, the same dock as Fitness
+    (C41). Each discipline that the data holds is a toggle chip. Several chips
+    may be on. With none on, every gym shows. With one or more disciplines on,
+    a gym shows when it has at least one of them; a gym without disciplines
+    does not show. A press changes the table in place and does not scroll the
+    page. `locked`
+    `PROVISIONAL: no scroll on a chip press.`
+    `PROVISIONAL: the toggle chip look, to settle in a tuning round (scenarios/style.md, L21).`
