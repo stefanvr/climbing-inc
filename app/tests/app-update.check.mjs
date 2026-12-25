@@ -113,7 +113,7 @@ await check("A31", "nothing reloads without the button: the page shows A and the
 await check("A35", "the bar sits at the bottom of the window with no horizontal scroll at 375 px", async () => {
   const r = await page.evaluate(() => {
     const b = document.querySelector("[data-update-bar]").getBoundingClientRect();
-    return { position: getComputedStyle(document.querySelector("[data-update-bar]")).position, bottom: b.bottom, h: innerHeight, over: document.documentElement.scrollWidth > innerWidth };
+    const dock = document.querySelector("#app > .dock"); return { position: getComputedStyle(document.querySelector("[data-update-bar]")).position, bottom: b.bottom, h: dock ? dock.getBoundingClientRect().top : innerHeight, over: document.documentElement.scrollWidth > innerWidth };
   });
   if (r.position !== "fixed") throw new Error(`position ${r.position}`);
   if (r.h - r.bottom > 40 || r.h - r.bottom < 0) throw new Error(`bar bottom ${r.bottom} of ${r.h}`);
@@ -121,13 +121,22 @@ await check("A35", "the bar sits at the bottom of the window with no horizontal 
   // The last row of a long page ends above the bar.
   await page.evaluate(() => { location.hash = "#location"; });
   await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Location", null, T);
-  const gap = await page.evaluate(() => {
-    scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
-    const last = document.querySelector("#app").lastElementChild.getBoundingClientRect();
-    return { scrollable: document.documentElement.scrollHeight > innerHeight, gap: document.querySelector("[data-update-bar]").getBoundingClientRect().top - last.bottom };
-  });
-  if (!gap.scrollable) throw new Error("the page is not taller than the window");
-  if (gap.gap < 0) throw new Error(`the last element hides under the bar by ${-gap.gap}px`);
+  // On a page with a bottom dock (Location, Fitness) the bar stands above the dock, and the last in-flow element ends above the bar.
+  for (const h of ["#location", "#fitness"]) {
+    await page.evaluate((x) => { location.hash = x; }, h);
+    await page.waitForFunction((x) => document.querySelector("#app > .dock") && document.querySelector("h1")?.textContent === (x === "#fitness" ? "Fitness catalog" : "Location"), h, T);
+    await page.waitForTimeout(300);
+    const gap = await page.evaluate(() => {
+      scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      const dock = document.querySelector("#app > .dock").getBoundingClientRect();
+      const bar = document.querySelector("[data-update-bar]").getBoundingClientRect();
+      const last = [...document.querySelectorAll("#app > *:not(.dock)")].pop().getBoundingClientRect();
+      return { scrollable: document.documentElement.scrollHeight > innerHeight, aboveDock: dock.top - bar.bottom, clear: bar.top - last.bottom };
+    });
+    if (!gap.scrollable) throw new Error(`${h}: the page is not taller than the window`);
+    if (gap.aboveDock < 0) throw new Error(`${h}: the bar covers the dock by ${-gap.aboveDock}px`);
+    if (gap.clear < 0) throw new Error(`${h}: the last element hides under the bar by ${-gap.clear}px`);
+  }
   const dark = await context.newPage();
   await dark.emulateMedia({ colorScheme: "dark" });
   await dark.goto(URL_);
