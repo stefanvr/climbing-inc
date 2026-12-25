@@ -541,6 +541,15 @@ test("P55", "planningRows and drillGroup: an item that the Catalog lacks shows i
   eq(fn("catalogTitle")("Title", "x-1"), "Title", "known title");
 });
 
+test("P56", "exerciseTitle, setTitle and setLabel: an id that the Catalog lacks shows its raw id and the mark, a micro set without its form; a known id keeps its title and form", () => {
+  eq(fn("exerciseTitle")(FXC, "exercise-a"), "Exercise A", "known exercise");
+  eq(fn("exerciseTitle")(FXC, "exercise-zz"), "exercise-zz (not in Catalog)", "unknown exercise");
+  eq(fn("setTitle")(FXC, "set-b"), "Set B", "known set");
+  eq(fn("setTitle")(FXC, "set-zz"), "set-zz (not in Catalog)", "unknown set");
+  eq(fn("setLabel")(FXC, "set-b"), "Set B (ladder)", "known micro set");
+  eq(fn("setLabel")(FXC, "set-zz"), "set-zz (not in Catalog)", "unknown micro set has no form");
+});
+
 test("P23", "routineRows: the day, the activity and the week cells of each weekday: the focus of week A and week B, one spanned cell for week A only, an empty spanned cell for a test day or no activity, a dash for no session and for no rhythm", () => {
   const routine = { monday: null, tuesday: "climbing", wednesday: "fitness", thursday: "climbing", friday: "test", saturday: "fitness", sunday: "climbing" };
   const rhythms = [

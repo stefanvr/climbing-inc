@@ -1,7 +1,7 @@
 // The Strategy view (scenarios/plan.md, P2 to P6), the Program view (P15 to P18), the Schedule view (P23 to P29) and the Planning view (P33 to P38). Pure DOM functions: the record comes in as an argument.
 import type { Plan, Planning, Program, Schedule } from "./plan";
 import type { Exercise, FitnessCatalog, TrainingCatalog } from "./catalog";
-import { activeMicroExercises, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, NOT_IN_CATALOG, planningRows, rowsOfWeek, routineRows, sideQuestsInUse, splitWeeks, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
+import { activeMicroExercises, cap, dayLabel, dayList, doseText, drillGroup, isThisWeek, notesOfWeek, exerciseTitle, NOT_IN_CATALOG, planningRows, rowsOfWeek, routineRows, setLabel, setTitle, sideQuestsInUse, splitWeeks, testLabel, warmupDoseOn, weekLabel, weekStarts } from "./plan-logic";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -57,32 +57,32 @@ const marked = (text: string): (El | string)[] => {
 };
 
 const DASH = "–";
+// A text cell may hold the mark of an item that the Catalog lacks (P57); `marked` wraps it.
+const cell = (c: El | string): (El | string)[] => (typeof c === "string" ? marked(c) : [c]);
 const table = (head: string[], rows: (El | string)[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
     el("thead", {}, [el("tr", {}, head.map((h) => el("th", {}, [h])))]),
-    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el(i === 0 ? "th" : "td", {}, [c]))))),
+    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el(i === 0 ? "th" : "td", {}, cell(c)))))),
   ])]);
-const lines = (titles: string[]): El | string => (titles.length ? el("ul", { class: "items" }, titles.map((t) => el("li", {}, [t]))) : DASH);
+const lines = (titles: string[]): El | string => (titles.length ? el("ul", { class: "items" }, titles.map((t) => el("li", {}, marked(t)))) : DASH);
 
 // P15 to P17, P44: the test values, the side quests in use and the warm-up routines. Titles, set forms and suggested doses come from the Catalog.
 // The warm-up dose is the one exception to "Program reads no Planning": the view reads the latest warm-up dose change of Planning on or before `now`.
 // A planned dose shows in bold (strong). Without one, the Catalog's suggested dose shows in plain text.
 export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planning, now?: string): El[] {
-  const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
-  const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
   const inUse = sideQuestsInUse(g);
   return [
     el("h2", {}, ["Test values"]),
     table(["Test value", "Side quest", "Unit"], g.test_values.map((t) => [
       testLabel(t.id),
-      t.side_quest ? sets[t.side_quest].title : DASH,
+      t.side_quest ? setTitle(cat, t.side_quest) : DASH,
       t.kind === "ladder" ? "Per step" : `${t.unit ?? DASH}${t.per_side ? ` per ${t.per_side}` : ""}`,
     ])),
     el("h2", {}, ["Side quests"]),
     table(["Side quest", "Habits", "Micro exercises"], inUse.map((q) => [
-      sets[q.side_quest].title,
-      lines(q.habits.map((h) => title[h.exercise])),
-      q.set ? `${sets[q.set].title} (${sets[q.set].form})` : DASH,
+      setTitle(cat, q.side_quest),
+      lines(q.habits.map((h) => exerciseTitle(cat, h.exercise))),
+      q.set ? setLabel(cat, q.set) : DASH,
     ])),
     ...renderWarmupRoutines(g, cat, planning, now, "h2"),
   ];
@@ -91,30 +91,29 @@ export function renderProgram(g: Program, cat: FitnessCatalog, planning?: Planni
 // P17, P44, H4: the warm-up routines of Program, each with a heading and a table of its items. Program shows them with the current date; the
 // helper Warm-up (concept/04-track/helpers.md) shows them with the Track date and its own heading level. One function: the rule of the dose is one.
 export function renderWarmupRoutines(g: Program, cat: FitnessCatalog, planning: Planning | undefined, now: string | undefined, heading: "h2" | "h3"): El[] {
+  // P57: an exercise that the Catalog lacks has no unit and no suggested dose.
   const ex = Object.fromEntries(cat.exercises.map((e) => [e.id, e]));
   const dose = (item: { id: string; exercise: string }): El | string => {
     const latest = warmupDoseOn(planning, item.id, now);
     if (latest) return el("strong", {}, [doseText(latest, ex[item.exercise])]);
-    return ex[item.exercise].suggested_dose || DASH;
+    return ex[item.exercise]?.suggested_dose || DASH;
   };
   return g.warmup_routines.flatMap((r) => [
     el(heading, {}, [r.title]),
-    table(["Exercise", "Dose"], r.items.map((i) => [ex[i.exercise].title, dose(i)])),
+    table(["Exercise", "Dose"], r.items.map((i) => [exerciseTitle(cat, i.exercise), dose(i)])),
   ]);
 }
 
 // A table without column heads: the first cell of each row is a row head.
 const headless = (rows: string[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
-    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el(i === 0 ? "th" : "td", {}, [c]))))),
+    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el(i === 0 ? "th" : "td", {}, cell(c)))))),
   ])]);
 
 // P23 to P27: the weekly routine with the rhythms, the side quests with their days, and the cycle.
 // Schedule reads the side quests and habits of Program (may be absent) and the titles of the Catalog. The view also reads the
 // micro exercises of Planning (may be absent) that are active on `now` (YYYY-MM-DD); the data of Schedule holds nothing of Planning.
 export function renderSchedule(sc: Schedule, program: Program | undefined, cat: FitnessCatalog, planning?: Planning, now?: string): El[] {
-  const title = Object.fromEntries(cat.exercises.map((e) => [e.id, e.title]));
-  const sets = Object.fromEntries(cat.side_quest_sets.map((x) => [x.id, x]));
   const c = sc.cycle;
   return [
     el("h2", {}, ["Weekly routine"]),
@@ -130,15 +129,15 @@ export function renderSchedule(sc: Schedule, program: Program | undefined, cat: 
     table(["Side quest", "Habits", "Micro exercise days"], (program?.side_quests ?? []).map((q) => {
       const days = sc.side_quests.find((x) => x.side_quest === q.side_quest)?.micro_exercise_days ?? [];
       // The current step: the active micro exercises by title, else the set name. PROVISIONAL: more than one active step shows joined with ", " in data order.
-      const steps = now ? activeMicroExercises(planning, q.side_quest, now).map((id) => title[id]) : [];
-      const step = steps.length ? steps.join(", ") : sets[q.side_quest].title;
-      return [sets[q.side_quest].title, lines(q.habits.map((h) => `Daily: ${title[h.exercise]}`)), days.length ? `${dayList(days)}: ${step}` : DASH];
+      const steps = now ? activeMicroExercises(planning, q.side_quest, now).map((id) => exerciseTitle(cat, id)) : [];
+      const step = steps.length ? steps.join(", ") : setTitle(cat, q.side_quest);
+      return [setTitle(cat, q.side_quest), lines(q.habits.map((h) => `Daily: ${exerciseTitle(cat, h.exercise)}`)), days.length ? `${dayList(days)}: ${step}` : DASH];
     })),
     el("h2", {}, ["Cycle test"]),
     headless([
       ["Every", `${c.test_every_weeks} weeks`],
       ["Day", cap(c.test_day)],
-      ["Note", `Replaces ${title[c.test_replaces]}`],
+      ["Note", `Replaces ${exerciseTitle(cat, c.test_replaces)}`],
       ["Review", c.review],
     ]),
   ];

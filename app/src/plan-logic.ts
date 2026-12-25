@@ -127,6 +127,13 @@ export function routineRows(sc: Schedule): RoutineRow[] {
 // `PROVISIONAL: the wording of the mark.`
 export const NOT_IN_CATALOG = "(not in Catalog)";
 export const catalogTitle = (title: string | undefined, id: string): string => title ?? `${id} ${NOT_IN_CATALOG}`;
+// P56: the titles of Program, Schedule and the warm-up routines. A micro set that the Catalog lacks has no form.
+export const exerciseTitle = (cat: FitnessCatalog, id: string): string => catalogTitle(cat.exercises.find((e) => e.id === id)?.title, id);
+export const setTitle = (cat: FitnessCatalog, id: string): string => catalogTitle(cat.side_quest_sets.find((x) => x.id === id)?.title, id);
+export const setLabel = (cat: FitnessCatalog, id: string): string => {
+  const set = cat.side_quest_sets.find((x) => x.id === id);
+  return set ? `${set.title} (${set.form})` : catalogTitle(undefined, id);
+};
 
 const sentence = (t: string) => (/\.$/.test(t) ? t : `${t}.`);
 // A day in the week of `monday` shows the weekday only; a day in another week keeps its date.

@@ -1,4 +1,4 @@
-// Drives P33, P34, P37, P38, P44, P45, P48, P50 to P55, V5 and V6 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
+// Drives P33, P34, P37, P38, P44, P45, P48, P50 to P55, P57, V5 and V6 (scenarios/plan.md) on a fixture page: the Planning view function from src/plan-view.ts,
 // bundled and rendered with the stylesheet of the app, without sign-in and without the emulators.
 // The signed-in run of the same view is in plan.check.mjs. Set PLANNING_SHOTS to a folder to write screenshots.
 import { createRequire } from "node:module";
@@ -359,6 +359,72 @@ await check("P55", "an item that the Catalog lacks shows its raw id with the mut
   await context.close();
   const dark = await view(unknownFx, "2027-03-03", { colorScheme: "dark" });
   if (SHOTS) await dark.p.screenshot({ path: join(SHOTS, "planning-unknown-dark.png"), fullPage: true });
+  await dark.context.close();
+});
+
+// P57: Program, Schedule and the warm-up routines show an item that the Catalog lacks with its raw id and the muted mark.
+const unknownProgram = {
+  test_values: [{ id: "test-a", kind: "ladder", side_quest: "set-zz" }, { id: "test-b", kind: "ladder", side_quest: "set-b" }],
+  side_quests: [
+    { id: "q1", side_quest: "set-zz", habits: [{ id: "h1", exercise: "habit-zz" }], set: "set-yy" },
+    { id: "q2", side_quest: "set-b", habits: [{ id: "h2", exercise: "exercise-a" }], set: "set-b" },
+  ],
+  warmup_routines: [{ id: "r", title: "Routine", items: [{ id: "item-p", exercise: "warm-zz" }, { id: "item-n", exercise: "warm-yy" }, { id: "item-k", exercise: "warm-up-b" }] }],
+};
+const unknownSchedule = {
+  ...real.schedule,
+  side_quests: [{ id: "s1", side_quest: "set-zz", micro_exercise_days: ["tuesday"] }, { id: "s2", side_quest: "set-b", micro_exercise_days: ["friday"] }],
+  cycle: { ...real.schedule.cycle, test_replaces: "exercise-xx" },
+};
+const unknownPlanning = {
+  activations: [{ id: "u1", date: "2027-03-01", change: "start", side_quest: "set-zz", exercise: "exercise-zz", dose: { reps: 3 } }],
+  entries: [],
+  warmup_doses: [{ date: "2027-03-01", item: "item-p", dose: { reps: 4 } }],
+};
+const unknownPage = async (opts = {}) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, ...opts });
+  const p = await context.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="app"></main>');
+  await p.addStyleTag({ path: SRC + "style.css" });
+  await p.addScriptTag({ path: bundle });
+  const shown = await p.evaluate(([pr, sc, c, pl, d]) => {
+    const out = [];
+    for (const f of [() => window.PlanView.renderProgram(pr, c, pl, d), () => window.PlanView.renderSchedule(sc, pr, c, pl, d), () => window.PlanView.renderWarmupRoutines(pr, c, pl, d, "h3")]) {
+      try { out.push(f()); } catch (e) { out.push(String(e.message)); }
+    }
+    document.getElementById("app").replaceChildren(...out.flatMap((x) => (typeof x === "string" ? [] : x)));
+    return out.map((x) => (typeof x === "string" ? x : null));
+  }, [unknownProgram, unknownSchedule, cat, unknownPlanning, "2027-03-02"]);
+  return { p, context, shown, errors };
+};
+await check("P57", "Program, Schedule and the warm-up routines show an item that the Catalog lacks as its raw id with the muted mark, with no failure and no undefined", async () => {
+  const { p, context, shown } = await unknownPage();
+  if (shown.some((x) => x)) throw new Error(`a render failed: ${JSON.stringify(shown)}`);
+  const text = await p.locator("#app").innerText();
+  if (/undefined/.test(text)) throw new Error("the page shows undefined");
+  const progRows = (await p.locator("#app table").nth(0).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent))));
+  const want0 = [["Test a", "set-zz (not in Catalog)", "Per step"], ["Test b", "Set B", "Per step"]];
+  if (JSON.stringify(progRows) !== JSON.stringify(want0)) throw new Error(`test values: ${JSON.stringify(progRows)}`);
+  const sq = await p.locator("#app table").nth(1).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent)));
+  const wantSq = [["set-zz (not in Catalog)", "habit-zz (not in Catalog)", "set-yy (not in Catalog)"], ["Set B", "Exercise A", "Set B (ladder)"]];
+  if (JSON.stringify(sq) !== JSON.stringify(wantSq)) throw new Error(`side quests: ${JSON.stringify(sq)}`);
+  const wu = await p.locator("#app table").nth(2).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => (c.querySelector("strong") ? `**${c.textContent}**` : c.textContent))));
+  const wantWu = [["warm-zz (not in Catalog)", "**4 reps**"], ["warm-yy (not in Catalog)", "–"], ["Warm-up B", "10 per side"]];
+  if (JSON.stringify(wu) !== JSON.stringify(wantWu)) throw new Error(`warm-up: ${JSON.stringify(wu)}`);
+  const sch = await p.locator("#app table").nth(4).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent)));
+  const wantSch = [["set-zz (not in Catalog)", "Daily: habit-zz (not in Catalog)", "Tue: exercise-zz (not in Catalog)"], ["Set B", "Daily: Exercise A", "Fri: Set B"]];
+  if (JSON.stringify(sch) !== JSON.stringify(wantSch)) throw new Error(`schedule side quests: ${JSON.stringify(sch)}`);
+  const note = await p.locator("#app table").nth(5).locator("tbody tr").evaluateAll((trs) => trs.map((r) => [...r.children].map((c) => c.textContent)));
+  if (!note.some((r) => r[0] === "Note" && r[1] === "Replaces exercise-xx (not in Catalog)")) throw new Error(`cycle: ${JSON.stringify(note)}`);
+  const marks = await p.locator("#app td .mark, #app th .mark").evaluateAll((ms) => ms.map((m) => [m.textContent, getComputedStyle(m).color, getComputedStyle(document.body).color]));
+  if (marks.length !== 12 || marks.some((m) => m[0] !== "(not in Catalog)" || m[1] === m[2])) throw new Error(`marks: ${JSON.stringify(marks)}`);
+  if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, "program-unknown-light.png"), fullPage: true }); }
+  await noHorizontalScroll(p, "Program and Schedule with an unknown item");
+  await context.close();
+  const dark = await unknownPage({ colorScheme: "dark" });
+  if (SHOTS) await dark.p.screenshot({ path: join(SHOTS, "program-unknown-dark.png"), fullPage: true });
   await dark.context.close();
 });
 
