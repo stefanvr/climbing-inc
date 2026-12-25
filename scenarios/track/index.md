@@ -99,7 +99,7 @@ The checks of the helpers (`helpers.md`) are:
   the Firestore emulator;
 - `app/tests/gym-routes.check.mjs`: G1, G3 to G6, G8, G19 and G26 on the
   signed-in page, with both emulators;
-- `app/tests/helpers.check.mjs`: H1 to H7 and H10 on the signed-in page, with both emulators.
+- `app/tests/helpers.check.mjs`: H1 to H7, H9 and H10 on the signed-in page, with both emulators.
 
 The fixture is `app/tests/fixtures/gym-routes-fixture.json`: a made-up list in
 the format of the bookmarklet. No real list is in the repository, because a

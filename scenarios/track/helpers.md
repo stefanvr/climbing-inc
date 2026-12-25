@@ -44,6 +44,8 @@ Available routes holds them. The scenarios H1 to H8 are new.
   releases it, and the next opening starts with no wall chip pressed. The wall is kept in the browser storage of the device
   and in no database record. A kept wall that the shown gym routes of the kind lack does not apply: no wall chip is pressed.
   `PROVISIONAL: a release counts as a choice of all walls; one wall for all gyms; the kind and the gym keep nothing.`
+- **H9** Given Available routes with a list, at 390 px and at 320 px. Then the name of a gym route breaks only between
+  words: no word of a name splits over two lines. The page and the dialog have no sideways scroll.
 - **H10** Given the update bar shows on Session or on Track › Training. Then the bar stands above the dock of helpers
   (A35): the bottom of the bar is at or above the top of the dock, and the last element of the page that is in the flow ends above the bar.
 - **H8** Given Available routes. Then it shows what the section Gym routes of the former Menu showed (G2 to G32), with

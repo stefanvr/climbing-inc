@@ -245,6 +245,32 @@ await check("H7", "the wall chosen last starts pressed on the next opening, also
   eq((await listDoc().get()).updateTime.toMillis(), before, "the list is as it was");
 });
 
+await check("H9", "in Available routes at 390 px and 320 px a route name breaks only between words, and nothing scrolls sideways", async () => {
+  for (const width of [390, 320]) {
+    await p.setViewportSize({ width, height: 740 });
+    await show(p, "#session");
+    await openLoaded(p);
+    const chip = routes(p).getByRole("button", { name: "Not sent only", exact: true });
+    if ((await chip.getAttribute("aria-pressed")) === "true") await chip.click(); // all gym routes, the sent ones too
+    const split = await routes(p).evaluate((d) => {
+      const bad = [];
+      for (const n of d.querySelectorAll(".gr-rows .gr-name")) {
+        for (const m of n.textContent.matchAll(/\S+/g)) {
+          const r = document.createRange();
+          r.setStart(n.firstChild, m.index); r.setEnd(n.firstChild, m.index + m[0].length);
+          if (new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1) bad.push(m[0]);
+        }
+      }
+      return { bad, rows: d.querySelectorAll(".gr-rows .gr-name").length, over: document.documentElement.scrollWidth - innerWidth, inner: d.scrollWidth - d.clientWidth };
+    });
+    eq([width, split.rows > 0], [width, true], "rows");
+    eq([width, split.bad], [width, []], "split words");
+    eq([width, split.over, split.inner], [width, 0, 0], "sideways scroll");
+    await closeDialog(p, routes(p));
+  }
+  await p.setViewportSize({ width: 375, height: 740 });
+});
+
 await check("H10", "the update bar stands above the dock of helpers on Session and Training, and the last element in the flow ends above the bar", async () => {
   for (const hash of ["#session", "#training-log"]) {
     await show(p, hash);
@@ -272,7 +298,7 @@ await check("H10", "the update bar stands above the dock of helpers on Session a
 
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
-  for (const [width, height] of [[390, 800], [1280, 800]]) {
+  for (const [width, height] of [[390, 800], [1280, 800], [320, 700]]) {
     const q = await browser.newContext({ viewport: { width, height } });
     const page = await q.newPage();
     await page.goto(URL_);
