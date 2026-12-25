@@ -7,8 +7,8 @@ import type { FitnessCatalog, TrainingCatalog } from "./catalog";
 import { renderFitness, renderTraining } from "./catalog-view";
 import { visitedSlugs, type Gym } from "./gym";
 import { renderGyms } from "./gym-view";
-import type { Basecamp } from "./basecamp";
-import { renderNoRecord, renderProfile, renderSetup, today } from "./basecamp-view";
+import { todayOf, type Basecamp } from "./basecamp";
+import { renderNoRecord, renderProfile, renderSetup } from "./basecamp-view";
 import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, renderWarmupRoutines } from "./plan-view";
 import type { Plan } from "./plan";
 import { renderAvailableRoutes, renderAvailableRoutesFailed } from "./gym-routes-view";
@@ -155,12 +155,15 @@ function loadRecord(user: User | null): void {
   );
 }
 
+// The shell reads the clock once here and passes the date on. The check sets the date with ?today=YYYY-MM-DD (the test hook of B2).
+const today = (): string => todayOf(new URLSearchParams(location.search).get("today"), new Date());
+
 // The record part of Profile and Setup: nothing while loading or after a failed read.
 function recordView(route: string): El[] {
   const r = state.record;
   if (r === undefined || r === "failed") return [];
   if (r === null) return [renderNoRecord()];
-  return route === "profile" ? renderProfile(r) : renderSetup(r);
+  return route === "profile" ? renderProfile(r, today()) : renderSetup(r);
 }
 
 // The record part of Strategy: nothing while loading or after a failed read.
