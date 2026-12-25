@@ -102,6 +102,11 @@ await test("N34", "a change takes the tags and the approaches that the climber c
   eq(N.toggleIn(["TEST-001", "TEST-104"], "TEST-001", false, ORDER), ["TEST-104"], "toggle off");
   eq(N.toggleIn(["ex"], "warmup", true, N.CHIPS), ["warmup", "ex"], "approaches");
 });
+await test("N37", "a note of more than 16 tags gets a message; 16 pass", () => {
+  const ids = Array.from({ length: 17 }, (_, i) => `T-${i}`);
+  eq(N.tagsProblem({ ...N.emptyNoteForm(), tags: ids.slice(0, 16) }), null, "16 pass");
+  eq(N.tagsProblem({ ...N.emptyNoteForm(), tags: ids }), "A note holds at most 16 skills and drills. Release one first.", "17");
+});
 await test("N12", "a change applies to the document that the transaction reads: a field that another device changed meanwhile stays", () => {
   const s = stored();
   const row = N.readNote(s.id, s);

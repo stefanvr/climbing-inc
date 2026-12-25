@@ -57,6 +57,9 @@ export function noteProblems(f: NoteForm): NoteProblems {
   if (n > TEXT_LIMIT) p.text = `The text is too long: ${n} of ${TEXT_LIMIT} characters.`;
   return p;
 }
+// N37: a note holds at most 16 tags (the rules); the form counts the pressed chips and the stored tags that the catalog lacks.
+export const TAGS_LIMIT_MESSAGE = "A note holds at most 16 skills and drills. Release one first."; // PROVISIONAL: the wording of the line
+export const tagsProblem = (f: NoteForm): string | null => (f.tags.length > TAGS_MAX ? TAGS_LIMIT_MESSAGE : null);
 export const firstProblem = (p: NoteProblems): string | null => p.text ?? null;
 // N8: a note with no text is not saved, unless the form holds a tag or the stored note that the form changes holds a route. An approach alone
 // is no content. PROVISIONAL: an approach alone is no content.

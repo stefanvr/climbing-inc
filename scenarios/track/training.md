@@ -174,6 +174,10 @@ TEST-001 the drills TEST-101 and TEST-102, TEST-002 the drill TEST-102, and TEST
 - **N35** Given an automatic note. When the climber presses "Edit", then the editor shows the Text box only, with no chip. `locked`
 - **N36** Given the add card. When the climber presses the chip of a drill, then only that chip is pressed and the chip of its skill stays as it was; when the climber
   presses the chip of a skill, then the chips of its drills stay as they were. A second press unpresses the chip. `locked`
+- **N37** Given the editor of a manual note that stores 9 tags that the catalog lacks, with 8 catalog chips pressed (17 tags). When the climber presses "Save",
+  then nothing is sent or stored, the status line of the card says "A note holds at most 16 skills and drills. Release one first." in the error
+  style, and the card stays open with its input. When the climber releases a chip, then the message goes, and "Save" stores 16 tags. The add card with
+  8 chips pressed saves. `locked` (2026-12-25), `PROVISIONAL: the wording of the line.`
 
 ## Deleted routes
 

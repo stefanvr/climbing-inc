@@ -78,6 +78,10 @@ The editor of a manual note has the same groups (Note cards).
 - Text: a text box. The text is trimmed. A text over 5000 characters gives a message
   at the field ("The text is too long: 5001 of 5000 characters.") and the button does nothing
   until the text fits.
+- A note holds at most 16 tags (the rules). A "Save" of a form that would hold more, counting the pressed chips and the stored tags that the
+  catalog lacks, stores nothing and sends nothing; the status line next to the button says "A note holds at most 16 skills and drills. Release one
+  first." in the error style. The input stays. `locked` (2026-12-25), `PROVISIONAL: the wording of the line.` The editor of a manual note
+  says it in its own status line.
 - A good Save hides the add card and unpresses the chip. The new card shows last and collapsed, the card is at its
   start when it opens again, and the focus goes to the chip. A failed one keeps the
   input and shows its message in the status line next to the button, in the error

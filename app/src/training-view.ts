@@ -1,4 +1,4 @@
-// The Training view (scenarios/track/training.md, N1 to N14, N18, N21 to N27, N32 to N36): the training notes of one date, as cards, and the form of a manual
+// The Training view (scenarios/track/training.md, N1 to N14, N18, N21 to N27, N32 to N37): the training notes of one date, as cards, and the form of a manual
 // note (the text, the skills and drills, the approaches). Pure DOM functions: the note store, the route store, the training catalog and the unsaved input come in as arguments. The date
 // bar is the one of Today (date-bar.ts). A render that comes from another read gives the same nodes back (showNotes), so that the
 // cards, the focus and the typed text stay.
@@ -10,7 +10,7 @@ import { noteLine, routeSpans, scoresOf } from "./route-lines";
 import { drillChipOf, type ImportMaps } from "./route-import";
 import {
   CHIPS, CHIP_TEXT, LATER, READ_FAILED, applyChanges, changesOf, describeNoteError, describeRebuildError, emptyNoteForm, emptyProblem, firstProblem, formOf, isStartForm,
-  newNote, nextNumber, noteProblems, readNote, readNotes, rebuildAuto, rebuildPlan, routeChips, sameNoteForm, toggleIn, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
+  newNote, nextNumber, noteProblems, readNote, readNotes, rebuildAuto, rebuildPlan, routeChips, sameNoteForm, tagsProblem, toggleIn, withNote, type DateDraft, type NoteFailure, type NoteForm, type NoteRow, type NoteStore,
 } from "./training-notes";
 
 type El = HTMLElement;
@@ -221,7 +221,7 @@ export function renderNotes(o: NotesOptions): El[] {
         save.addEventListener("click", () => {
           if (busyNow()) return;
           fields.readInputs(); fields.showProblems();
-          const problem = emptyProblem(form, base) ?? firstProblem(noteProblems(form));
+          const problem = emptyProblem(form, base) ?? firstProblem(noteProblems(form)) ?? tagsProblem(form);
           if (problem) { say(problem, true); return; }
           busyDates.add(forDate); syncBusy(); say("");
           const snapshot = structuredClone(form);
@@ -292,7 +292,7 @@ export function renderNotes(o: NotesOptions): El[] {
     save.addEventListener("click", () => {
       if (busyNow()) return;
       fields.readInputs(); fields.showProblems();
-      const problem = emptyProblem(addF) ?? firstProblem(noteProblems(addF));
+      const problem = emptyProblem(addF) ?? firstProblem(noteProblems(addF)) ?? tagsProblem(addF);
       if (problem) { say(problem, true); return; }
       busyDates.add(forDate); syncBusy(); say("");
       const snapshot = structuredClone(addF);

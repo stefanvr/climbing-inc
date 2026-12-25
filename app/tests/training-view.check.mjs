@@ -1,4 +1,4 @@
-// Drives N1 to N14, N18, N21, N24 to N30, N32 to N36 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
+// Drives N1 to N14, N18, N21, N24 to N30, N32 to N37 (scenarios/track/training.md) on a fixture page: the view function of src/training-view.ts with a fake note
 // store and a fake route store that the check controls, rendered with the stylesheet of the app, without sign-in and without the
 // emulators. Every date is fixed: NOW is the current date of the page, and no check reads the real clock. Set TRAINING_SHOTS to a
 // folder to write screenshots (375 px light and dark: empty, cards; failed; 320 px).
@@ -938,6 +938,32 @@ await check("N36", "a drill chip and a skill chip are independent: each toggles 
   await tagChip(f, "TEST-102").click();
   eq(await f.locator('button[data-tag="TEST-102"][aria-pressed="true"]').count(), 2, "a drill that two skills list shows pressed in both rows");
   await context.close();
+});
+await check("N37", "a note that would hold more than 16 tags is not saved: the message stands in the status line, the input stays, nothing is stored; the message goes at the next change", async () => {
+  const unknown = Array.from({ length: 9 }, (_, i) => `ZZ-${i + 1}`);
+  const n = note(NOW, 1, { text: "Old", tags: unknown });
+  const { p, context } = await view({ notes: [n] });
+  await ready(p);
+  const c = cardOf(p, n.id);
+  await c.locator(".nedit").click();
+  const ids = ["TEST-001", "TEST-002", "TEST-003", "TEST-101", "TEST-102", "TEST-103", "TEST-104", "TEST-105"];
+  for (const id of ids) await tagChip(c, id).click();
+  await c.locator(".nsave").click();
+  eq(await c.locator(".nstatus").innerText(), "A note holds at most 16 skills and drills. Release one first.", "the message");
+  eq(await c.locator(".nstatus").getAttribute("class"), "nstatus err", "the error style");
+  eq([await ncalls(p, "change"), await nstored(p, n.id), (await pressedTags(c)).length, await c.getAttribute("data-state")], [[], n, 8, "open"], "nothing sent, nothing stored, the input stays");
+  await tagChip(c, "TEST-105").click();
+  eq(await c.locator(".nstatus").innerText(), "", "the message goes at the next change");
+  await c.locator(".nsave").click();
+  await p.waitForFunction(() => window.__ndb[`${window.__now}-app-1`].tags.length === 16, null, T);
+  await context.close();
+  const add = await view({ notes: [] });
+  await ready(add.p);
+  await chipAdd(add.p).click();
+  for (const id of ids) await tagChip(form(add.p), id).click();
+  await saveBtn(add.p).click();
+  eq(await status(add.p), "", "8 tags save on the add card");
+  await add.context.close();
 });
 await browser.close();
 process.exit(failed ? 1 : 0);
