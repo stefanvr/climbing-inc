@@ -72,7 +72,7 @@ const routes = (page) => page.locator("dialog#helper-routes");
 const openWarmup = async (page) => { await dock(page).getByRole("button", { name: "Warm-up", exact: true }).click(); await warmup(page).waitFor(T); };
 const openRoutes = async (page) => { await dock(page).getByRole("button", { name: "Available routes", exact: true }).click(); await routes(page).waitFor(T); };
 // The dialog shows "Loading…" until the lists and the logs have loaded: wait for the list.
-const openLoaded = async (page) => { await openRoutes(page); await routes(page).locator(".gr-sum").waitFor(T); };
+const openLoaded = async (page) => { await openRoutes(page); await routes(page).locator(".gr-sum").waitFor({ ...T, state: "attached" }); };
 const closeDialog = async (page, dlg) => { await dlg.getByRole("button", { name: "Close", exact: true }).click(); await dlg.waitFor({ state: "hidden", ...T }); };
 const pressed = (loc) => loc.locator('button[aria-pressed="true"]').allTextContents();
 
@@ -207,7 +207,7 @@ await check("H6", "Available routes opens with the chip Not sent only pressed an
   eq((await names(p)).includes("Test Bravo"), true, "a gym route without a result shows");
   const order = await routes(p).evaluate((d) => [!!(d.querySelector(".gr-rows").compareDocumentPosition(d.querySelector("details.gr-import")) & Node.DOCUMENT_POSITION_FOLLOWING), d.querySelector("details.gr-import").open]);
   eq(order, [true, false], "the import control stands below the list, closed");
-  await routes(p).getByRole("button", { name: "Not sent only", exact: true }).click();
+  await routes(p).getByRole("button", { name: /Not sent only$/ }).click();
   eq((await names(p)).includes("Test Alpha"), true, "a tap on the pressed chip shows the sent gym routes");
   await closeDialog(p, routes(p));
   await openLoaded(p);
@@ -250,7 +250,7 @@ await check("H9", "in Available routes at 390 px and 320 px a route name breaks 
     await p.setViewportSize({ width, height: 740 });
     await show(p, "#session");
     await openLoaded(p);
-    const chip = routes(p).getByRole("button", { name: "Not sent only", exact: true });
+    const chip = routes(p).getByRole("button", { name: /Not sent only$/ });
     if ((await chip.getAttribute("aria-pressed")) === "true") await chip.click(); // all gym routes, the sent ones too
     const split = await routes(p).evaluate((d) => {
       const bad = [];
@@ -316,7 +316,7 @@ if (SHOTS) {
       await page.screenshot({ path: `${SHOTS}/${name}-warmup-${width}.png` });
       await closeDialog(page, warmup(page));
       await openRoutes(page);
-      await routes(page).locator(".gr-sum").waitFor(T);
+      await routes(page).locator(".gr-sum").waitFor({ ...T, state: "attached" });
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${SHOTS}/${name}-routes-${width}.png` });
       await closeDialog(page, routes(page));

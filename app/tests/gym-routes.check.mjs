@@ -70,8 +70,8 @@ const routesDialog = (page) => page.locator("dialog#helper-routes");
 const openRoutes = async (page) => {
   await page.locator(".dock").getByRole("button", { name: "Available routes", exact: true }).click();
   await routesDialog(page).waitFor(T);
-  await routesDialog(page).locator(".gr-sum, .gr-empty:not([hidden]), .alert").first().waitFor({ timeout: 20000 });
-  const chip = routesDialog(page).getByRole("button", { name: "Not sent only", exact: true });
+  await routesDialog(page).locator(".gr-info, .gr-empty:not([hidden]), .alert").first().waitFor({ timeout: 20000 });
+  const chip = routesDialog(page).getByRole("button", { name: /Not sent only$/ });
   if ((await chip.count()) && (await chip.getAttribute("aria-pressed")) === "true") await chip.click();
 };
 const showRoutes = async (page, hash = "#training-log") => { await show(page, hash); await openRoutes(page); };
@@ -132,7 +132,7 @@ await check("G4", "an import stores the list under the Catalog gym, shows the co
   const snap = await listDoc(me.uid).get();
   if (!snap.exists) throw new Error("no document under the Catalog gym");
   await showRoutes(p);
-  await p.locator(".gr-sum").waitFor(T);
+  await p.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   eq(await p.locator(".gr-sum").textContent(), `${REAL_GYM.name} · list of 19 Dec 2026 · 6 ropes · 4 boulders`, "after reload");
   eq(await p.locator(".gr-rows > details .gr-name").allTextContents(), ["Test Alpha", "Test Bravo", "Test Charlie", "Test Delta", "Test Foxtrot", "Test Golf"], "rows");
 });
@@ -189,7 +189,7 @@ await check("G30", "when the read of the logs fails the list shows without Logs 
 
 await check("G4", "a render that comes from another read keeps the pasted text and the open import card", async () => {
   await showRoutes(p);
-  await p.locator(".gr-sum").waitFor(T);
+  await p.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   await p.locator("details.gr-import > summary").click();
   await p.locator("#gr-text").fill("half pasted text");
   await p.evaluate(() => window.dispatchEvent(new Event("hashchange"))); // main.ts renders again, as when the read of the plan or of the record ends
@@ -201,7 +201,7 @@ await check("G4", "a render that comes from another read keeps the pasted text a
 
 await check("G5", "an import replaces the whole list of the gym", async () => {
   await showRoutes(p);
-  await p.locator(".gr-sum").waitFor(T);
+  await p.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   const d = structuredClone(fixture);
   d.extracted_at = "2026-12-19T18:00:00Z"; // a fixed date in the past: after the fixture (19 Dec 17:50:11), never later than the real clock
   d.routes = d.routes.slice(0, 3);
@@ -213,7 +213,7 @@ await check("G5", "an import replaces the whole list of the gym", async () => {
 
 await check("G6", "a refused import shows its reason and leaves the stored list", async () => {
   await showRoutes(p);
-  await p.locator(".gr-sum").waitFor(T);
+  await p.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   const before = (await listDoc(me.uid).get()).data();
   await paste(p, "not json");
   await p.locator(".gr-alert", { hasText: "The text is not JSON." }).waitFor(T);
@@ -222,7 +222,7 @@ await check("G6", "a refused import shows its reason and leaves the stored list"
 
 await check("G8", "a newer stored list shows \"The list was not saved. A newer list of this gym is stored.\" and the stored list stays", async () => {
   await showRoutes(p);
-  await p.locator(".gr-sum").waitFor(T);
+  await p.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   // A newer list arrives from elsewhere after the page has read the lists: the page does not know it, the rules do.
   const elsewhere = { ...(await listDoc(me.uid).get()).data(), extracted_at: "2027-01-01T00:00:00Z" };
   await listDoc(me.uid).set(elsewhere);
@@ -239,7 +239,7 @@ const FIRESTORE = new RegExp(`^http://${process.env.FIRESTORE_EMULATOR_HOST.repl
 await check("G8", "without a network a write shows the message within 15 seconds, the button works again, and nothing is written later", async () => {
   await listDoc(me.uid).set({ ...(await listDoc(me.uid).get()).data(), extracted_at: "2026-12-19T17:50:11Z" });
   await showRoutes(p);
-  await p.locator(".gr-sum").waitFor(T);
+  await p.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   const before = (await listDoc(me.uid).get()).data();
   await p.context().route(FIRESTORE, (r) => r.abort());
   const d = structuredClone(fixture);
@@ -267,7 +267,7 @@ await check("G8", "without a network the read shows \"The gym route lists did no
 
 await check("G19", "Available routes has no horizontal scroll at 375 px and shows the dark tokens with a dark system", async () => {
   await showRoutes(p);
-  await p.locator(".gr-sum").waitFor(T);
+  await p.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   await p.locator(".gr-rows > details").first().locator("summary").click();
   const o = await overflow(p);
   if (o > 0) throw new Error(`overflows by ${o}px`);
@@ -280,7 +280,7 @@ await check("G19", "Available routes has no horizontal scroll at 375 px and show
   const uid = (await adminAuth.getUserByEmail("gym-dark@example.com")).uid;
   await listDoc(uid).set((await listDoc(me.uid).get()).data());
   await showRoutes(q);
-  await q.locator(".gr-sum").waitFor(T);
+  await q.locator(".gr-sum").waitFor({ ...T, state: "attached" });
   const r = await q.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, row: getComputedStyle(document.querySelector(".gr-rows > details")).backgroundColor }));
   if (r.bg !== "rgb(26, 26, 26)" || r.row === "rgb(255, 255, 255)") throw new Error(JSON.stringify(r));
   eq(await overflow(q), 0, "dark overflow");

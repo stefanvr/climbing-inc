@@ -2,6 +2,7 @@
 // arguments, and the write goes out through `save`. The heading belongs to the dialog of the dock (helpers-view.ts).
 import { MAX_GYM_ROUTES, colourName, defaultKind, describeSaveError, importCounts, parseImport, routeListView, routeResult, startWall, type GymLog, type GymRoute, type GymRouteList, type Kind } from "./gym-routes";
 import type { Gym } from "./gym";
+import { toggleChip } from "./toggle-chip";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)[] = []): El {
@@ -87,6 +88,7 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
   let kind: Kind = "rope";
   let wall: string | null = null;
   let maxGrade: string | null = null;
+  let infoOpen = false; // the summary line is behind the (i) button and hidden at the start
   let notSent = true; // H6: the dialog starts with "Not sent only" pressed
 
   const current = (): GymRouteList | undefined => lists.find((l) => l.gym === gym);
@@ -124,12 +126,14 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
     if (!l) { body.replaceChildren(); return; }
     const { ropes, boulders, walls, grades, visible } = routeListView(l.gym_routes, o.now, kind, wall, maxGrade, o.logs, notSent);
 
+    // G33: a single-choice chip (the kind, a wall) has the look of L5; only "Not sent only" is a toggle chip (L21).
     const chip = (label: string, on: boolean, click: () => void): El => {
       const b = el("button", { type: "button", class: "chip", "aria-pressed": String(on) }, [label]);
       b.onclick = click;
       return b;
     };
-    const kindRow = el("div", { class: "chips gr-kind", role: "group", "aria-label": "Kind" }, (["rope", "boulder"] as Kind[]).map((k) => chip(KIND_LABEL[k], k === kind, () => { kind = k; wall = null; maxGrade = null; renderBody(() => body.querySelector('.gr-kind [aria-pressed="true"]')); })));
+    // The kind is one choice: a tap on the pressed kind keeps it.
+    const kindRow = el("div", { class: "chips gr-kind", role: "group", "aria-label": "Kind" }, (["rope", "boulder"] as Kind[]).map((k) => chip(KIND_LABEL[k], k === kind, () => { if (k !== kind) { kind = k; wall = null; maxGrade = null; } renderBody(() => body.querySelector('.gr-kind [aria-pressed="true"]')); })));
     // The walls are chips like the Wall chips of the route log: no chip pressed means all walls; a tap on the pressed chip releases it.
     const wallRow = el("div", { class: "chips gr-wall", role: "group", "aria-label": "Wall" }, walls.map((w) => {
       const b = chip(w, w === wall, () => { wall = wall === w ? null : w; o.onWall?.(wall); renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-wall .chip")].find((c) => c.textContent === w) ?? null); });
@@ -138,18 +142,21 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
     const select = el("select", { id: "gr-grade" }, [el("option", { value: "" }, ["Any"]), ...grades.map((g) => el("option", { value: g }, [g]))]) as HTMLSelectElement;
     select.value = maxGrade ?? "";
     select.onchange = () => { maxGrade = select.value || null; renderBody(() => body.querySelector('#gr-grade')); };
-    // G29: the chip stands in the row of the maximum grade. PROVISIONAL: left of it.
-    const sentChip = chip("Not sent only", notSent, () => { notSent = !notSent; renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-sent .chip")][0] ?? null); });
+    // G29, G33: the chip stands in the row of the kind chips, right of them.
+    const sentChip = toggleChip("Not sent only", {}, (on) => { notSent = on; renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-sent .chip")][0] ?? null); });
+    sentChip.setAttribute("aria-pressed", String(notSent));
     const head = el("div", { class: "gr-cols gr-head", "aria-hidden": "true" }, [el("span", { class: "gr-main" }), el("span", { class: "gr-grade" }, ["Grade"]), el("span", { class: "gr-logs" }, ["Logs"]), el("span", { class: "gr-best" }, ["Best"])]);
+    // The summary line is behind the (i) button; a press shows it in place, below the first row of the filters.
+    const sum = el("p", { class: "meta gr-sum", id: "gr-sum" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]);
+    sum.hidden = !infoOpen;
+    const infoBtn = el("button", { type: "button", class: "gr-info", "aria-label": "List details", "aria-expanded": String(infoOpen), "aria-controls": "gr-sum" }, ["i"]);
+    infoBtn.onclick = () => { infoOpen = !infoOpen; sum.hidden = !infoOpen; infoBtn.setAttribute("aria-expanded", String(infoOpen)); };
     body.replaceChildren(
-      el("p", { class: "meta gr-sum", tabindex: "-1" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]),
-      kindRow,
       el("div", { class: "gr-filters" }, [
-        ...(walls.length ? [el("div", { class: "field" }, [el("span", { class: "lab gr-wall-label" }, ["Wall"]), wallRow])] : []),
-        el("div", { class: "gr-grade-row" }, [
-          ...(o.logs ? [el("div", { class: "chips gr-sent", role: "group", "aria-label": "Sent" }, [sentChip])] : []),
-          el("div", { class: "field" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
-        ]),
+        el("div", { class: "gr-kind-row" }, [kindRow, ...(o.logs ? [el("div", { class: "chips gr-sent", role: "group", "aria-label": "Sent" }, [sentChip])] : []), infoBtn]),
+        sum,
+        ...(walls.length ? [el("div", { class: "gr-wall-row" }, [el("span", { class: "lab gr-wall-label" }, ["Wall"]), wallRow])] : []),
+        el("div", { class: "gr-grade-row field" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
       ]),
       ...(o.logs ? [] : [el("p", { class: "empty gr-logs-failed", role: "status" }, ["The logs did not load. Try again later."])]),
       visible.length ? el("div", { class: "gr-rows" }, [...(o.logs ? [head] : []), ...visible.map((g) => row(g, o.logs))]) : el("p", { class: "empty gr-none" }, ["No gym routes match the filters."]),
@@ -194,8 +201,8 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
     renderBody();
     panel.open = false;
     // The button is hidden now. The climber may have pressed it far down the page: the status line and the list come
-    // into view, and the focus goes to the summary line of the list (not to the control below it).
-    body.querySelector<HTMLElement>(".gr-sum")?.focus({ preventScroll: true });
+    // into view, and the focus goes to the (i) button of the list (not to the control below it).
+    body.querySelector<HTMLElement>(".gr-info")?.focus({ preventScroll: true });
     statusEl.scrollIntoView?.({ block: "start" });
   };
 

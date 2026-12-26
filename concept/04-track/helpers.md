@@ -99,8 +99,8 @@ alone is not a gym route: it means a logged climb.
   list says that a newer list is stored. Any other failure says that the list
   was not saved and names no cause. A good import shows the new counts in the
   status line above the list, closes the import control, brings the status
-  line and the list into view, and puts the keyboard focus on the summary line
-  of the list. A refused import and a failed write show their alert in the
+  line and the list into view, and puts the keyboard focus on the (i) button of
+  the list. A refused import and a failed write show their alert in the
   import control, where the climber pressed, and keep it in view.
 - The write fails without a server, and then writes nothing: it never waits
   in a queue that lands later. A read that cannot reach the server is a failed
@@ -131,11 +131,24 @@ alone is not a gym route: it means a logged climb.
 - The section shows the gym name, the date of the list, and the number of shown
   ropes and boulders. With more than one list, a choice by gym comes first.
 - The top of the section is short, because a real list has more than a hundred
-  gym routes and a phone shows few: the filters take two lines, and the first
-  gym routes show on the first screen. The kind (Ropes, Boulders) is two
-  chips. The wall and the maximum grade are two select fields side by side,
-  the wall first. The wall has the choice "All". Every wall name of a gym fits
-  at 375 px and at 320 px.
+  gym routes and a phone shows few: the filters take as few lines as the width
+  allows, and the first gym routes show on the first screen. The filters stay at
+  the top of the dialog; a dialog has no bottom dock. "Not sent only" is a toggle chip
+  (`scenarios/style.md`, L21): it turns on and off on its own, as "Hide repeats" on
+  Stats, and an on chip shows a check mark before its label. The kind chips
+  (Ropes, Boulders) and the wall chips are single-choice chips with the look of
+  L5, with no check mark, because L21 keeps the toggle chip for a chip that
+  turns on and off on its own. Their behaviour does not change: the kind is one
+  choice and one kind is always on; the walls and "Not sent only" keep the
+  rules below. The kind chips and "Not sent only" stand in one row. The label
+  "Wall" stands in the row of the wall chips. The maximum grade stays a select
+  field, in a row with its label. Every wall name of a gym fits at 375 px and at
+  320 px. The chips and the select are 32 px high, the size of the mini button "Hide go" of Stats; the chip text is 13 px and the select text 16 px. The summary line of the list (gym, date, counts) is behind a round 32 px (i) button "List details" at the right end of the row of the kind chips: hidden at the start; a press shows it below that row, a second press hides it; the state survives a render (scenario G33).
+- The rows are compact: a closed row has less padding, and the wall stands in
+  the line of the name when the width allows and goes to the next line when
+  not. A closed row is at least 44 px high, so that its tap target stays. The rows form one list with a hairline between them, and the fold button of a row is 24 px, as high as a result pill. On a
+  phone of 375 x 812 px the first screen shows more gym routes than before the
+  change (scenario G34).
 - Without a list the import control stands on top and open. With a list it
   stands below the list and starts closed.
 - A render that comes from another read (the record or the plan ends after
@@ -182,12 +195,12 @@ alone is not a gym route: it means a logged climb.
   alternative with the full words and the rope, for example "Best result
   top-rope flash". The line colour of the pill is the result colour of the
   style guide. Colour never carries the result alone: the label carries it.
-- The filter "Not sent only" is a chip. Pressed, it hides each gym route that
+- The filter "Not sent only" is a toggle chip. Pressed, it hides each gym route that
   has the best result OS, FL or RP on any rope. A gym route with go results only,
   or without logs, stays. It works with the kind, the wall and the maximum
   grade. It starts pressed (above); a tap on the pressed chip releases it. A switch
-  of the kind keeps it. `PROVISIONAL: the chip stands in the row of the maximum
-  grade, left of it. The label is "Not sent only". A switch of the kind or of
+  of the kind keeps it. `PROVISIONAL: the chip stands in the row of the kind
+  chips, right of them. The label is "Not sent only". A switch of the kind or of
   the gym keeps the chip as it is.`
 - When the logs do not load, the section shows the gym routes without the columns
   Logs and Best and without the chip, and says "The logs did not load. Try

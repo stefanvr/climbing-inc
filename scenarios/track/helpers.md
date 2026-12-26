@@ -74,7 +74,7 @@ Available routes holds them. The scenarios H1 to H8 are new.
   the filters, the open import control, and the result of an import. After a
   good import the import control is closed, the status line and the list are in
   view (also when the climber pressed "Import" far down the page), and the
-  focus is on the summary line of the list, not lost. After a refused import
+  focus is on the (i) button "List details" of the list (G33), not lost. After a refused import
   the alert is in the import control and in view.
 - **G5** Given a stored list. When the climber imports a text for the same gym,
   then the new list replaces the whole list: a gym route that the new text
@@ -119,7 +119,8 @@ Available routes holds them. The scenarios H1 to H8 are new.
   it, one wall at a time; a tap on the pressed chip releases it. `PROVISIONAL:
   the wall chips behave like the Wall chips of the route log.` The wall chips
   wrap to more lines. At 375 px and at 320 px the filters do not overflow and
-  the longest wall names of the list fit. With
+  the longest wall names of the list fit. The kind is one choice: a tap on the
+  pressed kind chip keeps it pressed. With
   the real list at 375 x 740 px, below the bar, at least two gym routes show
   without a scroll. When the climber chooses Ropes or Boulders, a wall, or a
   maximum grade, then the list shows the gym routes that fit all three. The
@@ -132,7 +133,7 @@ Available routes holds them. The scenarios H1 to H8 are new.
   match the filters."
 - **G12** Given a closed row. Then it shows the colour swatch, the card label,
   the name, the wall, and the columns Grade, Logs and Best, and no other
-  detail. A header row above the rows names the columns. The swatch has a text
+  detail. The wall stands in the line of the name when it fits, and in the next line when not. A header row above the rows names the columns. The swatch has a text
   alternative that names the colour. The row is a native `details` element.
 - **G13** Given an open row. Then it shows the set date, the end date, the
   height, the sector and the second colour (with its swatch and name). A value
@@ -159,6 +160,16 @@ Available routes holds them. The scenarios H1 to H8 are new.
   kind, the wall and the maximum grade, and a tap on the pressed chip shows
   the gym routes again. The chip keeps the keyboard focus. At 375 px and at
   320 px the filters do not overflow.
+- **G33** Given the filters of Available routes. Then "Not sent only" is a toggle chip (`.chip.toggle`, L21): pressed, it shows the check mark of
+  L21 before its label; unpressed, it shows none. The kind chips and the wall chips are single-choice chips with the look of L5: they are not
+  `.chip.toggle` and show no check mark, pressed or not (L21 keeps the toggle chip for a chip that turns on and off on its own). The kind chips
+  and "Not sent only" stand in one row; the label "Wall" stands in the row of the wall chips; "Max grade" stays a select field with a label,
+  input text at least 16 px. Each chip and the select are 32 px high, the size of the mini button "Hide go" of Stats (`button.mini`); the chip text is 13 px, the select text stays 16 px against the iOS zoom. The summary line ("<gym> · list of <date> · N ropes · N boulders") is not shown at the start: a round (i) button of 32 px, with the accessible name "List details" and `aria-expanded`, stands at the right end of the row of the kind chips. A press shows the line below that row and sets `aria-expanded` true; a second press hides it. A render of the list (a filter) keeps the state. A switch of the kind, a wall or "Not sent only" works as in G11
+  and G29.
+- **G34** Given the fixture list of 113 ropes and 10 boulders, Available routes in the dialog of the dock (with its title and the Close
+  footer) at 375 x 812 px with the filters at their start. Then at least 4 gym routes show fully above the footer, and at 320 x 812 px at
+  least 3. Before the compact layout the numbers were 2 and 1. A closed row is at least 44 px high; the rows form one list with a hairline between them, and the fold button of a row is 24 px, as high as a result pill. Every gym route keeps the swatch, the card
+  label, the name, the wall, and the columns Grade, Logs and Best; the compact layout hides no information.
 - **G30** Given logs that do not load. Then the section shows the list without the
   columns Logs and Best and without the chip, and the message "The logs did not
   load. Try again later."
