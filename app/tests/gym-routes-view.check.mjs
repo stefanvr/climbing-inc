@@ -1,4 +1,4 @@
-// Drives G1 to G3, G5 to G15, G19, G28 to G30, H6 and H7 (scenarios/track/helpers.md) on a fixture page: the view function of Available routes from
+// Drives G1 to G3, G5 to G15, G19, G28 to G30, G33, G34, H6 and H7 (scenarios/track/helpers.md) on a fixture page: the view function of Available routes from
 // src/gym-routes-view.ts, bundled and rendered with the stylesheet of the app, without sign-in and without the
 // emulators. The fixture is a made-up list (tests/fixtures/gym-routes-fixture.json). The signed-in run is in
 // gym-routes.check.mjs. Set GYM_SHOTS to a folder to write screenshots (375 px, light and dark).
@@ -26,6 +26,7 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const { build } = await import("vite");
 const out = mkdtempSync(join(tmpdir(), "gym-view-"));
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "v"), emptyOutDir: true, minify: false, lib: { entry: SRC + "gym-routes-view.ts", name: "GymView", formats: ["iife"], fileName: "gv" } } });
+await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "h"), emptyOutDir: true, minify: false, lib: { entry: SRC + "helpers-view.ts", name: "HelpersView", formats: ["iife"], fileName: "hv" } } });
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "p"), emptyOutDir: true, minify: false, lib: { entry: SRC + "gym-routes.ts", formats: ["es"], fileName: "gr" } } });
 await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "r"), emptyOutDir: true, minify: false, lib: { entry: SRC + "routes.ts", name: "Routes", formats: ["iife"], fileName: "rt" } } });
 const bundle = join(out, "v", "gv.iife.js");
@@ -652,6 +653,67 @@ await check("H7", "the wall chosen last starts pressed; a wall that the list lac
   await lacking.context.close();
 });
 
+
+await check("G33", "Not sent only is a toggle chip with the check mark when pressed, the kind and wall chips are single-choice chips (L5) with no check mark; kind and Not sent only share a row; the label Wall is in the row of the wall chips; chips and select are at least 44 px; the kind stays one choice", async () => {
+  for (const width of [375, 320]) {
+    const { p, context } = await view([BIG], "2026-12-20", { viewport: { width, height: 812 } }, LOGS, { fresh: true });
+    const all = p.locator(".gr-kind button, .gr-wall button, .gr-sent button");
+    const n = await all.count();
+    if (n < 4) throw new Error(`only ${n} chips`);
+    for (let i = 0; i < n; i++) {
+      const r = await all.nth(i).evaluate((e) => ({ toggle: e.classList.contains("chip") && e.classList.contains("toggle"), pressed: e.getAttribute("aria-pressed"), mark: getComputedStyle(e, "::before").content, h: e.getBoundingClientRect().height }));
+      const isSent = await all.nth(i).evaluate((e) => !!e.closest(".gr-sent"));
+      if (isSent !== r.toggle) throw new Error(`chip ${i}: toggle is ${r.toggle}, only Not sent only is a toggle chip`);
+      if (r.h < 43.5) throw new Error(`chip ${i} is ${r.h}px high`);
+      if (r.mark.includes("\u2713") !== (isSent && r.pressed === "true")) throw new Error(`chip ${i} check mark ${r.mark}, pressed ${r.pressed}`);
+    }
+    eq(await pressed(p, ".gr-kind"), ["Ropes"], "kind pressed");
+    eq(await pressed(p, ".gr-sent"), ["Not sent only"], "sent pressed");
+    const top = (sel) => p.locator(sel).first().evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    eq(await top(".gr-kind button"), await top(".gr-sent button"), "kind and Not sent only in one row");
+    eq(await top(".gr-wall-label"), await top(".gr-wall button"), "label Wall in the row of the first wall chip");
+    const sel = await p.locator("#gr-grade").evaluate((e) => ({ f: parseFloat(getComputedStyle(e).fontSize), h: e.getBoundingClientRect().height, l: document.querySelector('label[for="gr-grade"]').getBoundingClientRect().top - e.getBoundingClientRect().top }));
+    if (sel.f < 16 || sel.h < 43.5) throw new Error(`select ${sel.f}px text, ${sel.h}px high`);
+    await p.locator(".gr-kind button", { hasText: "Ropes" }).click(); // a tap on the pressed kind keeps it pressed
+    eq(await pressed(p, ".gr-kind"), ["Ropes"], "kind stays pressed");
+    await p.locator(".gr-kind button", { hasText: "Boulders" }).click();
+    eq(await pressed(p, ".gr-kind"), ["Boulders"], "kind switched");
+    eq(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, `overflow at ${width}`);
+    await context.close();
+  }
+});
+
+// G34: the first screen at 812 px high, in the real dialog of the dock (helpers-view.ts: the title and the Close footer take room).
+// Before the compact layout: 2 rows at 375 px and 1 at 320 px (the layout of main, measured with this check).
+await check("G34", "in the dialog at 375 x 812 at least 4 gym routes show fully above the footer, at 320 x 812 at least 3; a closed row is at least 44 px high; each row keeps swatch, card label, name, wall, grade, logs and best", async () => {
+  for (const [width, min] of [[375, 4], [320, 3]]) {
+    const context = await browser.newContext({ viewport: { width, height: 812 } });
+    const p = await context.newPage();
+    await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="app"></main>');
+    await p.addStyleTag({ path: SRC + "style.css" });
+    await p.addScriptTag({ path: join(out, "v", "gv.iife.js") });
+    await p.addScriptTag({ path: join(out, "h", "hv.iife.js") });
+    await p.evaluate(([l, g, lg]) => {
+      const dock = window.HelpersView.mountHelpers({ build: (id) => id === "routes" ? window.GymView.renderAvailableRoutes({ lists: l, gyms: g, now: "2026-12-20", logs: lg, save: async () => {}, clock: () => new Date("2026-12-20T12:00:00Z") }) : [] });
+      dock.show("training");
+    }, [[BIG], gyms, LOGS]);
+    await p.getByRole("button", { name: "Available routes", exact: true }).click();
+    await p.locator("dialog#helper-routes .gr-rows > details").first().waitFor();
+    const r = await p.evaluate(() => {
+      const d = document.querySelector("dialog#helper-routes");
+      const limit = Math.min(window.innerHeight, d.querySelector(".helper-foot").getBoundingClientRect().top);
+      const ds = [...d.querySelectorAll(".gr-rows > details")];
+      const parts = [".swatch", ".gr-card", ".gr-name", ".dr-short", ".gr-grade", ".gr-logs", ".gr-best"];
+      return { full: ds.filter((x) => x.getBoundingClientRect().bottom <= limit).length, minH: Math.min(...ds.map((x) => x.querySelector("summary").getBoundingClientRect().height)), lacking: ds.filter((x) => parts.some((q) => !x.querySelector(q))).length };
+    });
+    console.log(`G34 count at ${width} px: ${r.full}`);
+    if (r.full < min) throw new Error(`${r.full} gym routes on the first screen at ${width} px, need ${min}`);
+    if (r.minH < 43.5) throw new Error(`a closed row is ${r.minH}px high`);
+    eq(r.lacking, 0, "rows with a missing part");
+    await context.close();
+  }
+});
+
 // Screenshots: 375 px, light and dark: the empty state, the import, the list and an open row.
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
@@ -662,6 +724,11 @@ if (SHOTS) {
       await p.screenshot({ path: join(SHOTS, `gym-routes-${name}-${scheme}.png`), fullPage: true });
       await context.close();
     };
+    for (const w of [375, 320]) { // the dialog with a real-sized list, 812 px high
+      const { p, context } = await view([BIG], "2026-12-20", { colorScheme: scheme, viewport: { width: w, height: 812 } });
+      await p.screenshot({ path: join(SHOTS, `big-${w}-${scheme}.png`) });
+      await context.close();
+    }
     await shot("empty", []);
     await shot("import", [GYM_A], async (p) => { await p.locator("details.gr-import > summary").click(); await p.locator("#gr-text").fill(fixtureText.slice(0, 400)); await p.getByRole("button", { name: "Import", exact: true }).click(); await p.locator(".gr-alert", { hasText: "not" }).waitFor(); });
     await shot("list", [GYM_A, OTHER]);

@@ -71,7 +71,7 @@ const openRoutes = async (page) => {
   await page.locator(".dock").getByRole("button", { name: "Available routes", exact: true }).click();
   await routesDialog(page).waitFor(T);
   await routesDialog(page).locator(".gr-sum, .gr-empty:not([hidden]), .alert").first().waitFor({ timeout: 20000 });
-  const chip = routesDialog(page).getByRole("button", { name: "Not sent only", exact: true });
+  const chip = routesDialog(page).getByRole("button", { name: /Not sent only$/ });
   if ((await chip.count()) && (await chip.getAttribute("aria-pressed")) === "true") await chip.click();
 };
 const showRoutes = async (page, hash = "#training-log") => { await show(page, hash); await openRoutes(page); };

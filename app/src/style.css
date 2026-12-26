@@ -737,12 +737,21 @@ body.has-update-bar .wrap { padding-bottom: calc(var(--dock-h, 0px) + var(--upda
 /* Available routes, the gym routes (scenarios/track/helpers.md): the rows are details.dr cards; the swatch is the chip swatch. */
 .gr .chips { margin: 0 0 12px; }
 .gr .chips + .chips { margin-top: 0; }
-.gr-sum { margin: 12px 0; }
+.gr-sum { margin: 8px 0; }
 .gr-sum:focus { outline: none; }
-/* The wall chips wrap to more lines; the maximum grade select stands below them. */
-.gr-filters { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; }
-.gr-wall .chip { min-width: 0; overflow-wrap: anywhere; }
-.gr-filters select { font-size: 14px; }
+/* G33: the filters are toggle chips in as few lines as the width allows: the kind and Not sent only in one row, the label Wall in the row of
+   the wall chips (which wrap), the maximum grade with its label in one row. PROVISIONAL: the sizes, to settle in a tuning round. */
+.gr-filters { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
+.gr .gr-filters .chips { margin: 0; gap: 6px; }
+.gr-filters .chip { min-width: 0; min-height: 44px; padding: 6px 12px; font-size: 15px; overflow-wrap: anywhere; }
+.gr-kind-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.gr-wall-row { display: flex; align-items: flex-start; gap: 8px; }
+.gr-wall-label { flex: none; line-height: 44px; }
+.gr-wall-row .chips { flex: 1 1 0; min-width: 0; }
+.gr-grade-row { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.gr-grade-row label { flex: none; }
+.gr-filters select { font-size: 16px; min-height: 44px; width: auto; min-width: 120px; }
+@media (max-width: 420px) { .gr-filters .chip { padding-inline: 8px; font-size: 14px; } .gr-kind-row, .gr .gr-filters .chips { gap: 4px; } }
 .gr-status { scroll-margin-top: 72px; } /* with the 64px of scroll-padding-top of html: below the sticky bar, 125 px high */
 .gr-import .alert:not(:empty), .gr-import .status-line:not(:empty) { margin: 12px 0 0; }
 .gr .swatch { display: inline-block; flex: none; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--sw); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
@@ -750,16 +759,13 @@ body.has-update-bar .wrap { padding-bottom: calc(var(--dock-h, 0px) + var(--upda
 .gr-cols, details.dr > summary.gr-cols { display: grid; grid-template-columns: minmax(0, 1fr) 44px 32px 76px; gap: 2px 8px; align-items: center; }
 @media (max-width: 420px) { .gr-cols, details.dr > summary.gr-cols { grid-template-columns: minmax(0, 1fr) 38px 22px 50px; gap: 2px 4px; } } /* H9: the name column keeps the room */
 .gr-cols.gr-cols-grade, details.dr > summary.gr-cols.gr-cols-grade { grid-template-columns: minmax(0, 1fr) 44px; }
-.gr-cols .gr-main { display: grid; gap: 2px; min-width: 0; }
+.gr-cols .gr-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; } /* G12: the wall joins the line of the name when it fits */
 .gr-head { padding: 0 64px 4px 12px; font: 600 11px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .gr-head span { font: inherit; }
 .gr-cols .gr-grade, .gr-cols .gr-logs { text-align: right; }
 .gr-logs { font-variant-numeric: tabular-nums; }
 .gr-logs.zero { color: var(--muted); }
 .gr-best { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.gr-grade-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-.gr .gr-grade-row .chips { margin: 0; }
-.gr-grade-row .field { margin: 0; }
 .res { --c: var(--muted); display: inline-block; min-width: 40px; text-align: center; font: 700 12px/20px var(--body); padding: 0 6px; white-space: nowrap; border-radius: 999px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--surface)); color: var(--fg); }
 .res.go { --c: var(--r-go); font-weight: 400; } .res.redpoint { --c: var(--r-redpoint); } .res.flash { --c: var(--r-flash); } .res.onsight { --c: var(--r-onsight); }
 /* The rope: a full pill is a lead climb, an open pill is top-rope, a boulder or no rope (as the dot of the routes logged). */
@@ -769,11 +775,13 @@ body.has-update-bar .wrap { padding-bottom: calc(var(--dock-h, 0px) + var(--upda
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .res.full { color: #1a1a1a; } }
 :root[data-theme="dark"] .res.full { color: #1a1a1a; }
 .res.none { border: 0; background: transparent; color: var(--muted); font-weight: 400; }
-.gr-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; } /* H9: a name that does not fit beside the swatch and the card label goes to the next line, whole */
+.gr-l1 { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; } /* H9: a name that does not fit beside the swatch and the card label goes to the next line, whole */
 .gr-card { flex: none; min-width: 3ch; color: var(--muted); }
-.gr-name { flex: 1 1 6ch; min-width: 0; overflow-wrap: break-word; }
+.gr-name { flex: 0 1 auto; min-width: 0; overflow-wrap: break-word; }
 .gr-grade { flex: none; font-weight: 600; }
-.gr-rows details.dr > summary .gr-main > .dr-short { padding-left: 24px; }
+.gr-rows details.dr > summary { padding-block: 4px; min-height: 44px; box-sizing: border-box; align-content: center; }
+.gr-rows details.dr { margin-bottom: 6px; }
+.gr-rows .gr-main > .dr-short { font-size: 14px; }
 /* #61: in the light look the open details of a gym route take the card surface, so they read as part of the card. The dark look keeps its panel colour. */
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .gr-rows details.dr .dr-desc { background: var(--surface); } }
 :root[data-theme="light"] .gr-rows details.dr .dr-desc { background: var(--surface); }
