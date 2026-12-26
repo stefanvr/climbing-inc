@@ -16,8 +16,8 @@ export interface FitnessCatalog { hero: Hero; how_to_use: string[]; footer: stri
 // The skill types in the order of the Training filter (scenarios/catalog.md, C40).
 export const SKILL_TYPE_ORDER = ["move", "body", "feet"];
 
-// C40: the skills that the filter shows: those of the types that are on; with none on, every skill.
-export const skillsOfTypes = (skills: Skill[], on: string[]): Skill[] => (on.length ? skills.filter((s) => on.includes(s.type)) : skills);
+// C40: the skills that the filter shows: those of the pressed type.
+export const skillsOfType = (skills: Skill[], type: string): Skill[] => skills.filter((s) => s.type === type);
 
 // C2: the skills by level, beginner first; the skills of one level keep the data order. The input stays as it is.
 export const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];
