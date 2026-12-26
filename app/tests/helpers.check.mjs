@@ -207,7 +207,7 @@ await check("H6", "Available routes opens with the chip Not sent only pressed an
   eq((await names(p)).includes("Test Bravo"), true, "a gym route without a result shows");
   const order = await routes(p).evaluate((d) => [!!(d.querySelector(".gr-rows").compareDocumentPosition(d.querySelector("details.gr-import")) & Node.DOCUMENT_POSITION_FOLLOWING), d.querySelector("details.gr-import").open]);
   eq(order, [true, false], "the import control stands below the list, closed");
-  await routes(p).getByRole("button", { name: /Not sent only$/ }).click();
+  await routes(p).getByRole("button", { name: "Not sent only", exact: true }).click();
   eq((await names(p)).includes("Test Alpha"), true, "a tap on the pressed chip shows the sent gym routes");
   await closeDialog(p, routes(p));
   await openLoaded(p);
@@ -250,7 +250,7 @@ await check("H9", "in Available routes at 390 px and 320 px a route name breaks 
     await p.setViewportSize({ width, height: 740 });
     await show(p, "#session");
     await openLoaded(p);
-    const chip = routes(p).getByRole("button", { name: /Not sent only$/ });
+    const chip = routes(p).getByRole("button", { name: "Not sent only", exact: true });
     if ((await chip.getAttribute("aria-pressed")) === "true") await chip.click(); // all gym routes, the sent ones too
     const split = await routes(p).evaluate((d) => {
       const bad = [];

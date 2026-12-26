@@ -359,7 +359,7 @@ ul.elog .t-sum { color: var(--muted); font-size: 14px; }
 .chip[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border: 3px solid var(--on-accent); font-weight: 700; }
 /* L21: the toggle chip. Several may be on; an on chip shows a check mark before its label. PROVISIONAL: the toggle chip look, to settle in a tuning round. */
 .chip.toggle::before { content: none; }
-.chip.toggle[aria-pressed="true"]::before { content: "\2713"; margin-right: 6px; font-weight: 700; }
+.chip.toggle[aria-pressed="true"]::before { content: "\2713"; content: "\2713" / ""; /* the second line gives the mark empty alternative text; a browser without that syntax drops it and keeps the first */ margin-right: 6px; font-weight: 700; }
 .chip.toggle:disabled { opacity: .5; cursor: not-allowed; }
 /* N32: the tag chips of the note form look as the chips of a route line: a skill has a solid outline, a drill a dashed one. The ring sits inside the chip, so a pressed chip keeps its look. */
 .chip.tagchip { outline: 1px solid currentColor; outline-offset: -4px; }

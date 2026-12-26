@@ -71,7 +71,7 @@ const openRoutes = async (page) => {
   await page.locator(".dock").getByRole("button", { name: "Available routes", exact: true }).click();
   await routesDialog(page).waitFor(T);
   await routesDialog(page).locator(".gr-info, .gr-empty:not([hidden]), .alert").first().waitFor({ timeout: 20000 });
-  const chip = routesDialog(page).getByRole("button", { name: /Not sent only$/ });
+  const chip = routesDialog(page).getByRole("button", { name: "Not sent only", exact: true });
   if ((await chip.count()) && (await chip.getAttribute("aria-pressed")) === "true") await chip.click();
 };
 const showRoutes = async (page, hash = "#training-log") => { await show(page, hash); await openRoutes(page); };
@@ -182,7 +182,7 @@ await check("G30", "when the read of the logs fails the list shows without Logs 
     await openRoutes(p);
     await p.getByText("The logs did not load. Try again later.").waitFor({ timeout: 20000 });
     eq(await p.locator(".gr-head, .gr-logs, .gr-best").count(), 0, "no columns");
-    eq(await p.getByRole("button", { name: "Not sent only" }).count(), 0, "no chip");
+    eq(await p.getByRole("button", { name: "Not sent only", exact: true }).count(), 0, "no chip");
     eq((await p.locator(".gr-rows > details").count()) > 0, true, "the list shows");
   } finally { await me.context.setOffline(false); }
 });
