@@ -134,7 +134,7 @@ browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/
 `app/tests/stats.check.mjs` (AN41 and the shared choice of AN43 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
 
 - **AN33** Given a plan record with several side quests in Program. Then Progress has one card for each side quest, in the order of Program, also a side
-  quest that has habits and no set. The heading "Side quest steps" shows above the cards. `locked`
+  quest that has habits and no set. The cards follow the period picker directly: Progress shows no heading above them but its view title. `locked`
 - **AN34** Given a side quest with a ladder and an active micro exercise on the last day of the period (today for the current period; AN45 for an earlier one). Then the header reads "<set title> — <title of the active exercise>", and the
   bar has one segment for each step of the set, numbered from 1; the segments up to and including the active step are filled and the later
   segments are not. Given a set with two active exercises. Then the step name joins the titles with ", " in data order and the fill reaches the last
@@ -149,7 +149,7 @@ browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/
 - **AN37** Given a side quest with no planned item in the period. Then its status is "no data": the card is grey, its hidden text reads "no data", and the filled
   segments of its bar are neutral grey. `locked`
 - **AN38** Given a plan record that lacks Program, Schedule or Planning. Then Progress shows the line "No Plan data yet." and no card. Given a read that fails. Then it shows the line "The progress did not load. Try again
-  later." and no card. Given a read that has not ended. Then it shows its heading only. `locked`
+  later." and no card. Given a read that has not ended. Then it shows its view title only. `locked`
   `PROVISIONAL: the wording of the failure line.`
 - **AN39** Given a climber with day records on several dates and a plan record. When the store reads, then it gives the plan record and the day records of the dates asked,
   from the server, a missing day as null, and nothing of another climber. The store has no write. The read needs no change of the security rules and no index. `locked`
@@ -160,7 +160,7 @@ browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/
   view link has `aria-current="page"`. `locked`
   `PROVISIONAL: the view name and the hash.`
 - **AN42** Given Progress with a plan record. Then four chips stand in the group "Period" in the bottom dock, in the order and with the names of AN21, and no other chip: there is no "Hide repeats". Progress opens on Cycle, showing the
-  current cycle with its label. All time has no period picker; Cycle, Quarter and Year have one, above the heading "Side quest steps". Given a plan record without Program, Schedule or Planning. Then no dock and no picker show. `locked` (backlog #114)
+  current cycle with its label. All time has no period picker; Cycle, Quarter and Year have one, directly above the cards. Given a plan record without Program, Schedule or Planning. Then no dock and no picker show. `locked` (backlog #114)
 - **AN43** Given the shared choice. When the climber picks Quarter and steps back once on Stats and opens Progress, then Progress shows Quarter and the same label; a step on Progress shows on Stats when the climber goes back. A press of a chip
   or an arrow changes the choice on whichever view the climber is on. When the climber leaves Analyse for any other view and comes back, then the choice is the current cycle again, on both views. The choice of "Hide repeats" is not part of it. `locked` (backlog #114)
 - **AN44** Given a period of the chips. Then the share of a side quest counts the planned items and the ticks of every day of the period, up to today: for the current cycle from the latest test date up to today, for a quarter and a year their calendar days up to today, and for All time from

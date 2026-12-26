@@ -125,12 +125,12 @@ tiles, the pyramid and the table count only the routes of the period. Start is t
 
 ## Progress
 
-Progress shows one card for each side quest of Program: "Side quest steps". It reads the plan record (Program, Schedule and
+Progress shows one card for each side quest of Program. It reads the plan record (Program, Schedule and
 Planning), the Fitness Catalog and the day records of the chosen period (`04-track/today.md`, Day record), and never writes. The trends of the test values
 are the view Trends. `locked`
-`PROVISIONAL: the view name "Progress", its hash "#progress", the heading "Side quest steps" and the status words "good", "fair", "low", "very low" and "no data".`
+`PROVISIONAL: the view name "Progress", its hash "#progress", the status words "good", "fair", "low", "very low" and "no data".`
 
-- The view is the second view of the group Analyse, after Stats. It shows the heading "Side quest steps", and below it the cards of
+- The view is the second view of the group Analyse, after Stats. It shows the view title "Progress" and the period picker, and below them the cards of
   the side quests of Program, in the order of Program. A side quest with no habit and no set also has a card.
 - The card header reads "<quest name> — <current step name>". The quest name is the title of the side quest set, in bold. The dash is muted.
   The step name is in the status colour and semibold. The card shows no percentage and no badge. After the header text, a hidden text gives
