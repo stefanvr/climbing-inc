@@ -312,6 +312,28 @@ the plan data and a current date that the check sets.
   day. When no day fits, it throws an error that names the missing condition and
   the window searched. `locked`
 
+## Exercise log
+
+- **T63** Given Today on the current date, signed in. Then each row that holds a Catalog exercise (a habit row, a micro exercise
+  row, an added row of an exercise) has a button "Log of <title>", 44 px high and wide, after the tick label on the title line. The
+  activity row and the row "Test" have none. On an earlier date and on a later date no row has it. The button does not move the tick
+  or a field: the tick and the fields have the same boxes with and without it. At 375 px and 320 px, light and dark, no horizontal scroll.
+  `PROVISIONAL: which rows, the name, the place.`
+- **T64** Given days with the exercise of a row inside the window and one outside it. When the climber presses "Log of <title>", then a
+  modal dialog titled with the title opens, with a button "Close". It lists one line for each entry, newest first: the date as
+  the date bar writes it, "Done" or "Not done", and the summary of the values when the entry has values. The entry of the current
+  date counts; the day exactly 3 months before counts; the day before it does not; a day that holds another exercise is no entry; a
+  day with an item without a tick and without a value is no entry. Close and Esc close the dialog, and the focus returns to the button.
+  The dialog writes nothing: no save, add or remove call. `PROVISIONAL: the line, the window, the dialog.`
+- **T65** Given the dialog. While the read runs it says "Loading…". With no entry it says "No log in the last 3 months.". After a failed
+  read it says "The log did not load. Try again later." and lists nothing. `PROVISIONAL: the three texts.`
+- **T66** Given the domain functions. Then `logWindowStart` gives the day 3 calendar months before a date, and the last day of the month
+  for a day that the month lacks ("2026-05-31" gives "2026-02-28"). `exerciseLog` gives the entries of one exercise from stored days,
+  newest first, outside the window none, one entry for each date (a planned and an added item of one exercise make one), done when either
+  is ticked, with the summary of `valueSummary` for the first item that holds values.
+- **T67** Given the day store and the Firestore emulator with the security rules. Then `readRange(from, to)` returns the days of the
+  climber from `from` up to and including `to`, in date order, from the server, and no day of another climber; it needs no change of the rules.
+
 ## Day record and rules
 
 - **T30** Given the security rules. Then the signed-in owner reads the days of the
