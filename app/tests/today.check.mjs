@@ -48,7 +48,7 @@ const session = async (name, email, opts = {}) => {
   const page = await context.newPage();
   await page.goto(URL_);
   await signIn(page, name, email);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   return { context, page };
 };
 let loads = 0;
@@ -197,7 +197,7 @@ await check("T13", "Today has no horizontal scroll at 375 and 320 px, and the da
   c.setDefaultTimeout(8000);
   await q.goto(URL_);
   await signIn(q, "Dark Today", "today-dark@example.com");
-  await q.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await q.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("today-dark@example.com")).uid}`).set((await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("today-real@example.com")).uid}`).get()).data());
   await show(q, "2027-01-06");
   await q.locator("#app > h2", { hasText: "Activity" }).waitFor(T);

@@ -117,7 +117,7 @@ const session = async (name, email, opts = {}) => {
   const page = await context.newPage();
   await page.goto(URL_);
   await signIn(page, name, email);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   return { context, page };
 };
 let loads = 0;
@@ -375,7 +375,7 @@ await check("V6", "with a dark system, Planning uses the dark tokens", async () 
   c.setDefaultTimeout(8000);
   await p.goto(URL_);
   await signIn(p, "Dark Planning Climber", "plan-darkplanning@example.com");
-  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkplanning@example.com")).uid}`).set(real);
   await show(p, `${TODAY}#planning`);
   await waitPlanning(p);
@@ -471,7 +471,7 @@ await check("V6", "with a dark system, Program uses the dark tokens", async () =
   c.setDefaultTimeout(8000);
   await p.goto(URL_);
   await signIn(p, "Dark Program Climber", "plan-darkprogram@example.com");
-  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkprogram@example.com")).uid}`).set(real);
   await show(p, "#program");
   await waitProgram(p);
@@ -575,7 +575,7 @@ await check("V6", "with a dark system, Schedule uses the dark tokens", async () 
   c.setDefaultTimeout(8000);
   await p.goto(URL_);
   await signIn(p, "Dark Schedule Climber", "plan-darkschedule@example.com");
-  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-darkschedule@example.com")).uid}`).set(real);
   await show(p, "#schedule");
   await waitSchedule(p);
@@ -602,7 +602,7 @@ await check("V6", "with a dark system, Strategy uses the dark tokens", async () 
   c.setDefaultTimeout(8000);
   await p.goto(URL_);
   await signIn(p, "Dark Climber", "plan-dark@example.com");
-  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   await adminDb.doc(`plans/${(await adminAuth.getUserByEmail("plan-dark@example.com")).uid}`).set(real);
   await show(p, "#strategy");
   await waitStrategy(p);

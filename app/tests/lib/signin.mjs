@@ -15,5 +15,5 @@ export const signIn = async (page, name, email, timeout = 8000) => {
   const token = await adminAuth.createCustomToken(user.uid);
   await page.waitForFunction(() => typeof window.__testSignIn === "function", null, { timeout });
   await page.evaluate((t) => window.__testSignIn(t), token);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor({ timeout });
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor({ timeout });
 };

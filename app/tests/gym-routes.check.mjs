@@ -54,7 +54,7 @@ const session = async (name, email, opts = {}) => {
   const page = await context.newPage();
   await page.goto(URL_);
   await signIn(page, name, email);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   const uid = (await adminAuth.getUserByEmail(email)).uid;
   return { context, page, uid };
 };
@@ -98,9 +98,9 @@ await check("G1", "Track shows Measure, Today, Session, Training in this order; 
   await nav.getByRole("link", { name: "Track" }).click();
   await marked("Today").waitFor(T);
   await p.evaluate(() => { location.hash = "#menu"; });
-  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   eq(await nav.getByRole("link", { name: "Menu", exact: true }).count(), 0, "no link Menu");
-  eq(await nav.locator('.row.sub a[aria-current="page"]').innerText(), "Profile", "the hash #menu opens the default view");
+  eq(await nav.locator('.row.sub a[aria-current="page"]').innerText(), "Today", "the hash #menu opens the default view");
   await nav.getByRole("link", { name: "Track" }).click();
   await marked("Today").waitFor(T);
   for (const width of [375, 320]) {
@@ -276,7 +276,7 @@ await check("G19", "Available routes has no horizontal scroll at 375 px and show
   c.setDefaultTimeout(8000);
   await q.goto(URL_);
   await signIn(q, "Dark Menu", "gym-dark@example.com");
-  await q.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await q.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   const uid = (await adminAuth.getUserByEmail("gym-dark@example.com")).uid;
   await listDoc(uid).set((await listDoc(me.uid).get()).data());
   await showRoutes(q);

@@ -21,7 +21,7 @@ export function routeFromHash(hash: string): string {
   if (r === "plan") return "strategy"; // #plan keeps working
   if (r === "analyse") return "stats"; // #analyse keeps working
   if (r === "gyms") return "location"; // #gyms keeps working. PROVISIONAL: the hash #location and the alias #gyms are defaults of the director (concept/01-catalog.md).
-  return ROUTES.includes(r) ? r : "profile";
+  return ROUTES.includes(r) ? r : "today"; // an empty or unknown hash opens Today (A10)
 }
 
 // Today is the first view of Track; the other groups open on their first view.
