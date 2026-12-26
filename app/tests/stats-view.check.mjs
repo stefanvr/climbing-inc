@@ -102,7 +102,7 @@ await check("AN14", "the view shows the six tiles, the chart with its legend and
   eq(await p.locator("#app h2").allTextContents(), ["Ascents by grade and style", "Table"], "headings");
   eq(await heads(p), ["Grade", "Rope", "OS", "FL", "RP", "Go", "Sends", "First"], "columns");
   eq(await table(p), ROWS, "rows");
-  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Go", "Diagram only"], "legend above the chart");
+  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Go", "Hide goes"], "legend above the chart");
   eq(await p.evaluate(() => { const l = document.querySelector(".legend"), c = document.querySelector(".chart"); return !!(l.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "the legend stands above the chart");
   eq(await p.evaluate(() => {
     const s = [...document.querySelectorAll(".chart svg > text")].map((t) => t.textContent);
@@ -411,23 +411,26 @@ await check("AN19", "screenshots of the periods: Cycle and Quarter at 375 px and
     await context.close();
   }
 });
-const diagram = (p) => p.locator(".legend").getByRole("button", { name: /Diagram only$/ });
-await check("AN60", "Diagram only is the last item of the legend; pressed, the chart has no go segment, the tiles and the table keep the goes; a second press brings them back", async () => {
+const diagram = (p) => p.locator(".legend .legend-tool button");
+await check("AN60", "Hide goes is the last item of the legend, a small ghost button with a switching caption; pressed, the chart has no go segment, the tiles and the table keep the goes; a second press brings them back", async () => {
   const { p, context } = await view();
   await state(p, "ready");
   eq(await p.locator(".legend li:last-child").getByRole("button").count(), 1, "the chip is the last legend item");
-  eq(await p.locator(".dock").getByText("Diagram only").count(), 0, "not in the dock");
+  eq(await p.locator(".dock").getByText(/goes$/).count(), 0, "not in the dock");
+  eq([await diagram(p).getAttribute("class"), await diagram(p).innerText()], ["ghost mini", "Hide goes"], "class and caption");
   eq(await diagram(p).getAttribute("aria-pressed"), "false", "not pressed");
   await diagram(p).focus();
   await diagram(p).click();
-  eq(await diagram(p).innerText(), "Diagram only", "label");
+  eq(await diagram(p).innerText(), "Show goes", "caption while hidden");
   eq(await diagram(p).getAttribute("aria-pressed"), "true", "pressed");
   eq(await bars(p), ["6a lead rp 1", "5b lead fl 1", "5a top os 1", "5a top rp 1"], "bars without goes");
   eq(await sendsText(p), ["6a lead 1", "5b lead 1", "5a top 2"], "sends");
   eq(await table(p), ROWS, "the table keeps the goes");
   eq(await tiles(p), TILES, "tiles");
-  eq(await p.evaluate(() => document.activeElement?.textContent), "Diagram only", "focus");
+  eq(await p.evaluate(() => document.activeElement?.textContent), "Show goes", "focus");
   await diagram(p).click();
+  eq(await diagram(p).innerText(), "Hide goes", "caption back");
+  eq(await p.getByText("Diagram only").count(), 0, "no old label");
   eq(await bars(p), ["6a+ top go 1", "6a lead rp 1", "5b lead fl 1", "5b lead go 1", "5a top os 1", "5a top rp 1"], "bars back");
   await context.close();
 });
@@ -446,14 +449,15 @@ await check("AN61", "only goes give the line No sends to show.; with Hide repeat
   eq(await table(b.p), ROWS_NO_REPEATS, "table without the repeat");
   await b.context.close();
 });
-await check("AN60", "screenshots of Stats with Diagram only not pressed and pressed at 375 px, light and dark", async () => {
-  for (const scheme of ["light", "dark"]) {
-    const { p, context } = await view({ scheme });
+await check("AN60", "screenshots of the legend with Hide goes in both states at 375 and 320 px, light and dark", async () => {
+  for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
+    const { p, context } = await view({ scheme, width });
     await state(p, "ready");
-    eq(await overflow(p) <= 0, true, `no horizontal scroll in ${scheme}`);
-    await shot(p, `stats-diagram-only-${scheme}-off.png`);
+    eq(await overflow(p) <= 0, true, `no horizontal scroll at ${width} in ${scheme}`);
+    const area = async (name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator(".legend").evaluate((e) => e.scrollIntoView({ block: "center" })); await p.screenshot({ path: join(SHOTS, name) }); } };
+    await area(`stats-diagram-only-tweak-${width}-${scheme}-hide.png`);
     await diagram(p).click();
-    await shot(p, `stats-diagram-only-${scheme}-on.png`);
+    await area(`stats-diagram-only-tweak-${width}-${scheme}-show.png`);
     await context.close();
   }
 });

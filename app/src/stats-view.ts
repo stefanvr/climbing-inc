@@ -3,7 +3,7 @@
 // comes from another read gives the same nodes back (showStats), so that the choice of the chip stays. The look is the style guide:
 // Stat tiles, Grade pyramid chart, Tables.
 import { toggleChip } from "./toggle-chip";
-import { DIAGRAM_ONLY_LABEL, EMPTY, NO_ROUTES, NO_SENDS, diagramRows, keepDiagramOnly, readDiagramOnly, ONLY_REPEATS, READ_FAILED, computeStats, pyramidRows, REPEATS_LABEL, routesIn, statRoutes, testDates, type Bar, type Kind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
+import { goesLabel, EMPTY, NO_ROUTES, NO_SENDS, diagramRows, keepDiagramOnly, readDiagramOnly, ONLY_REPEATS, READ_FAILED, computeStats, pyramidRows, REPEATS_LABEL, routesIn, statRoutes, testDates, type Bar, type Kind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
 import { newChoice, type PeriodChoice } from "./period";
 import { periodBar } from "./period-view";
 
@@ -83,11 +83,13 @@ export function renderStats(o: StatsOptions): El[] {
     const body = el("div", { class: "period-body" });
     // The toggle chip is the last chip of the dock and stands outside the one-of group "Period" (AN31). It hides while the period has no route.
     let redraw: (() => void) | null = null;
-    // "Diagram only" stands in the legend, at its right end, and its choice stays on the device (AN60 to AN62). `localStorage` can throw, also when it is read.
+    // "Hide goes" stands in the legend, at its right end, and its choice stays on the device (AN60 to AN62). `localStorage` can throw, also when it is read.
     const store = (): Storage | null => { try { return localStorage; } catch { return null; } };
     let diagramOnly = readDiagramOnly(store());
-    const diagramChip = toggleChip(DIAGRAM_ONLY_LABEL, {}, (on) => { diagramOnly = on; keepDiagramOnly(store(), on); redraw?.(); });
-    diagramChip.setAttribute("aria-pressed", String(diagramOnly));
+    const diagramChip = el("button", { type: "button", class: "ghost mini" });
+    const label = () => { diagramChip.textContent = goesLabel(diagramOnly); diagramChip.setAttribute("aria-pressed", String(diagramOnly)); };
+    label();
+    diagramChip.addEventListener("click", () => { diagramOnly = !diagramOnly; keepDiagramOnly(store(), diagramOnly); label(); redraw?.(); });
     const toggle = toggleChip(REPEATS_LABEL, {}, (on) => { hide = on; redraw?.(); });
     // The chips and the picker are the shared bar of period-view.ts; the first day of the data is the first counted route.
     const bar = periodBar({ choice: o.choice ?? newChoice(), ctx: { now: o.now, tests, routes }, onShow: () => drawBody() });
