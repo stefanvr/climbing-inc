@@ -20,15 +20,19 @@ structure rules only.
 
 - **C2** Given skills. When Training shows, then it lists one card per skill,
   sorted by level: beginner, intermediate, advanced. Skills of one level keep
-  the data order. The skill filter (C40) can hide skills.
+  the data order. The skill filter (C40) shows the skills of one type.
 - **C40** Given Training. When it shows, then a bottom dock (C37) holds the
-  toggle chips Move, Body and Feet, in this order. Move is on and the others
-  are off, so only the Move skills show. When the climber presses a chip, then it is on (`aria-pressed`, the
-  toggle look of `style.md`, L21) and only the skills of the types that are on
-  show, sorted as in C2. Several chips may be on. When the climber presses an
-  on chip, then it is off; with none on, every skill shows. A press jumps to the
-  top of the skill list: the first shown card sits just under the top bar, and
-  the focus stays on the chip. The choice is not saved: a new visit starts with Move on. `locked`
+  single-choice chips Move, Body and Feet, in this order, with the chip look
+  and pressed state of `style.md` (L5, L10). Move is pressed, and the other
+  chips are not, so only the Move skills show. When the climber presses
+  another chip, then that chip is pressed (`aria-pressed`), the others are
+  not, and only the skills of that type show, sorted as in C2. One chip is
+  always pressed: a press on the pressed chip changes nothing but the jump. No
+  chip shows all types. The chips show no check mark and are no toggle chips
+  (L21). A press, also on the pressed chip, jumps to the top of the skill
+  list: the first shown card sits just under the top bar, and the focus stays
+  on the chip; with reduced motion the jump is instant. The choice is not
+  saved: a new visit starts with Move pressed. `locked`
   `PROVISIONAL: the choice is not saved.`
 - **C3** Given a skill. When Training shows, then its card shows the title,
   the type, the level with its grade band, the description, What to look at,
@@ -111,8 +115,8 @@ structure rules only.
   first row and the other chips share the rows below it.
   The dock stays at the bottom while the climber scrolls, and the end of the
   view stays clear of the dock. A press on a chip changes the type and jumps to the
-  top of that selection: the heading "Exercise entries" sits just under the top bar (visible, not behind it) and the focus stays on the chip. The same holds for a press on the chip that is already pressed; with reduced motion the jump is instant. Training (C40) and Location (C41) have their own dock with the same look and
-  place; Fitness is the only dock with single-choice chips. The choice is still not saved (C30). `locked`
+  top of that selection: the heading "Exercise entries" sits just under the top bar (visible, not behind it) and the focus stays on the chip. The same holds for a press on the chip that is already pressed; with reduced motion the jump is instant. Training (C40) has its own dock with the same look, place and single-choice chips; Location (C41) has its own dock with the same look and
+  place and toggle chips. The choice is still not saved (C30). `locked`
   `PROVISIONAL: the heading "Exercise entries" lands just under the top bar; the focus stays on the chip; the jump is instant with reduced motion.`
 - **C31** Given an exercise. When its card shows, then it shows the coaching
   note under the label "Coaching note" and the safety note under the label
