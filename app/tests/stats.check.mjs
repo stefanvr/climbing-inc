@@ -187,10 +187,10 @@ await check("AN54", "#trends opens Trends with the charts of the measures; the p
   eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress", "Trends"], "views of Analyse");
   eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Trends", "current");
   eq(await p.locator(".dock .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "the four chips");
-  eq(await p.locator(".trend h4").allInnerTexts(), ["Push test", "Grip test", "Weight test (kg)"], "one chart for each test value");
+  eq(await p.locator(".trend h4").allInnerTexts(), ["Push test (ex-b)", "Grip test", "Weight test (kg)", "Strength test (kg)"], "one chart for each test value on the current cycle; the app holds the real Catalog, which lacks the generic sets and steps of the fixture (P56), so the titles show the labels and the step id");
   eq(await p.title(), "Trends · climbing-inc", "title");
   await p.getByRole("button", { name: "Quarter", exact: true }).click();
-  await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length === 11, null, T);
+  await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length === 12, null, T);
   const label = () => p.locator(".period-nav .datetext").innerText();
   await p.evaluate(() => { location.hash = "#progress"; });
   await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);

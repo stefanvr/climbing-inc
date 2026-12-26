@@ -25,12 +25,12 @@ const by = (ts, id) => ts.find((t) => t.id === id);
 
 await test("AN48", "one trend for each test value of Program, in the order of Program, with its title and the values oldest first", () => {
   const ts = all([...MEASURES].reverse());
-  eq(ts.map((t) => [t.id, t.title]), [["push-test", "Push test"], ["grip-test", "Grip test"], ["weight-test", "Weight test (kg)"]], "order and titles");
+  eq(ts.map((t) => [t.id, t.title]), [["push-test", "Set A (Exercise B)"], ["grip-test", "Set C (Exercise F)"], ["weight-test", "Weight test (kg)"], ["strength-test", "Set B (kg)"]], "order and titles: side quest name, then the step of the latest measure or the unit; the label when there is no side quest");
   eq(by(ts, "push-test").series[0].points.map((p) => [p.date, p.value]), [["2026-10-05", 8], ["2026-11-02", 10], ["2026-11-30", 5], ["2026-12-14", 7]], "oldest first");
 });
-await test("AN48", "the latest line gives the number, the unit and, for a ladder test, the step title in brackets; an own value has no step", () => {
+await test("AN48", "the latest line gives the number and the unit and no step", () => {
   const ts = all();
-  eq(by(ts, "push-test").latest, [{ side: null, text: "7 reps (Exercise B)" }], "ladder");
+  eq(by(ts, "push-test").latest, [{ side: null, text: "7 reps" }], "ladder");
   eq(by(ts, "weight-test").latest, [{ side: null, text: "63.5 kg" }], "own");
 });
 await test("AN48", "the points of the chart: the oldest on the left, a higher value higher up, the same x for a date in every series, the middle for one point", () => {
@@ -57,7 +57,8 @@ await test("AN50", "only the measures of the period count, the first and the las
 });
 await test("AN50", "a test value with no measure in the period keeps its trend with no series; one measure gives one point", () => {
   const ts = all(MEASURES, "2026-12-01", "2026-12-25");
-  eq(ts.map((t) => [t.id, t.series.length]), [["push-test", 1], ["grip-test", 0], ["weight-test", 1]], "grip has no measure");
+  eq(ts.map((t) => [t.id, t.series.length]), [["push-test", 1], ["grip-test", 0], ["weight-test", 1], ["strength-test", 0]], "grip and strength have no measure");
+  eq(ts.map((t) => t.title), ["Set A (Exercise B)", "Set C", "Weight test (kg)", "Set B (kg)"], "no measure: the name with no brackets for a ladder test, the unit for an own value");
   eq(by(ts, "grip-test").latest, [], "no latest line");
   eq(by(ts, "push-test").series[0].points.length, 1, "one point");
   eq(T.layout(by(ts, "grip-test")), { series: [], marks: [] }, "nothing to draw");
@@ -65,18 +66,27 @@ await test("AN50", "a test value with no measure in the period keeps its trend w
 await test("AN51", "a test value with two sides has two series, left then right, and a latest line for each side", () => {
   const g = by(all(), "grip-test");
   eq(g.series.map((s) => [s.side, s.points.map((p) => p.value)]), [["left", [12, 14]], ["right", [10, 11]]], "series");
-  eq(g.latest, [{ side: "left", text: "14 seconds (Exercise F)" }, { side: "right", text: "11 seconds (Exercise F)" }], "latest");
+  eq(g.latest, [{ side: "left", text: "14 seconds" }, { side: "right", text: "11 seconds" }], "latest");
   eq(T.layout(g).series.map((s) => s.side), ["left", "right"], "layout keeps both");
 });
 await test("AN51", "a result that the app cannot read is left out; a result of a test value that Program lacks is left out", () => {
   const bad = [measure("2026-12-14", [res("push-test", null, 7, "ex-b", "reps"), { id: "push-test", side: "up", value: 1 }, res("old-test", null, 3, null, "reps")])];
   const ts = all(bad);
   eq(by(ts, "push-test").series[0].points.map((p) => p.value), [7], "the readable result");
-  eq(ts.length, 3, "only the test values of Program");
+  eq(ts.length, 4, "only the test values of Program");
 });
 await test("AN48", "the title of a step that the Catalog lacks is its id", () => {
   const ts = all([measure("2026-12-14", [res("push-test", null, 7, "gone", "reps")])]);
-  eq(by(ts, "push-test").latest, [{ side: null, text: "7 reps (gone)" }], "id");
+  eq(by(ts, "push-test").title, "Set A (gone)", "id");
+});
+await test("AN48", "the step in brackets is the step of the latest measure of the period, also after a change", () => {
+  eq(by(all(MEASURES, null, "2026-11-02"), "push-test").title, "Set A (Exercise A)", "before the change");
+  eq(by(all(MEASURES, null, null), "push-test").title, "Set A (Exercise B)", "after the change");
+});
+await test("AN48", "a ladder test whose side quest set the Catalog lacks, and one with no side quest, show the label of the test value", () => {
+  const p = program(); p.test_values[0].side_quest = "gone-set"; p.test_values[1] = { id: "grip-test", kind: "ladder" };
+  const ts = T.trends(p, catalog(), MEASURES, null, null);
+  eq(ts.slice(0, 2).map((t) => t.title), ["Push test (Exercise B)", "Grip test (Exercise F)"], "labels");
 });
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

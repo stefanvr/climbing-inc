@@ -54,11 +54,12 @@ export const plan = ({ start = "2026-01-01", extra = [] } = {}) => ({
 export const day = (date, ticked = [], extra = {}) => ({ date, items: { ...Object.fromEntries(ticked.map((k) => [k, { done: true, exercise: null, values: [] }])), ...extra } });
 
 // The trends (AN48 to AN53): three test values of Program, generic. `push-test` is a ladder (steps ex-a, ex-b), `grip-test` a ladder
-// whose step has two sides, `weight-test` an own value in kg. The measures give a step change of `push-test` on 30 Nov 2026.
+// whose step has two sides, `weight-test` an own value in kg with no side quest, `strength-test` an own value in kg of the side quest set-b. The measures give a step change of `push-test` on 30 Nov 2026.
 export const testValues = () => [
   { id: "push-test", kind: "ladder", side_quest: "set-a" },
   { id: "grip-test", kind: "ladder", side_quest: "set-c" },
   { id: "weight-test", kind: "own", unit: "kg" },
+  { id: "strength-test", kind: "own", side_quest: "set-b", unit: "kg" },
 ];
 export const withTests = (p = plan()) => { p.program.test_values = testValues(); return p; };
 export const res = (id, side, value, step, unit) => ({ id, side, value, step, unit });
@@ -66,6 +67,6 @@ export const measure = (date, results, note = "") => ({ date, note, results });
 export const MEASURES = [
   measure("2026-10-05", [res("push-test", null, 8, "ex-a", "reps"), res("weight-test", null, 60, null, "kg")]),
   measure("2026-11-02", [res("push-test", null, 10, "ex-a", "reps"), res("grip-test", "left", 12, "ex-f", "seconds"), res("grip-test", "right", 10, "ex-f", "seconds")]),
-  measure("2026-11-30", [res("push-test", null, 5, "ex-b", "reps"), res("grip-test", "left", 14, "ex-f", "seconds"), res("grip-test", "right", 11, "ex-f", "seconds"), res("weight-test", null, 62, null, "kg")]),
+  measure("2026-11-30", [res("push-test", null, 5, "ex-b", "reps"), res("grip-test", "left", 14, "ex-f", "seconds"), res("grip-test", "right", 11, "ex-f", "seconds"), res("weight-test", null, 62, null, "kg"), res("strength-test", null, 20, null, "kg")]),
   measure("2026-12-14", [res("push-test", null, 7, "ex-b", "reps"), res("weight-test", null, 63.5, null, "kg")]),
 ];

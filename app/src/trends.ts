@@ -51,8 +51,13 @@ export function trends(program: Program | null | undefined, cat: FitnessCatalog,
       }
     }
     const series = [...bySide].map(([side, points]) => ({ side, points })).sort((a, b) => sideRank(a.side) - sideRank(b.side));
-    const title = row.kind === "own" && row.unit ? `${row.label} (${row.unit})` : row.label;
-    const latest = series.map((s) => { const p = s.points[s.points.length - 1]; return { side: s.side, text: `${p.value} ${p.unit}${p.stepTitle ? ` (${p.stepTitle})` : ""}` }; });
+    // AN48: the name is the title of the side quest set (the name on the card of Progress), else the label of the test value. In brackets: the step of the
+    // latest measure of the period for a ladder test, the unit for an own test value. PROVISIONAL: a ladder test with no measure has no brackets.
+    const set = cat.side_quest_sets.find((x) => x.id === program?.test_values.find((t) => t.id === row.id)?.side_quest);
+    const lastPoint = series.flatMap((x) => x.points).reduce<TrendPoint | null>((best, p) => (best === null || p.date >= best.date ? p : best), null);
+    const used = row.kind === "own" ? row.unit : lastPoint?.stepTitle ?? null;
+    const title = `${set?.title ?? row.label}${used ? ` (${used})` : ""}`;
+    const latest = series.map((s) => { const p = s.points[s.points.length - 1]; return { side: s.side, text: `${p.value} ${p.unit}` }; });
     return { id: row.id, title, series, latest };
   });
 }

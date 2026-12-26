@@ -68,11 +68,11 @@ await check("AN48", "one chart for each test value in plan order under the headi
   await state(p, "ready");
   eq([await p.locator("#app h1").innerText(), await p.locator(".analyse h2").count()], ["Trends", 0], "the view title and no second heading");
   const cs = await charts(p);
-  eq(cs.map((c) => [c.id, c.title]), [["push-test", "Push test"], ["grip-test", "Grip test"], ["weight-test", "Weight test (kg)"]], "plan order and titles");
-  eq(cs[0].latest, ["7 reps (Exercise B)"], "latest of the ladder");
+  eq(cs.map((c) => [c.id, c.title]), [["push-test", "Set A (Exercise B)"], ["grip-test", "Set C (Exercise F)"], ["weight-test", "Weight test (kg)"], ["strength-test", "Set B (kg)"]], "plan order and titles");
+  eq(cs[0].latest, ["7 reps"], "latest of the ladder: number and unit, no step");
   eq([cs[0].dots, cs[0].lines, cs[0].dates], [4, 1, "5 Oct – 14 Dec"], "four dots, one line, the dates");
   eq(cs[2].latest, ["63.5 kg"], "own value");
-  eq(cs.map((c) => c.svgText), [0, 0, 0], "no text in the svg");
+  eq(cs.map((c) => c.svgText), [0, 0, 0, 0], "no text in the svg");
   eq(await p.evaluate(() => getComputedStyle(document.querySelector(".trend svg polyline")).stroke), await p.evaluate(() => { const e = document.createElement("i"); e.style.color = getComputedStyle(document.documentElement).getPropertyValue("--accent"); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }), "the line uses --accent");
   eq(p.errors, [], "no console error");
   await context.close();
@@ -80,7 +80,7 @@ await check("AN48", "one chart for each test value in plan order under the headi
 await check("AN49", "a dashed line between two dots where the step changed, with the new step in its hover text; none on an own value", async () => {
   const { p, context } = await view({ choice: QUARTER });
   await state(p, "ready");
-  eq((await charts(p)).map((c) => c.dashes), [["New step: Exercise B"], [], []], "dashes");
+  eq((await charts(p)).map((c) => c.dashes), [["New step: Exercise B"], [], [], []], "dashes");
   eq(await p.locator(".trend svg line").first().evaluate((l) => [l.getAttribute("stroke-dasharray"), getComputedStyle(l).stroke !== getComputedStyle(document.querySelector(".trend polyline")).stroke]), ["3 3", true], "dashed and muted");
   await context.close();
 });
@@ -88,12 +88,12 @@ await check("AN50", "the charts follow the period; a test value with no measure 
   const { p, context } = await view();
   await state(p, "ready");
   let cs = await charts(p);
-  eq(cs.map((c) => [c.id, c.dots, c.lines, c.empty]), [["push-test", 1, 0, null], ["grip-test", 0, 0, "No value in this period."], ["weight-test", 1, 0, null]], "cycle: one dot, no line; grip has none");
-  eq(cs[1].title, "Grip test", "an empty chart keeps its title");
+  eq(cs.map((c) => [c.id, c.dots, c.lines, c.empty]), [["push-test", 1, 0, null], ["grip-test", 0, 0, "No value in this period."], ["weight-test", 1, 0, null], ["strength-test", 0, 0, "No value in this period."]], "cycle: one dot, no line; grip and strength have none");
+  eq([cs[1].title, cs[3].title], ["Set C", "Set B (kg)"], "an empty chart keeps its name: no brackets for a ladder test, the unit for an own value");
   await p.getByRole("button", { name: "Previous period" }).click();
   await p.waitForFunction(() => document.querySelector(".period-nav .datetext")?.textContent === "1 Oct – 11 Dec", null, T);
   await p.waitForFunction(() => document.querySelector(".trend[data-test=grip-test] svg") !== null, null, T);
-  eq((await charts(p)).map((c) => [c.id, c.dots]), [["push-test", 3], ["grip-test", 4], ["weight-test", 2]], "the cycle before");
+  eq((await charts(p)).map((c) => [c.id, c.dots]), [["push-test", 3], ["grip-test", 4], ["weight-test", 2], ["strength-test", 1]], "the cycle before");
   await p.getByRole("button", { name: "All time", exact: true }).click();
   await p.waitForFunction(() => document.querySelector(".trend[data-test=push-test]")?.querySelectorAll("circle").length === 4, null, T);
   eq(await p.evaluate(() => window.__measuresAsked), [["2026-12-12", "2026-12-25"], ["2026-10-01", "2026-12-11"], [null, "2026-12-25"]], "the range asked for each period");
@@ -103,7 +103,7 @@ await check("AN51", "two sides draw two lines in one chart with a latest line fo
   const { p, context } = await view({ choice: QUARTER });
   await state(p, "ready");
   const cs = await charts(p);
-  eq([cs[1].lines, cs[1].dots, cs[1].latest], [2, 4, ["Left: 14 seconds (Exercise F)", "Right: 11 seconds (Exercise F)"]], "grip");
+  eq([cs[1].lines, cs[1].dots, cs[1].latest], [2, 4, ["Left: 14 seconds", "Right: 11 seconds"]], "grip");
   eq(cs[0].latest[0].startsWith("Left") || cs[0].latest[0].startsWith("Right"), false, "no side word on a single value");
   eq(await p.locator(".trend[data-test=grip-test] .trend-latest li").evaluateAll((l) => l.map((li) => getComputedStyle(li, "::before").backgroundColor)).then((c) => new Set(c).size), 2, "two swatch colours");
   await context.close();
