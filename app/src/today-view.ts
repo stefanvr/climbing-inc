@@ -287,7 +287,7 @@ export function renderToday(o: TodayOptions): El[] {
     o.store!.readRange!(logWindowStart(o.now), o.now).then((days) => {
       const entries = exerciseLog(days, exercise, o.cat, o.now);
       body.replaceChildren(...(entries.length
-        ? [el("ul", { class: "elog" }, entries.map((e) => el("li", {}, [fullDayLabel(e.date), " ", e.done ? "Done" : "Not done", ...(e.summary ? [" ", el("span", { class: "t-sum" }, [e.summary])] : [])])))]
+        ? [el("ul", { class: "elog" }, entries.map((e) => el("li", {}, [el("span", { class: "t-day" }, [fullDayLabel(e.date).slice(0, 3)]), " ", el("span", { class: "t-date" }, [fullDayLabel(e.date).slice(4)]), ...(e.summary ? [" ", el("span", { class: "t-sum" }, [e.summary])] : [])])))]
         : [el("p", { class: "empty" }, [LOG_NONE])]));
     }, (e) => {
       console.error("Reading the exercise log failed:", e);

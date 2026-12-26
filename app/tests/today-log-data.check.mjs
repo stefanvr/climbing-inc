@@ -365,11 +365,10 @@ test("T66", "exerciseLog: entries of one exercise, newest first, inside the wind
     day("2026-12-26", { "habit:habit-b": { done: true, exercise: "exercise-h", values: [] } }), // after the window
   ];
   eq(L.exerciseLog(days, "exercise-h", cat, "2026-12-25"), [
-    { date: "2026-12-25", done: true, summary: "" },
-    { date: "2026-12-20", done: true, summary: "30 s" },
-    { date: "2026-12-10", done: false, summary: "25 s" },
-    { date: "2026-09-25", done: true, summary: "20 s" },
-  ], "entries");
+    { date: "2026-12-25", summary: "" },
+    { date: "2026-12-20", summary: "30 s" },
+    { date: "2026-09-25", summary: "20 s" },
+  ], "entries: ticked days only");
   eq(L.exerciseLog(days, "exercise-b", cat, "2026-12-25"), [], "no entry");
 });
 

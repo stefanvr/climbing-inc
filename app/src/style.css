@@ -323,7 +323,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 @media (hover: hover) { .ticks .info.t-info:hover:not(:disabled) { background: var(--tint); color: var(--fg); border-color: var(--muted); } }
 /* T64: the lines of the exercise log dialog. */
 ul.elog { list-style: none; margin: 0; padding: 0; }
-ul.elog li { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.elog li { display: grid; align-items: baseline; grid-template-columns: 4ch 13ch minmax(0, 1fr); gap: 4px 10px; font-variant-numeric: tabular-nums; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 ul.elog li:last-child { border-bottom: 0; }
 ul.elog .t-sum { color: var(--muted); font-size: 14px; }
 .ticks .t-sum { margin: 0; padding: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }

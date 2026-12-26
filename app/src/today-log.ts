@@ -273,9 +273,9 @@ export function logWindowStart(now: string): string {
   const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))).toISOString().slice(0, 10);
 }
-export interface LogEntry { date: string; done: boolean; summary: string }
-// One entry for each date of the window with an item of the exercise that is ticked or holds a value, newest first. A planned and an
-// added item of one exercise make one entry: done when either is ticked, the values of the first item (planned before added) that holds any.
+export interface LogEntry { date: string; summary: string }
+// One entry for each date of the window with a ticked item of the exercise, newest first. A day with values and no tick is no entry. A planned
+// and an added item of one exercise make one entry: the values of the first ticked item (planned before added) that holds any.
 // PROVISIONAL: one entry for each date.
 export function exerciseLog(days: StoredDay[], exercise: string, cat: FitnessCatalog, now: string): LogEntry[] {
   const from = logWindowStart(now);
@@ -284,11 +284,11 @@ export function exerciseLog(days: StoredDay[], exercise: string, cat: FitnessCat
   for (const day of days) {
     if (day.date < from || day.date > now || typeof day.items !== "object" || day.items === null) continue;
     const keys = Object.keys(day.items).sort((a, b) => Number(a.startsWith(ADDED_PREFIX)) - Number(b.startsWith(ADDED_PREFIX)));
-    const items = keys.map((k) => sanitizeItem(k, day.items[k])).filter((it): it is StoredItem => it !== null && it.exercise === exercise && hasLog(it));
+    const items = keys.map((k) => sanitizeItem(k, day.items[k])).filter((it): it is StoredItem => it !== null && it.exercise === exercise && it.done);
     if (!items.length) continue;
     const withValues = items.find((it) => it.values.length > 0);
     const summary = withValues ? valueSummary(fieldsFor(ex?.title ?? exercise, ex, undefined, withValues.values), withValues.values) : "";
-    entries.push({ date: day.date, done: items.some((it) => it.done), summary });
+    entries.push({ date: day.date, summary });
   }
   return entries.sort((a, b) => (a.date < b.date ? 1 : -1));
 }

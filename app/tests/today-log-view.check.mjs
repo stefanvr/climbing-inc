@@ -943,7 +943,11 @@ await check("T64", "the dialog lists the entries of the window, newest first, an
   const d = p.getByRole("dialog", { name: "Exercise H" });
   await d.waitFor(T);
   await d.locator("li").first().waitFor(T);
-  eq(await d.locator("li").allInnerTexts(), ["Fri 25 Dec 2026\nDone", "Sun 20 Dec 2026\nDone\n30 s", "Thu 10 Dec 2026\nNot done\n25 s", "Fri 25 Sep 2026\nDone\n20 s"].map((t) => t.replace(/\n/g, " ")).map((t) => t), "lines");
+  eq(await d.locator("li").evaluateAll((ls) => ls.map((l) => l.innerText.replace(/\s+/g, " ").trim())), ["Fri 25 Dec 2026", "Sun 20 Dec 2026 30 s", "Fri 25 Sep 2026 20 s"], "lines: no Done or Not done, ticked days only");
+  const xOf = (sel) => d.locator(sel).evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().x)));
+  eq(await d.locator("li .t-day").allInnerTexts(), ["Fri", "Sun", "Fri"], "weekday column");
+  eq(await d.locator("li .t-date").allInnerTexts(), ["25 Dec 2026", "20 Dec 2026", "25 Sep 2026"], "date column");
+  for (const sel of ["li .t-day", "li .t-date", "li .t-sum"]) { const xs = await xOf(sel); eq(new Set(xs).size, 1, `${sel} starts at the same x: ${xs}`); }
   eq(await d.getByRole("button", { name: "Close" }).count(), 1, "Close");
   eq((await p.evaluate(() => window.__calls.filter((c) => c.type === "range").map((c) => [c.from, c.to]))), [["2026-09-25", NOW]], "one read of the window");
   eq((await calls(p, "save")).length, calls0, "no save");
