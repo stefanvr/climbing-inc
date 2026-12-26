@@ -10,7 +10,6 @@ import { plannedWork } from "./today";
 import type { TodayPlan } from "./today";
 import type { StoredDay } from "./today-log";
 
-export const HEADING = "Side quest steps"; // PROVISIONAL: the heading is a default of the director
 export const READ_FAILED = "The progress did not load. Try again later."; // PROVISIONAL: the wording
 export const NO_PLAN = "No Plan data yet.";
 

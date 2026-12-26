@@ -20,17 +20,17 @@ the Gym list for climbing gyms.
 
 ### Skill filter
 
-- Training has a bottom dock, the same dock as Fitness, with the toggle chips
-  Move, Body and Feet, in this order (the skill types MOVE, BODY and FEET).
-  Several chips may be on. With no chip on, every skill shows. With one or
-  more on, a skill shows when its type is one of them. The level sort stays.
-  A press shows or hides the skills and jumps to the top of the skill list:
-  the first card sits just under the top bar, as a press on a Fitness chip
-  jumps to its cards. At the start the chip Move is on, so only the Move skills
-  show; the others are off. The choice is not saved. The
+- Training has a bottom dock, the same dock as Fitness, with the single-choice
+  chips Move, Body and Feet, in this order (the skill types MOVE, BODY and
+  FEET). One chip is always pressed, and Move is pressed first; there is no
+  chip for all types. Only the skills of the pressed type show. The level sort
+  stays. The chips have the look of the Fitness chips: no check mark, no
+  toggle look. A press, also on the pressed chip, jumps to the top of the
+  skill list: the first card sits just under the top bar, as a press on a
+  Fitness chip jumps to its cards. The focus stays on the chip, and with
+  reduced motion the jump is instant. The choice is not saved. The
   page keeps room under its last card for the dock. `locked`
   `PROVISIONAL: the choice is not saved.`
-  `PROVISIONAL: the toggle chip look, to settle in a tuning round (scenarios/style.md, L21).`
 
 ### Drill
 

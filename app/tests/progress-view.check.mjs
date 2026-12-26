@@ -77,11 +77,11 @@ const cardsOf = (p) => p.locator(".hcard").evaluateAll((l) => l.map((c) => ({
   text: c.textContent,
 })));
 
-await check("AN33", "one card for each side quest of Program, in plan order, under the heading \"Side quest steps\"", async () => {
+await check("AN33", "one card for each side quest of Program, in plan order, with no heading above them", async () => {
   const { p, context } = await view();
   await state(p, "ready");
-  eq(await p.locator(".analyse h2").innerText(), "SIDE QUEST STEPS", "heading (the CSS makes it upper case)");
-  eq(await p.locator(".analyse h2").evaluate((e) => e.textContent), "Side quest steps", "heading text");
+  eq(await p.locator(".analyse h2, .analyse h3").count(), 0, "no second heading");
+  eq(await p.locator("#app h1").innerText(), "Progress", "the view title stays");
   eq((await cardsOf(p)).map((c) => c.quest), ["Set B", "Set A", "Set H", "Set C", "Set D"], "plan order");
   eq(p.errors, [], "no console error");
   await context.close();
@@ -191,7 +191,7 @@ const chipsOf = (p) => p.locator(".dock button").evaluateAll((l) => l.map((b) =>
 const pressed = (p) => p.locator(".chips.period .chip[aria-pressed=true]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
 const labelOf = (p) => p.locator(".period-nav .datetext").innerText();
 const statuses = (p) => p.locator(".hcard").evaluateAll((l) => l.map((c) => c.dataset.status));
-await check("AN42", "four period chips in the dock and no Hide repeats; Progress opens on Cycle with the picker above the heading; All time has no picker", async () => {
+await check("AN42", "four period chips in the dock and no Hide repeats; Progress opens on Cycle with the picker directly above the cards; All time has no picker", async () => {
   const { p, context } = await view({ p: twoTests(), days: QUARTER });
   await state(p, "ready");
   eq(await chipsOf(p), ["All time", "Cycle", "Quarter", "Year"], "the chips of the dock");
@@ -199,7 +199,7 @@ await check("AN42", "four period chips in the dock and no Hide repeats; Progress
   eq(await p.locator(".dock .chip[aria-pressed]").count(), 4, "four chips");
   eq(await p.getByRole("button", { name: "Hide repeats" }).count(), 0, "no Hide repeats chip");
   eq([await pressed(p), await labelOf(p)], [["Cycle"], "12 Dec – 25 Dec"], "opens on the current cycle");
-  eq(await p.evaluate(() => { const n = document.querySelector(".period-nav"), h = document.querySelector(".analyse h2"); return n.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING ? "above" : "below"; }), "above", "the picker stands above the heading");
+  eq(await p.evaluate(() => { const n = document.querySelector(".period-nav"), b = document.querySelector(".period-body"); return n.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING && b.firstElementChild.classList.contains("hgrid") ? "above" : "not above"; }), "above", "the picker stands directly above the cards: the first part of the body is the card grid");
   await p.getByRole("button", { name: "All time", exact: true }).click();
   eq([await pressed(p), await p.locator(".period-nav").count()], [["All time"], 0], "All time has no picker");
   await context.close();

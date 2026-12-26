@@ -1,6 +1,5 @@
 // The Catalog views (scenarios/catalog.md). Pure DOM functions: the data comes in as arguments.
-import { EXERCISE_TYPE_ORDER, SKILL_TYPE_ORDER, exercisesOfType, skillsByLevel, skillsOfTypes } from "./catalog";
-import { toggleChip } from "./toggle-chip";
+import { EXERCISE_TYPE_ORDER, SKILL_TYPE_ORDER, exercisesOfType, skillsByLevel, skillsOfType } from "./catalog";
 import type { Drill, Exercise, FitnessCatalog, SideQuestSet, Skill, TrainingCatalog } from "./catalog";
 
 type El = HTMLElement;
@@ -52,28 +51,27 @@ function jumpTo(target: El): void {
 }
 
 // The view title (h1) is the caller's. Skills sort by level; skills of one level keep the data order.
-// The dock holds the toggle chips Move, Body and Feet (C40): Move is on at the start; none on shows every skill; a press jumps to the top of the list.
+// The dock holds the single-choice chips Move, Body and Feet (C40): Move is pressed at the start; one chip is always pressed; a press jumps to the top of the list.
 export function renderTraining(catalog: TrainingCatalog): El[] {
   const drills = byId(catalog.drills);
   const sorted = skillsByLevel(catalog.skills);
   const cards = sorted.map((s) => skillCard(s, drills));
-  const on: string[] = ["move"]; // C40: Move is on when the view opens
-  const chips = el("div", { class: "chips toggles", role: "group", "aria-label": "Skill type" });
-  const show = (): void => {
-    const ids = new Set(skillsOfTypes(sorted, on).map((s) => s.id));
+  const chips = el("div", { class: "chips types", role: "group", "aria-label": "Skill type" });
+  const show = (type: string): void => {
+    for (const b of chips.children) b.setAttribute("aria-pressed", String(b.getAttribute("data-type") === type));
+    const ids = new Set(skillsOfType(sorted, type).map((s) => s.id));
     for (const c of cards) c.hidden = !ids.has(c.id.replace("skill-", ""));
   };
   for (const t of SKILL_TYPE_ORDER) {
-    const chip = toggleChip(SKILL_TYPE[t][0] + SKILL_TYPE[t].slice(1).toLowerCase(), { "data-type": t }, (isOn) => {
-      if (isOn) on.push(t); else on.splice(on.indexOf(t), 1);
-      show();
+    const b = el("button", { type: "button", class: "chip", "data-type": t, "aria-pressed": "false" }, [SKILL_TYPE[t][0] + SKILL_TYPE[t].slice(1).toLowerCase()]);
+    b.addEventListener("click", () => {
+      show(t);
       const first = cards.find((c) => !c.hidden);
       if (first) jumpTo(first);
     });
-    if (on.includes(t)) chip.setAttribute("aria-pressed", "true");
-    chips.append(chip);
+    chips.append(b);
   }
-  show();
+  show(SKILL_TYPE_ORDER[0]);
   return [...cards, el("div", { class: "dock skill-dock" }, [chips])];
 }
 
