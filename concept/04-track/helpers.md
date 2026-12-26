@@ -21,7 +21,7 @@ the helpers took its place. `locked`
 - A dialog is built each time it opens. It shows the Track date of the page.
 - Leaving Session and Training (a hash change to another view) drops an open dialog.
 - A helper writes nothing to the database. The one exception is the import of Available routes.
-- The hash `#menu` names no view: the app treats it as an unknown hash. `PROVISIONAL: no alias for
+- The hash `#menu` names no view: the app treats it as an unknown hash, which opens Today. `PROVISIONAL: no alias for
   #menu.`
 
 ## Warm-up
