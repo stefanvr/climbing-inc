@@ -1,7 +1,12 @@
 // Analyse › Progress › Trends (scenarios/analyse.md, AN48 to AN51, AN53): the section "Trends" with one small line chart for each test value.
 // The chart is an SVG with no text inside; the geometry comes from layout() in trends.ts. The look is the style guide: `.spark-grid`, `.spark`.
-import { CHART, NO_VALUE, SIDE_WORD, TRENDS_HEADING, layout, type Trend } from "./trends";
-import { MONTHS } from "./period";
+import type { FitnessCatalog } from "./catalog";
+import type { Plan } from "./plan";
+import { newChoice, MONTHS, type PeriodChoice } from "./period";
+import { periodBar } from "./period-view";
+import { progressContext } from "./progress";
+import { hasTodayData } from "./today";
+import { CHART, NO_PLAN, NO_TESTS, NO_VALUE, READ_FAILED, SIDE_WORD, layout, trends, trendsPeriod, type Trend, type TrendsStore } from "./trends";
 
 type El = HTMLElement;
 const NS = "http://www.w3.org/2000/svg";
@@ -39,8 +44,44 @@ function card(t: Trend): El {
   return el("div", { class: "spark trend", "data-test": t.id }, [el("h4", {}, [t.title]), has ? latest : el("p", { class: "trend-empty mute" }, [NO_VALUE]), ...(has ? [chart(t)] : [])]);
 }
 
-// A Program with no test value has no section.
-export function trendsSection(ts: Trend[]): El | null {
-  if (!ts.length) return null;
-  return el("section", { class: "trends" }, [el("h2", {}, [TRENDS_HEADING]), el("div", { class: "spark-grid" }, ts.map(card))]);
+// `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date. `choice` is the period choice that Trends shares with Stats and
+// Progress (AN54); without it the view keeps a choice of its own.
+export interface TrendsOptions { store: TrendsStore; cat: FitnessCatalog; now: string; choice?: PeriodChoice }
+export interface TrendsInstance { store: TrendsStore; now: string; kids: El[] }
+// A render that comes from another read gives the same nodes back.
+export function showTrends(prev: TrendsInstance | null, o: TrendsOptions): TrendsInstance {
+  if (prev && prev.store === o.store && prev.now === o.now) return prev;
+  return { store: o.store, now: o.now, kids: renderTrends(o) };
+}
+
+export function renderTrends(o: TrendsOptions): El[] {
+  const node = el("div", { class: "analyse trends", "data-state": "loading" });
+  const paint = (state: string, kids: El[]) => { node.dataset.state = state; node.replaceChildren(...kids); };
+  const fail = (e: unknown) => {
+    console.error("Reading the plan record or the measures for Trends failed:", e);
+    paint("failed", [el("p", { class: "err" }, [READ_FAILED])]);
+  };
+  o.store.plan().then((plan) => {
+    if (!hasTodayData(plan as Plan | null)) { paint("empty", [el("p", { class: "empty" }, [NO_PLAN])]); return; }
+    const program = (plan as Plan).program;
+    const choice = o.choice ?? newChoice();
+    const body = el("div", { class: "period-body" });
+    // A press while a read runs makes the older read give way: only the latest period paints.
+    let seq = 0;
+    async function load(): Promise<void> {
+      const mine = ++seq;
+      if (!program?.test_values.length) { body.replaceChildren(el("p", { class: "empty" }, [NO_TESTS])); if (node.dataset.state !== "ready") paint("ready", [bar.slot, bar.live, body, dock]); return; }
+      const r = trendsPeriod(plan, choice, o.now);
+      const measures = await o.store.measures(r.from, r.to);
+      if (mine !== seq) return;
+      const ts = trends(program, o.cat, measures, r.from, r.to);
+      body.replaceChildren(el("div", { class: "spark-grid" }, ts.map(card)));
+      if (node.dataset.state !== "ready") paint("ready", [bar.slot, bar.live, body, dock]);
+    }
+    // The dock holds the four period chips only: "Hide repeats" belongs to Stats.
+    const bar = periodBar({ choice, ctx: progressContext(plan, o.now), onShow: () => { load().catch(fail); } });
+    const dock = el("div", { class: "dock period-dock" }, [el("div", { class: "chips period-row" }, [bar.chips])]);
+    bar.refresh();
+  }, fail);
+  return [node];
 }

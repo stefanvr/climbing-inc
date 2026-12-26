@@ -3,9 +3,29 @@
 import type { FitnessCatalog } from "./catalog";
 import type { Program } from "./plan";
 import { readMeasures, testRows, type Side } from "./measure";
+import { clampBack, period, type Period, type PeriodChoice } from "./period";
+import { progressContext } from "./progress";
 
-export const TRENDS_HEADING = "Trends"; // PROVISIONAL: the heading is a default of the director
 export const NO_VALUE = "No value in this period."; // PROVISIONAL: the wording
+export const NO_TESTS = "No test values in Program."; // PROVISIONAL: the wording
+export const READ_FAILED = "The trends did not load. Try again later."; // PROVISIONAL: the wording
+export const NO_PLAN = "No Plan data yet.";
+
+// The reads of the view: the plan record and the measures of a range. Both reads ask the server and write nothing.
+export interface TrendsStore {
+  plan(): Promise<unknown>;
+  // AN52: the stored measures with a date from `from` to `to` (both included, null is open), as stored and unchecked.
+  measures(from: string | null, to: string | null): Promise<unknown[]>;
+}
+
+// AN50, AN54: the period of a choice, with the rule of Progress for the first period (the first planned day). `from` is null on All time; `to` is the last day of
+// the period, or today for the current one: a later day has no measure.
+export interface TrendsRange { period: Period; from: string | null; to: string }
+export function trendsPeriod(plan: unknown, choice: PeriodChoice, now: string): TrendsRange {
+  const ctx = progressContext(plan, now);
+  const p = period(choice.kind, clampBack(choice.kind, choice.back, ctx), ctx);
+  return { period: p, from: p.from, to: p.to !== null && p.to < now ? p.to : now };
+}
 
 export interface TrendPoint { date: string; value: number; unit: string; step: string | null; stepTitle: string | null }
 export interface TrendSeries { side: Side | null; points: TrendPoint[] } // the points run oldest first

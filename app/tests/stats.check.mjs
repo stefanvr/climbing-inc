@@ -1,4 +1,4 @@
-// Drives AN20, AN29 (with the shared choice of AN43), AN32 and AN41 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
+// Drives AN20, AN29 (with the shared choice of AN43), AN32, AN41 and AN54 (scenarios/analyse.md) in Chromium against `vite preview` of the production build, the Auth emulator and the Firestore
 // emulator (emulators:exec sets the hosts): Analyse › Stats of a signed-in climber reads the logged routes of the Firestore record
 // across all dates and shows the tiles, the chart and the table of the fixture (tests/lib/stats-fixture.mjs), and the button Hide
 // repeats works. The numbers come from the fixture, written out there. The view on a fixture page is in stats-view.check.mjs.
@@ -11,7 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { NOW as PROGRESS_NOW, day as progressDay, plan as progressPlan } from "./lib/progress-fixture.mjs";
+import { MEASURES, NOW as PROGRESS_NOW, day as progressDay, plan as progressPlan, withTests } from "./lib/progress-fixture.mjs";
 import { PERIOD_NOW, PERIOD_PLAN, PERIOD_ROUTES, ROUTES, ROWS, ROWS_NO_REPEATS, TILES } from "./lib/stats-fixture.mjs";
 
 const PORT = previewPort(4176);
@@ -57,7 +57,7 @@ const table = () => p.locator("table.grades tbody tr").evaluateAll((l) => l.map(
 
 await check("AN20", "Analyse holds the view Stats; a climber without a logged route sees the line \"No stats yet. They appear here once routes are logged.\"", async () => {
   await open("#stats");
-  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress"], "views of Analyse");
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress", "Trends"], "views of Analyse");
   eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Stats", "current");
   eq(await p.locator("nav.top .row.main a.in-group").innerText(), "Analyse", "group");
   eq(await p.locator("#app .empty").innerText(), "No stats yet. They appear here once routes are logged.", "line");
@@ -163,18 +163,50 @@ await check("AN32", "the period picker stays in view 12 px below the top bar whe
 // a worker of npm test starts a fresh emulator pair, so stats.check.mjs may be that client. Any other console error still fails.
 // The generic plan of the Progress fixture names items that the real Catalog of the app lacks (P1, P56): Progress logs that for each day it counts.
 eq(errors.filter((e) => !/Failed to load resource|Could not reach Cloud Firestore backend\. Connection failed 1 times|^Today: the Catalog has no /.test(e)), [], "console errors");
-await check("AN41", "Analyse holds Stats and Progress; #progress opens Progress with the cards of the plan record and the day records", async () => {
+await check("AN41", "Analyse holds Stats, Progress and Trends; #progress opens Progress with the cards of the plan record and the day records", async () => {
   await adminDb.doc(`plans/${uid}`).set(progressPlan());
   await adminDb.doc(`climbers/${uid}/days/2026-12-25`).set(progressDay("2026-12-25", ["exercise:set-a:ex-b"]));
   await p.goto(`${URL_}?load=${++loads}&today=${PROGRESS_NOW}#progress`);
   await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
   await p.waitForFunction(() => document.querySelector("#app .analyse")?.dataset.state === "ready", null, T);
-  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress"], "views of Analyse");
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress", "Trends"], "views of Analyse");
   eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Progress", "current");
   eq(await p.locator("nav.top .row.main a.in-group").innerText(), "Analyse", "group");
   eq(await p.locator(".hcard .hname b").allInnerTexts(), ["set-b", "set-a", "set-h", "set-c", "set-d"].map((x) => `${x} (not in Catalog)`), "cards in plan order (the app holds the real Catalog, which lacks the generic sets of the fixture, P56)");
   eq(await p.locator(".hcard").evaluateAll((l) => l.map((c) => c.dataset.status)), ["very low", "very low", "very low", "no data", "very low"], "one tick of 14 is very low; Set C plans nothing");
   eq(await p.title(), "Progress · climbing-inc", "title");
+});
+
+await check("AN54", "#trends opens Trends with the charts of the measures; the period is shared with Stats and Progress and goes when the climber leaves Analyse", async () => {
+  const tp = withTests(progressPlan()); tp.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }];
+  await adminDb.doc(`plans/${uid}`).set(tp);
+  for (const m of MEASURES) await adminDb.doc(`climbers/${uid}/measures/${m.date}`).set(m);
+  await p.goto(`${URL_}?load=${++loads}&today=${PROGRESS_NOW}#trends`);
+  await p.getByRole("heading", { name: "Trends", level: 1 }).waitFor(T);
+  await p.waitForFunction(() => document.querySelector("#app .analyse")?.dataset.state === "ready", null, T);
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress", "Trends"], "views of Analyse");
+  eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Trends", "current");
+  eq(await p.locator(".dock .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "the four chips");
+  eq(await p.locator(".trend h4").allInnerTexts(), ["Push test", "Grip test", "Weight test (kg)"], "one chart for each test value");
+  eq(await p.title(), "Trends · climbing-inc", "title");
+  await p.getByRole("button", { name: "Quarter", exact: true }).click();
+  await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length === 11, null, T);
+  const label = () => p.locator(".period-nav .datetext").innerText();
+  await p.evaluate(() => { location.hash = "#progress"; });
+  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  await p.locator(".period-nav").waitFor(T);
+  eq(await label(), "Q4 2026", "Progress shows the period of Trends");
+  await p.getByRole("button", { name: "Previous period" }).click();
+  await p.evaluate(() => { location.hash = "#trends"; });
+  await p.getByRole("heading", { name: "Trends", level: 1 }).waitFor(T);
+  await p.locator(".period-nav").waitFor(T);
+  eq(await label(), "Q3 2026", "Trends shows the period of Progress");
+  await p.evaluate(() => { location.hash = "#profile"; });
+  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#trends"; });
+  await p.getByRole("heading", { name: "Trends", level: 1 }).waitFor(T);
+  await p.locator(".period-nav").waitFor(T);
+  eq(await label(), "12 Dec – 25 Dec", "leaving Analyse resets the choice");
 });
 
 await browser.close();

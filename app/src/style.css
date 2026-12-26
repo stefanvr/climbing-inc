@@ -820,7 +820,7 @@ details.fold-card > fieldset > legend, .r-card > fieldset > legend { position: a
 @media (hover: hover) { .ex button.pic:hover:not(:disabled):not([aria-disabled="true"]) { background: transparent; } }
 .visitedfilter .muted { color: var(--muted); font-size: 14px; }
 /* Analyse › Progress › Trends (AN48 to AN51): the lines and dots of the charts use tokens; the right side of a test value takes the warning colour. */
-.trends { margin: 24px 0 0; }
+
 .trend svg { margin: 6px 0 0; }
 .trend polyline, .trend circle { stroke: none; }
 .trend polyline.trend-main { stroke: var(--accent); } .trend polyline.trend-right { stroke: var(--warn); }

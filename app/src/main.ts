@@ -25,6 +25,9 @@ import { statsStore } from "./stats-store";
 import type { StatsStore } from "./stats";
 import { showProgress, type ProgressInstance } from "./progress-view";
 import { progressStore } from "./progress-store";
+import { showTrends, type TrendsInstance } from "./trends-view";
+import { trendsStore } from "./trends-store";
+import type { TrendsStore } from "./trends";
 import type { ProgressStore } from "./progress";
 import { newChoice, type PeriodChoice } from "./period";
 import { measureStore } from "./measure-store";
@@ -137,13 +140,16 @@ const state = {
   // Analyse › Progress: the same.
   progress: null as ProgressInstance | null,
   progressStore: null as { uid: string; store: ProgressStore } | null,
-  // The period choice that Stats and Progress share (concept/06-analyse.md, The shared choice). It lives while the route is in the group Analyse.
+  // Analyse › Trends: the same.
+  trends: null as TrendsInstance | null,
+  trendsStore: null as { uid: string; store: TrendsStore } | null,
+  // The period choice that Stats, Progress and Trends share (concept/06-analyse.md, The shared choice). It lives while the route is in the group Analyse.
   period: null as PeriodChoice | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.progress = null; state.progressStore = null; state.period = null; state.sessionStore = null; state.trackDate = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.progress = null; state.progressStore = null; state.trends = null; state.trendsStore = null; state.period = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -273,6 +279,12 @@ function progressView(user: User): El[] {
   if (state.progressStore?.uid !== user.uid) state.progressStore = { uid: user.uid, store: progressStore(db, user.uid) };
   state.progress = showProgress(state.progress, { store: state.progressStore.store, cat: fitnessCatalog as FitnessCatalog, now: today(), choice: analysePeriod() });
   return state.progress.kids;
+}
+// Trends: the plan record and the measures of the chosen period, which Trends reads itself, and the Catalog.
+function trendsView(user: User): El[] {
+  if (state.trendsStore?.uid !== user.uid) state.trendsStore = { uid: user.uid, store: trendsStore(db, user.uid) };
+  state.trends = showTrends(state.trends, { store: state.trendsStore.store, cat: fitnessCatalog as FitnessCatalog, now: today(), choice: analysePeriod() });
+  return state.trends.kids;
 }
 
 // Stats: the logged routes of the climber, across all dates, and the test dates of the plan record, which Stats reads itself.
@@ -475,6 +487,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
   if (route === "stats" && user) return [el("h1", { class: "view-title" }, ["Stats"]), ...statsView(user)];
   if (route === "progress" && user) return [el("h1", { class: "view-title" }, ["Progress"]), ...progressView(user)];
+  if (route === "trends" && user) return [el("h1", { class: "view-title" }, ["Trends"]), ...trendsView(user)];
   if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[], user ? visitedReader(user) : undefined)];
   return [el("h1", { class: "view-title" }, [viewLabel(route)])];
 }
@@ -489,6 +502,7 @@ function renderSignedIn(user: User): void {
   if (route !== "measure") state.measure = null;
   if (route !== "stats") state.stats = null;
   if (route !== "progress") state.progress = null;
+  if (route !== "trends") state.trends = null;
   if (groupOf(route).id !== "track") state.trackDate = null;
   if (groupOf(route).id !== "analyse") state.period = null; // leaving Analyse resets the period choice
   // Available routes keeps its nodes across a render (renderAvailableRoutes): a node that comes back keeps the keyboard focus. Today builds new
