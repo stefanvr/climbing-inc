@@ -467,8 +467,13 @@ header.hero { padding-block: 28px 8px; }
 .hcard.h-alert { --hc: var(--alert-orange); }
 .hcard.h-danger { --hc: var(--danger); }
 .hcard.h-none { background: color-mix(in srgb, var(--muted) 8%, var(--surface)); }
-.hhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.hhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .hname { min-width: 0; overflow-wrap: anywhere; }
+.hinfo { flex: none; min-width: 44px; width: 44px; min-height: 44px; height: 44px; margin: -12px -10px -12px 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); font: italic 600 16px/1 var(--display); box-shadow: none; }
+@media (hover: hover) { .hcard .hinfo:hover:not(:disabled) { background: var(--tint); color: var(--fg); border-color: var(--muted); } }
+dialog.numbers table { width: 100%; }
+dialog.numbers td:nth-child(n+2), dialog.numbers th:nth-child(n+2) { text-align: right; }
+dialog.numbers p { margin: 8px 0; }
 .hsep { color: var(--muted); }
 .hstep { color: var(--hc-ink); font-weight: 600; font-size: 12px; }
 .hmeter { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }

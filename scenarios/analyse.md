@@ -129,8 +129,8 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 
 ## Progress
 
-The scenarios AN33 to AN47 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, AN43 to AN46, no
-browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40, AN42 to AN47 on a fixture page) and
+The scenarios AN33 to AN47 and AN56 to AN59 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, AN43 to AN46, AN57 to AN59, no
+browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40, AN42 to AN47, AN56 to AN59 on a fixture page) and
 `app/tests/stats.check.mjs` (AN41 and the shared choice of AN43 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
 
 - **AN33** Given a plan record with several side quests in Program. Then Progress has one card for each side quest, in the order of Program, also a side
@@ -171,6 +171,13 @@ browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/
   `PROVISIONAL: Previous stops at the first period that holds a planned item; a period with nothing planned shows grey cards.`
 - **AN47** Given Progress with cycle, quarter or year, at 375 and 320 px, in light and in dark. Then the period picker is 44 px high, stays 12 px below the bottom of the top bar while the page scrolls, announces its label when it changes, and the dock has the markup of AN31 with the four chips at least 44 px high.
   The page has no horizontal scroll. Progress reads only the day records of the dates of the period up to today. `locked` (backlog #114)
+- **AN56** Given Progress with cards. Then each card has one information button at the right end of its header, 44 px high and wide, with the accessible name "Numbers of <quest name>". The button has the look of the information button of Today. The hidden status text of the header is unchanged. A press opens a modal dialog titled with the quest name; the button "Close" and Esc close it. `locked` (backlog #117)
+  `PROVISIONAL: the button, its place, its name and its size.`
+- **AN57** Given the dialog of a card with planned items. Then it shows, in this order: the first and the last counted day of the period; "<ticked> of <planned> planned items ticked (<percent>%)" and the status word; the line "90% and above good, 50–89% fair, 11–49% low, 10% and below very low."; a table with one row for each planned item of the side quest (the Catalog title, ticked, planned) in the order of Program and of the set; and "Current step: <step name>, step <n> of <total>, active on <last day of the period>". The ticked and planned counts of the rows add up to the numbers of the share line. `locked` (backlog #117)
+  `PROVISIONAL: the wording and the order of the dialog.`
+- **AN58** Given a side quest with no planned item in the period. Then the dialog shows "No planned item in this period." and the status word "no data", and the table has no row. Given a period with no counted day. Then the period line reads "No day in this period.". `locked` (backlog #117)
+  `PROVISIONAL: the wording of the period line.`
+- **AN59** Given a card and its dialog, for any period. Then the share and the status word of the dialog are those of the card (its colour class and hidden text), and the step of the dialog is the step of the card: the dialog and the card never disagree. The dialog adds no read: opening it reads nothing and writes nothing. `locked` (backlog #117)
 
 ## Trends
 

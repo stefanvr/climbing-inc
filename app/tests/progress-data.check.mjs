@@ -167,6 +167,47 @@ await test("AN46", "a period that holds no planned day shows grey cards: a plan 
   const r = P.progressPeriod(p, "cycle", 0, NOW);
   eq([r.period.label, r.dates[0], r.dates.length], ["20 Dec – 25 Dec", "2026-12-20", 6], "the cycle starts at the first planned day");
 });
+// The numbers dialog of a card (AN57 to AN59): cardDetail(card) gives the lines of the dialog from the card itself.
+const LIMITS = "90% and above good, 50–89% fair, 11–49% low, 10% and below very low.";
+await test("AN57", "the detail holds the period, the share and status word, the limits, one row for each planned item and the current step", () => {
+  const days = Object.fromEntries(WINDOW().filter((_, i) => i % 2 === 0).map((d) => [d, day(d, ["habit:habit-h"])]));
+  const c = byQuest(cards(plan(), days), "Set H");
+  eq(P.cardDetail(c), {
+    period: "12 Dec 2026 to 25 Dec 2026", share: "7 of 14 planned items ticked (50%)", status: "fair", limits: LIMITS,
+    rows: [{ title: "Exercise H", ticked: 7, planned: 14 }], step: "Current step: Set H, step 1 of 1, active on 25 Dec 2026",
+  }, "set-h detail");
+});
+await test("AN57", "the rows run in the order of Program and of the set, habits before micro exercises, and add up to the share", () => {
+  const days = Object.fromEntries(WINDOW().map((d) => [d, day(d, ["habit:habit-b", "exercise:set-b:ex-d"])]));
+  const c = byQuest(cards(plan(), days), "Set B");
+  const d = P.cardDetail(c);
+  eq(d.rows.map((r) => r.title), ["Exercise G", "Exercise D", "Exercise E"].filter((t) => d.rows.some((r) => r.title === t)), "order");
+  eq(d.rows[0].title, "Exercise G", "the habit first");
+  eq([d.rows.reduce((n, r) => n + r.ticked, 0), d.rows.reduce((n, r) => n + r.planned, 0)], [c.ticked, c.planned], "rows add up");
+  eq(d.step, "Current step: Exercise D, step 1 of 2, active on 25 Dec 2026", "step of the card");
+});
+await test("AN58", "no planned item gives the line and the status word no data, and no row; no counted day gives its own period line", () => {
+  const c = byQuest(cards(), "Set C");
+  const d = P.cardDetail(c);
+  eq([d.share, d.status, d.rows], ["No planned item in this period.", "no data", []], "set-c has no micro exercise day");
+  const p = plan(); p.planning.activations = [];
+  const r = P.progressPeriod(p, "cycle", 0, NOW);
+  const e = P.cardDetail(P.progressCards(p, catalog(), {}, r.dates, r.end)[0]);
+  eq([e.period, e.status], ["No day in this period.", "no data"], "no day");
+});
+await test("AN59", "the detail agrees with the card: the same status, the same step, for every card and for an earlier period", () => {
+  for (const c of cards(plan(), ladderDays(WINDOW()))) {
+    const d = P.cardDetail(c);
+    eq(d.status, c.status, `status of ${c.quest}`);
+    if (c.percent !== null) eq(d.share, `${c.ticked} of ${c.planned} planned items ticked (${c.percent}%)`, `share of ${c.quest}`);
+    eq(d.step.includes(c.step) && d.step.includes(`of ${c.steps}`), true, `step of ${c.quest}`);
+  }
+});
+await test("AN57", "a side quest with a set and no active exercise has a step line with no step started (PROVISIONAL)", () => {
+  const a = byQuest(cards(plan({ start: "2027-01-01" })), "Set A");
+  eq(P.cardDetail(a).step, "Current step: Set A, no step started, 3 steps, on 25 Dec 2026", "no step");
+});
+
 await test("AN43", "the choice is clamped to the periods that exist: a step back that passes the first period stays on it", () => {
   const p = tested();
   eq(P.clampBack("cycle", 7, ctxOf(p)), 2, "cycle");

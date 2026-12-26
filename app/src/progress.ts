@@ -4,7 +4,7 @@
 import { setExercises } from "./catalog";
 import type { FitnessCatalog } from "./catalog";
 import { activeMicroExercises, addDays, exerciseKey, exerciseTitle, habitKey, setTitle } from "./plan-logic";
-import { clampBack, period, testDates } from "./period";
+import { MONTHS, clampBack, period, testDates } from "./period";
 import type { Period, PeriodChoice, PeriodContext } from "./period";
 import { plannedWork } from "./today";
 import type { TodayPlan } from "./today";
@@ -64,7 +64,12 @@ export interface Card {
   planned: number; // the planned items of the period
   ticked: number; // the planned items that carry a tick
   percent: number | null; // the whole percent; null without a planned item
+  end: string; // the last day of the period, the day whose step shows
+  first: string | null; // the first counted day of the period; null without a counted day
+  last: string | null; // the last counted day of the period
+  rows: ItemRow[]; // the planned items of the side quest: habits first, then the micro exercises in the order of the set
 }
+export interface ItemRow { title: string; ticked: number; planned: number }
 
 const isTicked = (day: StoredDay | null | undefined, key: string): boolean => {
   const item = (day?.items as Record<string, { done?: unknown } | null> | undefined)?.[key];
@@ -77,17 +82,21 @@ export function progressCards(plan: TodayPlan, cat: FitnessCatalog, days: Record
   // The planned item keys of each date. The model of Today leaves out the item that a test replaces, so it is not planned here either.
   const planned = dates.map((d) => {
     const m = plannedWork(plan, cat, d);
-    return [...m.habits, ...m.micro].map((r) => r.key);
+    return [...m.habits, ...m.micro].map((r) => ({ key: r.key, title: r.title }));
   });
   return plan.program.side_quests.map((q) => {
     const habits = new Set(q.habits.map((h) => habitKey(h.id)));
     const prefix = exerciseKey(q.side_quest, "");
     let total = 0, ticked = 0;
+    const byKey = new Map<string, ItemRow>();
     dates.forEach((d, i) => {
-      for (const key of planned[i]) {
+      for (const { key, title } of planned[i]) {
         if (!habits.has(key) && !key.startsWith(prefix)) continue;
         total++;
-        if (isTicked(days[d], key)) ticked++;
+        const row = byKey.get(key) ?? { title, ticked: 0, planned: 0 };
+        row.planned++;
+        byKey.set(key, row);
+        if (isTicked(days[d], key)) { ticked++; row.ticked++; }
       }
     });
     const percent = total ? Math.round((ticked / total) * 100) : null;
@@ -97,8 +106,28 @@ export function progressCards(plan: TodayPlan, cat: FitnessCatalog, days: Record
     // PROVISIONAL: a side quest without a set has one step, named by its title, and the segment is filled; a set with no active exercise fills none.
     const step = !q.set ? quest : active.length ? active.map((id) => exerciseTitle(cat, id)).join(", ") : quest;
     const filled = !q.set ? 1 : Math.max(0, ...active.map((id) => steps.indexOf(id) + 1));
-    return { quest, step, steps: q.set ? Math.max(steps.length, 1) : 1, filled, status: statusOf(percent), planned: total, ticked, percent };
+    // The order of Program: the habits as listed, then the micro exercises in the order of the set; an exercise that the set lacks comes last.
+    const order = [...q.habits.map((h) => habitKey(h.id)), ...steps.map((id) => exerciseKey(q.side_quest, id))];
+    const rank = (k: string) => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+    const rows = [...byKey.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([, r]) => r);
+    return { quest, step, steps: q.set ? Math.max(steps.length, 1) : 1, filled, status: statusOf(percent), planned: total, ticked, percent, end, first: dates[0] ?? null, last: dates[dates.length - 1] ?? null, rows };
   });
+}
+
+// AN57 to AN59: the lines of the numbers dialog of a card. They come from the card itself, so the dialog and the card never disagree.
+export const LIMITS_LINE = "90% and above good, 50–89% fair, 11–49% low, 10% and below very low.";
+export const NO_PLANNED = "No planned item in this period."; // PROVISIONAL: the wording
+export const NO_DAY = "No day in this period."; // PROVISIONAL: the wording
+export interface CardDetail { period: string; share: string; status: Status; limits: string; rows: ItemRow[]; step: string }
+const dayText = (d: string): string => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+export function cardDetail(c: Card): CardDetail {
+  const period = c.first === null || c.last === null ? NO_DAY : `${dayText(c.first)} to ${dayText(c.last)}`;
+  const share = c.percent === null ? NO_PLANNED : `${c.ticked} of ${c.planned} planned items ticked (${c.percent}%)`;
+  // PROVISIONAL: with no step started the line says so.
+  const step = c.filled
+    ? `Current step: ${c.step}, step ${c.filled} of ${c.steps}, active on ${dayText(c.end)}`
+    : `Current step: ${c.step}, no step started, ${c.steps} ${c.steps === 1 ? "step" : "steps"}, on ${dayText(c.end)}`;
+  return { period, share, status: c.status, limits: LIMITS_LINE, rows: c.rows, step };
 }
 
 // The reads of the view: the plan record and the stored day of each date. Both reads ask the server and write nothing.

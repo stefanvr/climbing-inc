@@ -3,7 +3,7 @@
 // nodes back (showProgress). The look is the style guide: health cards (`.hgrid`, `.hcard`, `.hmeter`).
 import type { FitnessCatalog } from "./catalog";
 import type { Plan } from "./plan";
-import { HEADING, NO_PLAN, READ_FAILED, STATUS_CLASS, progressCards, progressContext, progressPeriod, type Card, type ProgressStore } from "./progress";
+import { HEADING, NO_PLAN, READ_FAILED, STATUS_CLASS, cardDetail, progressCards, progressContext, progressPeriod, type Card, type ProgressStore } from "./progress";
 import { newChoice, type PeriodChoice } from "./period";
 import { periodBar } from "./period-view";
 import { hasTodayData } from "./today";
@@ -25,12 +25,39 @@ export function showProgress(prev: ProgressInstance | null, o: ProgressOptions):
   return { store: o.store, now: o.now, kids: renderProgress(o) };
 }
 
+// AN56 to AN59: the dialog of a card with the numbers that its colour and bar come from (cardDetail). It holds the same Card, so it reads nothing.
+function numbersDialog(c: Card): HTMLDialogElement {
+  const d = cardDetail(c);
+  const th = (t: string) => el("th", { scope: "col" }, [t]);
+  const table = el("table", {}, [
+    el("thead", {}, [el("tr", {}, [th("Item"), th("Ticked"), th("Planned")])]),
+    el("tbody", {}, d.rows.map((r) => el("tr", {}, [el("td", {}, [r.title]), el("td", {}, [String(r.ticked)]), el("td", {}, [String(r.planned)])]))),
+  ]);
+  const close = el("button", { type: "button", class: "ghost" }, ["Close"]);
+  const dialog = el("dialog", { class: "helper numbers", "aria-labelledby": "numbers-title" }, [
+    el("h2", { id: "numbers-title", tabindex: "-1", autofocus: "" }, [c.quest]),
+    el("div", { class: "helper-body" }, [
+      el("p", { class: "n-period" }, [d.period]),
+      el("p", { class: "n-share" }, [d.share, " ", el("b", {}, [d.status])]),
+      el("p", { class: "n-limits" }, [d.limits]),
+      ...(d.rows.length ? [el("div", { class: "scroll" }, [table])] : []),
+      el("p", { class: "n-step" }, [d.step]),
+    ]),
+    el("div", { class: "helper-foot" }, [close]),
+  ]) as HTMLDialogElement;
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => dialog.remove());
+  return dialog;
+}
+
 function card(c: Card): El {
   const label = c.filled ? `Step ${c.filled} of ${c.steps}` : `No step started, ${c.steps} ${c.steps === 1 ? "step" : "steps"}`;
+  const info = el("button", { type: "button", class: "hinfo", "aria-label": `Numbers of ${c.quest}` }, ["i"]);
+  info.addEventListener("click", () => { const dlg = numbersDialog(c); document.body.append(dlg); dlg.showModal(); });
   return el("div", { class: `hcard ${STATUS_CLASS[c.status]}`, "data-status": c.status }, [
     el("div", { class: "hhead" }, [el("span", { class: "hname" }, [
       el("b", {}, [c.quest]), el("span", { class: "hsep" }, [" — "]), el("span", { class: "hstep" }, [c.step]), el("span", { class: "sr" }, [` (${c.status})`]),
-    ])]),
+    ]), info]),
     el("ol", { class: "hmeter", "aria-label": label }, Array.from({ length: c.steps }, (_, i) => el("li", i < c.filled ? { class: "on" } : {}, [String(i + 1)]))),
   ]);
 }

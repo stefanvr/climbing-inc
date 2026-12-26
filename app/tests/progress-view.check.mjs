@@ -298,6 +298,67 @@ await check("AN47", "Progress reads no measure and shows no trends, also when Pr
   await context.close();
 });
 
+await check("AN56", "each card has one information button at the right end of its header, 44 px, named for its quest; the hidden status text is unchanged; Close and Esc close the dialog", async () => {
+  const { p, context } = await view();
+  await state(p, "ready");
+  eq(await p.locator(".hcard").count(), 5, "cards");
+  eq(await p.locator(".hcard button.hinfo").count(), 5, "one button for each card");
+  const b = p.getByRole("button", { name: "Numbers of Set A" });
+  const r = await b.evaluate((x) => { const q = x.getBoundingClientRect(), h = x.closest(".hhead").getBoundingClientRect(); return { w: q.width, h: q.height, right: h.right - q.right }; });
+  if (r.w < 44 || r.h < 44) throw new Error(`target ${r.w} x ${r.h}`);
+  if (r.right > 2) throw new Error(`the button is not at the right end: ${r.right}`);
+  eq((await cardsOf(p))[1].words, "(good)", "hidden text unchanged");
+  await b.click();
+  eq(await p.locator("dialog.helper[open] h2").textContent(), "Set A", "title");
+  await p.getByRole("button", { name: "Close" }).click();
+  eq(await p.locator("dialog[open]").count(), 0, "closed by Close");
+  await b.click(); await p.keyboard.press("Escape");
+  eq(await p.locator("dialog[open]").count(), 0, "closed by Esc");
+  await context.close();
+});
+
+await check("AN57", "the dialog shows the period, the share, the limits, the table of planned items and the current step; screenshots", async () => {
+  for (const scheme of ["light", "dark"]) {
+    const { p, context } = await view({ scheme });
+    await state(p, "ready");
+    await shot(p, `cards-${scheme}.png`);
+    await p.getByRole("button", { name: "Numbers of Set H" }).click();
+    const d = p.locator("dialog.helper[open]");
+    const t = await d.innerText();
+    for (const x of ["Set H", "12 Dec 2026 to 25 Dec 2026", "7 of 14 planned items ticked (50%)", "fair", "90% and above good, 50–89% fair, 11–49% low, 10% and below very low.", "Exercise H", "Current step: Set H, step 1 of 1, active on 25 Dec 2026"]) if (!t.includes(x)) throw new Error(`missing "${x}" in ${t}`);
+    eq(await d.locator("table tbody tr").evaluateAll((l) => l.map((r) => [...r.cells].map((c) => c.textContent))), [["Exercise H", "7", "14"]], "rows");
+    eq(await d.locator("th").allTextContents(), ["Item", "Ticked", "Planned"], "columns");
+    await noHorizontalScroll(p);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `dialog-${scheme}.png`) }); }
+    await context.close();
+  }
+});
+
+await check("AN58", "a card with no planned item shows the line, the word no data and no row", async () => {
+  const { p, context } = await view();
+  await state(p, "ready");
+  await p.getByRole("button", { name: "Numbers of Set C" }).click();
+  const t = await p.locator("dialog.helper[open]").innerText();
+  if (!t.includes("No planned item in this period.") || !t.includes("no data")) throw new Error(t);
+  eq(await p.locator("dialog.helper[open] tbody tr").count(), 0, "no row");
+  await context.close();
+});
+
+await check("AN59", "the dialog agrees with the card and opening it reads nothing more", async () => {
+  const { p, context } = await view();
+  await state(p, "ready");
+  const reads = await p.evaluate(() => [window.__reads, window.__asked.length]);
+  for (const c of await cardsOf(p)) {
+    await p.getByRole("button", { name: `Numbers of ${c.quest}` }).click();
+    const t = await p.locator("dialog.helper[open]").innerText();
+    if (!t.includes(c.words.slice(1, -1))) throw new Error(`${c.quest}: status ${c.words} not in dialog`);
+    if (!t.includes(c.step)) throw new Error(`${c.quest}: step ${c.step} not in dialog`);
+    await p.getByRole("button", { name: "Close" }).click();
+  }
+  eq(await p.evaluate(() => [window.__reads, window.__asked.length]), reads, "no read by the dialog");
+  await context.close();
+});
+
 await browser.close();
 console.log(failed ? `${failed} FAILED` : "all passed");
 process.exit(failed ? 1 : 0);
