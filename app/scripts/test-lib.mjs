@@ -26,6 +26,7 @@ const chain = [
   ["route-log-data", false],
   ["stats-data", false],
   ["progress-data", false],
+  ["trends-data", false],
   ["training-data", false],
   ["measure-data", false],
   ["stopwatch-data", false],

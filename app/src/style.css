@@ -819,3 +819,15 @@ details.fold-card > fieldset > legend, .r-card > fieldset > legend { position: a
 .m-form .actions p { flex: 1 1 120px; }
 @media (hover: hover) { .ex button.pic:hover:not(:disabled):not([aria-disabled="true"]) { background: transparent; } }
 .visitedfilter .muted { color: var(--muted); font-size: 14px; }
+/* Analyse › Progress › Trends (AN48 to AN51): the lines and dots of the charts use tokens; the right side of a test value takes the warning colour. */
+.trends { margin: 24px 0 0; }
+.trend svg { margin: 6px 0 0; }
+.trend polyline, .trend circle { stroke: none; }
+.trend polyline.trend-main { stroke: var(--accent); } .trend polyline.trend-right { stroke: var(--warn); }
+.trend circle.trend-main { fill: var(--accent); } .trend circle.trend-right { fill: var(--warn); }
+.trend circle { stroke: var(--surface); stroke-width: 1; }
+.trend .trend-step { stroke: var(--muted); }
+.trend-latest { list-style: none; margin: 4px 0 0; padding: 0; font: 600 16px var(--mono); overflow-wrap: anywhere; }
+.trend-latest li.side-left::before, .trend-latest li.side-right::before { content: ""; display: inline-block; width: 14px; height: 3px; margin: 0 6px 3px 0; vertical-align: middle; }
+.trend-latest li.side-left::before { background: var(--accent); } .trend-latest li.side-right::before { background: var(--warn); }
+.trend-dates, .trend-empty { font-size: 14px; margin: 4px 0 0; color: var(--muted); }

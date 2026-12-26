@@ -9,7 +9,7 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
-import { NOW, catalog, day, plan } from "./lib/progress-fixture.mjs";
+import { MEASURES, NOW, catalog, day, plan, withTests } from "./lib/progress-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const SHOTS = process.env.PROGRESS_SHOTS;
@@ -41,7 +41,7 @@ const browser = await launchOffline(chromium);
 // The default plan has a test on 12 Dec 2026, so that the current cycle is the 14 days of the days above. `choice` is the shared choice of Analyse
 // (src/period.ts): a page that passes the same object to another view shows the same period.
 const withTest = (p = plan(), from = "2026-12-12") => { p.planning.entries = [{ id: "t", kind: "test", from }]; return p; };
-const view = async ({ p: plan_ = withTest(), days = MIXED, width = 375, scheme = "light", hold = false, fail = false, choice = null, now = NOW } = {}) => {
+const view = async ({ p: plan_ = withTest(), days = MIXED, width = 375, scheme = "light", hold = false, fail = false, choice = null, now = NOW, ms = MEASURES, failMeasures = false } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
   const p = await context.newPage();
   p.errors = [];
@@ -49,10 +49,11 @@ const view = async ({ p: plan_ = withTest(), days = MIXED, width = 375, scheme =
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
   await p.addScriptTag({ path: viewJs });
-  await p.evaluate(([pl, ds, h, f, cat, now, ch]) => {
-    window.__reads = 0; window.__release = null; window.__asked = []; window.__choice = ch;
+  await p.evaluate(([pl, ds, h, f, cat, now, ch, mlist, fm]) => {
+    window.__reads = 0; window.__measuresAsked = []; window.__release = null; window.__asked = []; window.__choice = ch;
     window.__store = {
       plan: () => { window.__reads++; if (f) return Promise.reject(Object.assign(new Error("read failed"), { code: "unavailable" })); return h ? new Promise((res) => { window.__release = () => res(structuredClone(pl)); }) : Promise.resolve(structuredClone(pl)); },
+      measures: (from, to) => { window.__measuresAsked.push([from, to]); if (fm) return Promise.reject(new Error("measures failed")); return Promise.resolve(mlist.filter((m) => (from === null || m.date >= from) && (to === null || m.date <= to))); },
       days: (list) => { window.__asked.push(list); return Promise.resolve(list.map((d) => ds[d] ?? null)); },
     };
     window.__inst = null;
@@ -62,7 +63,7 @@ const view = async ({ p: plan_ = withTest(), days = MIXED, width = 375, scheme =
       document.getElementById("app").replaceChildren(h1, ...window.__inst.kids);
     };
     window.__show();
-  }, [plan_, days, hold, fail, catalog(), now, choice]);
+  }, [plan_, days, hold, fail, catalog(), now, choice, ms, failMeasures]);
   return { p, context };
 };
 const state = (p, s) => p.waitForFunction((x) => document.querySelector("#app .analyse")?.dataset.state === x, s, T);
@@ -286,6 +287,89 @@ for (const scheme of ["light", "dark"]) {
       await p.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
       await p.waitForTimeout(120);
       eq(await p.evaluate(() => ({ pos: getComputedStyle(document.querySelector(".period-nav")).position, gap: Math.round(document.querySelector(".period-nav").getBoundingClientRect().top - document.querySelector("nav.top").getBoundingClientRect().bottom) })), { pos: "sticky", gap: 12 }, `sticky at ${width}`);
+      await context.close();
+    }
+  });
+}
+
+// The trends (AN48 to AN53). The plan has tests on 1 Oct and 12 Dec 2026 and the test values of tests/lib/progress-fixture.mjs.
+const trendPlan = () => withTests(twoTests());
+const charts = (p) => p.locator(".trend").evaluateAll((l) => l.map((c) => ({
+  id: c.dataset.test, title: c.querySelector("h4").textContent, latest: [...c.querySelectorAll(".trend-latest li")].map((li) => li.textContent),
+  dots: c.querySelectorAll("svg circle").length, lines: c.querySelectorAll("svg polyline").length, dashes: [...c.querySelectorAll("svg line")].map((x) => x.querySelector("title")?.textContent),
+  empty: c.querySelector(".trend-empty")?.textContent ?? null, dates: c.querySelector(".trend-dates")?.textContent ?? null, svgText: c.querySelectorAll("svg text").length,
+})));
+await check("AN48", "the section Trends stands below the cards with one chart for each test value in plan order: title, latest line, a dot for each measure, dates", async () => {
+  const { p, context } = await view({ p: trendPlan(), days: QUARTER });
+  await state(p, "ready");
+  await p.getByRole("button", { name: "Quarter", exact: true }).click();
+  await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length > 0, null, T);
+  eq(await p.evaluate(() => { const g = document.querySelector(".hgrid"), t = document.querySelector(".trends"); return [g.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING ? "below" : "above", t.querySelector("h2").textContent]; }), ["below", "Trends"], "the section stands below the cards");
+  const cs = await charts(p);
+  eq(cs.map((c) => [c.id, c.title]), [["push-test", "Push test"], ["grip-test", "Grip test"], ["weight-test", "Weight test (kg)"]], "plan order and titles");
+  eq(cs[0].latest, ["7 reps (Exercise B)"], "latest of the ladder");
+  eq([cs[0].dots, cs[0].lines, cs[0].dates], [4, 1, "5 Oct – 14 Dec"], "four dots, one line, the dates");
+  eq(cs[2].latest, ["63.5 kg"], "own value");
+  eq(cs.map((c) => c.svgText), [0, 0, 0], "no text in the svg");
+  eq(await p.evaluate(() => getComputedStyle(document.querySelector(".trend svg polyline")).stroke), await p.evaluate(() => { const e = document.createElement("i"); e.style.color = getComputedStyle(document.documentElement).getPropertyValue("--accent"); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }), "the line uses --accent");
+  await context.close();
+});
+await check("AN49", "a dashed line between two dots where the step changed, with the new step in its hover text; none on an own value", async () => {
+  const { p, context } = await view({ p: trendPlan(), days: QUARTER, choice: { kind: "quarter", back: 0 } });
+  await state(p, "ready");
+  await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length > 0, null, T);
+  const cs = await charts(p);
+  eq(cs.map((c) => c.dashes), [["New step: Exercise B"], [], []], "dashes");
+  eq(await p.locator(".trend svg line").first().evaluate((l) => [l.getAttribute("stroke-dasharray"), getComputedStyle(l).stroke !== getComputedStyle(document.querySelector(".trend polyline")).stroke]), ["3 3", true], "dashed and muted");
+  await context.close();
+});
+await check("AN50", "the charts follow the period: Cycle shows the measure of 14 Dec only, a step back shows an earlier cycle, and a test value with no measure keeps its chart with the line; the store gets the dates of the period", async () => {
+  const { p, context } = await view({ p: trendPlan(), days: QUARTER });
+  await state(p, "ready");
+  await p.waitForFunction(() => document.querySelectorAll(".trend").length === 3, null, T);
+  let cs = await charts(p);
+  eq(cs.map((c) => [c.id, c.dots, c.lines, c.empty]), [["push-test", 1, 0, null], ["grip-test", 0, 0, "No value in this period."], ["weight-test", 1, 0, null]], "cycle: one dot, no line; grip has none");
+  eq(cs[1].title, "Grip test", "an empty chart keeps its title");
+  await p.getByRole("button", { name: "Previous period" }).click();
+  await p.waitForFunction(() => document.querySelector(".period-nav .datetext")?.textContent === "1 Oct – 11 Dec", null, T);
+  await p.waitForFunction(() => document.querySelector(".trend[data-test=grip-test] svg") !== null, null, T);
+  cs = await charts(p);
+  eq(cs.map((c) => [c.id, c.dots]), [["push-test", 3], ["grip-test", 4], ["weight-test", 2]], "the cycle before");
+  await p.getByRole("button", { name: "All time", exact: true }).click();
+  await p.waitForFunction(() => document.querySelector(".trend[data-test=push-test]")?.querySelectorAll("circle").length === 4, null, T);
+  eq(await p.evaluate(() => window.__measuresAsked), [["2026-12-12", "2026-12-25"], ["2026-10-01", "2026-12-11"], [null, "2026-12-25"]], "the range asked for each period; All time has no first date");
+  await context.close();
+});
+await check("AN51", "two sides draw two lines in one chart with a latest line for each side and a swatch; one side shows no word", async () => {
+  const { p, context } = await view({ p: trendPlan(), days: QUARTER, choice: { kind: "quarter", back: 0 } });
+  await state(p, "ready");
+  await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length > 0, null, T);
+  const cs = await charts(p);
+  eq([cs[1].lines, cs[1].dots, cs[1].latest], [2, 4, ["Left: 14 seconds (Exercise F)", "Right: 11 seconds (Exercise F)"]], "grip");
+  eq(cs[0].latest[0].startsWith("Left") || cs[0].latest[0].startsWith("Right"), false, "no side word on a single value");
+  eq(await p.locator(".trend[data-test=grip-test] .trend-latest li").evaluateAll((l) => l.map((li) => getComputedStyle(li, "::before").backgroundColor)).then((c) => new Set(c).size), 2, "two swatch colours");
+  await context.close();
+});
+await check("AN53", "a Program with no test value shows no section and reads no measure; a failed read of the measures shows the failure line and no card", async () => {
+  let c = await view({ p: twoTests(), days: QUARTER });
+  await state(c.p, "ready");
+  eq([await c.p.locator(".trends").count(), await c.p.evaluate(() => window.__measuresAsked.length)], [0, 0], "no section, no read");
+  await c.context.close();
+  c = await view({ p: trendPlan(), days: QUARTER, failMeasures: true });
+  await state(c.p, "failed");
+  eq([await c.p.locator(".analyse .err").innerText(), await c.p.locator(".hcard").count(), await c.p.locator(".trends").count()], ["The progress did not load. Try again later.", 0, 0], "failed");
+  await c.context.close();
+});
+for (const scheme of ["light", "dark"]) {
+  await check("AN53", `${scheme}: the charts at 375 and 320 px have no sideways scroll, stand in one column and show the dark tokens in dark`, async () => {
+    for (const width of [375, 320]) {
+      const { p, context } = await view({ p: trendPlan(), days: QUARTER, width, scheme, choice: { kind: "quarter", back: 0 } });
+      await state(p, "ready");
+      await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length > 0, null, T);
+      await noHorizontalScroll(p, `Trends at ${width}`);
+      if (scheme === "dark") await darkTokens(p, `Trends at ${width}`, [{ selector: ".trend", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
+      eq(await p.locator(".trends .spark-grid").evaluate((g) => new Set([...g.children].map((c) => Math.round(c.getBoundingClientRect().left))).size), 1, `one column at ${width}`);
+      if (width === 375 && SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.evaluate(() => document.querySelector(".trends").scrollIntoView()); await p.screenshot({ path: join(SHOTS, `trends-${scheme}.png`) }); }
       await context.close();
     }
   });

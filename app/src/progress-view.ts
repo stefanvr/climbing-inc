@@ -7,6 +7,8 @@ import { HEADING, NO_PLAN, READ_FAILED, STATUS_CLASS, progressCards, progressCon
 import { newChoice, type PeriodChoice } from "./period";
 import { periodBar } from "./period-view";
 import { hasTodayData } from "./today";
+import { trends } from "./trends";
+import { trendsSection } from "./trends-view";
 
 type El = HTMLElement;
 function el(tag: string, attrs: Record<string, string> = {}, kids: (Node | string)[] = []): El {
@@ -51,11 +53,14 @@ export function renderProgress(o: ProgressOptions): El[] {
     async function load(): Promise<void> {
       const mine = ++seq;
       const r = progressPeriod(plan, choice.kind, choice.back, o.now);
-      const stored = await o.store.days(r.dates);
+      // AN50, AN53: the trends read the measures of the period, up to its last day; a Program with no test value reads none.
+      const program = (plan as Plan).program;
+      const [stored, measures] = await Promise.all([o.store.days(r.dates), program?.test_values.length ? o.store.measures(r.period.from, r.end) : Promise.resolve([])]);
       if (mine !== seq) return;
       const days = Object.fromEntries(r.dates.map((d, i) => [d, stored[i]]));
       const cards = progressCards(plan as Parameters<typeof progressCards>[0], o.cat, days, r.dates, r.end);
-      body.replaceChildren(el("h2", {}, [HEADING]), el("div", { class: "hgrid" }, cards.map(card)));
+      const section = trendsSection(trends(program, o.cat, measures, r.period.from, r.end));
+      body.replaceChildren(el("h2", {}, [HEADING]), el("div", { class: "hgrid" }, cards.map(card)), ...(section ? [section] : []));
       if (node.dataset.state !== "ready") paint("ready", [bar.slot, bar.live, body, dock]);
     }
     // The dock holds the four period chips only: "Hide repeats" belongs to Stats (AN42).

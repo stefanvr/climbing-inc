@@ -105,4 +105,6 @@ export function progressCards(plan: TodayPlan, cat: FitnessCatalog, days: Record
 export interface ProgressStore {
   plan(): Promise<unknown>;
   days(dates: string[]): Promise<(StoredDay | null)[]>;
+  // AN52: the stored measures with a date from `from` to `to` (both included, null is open), as stored and unchecked.
+  measures(from: string | null, to: string | null): Promise<unknown[]>;
 }
