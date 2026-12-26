@@ -6,8 +6,8 @@ on the real date. A "route record" is `climbers/{uid}/routes/{id}`. The checks n
 `app/tests/lib/stats-fixture.mjs` (architecture, P1): nine records, seven that Stats counts (one of them has no result) and two that it leaves out. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system asks for dark) hold for Stats.
 The period scenarios use the fixture dates `PERIOD_ROUTES` and `PERIOD_PLAN` of the same file, and a "today" that the check gives to the code.
-The checks are `app/tests/stats-data.check.mjs` (AN1 to AN12, AN21 to AN27, AN30, no browser), `app/tests/stats-store.check.mjs` (AN13, AN27, Firestore
-emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26 to AN28, AN31 on a fixture page) and `app/tests/stats.check.mjs` (AN20, AN29, AN32 in the app).
+The checks are `app/tests/stats-data.check.mjs` (AN1 to AN12, AN21 to AN27, AN30, AN60 to AN62, no browser), `app/tests/stats-store.check.mjs` (AN13, AN27, Firestore
+emulator), `app/tests/stats-view.check.mjs` (AN1, AN14 to AN19, AN21, AN23, AN26 to AN28, AN31, AN60 to AN62 on a fixture page) and `app/tests/stats.check.mjs` (AN20, AN29, AN32 in the app).
 
 ## Which routes and numbers
 
@@ -203,3 +203,13 @@ of `app/tests/lib/progress-fixture.mjs`: a ladder with steps, a ladder with a st
 - **AN55** Given a plan record that lacks Program, Schedule or Planning. Then Trends shows the line "No Plan data yet." and no chart, no dock and no picker. Given a Program with no test value. Then Trends shows the line "No test values in Program.", reads no measure, and the picker and dock stay.
   Given a failed read of the plan record or of the measures. Then Trends shows the line "The trends did not load. Try again later." and no chart. Given a read that has not ended. Then it shows its heading only. `locked` (backlog #30)
   `PROVISIONAL: the line "No test values in Program."; the wording of the failure line.`
+
+## Hide go
+
+- **AN60** Given Stats with the fixture. Then the last item of the legend is the small button "Hide go" (class `ghost mini`), not pressed, and the dock holds no such button. When the climber presses it, then the caption reads "Show go", the button is pressed (`aria-pressed`),
+  the chart has no go segment and no row of a grade with only go results (6a+), the tiles keep their values, the table keeps every row with its Go numbers, the number after each bar stays,
+  and the keyboard focus stays on the button. A second press brings the goes back and the caption reads "Hide go". The text "Diagram only" shows nowhere. `locked` (backlog #116)
+- **AN61** Given only go results in the period. When the climber presses "Hide go", then the chart says "No sends to show." in place of the drawing and the table keeps its rows. Given "Hide go" and "Hide repeats" both pressed.
+  Then the chart has neither the goes nor the repeats, and the table has no repeat. `PROVISIONAL: the line and the combination are director defaults.`
+- **AN62** Given "Hide go" pressed (caption "Show go"). Then the device keeps the choice in the browser storage under the key `climbing-inc.statsDiagramOnly`, and the button is pressed again after another period, another tab of Analyse and a reload. A
+  missing, empty or unreadable stored value, and a blocked storage, mean not pressed. A second press removes the choice. `PROVISIONAL: the key and the per-device scope are director defaults.`

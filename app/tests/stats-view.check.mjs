@@ -31,10 +31,14 @@ const modelJs = await bundle("stats.ts", "Stats", "sm");
 const browser = await launchOffline(chromium);
 // A page as the app has it. The fake store answers with `routes` (the stored items) at once, unless the check holds the read
 // (`__hold`) or makes it fail (`__fail`). `__reads` counts the reads.
-const view = async ({ routes = items(), plan = null, now = "2026-04-02", width = 375, height = 900, scheme = "light", hold = false, fail = false, failPlan = false, choice = null } = {}) => {
+const view = async ({ routes = items(), plan = null, now = "2026-04-02", width = 375, height = 900, scheme = "light", hold = false, fail = false, failPlan = false, choice = null, origin = false } = {}) => {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
   const p = await context.newPage();
   p.errors = [];
+  if (origin) { // a page with an origin has a local storage; about:blank has none
+    await context.route("http://localhost:9/**", (r) => r.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
+    await p.goto("http://localhost:9/");
+  }
   p.on("console", (m) => { if (m.type() === "error") p.errors.push(m.text()); });
   await p.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main class="wrap"><section id="app"></section></main>');
   await p.addStyleTag({ path: SRC + "style.css" });
@@ -98,7 +102,7 @@ await check("AN14", "the view shows the six tiles, the chart with its legend and
   eq(await p.locator("#app h2").allTextContents(), ["Ascents by grade and style", "Table"], "headings");
   eq(await heads(p), ["Grade", "Rope", "OS", "FL", "RP", "Go", "Sends", "First"], "columns");
   eq(await table(p), ROWS, "rows");
-  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Go"], "legend above the chart");
+  eq(await p.locator(".legend li").allInnerTexts(), ["OS", "FL", "RP", "Go", "Hide go"], "legend above the chart");
   eq(await p.evaluate(() => { const l = document.querySelector(".legend"), c = document.querySelector(".chart"); return !!(l.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "the legend stands above the chart");
   eq(await p.evaluate(() => {
     const s = [...document.querySelectorAll(".chart svg > text")].map((t) => t.textContent);
@@ -406,6 +410,73 @@ await check("AN19", "screenshots of the periods: Cycle and Quarter at 375 px and
     await shot(p, `stats-periods-quarter-${tag}.png`);
     await context.close();
   }
+});
+const diagram = (p) => p.locator(".legend .legend-tool button");
+await check("AN60", "Hide go is the last item of the legend, a small ghost button with a switching caption; pressed, the chart has no go segment, the tiles and the table keep the goes; a second press brings them back", async () => {
+  const { p, context } = await view();
+  await state(p, "ready");
+  eq(await p.locator(".legend li:last-child").getByRole("button").count(), 1, "the chip is the last legend item");
+  eq(await p.locator(".dock").getByText(/^(Hide|Show) go$/).count(), 0, "not in the dock");
+  eq([await diagram(p).getAttribute("class"), await diagram(p).innerText()], ["ghost mini", "Hide go"], "class and caption");
+  eq(await diagram(p).getAttribute("aria-pressed"), "false", "not pressed");
+  await diagram(p).focus();
+  await diagram(p).click();
+  eq(await diagram(p).innerText(), "Show go", "caption while hidden");
+  eq(await diagram(p).getAttribute("aria-pressed"), "true", "pressed");
+  eq(await bars(p), ["6a lead rp 1", "5b lead fl 1", "5a top os 1", "5a top rp 1"], "bars without goes");
+  eq(await sendsText(p), ["6a lead 1", "5b lead 1", "5a top 2"], "sends");
+  eq(await table(p), ROWS, "the table keeps the goes");
+  eq(await tiles(p), TILES, "tiles");
+  eq(await p.evaluate(() => document.activeElement?.textContent), "Show go", "focus");
+  await diagram(p).click();
+  eq(await diagram(p).innerText(), "Hide go", "caption back");
+  eq(await p.getByText("Diagram only").count(), 0, "no old label");
+  eq(await bars(p), ["6a+ top go 1", "6a lead rp 1", "5b lead fl 1", "5b lead go 1", "5a top os 1", "5a top rp 1"], "bars back");
+  await context.close();
+});
+await check("AN61", "only goes give the line No sends to show.; with Hide repeats too, the chart has neither", async () => {
+  const { p, context } = await view({ routes: items([ROUTES[3]]) });
+  await state(p, "ready");
+  await diagram(p).click();
+  eq(await p.locator(".chart").innerText(), "No sends to show.", "line");
+  eq(await table(p), [["5b", "Lead", 0, 0, 0, 1, 0, 0]], "table keeps its row");
+  await context.close();
+  const b = await view();
+  await state(b.p, "ready");
+  await diagram(b.p).click();
+  await button(b.p).click();
+  eq(await bars(b.p), ["6a lead rp 1", "5b lead fl 1", "5a top os 1"], "neither goes nor repeats");
+  eq(await table(b.p), ROWS_NO_REPEATS, "table without the repeat");
+  await b.context.close();
+});
+await check("AN60", "screenshots of the legend with Hide go in both states at 375 and 320 px, light and dark", async () => {
+  for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
+    const { p, context } = await view({ scheme, width });
+    await state(p, "ready");
+    eq(await overflow(p) <= 0, true, `no horizontal scroll at ${width} in ${scheme}`);
+    const area = async (name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.locator(".legend").evaluate((e) => e.scrollIntoView({ block: "center" })); await p.screenshot({ path: join(SHOTS, name) }); } };
+    await area(`stats-diagram-only-tweak-${width}-${scheme}-hide.png`);
+    await diagram(p).click();
+    await area(`stats-diagram-only-tweak-${width}-${scheme}-show.png`);
+    await context.close();
+  }
+});
+await check("AN62", "the choice is kept in the storage and holds across a period and a reload; a broken value means not pressed", async () => {
+  const { p, context } = await view({ origin: true });
+  await state(p, "ready");
+  await diagram(p).click();
+  eq(await p.evaluate(() => localStorage.getItem("climbing-inc.statsDiagramOnly")), "1", "stored");
+  await p.locator(".dock .chip", { hasText: /^All$|All time/ }).first().click();
+  eq(await diagram(p).getAttribute("aria-pressed"), "true", "after a period");
+  await p.evaluate(() => { document.getElementById("app").replaceChildren(); window.__inst = null; window.__show(); });
+  await state(p, "ready");
+  eq(await diagram(p).getAttribute("aria-pressed"), "true", "after a reload of the view");
+  await diagram(p).click();
+  eq(await p.evaluate(() => localStorage.getItem("climbing-inc.statsDiagramOnly")), null, "removed");
+  await p.evaluate(() => { localStorage.setItem("climbing-inc.statsDiagramOnly", "{"); document.getElementById("app").replaceChildren(); window.__inst = null; window.__show(); });
+  await state(p, "ready");
+  eq(await diagram(p).getAttribute("aria-pressed"), "false", "broken value");
+  await context.close();
 });
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");

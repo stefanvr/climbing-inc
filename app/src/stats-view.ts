@@ -3,7 +3,7 @@
 // comes from another read gives the same nodes back (showStats), so that the choice of the chip stays. The look is the style guide:
 // Stat tiles, Grade pyramid chart, Tables.
 import { toggleChip } from "./toggle-chip";
-import { EMPTY, NO_ROUTES, ONLY_REPEATS, READ_FAILED, computeStats, pyramidRows, REPEATS_LABEL, routesIn, statRoutes, testDates, type Bar, type Kind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
+import { goesLabel, EMPTY, NO_ROUTES, NO_SENDS, diagramRows, keepDiagramOnly, readDiagramOnly, ONLY_REPEATS, READ_FAILED, computeStats, pyramidRows, REPEATS_LABEL, routesIn, statRoutes, testDates, type Bar, type Kind, type PyramidRow, type Stats, type StatRoute, type StatsStore } from "./stats";
 import { newChoice, type PeriodChoice } from "./period";
 import { periodBar } from "./period-view";
 
@@ -83,6 +83,13 @@ export function renderStats(o: StatsOptions): El[] {
     const body = el("div", { class: "period-body" });
     // The toggle chip is the last chip of the dock and stands outside the one-of group "Period" (AN31). It hides while the period has no route.
     let redraw: (() => void) | null = null;
+    // "Hide go" stands in the legend, at its right end, and its choice stays on the device (AN60 to AN62). `localStorage` can throw, also when it is read.
+    const store = (): Storage | null => { try { return localStorage; } catch { return null; } };
+    let diagramOnly = readDiagramOnly(store());
+    const diagramChip = el("button", { type: "button", class: "ghost mini" });
+    const label = () => { diagramChip.textContent = goesLabel(diagramOnly); diagramChip.setAttribute("aria-pressed", String(diagramOnly)); };
+    label();
+    diagramChip.addEventListener("click", () => { diagramOnly = !diagramOnly; keepDiagramOnly(store(), diagramOnly); label(); redraw?.(); });
     const toggle = toggleChip(REPEATS_LABEL, {}, (on) => { hide = on; redraw?.(); });
     // The chips and the picker are the shared bar of period-view.ts; the first day of the data is the first counted route.
     const bar = periodBar({ choice: o.choice ?? newChoice(), ctx: { now: o.now, tests, routes }, onShow: () => drawBody() });
@@ -110,11 +117,14 @@ export function renderStats(o: StatsOptions): El[] {
         if (st.onlyRepeats) {
           chart.removeAttribute("role"); chart.removeAttribute("aria-label");
           chart.replaceChildren(el("p", { class: "prov" }, [ONLY_REPEATS]));
+        } else if (diagramOnly && !diagramRows(st.rows, true).length) {
+          chart.removeAttribute("role"); chart.removeAttribute("aria-label");
+          chart.replaceChildren(el("p", { class: "prov" }, [NO_SENDS]));
         } else {
           chart.setAttribute("role", "img");
           chart.setAttribute("aria-label", "Ascents per grade and style: lead to the left, top-rope to the right. The table below holds the numbers.");
           drawnAt = inner();
-          chart.replaceChildren(pyramid(pyramidRows(st.rows), drawnAt));
+          chart.replaceChildren(pyramid(pyramidRows(diagramRows(st.rows, diagramOnly)), drawnAt));
         }
         tbody.replaceChildren(...st.rows.map((r) => el("tr", {}, [
           el("th", {}, [r.grade]), el("td", {}, [r.rope === "lead" ? "Lead" : "TR"]),
@@ -125,6 +135,7 @@ export function renderStats(o: StatsOptions): El[] {
       draw();
       const legend = el("ul", { class: "legend", "aria-label": "Legend" }, [
         ...KEYS.map(([k, text]) => el("li", {}, [el("i", { style: `background:var(${COLOUR[k]})` }), text])),
+        el("li", { class: "legend-tool" }, [diagramChip]),
       ]);
       const head = el("thead", {}, [el("tr", {}, ["Grade", "Rope", "OS", "FL", "RP", "Go", "Sends", "First"].map((h, i) => el("th", i > 1 ? { class: "n" } : {}, [h])))]);
       body.replaceChildren(tiles, el("h2", {}, ["Ascents by grade and style"]), legend, chart, el("h2", {}, ["Table"]), el("div", { class: "scroll" }, [el("table", { class: "grades" }, [head, tbody])]));

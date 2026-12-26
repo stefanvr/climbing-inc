@@ -207,5 +207,31 @@ await test("AN27", "the test dates come from the plan record as far as it can be
   eq(S.testDates({ planning: { entries: "x" } }), [], "entries that are no list");
   eq(S.testDates({ planning: { entries: [{ kind: "test", from: "soon" }, null, { kind: "test" }, { kind: "test", from: "2026-05-05" }, { kind: "test", from: "2026-05-05" }] } }), ["2026-05-05"], "bad entries and a double date");
 });
+await test("AN60", "the chart rows without the goes: the go segment and a grade with only goes leave the chart rows; the table rows and the sends stay", () => {
+  const st = S.computeStats(counted(), false);
+  const kept = S.diagramRows(st.rows, true);
+  eq(kept.map((x) => [x.grade, x.rope, x.os, x.fl, x.rp, x.go, x.sends]), [["5a", "top_rope", 1, 0, 1, 0, 2], ["5b", "lead", 0, 1, 0, 0, 1], ["6a", "lead", 0, 0, 1, 0, 1]], "rows without goes");
+  eq(S.diagramRows(st.rows, false), st.rows, "not pressed: all rows");
+  eq(rows(st), ROWS, "the table rows stay");
+  eq(S.pyramidRows(kept).map((r) => r.grade), ["6a", "5b", "5a"], "pyramid rows");
+});
+await test("AN61", "only goes: no chart row is left and the line is No sends to show.", () => {
+  const st = S.computeStats(counted([ROUTES[3]]), false);
+  eq([S.diagramRows(st.rows, true), st.rows.length, S.NO_SENDS], [[], 1, "No sends to show."], "only goes");
+});
+await test("AN62", "the choice is kept in the storage under its key; a missing, empty or broken value, and a blocked storage, mean not pressed", () => {
+  const mem = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) }; };
+  const st = mem();
+  eq([S.DIAGRAM_ONLY_KEY, S.readDiagramOnly(st)], ["climbing-inc.statsDiagramOnly", false], "key and missing value");
+  S.keepDiagramOnly(st, true);
+  eq([st.m.get("climbing-inc.statsDiagramOnly"), S.readDiagramOnly(st)], ["1", true], "kept");
+  S.keepDiagramOnly(st, false);
+  eq([st.m.size, S.readDiagramOnly(st)], [0, false], "removed");
+  for (const v of ["", "true", "yes", "0", "{"]) { st.setItem(S.DIAGRAM_ONLY_KEY, v); eq(S.readDiagramOnly(st), false, `value ${v}`); }
+  const blocked = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); }, removeItem() { throw new Error("blocked"); } };
+  eq(S.readDiagramOnly(blocked), false, "blocked read");
+  S.keepDiagramOnly(blocked, true);
+  eq(S.readDiagramOnly(null), false, "no storage");
+});
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

@@ -50,6 +50,14 @@ When y is 0, the two percent values show "–".
   pressed (`aria-pressed`) while the repeats are hidden. It stands in the bottom dock (see Periods). The
   tiles keep all routes. The choice lasts until the climber leaves the view. When only repeats are logged and they are hidden, the
   chart says "Only repeats are logged so far." and the table has no rows.
+- The button "Hide go" stands in the legend of the chart, as its last item, at the right end (the place where "Hide repeats" stood before it moved into the dock),
+  and it is small (the look of the button of that time, `ghost mini`). It hides the go results in the chart only: the bars have no go segment, and a grade with only go results has no row in the chart.
+  The tiles and the table keep every go, and the number after a bar does not change, because a go is no send. The caption switches with the state: "Hide go" while the goes show in
+  the chart, "Show go" while they are hidden; the button is pressed (`aria-pressed`) while the goes are hidden. It combines with "Hide repeats": both may be pressed. When the chart
+  keeps no bar, it says "No sends to show." and the table keeps its rows. `locked` (user decision in review, backlog #116: the caption and the look of the old button). `PROVISIONAL: the combination with "Hide repeats" and the line "No sends to show." are director defaults.`
+- The choice of "Hide go" stays on the device of the climber (the browser storage, no database). It holds across the periods, the views of Analyse and a reload, and it does not
+  reset when the climber leaves Stats. A stored value that is missing or not readable means not pressed; storage that is blocked keeps nothing.
+  `PROVISIONAL: the choice is kept per device.`
 - The table has the columns Grade, Rope, OS, FL, RP, Go, Sends and First, and one row for each grade and rope with at least one
   logged route that has a result. Rope shows "TR" or "Lead". The rows go from the easiest grade to the hardest, and top-rope comes before lead within
   a grade. The pyramid keeps the hardest grade on top. Sends is the number of sends of the row, and First the number of first sends.

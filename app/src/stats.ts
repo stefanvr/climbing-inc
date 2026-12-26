@@ -16,6 +16,25 @@ export const NO_ROUTES = "No routes in this period.";
 // The toggle chip in the dock: the label stays; the pressed state shows that the repeats are hidden (AN15).
 export const REPEATS_LABEL = "Hide repeats";
 
+// The legend button "Hide go" (AN60 to AN62) hides the go results in the chart; the tiles and the table keep them.
+// The caption switches with the state, as the old legend button did.
+export const goesLabel = (hidden: boolean): string => (hidden ? "Show go" : "Hide go");
+export const NO_SENDS = "No sends to show."; // PROVISIONAL: the line of a chart that keeps no bar (AN61)
+export const DIAGRAM_ONLY_KEY = "climbing-inc.statsDiagramOnly";
+type Storage1 = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+// The rows of the chart: without `diagramOnly` all rows; with it no go, and no row that holds only goes (AN60).
+export function diagramRows(rows: StatRow[], diagramOnly: boolean): StatRow[] {
+  if (!diagramOnly) return rows;
+  return rows.map((r) => ({ ...r, go: 0 })).filter((r) => r.os + r.fl + r.rp > 0);
+}
+// AN62: the choice stays on the device. A missing or broken value, and a blocked storage, mean not pressed.
+export function readDiagramOnly(storage: Storage1 | null): boolean {
+  try { return storage?.getItem(DIAGRAM_ONLY_KEY) === "1"; } catch { return false; }
+}
+export function keepDiagramOnly(storage: Storage1 | null, on: boolean): void {
+  try { if (on) storage?.setItem(DIAGRAM_ONLY_KEY, "1"); else storage?.removeItem(DIAGRAM_ONLY_KEY); } catch { /* storage blocked: the choice is not kept */ }
+}
+
 // A route that Stats counts: a route (not a boulder) with a grade and a rope. `date` is null when the record holds no date.
 export interface StatRoute { date: string | null; grade: string; rope: "top_rope" | "lead"; result: string | null; repeat: boolean }
 
