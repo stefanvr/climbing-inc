@@ -99,8 +99,8 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 |---|---|---|
 | Analyse | The group of views that turn the logged routes into numbers. So far it holds Stats, Progress and Trends (`concept/06-analyse.md`). | locked |
 | Stats | The Analyse view with six tiles, the pyramid chart and a table of the logged routes of a period: the current cycle on opening (`concept/06-analyse.md`). | locked |
-| Progress | The Analyse view with one card for each side quest of Program: the current step, a bar of its steps and a status colour from the share of planned items ticked in the last 14 days (`concept/06-analyse.md`). | locked |
-| Trends | The Analyse view with one line chart for each test value of Program over the measures of the chosen period, with a dashed line where a ladder step changed (`concept/06-analyse.md`). | locked |
+| Progress | The Analyse view with one card for each side quest of Program: the current step, a bar of its steps and a status colour from the share of planned items ticked in the chosen period (`concept/06-analyse.md`). | locked |
+| Trends | The Analyse view with one line chart for each test value of Program over the measures of the chosen period, with a dashed line where a ladder step changed (`concept/06-analyse.md`). The name is a director default (PROVISIONAL, `concept/06-analyse.md`, Trends). | proposed |
 | Send | A logged route with the result onsight, flash or redpoint (`concept/06-analyse.md`, Which routes count). | locked |
 | Repeat | A logged route that the climber marked as a repeat (`concept/06-analyse.md`, Which routes count). | locked |
 | First send | A send that is not a repeat (`concept/06-analyse.md`, Which routes count). | locked |

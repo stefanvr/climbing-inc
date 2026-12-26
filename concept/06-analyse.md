@@ -164,12 +164,14 @@ period (see Periods). It reads the plan record (Program and Planning) and the me
 - The view has the heading "Trends" (the view title, as on Stats and Progress) and no second heading. The period picker stands above the charts and the dock holds the four period chips, as on Progress. The choice is the shared choice of Analyse.
 - Previous stops at the first period that holds a planned day, the rule of Progress (the first planned day is the date of the first start entry of the activations of Planning). All time has no first day: it shows every measure up to today.
   `PROVISIONAL: Previous stops at the first period that holds a planned day, as on Progress; a period with no measure keeps its charts with the line "No value in this period.".`
-- A chart has a title: the label of the test value, and for an own test value its unit in brackets. Under the title, one line gives the latest value of the period:
-  the number, the unit and, for a ladder test, the title of its step in brackets, as the history of Measure shows a result. Then the chart draws the values of the
+- A chart has a title: the name of the side quest of the test value, which is the title of its side quest set and the name on the card of Progress. After the name, in brackets, comes the exercise used: for a ladder test the
+  Catalog title of the step of the latest measure of the chosen period; for an own test value its unit. Examples: "Pull-up (Dead hang)", "Balance (Slackline standing)", "Grip strength (kg)". A test value with no side quest, or whose side quest set the Catalog lacks, shows
+  its label in place of the name, with the unit in brackets for an own test value ("Weight (kg)"). Under the title, one line gives the latest value of the period: the number and the unit, with no step (the title holds it). Then the chart draws the values of the
   period as a line with a dot for each measure, the oldest on the left. The dates of the first and the last dot stand under the chart.
+  `PROVISIONAL: the exercise in brackets is the step of the latest measure of the period; a ladder test with no measure in the period shows the name with no brackets; an own test value shows its unit also with no measure.`
 - A ladder test shows its step: a dashed vertical line stands between two dots when the step of the later measure differs from the step of the earlier one. Its hover
-  text names the new step. A test with the same step on both dots, and an own test value, have no dashed line. This is the rule of the earlier page.
-- A test value with a left and a right side draws two lines in one chart, one for each side, and the latest line of the title shows one value for each side with the
+  text names the new step, so the earlier steps of the period stay visible. A test with the same step on both dots, and an own test value, have no dashed line. This is the rule of the earlier page.
+- A test value with a left and a right side draws two lines in one chart, one for each side, and the latest line shows one value for each side with the
   word "Left" or "Right" and a swatch of the colour of its line. A test value with one side has no side word.
   `PROVISIONAL: a test value with two sides draws two lines in one chart, in the accent colour (left) and in the warning colour (right).`
 - A test value with no measure in the period keeps its chart: the title and the line "No value in this period." and no line. A test value with one measure in the period shows one dot, no line.
