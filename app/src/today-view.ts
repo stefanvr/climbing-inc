@@ -9,8 +9,8 @@ import { fullDayLabel, isLaterDate } from "./plan-logic";
 import type { Plan } from "./plan";
 import { addChoices, plannedWork, type AddChoice, type AddChoices, type TodayPlan } from "./today";
 import {
-  NOT_SAVED, UNIT_NAME, UNIT_SHORT, addedRow, clearsNotSaved, describeSaveError, emptyItem, fieldsFor, mergeLog, needsCommit, newAddedItem, notSavedFields, parseValue, partOfKey,
-  isEarlierDate, plannedValue, rowFolds, setTick, setValue, showsFoldArrow, showsSessionLink, startsClosed, startsClosedOnDate, storedValue, valueSummary, valueText,
+  NOT_SAVED, UNIT_NAME, UNIT_SHORT, addedRow, clearsNotSaved, describeSaveError, emptyItem, exerciseLog, fieldsFor, mergeLog, needsCommit, newAddedItem, notSavedFields, parseValue, partOfKey,
+  isEarlierDate, logWindowStart, plannedValue, rowFolds, setTick, setValue, showsFoldArrow, showsSessionLink, startsClosed, startsClosedOnDate, storedValue, valueSummary, valueText,
   type DayStore, type FieldSpec, type ItemChange, type LogRow, type StoredDay, type StoredItem,
 } from "./today-log";
 
@@ -48,6 +48,9 @@ export function showToday(prev: TodayInstance | null, o: TodayOptions): TodayIns
 const NOT_PLANNED = "Not in the plan on this date.";
 const ADDED_MARK = "Added";
 const READ_FAILED = "The log of this day did not load. Try again later.";
+const LOG_LOADING = "Loading\u2026";
+const LOG_NONE = "No log in the last 3 months.";
+const LOG_FAILED = "The log did not load. Try again later.";
 type LogState = "none" | "loading" | "failed" | "ready"; // none: a later date, or no store
 
 // T1 to T6, T12, T17 to T26: the date bar, the alert, the live region and the three parts. The parts keep their nodes;
@@ -105,6 +108,12 @@ export function renderToday(o: TodayOptions): El[] {
     const label = el("label", { class: "t-check" }, [box, item, ...dose, sum]); // the dose is in the label: it wraps under the title, never left of it
     box.setAttribute("aria-describedby", sum.id);
     li.append(label, ...link);
+    // T63: the information button of a row with an exercise, on the current date only. It sits after the tick label, on the title line.
+    if (r.exercise && forDate === o.now && o.store?.readRange) {
+      const info = el("button", { type: "button", class: "info t-info", "aria-label": `Log of ${r.title}`, "aria-haspopup": "dialog" }, ["i"]) as HTMLButtonElement;
+      info.addEventListener("click", () => openExerciseLog(info, r.title, r.exercise!));
+      label.after(info);
+    }
     // An added row has a remove button, outside the tick label. The row leaves the date when the remove has saved.
     if (r.added && enabled) {
       const rm = el("button", { type: "button", class: "rm t-rm", "aria-label": `Remove ${r.title}` }, ["✕"]) as HTMLButtonElement;
@@ -261,6 +270,29 @@ export function renderToday(o: TodayOptions): El[] {
       input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commit(true); } });
     }
     return li;
+  }
+
+  // T64, T65: the dialog of the log of one exercise, in the style of the helper dialogs. It reads the window once and writes nothing.
+  function openExerciseLog(button: El, title: string, exercise: string): void {
+    const id = `t-elog-${++counter}`;
+    const body = el("div", { class: "helper-body" }, [el("p", { class: "empty" }, [LOG_LOADING])]);
+    const close = el("button", { type: "button", class: "ghost" }, ["Close"]);
+    const dialog = el("dialog", { class: "helper", "aria-labelledby": `${id}-title` }, [
+      el("h2", { id: `${id}-title`, tabindex: "-1", autofocus: "" }, [title]), body, el("div", { class: "helper-foot" }, [close]),
+    ]) as HTMLDialogElement;
+    close.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => { dialog.remove(); button.focus(); });
+    document.body.append(dialog);
+    dialog.showModal();
+    o.store!.readRange!(logWindowStart(o.now), o.now).then((days) => {
+      const entries = exerciseLog(days, exercise, o.cat, o.now);
+      body.replaceChildren(...(entries.length
+        ? [el("ul", { class: "elog" }, entries.map((e) => el("li", {}, [fullDayLabel(e.date), " ", e.done ? "Done" : "Not done", ...(e.summary ? [" ", el("span", { class: "t-sum" }, [e.summary])] : [])])))]
+        : [el("p", { class: "empty" }, [LOG_NONE])]));
+    }, (e) => {
+      console.error("Reading the exercise log failed:", e);
+      body.replaceChildren(el("p", { class: "empty" }, [LOG_FAILED]));
+    });
   }
 
   function draw(model: ReturnType<typeof plannedWork>, stored: StoredDay | null, mode: "plain" | "loading" | "live"): void {

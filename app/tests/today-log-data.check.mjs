@@ -344,5 +344,34 @@ test("T25", "notSavedFields: a valid text that the server lacks is Not saved; no
   eq(L.notSavedFields(specs, { ...texts, [a.id]: "10,0" }, confirmed, new Set()), [b.id], "10,0 is the number 10");
 });
 
+// T66: the window of the exercise log and its entries.
+test("T66", "logWindowStart gives the day 3 calendar months before, and the last day of a shorter month", () => {
+  eq(L.logWindowStart("2026-12-25"), "2026-09-25", "plain");
+  eq(L.logWindowStart("2026-05-31"), "2026-02-28", "31 May");
+  eq(L.logWindowStart("2028-05-31"), "2028-02-29", "leap year");
+  eq(L.logWindowStart("2027-01-15"), "2026-10-15", "over the new year");
+});
+test("T66", "exerciseLog: entries of one exercise, newest first, inside the window, one for each date", () => {
+  const v = (n) => ({ unit: "seconds", rep: 1, side: null, value: n });
+  const day = (date, items) => ({ date, items });
+  const days = [
+    day("2026-09-24", { "habit:habit-b": { done: true, exercise: "exercise-h", values: [] } }), // one day before the window
+    day("2026-09-25", { "habit:habit-b": { done: true, exercise: "exercise-h", values: [v(20)] } }), // the first day of the window
+    day("2026-11-02", { "habit:habit-a": { done: true, exercise: "exercise-g", values: [] } }), // another exercise
+    day("2026-12-01", { "habit:habit-b": { done: false, exercise: "exercise-h", values: [] } }), // no tick, no value
+    day("2026-12-10", { "habit:habit-b": { done: false, exercise: "exercise-h", values: [v(25)] } }), // values, no tick
+    day("2026-12-20", { "habit:habit-b": { done: false, exercise: "exercise-h", values: [] }, "added:habit:habit-b": { done: true, exercise: "exercise-h", values: [v(30)], added: 5 } }),
+    day("2026-12-25", { "habit:habit-b": { done: true, exercise: "exercise-h", values: [] } }), // today counts
+    day("2026-12-26", { "habit:habit-b": { done: true, exercise: "exercise-h", values: [] } }), // after the window
+  ];
+  eq(L.exerciseLog(days, "exercise-h", cat, "2026-12-25"), [
+    { date: "2026-12-25", done: true, summary: "" },
+    { date: "2026-12-20", done: true, summary: "30 s" },
+    { date: "2026-12-10", done: false, summary: "25 s" },
+    { date: "2026-09-25", done: true, summary: "20 s" },
+  ], "entries");
+  eq(L.exerciseLog(days, "exercise-b", cat, "2026-12-25"), [], "no entry");
+});
+
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);

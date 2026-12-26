@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const { build } = await import("vite");
@@ -63,6 +63,16 @@ await test("T49", "a save of a planned key still creates the item and the record
   const r = await store().save("2026-12-12", "habit:habit-b", tick);
   eq(r.done, true, "result");
   eq(Object.keys(await items("2026-12-12")), ["habit:habit-b"], "created");
+});
+
+await test("T67", "readRange returns the days from the first date up to and including the last, in date order, for the signed-in climber only", async () => {
+  await env.clearFirestore();
+  const put = (uid, date) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), `climbers/${uid}/days`, date), { date, items: {} }));
+  for (const d of ["2026-09-24", "2026-09-25", "2026-10-02", "2026-12-25", "2026-12-26"]) await put("alice", d);
+  await put("bob", "2026-11-01");
+  const days = await store().readRange("2026-09-25", "2026-12-25");
+  eq(days.map((d) => d.date), ["2026-09-25", "2026-10-02", "2026-12-25"], "dates");
+  eq(await store().readRange("2027-01-01", "2027-01-31"), [], "none");
 });
 
 await env.cleanup();

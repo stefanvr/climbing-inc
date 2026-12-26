@@ -60,8 +60,8 @@ const view = async ({ plan = real, db = {}, now = NOW, date = null, opts = {}, c
     document.getElementById("bar").append(nav);
     window.__db = structuredClone(d);
     window.__calls = [];
-    window.__hold = { read: false, save: false };
-    window.__fail = { read: null, save: null };
+    window.__hold = { read: false, save: false, range: false };
+    window.__fail = { read: null, save: null, range: false };
     const settle = (c) => {
       if (c.type === "read") { if (window.__fail.read) c.rej(Object.assign(new Error("read failed"), { code: window.__fail.read })); else c.res(structuredClone(window.__db[c.date] ?? null)); return; }
       if (window.__fail.save) { c.rej(Object.assign(new Error("save failed"), { code: window.__fail.save })); return; }
@@ -79,7 +79,14 @@ const view = async ({ plan = real, db = {}, now = NOW, date = null, opts = {}, c
       if (!window.__hold[type]) { c.done = true; settle(c); }
     });
     // The order of saves and reads lives in the store, as in main.ts (orderedStore).
-    window.__store = store0 ? null : window.TodayLog.orderedStore({ read: (date) => call("read", date), save: (date, key, change) => call("save", date, key, change) });
+    window.__store = store0 ? null : window.TodayLog.orderedStore({ readRange: (from, to) => new Promise((res, rej) => {
+      // T64: one read of the window; `__hold.range` keeps it open and `__fail.range` makes it fail.
+      const c = { type: "range", from, to, done: false, res, rej };
+      window.__calls.push(c);
+      const go = () => { c.done = true; if (window.__fail.range) rej(new Error("range failed")); else res(Object.values(structuredClone(window.__db)).filter((d) => d.date >= from && d.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1))); };
+      c.go = go;
+      if (!window.__hold.range) go();
+    }), read: (date) => call("read", date), save: (date, key, change) => call("save", date, key, change) });
     window.__now = n;
     window.__state = { date: dt };
     window.__inst = null;
@@ -159,7 +166,7 @@ await check("T18", "a tick saves at once, only that item; no save button; untick
   await p.getByRole("checkbox", { name: "Exercise H" }).uncheck();
   await waitSaves(p, 3);
   eq(await field(p, PLANK, "seconds:1:-").inputValue(), "30", "field keeps its text");
-  eq(await p.locator("#app button:not(.choice):not(.fold)").allTextContents(), ["‹", "›", "Today", "Add activity", "Add habit", "Add micro exercise"], "no save button; only the add buttons");
+  eq(await p.locator("#app button:not(.choice):not(.fold):not(.t-info)").allTextContents(), ["‹", "›", "Today", "Add activity", "Add habit", "Add micro exercise"], "no save button; only the add buttons");
   await context.close();
 });
 await check("T18", "a value does not tick its item; emptying the field keeps the tick and drops the value; a change on blur saves", async () => {
@@ -505,7 +512,7 @@ await check("T58", "a row without value fields has a tick and no fold arrow", as
   await ready(p);
   await p.getByRole("checkbox", { name: "Exercise G" }).check();
   await waitSaves(p, 1);
-  eq(await row(p, ONE).locator("button").count(), 0, "no button in the row");
+  eq(await row(p, ONE).locator("button:not(.t-info)").count(), 0, "no button in the row");
   await context.close();
 });
 await check("T58", "ticked rows start closed on every show: a reload, another date, back to Today; unticked rows start open", async () => {
@@ -885,6 +892,103 @@ if (SHOTS) {
     await shot(v.p, `failed-${scheme}`); await v.context.close();
   }
 }
+
+// T63 to T65: the exercise log (the button "Log of <title>" and its dialog).
+const infoBtn = (p, title) => p.getByRole("button", { name: `Log of ${title}` });
+const V = (n) => ({ unit: "seconds", rep: 1, side: null, value: n });
+const logDays = {
+  "2026-09-24": { date: "2026-09-24", items: { [PLANK]: { done: true, exercise: "exercise-h", values: [] } } },
+  "2026-09-25": { date: "2026-09-25", items: { [PLANK]: { done: true, exercise: "exercise-h", values: [V(20)] } } },
+  "2026-11-02": { date: "2026-11-02", items: { [ONE]: { done: true, exercise: "exercise-g", values: [] } } },
+  "2026-12-10": { date: "2026-12-10", items: { [PLANK]: { done: false, exercise: "exercise-h", values: [V(25)] } } },
+  "2026-12-20": { date: "2026-12-20", items: { [PLANK]: { done: false, exercise: "exercise-h", values: [] }, "added:habit:habit-b": { done: true, exercise: "exercise-h", values: [V(30)], added: 5 } } },
+  [NOW]: { date: NOW, items: { [PLANK]: { done: true, exercise: "exercise-h", values: [] } } },
+};
+await check("T63", "each exercise row has Log of <title> on the current date: 44 px, after the label; no button on the activity row, Test, earlier or later dates", async () => {
+  const AX = "added:exercise:set-b:exercise-a";
+  const { p, context } = await view({ db: { [NOW]: { date: NOW, items: { [AX]: { done: false, exercise: "exercise-a", values: [], added: 5 } } } } });
+  await ready(p);
+  eq(await p.locator("#app li[data-key]").evaluateAll((ls) => ls.filter((l) => l.querySelector(".t-info")).map((l) => l.dataset.key)), [ONE, PLANK, SQ, FB, AX], "rows with the button");
+  const b = await infoBtn(p, "Exercise H").boundingBox();
+  eq(b.width >= 44 && b.height >= 44, true, `44 px: ${b.width}x${b.height}`);
+  const box = await p.getByRole("checkbox", { name: "Exercise H" }).boundingBox();
+  eq(b.x > box.x + box.width, true, "after the tick");
+  eq(await overflow(p), 0, "no horizontal scroll");
+  await p.getByRole("button", { name: "Previous day" }).click();
+  await ready(p);
+  eq(await p.locator("#app .t-info").count(), 0, "earlier date");
+  await p.getByRole("button", { name: "Today", exact: true }).click();
+  await p.getByRole("button", { name: "Next day" }).click();
+  eq(await p.locator("#app .t-info").count(), 0, "later date");
+  await context.close();
+  const t = await view({ now: "2027-01-29", date: "2027-01-29" });
+  await ready(t.p);
+  eq(await row(t.p, "activity:test").locator(".t-info").count(), 0, "Test row");
+  await t.context.close();
+});
+await check("T63", "the button does not move the tick or the fields", async () => {
+  const { p, context } = await view();
+  await ready(p);
+  const where = () => p.evaluate((k) => { const li = document.querySelector(`#app li[data-key="${k}"]`); const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; }; return { tick: r(li.querySelector("input[type=checkbox]")), fields: [...li.querySelectorAll("input.val")].map(r) }; }, FB);
+  const withBtn = await where();
+  await p.evaluate(() => document.querySelectorAll("#app .t-info").forEach((b) => { b.style.display = "none"; }));
+  eq(await where(), withBtn, "same boxes");
+  await context.close();
+});
+await check("T64", "the dialog lists the entries of the window, newest first, and writes nothing", async () => {
+  const { p, context } = await view({ db: logDays });
+  await ready(p);
+  const calls0 = (await calls(p, "save")).length;
+  await infoBtn(p, "Exercise H").click();
+  const d = p.getByRole("dialog", { name: "Exercise H" });
+  await d.waitFor(T);
+  await d.locator("li").first().waitFor(T);
+  eq(await d.locator("li").allInnerTexts(), ["Fri 25 Dec 2026\nDone", "Sun 20 Dec 2026\nDone\n30 s", "Thu 10 Dec 2026\nNot done\n25 s", "Fri 25 Sep 2026\nDone\n20 s"].map((t) => t.replace(/\n/g, " ")).map((t) => t), "lines");
+  eq(await d.getByRole("button", { name: "Close" }).count(), 1, "Close");
+  eq((await p.evaluate(() => window.__calls.filter((c) => c.type === "range").map((c) => [c.from, c.to]))), [["2026-09-25", NOW]], "one read of the window");
+  eq((await calls(p, "save")).length, calls0, "no save");
+  eq(await overflow(p), 0, "no horizontal scroll");
+  await d.getByRole("button", { name: "Close" }).click();
+  eq(await p.getByRole("dialog").count(), 0, "closed");
+  eq(await infoBtn(p, "Exercise H").evaluate((b) => b === document.activeElement), true, "focus back on the button");
+  await infoBtn(p, "Exercise H").click();
+  await p.keyboard.press("Escape");
+  eq(await p.getByRole("dialog").count(), 0, "Esc closes");
+  eq(await p.evaluate(() => window.__calls.filter((c) => ["save", "add", "remove"].includes(c.type)).length), 0, "no write at all");
+  await context.close();
+});
+await check("T65", "Loading…, no entry and a failed read", async () => {
+  const { p, context } = await view({ db: logDays });
+  await ready(p);
+  await p.evaluate(() => { window.__hold.range = true; });
+  await infoBtn(p, "Exercise H").click();
+  await p.getByRole("dialog").getByText("Loading…").waitFor(T);
+  await p.evaluate(() => window.__calls.find((c) => c.type === "range").go());
+  await p.getByRole("dialog").locator("li").first().waitFor(T);
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => { window.__hold.range = false; });
+  await infoBtn(p, "Exercise B").click();
+  await p.getByRole("dialog").getByText("No log in the last 3 months.").waitFor(T);
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => { window.__fail.range = true; });
+  await infoBtn(p, "Exercise H").click();
+  await p.getByRole("dialog").getByText("The log did not load. Try again later.").waitFor(T);
+  eq(await p.getByRole("dialog").locator("li").count(), 0, "no entry");
+  await context.close();
+});
+await check("T63", "dialog and row at 375 px and 320 px, light and dark: no horizontal scroll; screenshots", async () => {
+  for (const width of [375, 320]) for (const scheme of ["light", "dark"]) {
+    const { p, context } = await view({ db: logDays, width, opts: { colorScheme: scheme } });
+    await ready(p);
+    eq(await overflow(p), 0, `${width} ${scheme} row`);
+    await shot(p, `exlog-row-${width}-${scheme}`);
+    await infoBtn(p, "Exercise H").click();
+    await p.getByRole("dialog").locator("li").first().waitFor(T);
+    eq(await overflow(p), 0, `${width} ${scheme} dialog`);
+    await shot(p, `exlog-dialog-${width}-${scheme}`);
+    await context.close();
+  }
+});
 
 await browser.close();
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
