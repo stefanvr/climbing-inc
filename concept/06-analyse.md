@@ -129,6 +129,7 @@ Progress shows one card for each side quest of Program. It reads the plan record
 Planning), the Fitness Catalog and the day records of the chosen period (`04-track/today.md`, Day record), and never writes. The trends of the test values
 are the view Trends. `locked`
 `PROVISIONAL: the view name "Progress", its hash "#progress", the status words "good", "fair", "low", "very low" and "no data".`
+`PROVISIONAL: while the read runs, Progress shows its view title only.`
 
 - The view is the second view of the group Analyse, after Stats. It shows the view title "Progress" and the period picker, and below them the cards of
   the side quests of Program, in the order of Program. A side quest with no habit and no set also has a card.

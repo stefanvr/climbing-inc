@@ -1,9 +1,9 @@
-// Analyse › Progress (scenarios/analyse.md, AN33 to AN38): the heading "Side quest steps" and one card for each side quest of Program.
+// Analyse › Progress (scenarios/analyse.md, AN33 to AN38): one card for each side quest of Program.
 // It reads the plan record once and the day records of the chosen period through the store (the chips and the picker are the shared bar of period-view.ts); a render that comes from another read gives the same
 // nodes back (showProgress). The look is the style guide: health cards (`.hgrid`, `.hcard`, `.hmeter`).
 import type { FitnessCatalog } from "./catalog";
 import type { Plan } from "./plan";
-import { HEADING, NO_PLAN, READ_FAILED, STATUS_CLASS, cardDetail, progressCards, progressContext, progressPeriod, type Card, type ProgressStore } from "./progress";
+import { NO_PLAN, READ_FAILED, STATUS_CLASS, cardDetail, progressCards, progressContext, progressPeriod, type Card, type ProgressStore } from "./progress";
 import { newChoice, type PeriodChoice } from "./period";
 import { periodBar } from "./period-view";
 import { hasTodayData } from "./today";
@@ -82,7 +82,7 @@ export function renderProgress(o: ProgressOptions): El[] {
       if (mine !== seq) return;
       const days = Object.fromEntries(r.dates.map((d, i) => [d, stored[i]]));
       const cards = progressCards(plan as Parameters<typeof progressCards>[0], o.cat, days, r.dates, r.end);
-      body.replaceChildren(el("h2", {}, [HEADING]), el("div", { class: "hgrid" }, cards.map(card)));
+      body.replaceChildren(el("div", { class: "hgrid" }, cards.map(card)));
       if (node.dataset.state !== "ready") paint("ready", [bar.slot, bar.live, body, dock]);
     }
     // The dock holds the four period chips only: "Hide repeats" belongs to Stats (AN42).

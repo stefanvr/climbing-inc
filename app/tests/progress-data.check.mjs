@@ -105,7 +105,8 @@ await test("AN37", "a side quest with no planned item in the window has the stat
   eq(P.STATUS_CLASS["no data"], "h-none", "grey class");
 });
 await test("AN38", "the lines of Progress", () => {
-  eq([P.HEADING, P.NO_PLAN, P.READ_FAILED], ["Side quest steps", "No Plan data yet.", "The progress did not load. Try again later."], "lines");
+  eq([P.NO_PLAN, P.READ_FAILED], ["No Plan data yet.", "The progress did not load. Try again later."], "lines");
+  eq("HEADING" in P, false, "Progress has no second heading");
 });
 
 // The periods of Progress (AN44 to AN46): the chips of Stats, with the first planned day in place of the first route. The plan has tests on 1 Oct and 12 Dec 2026.
