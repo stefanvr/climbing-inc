@@ -225,8 +225,8 @@ await check("G4", "after a good import the import panel closes, the status stays
   await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
   eq(await p.locator("details.gr-import").evaluate((d) => d.open), false, "panel open");
   if (!(await p.locator(".gr-status").isVisible())) throw new Error("status hidden");
-  eq((await active(p)).split(":")[0], "P", "focus");
-  eq(await p.evaluate(() => document.activeElement.classList.contains("gr-sum")), true, "focus is on the summary line");
+  eq((await active(p)).split(":")[0], "BUTTON", "focus");
+  eq(await p.evaluate(() => document.activeElement.classList.contains("gr-info")), true, "focus is on the (i) button");
   await context.close();
 });
 
@@ -477,7 +477,7 @@ await check("G11", "the kind and the wall are chip groups, the maximum grade is 
     eq(await p.locator("#gr-grade").evaluate((e) => e.tagName), "SELECT", "grade control");
     eq(await p.getByLabel("Max grade", { exact: true }).count(), 1, "grade label");
     const g = await box(p, "#gr-grade");
-    if (g.bottom - g.top < 44) throw new Error("the select is smaller than 44 px");
+    if (Math.abs(g.bottom - g.top - 32) > 0.5) throw new Error(`the select is ${g.bottom - g.top} px high, not 32`);
     const tops = new Set();
     for (const c of await p.locator(".gr-wall button").all()) { const r = await c.evaluate((e) => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top), left: b.left, right: b.right }; }); tops.add(r.top); if (r.left < 0 || r.right > width) throw new Error(`a wall chip leaves the screen at ${width}`); }
     if (tops.size < 2) throw new Error(`the wall chips do not wrap at ${width}`);
@@ -527,9 +527,9 @@ await check("G4", "pressed at the bottom of a long list, a good import leaves th
   if ((await p.evaluate(() => window.scrollY)) < 1000) throw new Error("the page did not scroll down to the card");
   await p.getByRole("button", { name: "Import", exact: true }).click();
   await p.locator(".gr-status", { hasText: "Imported" }).waitFor({ timeout: 5000 });
-  await p.waitForFunction(() => document.activeElement?.classList.contains("gr-sum"));
+  await p.waitForFunction(() => document.activeElement?.classList.contains("gr-info"));
   await settle(p);
-  for (const sel of [".gr-status", ".gr-sum"]) {
+  for (const sel of [".gr-status", ".gr-info"]) {
     const r = await box(p, sel);
     if (r.top < BAR || r.bottom > 740) throw new Error(`${sel} is out of view or under the bar: ${JSON.stringify(r)}`);
   }
@@ -654,7 +654,7 @@ await check("H7", "the wall chosen last starts pressed; a wall that the list lac
 });
 
 
-await check("G33", "Not sent only is a toggle chip with the check mark when pressed, the kind and wall chips are single-choice chips (L5) with no check mark; kind and Not sent only share a row; the label Wall is in the row of the wall chips; chips and select are at least 44 px; the kind stays one choice", async () => {
+await check("G33", "Not sent only is a toggle chip with the check mark when pressed, the kind and wall chips are single-choice chips (L5) with no check mark; kind and Not sent only share a row; the label Wall is in the row of the wall chips; chips and select are 32 px high; the (i) button \"List details\" shows and hides the summary line; the kind stays one choice", async () => {
   for (const width of [375, 320]) {
     const { p, context } = await view([BIG], "2026-12-20", { viewport: { width, height: 812 } }, LOGS, { fresh: true });
     const all = p.locator(".gr-kind button, .gr-wall button, .gr-sent button");
@@ -664,7 +664,7 @@ await check("G33", "Not sent only is a toggle chip with the check mark when pres
       const r = await all.nth(i).evaluate((e) => ({ toggle: e.classList.contains("chip") && e.classList.contains("toggle"), pressed: e.getAttribute("aria-pressed"), mark: getComputedStyle(e, "::before").content, h: e.getBoundingClientRect().height }));
       const isSent = await all.nth(i).evaluate((e) => !!e.closest(".gr-sent"));
       if (isSent !== r.toggle) throw new Error(`chip ${i}: toggle is ${r.toggle}, only Not sent only is a toggle chip`);
-      if (r.h < 43.5) throw new Error(`chip ${i} is ${r.h}px high`);
+      if (Math.abs(r.h - 32) > 0.5) throw new Error(`chip ${i} is ${r.h}px high, not 32`);
       if (r.mark.includes("\u2713") !== (isSent && r.pressed === "true")) throw new Error(`chip ${i} check mark ${r.mark}, pressed ${r.pressed}`);
     }
     eq(await pressed(p, ".gr-kind"), ["Ropes"], "kind pressed");
@@ -673,7 +673,21 @@ await check("G33", "Not sent only is a toggle chip with the check mark when pres
     eq(await top(".gr-kind button"), await top(".gr-sent button"), "kind and Not sent only in one row");
     eq(await top(".gr-wall-label"), await top(".gr-wall button"), "label Wall in the row of the first wall chip");
     const sel = await p.locator("#gr-grade").evaluate((e) => ({ f: parseFloat(getComputedStyle(e).fontSize), h: e.getBoundingClientRect().height, l: document.querySelector('label[for="gr-grade"]').getBoundingClientRect().top - e.getBoundingClientRect().top }));
-    if (sel.f < 16 || sel.h < 43.5) throw new Error(`select ${sel.f}px text, ${sel.h}px high`);
+    if (sel.f < 16 || Math.abs(sel.h - 32) > 0.5) throw new Error(`select ${sel.f}px text, ${sel.h}px high`);
+    // The (i) button: round, 32 px, at the right end of the kind row; the summary line is hidden at the start.
+    const info = p.getByRole("button", { name: "List details", exact: true });
+    const ib = await info.evaluate((e) => { const b = e.getBoundingClientRect(), k = e.closest(".gr-kind-row").getBoundingClientRect(); return { w: b.width, h: b.height, r: getComputedStyle(e).borderRadius, right: Math.round(k.right - b.right) }; });
+    if (Math.abs(ib.w - 32) > 0.5 || Math.abs(ib.h - 32) > 0.5 || ib.right > 1) throw new Error(`the (i) button: ${JSON.stringify(ib)}`);
+    eq(await info.getAttribute("aria-expanded"), "false", "(i) closed at the start");
+    eq(await p.locator(".gr-sum").isVisible(), false, "the summary line is hidden at the start");
+    await info.click();
+    eq(await info.getAttribute("aria-expanded"), "true", "(i) open");
+    eq(await p.locator(".gr-sum").isVisible(), true, "the line shows after a press");
+    await p.locator(".gr-kind button", { hasText: "Boulders" }).click(); // a render keeps the state
+    eq(await p.locator(".gr-sum").isVisible(), true, "the line stays after a render");
+    await p.locator(".gr-kind button", { hasText: "Ropes" }).click();
+    await p.getByRole("button", { name: "List details", exact: true }).click();
+    eq(await p.locator(".gr-sum").isVisible(), false, "a second press hides the line");
     await p.locator(".gr-kind button", { hasText: "Ropes" }).click(); // a tap on the pressed kind keeps it pressed
     eq(await pressed(p, ".gr-kind"), ["Ropes"], "kind stays pressed");
     await p.locator(".gr-kind button", { hasText: "Boulders" }).click();

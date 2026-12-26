@@ -737,10 +737,10 @@ body.has-update-bar .wrap { padding-bottom: calc(var(--dock-h, 0px) + var(--upda
 /* Available routes, the gym routes (scenarios/track/helpers.md): the rows are details.dr cards; the swatch is the chip swatch. */
 .gr .chips { margin: 0 0 12px; }
 .gr .chips + .chips { margin-top: 0; }
-.gr-sum { margin: 8px 0; }
+.gr-sum { margin: 2px 0; }
 .gr-sum:focus { outline: none; }
 /* G33: the filters are toggle chips in as few lines as the width allows: the kind and Not sent only in one row, the label Wall in the row of
-   the wall chips (which wrap), the maximum grade with its label in one row. PROVISIONAL: the sizes, to settle in a tuning round. */
+   the wall chips (which wrap), the maximum grade with its label in one row. The sizes follow below. */
 .gr-filters { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
 .gr .gr-filters .chips { margin: 0; gap: 6px; }
 .gr-filters .chip { min-width: 0; min-height: 44px; padding: 6px 12px; font-size: 15px; overflow-wrap: anywhere; }
@@ -787,6 +787,21 @@ body.has-update-bar .wrap { padding-bottom: calc(var(--dock-h, 0px) + var(--upda
 :root[data-theme="light"] .gr-rows details.dr .dr-desc { background: var(--surface); }
 .gr dl.facts dd .swatch { vertical-align: -1px; }
 .gr-import .dr-desc .hint { margin: 0 0 12px; }
+/* G33, G34: the filter chips and the select take the size of the mini button "Hide go" of Stats; the fold button of a row is as high as
+   a result pill; the rows form one list with hairlines, not separate cards. */
+.gr-filters .chip, .gr-filters .chip.toggle { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+@media (max-width: 420px) { .gr-filters .chip, .gr-filters .chip.toggle { padding-inline: 8px; font-size: 13px; } }
+.gr-wall-label { line-height: 32px; }
+.gr-filters select { min-height: 32px; padding: 2px 8px; }
+.gr-rows details.dr > summary { padding-right: 40px; }
+.gr-rows details.dr > summary::before { right: 8px; width: 24px; height: 24px; margin-top: -12px; }
+.gr-rows details.dr > summary::after { right: 14px; width: 12px; height: 12px; margin-top: -6px; }
+.gr-head { padding-right: 40px; }
+.gr-rows { border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); overflow: hidden; background: var(--surface); }
+.gr-rows .gr-head { background: var(--bg); padding-top: 4px; }
+.gr-rows details.dr { margin: 0; border-radius: 0; box-shadow: none; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.gr-rows .gr-head + details.dr { border-top: 0; }
+.gr-rows details.dr > summary { padding-block: 2px; }
 
 /* Today (scenarios/track/, T1 to T16): a row is a list item that wraps; a tick and value fields join it later. */
 .daynav.t-nav { flex-wrap: wrap; }
@@ -851,3 +866,9 @@ details.fold-card > fieldset > legend, .r-card > fieldset > legend { position: a
 .trend-latest li.side-left::before, .trend-latest li.side-right::before { content: ""; display: inline-block; width: 14px; height: 3px; margin: 0 6px 3px 0; vertical-align: middle; }
 .trend-latest li.side-left::before { background: var(--accent); } .trend-latest li.side-right::before { background: var(--warn); }
 .trend-dates, .trend-empty { font-size: 14px; margin: 4px 0 0; color: var(--muted); }
+
+/* G33: the (i) button of the list, at the right end of the row of the kind chips; the summary line opens below that row. */
+.gr-kind-row { align-items: center; }
+.gr-info { flex: none; margin-left: auto; min-width: 32px; width: 32px; min-height: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); font: italic 600 14px/1 var(--display); box-shadow: none; }
+.gr-info[aria-expanded="true"] { background: var(--tint); color: var(--fg); border-color: var(--muted); }
+.gr-sum[hidden] { display: none; }

@@ -88,6 +88,7 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
   let kind: Kind = "rope";
   let wall: string | null = null;
   let maxGrade: string | null = null;
+  let infoOpen = false; // the summary line is behind the (i) button and hidden at the start
   let notSent = true; // H6: the dialog starts with "Not sent only" pressed
 
   const current = (): GymRouteList | undefined => lists.find((l) => l.gym === gym);
@@ -141,14 +142,19 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
     const select = el("select", { id: "gr-grade" }, [el("option", { value: "" }, ["Any"]), ...grades.map((g) => el("option", { value: g }, [g]))]) as HTMLSelectElement;
     select.value = maxGrade ?? "";
     select.onchange = () => { maxGrade = select.value || null; renderBody(() => body.querySelector('#gr-grade')); };
-    // G29, G33: the chip stands in the row of the kind chips. PROVISIONAL: right of them.
+    // G29, G33: the chip stands in the row of the kind chips, right of them.
     const sentChip = toggleChip("Not sent only", {}, (on) => { notSent = on; renderBody(() => [...body.querySelectorAll<HTMLElement>(".gr-sent .chip")][0] ?? null); });
     sentChip.setAttribute("aria-pressed", String(notSent));
     const head = el("div", { class: "gr-cols gr-head", "aria-hidden": "true" }, [el("span", { class: "gr-main" }), el("span", { class: "gr-grade" }, ["Grade"]), el("span", { class: "gr-logs" }, ["Logs"]), el("span", { class: "gr-best" }, ["Best"])]);
+    // The summary line is behind the (i) button; a press shows it in place, below the first row of the filters.
+    const sum = el("p", { class: "meta gr-sum", id: "gr-sum" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]);
+    sum.hidden = !infoOpen;
+    const infoBtn = el("button", { type: "button", class: "gr-info", "aria-label": "List details", "aria-expanded": String(infoOpen), "aria-controls": "gr-sum" }, ["i"]);
+    infoBtn.onclick = () => { infoOpen = !infoOpen; sum.hidden = !infoOpen; infoBtn.setAttribute("aria-expanded", String(infoOpen)); };
     body.replaceChildren(
-      el("p", { class: "meta gr-sum", tabindex: "-1" }, [`${gymName(o.gyms, l.gym)} · list of ${day(l.extracted_at)} · ${plural(ropes, "rope", "ropes")} · ${plural(boulders, "boulder", "boulders")}`]),
       el("div", { class: "gr-filters" }, [
-        el("div", { class: "gr-kind-row" }, [kindRow, ...(o.logs ? [el("div", { class: "chips gr-sent", role: "group", "aria-label": "Sent" }, [sentChip])] : [])]),
+        el("div", { class: "gr-kind-row" }, [kindRow, ...(o.logs ? [el("div", { class: "chips gr-sent", role: "group", "aria-label": "Sent" }, [sentChip])] : []), infoBtn]),
+        sum,
         ...(walls.length ? [el("div", { class: "gr-wall-row" }, [el("span", { class: "lab gr-wall-label" }, ["Wall"]), wallRow])] : []),
         el("div", { class: "gr-grade-row field" }, [el("label", { for: "gr-grade" }, ["Max grade"]), select]),
       ]),
@@ -195,8 +201,8 @@ function gymRoutesBody(o: AvailableRoutesOptions): El[] {
     renderBody();
     panel.open = false;
     // The button is hidden now. The climber may have pressed it far down the page: the status line and the list come
-    // into view, and the focus goes to the summary line of the list (not to the control below it).
-    body.querySelector<HTMLElement>(".gr-sum")?.focus({ preventScroll: true });
+    // into view, and the focus goes to the (i) button of the list (not to the control below it).
+    body.querySelector<HTMLElement>(".gr-info")?.focus({ preventScroll: true });
     statusEl.scrollIntoView?.({ block: "start" });
   };
 
