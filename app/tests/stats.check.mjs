@@ -72,14 +72,14 @@ await check("AN20", "with routes on several dates the view shows the six tiles, 
   eq(await p.title(), "Stats · climbing-inc", "title");
 });
 await check("AN20", "Hide repeats works in the app and the choice goes when the climber leaves the view", async () => {
-  await p.getByRole("button", { name: /Hide repeats$/ }).click();
+  await p.getByRole("button", { name: "Hide repeats", exact: true }).click();
   eq(await table(), ROWS_NO_REPEATS, "rows");
   eq(await tiles(), TILES, "tiles");
   await p.evaluate(() => { location.hash = "#profile"; });
   await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
   await p.evaluate(() => { location.hash = "#stats"; });
   await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
-  await p.getByRole("button", { name: /Hide repeats$/ }).waitFor(T);
+  await p.getByRole("button", { name: "Hide repeats", exact: true }).waitFor(T);
   eq(await table(), ROWS, "rows again");
 });
 await check("AN20", "a route that the climber logs later shows when the view opens again", async () => {

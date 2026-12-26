@@ -127,8 +127,9 @@ for (const scheme of ["light", "dark"]) {
     must(on.backgroundColor === await token(fx, "--accent-fill") && on.color === await token(fx, "--on-accent"), `on: ${JSON.stringify(on)}`);
     const mark = (sel) => fx.evaluate((q) => { const e = document.querySelector(q); return [getComputedStyle(e, "::before").content, e.textContent]; }, sel);
     const m = await mark('.chip.toggle[aria-pressed="true"]');
-    must(m[0] === '"\u2713"' || m[0] === '"✓"', `on mark: ${JSON.stringify(m)}`);
+    must(m[0] === '"\u2713" / ""' || m[0] === '"✓" / ""', `on mark: ${JSON.stringify(m)}`);
     must(m[1] === "Body", `label: ${JSON.stringify(m)}`);
+    must(await fx.getByRole("button", { name: "Body", exact: true }).count() === 1, "the accessible name of a pressed toggle chip is its label only (no check mark)");
     const o = await mark('.chip.toggle[aria-pressed="false"]');
     must(o[0] === "none" || o[0] === "normal", `off mark: ${JSON.stringify(o)}`);
     const s = await mark('#tabs .chip[aria-pressed="true"]');

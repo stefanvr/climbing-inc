@@ -69,7 +69,7 @@ const state = (p, s) => p.waitForFunction((x) => document.querySelector("#app .a
 const tiles = (p) => p.locator("#stats .stat").evaluateAll((l) => l.map((e) => [e.querySelector("b").textContent, e.querySelector("span").textContent]));
 const table = (p) => p.locator("table.grades tbody tr").evaluateAll((l) => l.map((r) => [...r.children].map((c, i) => (i > 1 ? Number(c.textContent) : c.textContent))));
 const heads = (p) => p.locator("table.grades thead th").evaluateAll((l) => l.map((e) => e.textContent)); // the CSS makes them upper case
-const button = (p) => p.locator(".dock").getByRole("button", { name: /Hide repeats$/ }); // the check mark of an on chip is part of the name
+const button = (p) => p.locator(".dock").getByRole("button", { name: "Hide repeats", exact: true });
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const shot = async (p, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, name), fullPage: true }); } };
 // The bars of the chart as the view drew them: grade, side, kind and count of each segment.
