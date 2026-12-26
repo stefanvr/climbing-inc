@@ -2,7 +2,7 @@
 // The order of saves and reads of one date is orderedStore (today-log.ts). A read asks the server: without a network a cached read would answer "no record", and the view would then
 // show an empty day that a save could overwrite. A save is a transaction, as the gym route import is: without a
 // server it rejects and writes nothing later. It writes only the item that the climber touched.
-import { FieldPath, deleteField, doc, getDocFromServer, runTransaction, type Firestore } from "firebase/firestore";
+import { FieldPath, collection, deleteField, doc, documentId, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, where, type Firestore } from "firebase/firestore";
 import { ADDED_PREFIX, orderedStore, type DayStore, type ItemChange, type StoredDay, type StoredItem } from "./today-log";
 
 export function dayStore(db: Firestore, uid: string): DayStore {
@@ -11,6 +11,11 @@ export function dayStore(db: Firestore, uid: string): DayStore {
     async read(date) {
       const snap = await getDocFromServer(ref(date));
       return snap.exists() ? (snap.data() as StoredDay) : null;
+    },
+    // T67: one query of the days from `from` up to and including `to`, in date order. The days are the climber's own, so the rules need no change.
+    async readRange(from, to) {
+      const snap = await getDocsFromServer(query(collection(db, "climbers", uid, "days"), where(documentId(), ">=", from), where(documentId(), "<=", to), orderBy(documentId())));
+      return snap.docs.map((d) => d.data() as StoredDay);
     },
     async save(date, key, change: ItemChange) {
       // The change applies to the item that the transaction reads, so a value that another device saved stays.

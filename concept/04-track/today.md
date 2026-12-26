@@ -198,6 +198,32 @@ that the climber adds again is a second round of it.
 - An added item persists. After a reload the date shows it after the planned
   rows. Another date does not show it.
 
+## Exercise log
+
+A row of an exercise has an information button that opens the earlier log of that exercise. It helps the climber to
+see the last times of the exercise before logging the day.
+
+- The button shows on the current date only. On an earlier date and on a later date it is absent. `PROVISIONAL: the button is for the current date only; the user decided "only when the chosen date is the current day".`
+- Each row that holds a Catalog exercise has it: a habit row, a micro exercise row and an added row of an exercise. The activity row and the row
+  "Test" have none. `PROVISIONAL: which rows have the button.`
+- The button is a button of 44 px by 44 px with the mark "i" and the name "Log of <title>". It stands at the end of the title line, after the tick
+  label, and never moves the tick or the fields. `PROVISIONAL: the mark, the name and the place.`
+- A press opens a modal dialog in the style of the helper dialogs (`helpers.md`, Dock): the title of the exercise as its title,
+  and a button "Close". Close and Esc close it, and the focus returns to the button. `PROVISIONAL: the dialog and its title.`
+- The window runs from the same day 3 calendar months before the current date up to and including the current date. A day that has no
+  such day (31 May gives 31 Feb) takes the last day of that month. The log of the current date counts. `PROVISIONAL: the window of 3 months.`
+- An entry is a day record of the window with a ticked item of this exercise (the key of the item does not matter: the item holds the
+  Catalog id of its exercise). A day with values and no tick is no entry. A planned item and an added item of one exercise on one date
+  make one entry: its values are those of the first ticked item (planned before added) that holds values. `PROVISIONAL: one entry for each date.`
+- The dialog lists one line for each entry, newest first, in three columns: the weekday as the date bar writes it ("Fri"), the date ("25 Dec 2026"), and, when the
+  entry holds values, the summary of the values (`valueSummary` in `today-log.ts`, as a closed row shows it). The weekdays, the dates and the
+  summaries each start at the same place on every line, and the text uses tabular figures. At 320 px a long summary wraps inside its column. The line has no word "Done".
+- While the dialog reads, it says "Loading…". With no entry it says "No log in the last 3 months.". After a failed read it says
+  "The log did not load. Try again later.". `PROVISIONAL: the three texts.`
+- The dialog only reads, with one read of the window from the server, when it opens. It writes nothing and changes no row.
+- The store reads the window as one query of the days of the climber (`readRange` of the day store). The security rules need no change.
+- At 375 px and at 320 px, light and dark, the row and the dialog have no horizontal scroll.
+
 ## Day record
 
 - One day is one document, in the data of the climber, with the date as its

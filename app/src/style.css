@@ -318,6 +318,14 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .ticks li.closed > .vals { display: none; }
 .ticks .fold.t-fold { min-width: 44px; width: 44px; min-height: 44px; height: 44px; }
 .ticks .fold.t-fold[hidden] { display: none; }
+/* T63: the information button of an exercise row: 44 px, after the tick label, so that it never moves the tick or the fields. */
+.ticks .info.t-info { flex: none; min-width: 44px; width: 44px; min-height: 44px; height: 44px; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); font: italic 600 16px/1 var(--display); box-shadow: none; }
+@media (hover: hover) { .ticks .info.t-info:hover:not(:disabled) { background: var(--tint); color: var(--fg); border-color: var(--muted); } }
+/* T64: the lines of the exercise log dialog. */
+ul.elog { list-style: none; margin: 0; padding: 0; }
+ul.elog li { display: grid; align-items: baseline; grid-template-columns: 4ch 13ch minmax(0, 1fr); gap: 4px 10px; font-variant-numeric: tabular-nums; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.elog li:last-child { border-bottom: 0; }
+ul.elog .t-sum { color: var(--muted); font-size: 14px; }
 .ticks .t-sum { margin: 0; padding: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .ticks .t-sum[hidden] { display: none; }
 .ticks .t-check.has-sum .t-dose { display: none; }

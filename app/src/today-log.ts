@@ -26,6 +26,8 @@ export interface DayStore {
   add(date: string, key: string, item: StoredItem): Promise<StoredItem>;
   // The remove of an added item: the key leaves `items`. It rejects without a server, as a save does.
   remove(date: string, key: string): Promise<void>;
+  // T67: the days of the climber from one date up to and including another, in date order, read from the server. The exercise log only reads.
+  readRange?(from: string, to: string): Promise<StoredDay[]>;
   // T34: a save whose view is gone reports its failure here. A view that is on the page listens: its function returns
   // true when it showed the failure. A failure that no view showed waits for the next view.
   reportFailure?(date: string, error: unknown): void;
@@ -42,6 +44,7 @@ export function orderedStore(inner: DayStore): DayStore {
     save: (date, key, change) => runs.after(date, () => inner.save(date, key, change)),
     add: (date, key, item) => runs.after(date, () => inner.add(date, key, item)),
     remove: (date, key) => runs.after(date, () => inner.remove(date, key)),
+    ...(inner.readRange ? { readRange: (from: string, to: string) => inner.readRange!(from, to) } : {}),
     reportFailure: runs.reportFailure,
     onFailure: runs.onFailure,
   };
@@ -259,4 +262,33 @@ export function describeSaveError(e: unknown): string {
   const code = typeof e === "object" && e !== null && typeof (e as { code?: unknown }).code === "string" ? (e as { code: string }).code : "";
   if (code === "unavailable" || code === "deadline-exceeded") return "Not saved. Check the connection and try again.";
   return "Not saved. Try again later.";
+}
+
+// T66: the exercise log (concept/04-track/today.md, Exercise log). The window runs from the same day 3 calendar months before the
+// current date; a month that lacks the day gives its last day. PROVISIONAL: the window of 3 months.
+export const LOG_MONTHS = 3;
+export function logWindowStart(now: string): string {
+  const y = Number(now.slice(0, 4)), m = Number(now.slice(5, 7)) - 1, d = Number(now.slice(8, 10));
+  const first = new Date(Date.UTC(y, m - LOG_MONTHS, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))).toISOString().slice(0, 10);
+}
+export interface LogEntry { date: string; summary: string }
+// One entry for each date of the window with a ticked item of the exercise, newest first. A day with values and no tick is no entry. A planned
+// and an added item of one exercise make one entry: the values of the first ticked item (planned before added) that holds any.
+// PROVISIONAL: one entry for each date.
+export function exerciseLog(days: StoredDay[], exercise: string, cat: FitnessCatalog, now: string): LogEntry[] {
+  const from = logWindowStart(now);
+  const ex = cat.exercises.find((e) => e.id === exercise);
+  const entries: LogEntry[] = [];
+  for (const day of days) {
+    if (day.date < from || day.date > now || typeof day.items !== "object" || day.items === null) continue;
+    const keys = Object.keys(day.items).sort((a, b) => Number(a.startsWith(ADDED_PREFIX)) - Number(b.startsWith(ADDED_PREFIX)));
+    const items = keys.map((k) => sanitizeItem(k, day.items[k])).filter((it): it is StoredItem => it !== null && it.exercise === exercise && it.done);
+    if (!items.length) continue;
+    const withValues = items.find((it) => it.values.length > 0);
+    const summary = withValues ? valueSummary(fieldsFor(ex?.title ?? exercise, ex, undefined, withValues.values), withValues.values) : "";
+    entries.push({ date: day.date, summary });
+  }
+  return entries.sort((a, b) => (a.date < b.date ? 1 : -1));
 }
