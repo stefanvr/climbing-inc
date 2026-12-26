@@ -69,7 +69,12 @@ const dock = (page) => page.locator(".dock:not([hidden])");
 const helperButtons = (page) => dock(page).getByRole("button").allInnerTexts();
 const warmup = (page) => page.locator("dialog#helper-warmup");
 const routes = (page) => page.locator("dialog#helper-routes");
-const openWarmup = async (page) => { await dock(page).getByRole("button", { name: "Warm-up", exact: true }).click(); await warmup(page).waitFor(T); };
+// The dialog shows "Loading…" until the plan record has loaded: wait for it to go, so the rows (or the empty text) are there.
+const openWarmup = async (page) => {
+  await dock(page).getByRole("button", { name: "Warm-up", exact: true }).click();
+  await warmup(page).waitFor(T);
+  await warmup(page).getByText("Loading…", { exact: true }).waitFor({ ...T, state: "detached" });
+};
 const openRoutes = async (page) => { await dock(page).getByRole("button", { name: "Available routes", exact: true }).click(); await routes(page).waitFor(T); };
 // The dialog shows "Loading…" until the lists and the logs have loaded: wait for the list.
 const openLoaded = async (page) => { await openRoutes(page); await routes(page).locator(".gr-sum").waitFor({ ...T, state: "attached" }); };
