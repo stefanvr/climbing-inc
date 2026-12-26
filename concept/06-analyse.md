@@ -1,7 +1,7 @@
 # Analyse
 
-Analyse turns the logged work into numbers. It reads Track and Planning and writes nothing. So far two views have
-moved in: Stats and Progress. Stats comes first, Progress second. Both views use the period chips and the period picker of Periods, with one shared choice.
+Analyse turns the logged work into numbers. It reads Track and Planning and writes nothing. So far three views have
+moved in: Stats, Progress and Trends, in this order. All three use the period chips and the period picker of Periods, with one shared choice.
 
 ## Stats
 
@@ -67,7 +67,7 @@ When y is 0, the two percent values show "–".
 
 ## Periods
 
-A row of chips in the bottom dock picks the period. The same chips and the same period picker serve both views of Analyse, Stats and Progress, and one choice is
+A row of chips in the bottom dock picks the period. The same chips and the same period picker serve the three views of Analyse, Stats, Progress and Trends, and one choice is
 shared: the period that the climber picks on one view shows on the other (see "The shared choice" below). On Stats every number follows the period: the
 tiles, the pyramid and the table count only the routes of the period. Start is the first counted route in the period. On Progress the share of each card follows it (see Progress).
 
@@ -105,21 +105,21 @@ tiles, the pyramid and the table count only the routes of the period. Start is t
 
 ### The shared choice
 
-- The chip and the step (‹ ›) are one choice for the group Analyse. A period that the climber picks on Stats shows on Progress, and back. The
+- The chip and the step (‹ ›) are one choice for the group Analyse. A period that the climber picks on one view shows on the other two. The
   choice stays while the climber moves between the views of Analyse. When the climber leaves Analyse for any view outside the group, the choice
   resets to the current cycle. `locked` (user decision, backlog #114)
-- The toggle chip "Hide repeats" belongs to Stats only. It is not on Progress, and the dock of Progress holds the four period chips only. Its own
+- The toggle chip "Hide repeats" belongs to Stats only. It is not on Progress or Trends, and their docks hold the four period chips only. Its own
   choice stays as before: it lasts until the climber leaves Stats.
-- The period picker of Progress has the look, the place and the behaviour of the one of Stats: 44 px high, in view below the top bar while the page scrolls, the label
+- The period picker of Progress and Trends has the look, the place and the behaviour of the one of Stats: 44 px high, in view below the top bar while the page scrolls, the label
   announced when it changes, Next disabled at the current period.
-- The period logic is one module that both views use: the bounds, the labels and the limits of the steps. The two views differ only in the first day
-  that Previous allows (see the first period of Progress). `PROVISIONAL: on Progress, Previous stops at the first period that holds a planned item: the first planned day is the date of the first start entry of the activations of Planning.`
+- The period logic is one module that the views use: the bounds, the labels and the limits of the steps. Stats differs from Progress and Trends only in the first day
+  that Previous allows (see the first period of Progress); Trends uses the rule of Progress. `PROVISIONAL: on Progress, Previous stops at the first period that holds a planned item: the first planned day is the date of the first start entry of the activations of Planning.`
 
 ## Progress
 
 Progress shows one card for each side quest of Program: "Side quest steps". It reads the plan record (Program, Schedule and
-Planning), the Fitness Catalog and the day records of the chosen period (`04-track/today.md`, Day record), and never writes. The
-trends of the test values come later, as a section of the same view below the cards. `locked`
+Planning), the Fitness Catalog and the day records of the chosen period (`04-track/today.md`, Day record), and never writes. The trends of the test values
+are the view Trends. `locked`
 `PROVISIONAL: the view name "Progress", its hash "#progress", the heading "Side quest steps" and the status words "good", "fair", "low", "very low" and "no data".`
 
 - The view is the second view of the group Analyse, after Stats. It shows the heading "Side quest steps", and below it the cards of
@@ -154,3 +154,29 @@ trends of the test values come later, as a section of the same view below the ca
   day and the first planned day; All time counts from the first planned day up to today. Previous is disabled at the first period that holds a planned item.
   `PROVISIONAL: Analyse opens on Cycle on both views; All time on Progress counts from the first planned day (the date of the first start entry of the activations) up to today; a period with nothing planned shows grey "no data" cards.`
 - Progress reads only the day records of the dates of the chosen period that lie up to today.
+
+## Trends
+
+Trends is the third view of Analyse, after Progress. It shows one line chart for each test value of Program, in the order of Program, over the measures of the chosen
+period (see Periods). It reads the plan record (Program and Planning) and the measures of the period (`04-track/measure.md`, Measure record), and never writes. `locked` (user decision 2026-12-26, backlog #30)
+`PROVISIONAL: the view name "Trends", its hash "#trends", the line "No value in this period.", the form of the chart (a small chart with no axis and no axis label) and the dates of its first and last point under it.`
+
+- The view has the heading "Trends" (the view title, as on Stats and Progress) and no second heading. The period picker stands above the charts and the dock holds the four period chips, as on Progress. The choice is the shared choice of Analyse.
+- Previous stops at the first period that holds a planned day, the rule of Progress (the first planned day is the date of the first start entry of the activations of Planning). All time has no first day: it shows every measure up to today.
+  `PROVISIONAL: Previous stops at the first period that holds a planned day, as on Progress; a period with no measure keeps its charts with the line "No value in this period.".`
+- A chart has a title: the name of the side quest of the test value, which is the title of its side quest set and the name on the card of Progress. After the name, in brackets, comes the exercise used: for a ladder test the
+  Catalog title of the step of the latest measure of the chosen period; for an own test value its unit. Examples: "Pull-up (Dead hang)", "Balance (Slackline standing)", "Grip strength (kg)". A test value with no side quest, or whose side quest set the Catalog lacks, shows
+  its label in place of the name, with the unit in brackets for an own test value ("Weight (kg)"). Under the title, one line gives the latest value of the period: the number and the unit, with no step (the title holds it). Then the chart draws the values of the
+  period as a line with a dot for each measure, the oldest on the left. The dates of the first and the last dot stand under the chart.
+  `PROVISIONAL: the exercise in brackets is the step of the latest measure of the period; a ladder test with no measure in the period shows the name with no brackets; an own test value shows its unit also with no measure.`
+- A ladder test shows its step: a dashed vertical line stands between two dots when the step of the later measure differs from the step of the earlier one. Its hover
+  text names the new step, so the earlier steps of the period stay visible. A test with the same step on both dots, and an own test value, have no dashed line. This is the rule of the earlier page.
+- A test value with a left and a right side draws two lines in one chart, one for each side, and the latest line shows one value for each side with the
+  word "Left" or "Right" and a swatch of the colour of its line. A test value with one side has no side word.
+  `PROVISIONAL: a test value with two sides draws two lines in one chart, in the accent colour (left) and in the warning colour (right).`
+- A test value with no measure in the period keeps its chart: the title and the line "No value in this period." and no line. A test value with one measure in the period shows one dot, no line.
+- Trends reads the plan record once and the measures of the period with one range query on `date` (Measure record), up to today. It reads no day record. A Program with no test value shows the line "No test values in Program." and reads no measure.
+  `PROVISIONAL: the line "No test values in Program.".`
+  A plan record without Program, Schedule or Planning shows the line "No Plan data yet.". A failed read shows the line "The trends did not load. Try again later."; while the reads run, Trends shows its heading only.
+  `PROVISIONAL: the wording of the failure line.`
+- The chart is an SVG that fits its box; no text stands inside it. The colours are the tokens of `style.css` (`--accent`, `--warn`, `--muted`). The charts stand in a grid (`.spark-grid`) of columns of at least 240 px.

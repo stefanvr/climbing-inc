@@ -9,7 +9,7 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
-import { NOW, catalog, day, plan } from "./lib/progress-fixture.mjs";
+import { NOW, catalog, day, plan, withTests } from "./lib/progress-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const SHOTS = process.env.PROGRESS_SHOTS;
@@ -290,6 +290,13 @@ for (const scheme of ["light", "dark"]) {
     }
   });
 }
+
+await check("AN47", "Progress reads no measure and shows no trends, also when Program has test values: the store of the view has no call for measures", async () => {
+  const { p, context } = await view({ p: withTests(twoTests()), days: QUARTER });
+  await state(p, "ready");
+  eq([await p.locator(".trends, .trend").count(), await p.evaluate(() => "measures" in window.__store)], [0, false], "no trends, no measure read");
+  await context.close();
+});
 
 await browser.close();
 console.log(failed ? `${failed} FAILED` : "all passed");
