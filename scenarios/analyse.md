@@ -129,7 +129,7 @@ The fixture dates are in `app/tests/lib/stats-fixture.mjs`: nine routes from 3 N
 
 ## Progress
 
-The scenarios AN33 to AN47 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, AN43 to AN46, no
+The scenarios AN33 to AN53 hold the view Progress (`concept/06-analyse.md`, Progress). The checks are `app/tests/progress-data.check.mjs` (AN33 to AN38, AN43 to AN46, no
 browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/tests/progress-view.check.mjs` (AN33, AN34, AN36 to AN38, AN40, AN42 to AN47 on a fixture page) and
 `app/tests/stats.check.mjs` (AN41 and the shared choice of AN43 in the app). They use the plan and Catalog fixtures (`app/tests/lib/plan-fixture.mjs`, architecture P1) and a fixed "today".
 
@@ -171,3 +171,21 @@ browser), `app/tests/progress-store.check.mjs` (AN39, Firestore emulator), `app/
   `PROVISIONAL: Previous stops at the first period that holds a planned item; a period with nothing planned shows grey cards.`
 - **AN47** Given Progress with cycle, quarter or year, at 375 and 320 px, in light and in dark. Then the period picker is 44 px high, stays 12 px below the bottom of the top bar while the page scrolls, announces its label when it changes, and the dock has the markup of AN31 with the four chips at least 44 px high.
   The page has no horizontal scroll. Progress reads only the day records of the dates of the period up to today. `locked` (backlog #114)
+
+The trends of the test values (`concept/06-analyse.md`, Progress › Trends; backlog #30) have the scenarios AN48 to AN53. The checks are `app/tests/trends-data.check.mjs` (AN48 to AN51, no
+browser), `app/tests/progress-store.check.mjs` (AN52, Firestore emulator) and `app/tests/progress-view.check.mjs` (AN48 to AN53 on a fixture page). They use a Program with the test values
+of `app/tests/lib/progress-fixture.mjs`: a ladder with steps, a ladder with a step that has two sides, and an own value.
+
+- **AN48** Given a Program with three test values and measures in the chosen period. Then the section "Trends" stands below the cards, with one chart for each test value, in the order of Program. A chart has the title (the label; for an own value
+  the unit in brackets), the line of the latest value of the period (number, unit, and for a ladder test the step title in brackets), a line with a dot for each measure, the oldest on the left, and the dates of the first and the last dot. `locked` (backlog #30)
+  `PROVISIONAL: the heading "Trends"; the form of the chart.`
+- **AN49** Given a ladder test whose step changes between two measures. Then a dashed vertical line stands between the two dots, and its hover text names the new step. Given two measures with the same step, or an own test value. Then no dashed line stands. `locked` (backlog #30)
+- **AN50** Given measures inside and outside the chosen period. Then each chart shows the measures of the period only: a measure on the first and on the last day of the period counts, a day outside does not. When the climber changes the chip or steps the period,
+  the charts show the new period and the dates asked from the store are those of the new period. A test value with no measure in the period keeps its chart with the line "No value in this period." and no line; a test value with one measure shows one dot and no line. `locked` (backlog #30)
+  `PROVISIONAL: the line "No value in this period.".`
+- **AN51** Given a test value with a left and a right result. Then one chart draws two lines, and the latest line shows "Left" and "Right" with one value each and a swatch of the colour of each line. A test value with one side shows no side word. A stored result that the app cannot read is left out of the chart. `locked` (backlog #30)
+  `PROVISIONAL: the two lines use the accent and the warning colour.`
+- **AN52** Given a climber with measures on several dates. When the store reads the measures of a range, then it gives the stored measures with a date from the first to the last date of the range, from the server, and nothing of another climber; without a first date it reads up to the last date, without a last date from
+  the first. The store has no write. The read needs no change of the security rules and no index. `locked` (backlog #30)
+- **AN53** Given Progress with test values, at 375 and 320 px, in light and in dark. Then the page has no horizontal scroll, the charts stand in one column on a phone, the dark tokens show in dark, and the SVG holds no text. Given a Program with no test value. Then no section "Trends" shows and the store reads no measure.
+  Given a failed read of the measures. Then Progress shows the failure line of AN38 and no card. `locked` (backlog #30)

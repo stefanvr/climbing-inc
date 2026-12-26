@@ -118,8 +118,8 @@ tiles, the pyramid and the table count only the routes of the period. Start is t
 ## Progress
 
 Progress shows one card for each side quest of Program: "Side quest steps". It reads the plan record (Program, Schedule and
-Planning), the Fitness Catalog and the day records of the chosen period (`04-track/today.md`, Day record), and never writes. The
-trends of the test values come later, as a section of the same view below the cards. `locked`
+Planning), the Fitness Catalog, the day records of the chosen period (`04-track/today.md`, Day record) and the measures of the chosen period
+(`04-track/measure.md`, Measure record), and never writes. Below the cards, a section shows the trends of the test values (see Trends). `locked`
 `PROVISIONAL: the view name "Progress", its hash "#progress", the heading "Side quest steps" and the status words "good", "fair", "low", "very low" and "no data".`
 
 - The view is the second view of the group Analyse, after Stats. It shows the heading "Side quest steps", and below it the cards of
@@ -154,3 +154,22 @@ trends of the test values come later, as a section of the same view below the ca
   day and the first planned day; All time counts from the first planned day up to today. Previous is disabled at the first period that holds a planned item.
   `PROVISIONAL: Analyse opens on Cycle on both views; All time on Progress counts from the first planned day (the date of the first start entry of the activations) up to today; a period with nothing planned shows grey "no data" cards.`
 - Progress reads only the day records of the dates of the chosen period that lie up to today.
+
+### Trends
+
+Below the cards, the section "Trends" shows one line chart for each test value of Program, in the order of Program. The charts show the measures
+of the chosen period only (see Periods); a press of a chip or an arrow changes the cards and the charts together. `locked` (backlog #30)
+`PROVISIONAL: the heading "Trends", the line "No value in this period.", the form of the chart (a small chart with no axis and no axis label) and the dates of its first and last point under it.`
+
+- A chart has a title: the label of the test value, and for an own test value its unit in brackets. Under the title, one line gives the latest value of the period:
+  the number, the unit and, for a ladder test, the title of its step in brackets, as the history of Measure shows a result. Then the chart draws the values of the
+  period as a line with a dot for each measure, the oldest on the left. The dates of the first and the last dot stand under the chart.
+- A ladder test shows its step: a dashed vertical line stands between two dots when the step of the later measure differs from the step of the earlier one. Its hover
+  text names the new step. A test with the same step on both dots, and an own test value, have no dashed line. This is the rule of the earlier page.
+- A test value with a left and a right side draws two lines in one chart, one for each side, and the latest line of the title shows one value for each side with the
+  word "Left" or "Right" and a swatch of the colour of its line. A test value with one side has no side word.
+  `PROVISIONAL: a test value with two sides draws two lines in one chart, in the accent colour (left) and in the warning colour (right).`
+- A test value with no measure in the period keeps its chart: the title and the line "No value in this period." and no line. A test value with one measure in the period shows one dot, no line.
+- The section reads the measures of the period with one range query on `date` (Measure record), up to today. A Program with no test value shows no section and reads no measure.
+  A failed read of the measures shows the failure line of Progress in place of the whole view. While the reads run, Progress shows its heading only.
+- The chart is an SVG that fits its box; no text stands inside it. The colours are the tokens of `style.css` (`--accent`, `--warn`, `--muted`). The charts stand in a grid of columns of at least 240 px, as the cards.
