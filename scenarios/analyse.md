@@ -204,12 +204,12 @@ of `app/tests/lib/progress-fixture.mjs`: a ladder with steps, a ladder with a st
   Given a failed read of the plan record or of the measures. Then Trends shows the line "The trends did not load. Try again later." and no chart. Given a read that has not ended. Then it shows its heading only. `locked` (backlog #30)
   `PROVISIONAL: the line "No test values in Program."; the wording of the failure line.`
 
-## Hide goes
+## Hide go
 
-- **AN60** Given Stats with the fixture. Then the last item of the legend is the small button "Hide goes" (class `ghost mini`), not pressed, and the dock holds no such button. When the climber presses it, then the caption reads "Show goes", the button is pressed (`aria-pressed`),
+- **AN60** Given Stats with the fixture. Then the last item of the legend is the small button "Hide go" (class `ghost mini`), not pressed, and the dock holds no such button. When the climber presses it, then the caption reads "Show go", the button is pressed (`aria-pressed`),
   the chart has no go segment and no row of a grade with only go results (6a+), the tiles keep their values, the table keeps every row with its Go numbers, the number after each bar stays,
-  and the keyboard focus stays on the button. A second press brings the goes back and the caption reads "Hide goes". The text "Diagram only" shows nowhere. `locked` (backlog #116) `PROVISIONAL: the plural "goes".`
-- **AN61** Given only go results in the period. When the climber presses "Hide goes", then the chart says "No sends to show." in place of the drawing and the table keeps its rows. Given "Hide goes" and "Hide repeats" both pressed.
+  and the keyboard focus stays on the button. A second press brings the goes back and the caption reads "Hide go". The text "Diagram only" shows nowhere. `locked` (backlog #116)
+- **AN61** Given only go results in the period. When the climber presses "Hide go", then the chart says "No sends to show." in place of the drawing and the table keeps its rows. Given "Hide go" and "Hide repeats" both pressed.
   Then the chart has neither the goes nor the repeats, and the table has no repeat. `PROVISIONAL: the line and the combination are director defaults.`
-- **AN62** Given "Hide goes" pressed (caption "Show goes"). Then the device keeps the choice in the browser storage under the key `climbing-inc.statsDiagramOnly`, and the button is pressed again after another period, another tab of Analyse and a reload. A
+- **AN62** Given "Hide go" pressed (caption "Show go"). Then the device keeps the choice in the browser storage under the key `climbing-inc.statsDiagramOnly`, and the button is pressed again after another period, another tab of Analyse and a reload. A
   missing, empty or unreadable stored value, and a blocked storage, mean not pressed. A second press removes the choice. `PROVISIONAL: the key and the per-device scope are director defaults.`

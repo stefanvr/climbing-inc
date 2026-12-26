@@ -83,7 +83,7 @@ export function renderStats(o: StatsOptions): El[] {
     const body = el("div", { class: "period-body" });
     // The toggle chip is the last chip of the dock and stands outside the one-of group "Period" (AN31). It hides while the period has no route.
     let redraw: (() => void) | null = null;
-    // "Hide goes" stands in the legend, at its right end, and its choice stays on the device (AN60 to AN62). `localStorage` can throw, also when it is read.
+    // "Hide go" stands in the legend, at its right end, and its choice stays on the device (AN60 to AN62). `localStorage` can throw, also when it is read.
     const store = (): Storage | null => { try { return localStorage; } catch { return null; } };
     let diagramOnly = readDiagramOnly(store());
     const diagramChip = el("button", { type: "button", class: "ghost mini" });

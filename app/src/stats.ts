@@ -16,9 +16,9 @@ export const NO_ROUTES = "No routes in this period.";
 // The toggle chip in the dock: the label stays; the pressed state shows that the repeats are hidden (AN15).
 export const REPEATS_LABEL = "Hide repeats";
 
-// The legend button "Hide goes" (AN60 to AN62) hides the go results in the chart; the tiles and the table keep them.
-// The caption switches with the state, as the old legend button did. PROVISIONAL: the plural "goes".
-export const goesLabel = (hidden: boolean): string => (hidden ? "Show goes" : "Hide goes");
+// The legend button "Hide go" (AN60 to AN62) hides the go results in the chart; the tiles and the table keep them.
+// The caption switches with the state, as the old legend button did.
+export const goesLabel = (hidden: boolean): string => (hidden ? "Show go" : "Hide go");
 export const NO_SENDS = "No sends to show."; // PROVISIONAL: the line of a chart that keeps no bar (AN61)
 export const DIAGRAM_ONLY_KEY = "climbing-inc.statsDiagramOnly";
 type Storage1 = Pick<Storage, "getItem" | "setItem" | "removeItem">;
