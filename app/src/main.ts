@@ -419,11 +419,14 @@ function startSignIn(): void {
 
 function startSignOut(): void {
   state.signOutError = false;
+  const hash = location.hash;
   history.replaceState(null, "", location.pathname + location.search); // the start page is the first signed-out screen
   signOut(auth).then(
     () => { state.problem = null; state.signedOutNote = true;
       render("heading"); },
-    (e) => { console.error("Sign-out failed:", e); state.signOutError = true; render("alert"); },
+    (e) => { console.error("Sign-out failed:", e); state.signOutError = true;
+      history.replaceState(null, "", location.pathname + location.search + hash); // the user stays on the view with the alert, not on Today
+      render("alert"); },
   );
 }
 

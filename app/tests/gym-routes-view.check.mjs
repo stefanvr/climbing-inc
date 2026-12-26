@@ -102,7 +102,7 @@ await check("G1", "the Track row shows Measure, Today, Session, Training; #menu 
     });
     eq(r.labels, ["Measure", "Today", "Session", "Training"], "labels");
     eq(r.hrefs, ["#measure", "#today", "#session", "#training-log"], "hrefs");
-    eq([r.first, r.menu], ["today", "profile"], "first view and #menu");
+    eq([r.first, r.menu], ["today", "today"], "first view and #menu");
     if (r.cut.length || r.rowOver > 0 || r.over > 0) throw new Error(`at ${width}px: cut ${r.cut}, row overflow ${r.rowOver}, page overflow ${r.over}`);
     if (SHOTS && width === 375) await p.screenshot({ path: join(SHOTS, "gym-routes-nav-375.png") });
     if (SHOTS && width === 320) await p.screenshot({ path: join(SHOTS, "gym-routes-nav-320.png") });

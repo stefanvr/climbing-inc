@@ -55,7 +55,7 @@ context.setDefaultTimeout(8000);
 const p = await context.newPage();
 await p.goto(URL_);
 await signIn(p, "Measure Climber", "measure@example.com");
-await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
 for (const script of ["seed-plan.mjs", "seed-basecamp.mjs"]) {
   const seeded = spawnSync("node", [`scripts/${script}`, "measure@example.com"], { cwd: ROOT, encoding: "utf8" });
   if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }

@@ -57,7 +57,7 @@ const session = async (name, email, viewport = { width: 375, height: 740 }) => {
   const page = await context.newPage();
   await page.goto(URL_);
   await signIn(page, name, email);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   return { context, page, uid: (await adminAuth.getUserByEmail(email)).uid };
 };
 let loads = 0;
@@ -124,8 +124,8 @@ await check("H2", "Today and Measure show the Stopwatch alone; a move from Sessi
   await p.getByRole("button", { name: "Warm-up", exact: true }).waitFor(T);
   eq(await p.getByRole("button", { name: "Stopwatch", exact: true }).count(), 0, "no Stopwatch on Training");
   await p.evaluate(() => { location.hash = "#menu"; });
-  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
-  eq([await dock(p).count(), await p.evaluate(() => document.body.classList.contains("has-dock"))], [0, false], "no dock on the view of an unknown hash");
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
+  eq(await helperButtons(p), ["Stopwatch"], "the view of an unknown hash is Today");
 });
 
 await check("H3", "a button opens a modal dialog with its label as heading; Close and Esc close it; a change of view drops it", async () => {
@@ -305,7 +305,7 @@ if (SHOTS) {
     const page = await q.newPage();
     await page.goto(URL_);
     await signIn(page, "Helpers Climber", "helpers@example.com");
-    await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+    await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
     for (const [hash, name] of [["#session", "session"], ["#training-log", "training"]]) {
       await show(page, hash);
       await dock(page).waitFor(T);

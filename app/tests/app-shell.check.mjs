@@ -60,6 +60,7 @@ const expectSignedOut = async (p) => {
   if (await p.getByText(/Signed in as/).count()) throw new Error('"Signed in as" visible in signed-out state');
 };
 
+const openProfile = (p) => p.evaluate(() => { location.hash = "#profile"; }); // signed in with no hash opens Today (A10), so a check of Profile opens it
 const signIn = async (p, name = "Test Climber", email = "test@example.com") => {
   await signInBtn(p).click();
   await p.waitForURL(AUTH_HANDLER, T);
@@ -262,6 +263,8 @@ await check("A20", "a failed redirect result never shows after the user is signe
   const tab2 = await context.newPage();
   await tab2.goto(URL_);
   await signIn(tab2);
+  await openProfile(tab2);
+  await openProfile(page);
   await tab2.getByText("Signed in as Test Climber").waitFor(T);
   await page.getByText("Signed in as Test Climber").waitFor(T);
   if (await alertText(page)) throw new Error("alert has text while signed in");
@@ -283,7 +286,7 @@ await check("A27", "a cancelled sign-in leaves no view behind for a later sign-i
   await page.goto("about:blank");
   await page.goto(URL_);
   await signIn(page);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   if (new URL(page.url()).hash) throw new Error(`landed on ${new URL(page.url()).hash}`);
   await context.close();
 });
@@ -367,17 +370,18 @@ await check("A8", "sign in by redirect shows the menu with five groups, no sign-
   context.on("page", (p) => { if (p !== page) popups++; });
   await expectSignedOut(page);
   await signIn(page);
-  await page.getByText("Signed in as Test Climber").waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   const nav = page.getByRole("navigation");
   const main = await nav.locator(".row.main a").allInnerTexts();
   if (JSON.stringify(main) !== JSON.stringify(GROUPS)) throw new Error(`groups: ${main}`);
   if (await signInBtn(page).count()) throw new Error("sign-in button still visible");
   if (popups) throw new Error(`${popups} popup window(s) opened`);
   const cur = await nav.locator('a[aria-current="page"]').innerText();
-  if (cur !== "Profile") throw new Error(`opens on ${cur}`);
+  if (cur !== "Today") throw new Error(`opens on ${cur}`);
 });
 
 await check("A9", "Profile shows the name, the email on its own line and Sign out; the bar holds no account part", async () => {
+  await openProfile(page);
   await page.getByText("Signed in as Test Climber", { exact: true }).waitFor(T);
   await page.getByText("test@example.com", { exact: true }).waitFor(T);
   await signOutBtn(page).waitFor(T);
@@ -418,8 +422,7 @@ await check("A10", "hash routes open their views, none with a placeholder", asyn
   await go("#session", "Session", "Track");
   await go("#training-log", "Training", "Track");
   await go("#training", "Training", "Catalog");
-  await go("#nonsense", "Profile", "Basecamp");
-  await page.getByText("Signed in as Test Climber").waitFor(T);
+  await go("#nonsense", "Today", "Track");
   await nav.getByRole("link", { name: "Track" }).click();
   await page.waitForFunction(() => location.hash === "#today", null, T);
   await nav.getByRole("link", { name: "Basecamp" }).click();
@@ -427,6 +430,7 @@ await check("A10", "hash routes open their views, none with a placeholder", asyn
 });
 
 await check("A11", "reload keeps the user signed in", async () => {
+  await openProfile(page);
   await page.reload();
   await page.getByText("Signed in as Test Climber").waitFor(T);
 });
@@ -515,6 +519,7 @@ await check("A13", 'Sign out returns to the signed-out page with "You are signed
 
 await check("A21", "after Sign out, focus is on the h1 of the sign-in screen", async () => {
   await signIn(page);
+  await openProfile(page);
   await signOutBtn(page).waitFor(T);
   await signOutBtn(page).click();
   await page.getByText("You are signed out.").waitFor(T);

@@ -61,7 +61,7 @@ const session = async (name, email, opts = {}) => {
   const page = await context.newPage();
   await page.goto(URL_);
   await signIn(page, name, email);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   return { context, page };
 };
 const show = async (page, hash, today = "2026-12-15") => {
@@ -342,7 +342,7 @@ await check("V6", "with a dark system, Profile and Setup use the dark tokens", a
   c.setDefaultTimeout(8000);
   await p.goto(URL_);
   await signIn(p, "Dark Climber", "dark@example.com");
-  await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   await adminDb.doc(`climbers/${(await adminAuth.getUserByEmail("dark@example.com")).uid}`).set(real);
   for (const h of ["#profile", "#setup"]) {
     await show(p, h);

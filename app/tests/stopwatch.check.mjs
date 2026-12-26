@@ -59,7 +59,7 @@ const session = async (name, email, init) => {
   watch(page);
   await page.goto(URL_);
   await signIn(page, name, email);
-  await page.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
+  await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
   const seeded = spawnSync("node", ["scripts/seed-plan.mjs", email], { cwd: ROOT, encoding: "utf8" });
   if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
   return { context, page };
