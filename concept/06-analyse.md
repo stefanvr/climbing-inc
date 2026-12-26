@@ -154,6 +154,16 @@ are the view Trends. `locked`
   day and the first planned day; All time counts from the first planned day up to today. Previous is disabled at the first period that holds a planned item.
   `PROVISIONAL: Analyse opens on Cycle on both views; All time on Progress counts from the first planned day (the date of the first start entry of the activations) up to today; a period with nothing planned shows grey "no data" cards.`
 - Progress reads only the day records of the dates of the chosen period that lie up to today.
+- Each card has an information button (i), one for each card, at the right end of the header. It shows the numbers that the colour and the bar of the card come from, for the chosen period. The button is 44 px high and wide, has the accessible name "Numbers of <quest name>", and does not change the hidden status text of the header.
+  `PROVISIONAL: the information button, its place at the right end of the card header, its name "Numbers of <quest name>" and its 44 px size are defaults of the director (backlog #117).`
+- The button opens a modal dialog in the look of the helper dialogs (`04-track/helpers.md`, Dock): the title is the quest name, the page behind is inert, and the button "Close" and Esc close it. The dialog shows, in this order:
+  1. the period: "<first day> to <last day>", the first and the last counted day, as the dates of the period of the card (the later of the first day of the period and the first planned day; never past today);
+  2. the share: "<ticked> of <planned> planned items ticked (<percent>%)" and the status word; with no planned item "No planned item in this period." and "no data";
+  3. the limits in one line: "90% and above good, 50–89% fair, 11–49% low, 10% and below very low.";
+  4. a table with one row for each planned item (a habit or a micro exercise) of the side quest in the period, in the order of Program and of the set, with the columns Item (the Catalog title), Ticked and Planned;
+  5. the current step: "Current step: <step name>, step <n> of <total>, active on <last day of the period>".
+  `PROVISIONAL: the content, the order and the wording of the dialog; with no counted day the period line reads "No day in this period."; with no step started the step line reads "Current step: <step name>, no step started, <total> steps, on <last day of the period>".`
+- The numbers of the dialog come from the same domain function that gives the card its status and its step, so the dialog and the card never disagree. The dialog only reads: it writes nothing and adds no read beyond what Progress reads.
 
 ## Trends
 
