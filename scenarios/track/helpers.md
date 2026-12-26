@@ -119,7 +119,8 @@ Available routes holds them. The scenarios H1 to H8 are new.
   it, one wall at a time; a tap on the pressed chip releases it. `PROVISIONAL:
   the wall chips behave like the Wall chips of the route log.` The wall chips
   wrap to more lines. At 375 px and at 320 px the filters do not overflow and
-  the longest wall names of the list fit. With
+  the longest wall names of the list fit. The kind is one choice: a tap on the
+  pressed kind chip keeps it pressed. With
   the real list at 375 x 740 px, below the bar, at least two gym routes show
   without a scroll. When the climber chooses Ropes or Boulders, a wall, or a
   maximum grade, then the list shows the gym routes that fit all three. The
@@ -132,7 +133,7 @@ Available routes holds them. The scenarios H1 to H8 are new.
   match the filters."
 - **G12** Given a closed row. Then it shows the colour swatch, the card label,
   the name, the wall, and the columns Grade, Logs and Best, and no other
-  detail. A header row above the rows names the columns. The swatch has a text
+  detail. The wall stands in the line of the name when it fits, and in the next line when not. A header row above the rows names the columns. The swatch has a text
   alternative that names the colour. The row is a native `details` element.
 - **G13** Given an open row. Then it shows the set date, the end date, the
   height, the sector and the second colour (with its swatch and name). A value
@@ -159,6 +160,17 @@ Available routes holds them. The scenarios H1 to H8 are new.
   kind, the wall and the maximum grade, and a tap on the pressed chip shows
   the gym routes again. The chip keeps the keyboard focus. At 375 px and at
   320 px the filters do not overflow.
+- **G33** Given the filters of Available routes. Then "Not sent only" is a toggle chip (`.chip.toggle`, L21): pressed, it shows the check mark of
+  L21 before its label; unpressed, it shows none. The kind chips and the wall chips are single-choice chips with the look of L5: they are not
+  `.chip.toggle` and show no check mark, pressed or not (L21 keeps the toggle chip for a chip that turns on and off on its own). The kind chips
+  and "Not sent only" stand in one row; the label "Wall" stands in the row of the wall chips; "Max grade" stays a select field with a label,
+  input text at least 16 px. Each chip and the select are at least 44 px high. A switch of the kind, a wall or "Not sent only" works as in G11
+  and G29. `PROVISIONAL: the row order; the label of the wall in the row of the chips.`
+- **G34** Given the fixture list of 113 ropes and 10 boulders, Available routes in the dialog of the dock (with its title and the Close
+  footer) at 375 x 812 px with the filters at their start. Then at least 4 gym routes show fully above the footer, and at 320 x 812 px at
+  least 3. Before the compact layout the numbers were 2 and 1. A closed row is at least 44 px high. Every gym route keeps the swatch, the card
+  label, the name, the wall, and the columns Grade, Logs and Best; the compact layout hides no information. `PROVISIONAL: the numbers, to
+  settle in a tuning round.`
 - **G30** Given logs that do not load. Then the section shows the list without the
   columns Logs and Best and without the chip, and the message "The logs did not
   load. Try again later."
