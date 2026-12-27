@@ -14,7 +14,7 @@ const line = (label: string, text: string, cls?: string): El => el("p", cls ? { 
 const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.fromEntries(list.map((r) => [r.id, r]));
 
 // Display labels of the concept (concept/01-catalog.md); the data holds lowercase ids.
-const SKILL_TYPE: Record<string, string> = { feet: "FEET", body: "BODY", move: "MOVE" };
+const SKILL_TYPE: Record<string, string> = { feet: "FEET", body: "BODY", move: "MOVE", tactics: "TACTICS" };
 const LEVEL: Record<string, string> = { beginner: "Beginner · up to 5b", intermediate: "Intermediate · 5c–6b", advanced: "Advanced · 6b+" };
 const EXERCISE_TYPE: Record<string, string> = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
 const UNIT_CARD: Record<string, string> = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
@@ -51,7 +51,7 @@ function jumpTo(target: El): void {
 }
 
 // The view title (h1) is the caller's. Skills sort by level; skills of one level keep the data order.
-// The dock holds the single-choice chips Move, Body and Feet (C40): Move is pressed at the start; one chip is always pressed; a press jumps to the top of the list.
+// The dock holds the single-choice chips Move, Body, Feet and Tactics (C40): Move is pressed at the start; one chip is always pressed; a press jumps to the top of the list.
 export function renderTraining(catalog: TrainingCatalog): El[] {
   const drills = byId(catalog.drills);
   const sorted = skillsByLevel(catalog.skills);

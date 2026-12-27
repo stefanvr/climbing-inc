@@ -37,7 +37,7 @@ const context = await browser.newContext();
 context.setDefaultTimeout(8000);
 const page = await context.newPage();
 // Training starts with Move pressed and shows one skill type at a time (C40). showType presses the chip of a type.
-const SKILL_LABEL = { move: "Move", body: "Body", feet: "Feet" };
+const SKILL_LABEL = { move: "Move", body: "Body", feet: "Feet", tactics: "Tactics" };
 const showType = async (t) => {
   await page.locator("#app > .dock .chips button.chip", { hasText: new RegExp("^" + SKILL_LABEL[t] + "$") }).click();
   await page.locator('#app > .dock .chips button.chip[aria-pressed="true"]').filter({ hasText: SKILL_LABEL[t] }).waitFor(T);
@@ -475,7 +475,7 @@ await check("C37", "Fitness has the single-choice chips in its dock; Training ha
   if (await page.locator("#app .dock .chips.types").count() !== 1 || await page.locator("#app .dock .chips.toggles, #app .dock .chip.toggle").count()) throw new Error("Fitness dock is not single-choice");
   await open("#training");
   if (await page.locator("#app > .dock").count() !== 1) throw new Error("#training: no dock");
-  if (await page.locator("#app .dock .chips.toggles, #app .dock .chip.toggle").count() || await page.locator("#app > .dock .chips.types button.chip").count() !== 3) throw new Error("#training: the dock holds no single-choice chips");
+  if (await page.locator("#app .dock .chips.toggles, #app .dock .chip.toggle").count() || await page.locator("#app > .dock .chips.types button.chip").count() !== 4) throw new Error("#training: the dock holds no single-choice chips");
   await open("#location");
   if (await page.locator("#app > .dock").count() !== 1) throw new Error("#location: no dock");
   if (await page.locator("#app .dock .chips.types").count() || !(await page.locator("#app .dock .chips.toggles .chip.toggle").count())) throw new Error("#location: the dock holds no toggle chips");
@@ -721,20 +721,20 @@ await check("C20", "a gym without disciplines does not show while a filter is on
   if (await page.locator("table.gyms tbody tr").count() !== gyms.length) throw new Error("not every gym shows again");
 });
 
-await check("C40", "Training has a dock with the single-choice chips Move, Body and Feet: Move pressed at the start, one pressed at a time, a press shows that type, keeps the level sort and jumps to the top of the skill list", async () => {
+await check("C40", "Training has a dock with the single-choice chips Move, Body, Feet and Tactics: Move pressed at the start, one pressed at a time, a press shows that type, keeps the level sort and jumps to the top of the skill list", async () => {
   await page.setViewportSize({ width: 390, height: 700 });
   await open("#training");
   const chips = () => page.locator("#app > .dock .chips button.chip").evaluateAll((bs) => bs.map((b) => [b.textContent.trim(), b.getAttribute("aria-pressed"), b.classList.contains("toggle"), getComputedStyle(b, "::before").content]));
   const state = async () => JSON.stringify((await chips()).map((c) => [c[0], c[1]]));
-  const is = (a) => JSON.stringify([["Move", a[0]], ["Body", a[1]], ["Feet", a[2]]]);
-  if (await state() !== is(["true", "false", "false"])) throw new Error(`chips: ${await state()}`);
+  const is = (a) => JSON.stringify([["Move", a[0]], ["Body", a[1]], ["Feet", a[2]], ["Tactics", a[3]]]);
+  if (await state() !== is(["true", "false", "false", "false"])) throw new Error(`chips: ${await state()}`);
   if ((await chips()).some((c) => c[2] || (c[3] !== "none" && c[3] !== "normal"))) throw new Error(`a chip has the toggle look or a check mark: ${JSON.stringify(await chips())}`);
   const shown = () => page.locator("#app article.skill:visible").evaluateAll((as) => as.map((a) => a.id.replace("skill-", "")));
   const want = (t) => sortedSkills.filter((s) => s.type === t).map((s) => s.id);
   if (JSON.stringify(await shown()) !== JSON.stringify(want("move"))) throw new Error("only the Move skills show at the start");
   const press = async (label) => { await page.locator("#app .dock button.chip", { hasText: new RegExp("^" + label + "$") }).click(); await page.evaluate(() => new Promise((res) => { let last = -1, since = performance.now(); const tick = () => { if (scrollY !== last) { last = scrollY; since = performance.now(); } if (performance.now() - since > 300) res(); else requestAnimationFrame(tick); }; tick(); })); };
   const jumped = () => page.evaluate(() => { const c = [...document.querySelectorAll("#app article.skill")].find((a) => a.getBoundingClientRect().height > 0); const bar = document.querySelector("nav.top, header.top").getBoundingClientRect(); const a = document.activeElement; return { top: c.getBoundingClientRect().top, bar: bar.bottom, focus: a.textContent }; });
-  for (const [label, t, a] of [["Feet", "feet", ["false", "false", "true"]], ["Body", "body", ["false", "true", "false"]], ["Body", "body", ["false", "true", "false"]]]) {
+  for (const [label, t, a] of [["Feet", "feet", ["false", "false", "true", "false"]], ["Tactics", "tactics", ["false", "false", "false", "true"]], ["Body", "body", ["false", "true", "false", "false"]], ["Body", "body", ["false", "true", "false", "false"]]]) {
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
     await press(label);
     if (await state() !== is(a)) throw new Error(`after ${label}: ${await state()}`);
@@ -747,7 +747,7 @@ await check("C40", "Training has a dock with the single-choice chips Move, Body 
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/training-chips-390.png` });
   await page.reload();
   await page.getByRole("heading", { level: 1 }).first().waitFor(T);
-  if (await state() !== is(["true", "false", "false"])) throw new Error("the start state is not Move pressed, others not");
+  if (await state() !== is(["true", "false", "false", "false"])) throw new Error("the start state is not Move pressed, others not");
 });
 
 await check("C41", "the dock of Location and of Training sits at the bottom at 320, 375 and 1280 px, with 44 px chips, no sideways scroll and room under the end of the page", async () => {

@@ -1,5 +1,5 @@
 // C11 (scenarios/catalog.md): the rules for the catalog data. Returns the list of problems; an empty list means the data is valid.
-export const SKILL_TYPES = ["feet", "body", "move"];
+export const SKILL_TYPES = ["feet", "body", "move", "tactics"];
 export const LEVELS = ["beginner", "intermediate", "advanced"];
 export const EXERCISE_TYPES = ["warmup", "core", "mobility", "strength", "balance"];
 

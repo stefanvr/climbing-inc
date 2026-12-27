@@ -9,7 +9,8 @@ the Gym list for climbing gyms.
 ### Skill
 
 - Title.
-- Type: FEET, BODY or MOVE.
+- Type: FEET, BODY, MOVE or TACTICS. TACTICS holds the skills of managing a
+  route and the rope, not of moving on the wall.
 - Level: a stage and a French grade band. Beginner: up to 5b. Intermediate:
   5c–6b. Advanced: 6b+. The catalog sorts the skills by level.
 - Description.
@@ -21,8 +22,8 @@ the Gym list for climbing gyms.
 ### Skill filter
 
 - Training has a bottom dock, the same dock as Fitness, with the single-choice
-  chips Move, Body and Feet, in this order (the skill types MOVE, BODY and
-  FEET). One chip is always pressed, and Move is pressed first; there is no
+  chips Move, Body, Feet and Tactics, in this order (the skill types MOVE,
+  BODY, FEET and TACTICS). One chip is always pressed, and Move is pressed first; there is no
   chip for all types. Only the skills of the pressed type show. The level sort
   stays. The chips have the look of the Fitness chips: no check mark, no
   toggle look. A press, also on the pressed chip, jumps to the top of the
