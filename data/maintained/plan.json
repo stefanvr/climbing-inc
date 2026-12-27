@@ -544,7 +544,12 @@
         "id": "2027-01-11-drills",
         "kind": "drills",
         "week": "2027-01-11",
-        "text": "Thursday is lead: 5b, with the first small falls. Fall from mid-height or higher only, with a trusted belayer."
+        "items": [
+          {
+            "id": "TAC-001"
+          }
+        ],
+        "text": "Thursday is lead: 5b. Practise clipping. Lead falls start in February."
       },
       {
         "id": "2027-01-18-drills",

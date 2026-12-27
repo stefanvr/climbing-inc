@@ -22,7 +22,7 @@ structure rules only.
   sorted by level: beginner, intermediate, advanced. Skills of one level keep
   the data order. The skill filter (C40) shows the skills of one type.
 - **C40** Given Training. When it shows, then a bottom dock (C37) holds the
-  single-choice chips Move, Body and Feet, in this order, with the chip look
+  single-choice chips Move, Body, Feet and Tactics, in this order, with the chip look
   and pressed state of `style.md` (L5, L10). Move is pressed, and the other
   chips are not, so only the Move skills show. When the climber presses
   another chip, then that chip is pressed (`aria-pressed`), the others are

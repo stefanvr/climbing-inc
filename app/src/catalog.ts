@@ -14,7 +14,7 @@ export interface Hero { title: string; tagline: string }
 export interface FitnessCatalog { hero: Hero; how_to_use: string[]; footer: string; exercises: Exercise[]; side_quest_sets: SideQuestSet[] }
 
 // The skill types in the order of the Training filter (scenarios/catalog.md, C40).
-export const SKILL_TYPE_ORDER = ["move", "body", "feet"];
+export const SKILL_TYPE_ORDER = ["move", "body", "feet", "tactics"];
 
 // C40: the skills that the filter shows: those of the pressed type.
 export const skillsOfType = (skills: Skill[], type: string): Skill[] => skills.filter((s) => s.type === type);
