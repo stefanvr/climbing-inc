@@ -171,6 +171,77 @@
         "Holding a bent arm when a hip turn would extend the reach."
       ],
       "sources": []
+    },
+    {
+      "id": "TAC-001",
+      "title": "Clipping",
+      "type": "tactics",
+      "level": "beginner",
+      "description": "Putting the rope into the draw from a stable position, without haste.",
+      "look_at": [
+        "\"Good hold, straight arm, then clip.\"",
+        "\"The rope runs from the wall, through the draw, to you.\""
+      ],
+      "drills": [
+        "DRILL-011",
+        "DRILL-012"
+      ],
+      "common_errors": [
+        "Clipping while overstretched, so a fall can happen in the middle of the clip.",
+        "Back-clip: the climber's side of the rope runs between the draw and the wall.",
+        "Z-clip: the rope for the next draw comes from below the last draw.",
+        "Fingers through the gate, or the rope in the teeth."
+      ],
+      "sources": [
+        {
+          "title": "Cornell Lindseth Climbing Center (clipping)",
+          "url": "https://scl.cornell.edu/sub/sub/coe/lindseth-climbing-center/rock-climbing-resources/sport-lead-overview/clipping"
+        },
+        {
+          "title": "DAV (Meisterhaft fallen)",
+          "url": "https://www.alpenverein.de/artikel/meisterhaft-fallen-richtig-stuerzen_d25bf736-ff71-4152-8203-0a7e44247b09"
+        }
+      ]
+    },
+    {
+      "id": "TAC-002",
+      "title": "Falling",
+      "type": "tactics",
+      "level": "beginner",
+      "description": "Falling in control, in small steps, until it is boring. Practise from the 7th draw or 10 m up, never lower.",
+      "look_at": [
+        "\"Drop, do not jump.\"",
+        "\"Legs in front, knees bent.\"",
+        "\"Hands free.\""
+      ],
+      "drills": [
+        "DRILL-013",
+        "DRILL-014"
+      ],
+      "common_errors": [
+        "Practising a fall low on the wall, or while clipping.",
+        "Grabbing the rope or the draw.",
+        "A leg behind the rope.",
+        "Pushing far away from the wall, which makes the impact harder."
+      ],
+      "sources": [
+        {
+          "title": "DAV (Unfallfrei fallen lernen)",
+          "url": "https://www.alpenverein.de/artikel/sturz-und-sicherheitstraining_e81a667b-9573-40d9-97fa-e7d3c44b573e"
+        },
+        {
+          "title": "DAV (Meisterhaft fallen)",
+          "url": "https://www.alpenverein.de/artikel/meisterhaft-fallen-richtig-stuerzen_d25bf736-ff71-4152-8203-0a7e44247b09"
+        },
+        {
+          "title": "DAV (Klettern an der Sturzgrenze)",
+          "url": "https://www.alpenverein.de/artikel/sturzangst-klettern-uebungen_50ef2862-e479-4ab9-96dd-e0e0b3283cf7"
+        },
+        {
+          "title": "DAV (Sicherungstraining Update, PDF)",
+          "url": "https://www.alpenverein.de/files/2002-sicherungstraining-update-broschuere_ol.pdf"
+        }
+      ]
     }
   ],
   "drills": [
@@ -298,6 +369,58 @@
         "This is variant 2, the advanced form of DRILL-008."
       ],
       "check": "one easy route, each reach hovers 3 seconds above the next hold before the grip, with no foot readjusted and no touch during the hover."
+    },
+    {
+      "id": "DRILL-011",
+      "title": "Clip both ways",
+      "short_description": "Clip a draw from the ground with each hand, with the gate to the left and to the right.",
+      "complete_description": [
+        "Stand on the ground at a draw at chest height, with a loose piece of rope.",
+        "Clip with the right hand, first with the gate to the left, then with the gate to the right.",
+        "Do the same with the left hand.",
+        "Look at the rope after each clip: it runs from the wall, through the draw, to you.",
+        "Keep the fingers out of the gate."
+      ],
+      "check": "10 clips in a row for each hand and each gate side, with no back-clip."
+    },
+    {
+      "id": "DRILL-012",
+      "title": "Clip stance",
+      "short_description": "On an easy lead route, find the stance before you take the rope.",
+      "complete_description": [
+        "Choose an easy lead route.",
+        "Before each draw, find a good hold and a stable stance.",
+        "Straighten the arm that holds, then take the rope.",
+        "Clip where you stand well, not where you can first reach the draw.",
+        "When the stance is not stable, climb on or climb down before you pull up rope."
+      ],
+      "check": "one easy lead route, each clip from a good hold and a straight arm."
+    },
+    {
+      "id": "DRILL-013",
+      "title": "Top-rope falls",
+      "short_description": "Announced falls on top-rope, from a tight rope to a small slack.",
+      "complete_description": [
+        "Do the partner check, and agree the call and the answer.",
+        "Climb to the height of the 7th draw, or 10 m up, on a wall that is vertical or slightly overhanging, with nothing in the way below you.",
+        "Call, wait for the answer, then drop from a still position on the tight rope.",
+        "Then climb one move while the belayer takes in no rope. Call, wait, and drop again.",
+        "Raise the slack in small steps, and agree each step with the belayer. The most is the distance between two draws."
+      ],
+      "check": "5 announced falls in one session, with a fall fear of 2 or lower."
+    },
+    {
+      "id": "DRILL-014",
+      "title": "Lead falls",
+      "short_description": "Announced falls on lead, with the last draw at head height, later at chest height.",
+      "complete_description": [
+        "Start only after two good sessions of Top-rope falls.",
+        "Do the partner check. With a belayer more than 10 kg lighter than you, use extra friction, such as an Ohm.",
+        "Climb to the 7th draw or 10 m up, and clip that draw before the first fall.",
+        "Fall with the last clipped draw at the height of your head. Call, wait for the answer, then drop.",
+        "When that is boring, climb on until the last clipped draw is at your chest. This fall is longer."
+      ],
+      "check": "3 announced falls in one session, with a fall fear (FFL) of 2 or lower."
     }
   ]
 }
