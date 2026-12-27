@@ -1,7 +1,7 @@
 // Drives T51 (scenarios/track/today.md): the search for the day of the signed-in Today checks follows the plan data and the clock,
 // not a fixed week. Runs on the plan fixture with every date moved 14 days later, so that its only fitting day lies after the old fixed
 // window. Every date is fixed: no check reads the real clock.
-import { addDays, bundleToday, findDay, firstPlanDate } from "./lib/real-today.mjs";
+import { addDays, bundleToday, findDay, firstPlanDate, makeTestPlan } from "./lib/real-today.mjs";
 import { fixtureCatalog, fixturePlan } from "./lib/plan-fixture.mjs";
 
 let failed = 0;
@@ -40,6 +40,20 @@ test("T51", "the clock before the plan start: the error names the plan start and
   try { findDay(T, shifted, cat, before); } catch (e) { msg = e.message; }
   ok(msg.includes("later than tomorrow") && msg.includes(first) && msg.includes(addDays(before, 1)), `message: ${msg}`);
   ok(!msg.includes(`searched ${first} to`), `the window reads start after end: ${msg}`);
+});
+test("T51", "the start of the multi-unit exercise after tomorrow: findDay fails on the plan itself and finds a day on the test plan", () => {
+  const late = JSON.parse(JSON.stringify(fixturePlan()));
+  const f0 = findDay(T, late, cat, "2027-03-01");
+  const id = f0.multi.exercise;
+  for (const a of late.planning.activations) if (a.exercise === id) a.date = "2027-02-20";
+  const today = "2027-01-10"; // tomorrow is 2027-01-11, before the moved start
+  let err = null;
+  try { findDay(T, late, cat, today); } catch (e) { err = e; }
+  ok(err, "the plan itself still has a fitting day");
+  const fixed = makeTestPlan(late, cat);
+  const f = findDay(T, fixed, cat, today);
+  ok(f.multi.exercise === id && f.day <= addDays(today, 1), `day ${f.day}`);
+  ok(fixed.planning.activations.filter((a) => a.exercise === id).length === 1 && late.planning.activations.some((a) => a.exercise === id && a.date === "2027-02-20"), "one start; the argument is unchanged");
 });
 
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
