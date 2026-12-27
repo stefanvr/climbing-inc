@@ -62,7 +62,7 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
 // location.hash changes before the hashchange event renders the page: wait for the marked link, not for the hash.
 const marked = (p, name) => p.getByRole("navigation").locator('.row.sub a[aria-current="page"]', { hasText: name });
 
-// P1: the seeded record is the real plan, so the expected rows are worked out from the data with plannedWork (lib/real-today.mjs); no item is named here.
+// P1: the seeded record is the test plan of lib/real-today.mjs (the real plan with the micro exercise started on the first date), so the expected rows are worked out from the data with plannedWork (lib/real-today.mjs); no item is named here.
 const R = await realToday();
 const wantRows = (d) => {
   const w = R.work(d);
@@ -70,7 +70,7 @@ const wantRows = (d) => {
 };
 
 const me = await session("Today Climber", "today-real@example.com", { viewport: { width: 375, height: 740 } });
-const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "today-real@example.com"], { cwd: ROOT, encoding: "utf8" });
+const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "today-real@example.com", R.planFile], { cwd: ROOT, encoding: "utf8" });
 if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
 const none = await session("No Plan", "today-noplan@example.com", { viewport: { width: 375, height: 740 } });
 const partial = await session("Partial Plan", "today-partial@example.com", { viewport: { width: 375, height: 740 } });
@@ -102,7 +102,7 @@ await check("T2", "2026-12-20 and 2026-12-22: the activity, the habits and the m
 
 await check("T6", "a test date of the data shows Test and no row of the exercise that the cycle replaces; the notes, tests and skips of Planning do not show; a Friday of the routine shows No activity", async () => {
   const test = R.plan.planning.entries.find((e) => e.kind === "test" && e.from > "2026-12-20");
-  if (!test) throw new Error("the real plan has no later test date");
+  if (!test) throw new Error("the test plan has no later test date");
   await show(p, test.from);
   await p.locator("#app > h2", { hasText: "Activity" }).waitFor(T);
   eq(await rows(p, "Activity"), [["Test", null, null]], "activity");

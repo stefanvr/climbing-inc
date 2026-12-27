@@ -286,7 +286,7 @@
       "id": "scapular-pulls",
       "title": "Scapular pulls",
       "type": "strength",
-      "unit": "seconds",
+      "unit": "reps",
       "how": "From a controlled hang, move the shoulder blades a little. Do not turn it into a pull-up with bent elbows.",
       "look_at": [
         "Elbows stay straight.",
@@ -455,6 +455,16 @@
       "safety_note": "Do not force the hands behind the body or compensate by arching the back."
     },
     {
+      "id": "band-external-rotation",
+      "title": "Band external rotation",
+      "type": "warmup",
+      "draft": true,
+      "how": "Hold a light band in both hands, elbows at your sides and bent 90 degrees. Turn both forearms out slowly, then come back slowly.",
+      "suggested_dose": "10 reps",
+      "coaching_note": "Keep the elbows close to the ribs and the shoulders low. A light band is enough.",
+      "safety_note": "This is preparation, not strength work. Keep the effort low before climbing, and stop at shoulder pain."
+    },
+    {
       "id": "neck-mobility",
       "title": "Neck mobility",
       "type": "warmup",
@@ -586,12 +596,35 @@
       }
     },
     {
+      "id": "side-plank-on-the-knees",
+      "title": "Side plank on the knees",
+      "type": "core",
+      "draft": true,
+      "unit": "seconds",
+      "how": "Lie on your side with the knees bent. Put the elbow under the shoulder. Lift the hips until the body is in one line from head to knees. Hold the same time on each side, and log the shorter hold.",
+      "look_at": [
+        "Elbow under the shoulder.",
+        "One line from head to knees.",
+        "Hips forward and up.",
+        "Breathe all the time."
+      ],
+      "common_errors": [
+        "Hips sag toward the floor.",
+        "The shoulder sinks toward the ear.",
+        "The trunk rolls forward or back.",
+        "Holding the breath."
+      ],
+      "stop": "shoulder or back pain: stop and refer.",
+      "coaching_note": "Press the forearm into the floor and keep the ribs down.",
+      "safety_note": "End the hold when the hips drop. A shorter clean hold is better than a longer one."
+    },
+    {
       "id": "incline-push-ups",
       "title": "Incline push-ups",
       "type": "strength",
       "draft": true,
       "unit": "reps",
-      "how": "Place hands on a stable, non-slip raised surface. Walk feet back into a straight line from head through hips to heels. Lower the chest towards the edge with elbows angled slightly back, then press away smoothly. Keep the same hand height when tracking progress.",
+      "how": "Place hands on a stable, non-slip raised surface, about 30 cm high. Walk feet back into a straight line from head through hips to heels. Lower the chest towards the edge with elbows angled slightly back, then press away smoothly. Keep the same hand height when tracking progress.",
       "look_at": [
         "Surface cannot slide, tip or move.",
         "Hands slightly wider than shoulders; wrists comfortable.",
@@ -618,7 +651,7 @@
       "type": "strength",
       "draft": true,
       "unit": "reps",
-      "how": "Use the same push-up technique as the incline version, but place the hands on a slightly lower, equally stable surface. Keep the body aligned and lower the chest under control. Change the height only when the current height is repeatable with good form.",
+      "how": "Use the same push-up technique as the incline version, but place the hands on a lower, equally stable surface, about 15 cm high. Keep the body aligned and lower the chest under control. Change the height only when the current height is repeatable with good form.",
       "look_at": [
         "Record the exact support height.",
         "Support is stable and non-slip.",
@@ -663,6 +696,30 @@
       "picture": {
         "alt": "Floor push-ups: right and wrong form side by side, with labels"
       }
+    },
+    {
+      "id": "single-leg-calf-raise",
+      "title": "Single-leg calf raise",
+      "type": "strength",
+      "draft": true,
+      "unit": "reps",
+      "per_side": "leg",
+      "how": "Stand on one foot near a stable support, with your fingertips on it. Rise slowly onto the ball of the foot and pause for 1 second. Then lower for about 3 seconds. Use both feet when one foot is too hard. Start on a flat floor.",
+      "look_at": [
+        "Weight over the big toe and the second toe.",
+        "Full height, without a jerk.",
+        "Knee straight, not locked back.",
+        "A slow, even way down."
+      ],
+      "common_errors": [
+        "Rolling to the outside of the foot.",
+        "Bouncing at the bottom.",
+        "Pulling on the support.",
+        "Shortening the range as the set goes on."
+      ],
+      "stop": "ankle, heel or Achilles tendon pain: stop and refer.",
+      "coaching_note": "Record the reps for each leg and the version: one foot or two feet, floor or step.",
+      "safety_note": "The calf and the Achilles tendon adapt slowly. Stay clearly below your maximum. Go back to two feet when stiffness is worse the next morning."
     }
   ],
   "side_quest_sets": [
@@ -684,8 +741,9 @@
       "form": "ladder",
       "steps": [
         "dead-bug",
-        "hollow-hold",
-        "plank"
+        "plank",
+        "side-plank-on-the-knees",
+        "hollow-hold"
       ]
     },
     {

@@ -1,7 +1,7 @@
-// The signed-in Today checks run on the real plan record, because the app bundles the real Catalog (P1, architecture.md).
+// The signed-in Today checks run on a test plan: the real plan with the multi-unit micro exercise started on the first date, because the app bundles the real Catalog (P1, architecture.md).
 // They name no item: this helper works out the dates and the items from the data, with the pure function plannedWork of src/today.ts
 // (bundled with vite; its rules are checked with literal rows on the fixture in today-data.check.mjs).
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -43,11 +43,30 @@ export function findDay(T, plan, cat, today) {
   throw new Error(`no day of the plan has no activity, a habit without a unit, a habit with one unit, a micro exercise with several units (seconds first, kg, a side, two reps or more) and both habits on the day before; searched ${window}`);
 }
 
+// The test plan: a copy of the plan in which the multi-unit micro exercise of findDay starts on the first date of the plan. The exercise is found by its
+// properties (seconds first, kg, a side; in the set of a side quest that has micro exercise days in the Schedule), never by name. Every activation of it is
+// replaced by one start with the dose { reps: 3 }; the habits and the other items stay as in the plan. Pure: it changes neither argument.
+export function makeTestPlan(plan, cat) {
+  const days = (q) => plan.schedule.side_quests.find((s) => s.side_quest === q)?.micro_exercise_days?.length > 0;
+  const setOf = (id) => cat.side_quest_sets.find((s) => (s.exercises ?? s.steps ?? []).includes(id) && days(s.id));
+  const fits = (e) => { const u = [].concat(e.unit ?? []); return u[0] === "seconds" && u.includes("kg") && e.per_side && setOf(e.id); };
+  const exercise = cat.exercises.find(fits);
+  if (!exercise) throw new Error("no exercise has seconds first, kg and a side, in the set of a side quest with micro exercise days");
+  const copy = JSON.parse(JSON.stringify(plan));
+  const date = firstPlanDate(plan);
+  const rest = copy.planning.activations.filter((a) => a.exercise !== exercise.id);
+  copy.planning.activations = [{ id: `${date}-start-${exercise.id}`, date, change: "start", side_quest: setOf(exercise.id).id, exercise: exercise.id, dose: { reps: 3 } }, ...rest];
+  return copy;
+}
+
 export async function realToday() {
   const T = await bundleToday();
-  const plan = json("data/maintained/plan.json"), cat = json("data/catalog/fitness-catalog.json");
+  const real = json("data/maintained/plan.json"), cat = json("data/catalog/fitness-catalog.json");
+  const plan = makeTestPlan(real, cat);
+  const planFile = join(mkdtempSync(join(tmpdir(), "test-plan-")), "plan.json");
+  writeFileSync(planFile, JSON.stringify(plan, null, 2));
   const found = findDay(T, plan, cat, new Date().toISOString().slice(0, 10));
   const { work, exercise, units } = found;
   const reps = found.multi.doseRaw?.reps ?? 1;
-  return { T, plan, cat, work, exercise, units, day: found.day, prev: found.prev, none: found.none, one: found.one, multi: found.multi, reps, multiFields: reps * (exercise(found.multi.exercise).per_side ? 2 : 1) + units(found.multi.exercise).length - 1 /* the first unit for each rep and side, then one field for each further unit */, dateText, addDays };
+  return { T, plan, planFile, cat, work, exercise, units, day: found.day, prev: found.prev, none: found.none, one: found.one, multi: found.multi, reps, multiFields: reps * (exercise(found.multi.exercise).per_side ? 2 : 1) + units(found.multi.exercise).length - 1 /* the first unit for each rep and side, then one field for each further unit */, dateText, addDays };
 }

@@ -28,7 +28,7 @@ const check = async (id, msg, fn) => {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 8000 };
-// P1: the real plan record is seeded, so the day and the items are worked out from the data (lib/real-today.mjs), not named here.
+// P1: the test plan of lib/real-today.mjs (the real plan, the micro exercise started on the first date) is seeded, so the day and the items are worked out from the data (lib/real-today.mjs), not named here.
 const R = await realToday();
 const DAY = R.day, PREV = R.prev; // a day with no activity, a habit without a unit, a habit with a unit and a micro exercise with several units; and the day before
 const PLANK = R.one.key, ONE = R.none.key, FB = R.multi.key;
@@ -53,7 +53,7 @@ const p = await context.newPage();
 await p.goto(URL_);
 await signIn(p, "Log Climber", "today-log@example.com");
 await p.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
-const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "today-log@example.com"], { cwd: ROOT, encoding: "utf8" });
+const seeded = spawnSync("node", ["scripts/seed-plan.mjs", "today-log@example.com", R.planFile], { cwd: ROOT, encoding: "utf8" });
 if (seeded.status !== 0) { console.log(`seed failed: ${seeded.stderr}`); process.exit(1); }
 const uid = (await adminAuth.getUserByEmail("today-log@example.com")).uid;
 const dayDoc = (d) => adminDb.doc(`climbers/${uid}/days/${d}`);
