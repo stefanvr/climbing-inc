@@ -189,6 +189,10 @@
             "exercise": "band-pass-through"
           },
           {
+            "id": "band-external-rotation",
+            "exercise": "band-external-rotation"
+          },
+          {
             "id": "neck-mobility",
             "exercise": "neck-mobility"
           },
@@ -358,16 +362,6 @@
         }
       },
       {
-        "id": "2026-12-18-start-fingerboard",
-        "date": "2026-12-18",
-        "change": "start",
-        "side_quest": "grip-strength",
-        "exercise": "fingerboard",
-        "dose": {
-          "reps": 3
-        }
-      },
-      {
         "id": "2026-12-22-start-mobility-deep-squat",
         "date": "2026-12-22",
         "change": "start",
@@ -386,18 +380,37 @@
         "exercise": "slackline-board-standing"
       },
       {
-        "id": "2027-01-05-start-balance-board-squat",
-        "date": "2027-01-05",
-        "change": "start",
-        "side_quest": "balance",
-        "exercise": "balance-board-squat"
+        "id": "2027-01-06-dose-dead-hang",
+        "date": "2027-01-06",
+        "change": "dose",
+        "side_quest": "pull-up",
+        "exercise": "dead-hang",
+        "dose": {
+          "reps": 3,
+          "target": 12
+        }
       },
       {
         "id": "2027-01-13-start-knee-push-ups",
         "date": "2027-01-13",
         "change": "start",
         "side_quest": "push-up",
-        "exercise": "knee-push-ups"
+        "exercise": "knee-push-ups",
+        "dose": {
+          "reps": 3,
+          "target": 7
+        }
+      },
+      {
+        "id": "2027-01-22-start-fingerboard",
+        "date": "2027-01-22",
+        "change": "start",
+        "side_quest": "grip-strength",
+        "exercise": "fingerboard",
+        "dose": {
+          "reps": 3,
+          "edge_mm": 20
+        }
       }
     ],
     "entries": [
@@ -438,6 +451,43 @@
         "from": "2027-01-29"
       },
       {
+        "id": "2027-02-26-test",
+        "kind": "test",
+        "from": "2027-02-26"
+      },
+      {
+        "id": "2027-03-26-test",
+        "kind": "test",
+        "from": "2027-03-26"
+      },
+      {
+        "id": "2027-01-25-test-week",
+        "kind": "note",
+        "from": "2027-01-25",
+        "until": "2027-01-30",
+        "text": "Test week: easy lead on Thursday in place of strength, the test on Friday, easy climbing on Saturday in place of projecting"
+      },
+      {
+        "id": "2027-02-22-test-week",
+        "kind": "note",
+        "from": "2027-02-22",
+        "until": "2027-02-27",
+        "text": "Test week: easy lead on Thursday in place of strength, the test on Friday, easy climbing on Saturday in place of projecting"
+      },
+      {
+        "id": "2027-03-22-test-week",
+        "kind": "note",
+        "from": "2027-03-22",
+        "until": "2027-03-27",
+        "text": "Test week: easy lead on Thursday in place of strength, the test on Friday, easy climbing on Saturday in place of projecting"
+      },
+      {
+        "id": "2027-01-22-fingerboard-start",
+        "kind": "note",
+        "from": "2027-01-22",
+        "text": "The fingerboard starts light: 3 lifts of 10 s for each hand, at effort 5–6 of 10"
+      },
+      {
         "id": "2026-12-13-before-plan",
         "kind": "drills",
         "week": "2026-12-07",
@@ -475,6 +525,38 @@
             "id": "MOV-003"
           }
         ]
+      },
+      {
+        "id": "2027-01-04-drills",
+        "kind": "drills",
+        "week": "2027-01-04",
+        "items": [
+          {
+            "id": "MOV-003"
+          },
+          {
+            "id": "MOV-002"
+          }
+        ],
+        "text": "Thursday is lead: familiar 5a–5b."
+      },
+      {
+        "id": "2027-01-11-drills",
+        "kind": "drills",
+        "week": "2027-01-11",
+        "text": "Thursday is lead: 5b, with the first small falls. Fall from mid-height or higher only, with a trusted belayer."
+      },
+      {
+        "id": "2027-01-18-drills",
+        "kind": "drills",
+        "week": "2027-01-18",
+        "text": "Thursday is lead: a 5c that you know from top-rope."
+      },
+      {
+        "id": "2027-01-25-drills",
+        "kind": "drills",
+        "week": "2027-01-25",
+        "text": "Repeat the weakest skill of the last three weeks."
       }
     ],
     "warmup_doses": [
