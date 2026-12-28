@@ -120,11 +120,17 @@ export function addChoices(plan: TodayPlan, cat: FitnessCatalog, model: TodayMod
   const activity = (["climbing", "fitness"] as const)
     .filter((k) => model.activity.key !== activityKey(k))
     .map((k): AddChoice => ({ key: addedKey(activityKey(k)), title: KIND_LABEL[k], exercise: null, kind: "activity" }));
-  const habits = plan.program.side_quests.flatMap((q) => q.habits.map((h): AddChoice => ({ key: addedKey(habitKey(h.id)), title: title(h.exercise), exercise: h.exercise, kind: "habit" })));
+  // A habit is active on the date when the model holds its dose entry (the model is built from `activeItems`).
+  const active = (h: { id: string }) => model.doses[habitKey(h.id)] !== undefined;
+  const setOf = (q: { set?: string }) => setExercises(cat.side_quest_sets.find((s) => s.id === q.set));
+  // PROVISIONAL: an exercise that is not active as habit on the date leaves "Add habit" when it is an exercise of the set of its side quest;
+  // it stands in the group of its side quest then (concept/04-track/today.md, Added items).
+  const habits = plan.program.side_quests.flatMap((q) => q.habits
+    .filter((h) => active(h) || !setOf(q).includes(h.exercise))
+    .map((h): AddChoice => ({ key: addedKey(habitKey(h.id)), title: title(h.exercise), exercise: h.exercise, kind: "habit" })));
   const micro = plan.program.side_quests.filter((q) => q.set).map((q) => ({
     name: setTitle(q.side_quest),
-    // PROVISIONAL: a habit is not offered a second time as a micro exercise of its own side quest (concept/04-track/today.md, Added items).
-    items: setExercises(cat.side_quest_sets.find((s) => s.id === q.set)).filter((id) => !q.habits.some((h) => h.exercise === id)).map((id): AddChoice => ({ key: addedKey(exerciseKey(q.side_quest, id)), title: title(id), exercise: id, kind: "exercise" })),
+    items: setOf(q).filter((id) => !q.habits.some((h) => h.exercise === id && active(h))).map((id): AddChoice => ({ key: addedKey(exerciseKey(q.side_quest, id)), title: title(id), exercise: id, kind: "exercise" })),
   }));
   return { activity, habits, micro };
 }

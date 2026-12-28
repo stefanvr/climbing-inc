@@ -48,14 +48,22 @@ test("T39", "Add micro exercise lists each step of each side quest with a set, g
   eq(m[3].items.map((c) => [c.key, c.title, c.exercise]), [["added:exercise:set-a:exercise-c", "Exercise C", "exercise-c"], ["added:exercise:set-a:exercise-b", "Exercise B", "exercise-b"]], "Set A");
   eq(choices("2026-12-20").micro.map((g) => g.name), ["Set C", "Set D", "Set B", "Set A"], "the weekday and the activation do not limit the list");
 });
-test("T39a", "an exercise that is a habit of a side quest does not stand in the micro exercises of that side quest; the other steps and the other groups stay", () => {
-  const p = fixturePlan();
-  p.program.side_quests.find((q) => q.side_quest === "set-c").habits[0].exercise = "exercise-f"; // habit-a is now step 2 of the ladder Set C
-  const c = T.addChoices(p, cat, T.plannedWork(p, cat, "2026-12-21"));
-  eq(c.habits.map((h) => h.exercise), ["exercise-f", "exercise-h", "exercise-i"], "the habit stays in Add habit");
-  eq(c.micro.map((g) => [g.name, g.items.map((i) => i.exercise)]), [["Set C", ["exercise-e"]], ["Set D", ["exercise-j"]], ["Set B", ["exercise-a", "exercise-d"]], ["Set A", ["exercise-c", "exercise-b"]]], "groups");
-  const q = T.addChoices(fixturePlan(), cat, T.plannedWork(fixturePlan(), cat, "2026-12-21"));
-  eq(q.micro[0].items.map((i) => i.exercise), ["exercise-e", "exercise-f"], "a habit that is off the ladder changes nothing");
+test("T39a", "a habit on the set of its side quest stands in Add habit while it is active on the date, and in the group of its side quest while it is not; a habit off the set always stands in Add habit", () => {
+  // habit-a of "Set C" (active from 15 Dec) names a step of the ladder; "Set C" has the steps exercise-e and exercise-f.
+  const plan = (mut) => { const p = fixturePlan(); const q = p.program.side_quests.find((x) => x.side_quest === "set-c"); mut(p, q); return p; };
+  const on = (p, date) => { const c = T.addChoices(p, cat, T.plannedWork(p, cat, date)); return [c.habits.map((h) => h.exercise), c.micro[0].items.map((i) => i.exercise)]; };
+  const toF = (p, q) => { q.habits[0].exercise = "exercise-f"; };
+  eq(on(plan(toF), "2026-12-21"), [["exercise-f", "exercise-h", "exercise-i"], ["exercise-e"]], "an active habit: Add habit only");
+  const swap = plan((p, q) => {
+    toF(p, q);
+    q.habits.push({ id: "habit-n", exercise: "exercise-e" });
+    p.planning.activations.push({ id: "stop-a", date: "2026-12-28", change: "stop", side_quest: "set-c", habit: "habit-a" }, { id: "start-n", date: "2026-12-28", change: "start", side_quest: "set-c", habit: "habit-n" });
+  });
+  eq(on(swap, "2026-12-21"), [["exercise-f", "exercise-h", "exercise-i"], ["exercise-e"]], "before the swap: exercise-f is the habit, exercise-e is a micro exercise");
+  eq(on(swap, "2026-12-30"), [["exercise-e", "exercise-h", "exercise-i"], ["exercise-f"]], "after the swap: they change places");
+  eq(on(plan((p, q) => { toF(p, q); p.planning.activations.find((a) => a.id === "start-b").date = "2027-01-01"; }), "2026-12-21"), [["exercise-h", "exercise-i"], ["exercise-e", "exercise-f"]], "a habit that is not started yet: the group only");
+  eq(on(fixturePlan(), "2026-12-21"), [["exercise-g", "exercise-h", "exercise-i"], ["exercise-e", "exercise-f"]], "a habit that names another exercise: Add habit, and the group is whole");
+  eq(on(plan((p, q) => { toF(p, q); q.habits.push({ id: "habit-z", exercise: "exercise-f" }); }), "2026-12-21")[1], ["exercise-e"], "two habits, one active: the exercise stays out of the group");
 });
 test("T39", "the model holds the dose of the date for each active item, for an added row", () => {
   const w = T.plannedWork(real, cat, "2026-12-20");
