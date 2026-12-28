@@ -92,6 +92,9 @@ below name what differs from a route that the app writes.
   mapping files, also for the gym (`gym`, `gym_slug`), the wall and the colour. `locked`
 - `drills` and `tags` come from the comment, by the v1 rules: a comment that starts with `Warmup:`,
   `Warm-up:` or `Ex:`, the drills of `exercises.json` and the tags of `comment-tags.json`. `locked`
+- The helper Cheat sheet of Session and Training shows the words of `exercises.json` with their drills and
+  the codes of `comment-tags.json` (`04-track/helpers.md`, Cheat sheet). A new word in the mapping shows
+  there without a code change. `locked`
 - `repeat` is the `repeat` of the normalized row. A non-empty `repeat` cell of the classify file sets
   it to true. `locked`
 - `extra` keeps the fields of the record only: `project` and `zlaggable_id`. The other v1 keys

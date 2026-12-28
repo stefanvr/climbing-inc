@@ -538,10 +538,10 @@
         "Climb an easy route as you like.",
         "When you notice a flag, stop before the reach.",
         "Take the leg back slowly and feel if the body swings open.",
-        "Put the flag back, or use a foothold or a foot swap when that is easier.",
+        "Flag again, or use a foothold or a foot swap when that is easier.",
         "After the route, name the flags that you needed."
       ],
-      "check": "one easy route, and you can say for three flags if you needed them."
+      "check": "one easy route, and you can say for three flags whether you needed them."
     }
   ]
 }

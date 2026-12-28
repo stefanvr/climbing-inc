@@ -59,16 +59,18 @@ const pictureUrl = (id: string): string => pictureUrls[`../../data/catalog/pictu
 import { startUpdates } from "./update";
 import { mountStopwatch } from "./stopwatch-view";
 import { mountHelpers } from "./helpers-view";
+import { cheatSheet } from "./cheat-sheet";
+import { renderCheatSheet } from "./cheat-sheet-view";
 
 startUpdates();
 
 // The dock with the stopwatch (concept/04-track/index.md, Stopwatch): one for the whole app, outside the views. It shows on Today and Measure.
 const stopwatch = mountStopwatch();
 
-// The dock of helpers (concept/04-track/helpers.md): Warm-up and Available routes. It shows on Session and Training. Each dialog is built
+// The dock of helpers (concept/04-track/helpers.md): Warm-up, Available routes and Cheat sheet. It shows on Session and Training. Each dialog is built
 // when it opens and again after each render that comes from a read, so a dialog that opened while the data loaded fills in.
 const helpers = mountHelpers({
-  build: (id) => (id === "warmup" ? warmupDialog() : state.user ? availableRoutesDialog(state.user) : []),
+  build: (id) => (id === "warmup" ? warmupDialog() : id === "cheat" ? cheatSheetDialog() : state.user ? availableRoutesDialog(state.user) : []),
   // G31: Available routes reads the logs each time it opens; a close drops them.
   opened: (id) => { if (id === "routes") { state.gymLogs = undefined; state.gymLogsAsked = false; } },
   closed: (id) => { if (id === "routes") { state.gymLogs = undefined; state.gymLogsAsked = false; } },
@@ -342,6 +344,12 @@ function warmupDialog(): El[] {
   if (p === "failed") return [el("p", { class: "empty" }, ["The plan did not load. Try again later."])]; // PROVISIONAL: the wording (helpers.md)
   if (p === null || !p.program) return [renderNoProgram()];
   return renderWarmupRoutines(p.program, fitnessCatalog as FitnessCatalog, p.planning, state.trackDate ?? today(), "h3");
+}
+
+// The content of Cheat sheet (H11, H12): the words of a route comment from the mapping of the import, with the drills of the Training catalog. It
+// reads no record, so it needs no loading state.
+function cheatSheetDialog(): El[] {
+  return renderCheatSheet(cheatSheet(importMaps, trainingCatalog as unknown as TrainingCatalog));
 }
 
 // The alert and the status line are live regions. They stay in the page and receive their text after

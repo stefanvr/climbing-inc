@@ -3,7 +3,7 @@
 The Track group shows the views of `concept/04-track/`. So far Today, Session, Training and Measure have moved in, and the helpers of Session and Training (`helpers.md`). Session holds the routes of its date, Training the notes of its date. Today shows the planned work of a date and holds its log. The helper Available routes (the former Menu) holds the gym routes. Track is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The data of the climber is in Cloud Firestore:
 `climbers/{uid}/gymRouteLists/{gym}`, `climbers/{uid}/days/{date}`,
-`climbers/{uid}/sessions/{date}` and `climbers/{uid}/measures/{date}`. The scenarios of the helpers are numbered G1 and up (the gym routes) and H1 and up (the dock, Warm-up and the start of Available routes),
+`climbers/{uid}/sessions/{date}` and `climbers/{uid}/measures/{date}`. The scenarios of the helpers are numbered G1 and up (the gym routes) and H1 and up (the dock, Warm-up, the start of Available routes, and Cheat sheet),
 the scenarios of Today T1 and up, the scenarios of Session S1 and up, the scenarios of Routes R1 and up, the scenarios of Training N1 and up, the scenarios of Measure M1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the system
 asks for dark) hold for Today, Session, Training, Measure and the dialogs of the helpers.
@@ -99,7 +99,9 @@ The checks of the helpers (`helpers.md`) are:
   the Firestore emulator;
 - `app/tests/gym-routes.check.mjs`: G1, G3 to G6, G8, G19 and G26 on the
   signed-in page, with both emulators;
-- `app/tests/helpers.check.mjs`: H1 to H7, H9 and H10 on the signed-in page, with both emulators.
+- `app/tests/cheat-sheet-data.check.mjs`: H11 and H12 (the groups, rows, example, tags and lines of Cheat sheet) on a fixture, without a
+  browser;
+- `app/tests/helpers.check.mjs`: H1 to H7, H9 to H12 on the signed-in page, with both emulators.
 
 The fixture is `app/tests/fixtures/gym-routes-fixture.json`: a made-up list in
 the format of the bookmarklet. No real list is in the repository, because a

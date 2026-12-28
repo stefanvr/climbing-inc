@@ -31,6 +31,7 @@ const chain = [
   ["measure-data", false],
   ["stopwatch-data", false],
   ["gym-routes-data", false],
+  ["cheat-sheet-data", false],
   ["8a-day", false],
   ["toplogger-day", false],
   ["import-data", false],

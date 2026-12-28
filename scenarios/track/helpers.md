@@ -1,8 +1,8 @@
 # Scenarios: track, Helpers
 
-The dock of helpers on Session and Training, the helper Warm-up and the helper Available routes
+The dock of helpers on Session and Training, the helpers Warm-up, Available routes and Cheat sheet
 (`concept/04-track/helpers.md`). The scenarios G1 to G32 are the scenarios of the former view Menu;
-Available routes holds them. The scenarios H1 to H8 are new.
+Available routes holds them. The scenarios H1 to H12 are new.
 
 ## Shell and dock
 
@@ -12,11 +12,11 @@ Available routes holds them. The scenarios H1 to H8 are new.
   at 320 px no label is cut off and the row has no horizontal overflow. `locked`
 - **H1** Given a signed-in climber on Session or on Training, on the current date, on an
   earlier date and on a later date, and in each state of the view (also with "No Plan data yet."). Then the page has
-  the element `.dock`, fixed at the bottom, with the buttons "Warm-up" and "Available routes", in this
-  order, and the body has the class `has-dock`. No Stopwatch button shows there. `locked`
-- **H2** Given Today, Measure, or the old hash `#menu`. Then the page shows no button "Warm-up" and no button
-  "Available routes": Today and Measure show the Stopwatch dock alone (T54, M24). Leaving Session for Today
-  drops the buttons "Warm-up" and "Available routes", and leaving Today for Session drops the button "Stopwatch".
+  the element `.dock`, fixed at the bottom, with the buttons "Warm-up", "Available routes" and "Cheat sheet", in
+  this order, each at least 40 px high with its whole label, at 320, 375 and 1280 px, with no sideways scroll, and the body has the class `has-dock`. No Stopwatch button shows there. `locked`
+- **H2** Given Today, Measure, or the old hash `#menu`. Then the page shows no button "Warm-up", no button
+  "Available routes" and no button "Cheat sheet": Today and Measure show the Stopwatch dock alone (T54, M24). Leaving Session for Today
+  drops the three buttons, and leaving Today for Session drops the button "Stopwatch".
 - **H3** Given the dock of helpers. When the climber presses a button, then a modal dialog opens with
   the label of the button as its heading, and the page behind is inert. The dialog has the button
   "Close". Close, and Esc, close the dialog and the focus returns to the button. A change of the hash to
@@ -32,6 +32,23 @@ Available routes holds them. The scenarios H1 to H8 are new.
   Catalog exercise when there is none (P44). The code is the code of Program.
 - **H5** Given a climber without a plan record, or with a plan record without a Program. When the climber
   opens Warm-up, then the dialog shows "No Program data yet." and no table.
+
+## Cheat sheet
+
+- **H11** Given the dock of helpers on Session or Training, and a mapping of route comment words to drills, a tag mapping and a Training
+  catalog (a fixture in the data check; the data files in the page check). When the climber opens Cheat sheet, then the dialog shows the
+  line "Start the comment of a route with Warmup: or Ex: and then the words, such as "Ex: <word>, <word>"", whose two words are the first
+  word of the first two rows of the tables. Then it shows one heading and one table with the columns "Write" and "Drill" for each skill
+  type that has a word, in the order of the chips of Training. A row is one drill: its words joined with ", " and its title; rows follow
+  the skills (level, then data order) and the drills of a skill. A type without a word has no heading; a drill without a word has no
+  row. Then it shows the heading "Scores and notes" and a table with the columns "Write" and "Meaning": one row for each tag code of the
+  mapping, with an example value (4 for the confidence on lead, 2 for the fall fear on lead, else the lowest value of the range) and its range, and the row "Note: text". Last it shows the line "Without a drill: <words>", the words of the mapping that have
+  no drill, joined with ", ", and no such line when every word has a drill. Every word and title comes from the data; no list is in the
+  code. A drill in two skills shows once, in the first. `locked`
+- **H12** Given a climber without a plan record, and a word of the mapping that points to a drill that the Catalog lacks. When the
+  climber opens Cheat sheet, then the dialog opens at once with no line "Loading…", shows the tables, and writes nothing. The word
+  shows in a row with the raw id of the drill and the muted mark. A mapping without words gives no table, no example and no line
+  "Without a drill". `PROVISIONAL: the row of a missing drill stands in a table with the heading "Other".`
 
 ## Available routes: the start
 

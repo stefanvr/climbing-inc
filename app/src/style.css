@@ -610,8 +610,12 @@ dialog.helper { border: 1px solid var(--line); background: var(--surface); color
 dialog.helper::backdrop { background: rgba(0, 0, 0, .55); }
 dialog.helper h2 { margin: 0 0 8px; }
 dialog.helper h3 { font: 600 16px/1.2 var(--display); margin: 16px 0 8px; }
+.cheat table { table-layout: fixed; }
+.cheat :is(thead th:first-child, tbody th) { width: 42%; }
+.cheat tbody th { text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
 .helper-foot { margin-top: 12px; position: sticky; bottom: -16px; padding: 8px 0 0; background: var(--surface); } /* Close stays in view while a long dialog scrolls */
 .helper-foot button { width: 100%; }
+.dock-bar:has(> button + button) { align-items: stretch; } /* a label that wraps (320 and 375 px) makes all buttons as high as the highest */
 .dock-bar:has(> button + button) button { flex: 1 1 0; }
 .ticks li.collapsed > :not(label):not(.tag):not(.rm):not(.fold) { display: none; }
 .ticks .fold { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; width: 32px; padding: 0; background: transparent; color: var(--muted); border: 1px solid var(--line); }
