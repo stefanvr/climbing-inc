@@ -1,4 +1,4 @@
-// The dock of helpers and its two dialogs (concept/04-track/helpers.md, H1 to H3). It follows the pattern of the Stopwatch dock
+// The dock of helpers and its three dialogs (concept/04-track/helpers.md, H1 to H3). It follows the pattern of the Stopwatch dock
 // (stopwatch-view.ts): the element `.dock` fixed at the bottom, a modal dialog for each button. The content of a dialog comes from the
 // caller: `build` makes it at each opening, and `refresh` makes it again while the dialog is open (a read of the page ended). The dock
 // writes nothing to the database.
@@ -12,12 +12,13 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (El | string)
   return n;
 }
 
-export type HelperId = "warmup" | "routes";
+export type HelperId = "warmup" | "routes" | "cheat";
 
 // Label, dialog title and id of each helper, in the order of the buttons. PROVISIONAL: the labels and the order (helpers.md, Dock).
 const HELPERS: { id: HelperId; label: string }[] = [
   { id: "warmup", label: "Warm-up" },
   { id: "routes", label: "Available routes" },
+  { id: "cheat", label: "Cheat sheet" },
 ];
 
 export interface HelpersOptions {

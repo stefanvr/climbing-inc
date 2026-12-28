@@ -1,7 +1,7 @@
 # Helpers
 
 A helper is a tool that opens in a dialog over the page, from a button in a bottom dock. Session and
-Training show the dock of helpers. It holds two helpers: Warm-up and Available routes. Today and
+Training show the dock of helpers. It holds three helpers: Warm-up, Available routes and Cheat sheet. Today and
 Measure show the Stopwatch dock instead (`index.md`, Stopwatch). The Track view Menu does not exist:
 the helpers took its place. `locked`
 
@@ -12,8 +12,11 @@ the helpers took its place. `locked`
 - It shows on Session and on Training, on every date, and in each state of the view: also with the
   line "No Plan data yet.", and on a later date with no form. It shows on no other view. The
   Stopwatch dock and the dock of helpers never show together.
-- It holds the buttons "Warm-up" and "Available routes", in this order. `PROVISIONAL: the button
-  labels and their order are defaults of the director, from the words of the climber.`
+- It holds the buttons "Warm-up", "Available routes" and "Cheat sheet", in this order. `PROVISIONAL: the button labels and their order are defaults of the
+  director, from the words of the climber.`
+- Three buttons fit at 320 px, 375 px and 1280 px: each is at least 40 px high, no text is cut off, and
+  the page has no sideways scroll. At a narrow width a label wraps to two lines and all buttons take the
+  height of the highest. The update bar and the page keep their room above the dock.
 - A button opens a modal dialog with the label of the button as its heading. The page behind the
   dialog is inert. The dialog has the button "Close". Close, and Esc in the same way, close the
   dialog. `PROVISIONAL: the dialog titles and the button Close are defaults of the director, as in
@@ -58,6 +61,37 @@ chevron and no open or closed state. Nothing saves a state.
   shown gym routes of the kind lack does not apply: all walls show. `PROVISIONAL: a release of a
   wall chip counts as a choice of all walls; one device-wide wall for all gyms; a switch of the kind
   or of the gym keeps nothing.`
+
+## Cheat sheet
+
+Cheat sheet answers one question: what can I write in a route comment? `locked`
+
+- The dialog has the heading "Cheat sheet" and the button "Close", as the other helpers. `locked`
+- It starts with the line: Start the comment of a route with **Warmup:** or **Ex:** and then the words,
+  such as "Ex: <word>, <word>". The two words are the first word of each of the first two rows of the
+  tables below, so the line never names a word that the mapping lacks. With one row it names one word;
+  without a row it names none. `locked`
+- Then one heading and one table for each skill type, in the order of the chips of Training (Move, Body,
+  Feet, Tactics). The columns are "Write" and "Drill". A row is one drill: its words, joined with ", ",
+  and its title in the Training catalog. The type of a drill is the type of the first skill that holds
+  it. Rows follow the skills (level, then data order) and the drills of a skill. A type without a word
+  shows no heading and no table; a drill without a word shows no row. `locked`
+- Then the heading "Scores and notes" and a table with the columns "Write" and "Meaning": the tag codes
+  of `data/import/mapping/comment-tags.json` with an example and their range, and the line "Note: text", a note on a
+  line of its own. `locked`
+- Then the line "Without a drill: <words>": the words of the mapping that have no drill, joined with
+  ", ". Without such a word the line is absent. `locked`
+- The words and the drills come from the files that the import reads (`05-import.md`):
+  `data/import/mapping/exercises.json`, `comment-tags.json` and the Training catalog. The code holds
+  no word. The helper reads no record and needs no loading state: it also works with "No Plan data yet.".
+  `locked`
+- A word that points to a drill that the Catalog lacks gives a row with the raw id of the drill and the
+  muted mark, as Planning does (`03-plan.md`). A word with several drills stands in one row for each
+  drill. `PROVISIONAL: such a row stands in a last table with the heading "Other", which also holds the
+  drills of a skill of a type that the chips lack; the heading.`
+- `PROVISIONAL: the wording of the lines and of the column heads; the meanings "confidence on lead" and
+  "fall fear on lead"; the example values of the tags (4 for the confidence on lead, 2 for the fall fear on lead; the lowest value of the range for another field); the words in the
+  first column keep their lower case, with no capitals, because the climber types them.`
 
 ## Gym routes
 

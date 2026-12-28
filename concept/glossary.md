@@ -72,7 +72,8 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 ## Track
 | term | meaning | status |
 |---|---|---|
-| Helper | A tool that opens in a dialog over the page, from a button in the bottom dock of Session and Training: Warm-up and Available routes (`concept/04-track/helpers.md`). | locked |
+| Helper | A tool that opens in a dialog over the page, from a button in the bottom dock of Session and Training: Warm-up, Available routes and Cheat sheet (`concept/04-track/helpers.md`). | locked |
+| Cheat sheet | The helper that lists what the climber can write in a route comment: the words of the mapping with their drills, the tags and the note line (`concept/04-track/helpers.md`). | locked |
 | Available routes | The helper that shows the gym routes of the gyms of the climber, with the import of the gym route lists (`concept/04-track/helpers.md`). | locked |
 | Gym route | One route or boulder that is on the wall of a gym now. It is not a logged climb. | locked |
 | Gym route list | All gym routes of one gym, from one import. | locked |

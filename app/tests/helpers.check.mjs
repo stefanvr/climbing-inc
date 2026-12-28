@@ -1,4 +1,4 @@
-// Drives H1 to H7 (scenarios/track/helpers.md) in Chromium against `vite preview` of the production build, the Auth emulator and the
+// Drives H1 to H7, H11 and H12 (scenarios/track/helpers.md) in Chromium against `vite preview` of the production build, the Auth emulator and the
 // Firestore emulator (emulators:exec sets the hosts): the dock of helpers on Session and Training, the dialog Warm-up with the dose of the
 // Track date, and the start of the dialog Available routes (the chip Not sent only pressed, the wall chosen last kept on the device).
 // The gym routes themselves are proved in gym-routes-view.check.mjs and gym-routes.check.mjs. Set HELPERS_SHOTS to a folder to write
@@ -69,6 +69,7 @@ const dock = (page) => page.locator(".dock:not([hidden])");
 const helperButtons = (page) => dock(page).getByRole("button").allInnerTexts();
 const warmup = (page) => page.locator("dialog#helper-warmup");
 const routes = (page) => page.locator("dialog#helper-routes");
+const cheat = (page) => page.locator("dialog#helper-cheat");
 // The dialog shows "Loading…" until the plan record has loaded: wait for it to go, so the rows (or the empty text) are there.
 const openWarmup = async (page) => {
   await dock(page).getByRole("button", { name: "Warm-up", exact: true }).click();
@@ -76,6 +77,7 @@ const openWarmup = async (page) => {
   await warmup(page).getByText("Loading…", { exact: true }).waitFor({ ...T, state: "detached" });
 };
 const openRoutes = async (page) => { await dock(page).getByRole("button", { name: "Available routes", exact: true }).click(); await routes(page).waitFor(T); };
+const openCheat = async (page) => { await dock(page).getByRole("button", { name: "Cheat sheet", exact: true }).click(); await cheat(page).waitFor(T); };
 // The dialog shows "Loading…" until the lists and the logs have loaded: wait for the list.
 const openLoaded = async (page) => { await openRoutes(page); await routes(page).locator(".gr-sum").waitFor({ ...T, state: "attached" }); };
 const closeDialog = async (page, dlg) => { await dlg.getByRole("button", { name: "Close", exact: true }).click(); await dlg.waitFor({ state: "hidden", ...T }); };
@@ -98,22 +100,33 @@ const planning = { activations: [], entries: [], warmup_doses: [{ date: "2026-12
 }
 const p = withPlan.page;
 
-await check("H1", "Session and Training show the dock .dock with the buttons Warm-up and Available routes, on every date and in each state; no Stopwatch button", async () => {
+await check("H1", "Session and Training show the dock .dock with the buttons Warm-up, Available routes and Cheat sheet, on every date and in each state; no Stopwatch button", async () => {
   for (const hash of ["#session", "#training-log"]) {
     await show(p, hash);
     await dock(p).waitFor(T);
-    eq([hash, await helperButtons(p)], [hash, ["Warm-up", "Available routes"]], "buttons in order");
+    eq([hash, await helperButtons(p)], [hash, ["Warm-up", "Available routes", "Cheat sheet"]], "buttons in order");
     eq(await p.evaluate(() => document.body.classList.contains("has-dock") && getComputedStyle(document.querySelector(".dock")).position), "fixed", "fixed dock, has-dock");
     eq(await p.getByRole("button", { name: "Stopwatch", exact: true }).count(), 0, "no Stopwatch");
     await p.getByRole("button", { name: "Previous day" }).click();
-    eq([hash, "earlier date", await helperButtons(p)], [hash, "earlier date", ["Warm-up", "Available routes"]], "buttons on an earlier date");
+    eq([hash, "earlier date", await helperButtons(p)], [hash, "earlier date", ["Warm-up", "Available routes", "Cheat sheet"]], "buttons on an earlier date");
     await p.getByRole("button", { name: "Today", exact: true }).click();
     await p.getByRole("button", { name: "Next day" }).click();
-    eq([hash, "later date", await helperButtons(p)], [hash, "later date", ["Warm-up", "Available routes"]], "buttons on a later date");
+    eq([hash, "later date", await helperButtons(p)], [hash, "later date", ["Warm-up", "Available routes", "Cheat sheet"]], "buttons on a later date");
   }
   await show(none.page, "#session");
   await dock(none.page).waitFor(T);
-  eq(await helperButtons(none.page), ["Warm-up", "Available routes"], "a climber without a plan record");
+  eq(await helperButtons(none.page), ["Warm-up", "Available routes", "Cheat sheet"], "a climber without a plan record");
+  // Three buttons fit at 320, 375 and 1280 px: each at least 40 px high, no label cut off, no sideways scroll.
+  for (const width of [320, 375, 1280]) {
+    await p.setViewportSize({ width, height: 740 });
+    for (const hash of ["#session", "#training-log"]) {
+      await show(p, hash);
+      await dock(p).waitFor(T);
+      const g = await dock(p).evaluate((d) => ({ boxes: [...d.querySelectorAll("button")].map((b) => ({ h: b.getBoundingClientRect().height, cut: b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight })), over: document.documentElement.scrollWidth - innerWidth }));
+      eq([width, hash, g.boxes.length, g.boxes.every((b) => b.h >= 40), g.boxes.some((b) => b.cut), g.over], [width, hash, 3, true, false, 0], "the dock fits");
+    }
+  }
+  await p.setViewportSize({ width: 375, height: 740 });
 });
 
 await check("H2", "Today and Measure show the Stopwatch alone; a move from Session to Today swaps the buttons", async () => {
@@ -136,7 +149,7 @@ await check("H2", "Today and Measure show the Stopwatch alone; a move from Sessi
 await check("H3", "a button opens a modal dialog with its label as heading; Close and Esc close it; a change of view drops it", async () => {
   await show(p, "#session");
   await dock(p).waitFor(T);
-  for (const [label, dlg, open] of [["Warm-up", warmup(p), openWarmup], ["Available routes", routes(p), openRoutes]]) {
+  for (const [label, dlg, open] of [["Warm-up", warmup(p), openWarmup], ["Available routes", routes(p), openRoutes], ["Cheat sheet", cheat(p), openCheat]]) {
     await open(p);
     eq(await dlg.getByRole("heading", { level: 2 }).allTextContents(), [label], "the heading");
     eq(await dlg.evaluate((d) => d.matches(":modal")), true, "modal");
@@ -303,30 +316,122 @@ await check("H10", "the update bar stands above the dock of helpers on Session a
   }
 });
 
+// The cheat sheet reads the same files as the import. The check reads them too and names no item: every word, drill title and heading of the page
+// must come from the data, and every word with a drill must stand in a row.
+const MAP = JSON.parse(readFileSync(new URL("../../data/import/mapping/exercises.json", import.meta.url), "utf8"));
+const TAGS = JSON.parse(readFileSync(new URL("../../data/import/mapping/comment-tags.json", import.meta.url), "utf8"));
+const TRAINING = JSON.parse(readFileSync(new URL("../../data/catalog/training-catalog.json", import.meta.url), "utf8"));
+// The tables of the dialog as { heading, rows: [[cell, cell]] }, and the lines of text outside the tables.
+const cheatTables = (dlg) => dlg.evaluate((d) => [...d.querySelectorAll(".helper-body h3")].map((h) => ({ heading: h.textContent, head: [...h.nextElementSibling.querySelectorAll("thead th")].map((c) => c.textContent), rows: [...h.nextElementSibling.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent)) })));
+
+await check("H11", "Cheat sheet shows the line, one table of Write and Drill for each skill type with a word, Scores and notes and the words without a drill, all from the data", async () => {
+  for (const hash of ["#session", "#training-log"]) {
+    await show(p, hash);
+    await dock(p).waitFor(T);
+    await openCheat(p);
+    const d = cheat(p);
+    eq(await d.getByRole("heading", { level: 2 }).allTextContents(), ["Cheat sheet"], `${hash} heading`);
+    const first = await d.locator(".helper-body > p").first().innerText();
+    eq(first.startsWith("Start the comment of a route with Warmup: or Ex: and then the words"), true, `${hash} first line: ${first}`);
+    const tables = await cheatTables(d);
+    const types = tables.map((t) => t.heading);
+    eq(types.at(-1), "Scores and notes", "the last table");
+    const typeTables = tables.slice(0, -1);
+    const order = ["Move", "Body", "Feet", "Tactics", "Other"];
+    eq(typeTables.map((t) => order.indexOf(t.heading)), typeTables.map((t) => order.indexOf(t.heading)).slice().sort((a, b) => a - b), "the order of the chips");
+    const wordsShown = [];
+    const drillTitles = new Set(TRAINING.drills.map((x) => x.title));
+    for (const t of typeTables) {
+      eq(t.head, ["Write", "Drill"], `${t.heading} head`);
+      eq(t.rows.length > 0, true, `${t.heading} has a row`);
+      for (const [write, drill] of t.rows) {
+        for (const w of write.split(", ")) { eq(w in MAP, true, `the word ${w} is in the mapping`); wordsShown.push(w); }
+        eq(drillTitles.has(drill) || drill.endsWith("(not in Catalog)"), true, `the drill ${drill} is in the Training catalog`);
+      }
+    }
+    const withDrill = Object.keys(MAP).filter((w) => MAP[w].drills.length);
+    eq(withDrill.every((w) => wordsShown.includes(w)), true, "every word with a drill stands in a row");
+    const noDrill = Object.keys(MAP).filter((w) => !MAP[w].drills.length);
+    const last = tables.at(-1);
+    eq(last.head, ["Write", "Meaning"], "the head of Scores and notes");
+    eq(last.rows.map((r) => r[0].split(":")[0]), [...Object.keys(TAGS), "Note"], "the tags of the mapping and Note");
+    eq(last.rows.slice(0, -1).every(([w, m], i) => m.endsWith(`from ${Object.values(TAGS)[i].min} to ${Object.values(TAGS)[i].max}`)), true, "the ranges of the mapping");
+    const line = await d.locator(".helper-body > p").last().innerText();
+    eq(noDrill.length ? line : null, noDrill.length ? `Without a drill: ${noDrill.join(", ")}` : null, "the words without a drill");
+    const ex = /such as "Ex: ([^"]*)"/.exec(first)?.[1].split(", ") ?? [];
+    eq(ex.every((w) => w in MAP), true, "the example words are in the mapping");
+    eq(ex[0], typeTables[0].rows[0][0].split(", ")[0], "the example starts with the first row");
+    await closeDialog(p, d);
+  }
+  // The words are the main content: in the first column they have the colour of the drill titles and at least their weight, light and dark.
+  for (const scheme of ["light", "dark"]) {
+    await p.emulateMedia({ colorScheme: scheme });
+    await show(p, "#session");
+    await dock(p).waitFor(T);
+    await openCheat(p);
+    const st = await cheat(p).evaluate((d) => [...d.querySelectorAll(".cheat tbody tr")].map((tr) => { const a = getComputedStyle(tr.firstElementChild), b = getComputedStyle(tr.lastElementChild); return { word: [a.color, Number(a.fontWeight), a.textTransform], title: [b.color, Number(b.fontWeight)] }; }));
+    eq(st.length > 0, true, `${scheme} rows`);
+    eq(st.every((r) => r.word[0] === r.title[0] && r.word[1] >= r.title[1] && r.word[2] === "none"), true, `${scheme}: words as strong as the titles: ${JSON.stringify(st[0])}`);
+    await closeDialog(p, cheat(p));
+  }
+  await p.emulateMedia({ colorScheme: "light" });
+});
+
+await check("H12", "Cheat sheet opens at once for a climber without a plan record, shows no Loading line, and writes nothing", async () => {
+  const q = none.page;
+  await show(q, "#session");
+  await dock(q).waitFor(T);
+  const before = JSON.stringify((await adminDb.collection(`climbers/${none.uid}/routes`).get()).size);
+  await openCheat(q);
+  eq(await cheat(q).getByText("Loading…").count(), 0, "no loading line");
+  eq(await cheat(q).locator("table").count() >= 2, true, "tables show without a plan");
+  eq(await cheat(q).getByText("No Plan data yet.").count(), 0, "the plan line stays outside");
+  await closeDialog(q, cheat(q));
+  eq(JSON.stringify((await adminDb.collection(`climbers/${none.uid}/routes`).get()).size), before, "no write");
+});
+
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
-  for (const [width, height] of [[390, 800], [1280, 800], [320, 700]]) {
-    const q = await browser.newContext({ viewport: { width, height } });
-    const page = await q.newPage();
-    await page.goto(URL_);
-    await signIn(page, "Helpers Climber", "helpers@example.com");
-    await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
-    for (const [hash, name] of [["#session", "session"], ["#training-log", "training"]]) {
-      await show(page, hash);
-      await dock(page).waitFor(T);
-      await page.waitForTimeout(500);
-      await page.screenshot({ path: `${SHOTS}/${name}-dock-${width}.png` });
-      await openWarmup(page);
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: `${SHOTS}/${name}-warmup-${width}.png` });
-      await closeDialog(page, warmup(page));
-      await openRoutes(page);
-      await routes(page).locator(".gr-sum").waitFor({ ...T, state: "attached" });
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: `${SHOTS}/${name}-routes-${width}.png` });
-      await closeDialog(page, routes(page));
+  for (const scheme of ["light", "dark"]) {
+    for (const [width, height] of [[320, 700], [375, 800], [1280, 800]]) {
+      const q = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
+      const page = await q.newPage();
+      await page.goto(URL_);
+      await signIn(page, "Helpers Climber", "helpers@example.com");
+      await page.getByRole("heading", { name: "Today", level: 1 }).waitFor(T);
+      for (const [hash, name] of [["#session", "session"], ["#training-log", "training"]]) {
+        await show(page, hash);
+        await dock(page).waitFor(T);
+        await page.waitForTimeout(500);
+        const tag = `${name}-${scheme}-${width}`;
+        // The size of each dock button, the text that a button cuts off and the sideways scroll of the page.
+        const boxes = await dock(page).evaluate((d) => ({ buttons: [...d.querySelectorAll("button")].map((b) => ({ text: b.textContent, w: Math.round(b.getBoundingClientRect().width * 10) / 10, h: Math.round(b.getBoundingClientRect().height * 10) / 10, cut: b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight })), dockH: Math.round(d.getBoundingClientRect().height), over: document.documentElement.scrollWidth - innerWidth }));
+        console.log(`DOCK ${tag} ${JSON.stringify(boxes)}`);
+        await page.screenshot({ path: `${SHOTS}/${tag}-dock.png` });
+        await openCheat(page);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/${tag}-cheat.png` });
+        if (process.env.R2_SHOTS && width !== 1280) {
+          await page.screenshot({ path: `${SHOTS}/r2-${tag}-cheat-top.png` });
+          await cheat(page).evaluate((d) => { d.scrollTop = d.scrollHeight; });
+          await page.waitForTimeout(200);
+          await page.screenshot({ path: `${SHOTS}/r2-${tag}-cheat-end.png` });
+        }
+        await closeDialog(page, cheat(page));
+        if (scheme === "light" && width !== 320) {
+          await openWarmup(page);
+          await page.waitForTimeout(300);
+          await page.screenshot({ path: `${SHOTS}/${tag}-warmup.png` });
+          await closeDialog(page, warmup(page));
+          await openRoutes(page);
+          await routes(page).locator(".gr-sum").waitFor({ ...T, state: "attached" });
+          await page.waitForTimeout(300);
+          await page.screenshot({ path: `${SHOTS}/${tag}-routes.png` });
+          await closeDialog(page, routes(page));
+        }
+      }
+      await q.close();
     }
-    await q.close();
   }
 }
 

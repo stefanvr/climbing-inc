@@ -15,6 +15,8 @@ const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.
 
 // Display labels of the concept (concept/01-catalog.md); the data holds lowercase ids.
 const SKILL_TYPE: Record<string, string> = { feet: "FEET", body: "BODY", move: "MOVE", tactics: "TACTICS" };
+// The label of a skill type on a chip of Training (Move, Body, Feet, Tactics); the Cheat sheet uses it for its headings.
+export const skillTypeChip = (type: string): string => SKILL_TYPE[type][0] + SKILL_TYPE[type].slice(1).toLowerCase();
 const LEVEL: Record<string, string> = { beginner: "Beginner · up to 5b", intermediate: "Intermediate · 5c–6b", advanced: "Advanced · 6b+" };
 const EXERCISE_TYPE: Record<string, string> = { warmup: "Warm-up", core: "Core", mobility: "Mobility", strength: "Strength", balance: "Balance" };
 const UNIT_CARD: Record<string, string> = { seconds: "Seconds", reps: "Reps", kg: "Kg", "mm-edge": "Edge mm" };
@@ -63,7 +65,7 @@ export function renderTraining(catalog: TrainingCatalog): El[] {
     for (const c of cards) c.hidden = !ids.has(c.id.replace("skill-", ""));
   };
   for (const t of SKILL_TYPE_ORDER) {
-    const b = el("button", { type: "button", class: "chip", "data-type": t, "aria-pressed": "false" }, [SKILL_TYPE[t][0] + SKILL_TYPE[t].slice(1).toLowerCase()]);
+    const b = el("button", { type: "button", class: "chip", "data-type": t, "aria-pressed": "false" }, [skillTypeChip(t)]);
     b.addEventListener("click", () => {
       show(t);
       const first = cards.find((c) => !c.hidden);

@@ -59,7 +59,7 @@ const marked = (text: string): (El | string)[] => {
 const DASH = "–";
 // A text cell may hold the mark of an item that the Catalog lacks (P57); `marked` wraps it.
 const cell = (c: El | string): (El | string)[] => (typeof c === "string" ? marked(c) : [c]);
-const table = (head: string[], rows: (El | string)[][]): El =>
+export const table = (head: string[], rows: (El | string)[][]): El =>
   el("div", { class: "scroll" }, [el("table", {}, [
     el("thead", {}, [el("tr", {}, head.map((h) => el("th", {}, [h])))]),
     el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el(i === 0 ? "th" : "td", {}, cell(c)))))),

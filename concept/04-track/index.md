@@ -8,7 +8,7 @@ The parts of this document, one for each view:
 - `today.md`: Today, the planned work of one date and its log, and the day record.
 - `session.md`: Session, the form of the climbing session of one date.
 - `routes.md`: Routes, the route list and the route form below the session form.
-- `helpers.md`: the dock of helpers on Session and Training, and its helpers Warm-up and Available routes (the gym routes).
+- `helpers.md`: the dock of helpers on Session and Training, and its helpers Warm-up, Available routes (the gym routes) and Cheat sheet (the words of a route comment).
 - `training.md`: Training, the training notes of one date: the note cards and the form of a manual note.
 - `measure.md`: Measure, the test values of one date: the entry form, the history of the measures and the measure record.
 
