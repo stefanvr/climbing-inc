@@ -102,6 +102,13 @@ for (const [file, [tags, chips]] of Object.entries(NOTES)) {
     eq(N.autoNote(routes, SKILLS, ORDER), { tags, routes: rows.map((r) => r.id), chips }, "note");
   });
 }
+await test("I70", "the mapping links the seven words of the drills Feet, hip, reach, Outside flag, Clipping and Falling, and every drill id of the mapping is in the Training catalog", () => {
+  const WORDS = { "hip turn": "DRILL-015", breath: "DRILL-016", flag: "DRILL-017", "flag test": "DRILL-018", clip: "DRILL-012", "fall toprope": "DRILL-013", "fall lead": "DRILL-014" };
+  for (const [word, drill] of Object.entries(WORDS)) eq(R.drillsOf(maps, `Ex: ${word}`), [drill], word);
+  eq(R.drillsOf(maps, "Ex: flag, hip turn"), ["DRILL-017", "DRILL-015"], "two words");
+  const ids = new Set(catalog.drills.map((d) => d.id));
+  for (const [word, entry] of Object.entries(maps.exercises)) for (const d of entry.drills) if (!ids.has(d)) throw new Error(`${word}: ${d} is not in the catalog`);
+});
 await test("I70", "drillChipOf reads Warmup, Warm-up and Ex in any case, and no prefix as none", () => {
   eq(["Warmup: free", "warm-up: free", "WARM-UP: x", "Ex: fast", "ex:silent", "Ex: silent\nCL:5", "CL:5\nWarmup: heavy feet", "SLTBWI", "", null].map((c) => R.drillChipOf(maps, c)),
     ["warmup", "warmup", "warmup", "ex", "ex", "ex", "warmup", null, null, null], "chips");
