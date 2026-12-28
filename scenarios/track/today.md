@@ -248,6 +248,9 @@ the plan data and a current date that the check sets.
   "Exercise E (reps)". The row has no select and no pick list. An
   added item of a planned exercise shows the dose of the date, "3 reps" for
   "Exercise A" on Sun 2026-12-20. `locked`
+- **T39a** Given a side quest whose habit names a step of its own ladder (the fixture changes the habit of "Set C" to "Exercise F"). When the climber presses "Add
+  micro exercise", then the group "Set C" lists "Exercise E" only; "Exercise F" stays in "Add habit". The other groups do not change. An added item of that exercise that the
+  day already stores keeps its row. `locked` `PROVISIONAL: a habit is not offered a second time as a micro exercise.`
 - **T40** Given Tue 2026-12-22, which plans "Exercise H". When the climber adds
   "Exercise H", then Habits show the planned "Exercise H", then an added "Exercise H", after
   all planned habits. Each has its own tick and its own field: a value in one

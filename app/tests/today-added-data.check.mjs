@@ -1,4 +1,4 @@
-// Drives T38, T39 and T44 (scenarios/track/today.md): the choices of the add buttons and the merge of added items
+// Drives T38, T39, T39a and T44 (scenarios/track/today.md): the choices of the add buttons and the merge of added items
 // into the day, as pure functions, without a browser. The modules src/today.ts and src/today-log.ts are bundled with vite.
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,6 +47,15 @@ test("T39", "Add micro exercise lists each step of each side quest with a set, g
   eq(m[0].items.map((c) => c.key), ["exercise-e", "exercise-f"].map((e) => `added:exercise:set-c:${e}`), "Set C steps in set order");
   eq(m[3].items.map((c) => [c.key, c.title, c.exercise]), [["added:exercise:set-a:exercise-c", "Exercise C", "exercise-c"], ["added:exercise:set-a:exercise-b", "Exercise B", "exercise-b"]], "Set A");
   eq(choices("2026-12-20").micro.map((g) => g.name), ["Set C", "Set D", "Set B", "Set A"], "the weekday and the activation do not limit the list");
+});
+test("T39a", "an exercise that is a habit of a side quest does not stand in the micro exercises of that side quest; the other steps and the other groups stay", () => {
+  const p = fixturePlan();
+  p.program.side_quests.find((q) => q.side_quest === "set-c").habits[0].exercise = "exercise-f"; // habit-a is now step 2 of the ladder Set C
+  const c = T.addChoices(p, cat, T.plannedWork(p, cat, "2026-12-21"));
+  eq(c.habits.map((h) => h.exercise), ["exercise-f", "exercise-h", "exercise-i"], "the habit stays in Add habit");
+  eq(c.micro.map((g) => [g.name, g.items.map((i) => i.exercise)]), [["Set C", ["exercise-e"]], ["Set D", ["exercise-j"]], ["Set B", ["exercise-a", "exercise-d"]], ["Set A", ["exercise-c", "exercise-b"]]], "groups");
+  const q = T.addChoices(fixturePlan(), cat, T.plannedWork(fixturePlan(), cat, "2026-12-21"));
+  eq(q.micro[0].items.map((i) => i.exercise), ["exercise-e", "exercise-f"], "a habit that is off the ladder changes nothing");
 });
 test("T39", "the model holds the dose of the date for each active item, for an added row", () => {
   const w = T.plannedWork(real, cat, "2026-12-20");

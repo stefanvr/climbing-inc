@@ -169,7 +169,10 @@ that the climber adds again is a second round of it.
   order is the order of Program for the groups and the order of the set for the
   steps. The weekday and the activation do not limit the list. The list also
   offers the micro exercises that the date plans. The climber picks the
-  exercise in the choice. The added row has no pick list.
+  exercise in the choice. The added row has no pick list. An exercise that is a
+  habit of the same side quest in Program does not stand in the group of that
+  side quest: the climber adds it as the habit. An added item that the day
+  already stores keeps its row. `PROVISIONAL: a habit is not offered a second time as a micro exercise.`
 - Each item is added once per date. The choice shows an item that the date
   holds as disabled. `PROVISIONAL: the option is disabled, not hidden.`
 - An added row shows after the planned rows of its part, in the order of
