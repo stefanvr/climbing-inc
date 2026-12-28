@@ -1,6 +1,6 @@
-// Analyse › Progress (concept/06-analyse.md, Progress; scenarios/analyse.md, AN33 to AN38): the card of each side quest of Program: its
+// Analyse › Effort (concept/06-analyse.md, Effort; scenarios/analyse.md, AN33 to AN38): the card of each side quest of Program: its
 // current step, the steps of its set, and the status from the share of planned items that the climber ticked in the chosen period.
-// Pure functions: no DOM, no Firebase. The view (progress-view.ts) and the store (progress-store.ts) use them.
+// Pure functions: no DOM, no Firebase. The view (effort-view.ts) and the store (effort-store.ts) use them.
 import { setExercises } from "./catalog";
 import type { FitnessCatalog } from "./catalog";
 import { activeMicroExercises, addDays, exerciseKey, exerciseTitle, habitKey, setTitle } from "./plan-logic";
@@ -10,7 +10,7 @@ import { plannedWork } from "./today";
 import type { TodayPlan } from "./today";
 import type { StoredDay } from "./today-log";
 
-export const READ_FAILED = "The progress did not load. Try again later."; // PROVISIONAL: the wording
+export const READ_FAILED = "The effort did not load. Try again later."; // PROVISIONAL: the wording
 export const NO_PLAN = "No Plan data yet.";
 
 // The status words are the hidden text of a card. PROVISIONAL: the words are defaults of the director.
@@ -39,14 +39,14 @@ export function firstPlannedDay(plan: unknown): string | null {
   return dates[0] ?? null;
 }
 
-// The period context of Progress: the test dates of Planning, and the first planned day in place of the first route.
-export const progressContext = (plan: unknown, now: string): PeriodContext => ({ now, tests: testDates(plan), first: firstPlannedDay(plan) });
+// The period context of Effort: the test dates of Planning, and the first planned day in place of the first route.
+export const effortContext = (plan: unknown, now: string): PeriodContext => ({ now, tests: testDates(plan), first: firstPlannedDay(plan) });
 
 // AN44, AN45: the period of a choice, the dates that it counts and the day whose step shows. The dates run from the first planned day (no
 // planned day before it) up to today (a later day never counts). `end` is the last day of the period, or today for the current one.
-export interface ProgressRange { period: Period; dates: string[]; end: string }
-export function progressPeriod(plan: unknown, kind: PeriodChoice["kind"], back: number, now: string): ProgressRange {
-  const ctx = progressContext(plan, now);
+export interface EffortRange { period: Period; dates: string[]; end: string }
+export function effortPeriod(plan: unknown, kind: PeriodChoice["kind"], back: number, now: string): EffortRange {
+  const ctx = effortContext(plan, now);
   const p = period(kind, clampBack(kind, back, ctx), ctx);
   const end = p.to !== null && p.to < now ? p.to : now;
   const from = ctx.first === null || ctx.first === undefined ? null : p.from !== null && p.from > ctx.first ? p.from : ctx.first;
@@ -77,7 +77,7 @@ const isTicked = (day: StoredDay | null | undefined, key: string): boolean => {
 
 // AN33 to AN37. `dates` are the days of the period; `days` holds the stored day of each (null for a date without a record); `end` is the last day
 // of the period, the day whose step shows.
-export function progressCards(plan: TodayPlan, cat: FitnessCatalog, days: Record<string, StoredDay | null | undefined>, dates: string[], end: string): Card[] {
+export function effortCards(plan: TodayPlan, cat: FitnessCatalog, days: Record<string, StoredDay | null | undefined>, dates: string[], end: string): Card[] {
   // The planned item keys of each date. The model of Today leaves out the item that a test replaces, so it is not planned here either.
   const planned = dates.map((d) => {
     const m = plannedWork(plan, cat, d);
@@ -130,7 +130,7 @@ export function cardDetail(c: Card): CardDetail {
 }
 
 // The reads of the view: the plan record and the stored day of each date. Both reads ask the server and write nothing.
-export interface ProgressStore {
+export interface EffortStore {
   plan(): Promise<unknown>;
   days(dates: string[]): Promise<(StoredDay | null)[]>;
 }

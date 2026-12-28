@@ -1,11 +1,11 @@
 // Drives AN48 to AN51 (scenarios/analyse.md): the pure model of the trends (src/trends.ts): one trend for each test value of Program, the
 // measures of the chosen period only, the latest line, the points of the chart, the dashed step marks and the two sides. No browser, no
-// Firebase. The module is bundled with vite. The Program and the measures are the generic fixture of tests/lib/progress-fixture.mjs.
+// Firebase. The module is bundled with vite. The Program and the measures are the generic fixture of tests/lib/effort-fixture.mjs.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { MEASURES, catalog, measure, res, withTests } from "./lib/progress-fixture.mjs";
+import { MEASURES, catalog, measure, res, withTests } from "./lib/effort-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 let failed = 0;

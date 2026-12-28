@@ -1,10 +1,10 @@
-// Analyse › Progress › Trends (concept/06-analyse.md, Trends; scenarios/analyse.md, AN48 to AN51): the trend of each test value of Program over
-// the measures of the chosen period. Pure functions: no DOM, no Firebase. The view (trends-view.ts) and the store (progress-store.ts) use them.
+// Analyse › Effort › Trends (concept/06-analyse.md, Trends; scenarios/analyse.md, AN48 to AN51): the trend of each test value of Program over
+// the measures of the chosen period. Pure functions: no DOM, no Firebase. The view (trends-view.ts) and the store (effort-store.ts) use them.
 import type { FitnessCatalog } from "./catalog";
 import type { Program } from "./plan";
 import { readMeasures, testRows, type Side } from "./measure";
 import { clampBack, period, type Period, type PeriodChoice } from "./period";
-import { progressContext } from "./progress";
+import { effortContext } from "./effort";
 
 export const NO_VALUE = "No value in this period."; // PROVISIONAL: the wording
 export const NO_TESTS = "No test values in Program."; // PROVISIONAL: the wording
@@ -18,11 +18,11 @@ export interface TrendsStore {
   measures(from: string | null, to: string | null): Promise<unknown[]>;
 }
 
-// AN50, AN54: the period of a choice, with the rule of Progress for the first period (the first planned day). `from` is null on All time; `to` is the last day of
+// AN50, AN54: the period of a choice, with the rule of Effort for the first period (the first planned day). `from` is null on All time; `to` is the last day of
 // the period, or today for the current one: a later day has no measure.
 export interface TrendsRange { period: Period; from: string | null; to: string }
 export function trendsPeriod(plan: unknown, choice: PeriodChoice, now: string): TrendsRange {
-  const ctx = progressContext(plan, now);
+  const ctx = effortContext(plan, now);
   const p = period(choice.kind, clampBack(choice.kind, choice.back, ctx), ctx);
   return { period: p, from: p.from, to: p.to !== null && p.to < now ? p.to : now };
 }
@@ -51,7 +51,7 @@ export function trends(program: Program | null | undefined, cat: FitnessCatalog,
       }
     }
     const series = [...bySide].map(([side, points]) => ({ side, points })).sort((a, b) => sideRank(a.side) - sideRank(b.side));
-    // AN48: the name is the title of the side quest set (the name on the card of Progress), else the label of the test value. In brackets: the step of the
+    // AN48: the name is the title of the side quest set (the name on the card of Effort), else the label of the test value. In brackets: the step of the
     // latest measure of the period for a ladder test, the unit for an own test value. PROVISIONAL: a ladder test with no measure has no brackets.
     const set = cat.side_quest_sets.find((x) => x.id === program?.test_values.find((t) => t.id === row.id)?.side_quest);
     const lastPoint = series.flatMap((x) => x.points).reduce<TrendPoint | null>((best, p) => (best === null || p.date >= best.date ? p : best), null);

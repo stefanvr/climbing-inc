@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertFails, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { MEASURES, plan } from "./lib/progress-fixture.mjs";
+import { MEASURES, plan } from "./lib/effort-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const { build } = await import("vite");

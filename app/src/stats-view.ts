@@ -22,7 +22,7 @@ function svg(tag: string, attrs: Record<string, string | number> = {}, kids: (No
   return n;
 }
 
-// `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date. `choice` is the period choice that Stats shares with Progress (AN43);
+// `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date. `choice` is the period choice that Stats shares with Effort (AN43);
 // without it the view keeps a choice of its own.
 export interface StatsOptions { store: StatsStore; now: string; choice?: PeriodChoice }
 export interface StatsInstance { store: StatsStore; kids: El[] }

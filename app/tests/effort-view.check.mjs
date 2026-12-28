@@ -1,7 +1,7 @@
-// Drives AN33, AN34, AN36 to AN38 and AN40 (scenarios/analyse.md) on a fixture page: the view function of src/progress-view.ts with a fake
+// Drives AN33, AN34, AN36 to AN38 and AN40 (scenarios/analyse.md) on a fixture page: the view function of src/effort-view.ts with a fake
 // store that the check controls, rendered with the stylesheet of the app, without sign-in and without the emulators. The decisions (the
-// cards, the step, the share, the status) are proved in progress-data; this check proves that the view calls them and shows the result,
-// and that the layout and the colours hold. Set PROGRESS_SHOTS to a folder to write screenshots.
+// cards, the step, the share, the status) are proved in effort-data; this check proves that the view calls them and shows the result,
+// and that the layout and the colours hold. Set EFFORT_SHOTS to a folder to write screenshots.
 import { createRequire } from "node:module";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,10 +9,10 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
-import { NOW, catalog, day, plan, withTests } from "./lib/progress-fixture.mjs";
+import { NOW, catalog, day, plan, withTests } from "./lib/effort-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
-const SHOTS = process.env.PROGRESS_SHOTS;
+const SHOTS = process.env.EFFORT_SHOTS;
 const T = { timeout: 5000 };
 let failed = 0;
 const check = async (id, msg, fn) => {
@@ -21,8 +21,8 @@ const check = async (id, msg, fn) => {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 
 const { build } = await import("vite");
-const out = mkdtempSync(join(tmpdir(), "progress-view-"));
-await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "v"), emptyOutDir: true, minify: false, lib: { entry: SRC + "progress-view.ts", name: "ProgressView", formats: ["iife"], fileName: "v" } } });
+const out = mkdtempSync(join(tmpdir(), "effort-view-"));
+await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "v"), emptyOutDir: true, minify: false, lib: { entry: SRC + "effort-view.ts", name: "EffortView", formats: ["iife"], fileName: "v" } } });
 const viewJs = join(out, "v", "v.iife.js");
 
 // The days that give five statuses at once: Set A 13 of 14 (good), Set H 7 of 14 (fair), Set B 6 of 20 (low), Set D 1 of 14 (very low), Set C none (no data).
@@ -57,8 +57,8 @@ const view = async ({ p: plan_ = withTest(), days = MIXED, width = 375, scheme =
     };
     window.__inst = null;
     window.__show = () => {
-      window.__inst = window.ProgressView.showProgress(window.__inst, { store: window.__store, cat, now, ...(window.__choice ? { choice: window.__choice } : {}) });
-      const h1 = Object.assign(document.createElement("h1"), { className: "view-title", textContent: "Progress" });
+      window.__inst = window.EffortView.showEffort(window.__inst, { store: window.__store, cat, now, ...(window.__choice ? { choice: window.__choice } : {}) });
+      const h1 = Object.assign(document.createElement("h1"), { className: "view-title", textContent: "Effort" });
       document.getElementById("app").replaceChildren(h1, ...window.__inst.kids);
     };
     window.__show();
@@ -81,7 +81,7 @@ await check("AN33", "one card for each side quest of Program, in plan order, wit
   const { p, context } = await view();
   await state(p, "ready");
   eq(await p.locator(".analyse h2, .analyse h3").count(), 0, "no second heading");
-  eq(await p.locator("#app h1").innerText(), "Progress", "the view title stays");
+  eq(await p.locator("#app h1").innerText(), "Effort", "the view title stays");
   eq((await cardsOf(p)).map((c) => c.quest), ["Set B", "Set A", "Set H", "Set C", "Set D"], "plan order");
   eq(p.errors, [], "no console error");
   await context.close();
@@ -129,12 +129,12 @@ await check("AN38", "a plan record without parts shows \"No Plan data yet.\"; a 
   await c.context.close();
   c = await view({ fail: true });
   await state(c.p, "failed");
-  eq(await c.p.locator(".analyse .err").innerText(), "The progress did not load. Try again later.", "failed");
+  eq(await c.p.locator(".analyse .err").innerText(), "The effort did not load. Try again later.", "failed");
   eq(await c.p.locator(".hcard").count(), 0, "no card");
   eq(c.p.errors.length, 1, "one console error");
   await c.context.close();
   c = await view({ hold: true });
-  eq([await c.p.locator("#app h1").innerText(), await c.p.locator(".hcard").count(), await c.p.locator(".analyse").getAttribute("data-state")], ["Progress", 0, "loading"], "loading");
+  eq([await c.p.locator("#app h1").innerText(), await c.p.locator(".hcard").count(), await c.p.locator(".analyse").getAttribute("data-state")], ["Effort", 0, "loading"], "loading");
   await c.p.evaluate(() => window.__release());
   await state(c.p, "ready");
   await c.p.evaluate(() => window.__show());
@@ -146,8 +146,8 @@ for (const scheme of ["light", "dark"]) {
     for (const width of [375, 320]) {
       const { p, context } = await view({ width, scheme });
       await state(p, "ready");
-      await noHorizontalScroll(p, `Progress at ${width}`);
-      if (scheme === "dark") await darkTokens(p, `Progress at ${width}`, [{ selector: ".hcard", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
+      await noHorizontalScroll(p, `Effort at ${width}`);
+      if (scheme === "dark") await darkTokens(p, `Effort at ${width}`, [{ selector: ".hcard", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
       const g = await p.locator(".hgrid").evaluate((grid) => ({
         gap: getComputedStyle(grid).columnGap, cols: new Set([...grid.children].map((c) => Math.round(c.getBoundingClientRect().left))).size,
       }));
@@ -170,7 +170,7 @@ for (const scheme of ["light", "dark"]) {
         const ink = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--caution-ink").trim());
         eq([scheme, yellow.step === (await p.evaluate((i) => { const e = document.createElement("i"); e.style.color = i; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }, ink))], [scheme, true], "the yellow step text is --caution-ink");
         if (scheme === "light") eq(yellow.step, "rgb(26, 26, 26)", "dark ink on light");
-        await shot(p, `progress-${scheme}.png`);
+        await shot(p, `effort-${scheme}.png`);
       }
       await context.close();
     }
@@ -184,14 +184,14 @@ await check("AN40", "at 1100 px the cards stand in columns of at least 260 px", 
   await context.close();
 });
 
-// The periods of Progress (AN42 to AN47). The plan has tests on 1 Oct and 12 Dec 2026; set-a ticks every second day of the quarter.
+// The periods of Effort (AN42 to AN47). The plan has tests on 1 Oct and 12 Dec 2026; set-a ticks every second day of the quarter.
 const QUARTER = (() => { const o = {}; for (let i = 0; i < 86; i++) { const d = new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10); if (i % 2 === 0) o[d] = day(d, ["exercise:set-a:ex-b"]); } return o; })();
 const twoTests = () => { const p = plan(); p.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }]; return p; };
 const chipsOf = (p) => p.locator(".dock button").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
 const pressed = (p) => p.locator(".chips.period .chip[aria-pressed=true]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
 const labelOf = (p) => p.locator(".period-nav .datetext").innerText();
 const statuses = (p) => p.locator(".hcard").evaluateAll((l) => l.map((c) => c.dataset.status));
-await check("AN42", "four period chips in the dock and no Hide repeats; Progress opens on Cycle with the picker directly above the cards; All time has no picker", async () => {
+await check("AN42", "four period chips in the dock and no Hide repeats; Effort opens on Cycle with the picker directly above the cards; All time has no picker", async () => {
   const { p, context } = await view({ p: twoTests(), days: QUARTER });
   await state(p, "ready");
   eq(await chipsOf(p), ["All time", "Cycle", "Quarter", "Year"], "the chips of the dock");
@@ -272,10 +272,10 @@ for (const scheme of ["light", "dark"]) {
     for (const width of [375, 320]) {
       const { p, context } = await view({ p: twoTests(), days: QUARTER, width, scheme });
       await state(p, "ready");
-      if (width === 375 && SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `analyse-period-progress-${scheme}.png`) }); } // the viewport as the climber sees it: picker, cards and dock
+      if (width === 375 && SHOTS) { mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: join(SHOTS, `analyse-period-effort-${scheme}.png`) }); } // the viewport as the climber sees it: picker, cards and dock
       await p.evaluate(() => { const bar = document.createElement("nav"); bar.className = "top"; bar.style.cssText = "position:fixed;top:0;left:0;right:0;height:60px"; document.body.prepend(bar); document.documentElement.style.setProperty("--topbar-h", "60px"); const d = document.createElement("div"); d.style.height = "2400px"; document.querySelector(".period-body").after(d); });
-      await noHorizontalScroll(p, `Progress with the dock at ${width}`);
-      if (scheme === "dark") await darkTokens(p, `Progress with the dock at ${width}`, [{ selector: ".hcard", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
+      await noHorizontalScroll(p, `Effort with the dock at ${width}`);
+      if (scheme === "dark") await darkTokens(p, `Effort with the dock at ${width}`, [{ selector: ".hcard", prop: "backgroundColor", isNot: "rgb(255, 255, 255)" }]);
       const sizes = await p.evaluate(() => ({
         nav: document.querySelector(".period-nav").getBoundingClientRect().height,
         chips: [...document.querySelectorAll(".dock .chip")].map((c) => Math.round(c.getBoundingClientRect().height)),
@@ -291,7 +291,7 @@ for (const scheme of ["light", "dark"]) {
   });
 }
 
-await check("AN47", "Progress reads no measure and shows no trends, also when Program has test values: the store of the view has no call for measures", async () => {
+await check("AN47", "Effort reads no measure and shows no trends, also when Program has test values: the store of the view has no call for measures", async () => {
   const { p, context } = await view({ p: withTests(twoTests()), days: QUARTER });
   await state(p, "ready");
   eq([await p.locator(".trends, .trend").count(), await p.evaluate(() => "measures" in window.__store)], [0, false], "no trends, no measure read");

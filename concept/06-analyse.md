@@ -1,7 +1,7 @@
 # Analyse
 
 Analyse turns the logged work into numbers. It reads Track and Planning and writes nothing. So far three views have
-moved in: Stats, Progress and Trends, in this order. All three use the period chips and the period picker of Periods, with one shared choice.
+moved in: Stats, Effort and Trends, in this order. All three use the period chips and the period picker of Periods, with one shared choice.
 
 ## Stats
 
@@ -71,13 +71,13 @@ When y is 0, the two percent values show "–".
 ### Out of this step
 
 - Boulders do not count.
-- Stats shows no historical numbers of an earlier log. The progress markers are the view Progress.
+- Stats shows no historical numbers of an earlier log. The cards of the side quests are the view Effort.
 
 ## Periods
 
-A row of chips in the bottom dock picks the period. The same chips and the same period picker serve the three views of Analyse, Stats, Progress and Trends, and one choice is
+A row of chips in the bottom dock picks the period. The same chips and the same period picker serve the three views of Analyse, Stats, Effort and Trends, and one choice is
 shared: the period that the climber picks on one view shows on the other (see "The shared choice" below). On Stats every number follows the period: the
-tiles, the pyramid and the table count only the routes of the period. Start is the first counted route in the period. On Progress the share of each card follows it (see Progress).
+tiles, the pyramid and the table count only the routes of the period. Start is the first counted route in the period. On Effort the share of each card follows it (see Effort).
 
 - The chips are, in this order: "All time", "Cycle", "Quarter" and "Year". One chip is pressed (the group is
   named "Period"); a chip is never unpressed, as on Fitness. On a narrow screen (up to 599 px) the chip "All time" reads "All" and
@@ -116,22 +116,22 @@ tiles, the pyramid and the table count only the routes of the period. Start is t
 - The chip and the step (‹ ›) are one choice for the group Analyse. A period that the climber picks on one view shows on the other two. The
   choice stays while the climber moves between the views of Analyse. When the climber leaves Analyse for any view outside the group, the choice
   resets to the current cycle. `locked` (user decision, backlog #114)
-- The toggle chip "Hide repeats" belongs to Stats only. It is not on Progress or Trends, and their docks hold the four period chips only. Its own
+- The toggle chip "Hide repeats" belongs to Stats only. It is not on Effort or Trends, and their docks hold the four period chips only. Its own
   choice stays as before: it lasts until the climber leaves Stats.
-- The period picker of Progress and Trends has the look, the place and the behaviour of the one of Stats: 44 px high, in view below the top bar while the page scrolls, the label
+- The period picker of Effort and Trends has the look, the place and the behaviour of the one of Stats: 44 px high, in view below the top bar while the page scrolls, the label
   announced when it changes, Next disabled at the current period.
-- The period logic is one module that the views use: the bounds, the labels and the limits of the steps. Stats differs from Progress and Trends only in the first day
-  that Previous allows (see the first period of Progress); Trends uses the rule of Progress. `PROVISIONAL: on Progress, Previous stops at the first period that holds a planned item: the first planned day is the date of the first start entry of the activations of Planning.`
+- The period logic is one module that the views use: the bounds, the labels and the limits of the steps. Stats differs from Effort and Trends only in the first day
+  that Previous allows (see the first period of Effort); Trends uses the rule of Effort. `PROVISIONAL: on Effort, Previous stops at the first period that holds a planned item: the first planned day is the date of the first start entry of the activations of Planning.`
 
-## Progress
+## Effort
 
-Progress shows one card for each side quest of Program. It reads the plan record (Program, Schedule and
+Effort shows one card for each side quest of Program. It reads the plan record (Program, Schedule and
 Planning), the Fitness Catalog and the day records of the chosen period (`04-track/today.md`, Day record), and never writes. The trends of the test values
 are the view Trends. `locked`
-`PROVISIONAL: the view name "Progress", its hash "#progress", the status words "good", "fair", "low", "very low" and "no data".`
-`PROVISIONAL: while the read runs, Progress shows its view title only.`
+`PROVISIONAL: the view name "Effort", its hash "#effort", the status words "good", "fair", "low", "very low" and "no data".`
+`PROVISIONAL: while the read runs, Effort shows its view title only.`
 
-- The view is the second view of the group Analyse, after Stats. It shows the view title "Progress" and the period picker, and below them the cards of
+- The view is the second view of the group Analyse, after Stats. It shows the view title "Effort" and the period picker, and below them the cards of
   the side quests of Program, in the order of Program. A side quest with no habit and no set also has a card.
 - The card header reads "<quest name> — <current step name>". The quest name is the title of the side quest set, in bold. The dash is muted.
   The step name is in the status colour and semibold. The card shows no percentage and no badge. After the header text, a hidden text gives
@@ -156,13 +156,13 @@ are the view Trends. `locked`
   (`--caution-ink`), because no yellow reaches 4.5 to 1 as text on the card; the filled yellow segments are bright yellow with dark numbers.
 - The cards stand in a grid: one column on a phone, columns of at least 260 px, a gap of 14 px. The view fits 375 px and 320 px with no
   sideways scroll.
-- While the reads run, Progress shows its heading only. A plan record without Program, Schedule or Planning shows the line
-  "No Plan data yet.". A failed read shows the line "The progress did not load. Try again later."
+- While the reads run, Effort shows its heading only. A plan record without Program, Schedule or Planning shows the line
+  "No Plan data yet.". A failed read shows the line "The effort did not load. Try again later."
   `PROVISIONAL: the wording of the failure line.`
-- The period of Progress uses the chips, the picker and the cycle bounds of Periods (the test dates of Planning). The day that a period starts is the later of its first
+- The period of Effort uses the chips, the picker and the cycle bounds of Periods (the test dates of Planning). The day that a period starts is the later of its first
   day and the first planned day; All time counts from the first planned day up to today. Previous is disabled at the first period that holds a planned item.
-  `PROVISIONAL: Analyse opens on Cycle on both views; All time on Progress counts from the first planned day (the date of the first start entry of the activations) up to today; a period with nothing planned shows grey "no data" cards.`
-- Progress reads only the day records of the dates of the chosen period that lie up to today.
+  `PROVISIONAL: Analyse opens on Cycle on both views; All time on Effort counts from the first planned day (the date of the first start entry of the activations) up to today; a period with nothing planned shows grey "no data" cards.`
+- Effort reads only the day records of the dates of the chosen period that lie up to today.
 - Each card has an information button (i), one for each card, at the right end of the header. It shows the numbers that the colour and the bar of the card come from, for the chosen period. The button has the look of the information button of Today (an outlined circle with the mark "i", no shadow, tinted on hover). It is 44 px high and wide, has the accessible name "Numbers of <quest name>", and does not change the hidden status text of the header.
   `PROVISIONAL: the information button, its place at the right end of the card header, its name "Numbers of <quest name>" and its 44 px size are defaults of the director (backlog #117).`
 - The button opens a modal dialog in the look of the helper dialogs (`04-track/helpers.md`, Dock): the title is the quest name, the page behind is inert, and the button "Close" and Esc close it. The dialog shows, in this order:
@@ -172,18 +172,18 @@ are the view Trends. `locked`
   4. a table with one row for each planned item (a habit or a micro exercise) of the side quest in the period, in the order of Program and of the set, with the columns Item (the Catalog title), Ticked and Planned;
   5. the current step: "Current step: <step name>, step <n> of <total>, active on <last day of the period>".
   `PROVISIONAL: the content, the order and the wording of the dialog; with no counted day the period line reads "No day in this period."; with no step started the step line reads "Current step: <step name>, no step started, <total> steps, on <last day of the period>".`
-- The numbers of the dialog come from the same domain function that gives the card its status and its step, so the dialog and the card never disagree. The dialog only reads: it writes nothing and adds no read beyond what Progress reads.
+- The numbers of the dialog come from the same domain function that gives the card its status and its step, so the dialog and the card never disagree. The dialog only reads: it writes nothing and adds no read beyond what Effort reads.
 
 ## Trends
 
-Trends is the third view of Analyse, after Progress. It shows one line chart for each test value of Program, in the order of Program, over the measures of the chosen
+Trends is the third view of Analyse, after Effort. It shows one line chart for each test value of Program, in the order of Program, over the measures of the chosen
 period (see Periods). It reads the plan record (Program and Planning) and the measures of the period (`04-track/measure.md`, Measure record), and never writes. `locked` (user decision 2026-12-26, backlog #30)
 `PROVISIONAL: the view name "Trends", its hash "#trends", the line "No value in this period.", the form of the chart (a small chart with no axis and no axis label) and the dates of its first and last point under it.`
 
-- The view has the heading "Trends" (the view title, as on Stats and Progress) and no second heading. The period picker stands above the charts and the dock holds the four period chips, as on Progress. The choice is the shared choice of Analyse.
-- Previous stops at the first period that holds a planned day, the rule of Progress (the first planned day is the date of the first start entry of the activations of Planning). All time has no first day: it shows every measure up to today.
-  `PROVISIONAL: Previous stops at the first period that holds a planned day, as on Progress; a period with no measure keeps its charts with the line "No value in this period.".`
-- A chart has a title: the name of the side quest of the test value, which is the title of its side quest set and the name on the card of Progress. After the name, in brackets, comes the exercise used: for a ladder test the
+- The view has the heading "Trends" (the view title, as on Stats and Effort) and no second heading. The period picker stands above the charts and the dock holds the four period chips, as on Effort. The choice is the shared choice of Analyse.
+- Previous stops at the first period that holds a planned day, the rule of Effort (the first planned day is the date of the first start entry of the activations of Planning). All time has no first day: it shows every measure up to today.
+  `PROVISIONAL: Previous stops at the first period that holds a planned day, as on Effort; a period with no measure keeps its charts with the line "No value in this period.".`
+- A chart has a title: the name of the side quest of the test value, which is the title of its side quest set and the name on the card of Effort. After the name, in brackets, comes the exercise used: for a ladder test the
   Catalog title of the step of the latest measure of the chosen period; for an own test value its unit. Examples: "Pull-up (Dead hang)", "Balance (Slackline standing)", "Grip strength (kg)". A test value with no side quest, or whose side quest set the Catalog lacks, shows
   its label in place of the name, with the unit in brackets for an own test value ("Weight (kg)"). Under the title, one line gives the latest value of the period: the number and the unit, with no step (the title holds it). Then the chart draws the values of the
   period as a line with a dot for each measure, the oldest on the left. The dates of the first and the last dot stand under the chart.

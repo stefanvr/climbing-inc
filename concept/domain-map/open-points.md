@@ -118,4 +118,4 @@ No open points.
   defers the current step; `04-track/training.md` defers the skill status.
 - **Analyse** (partly closed). `06-analyse.md` holds Stats, computed from the
   logged routes. The periods (chips, cycle) are built; progress markers are not. The map shows
-  Analyse as a zone with Stats and Progress.
+  Analyse as a zone with Stats and Effort.
