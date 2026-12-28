@@ -53,6 +53,11 @@ Track. One exception: the Program view reads the warm-up assignments of Planning
     It is the ladder or the set that Planning picks micro exercises from.
     The view shows its title and its form, such as "Balance (ladder)" or
     "Grip (set)".
+  - A habit of a side quest with a ladder counts as a step of that ladder
+    when its exercise is a step of it: the climber does that step every day.
+    The view Effort shows it as an active step, next to the active micro
+    exercises. A habit whose exercise is not on the ladder counts for nothing.
+    A set (form "set") has no habit step.
 - Program does not pick micro exercises. Planning does. The data of a
   side quest holds no `micro_exercises`.
 - A test value has an id and a kind: `ladder` or `own`.

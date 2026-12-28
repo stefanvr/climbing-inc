@@ -137,8 +137,8 @@ are the view Trends. `locked`
   The step name is in the status colour and semibold. The card shows no percentage and no badge. After the header text, a hidden text gives
   the status in words for a screen reader: "good", "fair", "low", "very low" or "no data".
 - The current step is the step of the side quest that is active in Planning on the last day of the period (`03-plan.md`, Schedule, Side quest days; the
-  started exercises of a set, or the current step of a ladder). Its name is the Catalog title of the active micro exercise; several active
-  exercises join with ", " in data order. For the current period the last day is today; for an earlier period it is the last day of that period. The steps of the side quest are the steps of its set, in data order (`steps`, else `exercises`).
+  started exercises of a set, or the current step of a ladder). Its name is the Catalog title of the active step; several active
+  steps join with ", ", in the order of the ladder for a ladder and in data order for a set. An active step is an active micro exercise, and, for a ladder, an active habit of the side quest whose exercise is a step of that ladder: the habit counts as the step (`03-plan.md`, Program). A habit whose exercise is not on the ladder counts for nothing, and a set (form "set") has no habit step. For the current period the last day is today; for an earlier period it is the last day of that period. The steps of the side quest are the steps of its set, in data order (`steps`, else `exercises`).
   `PROVISIONAL: a side quest of a set with no active micro exercise shows the set title as the step name and fills no segment; a side quest with habits and no set has one step, named by the title of its side quest, and one filled segment.`
 - Under the header, a numbered bar has one segment for each step. The segments up to and including the current step carry the status
   colour with a contrasting number. With several active exercises the current step is the last of them in the set. The later segments

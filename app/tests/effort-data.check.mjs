@@ -50,6 +50,38 @@ await test("AN34", "a set with no active exercise shows the set title and fills 
   const h = byQuest(cards(), "Set H");
   eq([h.step, h.steps, h.filled], ["Set H", 1, 1], "habit only");
 });
+// AN34: a habit whose exercise is a step of the ladder of its side quest counts as that step. The fixture gives set-a the habit habit-x.
+const withHabit = (exercise, { on = true, set = "set-a" } = {}) => {
+  const p = plan();
+  const q = p.program.side_quests.find((x) => x.side_quest === set);
+  q.habits = [{ id: "habit-x", exercise }];
+  if (on) p.planning.activations.push({ id: "h1", date: "2026-01-01", change: "start", side_quest: set, habit: "habit-x" });
+  return p;
+};
+await test("AN34", "an active habit on the ladder counts as a step: the step name joins it with the micro exercises in the order of the ladder, and the fill reaches the highest step", () => {
+  const a = byQuest(cards(withHabit("ex-c")), "Set A");
+  eq([a.step, a.steps, a.filled], ["Exercise B, Exercise C", 3, 3], "micro step 2, habit step 3");
+  const b = byQuest(cards(withHabit("ex-a")), "Set A");
+  eq([b.step, b.filled], ["Exercise A, Exercise B", 2], "a habit below the micro step comes first in the ladder");
+});
+await test("AN34", "a ladder with a habit and no micro exercise shows the step of the habit; the dialog names it", () => {
+  const p = withHabit("ex-b");
+  p.planning.activations = p.planning.activations.filter((a) => a.exercise !== "ex-b" || a.side_quest !== "set-a");
+  const a = byQuest(cards(p), "Set A");
+  eq([a.step, a.filled], ["Exercise B", 2], "habit only");
+  eq(P.cardDetail(a).step, "Current step: Exercise B, step 2 of 3, active on 25 Dec 2026", "dialog");
+});
+await test("AN34", "a habit that is not a step of the ladder, a habit that is not active, and a habit of a set count for nothing", () => {
+  eq(byQuest(cards(withHabit("ex-h")), "Set A").step, "Exercise B", "not on the ladder");
+  eq(byQuest(cards(withHabit("ex-c", { on: false })), "Set A").step, "Exercise B", "not active");
+  const s = byQuest(cards(withHabit("ex-e", { set: "set-b" })), "Set B");
+  eq([s.step, s.filled], ["Exercise D", 1], "a set (form set) changes nothing");
+});
+await test("AN34", "a habit counts from its start date: before it, the step is the micro exercise only", () => {
+  const p = withHabit("ex-c");
+  p.planning.activations.find((a) => a.id === "h1").date = "2026-12-26";
+  eq(byQuest(cards(p), "Set A").step, "Exercise B", "starts tomorrow");
+});
 await test("AN35", "the dates of a period run from its first to its last day, oldest first, and are empty when the first is after the last", () => {
   const w = WINDOW();
   eq([w.length, w[0], w[13]], [14, "2026-12-12", "2026-12-25"], "window");

@@ -138,7 +138,9 @@ browser), `app/tests/effort-store.check.mjs` (AN39, Firestore emulator), `app/te
 - **AN34** Given a side quest with a ladder and an active micro exercise on the last day of the period (today for the current period; AN45 for an earlier one). Then the header reads "<set title> — <title of the active exercise>", and the
   bar has one segment for each step of the set, numbered from 1; the segments up to and including the active step are filled and the later
   segments are not. Given a set with two active exercises. Then the step name joins the titles with ", " in data order and the fill reaches the last
-  active step of the set. Given a side quest with one step. Then the bar has one segment. A card shows no percentage, no badge and no ring on a segment. `locked`
+  active step of the set. Given a ladder and a habit of its side quest that is active on that day and whose exercise is a step of the ladder. Then the habit counts as that
+  step: it joins the step name and fills the bar like a micro exercise, and the steps stand in the order of the ladder. A habit whose exercise is not on the ladder, a habit
+  that is not active, and a habit of a set (form "set") count for nothing. Given a side quest with one step. Then the bar has one segment. A card shows no percentage, no badge and no ring on a segment. `locked`
   `PROVISIONAL: a set with no active exercise shows the set title as the step name and no filled segment; a side quest with habits and no set shows one filled segment named by the title of the side quest.`
 - **AN35** Given day records of the chosen period. Then the share counts the planned habits and micro exercises of the side quest that the plan plans on each day
   of the period, and the planned items that are ticked. The period replaces the 14 days of the first version (changed by backlog #114; the scenarios AN44 and AN45 hold the periods). A day outside the period counts for nothing. An item that the plan

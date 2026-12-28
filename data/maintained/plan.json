@@ -120,7 +120,8 @@
             "id": "core-plank",
             "exercise": "plank"
           }
-        ]
+        ],
+        "set": "core"
       },
       {
         "id": "push-up-side-quest",

@@ -3,7 +3,7 @@
 // Pure functions: no DOM, no Firebase. The view (effort-view.ts) and the store (effort-store.ts) use them.
 import { setExercises } from "./catalog";
 import type { FitnessCatalog } from "./catalog";
-import { activeMicroExercises, addDays, exerciseKey, exerciseTitle, habitKey, setTitle } from "./plan-logic";
+import { activeSteps, addDays, exerciseKey, exerciseTitle, habitKey, setTitle } from "./plan-logic";
 import { MONTHS, clampBack, period, testDates } from "./period";
 import type { Period, PeriodChoice, PeriodContext } from "./period";
 import { plannedWork } from "./today";
@@ -101,7 +101,7 @@ export function effortCards(plan: TodayPlan, cat: FitnessCatalog, days: Record<s
     const percent = total ? Math.round((ticked / total) * 100) : null;
     const quest = setTitle(cat, q.side_quest);
     const steps = setExercises(cat.side_quest_sets.find((s) => s.id === q.set));
-    const active = q.set ? activeMicroExercises(plan.planning, q.side_quest, end) : [];
+    const active = q.set ? activeSteps(plan.planning, cat, q, end) : [];
     // PROVISIONAL: a side quest without a set has one step, named by its title, and the segment is filled; a set with no active exercise fills none.
     const step = !q.set ? quest : active.length ? active.map((id) => exerciseTitle(cat, id)).join(", ") : quest;
     const filled = !q.set ? 1 : Math.max(0, ...active.map((id) => steps.indexOf(id) + 1));
