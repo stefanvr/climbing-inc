@@ -1,4 +1,4 @@
-// The chips and the picker of the period, for Stats and Progress (concept/06-analyse.md, Periods; scenarios/analyse.md, AN21, AN28, AN31,
+// The chips and the picker of the period, for Stats and Effort (concept/06-analyse.md, Periods; scenarios/analyse.md, AN21, AN28, AN31,
 // AN32, AN43, AN47). One implementation: the four chips of the group "Period", the row of the arrows with the label, and the line that
 // announces the label. The view that uses it puts `chips` in its dock and `slot` and `live` above its content, and draws its numbers in
 // `onShow`. The choice (PeriodChoice) is the object that the app shares between the views of Analyse; a press writes to it.

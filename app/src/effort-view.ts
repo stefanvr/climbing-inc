@@ -1,9 +1,9 @@
-// Analyse › Progress (scenarios/analyse.md, AN33 to AN38): one card for each side quest of Program.
+// Analyse › Effort (scenarios/analyse.md, AN33 to AN38): one card for each side quest of Program.
 // It reads the plan record once and the day records of the chosen period through the store (the chips and the picker are the shared bar of period-view.ts); a render that comes from another read gives the same
-// nodes back (showProgress). The look is the style guide: health cards (`.hgrid`, `.hcard`, `.hmeter`).
+// nodes back (showEffort). The look is the style guide: health cards (`.hgrid`, `.hcard`, `.hmeter`).
 import type { FitnessCatalog } from "./catalog";
 import type { Plan } from "./plan";
-import { NO_PLAN, READ_FAILED, STATUS_CLASS, cardDetail, progressCards, progressContext, progressPeriod, type Card, type ProgressStore } from "./progress";
+import { NO_PLAN, READ_FAILED, STATUS_CLASS, cardDetail, effortCards, effortContext, effortPeriod, type Card, type EffortStore } from "./effort";
 import { newChoice, type PeriodChoice } from "./period";
 import { periodBar } from "./period-view";
 import { hasTodayData } from "./today";
@@ -17,12 +17,12 @@ function el(tag: string, attrs: Record<string, string> = {}, kids: (Node | strin
 }
 
 // `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date.
-// `choice` is the period choice that Progress shares with Stats (AN43); without it the view keeps a choice of its own.
-export interface ProgressOptions { store: ProgressStore; cat: FitnessCatalog; now: string; choice?: PeriodChoice }
-export interface ProgressInstance { store: ProgressStore; now: string; kids: El[] }
-export function showProgress(prev: ProgressInstance | null, o: ProgressOptions): ProgressInstance {
+// `choice` is the period choice that Effort shares with Stats (AN43); without it the view keeps a choice of its own.
+export interface EffortOptions { store: EffortStore; cat: FitnessCatalog; now: string; choice?: PeriodChoice }
+export interface EffortInstance { store: EffortStore; now: string; kids: El[] }
+export function showEffort(prev: EffortInstance | null, o: EffortOptions): EffortInstance {
   if (prev && prev.store === o.store && prev.now === o.now) return prev;
-  return { store: o.store, now: o.now, kids: renderProgress(o) };
+  return { store: o.store, now: o.now, kids: renderEffort(o) };
 }
 
 // AN56 to AN59: the dialog of a card with the numbers that its colour and bar come from (cardDetail). It holds the same Card, so it reads nothing.
@@ -62,11 +62,11 @@ function card(c: Card): El {
   ]);
 }
 
-export function renderProgress(o: ProgressOptions): El[] {
-  const node = el("div", { class: "analyse progress", "data-state": "loading" });
+export function renderEffort(o: EffortOptions): El[] {
+  const node = el("div", { class: "analyse effort", "data-state": "loading" });
   const paint = (state: string, kids: El[]) => { node.dataset.state = state; node.replaceChildren(...kids); };
   const fail = (e: unknown) => {
-    console.error("Reading the plan record or the day records for Progress failed:", e);
+    console.error("Reading the plan record or the day records for Effort failed:", e);
     paint("failed", [el("p", { class: "err" }, [READ_FAILED])]);
   };
   o.store.plan().then((plan) => {
@@ -77,16 +77,16 @@ export function renderProgress(o: ProgressOptions): El[] {
     let seq = 0;
     async function load(): Promise<void> {
       const mine = ++seq;
-      const r = progressPeriod(plan, choice.kind, choice.back, o.now);
+      const r = effortPeriod(plan, choice.kind, choice.back, o.now);
       const stored = await o.store.days(r.dates);
       if (mine !== seq) return;
       const days = Object.fromEntries(r.dates.map((d, i) => [d, stored[i]]));
-      const cards = progressCards(plan as Parameters<typeof progressCards>[0], o.cat, days, r.dates, r.end);
+      const cards = effortCards(plan as Parameters<typeof effortCards>[0], o.cat, days, r.dates, r.end);
       body.replaceChildren(el("div", { class: "hgrid" }, cards.map(card)));
       if (node.dataset.state !== "ready") paint("ready", [bar.slot, bar.live, body, dock]);
     }
     // The dock holds the four period chips only: "Hide repeats" belongs to Stats (AN42).
-    const bar = periodBar({ choice, ctx: progressContext(plan, o.now), onShow: () => { load().catch(fail); } });
+    const bar = periodBar({ choice, ctx: effortContext(plan, o.now), onShow: () => { load().catch(fail); } });
     const dock = el("div", { class: "dock period-dock" }, [el("div", { class: "chips period-row" }, [bar.chips])]);
     bar.refresh();
   }, fail);

@@ -5,7 +5,7 @@ import { MONTHS } from "./period";
 import { GRADE, LETTERS, readRoute } from "./route-log";
 import type { Period } from "./period";
 
-// The periods are shared with Progress and live in period.ts (scenarios/analyse.md, AN21 to AN27, AN43).
+// The periods are shared with Effort and live in period.ts (scenarios/analyse.md, AN21 to AN27, AN43).
 export { DEFAULT_PERIOD, PERIODS, clampBack, period, testDates } from "./period";
 export type { Period, PeriodChoice, PeriodContext, PeriodKind } from "./period";
 

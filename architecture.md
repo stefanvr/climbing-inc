@@ -27,7 +27,7 @@ Each area of `app/src/` has up to three modules. `<area>` is the area name.
   (focus after a redraw), `date-bar.ts` (shared date), `firebase.ts`
   (initialisation), `ordered-store.ts` (queue of writes), `signin-error.ts`
   (sign-in messages), `route-lines.ts` (the route line text of the route views; it uses the DOM), `update.ts` (the update bar; it uses the DOM),
-  `period.ts` and `period-view.ts` (the periods of Analyse and their chips and picker, shared by Stats, Progress and Trends), `main.ts` (the shell that assembles the views). `proposed`
+  `period.ts` and `period-view.ts` (the periods of Analyse and their chips and picker, shared by Stats, Effort and Trends), `main.ts` (the shell that assembles the views). `proposed`
 - The architecture checks of `app/tests/layers-data.check.mjs` have the IDs
   AR1 to AR5. `proposed`
   - AR1. No domain module imports a view module.

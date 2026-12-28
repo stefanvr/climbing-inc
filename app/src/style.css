@@ -475,6 +475,19 @@ header.hero { padding-block: 28px 8px; }
 .hcard.h-alert { --hc: var(--alert-orange); }
 .hcard.h-danger { --hc: var(--danger); }
 .hcard.h-none { background: color-mix(in srgb, var(--muted) 8%, var(--surface)); }
+.hcard.h-accent { --hc: var(--accent-fill); --hc-ink: var(--accent); --hc-on: var(--on-accent); }
+.hcard.h-accent .hstep.none { color: var(--muted); }
+.hcard .hline { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.stage { margin-bottom: 14px; }
+.stage h3 { margin: 0 0 4px; }
+.stage .stage-meaning { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.stage ul.sk-list { list-style: none; margin: 0; padding: 0; }
+.stage .sk-list li { padding: 8px 0; border-top: 1px solid var(--line); }
+.stage .sk-list li:first-child { border-top: 0; padding-top: 0; }
+.stage .sk-list li:last-child { padding-bottom: 0; }
+.stage .sk-title { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.stage .sk-meta { display: block; color: var(--muted); font-size: 14px; }
+.stage .sk-reason { margin: 4px 0 0; }
 .hhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .hname { min-width: 0; overflow-wrap: anywhere; }
 .hinfo { flex: none; min-width: 44px; width: 44px; min-height: 44px; height: 44px; margin: -12px -10px -12px 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); font: italic 600 16px/1 var(--display); box-shadow: none; }

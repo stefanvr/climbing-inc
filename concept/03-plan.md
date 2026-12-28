@@ -2,10 +2,10 @@
 
 The plan says how the climber trains. The app shows the plan read-only. This
 file holds the parts that the app has moved in so far: the data of the plan,
-Strategy, Program, Schedule and Planning.
+Strategy, Program, Schedule, Planning and Progress.
 
-Later parts of Plan: the Fitness progression and the Climbing progression, both
-set in an Evaluation (`glossary.md`). `proposed`
+Progress shows the Fitness progression and the Climbing progression. An
+Evaluation sets both (`glossary.md`).
 
 ## Data
 
@@ -18,7 +18,8 @@ set in an Evaluation (`glossary.md`). `proposed`
   writes the record once from this file.
 - Each part of the plan is one field of the record. Strategy is the field
   `strategy`, Schedule is the field `schedule`, Program is the field
-  `program` and Planning is the field `planning`.
+  `program`, Planning is the field `planning` and Progress is the field
+  `progression`.
 
 ## Strategy
 
@@ -53,6 +54,11 @@ Track. One exception: the Program view reads the warm-up assignments of Planning
     It is the ladder or the set that Planning picks micro exercises from.
     The view shows its title and its form, such as "Balance (ladder)" or
     "Grip (set)".
+  - A habit of a side quest with a ladder counts as a step of that ladder
+    when its exercise is a step of it: the climber does that step every day.
+    The view Effort shows it as an active step, next to the active micro
+    exercises. A habit whose exercise is not on the ladder counts for nothing.
+    A set (form "set") has no habit step.
 - Program does not pick micro exercises. Planning does. The data of a
   side quest holds no `micro_exercises`.
 - A test value has an id and a kind: `ladder` or `own`.
@@ -291,3 +297,71 @@ Planning may read Program, Schedule, the Catalog
 - Without Planning data the view shows "No Planning data yet."
 - The data keeps the order of the activations and the entries. The view
   sorts the rows by date.
+
+## Progress
+
+Progress shows where the climber stands: the Fitness progression and the
+Climbing progression. It is read-only. It reads the plan record (Program,
+Planning and `progression`), the Fitness Catalog and the Training catalog.
+It adds no read and no security rule. `locked`
+(user decision 2026-12-28, backlog #127)
+
+- Progress is the fifth view of Plan, after Planning. Its hash is `#progress`.
+  `PROVISIONAL: the lines "Next:", "Starts", "No start planned." and "No evaluation yet.", the label and the meaning of the stage "Not a current priority", the rule that a skill without an evaluation stays out, and no heading "Fitness" for a Program without a ladder.`
+
+### Data
+
+- `progression` is a field of the plan record. It holds the list
+  `evaluations`. Both are required in the data. The app does not fail on a
+  record without `progression`: it shows no evaluation.
+- An evaluation has an id, a date, a skill and a stage, and optionally a
+  reason.
+  - The skill is a skill of the Training catalog, not a drill.
+  - The stage is `learning`, `refining`, `validating`, `familiar` or
+    `not-a-priority`.
+  - The reason is one line in the climber's own words. It is not empty when
+    present.
+- The stage of a skill is its latest evaluation on or before today. On one
+  date the later evaluation in data order wins. The older evaluations stay in
+  the data.
+- An Evaluation (`glossary.md`) adds evaluations. The app never writes them.
+
+### Fitness
+
+- Fitness has one card for each side quest of Program that has a set of the
+  form ladder, in the order of Program. The card has the look of the health
+  card of Effort, with the filled segments in the accent colour and no
+  status colour. It has no information button.
+- The header reads "<set title> — <step name>". The step name and the filled
+  segments come from the active steps of the side quest today (see Program,
+  and `06-analyse.md`, Effort): a habit on the ladder counts as the step.
+  With no active step the header reads "<set title> — not started", "not started" in the muted colour, and no
+  segment is filled.
+- Under the bar stands one line. With an active step it reads "Next: <title
+  of the step after the last active step>"; on the last step there is no
+  line. With no active step and a later start in Planning it reads "Starts
+  <day month>: <title of the step>", for the earliest later start of a step
+  of the ladder. With no active step and no later start it reads "No start
+  planned.".
+
+### Climbing
+
+- Climbing has one card for each stage that holds a skill, in the order
+  Learning, Refining, Validating, Familiar, Not a current priority. A stage
+  without a skill does not show.
+- Under the heading of a stage stands its meaning, muted:
+  - Learning: "Not yet familiar, I am learning it."
+  - Refining: "I can use it, I improve timing and consistency."
+  - Validating: "I check how well and how naturally I use it."
+  - Familiar: "I know it and have used it."
+  - Not a current priority: "I leave it for later."
+- A card lists its skills in the order of the Training catalog. A skill shows
+  its title, then muted its type and the date of its stage, such as
+  "Feet · 13 Dec". The year follows the date when it is not the current year.
+  The reason follows, when there is one. The stages are labels, not grades:
+  there is no bar and no number.
+- A skill without an evaluation does not show. With no evaluation at all,
+  Climbing shows the line "No evaluation yet.". A skill id that the Catalog
+  lacks shows its raw id and the mark of Planning (`scenarios/plan.md`, P55).
+- With no plan record, or a record without Program, Progress shows the line
+  "No Progress data yet.", as the other Plan views do.

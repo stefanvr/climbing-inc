@@ -1,4 +1,4 @@
-// P8, P9, P20 to P22, P30 to P32 and P39 to P43, P46 and P47 (scenarios/plan.md): the rules for data/maintained/plan.json.
+// P8, P9, P20 to P22, P30 to P32, P39 to P43, P46, P47 and P59 (scenarios/plan.md): the rules for data/maintained/plan.json.
 // `fitness` is the fitness catalog (data/catalog/fitness-catalog.json); the program and schedule rules read it.
 // `training` is the Training catalog (data/catalog/training-catalog.json); the drill entries of Planning read it.
 // Returns the list of problems; an empty list means the data is valid.
@@ -28,6 +28,7 @@ export function validatePlan(plan, fitness, training) {
     ...validateProgram(plan?.program, fitness),
     ...validateSchedule(plan?.schedule, plan?.program, fitness),
     ...validatePlanning(plan?.planning, plan?.program, fitness, plan?.schedule, training),
+    ...validateProgression(plan?.progression, training),
   ];
 }
 
@@ -115,6 +116,26 @@ function validatePlanning(pl, program, fitness, schedule, training) {
   });
   checkDrillsOnce(problems, entries);
   validateWarmupDoses(problems, pl.warmup_doses, program, exercises);
+  return problems;
+}
+
+// P59: the progression holds the evaluations of the climbing skills. An evaluation names a skill (not a drill) of the Training catalog.
+const STAGES = ["learning", "refining", "validating", "familiar", "not-a-priority"];
+function validateProgression(pr, training) {
+  if (!pr || typeof pr !== "object" || Array.isArray(pr)) return ["progression is required"];
+  const problems = [];
+  Object.keys(pr).forEach((k) => { if (k !== "evaluations") problems.push(`progression holds "${k}" (it holds evaluations only)`); });
+  if (!Array.isArray(pr.evaluations)) return [...problems, "progression: evaluations must be a list"];
+  const skills = new Set(list(training?.skills).map((x) => x?.id));
+  checkIds(problems, "evaluation", pr.evaluations);
+  pr.evaluations.forEach((e, i) => {
+    const at = `evaluation ${e?.id ?? `#${i + 1}`}`;
+    if (!isDate(e?.date)) problems.push(`${at}: date is required, a date as YYYY-MM-DD`);
+    if (!skills.has(e?.skill)) problems.push(`${at}: skill "${e?.skill}" is not a skill of the Training catalog`);
+    if (!STAGES.includes(e?.stage)) problems.push(`${at}: stage must be ${STAGES.slice(0, -1).join(", ")} or ${STAGES.at(-1)}`);
+    if (e?.reason !== undefined && !isText(e.reason)) problems.push(`${at}: reason must not be empty`);
+    Object.keys(e ?? {}).forEach((k) => { if (!["id", "date", "skill", "stage", "reason"].includes(k)) problems.push(`${at}: holds "${k}"`); });
+  });
   return problems;
 }
 

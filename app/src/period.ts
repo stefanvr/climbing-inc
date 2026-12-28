@@ -1,5 +1,5 @@
 // The periods of Analyse (concept/06-analyse.md, Periods; scenarios/analyse.md, AN21 to AN27, AN43): the bounds of a cycle, a quarter and a
-// year, their labels and the limits of the arrows. Stats and Progress share this module and the one choice of the climber (PeriodChoice).
+// year, their labels and the limits of the arrows. Stats and Effort share this module and the one choice of the climber (PeriodChoice).
 // Pure functions: no DOM, no Firebase. The picker and the chips are drawn by period-view.ts.
 import { addDays } from "./plan-logic";
 
@@ -32,7 +32,7 @@ export const PERIODS: { kind: PeriodKind; label: string; short: string; steps: b
 ];
 export const DEFAULT_PERIOD: PeriodKind = "cycle";
 export interface Period { kind: PeriodKind; from: string | null; to: string | null; label: string | null; hasPrev: boolean; hasNext: boolean }
-// `first` is the first day of the data: the first counted route on Stats, the first planned day on Progress. A view may give `routes` in its
+// `first` is the first day of the data: the first counted route on Stats, the first planned day on Effort. A view may give `routes` in its
 // place; the first day is then the earliest date of the routes.
 export interface PeriodContext { now: string; tests: string[]; routes?: { date: string | null }[]; first?: string | null }
 // AN43: the one choice of the climber, shared by the views of Analyse.

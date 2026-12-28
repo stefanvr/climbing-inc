@@ -77,6 +77,22 @@ export function activeMicroExercises(planning: Planning | undefined, sideQuest: 
   return ids;
 }
 
+// AN34: the active steps of a side quest on a date, as Catalog exercise ids. They are the active micro exercises of the side quest (as above)
+// and, for a ladder, each active habit whose exercise is a step of that ladder: a habit on the ladder counts as the step. A habit whose exercise is
+// not on the ladder counts for nothing, and a set (form "set") has no habit step. A ladder lists the steps in the order of the ladder; an exercise
+// that the ladder lacks comes last, in data order.
+export function activeSteps(planning: Planning | undefined, cat: FitnessCatalog, q: ProgramSideQuest, date: string): string[] {
+  const micro = q.set ? activeMicroExercises(planning, q.side_quest, date) : [];
+  const set = cat.side_quest_sets.find((s) => s.id === q.set);
+  if (set?.form !== "ladder") return micro;
+  const ladder = set.steps ?? []; // the steps of a ladder (this file takes no value import of ./catalog: the scripts load it as it is)
+  const on = activeItems(planning?.activations ?? [], date);
+  const ids = [...micro];
+  for (const h of q.habits) if (on.has(habitKey(h.id)) && ladder.includes(h.exercise) && !ids.includes(h.exercise)) ids.push(h.exercise);
+  const rank = (id: string) => { const i = ladder.indexOf(id); return i < 0 ? ladder.length : i; };
+  return ids.sort((a, b) => rank(a) - rank(b)); // the sort is stable
+}
+
 // P44: the dose of the latest warm-up dose change of an item on or before `now`; on one date the later in data order wins.
 export function warmupDoseOn(planning: Planning | undefined, item: string, now?: string): Dose | undefined {
   if (!now) return undefined;

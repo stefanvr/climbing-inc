@@ -1,10 +1,10 @@
-// Analyse › Progress › Trends (scenarios/analyse.md, AN48 to AN51, AN53): the section "Trends" with one small line chart for each test value.
+// Analyse › Effort › Trends (scenarios/analyse.md, AN48 to AN51, AN53): the section "Trends" with one small line chart for each test value.
 // The chart is an SVG with no text inside; the geometry comes from layout() in trends.ts. The look is the style guide: `.spark-grid`, `.spark`.
 import type { FitnessCatalog } from "./catalog";
 import type { Plan } from "./plan";
 import { newChoice, MONTHS, type PeriodChoice } from "./period";
 import { periodBar } from "./period-view";
-import { progressContext } from "./progress";
+import { effortContext } from "./effort";
 import { hasTodayData } from "./today";
 import { CHART, NO_PLAN, NO_TESTS, NO_VALUE, READ_FAILED, SIDE_WORD, layout, trends, trendsPeriod, type Trend, type TrendsStore } from "./trends";
 
@@ -45,7 +45,7 @@ function card(t: Trend): El {
 }
 
 // `now` is today (YYYY-MM-DD); the app gives its clock, a check gives a fixed date. `choice` is the period choice that Trends shares with Stats and
-// Progress (AN54); without it the view keeps a choice of its own.
+// Effort (AN54); without it the view keeps a choice of its own.
 export interface TrendsOptions { store: TrendsStore; cat: FitnessCatalog; now: string; choice?: PeriodChoice }
 export interface TrendsInstance { store: TrendsStore; now: string; kids: El[] }
 // A render that comes from another read gives the same nodes back.
@@ -79,7 +79,7 @@ export function renderTrends(o: TrendsOptions): El[] {
       if (node.dataset.state !== "ready") paint("ready", [bar.slot, bar.live, body, dock]);
     }
     // The dock holds the four period chips only: "Hide repeats" belongs to Stats.
-    const bar = periodBar({ choice, ctx: progressContext(plan, o.now), onShow: () => { load().catch(fail); } });
+    const bar = periodBar({ choice, ctx: effortContext(plan, o.now), onShow: () => { load().catch(fail); } });
     const dock = el("div", { class: "dock period-dock" }, [el("div", { class: "chips period-row" }, [bar.chips])]);
     bar.refresh();
   }, fail);

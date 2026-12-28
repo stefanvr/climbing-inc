@@ -1,11 +1,11 @@
-// The reads of Progress (scenarios/analyse.md, AN39): the plan record plans/{uid} and the day records climbers/{uid}/days/{date} of the chosen period, read-only. The
-// security rules let the owner read both, so Progress needs no rule and no index. A read asks the server: a cached read would answer with
-// "no record" without a network, and Progress would then show a share too low.
+// The reads of Effort (scenarios/analyse.md, AN39): the plan record plans/{uid} and the day records climbers/{uid}/days/{date} of the chosen period, read-only. The
+// security rules let the owner read both, so Effort needs no rule and no index. A read asks the server: a cached read would answer with
+// "no record" without a network, and Effort would then show a share too low.
 import { collection, doc, documentId, getDocFromServer, getDocsFromServer, query, where, type Firestore } from "firebase/firestore";
-import type { ProgressStore } from "./progress";
+import type { EffortStore } from "./effort";
 import type { StoredDay } from "./today-log";
 
-export function progressStore(db: Firestore, uid: string): ProgressStore {
+export function effortStore(db: Firestore, uid: string): EffortStore {
   return {
     async plan() {
       const snap = await getDocFromServer(doc(db, "plans", uid));

@@ -9,7 +9,7 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { darkTokens, noHorizontalScroll } from "./lib/layout.mjs";
-import { MEASURES, NOW, catalog, plan, withTests } from "./lib/progress-fixture.mjs";
+import { MEASURES, NOW, catalog, plan, withTests } from "./lib/effort-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 const SHOTS = process.env.TRENDS_SHOTS;
@@ -26,7 +26,7 @@ await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, 
 const viewJs = join(out, "v", "v.iife.js");
 
 const browser = await launchOffline(chromium);
-// The plan has tests on 1 Oct and 12 Dec 2026 and the test values of tests/lib/progress-fixture.mjs. `choice` is the shared choice of Analyse.
+// The plan has tests on 1 Oct and 12 Dec 2026 and the test values of tests/lib/effort-fixture.mjs. `choice` is the shared choice of Analyse.
 const trendPlan = () => { const p = withTests(plan()); p.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }]; return p; };
 const view = async ({ p: plan_ = trendPlan(), width = 375, scheme = "light", hold = false, fail = false, choice = null, ms = MEASURES, failMeasures = false } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });

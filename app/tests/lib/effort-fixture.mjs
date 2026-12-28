@@ -1,4 +1,4 @@
-// The small data of the Progress checks (P1, architecture.md): generic items only, no content of data/. Today is Friday 25 Dec 2026, so
+// The small data of the Effort checks (P1, architecture.md): generic items only, no content of data/. Today is Friday 25 Dec 2026, so
 // the window of 14 days runs from 12 Dec to 25 Dec 2026. Five side quests in this order of Program: set-b (a set with a habit), set-a (a
 // ladder of three steps), set-h and set-d (a habit and no set), and set-c (a ladder of one step with no micro exercise day).
 export const NOW = "2026-12-25";

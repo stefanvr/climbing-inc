@@ -11,6 +11,7 @@ import { todayOf, type Basecamp } from "./basecamp";
 import { renderNoRecord, renderProfile, renderSetup } from "./basecamp-view";
 import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, renderWarmupRoutines } from "./plan-view";
 import type { Plan } from "./plan";
+import { renderProgress } from "./progression-view";
 import { renderAvailableRoutes, renderAvailableRoutesFailed } from "./gym-routes-view";
 import { todayGate } from "./today";
 import { renderNoToday, showToday, type TodayInstance } from "./today-view";
@@ -23,12 +24,12 @@ import { showMeasure, type MeasureInstance } from "./measure-view";
 import { showStats, type StatsInstance } from "./stats-view";
 import { statsStore } from "./stats-store";
 import type { StatsStore } from "./stats";
-import { showProgress, type ProgressInstance } from "./progress-view";
-import { progressStore } from "./progress-store";
+import { showEffort, type EffortInstance } from "./effort-view";
+import { effortStore } from "./effort-store";
 import { showTrends, type TrendsInstance } from "./trends-view";
 import { trendsStore } from "./trends-store";
 import type { TrendsStore } from "./trends";
-import type { ProgressStore } from "./progress";
+import type { EffortStore } from "./effort";
 import { newChoice, type PeriodChoice } from "./period";
 import { measureStore } from "./measure-store";
 import { measureGate, type MeasureForm, type MeasureStore } from "./measure";
@@ -139,19 +140,19 @@ const state = {
   // Analyse › Stats: its nodes and the store of the signed-in user. The nodes live while the view shows.
   stats: null as StatsInstance | null,
   statsStore: null as { uid: string; store: StatsStore } | null,
-  // Analyse › Progress: the same.
-  progress: null as ProgressInstance | null,
-  progressStore: null as { uid: string; store: ProgressStore } | null,
+  // Analyse › Effort: the same.
+  effort: null as EffortInstance | null,
+  effortStore: null as { uid: string; store: EffortStore } | null,
   // Analyse › Trends: the same.
   trends: null as TrendsInstance | null,
   trendsStore: null as { uid: string; store: TrendsStore } | null,
-  // The period choice that Stats, Progress and Trends share (concept/06-analyse.md, The shared choice). It lives while the route is in the group Analyse.
+  // The period choice that Stats, Effort and Trends share (concept/06-analyse.md, The shared choice). It lives while the route is in the group Analyse.
   period: null as PeriodChoice | null,
 };
 
 // Reads climbers/{uid} of the signed-in user, once per sign-in. The view shows only its heading until the read ends.
 function loadRecord(user: User | null): void {
-  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.progress = null; state.progressStore = null; state.trends = null; state.trendsStore = null; state.period = null; state.sessionStore = null; state.trackDate = null; return; }
+  if (!user) { state.record = undefined; state.plan = undefined; state.gymLists = undefined; state.gymLogs = undefined; state.gymLogsAsked = false; state.recordUid = null; state.today = null; state.dayStore = null; state.session = null; state.training = null; state.measure = null; state.stats = null; state.statsStore = null; state.effort = null; state.effortStore = null; state.trends = null; state.trendsStore = null; state.period = null; state.sessionStore = null; state.trackDate = null; return; }
   if (state.recordUid === user.uid) return;
   state.recordUid = user.uid;
   state.record = undefined;
@@ -215,6 +216,13 @@ function planningView(): El[] {
   return renderPlanning(p.planning, p.program, fitnessCatalog as FitnessCatalog, today(), trainingCatalog as TrainingCatalog);
 }
 
+// The record part of Progress: nothing while loading or after a failed read. Progress reads the plan record and the two catalogs.
+function progressView(): El[] {
+  const p = state.plan;
+  if (p === undefined || p === "failed") return [];
+  return renderProgress(p, fitnessCatalog as FitnessCatalog, trainingCatalog as TrainingCatalog, today());
+}
+
 // The record part of Today: nothing while the plan loads or after a failed read. Today reads the plan record and the Catalog.
 function todayView(user: User): El[] {
   const gate = todayGate(state.plan);
@@ -276,11 +284,11 @@ function measureView(user: User): El[] {
 
 const analysePeriod = (): PeriodChoice => (state.period ??= newChoice());
 
-// Progress: the plan record and the day records of the chosen period, which Progress reads itself, and the Catalog.
-function progressView(user: User): El[] {
-  if (state.progressStore?.uid !== user.uid) state.progressStore = { uid: user.uid, store: progressStore(db, user.uid) };
-  state.progress = showProgress(state.progress, { store: state.progressStore.store, cat: fitnessCatalog as FitnessCatalog, now: today(), choice: analysePeriod() });
-  return state.progress.kids;
+// Effort: the plan record and the day records of the chosen period, which Effort reads itself, and the Catalog.
+function effortView(user: User): El[] {
+  if (state.effortStore?.uid !== user.uid) state.effortStore = { uid: user.uid, store: effortStore(db, user.uid) };
+  state.effort = showEffort(state.effort, { store: state.effortStore.store, cat: fitnessCatalog as FitnessCatalog, now: today(), choice: analysePeriod() });
+  return state.effort.kids;
 }
 // Trends: the plan record and the measures of the chosen period, which Trends reads itself, and the Catalog.
 function trendsView(user: User): El[] {
@@ -492,12 +500,13 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "program") return [el("h1", { class: "view-title" }, ["Program"]), ...programView()];
   if (route === "schedule") return [el("h1", { class: "view-title" }, ["Schedule"]), ...scheduleView()];
   if (route === "planning") return [el("h1", { class: "view-title" }, ["Planning"]), ...planningView()];
+  if (route === "progress") return [el("h1", { class: "view-title" }, ["Progress"]), ...progressView()];
   if (route === "today" && user) return [el("h1", { class: "view-title" }, ["Today"]), ...todayView(user)];
   if (route === "session" && user) return [el("h1", { class: "view-title" }, ["Session"]), ...sessionView(user)];
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];
   if (route === "measure" && user) return [el("h1", { class: "view-title" }, ["Measure"]), ...measureView(user)];
   if (route === "stats" && user) return [el("h1", { class: "view-title" }, ["Stats"]), ...statsView(user)];
-  if (route === "progress" && user) return [el("h1", { class: "view-title" }, ["Progress"]), ...progressView(user)];
+  if (route === "effort" && user) return [el("h1", { class: "view-title" }, ["Effort"]), ...effortView(user)];
   if (route === "trends" && user) return [el("h1", { class: "view-title" }, ["Trends"]), ...trendsView(user)];
   if (route === "location") return [el("h1", { class: "view-title" }, ["Location"]), ...renderGyms(gymList as Gym[], user ? visitedReader(user) : undefined)];
   return [el("h1", { class: "view-title" }, [viewLabel(route)])];
@@ -512,7 +521,7 @@ function renderSignedIn(user: User): void {
   if (route !== "training-log") state.training = null;
   if (route !== "measure") state.measure = null;
   if (route !== "stats") state.stats = null;
-  if (route !== "progress") state.progress = null;
+  if (route !== "effort") state.effort = null;
   if (route !== "trends") state.trends = null;
   if (groupOf(route).id !== "track") state.trackDate = null;
   if (groupOf(route).id !== "analyse") state.period = null; // leaving Analyse resets the period choice

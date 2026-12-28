@@ -248,6 +248,13 @@ the plan data and a current date that the check sets.
   "Exercise E (reps)". The row has no select and no pick list. An
   added item of a planned exercise shows the dose of the date, "3 reps" for
   "Exercise A" on Sun 2026-12-20. `locked`
+- **T39a** Given a side quest with a ladder and a habit that names a step of that ladder (the fixture changes the habit of "Set C" to "Exercise F", active from
+  15 Dec). When the climber presses "Add micro exercise" on Mon 2026-12-21, then the group "Set C" lists "Exercise E" only, and "Add habit" lists "Exercise F". Given a
+  swap: Planning stops that habit and starts a habit of "Exercise E" on 28 Dec. Then on 21 Dec the choices are as before, and on 30 Dec "Add habit" lists "Exercise E",
+  not "Exercise F", and the group "Set C" lists "Exercise F" only. Given a habit that starts after the date. Then the group lists both steps and "Add habit" does not list
+  its exercise. Given a habit that names an exercise that is not in the set of its side quest. Then "Add habit" lists it and the group is whole. One active habit is
+  enough when two habits name the same exercise. The other groups do not change. An added item that the day already stores keeps its row. `locked`
+  `PROVISIONAL: an exercise that is not active as habit on the date leaves "Add habit".`
 - **T40** Given Tue 2026-12-22, which plans "Exercise H". When the climber adds
   "Exercise H", then Habits show the planned "Exercise H", then an added "Exercise H", after
   all planned habits. Each has its own tick and its own field: a value in one

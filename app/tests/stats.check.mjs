@@ -11,7 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { launchOffline } from "./lib/offline.mjs";
 import { signIn } from "./lib/signin.mjs";
-import { MEASURES, NOW as PROGRESS_NOW, day as progressDay, plan as progressPlan, withTests } from "./lib/progress-fixture.mjs";
+import { MEASURES, NOW as EFFORT_NOW, day as effortDay, plan as effortPlan, withTests } from "./lib/effort-fixture.mjs";
 import { PERIOD_NOW, PERIOD_PLAN, PERIOD_ROUTES, ROUTES, ROWS, ROWS_NO_REPEATS, TILES } from "./lib/stats-fixture.mjs";
 
 const PORT = previewPort(4176);
@@ -57,7 +57,7 @@ const table = () => p.locator("table.grades tbody tr").evaluateAll((l) => l.map(
 
 await check("AN20", "Analyse holds the view Stats; a climber without a logged route sees the line \"No stats yet. They appear here once routes are logged.\"", async () => {
   await open("#stats");
-  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress", "Trends"], "views of Analyse");
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Effort", "Trends"], "views of Analyse");
   eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Stats", "current");
   eq(await p.locator("nav.top .row.main a.in-group").innerText(), "Analyse", "group");
   eq(await p.locator("#app .empty").innerText(), "No stats yet. They appear here once routes are logged.", "line");
@@ -89,11 +89,11 @@ await check("AN20", "a route that the climber logs later shows when the view ope
   await p.waitForFunction(() => document.querySelector("#stats .stat:nth-child(3) b")?.textContent === "6b", null, T);
   eq((await tiles())[3], ["5", "Ascents logged"], "ascents");
 });
-await check("AN29", "Stats opens on the current cycle of the test entries in the plan record; a chip and the arrows change the period; the choice is shared with Progress and goes when the climber leaves Analyse", async () => {
+await check("AN29", "Stats opens on the current cycle of the test entries in the plan record; a chip and the arrows change the period; the choice is shared with Effort and goes when the climber leaves Analyse", async () => {
   for (const d of await adminDb.collection(`climbers/${uid}/routes`).listDocuments()) await d.delete();
   for (const r of PERIOD_ROUTES) await adminDb.doc(`climbers/${uid}/routes/${r.id}`).set(r);
-  // The plan record of the Progress fixture with the test entries of PERIOD_PLAN: Stats reads the test dates, Progress reads the whole plan (AN43).
-  const merged = progressPlan(); merged.planning.entries = PERIOD_PLAN.planning.entries;
+  // The plan record of the Effort fixture with the test entries of PERIOD_PLAN: Stats reads the test dates, Effort reads the whole plan (AN43).
+  const merged = effortPlan(); merged.planning.entries = PERIOD_PLAN.planning.entries;
   await adminDb.doc(`plans/${uid}`).set(merged);
   await open("#stats", `&today=${PERIOD_NOW}`);
   const pressed = () => p.locator(".chips.period .chip[aria-pressed=true]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent));
@@ -107,27 +107,27 @@ await check("AN29", "Stats opens on the current cycle of the test entries in the
   await p.getByRole("button", { name: "Next period" }).click();
   eq(await p.getByRole("button", { name: "Next period" }).isDisabled(), true, "next is disabled at the current quarter");
   // AN43: the choice is shared by the views of Analyse and goes when the climber leaves the group.
-  await p.evaluate(() => { location.hash = "#progress"; });
-  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#effort"; });
+  await p.getByRole("heading", { name: "Effort", level: 1 }).waitFor(T);
   await p.locator(".period-nav").waitFor(T);
-  eq([await pressed(), await label()], [["Quarter"], "Q4 2026"], "Progress shows the period of Stats");
-  eq(await p.locator(".dock .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "no Hide repeats on Progress");
+  eq([await pressed(), await label()], [["Quarter"], "Q4 2026"], "Effort shows the period of Stats");
+  eq(await p.locator(".dock .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "no Hide repeats on Effort");
   await p.getByRole("button", { name: "Previous period" }).click();
-  eq(await label(), "Q3 2026", "a step on Progress");
+  eq(await label(), "Q3 2026", "a step on Effort");
   await p.evaluate(() => { location.hash = "#stats"; });
   await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
   await p.locator(".period-nav").waitFor(T);
-  eq([await pressed(), await label()], [["Quarter"], "Q3 2026"], "Stats shows the period of Progress");
+  eq([await pressed(), await label()], [["Quarter"], "Q3 2026"], "Stats shows the period of Effort");
   await p.evaluate(() => { location.hash = "#profile"; });
   await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
   await p.evaluate(() => { location.hash = "#stats"; });
   await p.getByRole("heading", { name: "Stats", level: 1 }).waitFor(T);
   await p.locator(".chips.period").waitFor(T);
   eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "leaving Analyse resets the choice");
-  await p.evaluate(() => { location.hash = "#progress"; });
-  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#effort"; });
+  await p.getByRole("heading", { name: "Effort", level: 1 }).waitFor(T);
   await p.locator(".period-nav").waitFor(T);
-  eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "Progress opens on the current cycle too");
+  eq([await pressed(), await label()], [["Cycle"], "14 Dec – 22 Dec"], "Effort opens on the current cycle too");
 });
 await check("AN32", "the period picker stays in view 12 px below the top bar when the page scrolls, on Cycle, Quarter and Year; All time has none", async () => {
   await open("#stats", `&today=${PERIOD_NOW}`);
@@ -161,30 +161,30 @@ await check("AN32", "the period picker stays in view 12 px below the top bar whe
 });
 // The first browser client of a fresh emulator logs one failed connection, which the SDK retries. A serial run met it in an earlier check;
 // a worker of npm test starts a fresh emulator pair, so stats.check.mjs may be that client. Any other console error still fails.
-// The generic plan of the Progress fixture names items that the real Catalog of the app lacks (P1, P56): Progress logs that for each day it counts.
+// The generic plan of the Effort fixture names items that the real Catalog of the app lacks (P1, P56): Effort logs that for each day it counts.
 eq(errors.filter((e) => !/Failed to load resource|Could not reach Cloud Firestore backend\. Connection failed 1 times|^Today: the Catalog has no /.test(e)), [], "console errors");
-await check("AN41", "Analyse holds Stats, Progress and Trends; #progress opens Progress with the cards of the plan record and the day records", async () => {
-  await adminDb.doc(`plans/${uid}`).set(progressPlan());
-  await adminDb.doc(`climbers/${uid}/days/2026-12-25`).set(progressDay("2026-12-25", ["exercise:set-a:ex-b"]));
-  await p.goto(`${URL_}?load=${++loads}&today=${PROGRESS_NOW}#progress`);
-  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+await check("AN41", "Analyse holds Stats, Effort and Trends; #effort opens Effort with the cards of the plan record and the day records", async () => {
+  await adminDb.doc(`plans/${uid}`).set(effortPlan());
+  await adminDb.doc(`climbers/${uid}/days/2026-12-25`).set(effortDay("2026-12-25", ["exercise:set-a:ex-b"]));
+  await p.goto(`${URL_}?load=${++loads}&today=${EFFORT_NOW}#effort`);
+  await p.getByRole("heading", { name: "Effort", level: 1 }).waitFor(T);
   await p.waitForFunction(() => document.querySelector("#app .analyse")?.dataset.state === "ready", null, T);
-  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress", "Trends"], "views of Analyse");
-  eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Progress", "current");
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Effort", "Trends"], "views of Analyse");
+  eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Effort", "current");
   eq(await p.locator("nav.top .row.main a.in-group").innerText(), "Analyse", "group");
   eq(await p.locator(".hcard .hname b").allInnerTexts(), ["set-b", "set-a", "set-h", "set-c", "set-d"].map((x) => `${x} (not in Catalog)`), "cards in plan order (the app holds the real Catalog, which lacks the generic sets of the fixture, P56)");
   eq(await p.locator(".hcard").evaluateAll((l) => l.map((c) => c.dataset.status)), ["very low", "very low", "very low", "no data", "very low"], "one tick of 14 is very low; Set C plans nothing");
-  eq(await p.title(), "Progress · climbing-inc", "title");
+  eq(await p.title(), "Effort · climbing-inc", "title");
 });
 
-await check("AN54", "#trends opens Trends with the charts of the measures; the period is shared with Stats and Progress and goes when the climber leaves Analyse", async () => {
-  const tp = withTests(progressPlan()); tp.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }];
+await check("AN54", "#trends opens Trends with the charts of the measures; the period is shared with Stats and Effort and goes when the climber leaves Analyse", async () => {
+  const tp = withTests(effortPlan()); tp.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }];
   await adminDb.doc(`plans/${uid}`).set(tp);
   for (const m of MEASURES) await adminDb.doc(`climbers/${uid}/measures/${m.date}`).set(m);
-  await p.goto(`${URL_}?load=${++loads}&today=${PROGRESS_NOW}#trends`);
+  await p.goto(`${URL_}?load=${++loads}&today=${EFFORT_NOW}#trends`);
   await p.getByRole("heading", { name: "Trends", level: 1 }).waitFor(T);
   await p.waitForFunction(() => document.querySelector("#app .analyse")?.dataset.state === "ready", null, T);
-  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Progress", "Trends"], "views of Analyse");
+  eq(await p.locator("nav.top .row.sub a").allInnerTexts(), ["Stats", "Effort", "Trends"], "views of Analyse");
   eq(await p.locator('nav.top .row.sub a[aria-current="page"]').innerText(), "Trends", "current");
   eq(await p.locator(".dock .chip").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label") ?? b.textContent)), ["All time", "Cycle", "Quarter", "Year"], "the four chips");
   eq(await p.locator(".trend h4").allInnerTexts(), ["Push test (ex-b)", "Grip test", "Weight test (kg)", "Strength test (kg)"], "one chart for each test value on the current cycle; the app holds the real Catalog, which lacks the generic sets and steps of the fixture (P56), so the titles show the labels and the step id");
@@ -192,15 +192,15 @@ await check("AN54", "#trends opens Trends with the charts of the measures; the p
   await p.getByRole("button", { name: "Quarter", exact: true }).click();
   await p.waitForFunction(() => document.querySelectorAll(".trend svg circle").length === 12, null, T);
   const label = () => p.locator(".period-nav .datetext").innerText();
-  await p.evaluate(() => { location.hash = "#progress"; });
-  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  await p.evaluate(() => { location.hash = "#effort"; });
+  await p.getByRole("heading", { name: "Effort", level: 1 }).waitFor(T);
   await p.locator(".period-nav").waitFor(T);
-  eq(await label(), "Q4 2026", "Progress shows the period of Trends");
+  eq(await label(), "Q4 2026", "Effort shows the period of Trends");
   await p.getByRole("button", { name: "Previous period" }).click();
   await p.evaluate(() => { location.hash = "#trends"; });
   await p.getByRole("heading", { name: "Trends", level: 1 }).waitFor(T);
   await p.locator(".period-nav").waitFor(T);
-  eq(await label(), "Q3 2026", "Trends shows the period of Progress");
+  eq(await label(), "Q3 2026", "Trends shows the period of Effort");
   await p.evaluate(() => { location.hash = "#profile"; });
   await p.getByRole("heading", { name: "Profile", level: 1 }).waitFor(T);
   await p.evaluate(() => { location.hash = "#trends"; });

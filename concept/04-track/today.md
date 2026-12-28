@@ -162,14 +162,23 @@ that the climber adds again is a second round of it.
 - "Add activity" lists "Climbing" and "Fitness", except the type that the date
   plans. A date with no activity and a test date plan neither type.
 - "Add habit" lists each habit of Program by the title of its exercise, in the
-  order of Program. The weekday and the activation do not limit the list. The
-  list also offers the habits that the date plans.
+  order of Program. The weekday does not limit the list. The list also offers
+  the habits that the date plans. A habit whose exercise is in the set of its
+  side quest stands in the list only while it is active on the date. A habit
+  whose exercise is not in that set, or whose side quest has no set, always
+  stands in the list. `PROVISIONAL: an exercise that is not active as habit on the date leaves "Add habit".`
 - "Add micro exercise" lists each micro exercise of Program in groups, one group
   for each side quest with a set. A group has the name of the side quest. The
   order is the order of Program for the groups and the order of the set for the
   steps. The weekday and the activation do not limit the list. The list also
   offers the micro exercises that the date plans. The climber picks the
-  exercise in the choice. The added row has no pick list.
+  exercise in the choice. The added row has no pick list. An exercise that is
+  active as a habit of the same side quest on the date does not stand in the
+  group of that side quest: the climber adds it as the habit. When the habit
+  is not active on the date (not started, or stopped), the exercise stands in
+  the group again. One active habit is enough when two habits name the same
+  exercise. An added item that the day already stores keeps its row, whatever
+  the choices list.
 - Each item is added once per date. The choice shows an item that the date
   holds as disabled. `PROVISIONAL: the option is disabled, not hidden.`
 - An added row shows after the planned rows of its part, in the order of

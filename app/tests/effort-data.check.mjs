@@ -1,11 +1,11 @@
-// Drives AN33 to AN38 (scenarios/analyse.md): the pure model of Progress (src/progress.ts): the cards in plan order, the current step and
+// Drives AN33 to AN38 (scenarios/analyse.md): the pure model of Effort (src/effort.ts): the cards in plan order, the current step and
 // the bar, the share of planned items ticked in the chosen period, the status limits, and the grey card. No browser, no Firebase. The
-// module is bundled with vite. The plan and the Catalog are the generic fixture of tests/lib/progress-fixture.mjs; today is fixed.
+// module is bundled with vite. The plan and the Catalog are the generic fixture of tests/lib/effort-fixture.mjs; today is fixed.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { NOW, catalog, day, plan } from "./lib/progress-fixture.mjs";
+import { NOW, catalog, day, plan } from "./lib/effort-fixture.mjs";
 
 const SRC = new URL("../src/", import.meta.url).pathname;
 let failed = 0;
@@ -15,13 +15,13 @@ const test = async (id, msg, fn) => {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`); };
 
 const { build } = await import("vite");
-const out = mkdtempSync(join(tmpdir(), "progress-data-"));
-await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "p"), emptyOutDir: true, minify: false, lib: { entry: SRC + "progress.ts", formats: ["es"], fileName: "p" } } });
+const out = mkdtempSync(join(tmpdir(), "effort-data-"));
+await build({ configFile: false, logLevel: "silent", build: { outDir: join(out, "p"), emptyOutDir: true, minify: false, lib: { entry: SRC + "effort.ts", formats: ["es"], fileName: "p" } } });
 const P = await import(pathToFileURL(join(out, "p", "p.js")).href);
 
 // The first tests use the window of 14 days, 12 to 25 Dec 2026, as the period: the dates and the last day go to the model.
 const WINDOW = () => P.daysBetween("2026-12-12", NOW);
-const cards = (p = plan(), days = {}) => P.progressCards(p, catalog(), days, WINDOW(), NOW);
+const cards = (p = plan(), days = {}) => P.effortCards(p, catalog(), days, WINDOW(), NOW);
 const byQuest = (cs, q) => cs.find((c) => c.quest === q);
 // Every day of the window ticks the items of set-a (key "exercise:set-a:ex-b") from `from` on, `n` of them from the oldest planned day.
 const ladderDays = (dates) => Object.fromEntries(dates.map((d) => [d, day(d, ["exercise:set-a:ex-b"])]));
@@ -49,6 +49,38 @@ await test("AN34", "a set with no active exercise shows the set title and fills 
   eq([a.step, a.steps, a.filled], ["Set A", 3, 0], "no active step");
   const h = byQuest(cards(), "Set H");
   eq([h.step, h.steps, h.filled], ["Set H", 1, 1], "habit only");
+});
+// AN34: a habit whose exercise is a step of the ladder of its side quest counts as that step. The fixture gives set-a the habit habit-x.
+const withHabit = (exercise, { on = true, set = "set-a" } = {}) => {
+  const p = plan();
+  const q = p.program.side_quests.find((x) => x.side_quest === set);
+  q.habits = [{ id: "habit-x", exercise }];
+  if (on) p.planning.activations.push({ id: "h1", date: "2026-01-01", change: "start", side_quest: set, habit: "habit-x" });
+  return p;
+};
+await test("AN34", "an active habit on the ladder counts as a step: the step name joins it with the micro exercises in the order of the ladder, and the fill reaches the highest step", () => {
+  const a = byQuest(cards(withHabit("ex-c")), "Set A");
+  eq([a.step, a.steps, a.filled], ["Exercise B, Exercise C", 3, 3], "micro step 2, habit step 3");
+  const b = byQuest(cards(withHabit("ex-a")), "Set A");
+  eq([b.step, b.filled], ["Exercise A, Exercise B", 2], "a habit below the micro step comes first in the ladder");
+});
+await test("AN34", "a ladder with a habit and no micro exercise shows the step of the habit; the dialog names it", () => {
+  const p = withHabit("ex-b");
+  p.planning.activations = p.planning.activations.filter((a) => a.exercise !== "ex-b" || a.side_quest !== "set-a");
+  const a = byQuest(cards(p), "Set A");
+  eq([a.step, a.filled], ["Exercise B", 2], "habit only");
+  eq(P.cardDetail(a).step, "Current step: Exercise B, step 2 of 3, active on 25 Dec 2026", "dialog");
+});
+await test("AN34", "a habit that is not a step of the ladder, a habit that is not active, and a habit of a set count for nothing", () => {
+  eq(byQuest(cards(withHabit("ex-h")), "Set A").step, "Exercise B", "not on the ladder");
+  eq(byQuest(cards(withHabit("ex-c", { on: false })), "Set A").step, "Exercise B", "not active");
+  const s = byQuest(cards(withHabit("ex-e", { set: "set-b" })), "Set B");
+  eq([s.step, s.filled], ["Exercise D", 1], "a set (form set) changes nothing");
+});
+await test("AN34", "a habit counts from its start date: before it, the step is the micro exercise only", () => {
+  const p = withHabit("ex-c");
+  p.planning.activations.find((a) => a.id === "h1").date = "2026-12-26";
+  eq(byQuest(cards(p), "Set A").step, "Exercise B", "starts tomorrow");
 });
 await test("AN35", "the dates of a period run from its first to its last day, oldest first, and are empty when the first is after the last", () => {
   const w = WINDOW();
@@ -104,16 +136,16 @@ await test("AN37", "a side quest with no planned item in the window has the stat
   eq([c.planned, c.percent, c.status], [0, null, "no data"], "set-c");
   eq(P.STATUS_CLASS["no data"], "h-none", "grey class");
 });
-await test("AN38", "the lines of Progress", () => {
-  eq([P.NO_PLAN, P.READ_FAILED], ["No Plan data yet.", "The progress did not load. Try again later."], "lines");
-  eq("HEADING" in P, false, "Progress has no second heading");
+await test("AN38", "the lines of Effort", () => {
+  eq([P.NO_PLAN, P.READ_FAILED], ["No Plan data yet.", "The effort did not load. Try again later."], "lines");
+  eq("HEADING" in P, false, "Effort has no second heading");
 });
 
-// The periods of Progress (AN44 to AN46): the chips of Stats, with the first planned day in place of the first route. The plan has tests on 1 Oct and 12 Dec 2026.
+// The periods of Effort (AN44 to AN46): the chips of Stats, with the first planned day in place of the first route. The plan has tests on 1 Oct and 12 Dec 2026.
 const tested = (extra = []) => { const p = plan({ extra }); p.planning.entries = [{ id: "t1", kind: "test", from: "2026-10-01" }, { id: "t2", kind: "test", from: "2026-12-12" }]; return p; };
-const ctxOf = (p) => P.progressContext(p, NOW);
-const range = (p, kind, back = 0) => { const r = P.progressPeriod(p, kind, back, NOW); return [r.period.label, r.dates.length, r.dates[0] ?? null, r.dates.at(-1) ?? null, r.end]; };
-const percentA = (p, kind, back, days) => { const r = P.progressPeriod(p, kind, back, NOW); return byQuest(P.progressCards(p, catalog(), days, r.dates, r.end), "Set A"); };
+const ctxOf = (p) => P.effortContext(p, NOW);
+const range = (p, kind, back = 0) => { const r = P.effortPeriod(p, kind, back, NOW); return [r.period.label, r.dates.length, r.dates[0] ?? null, r.dates.at(-1) ?? null, r.end]; };
+const percentA = (p, kind, back, days) => { const r = P.effortPeriod(p, kind, back, NOW); return byQuest(P.effortCards(p, catalog(), days, r.dates, r.end), "Set A"); };
 const tickAll = (dates) => Object.fromEntries(dates.map((d) => [d, day(d, ["exercise:set-a:ex-b"])]));
 await test("AN46", "the first planned day is the date of the first start entry of the activations; a plan without one gives none", () => {
   eq(P.firstPlannedDay(plan()), "2026-01-01", "first");
@@ -144,28 +176,28 @@ await test("AN44", "planned items only: an item that the plan does not plan, or 
 });
 await test("AN45", "the step is the one that Planning has active on the last day of the period: an earlier period shows its own step, the current one today's", () => {
   const p = tested([{ id: "9", date: "2026-11-01", change: "stop", side_quest: "set-a", exercise: "ex-b" }, { id: "10", date: "2026-11-01", change: "start", side_quest: "set-a", exercise: "ex-c" }]);
-  const stepOf = (kind, back) => { const r = P.progressPeriod(p, kind, back, NOW), c = byQuest(P.progressCards(p, catalog(), {}, r.dates, r.end), "Set A"); return [r.period.label, r.end, c.step, c.filled]; };
+  const stepOf = (kind, back) => { const r = P.effortPeriod(p, kind, back, NOW), c = byQuest(P.effortCards(p, catalog(), {}, r.dates, r.end), "Set A"); return [r.period.label, r.end, c.step, c.filled]; };
   eq(stepOf("cycle", 0), ["12 Dec – 25 Dec", "2026-12-25", "Exercise C", 3], "today");
   eq(stepOf("cycle", 1), ["1 Oct – 11 Dec", "2026-12-11", "Exercise C", 3], "the cycle before");
   eq(stepOf("cycle", 2), ["1 Jan – 30 Sep", "2026-09-30", "Exercise B", 2], "an earlier step on the last day of an earlier cycle");
 });
 await test("AN46", "the limits of the steps: next is disabled at the current period; previous is disabled at the first period that holds a planned item", () => {
   const p = tested();
-  const lim = (kind, back) => { const x = P.progressPeriod(p, kind, back, NOW).period; return [x.hasPrev, x.hasNext]; };
+  const lim = (kind, back) => { const x = P.effortPeriod(p, kind, back, NOW).period; return [x.hasPrev, x.hasNext]; };
   eq([lim("cycle", 0), lim("cycle", 1), lim("cycle", 2)], [[true, false], [true, true], [false, true]], "cycle: 12 Dec, 1 Oct, then the first cycle from 1 Jan");
   eq([lim("quarter", 0), lim("quarter", 3), lim("year", 0)], [[true, false], [false, true], [false, false]], "quarter back to Q1 2026, and the year 2026 is the first");
-  eq(P.progressPeriod(p, "year", 4, NOW).period.label, "2026", "a step past the first period stays on it");
-  eq(P.progressPeriod(p, "quarter", 9, NOW).period.label, "Q1 2026", "a quarter past the first stays on Q1 2026");
+  eq(P.effortPeriod(p, "year", 4, NOW).period.label, "2026", "a step past the first period stays on it");
+  eq(P.effortPeriod(p, "quarter", 9, NOW).period.label, "Q1 2026", "a quarter past the first stays on Q1 2026");
 });
 await test("AN46", "a plan with nothing planned gives no dates, and every card is grey with no data", () => {
   const p = plan(); p.planning.activations = [];
-  const r = P.progressPeriod(p, "cycle", 0, NOW);
+  const r = P.effortPeriod(p, "cycle", 0, NOW);
   eq([r.dates.length, r.period.hasPrev], [0, false], "no dates");
-  eq(P.progressCards(p, catalog(), {}, r.dates, r.end).map((c) => c.status), ["no data", "no data", "no data", "no data", "no data"], "grey cards");
+  eq(P.effortCards(p, catalog(), {}, r.dates, r.end).map((c) => c.status), ["no data", "no data", "no data", "no data", "no data"], "grey cards");
 });
 await test("AN46", "a period that holds no planned day shows grey cards: a plan that starts on 20 Dec has no day before it", () => {
   const p = plan({ start: "2026-12-20" }); p.planning.activations = p.planning.activations.map((a) => ({ ...a, date: "2026-12-20" }));
-  const r = P.progressPeriod(p, "cycle", 0, NOW);
+  const r = P.effortPeriod(p, "cycle", 0, NOW);
   eq([r.period.label, r.dates[0], r.dates.length], ["20 Dec – 25 Dec", "2026-12-20", 6], "the cycle starts at the first planned day");
 });
 // The numbers dialog of a card (AN57 to AN59): cardDetail(card) gives the lines of the dialog from the card itself.
@@ -192,8 +224,8 @@ await test("AN58", "no planned item gives the line and the status word no data, 
   const d = P.cardDetail(c);
   eq([d.share, d.status, d.rows], ["No planned item in this period.", "no data", []], "set-c has no micro exercise day");
   const p = plan(); p.planning.activations = [];
-  const r = P.progressPeriod(p, "cycle", 0, NOW);
-  const e = P.cardDetail(P.progressCards(p, catalog(), {}, r.dates, r.end)[0]);
+  const r = P.effortPeriod(p, "cycle", 0, NOW);
+  const e = P.cardDetail(P.effortCards(p, catalog(), {}, r.dates, r.end)[0]);
   eq([e.period, e.status], ["No day in this period.", "no data"], "no day");
 });
 await test("AN59", "the detail agrees with the card: the same status, the same step, for every card and for an earlier period", () => {

@@ -76,5 +76,12 @@
       { "id": "drills-entry-b", "kind": "drills", "week": "2026-12-14", "items": [{ "id": "TEST-101" }] },
       { "id": "drills-entry-c", "kind": "drills", "week": "2026-12-14", "items": [{ "id": "TEST-102" }] }
     ]
+  },
+  "progression": {
+    "evaluations": [
+      { "id": "eval-a", "date": "2026-12-01", "skill": "TEST-001", "stage": "learning" },
+      { "id": "eval-b", "date": "2026-12-13", "skill": "TEST-001", "stage": "refining" },
+      { "id": "eval-c", "date": "2026-12-20", "skill": "TEST-002", "stage": "familiar", "reason": "Reason text." }
+    ]
   }
 }
