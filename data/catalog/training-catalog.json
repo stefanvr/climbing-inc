@@ -242,6 +242,75 @@
           "url": "https://www.alpenverein.de/files/2002-sicherungstraining-update-broschuere_ol.pdf"
         }
       ]
+    },
+    {
+      "id": "MOV-001",
+      "title": "Feet, hip, reach",
+      "type": "move",
+      "level": "beginner",
+      "description": "The order of a move: set the feet, turn the hip to the wall, then reach.",
+      "look_at": [
+        "\"Position first, then pull.\"",
+        "\"Right hand reaches, right hip to the wall.\"",
+        "\"The hand waits until the hip is still.\""
+      ],
+      "drills": [
+        "DRILL-015",
+        "DRILL-016"
+      ],
+      "common_errors": [
+        "The hand reaches before the feet are set.",
+        "The arm bends before the hips move, so you pull too early.",
+        "A hip turn on every move, also where it does not help.",
+        "The foot does not turn along on the toe, so the knee takes the twist."
+      ],
+      "sources": [
+        {
+          "title": "ClimbStrong (fundamental-skills-precision-execution-and-balance)",
+          "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+        },
+        {
+          "title": "Send Edition (22 climbing techniques)",
+          "url": "https://sendedition.com/?p=1331"
+        }
+      ]
+    },
+    {
+      "id": "BODY-004",
+      "title": "Outside flag",
+      "type": "body",
+      "level": "beginner",
+      "description": "The free leg goes straight out to the side and presses on the wall, so the body does not swing open. It fits when the opposite hand and foot hold, such as left hand and right foot. The two other types are the back flag, with the free leg behind the standing leg, and the inside flag, with the free leg between you and the wall.",
+      "look_at": [
+        "\"Right hand reaches, right foot stands, left leg out to the left.\"",
+        "\"Left hand and right foot hold: flag to the left. Same-side hand and foot hold: swap feet, or use another flag.\"",
+        "\"Press the free foot on the wall.\"",
+        "\"Flag where it helps, not by habit.\""
+      ],
+      "drills": [
+        "DRILL-017",
+        "DRILL-018"
+      ],
+      "common_errors": [
+        "The free leg goes to the wrong side.",
+        "The free foot hangs in the air and does not press.",
+        "The hips sag away from the wall.",
+        "A flag where a foothold or a foot swap is easier."
+      ],
+      "sources": [
+        {
+          "title": "Climbing House (flagging-technique-guide)",
+          "url": "https://climbinghouse.com/flagging-technique-guide/"
+        },
+        {
+          "title": "Philadelphia Rock Gym (what is flagging)",
+          "url": "https://philarockgym.com/?p=27869"
+        },
+        {
+          "title": "Send Edition (flagging)",
+          "url": "https://sendedition.com/?p=1265"
+        }
+      ]
     }
   ],
   "drills": [
@@ -421,6 +490,58 @@
         "When that is boring, climb on until the last clipped draw is at your chest. This fall is longer."
       ],
       "check": "3 announced falls in one session, with a fall fear (FFL) of 2 or lower."
+    },
+    {
+      "id": "DRILL-015",
+      "title": "Square, then turned",
+      "short_description": "Climb one easy route twice: first with the hips square, then with a hip turn before the reach.",
+      "complete_description": [
+        "Choose an easy route with clear footholds.",
+        "Climb it with the hips square to the wall on every move.",
+        "Climb it again. Before each reach, turn the hip of the reaching side to the wall.",
+        "Turn on the toe, so the foot, the knee and the hip turn together.",
+        "Compare the two: where was the reach longer or easier, and where did the turn not help?"
+      ],
+      "check": "one easy route climbed both ways, and you can name two moves where the turn helped."
+    },
+    {
+      "id": "DRILL-016",
+      "title": "One breath before the reach",
+      "short_description": "Set the feet, turn the hip, take one calm breath, then reach.",
+      "complete_description": [
+        "Choose an easy route.",
+        "Set the feet, then turn the hip or bring it over the foot.",
+        "Keep the holding arm straight and take one calm breath.",
+        "Then reach.",
+        "When you must pull harder to keep still, the position is not ready: change the feet or the hip first."
+      ],
+      "check": "one easy route, one calm breath before each reach, with the holding arm straight."
+    },
+    {
+      "id": "DRILL-017",
+      "title": "Flag and hold",
+      "short_description": "Make 10 outside flags on an easy route, and hold each one for 3 seconds.",
+      "complete_description": [
+        "Choose an easy route, two to three grades below your maximum.",
+        "Stand on one foot and put the free leg straight out to the side.",
+        "Press the free foot on the wall and keep the hips close to it.",
+        "Hold for 3 seconds in balance, then reach.",
+        "Make 10 flags, on both sides."
+      ],
+      "check": "8 of 10 flags held for 3 seconds, with the leg straight and the foot pressing on the wall."
+    },
+    {
+      "id": "DRILL-018",
+      "title": "Flag or not",
+      "short_description": "Climb as you like, and test each flag that comes by itself.",
+      "complete_description": [
+        "Climb an easy route as you like.",
+        "When you notice a flag, stop before the reach.",
+        "Take the leg back slowly and feel if the body swings open.",
+        "Put the flag back, or use a foothold or a foot swap when that is easier.",
+        "After the route, name the flags that you needed."
+      ],
+      "check": "one easy route, and you can say for three flags if you needed them."
     }
   ]
 }
