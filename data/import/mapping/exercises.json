@@ -5,6 +5,18 @@
   ],
   "status": "locked"
  },
+ "breath": {
+  "drills": [
+   "DRILL-016"
+  ],
+  "status": "locked"
+ },
+ "clip": {
+  "drills": [
+   "DRILL-012"
+  ],
+  "status": "locked"
+ },
  "edge inside": {
   "drills": [
    "DRILL-006"
@@ -17,10 +29,34 @@
   ],
   "status": "locked"
  },
+ "fall lead": {
+  "drills": [
+   "DRILL-014"
+  ],
+  "status": "locked"
+ },
+ "fall toprope": {
+  "drills": [
+   "DRILL-013"
+  ],
+  "status": "locked"
+ },
  "fast": {
   "drills": [],
   "status": "locked",
   "note": "no drill"
+ },
+ "flag": {
+  "drills": [
+   "DRILL-017"
+  ],
+  "status": "locked"
+ },
+ "flag test": {
+  "drills": [
+   "DRILL-018"
+  ],
+  "status": "locked"
  },
  "free": {
   "drills": [],
@@ -30,6 +66,12 @@
  "heavy feet": {
   "drills": [
    "DRILL-007"
+  ],
+  "status": "locked"
+ },
+ "hip turn": {
+  "drills": [
+   "DRILL-015"
   ],
   "status": "locked"
  },
