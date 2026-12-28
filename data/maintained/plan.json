@@ -579,5 +579,70 @@
         }
       }
     ]
+  },
+  "progression": {
+    "evaluations": [
+      {
+        "id": "2026-12-13-foot-001",
+        "date": "2026-12-13",
+        "skill": "FOOT-001",
+        "stage": "familiar"
+      },
+      {
+        "id": "2026-12-13-foot-002",
+        "date": "2026-12-13",
+        "skill": "FOOT-002",
+        "stage": "refining"
+      },
+      {
+        "id": "2026-12-27-body-001",
+        "date": "2026-12-27",
+        "skill": "BODY-001",
+        "stage": "refining"
+      },
+      {
+        "id": "2026-12-27-mov-003",
+        "date": "2026-12-27",
+        "skill": "MOV-003",
+        "stage": "validating"
+      },
+      {
+        "id": "2026-12-27-foot-005",
+        "date": "2026-12-27",
+        "skill": "FOOT-005",
+        "stage": "validating",
+        "reason": "More aware of balance. Position first, then pull."
+      },
+      {
+        "id": "2026-12-27-mov-002",
+        "date": "2026-12-27",
+        "skill": "MOV-002",
+        "stage": "validating"
+      },
+      {
+        "id": "2026-12-28-mov-001",
+        "date": "2026-12-28",
+        "skill": "MOV-001",
+        "stage": "validating"
+      },
+      {
+        "id": "2026-12-28-body-004",
+        "date": "2026-12-28",
+        "skill": "BODY-004",
+        "stage": "familiar"
+      },
+      {
+        "id": "2026-12-28-tac-001",
+        "date": "2026-12-28",
+        "skill": "TAC-001",
+        "stage": "refining"
+      },
+      {
+        "id": "2026-12-28-tac-002",
+        "date": "2026-12-28",
+        "skill": "TAC-002",
+        "stage": "refining"
+      }
+    ]
   }
 }

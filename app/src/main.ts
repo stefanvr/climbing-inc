@@ -11,6 +11,7 @@ import { todayOf, type Basecamp } from "./basecamp";
 import { renderNoRecord, renderProfile, renderSetup } from "./basecamp-view";
 import { renderNoPlan, renderNoPlanning, renderNoProgram, renderNoSchedule, renderPlanning, renderProgram, renderSchedule, renderStrategy, renderWarmupRoutines } from "./plan-view";
 import type { Plan } from "./plan";
+import { renderProgress } from "./progression-view";
 import { renderAvailableRoutes, renderAvailableRoutesFailed } from "./gym-routes-view";
 import { todayGate } from "./today";
 import { renderNoToday, showToday, type TodayInstance } from "./today-view";
@@ -213,6 +214,13 @@ function planningView(): El[] {
   if (p === undefined || p === "failed") return [];
   if (p === null || !p.planning || !p.program) return [renderNoPlanning()];
   return renderPlanning(p.planning, p.program, fitnessCatalog as FitnessCatalog, today(), trainingCatalog as TrainingCatalog);
+}
+
+// The record part of Progress: nothing while loading or after a failed read. Progress reads the plan record and the two catalogs.
+function progressView(): El[] {
+  const p = state.plan;
+  if (p === undefined || p === "failed") return [];
+  return renderProgress(p, fitnessCatalog as FitnessCatalog, trainingCatalog as TrainingCatalog, today());
 }
 
 // The record part of Today: nothing while the plan loads or after a failed read. Today reads the plan record and the Catalog.
@@ -492,6 +500,7 @@ function viewFor(route: string, user: User | null = null): El[] {
   if (route === "program") return [el("h1", { class: "view-title" }, ["Program"]), ...programView()];
   if (route === "schedule") return [el("h1", { class: "view-title" }, ["Schedule"]), ...scheduleView()];
   if (route === "planning") return [el("h1", { class: "view-title" }, ["Planning"]), ...planningView()];
+  if (route === "progress") return [el("h1", { class: "view-title" }, ["Progress"]), ...progressView()];
   if (route === "today" && user) return [el("h1", { class: "view-title" }, ["Today"]), ...todayView(user)];
   if (route === "session" && user) return [el("h1", { class: "view-title" }, ["Session"]), ...sessionView(user)];
   if (route === "training-log" && user) return [el("h1", { class: "view-title" }, ["Training"]), ...trainingNotesView(user)];

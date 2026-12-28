@@ -1,23 +1,24 @@
 # Scenarios: plan
 
 The Plan group shows the views of `concept/03-plan.md`, read-only. So far
-Strategy, Program, Schedule and Planning have moved in. The data of a climber is one record in Cloud Firestore,
+Strategy, Program, Schedule, Planning and Progress have moved in. The data of a climber is one record in Cloud Firestore,
 from `data/maintained/plan.json`. Plan is private: signed out, it shows the sign-in
 screen (`app-shell.md`, A25). The scenarios are numbered P1 and up. The shell
 rules V5 (no horizontal scroll at 375 px) and V6 (the dark tokens when the
-system asks for dark) hold for Strategy, Program, Schedule and Planning. The checks use the Firestore emulator.
+system asks for dark) hold for Strategy, Program, Schedule, Planning and Progress. The checks use the Firestore emulator.
 The checks name items of the fixture `app/tests/fixtures/plan/` (architecture, P1); the real data passes the
 structure rules only. The app bundles the real Catalog, so the signed-in views check the seeded real record
 and work out the expected rows from the data and the Catalog, with no literal item.
 The checks are `app/tests/plan.check.mjs` (views),
 `app/tests/planning-view.check.mjs` (P33 to P38, P44, P45, P48, P50, P55, P57 on a fixture page, without sign-in),
-`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P23, P30, P31, P39 to P43, P46, P47, P49, P56), `app/tests/plan-rules.check.mjs`
+`app/tests/progression-data.check.mjs` (P60 to P63, no browser), `app/tests/progression-view.check.mjs` (P58, P61 to P64 on a fixture page, without sign-in),
+`app/tests/plan-data.check.mjs` (P8 to P10, P20 to P23, P30, P31, P39 to P43, P46, P47, P49, P56, P59), `app/tests/plan-rules.check.mjs`
 (P11 to P13) and `app/tests/seed-plan.check.mjs` (P14).
 
 ## Shell
 
 - **P1** Given the Plan group. When the page shows it, then the second row
-  shows Strategy, Program, Schedule and Planning. Strategy is the first view
+  shows Strategy, Program, Schedule, Planning and Progress. Strategy is the first view
   of the group. The current view link has `aria-current="page"`. The hash
   `#plan` opens Strategy.
 
@@ -282,6 +283,37 @@ P33 to P38, P51 to P55 and P57 also run on a fixture page without sign-in
   Catalog lacks shows a planned dose (P44) in bold with no unit, and a dash when
   it has no planned dose. `PROVISIONAL: the wording of the mark.`
 
+## Progress
+
+The scenarios P58 to P64 hold the view Progress (`concept/03-plan.md`, Progress; backlog #127). The wiring check is in `app/tests/plan.check.mjs`
+(P58); the fixture checks use the fixture `app/tests/fixtures/plan/` (P1).
+
+- **P58** Given a signed-in climber with a plan record. When the hash is `#progress`, then the page opens Progress with the heading "Progress", the view link has
+  `aria-current="page"`, and the page shows the sections "Fitness" and "Climbing", in this order, from the record. The cards and the stages follow the data and the
+  Catalog. Given a climber with no plan record, or a record without Program. Then Progress shows the line "No Progress data yet." and no heading. The view reads no
+  more than the other Plan views read. At 320 px the five view links fit the second row of the shell. `locked`
+- **P60** Given the evaluations of `progression`. Then the stage of a skill is its latest evaluation on or before today. On one date the later evaluation in data order
+  wins. An evaluation after today counts for nothing. The older evaluations stay in the data. `locked`
+- **P61** Given a Program with side quests. Then Fitness has one card for each side quest that has a set of the form ladder, in the order of Program; a side quest with
+  habits and no set, and a side quest with a set of the form set, have no card. The header reads "<set title> — <step name>". The bar has one segment for each step of the
+  ladder, numbered from 1, and the segments up to the highest active step are filled in the accent colour. The active steps are those of Effort (AN34): the active
+  micro exercises and the active habits that are a step of the ladder. The card has no information button and no status. Under the bar: with an active step before
+  the last step, "Next: <title of the next step>"; on the last step, no line; with no active step, the header reads "<set title> — not started" with "not started" in the muted colour (the step name of an active card is in the accent colour; both reach 4.5 to 1), no segment is filled,
+  and the line reads "Starts <day month>: <title of the step>" for the earliest later start in Planning of a step of the ladder, else "No start planned.". `locked`
+  `PROVISIONAL: the lines "Next:", "Starts" and "No start planned."; a Program with no ladder shows no heading "Fitness".`
+- **P62** Given skills with evaluations. Then Climbing has one card for each stage that holds a skill, in the order Learning, Refining, Validating, Familiar, Not a
+  current priority. Under the heading of a stage stands its meaning, muted: "Not yet familiar, I am learning it.", "I can use it, I improve timing and
+  consistency.", "I check how well and how naturally I use it.", "I know it and have used it.", "I leave it for later.". A card lists its skills in the order of
+  the Training catalog. A skill shows its title, then muted its type and the date of its stage ("Feet · 13 Dec"; the year follows when it is not the current year),
+  then its reason when there is one. A stage shows no bar and no number. `locked`
+  `PROVISIONAL: the label and the meaning of the stage "Not a current priority".`
+- **P63** Given the states of the record. Then a skill without an evaluation does not show. With no evaluation at all, or a record without `progression`, Climbing shows
+  the line "No evaluation yet." and the view does not fail. A skill id that the Catalog lacks shows its raw id with the mark of P55, no type, and comes last. `locked`
+  `PROVISIONAL: the line "No evaluation yet."; a skill without an evaluation stays out.`
+- **P64** Given Progress at 320, 375 and 1280 px, in light and in dark. Then the page has no horizontal scroll. The Fitness cards stand in one column on a phone and in
+  columns of at least 260 px on a wide window. The dark tokens hold. The text reaches 4.5 to 1 on its surface: the step name, the line under the bar, the numbers
+  on the filled segments, the meaning, the type and date line, the title and the reason. `locked`
+
 ## Data
 
 - **P8** Given `data/maintained/plan.json`. When the data check reads it, then the
@@ -401,6 +433,10 @@ P33 to P38, P51 to P55 and P57 also run on a fixture page without sign-in
   The data check computes no test date from the cycle. `PROVISIONAL: the text of
   a test is optional; the date of a test or a skip need not be the cycle weekday.`
 
+- **P59** Given the field `progression` of `data/maintained/plan.json`. When the data check reads it, then `progression` and its list `evaluations` are required. An
+  evaluation has an id that is unique within the list, a date that is a real date, a skill that is a skill (not a drill) of the Training catalog, a stage that is
+  `learning`, `refining`, `validating`, `familiar` or `not-a-priority`, and optionally a reason that is not empty. No other field is allowed. Each rule fails on its
+  mutation of the fixture; the real data passes. `locked`
 - **P49** Given the specs and scenarios of the Plan area (`concept/03-plan.md`
   and `scenarios/plan.md`). Then none names an item of `data/maintained/plan.json`
   or of the catalogs that the plan uses: a rule id or text, a goal id or text,

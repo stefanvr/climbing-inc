@@ -1,4 +1,4 @@
-// Drives P1 to P6, P15 to P19, P23, P25, P27 to P29, P33 to P38 (scenarios/plan.md; the rules P26, P35, P36, P45, P48 and P50 are proven in plan-data.check.mjs) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
+// Drives P1 to P6, P15 to P19, P23, P25, P27 to P29, P33 to P38, P58 (scenarios/plan.md; the rules P26, P35, P36, P45, P48 and P50 are proven in plan-data.check.mjs) and V5, V6 for Strategy, Program, Schedule and Planning in Chromium against `vite preview`
 // of the production build, the Auth emulator and the Firestore emulator (emulators:exec sets the hosts).
 // The seed script writes the real record (P6); a fixture record covers a quarter with two goals (P2 to P4).
 // P1 (architecture.md): the app bundles the real Catalog, so the seeded records name real Catalog items. The checks name none:
@@ -210,16 +210,47 @@ const expectSchedule = (sc, pg, pl, now) => ({
 });
 const cases = [[() => realUser.page, real.schedule, real.program], [() => fix.page, fixture.schedule, fixture.program]];
 
-await check("P1", "Plan shows Strategy, Program, Schedule and Planning; Strategy is first and current; #plan opens Strategy", async () => {
+await check("P1", "Plan shows Strategy, Program, Schedule, Planning and Progress; Strategy is first and current; #plan opens Strategy", async () => {
   const p = realUser.page;
   await show(p, "#plan");
   await p.getByRole("heading", { name: "Strategy", level: 1 }).waitFor(T);
   const nav = p.getByRole("navigation");
   const links = await nav.locator(".row.sub a").allInnerTexts();
-  if (JSON.stringify(links) !== JSON.stringify(["Strategy", "Program", "Schedule", "Planning"])) throw new Error(`second row: ${links}`);
+  if (JSON.stringify(links) !== JSON.stringify(["Strategy", "Program", "Schedule", "Planning", "Progress"])) throw new Error(`second row: ${links}`);
   if (await nav.locator('a[aria-current="page"]').innerText() !== "Strategy") throw new Error("Strategy not current");
   await nav.getByRole("link", { name: "Plan", exact: true }).click();
   await p.waitForFunction(() => location.hash === "#strategy", null, T);
+});
+
+// P58: the view Progress is the fifth view of Plan; #progress opens it; it reads the record that the other Plan views read. The expected cards and stages
+// are worked out here from the data and the catalogs, not from the view code. The five tabs fit the second row at 320 px.
+await check("P58", "#progress opens Progress, the fifth view of Plan, with Fitness and Climbing from the record; a climber without a record sees the line; five tabs fit at 320 px", async () => {
+  const p = realUser.page;
+  await p.setViewportSize({ width: 320, height: 800 });
+  await show(p, "&today=2026-12-28#progress");
+  await p.getByRole("heading", { name: "Progress", level: 1 }).waitFor(T);
+  const nav = p.getByRole("navigation");
+  if (JSON.stringify(await nav.locator(".row.sub a").allInnerTexts()) !== JSON.stringify(["Strategy", "Program", "Schedule", "Planning", "Progress"])) throw new Error("second row");
+  if (await nav.locator('a[aria-current="page"]').innerText() !== "Progress") throw new Error("Progress not current");
+  const row = await p.locator("nav.top .row.sub").evaluate((r) => ({ clip: r.scrollWidth - r.clientWidth, last: r.lastElementChild.getBoundingClientRect().right, win: window.innerWidth, wrap: r.getBoundingClientRect().height }));
+  if (row.clip > 0 || row.last > row.win) throw new Error(`the tabs do not fit at 320 px: ${JSON.stringify(row)}`);
+  if (await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) > 0) throw new Error("sideways scroll at 320 px");
+  await p.waitForFunction(() => document.querySelectorAll("#app > h2").length >= 2, null, T);
+  if (JSON.stringify(await p.locator("#app > h2").allTextContents()) !== JSON.stringify(["Fitness", "Climbing"])) throw new Error("headings");
+  const ladders = real.program.side_quests.filter((q) => q.set && cat.side_quest_sets.find((x) => x.id === q.set)?.form === "ladder");
+  const names = await p.locator(".hcard .hname b").allTextContents();
+  if (JSON.stringify(names) !== JSON.stringify(ladders.map((q) => cat.side_quest_sets.find((x) => x.id === q.set).title))) throw new Error(`cards: ${names}`);
+  const latest = new Map();
+  for (const e of real.progression.evaluations) if (e.date <= "2026-12-28" && (!latest.get(e.skill) || e.date >= latest.get(e.skill).date)) latest.set(e.skill, e);
+  const shown = await p.locator(".stage .sk-title").allTextContents();
+  const want = training.skills.filter((k) => latest.has(k.id)).map((k) => k.title);
+  if (JSON.stringify(shown.sort()) !== JSON.stringify(want.sort())) throw new Error(`skills: ${shown}`);
+  const reasons = await p.locator(".stage .sk-reason").allTextContents();
+  if (JSON.stringify(reasons) !== JSON.stringify([...latest.values()].filter((e) => e.reason).map((e) => e.reason))) throw new Error(`reasons: ${reasons}`);
+  await p.setViewportSize({ width: 1280, height: 800 });
+  const n = none.page;
+  await show(n, "#progress");
+  await n.getByText("No Progress data yet.", { exact: true }).waitFor(T);
 });
 
 await check("P2", 'Strategy shows the heading, "Theme" with the theme, and "Year plan (<year>)"', async () => {

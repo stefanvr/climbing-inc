@@ -84,6 +84,9 @@ section { padding-block: 32px 8px; min-width: 0; }
 .hcard { --hc-ink: var(--hc); --hc-on: var(--on-status); }
 .hcard.h-ok { --hc: var(--ok); } .hcard.h-caution { --hc: var(--caution); --hc-ink: var(--caution-ink); --hc-on: var(--on-caution); } .hcard.h-alert { --hc: var(--alert-orange); } .hcard.h-danger { --hc: var(--danger); }
 .hcard.h-none { background: color-mix(in srgb, var(--muted) 8%, var(--surface)); }
+.hcard.h-accent { --hc: var(--accent-fill); --hc-ink: var(--accent); --hc-on: var(--on-accent); }
+.hcard.h-accent .hstep.none { color: var(--muted); }
+.hcard .hline { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 .hhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .hname { min-width: 0; overflow-wrap: anywhere; }
 .hsep { color: var(--muted); }
@@ -831,13 +834,15 @@ details.fold-card > fieldset > legend { position: absolute; width: 1px; height: 
 <div class="sg-el">
   <div class="sg-note"><h3>Health card with meter</h3>
     <p><code>.hcard</code> (in <code>.hgrid</code>, columns of at least 260px): the side quest name in bold, a dash, the current step; under it a meter (<code>ol.hmeter</code>) with one numbered cell per step. Cells up to the current step are filled in the status colour <code>--hc</code>; the others are muted at 18%. The current cell has <code>aria-current="step"</code>.</p>
-    <p>Status sets <code>--hc</code>: ok, caution, alert, danger. No data gives a card tinted 8% muted.</p></div>
+    <p>Status sets <code>--hc</code>: ok, caution, alert, danger. No data gives a card tinted 8% muted.</p>
+    <p>The accent card (<code>.hcard.h-accent</code>) says no status: <code>--hc</code> is <code>--accent-fill</code>, the step text is <code>--accent</code> and the numbers on the filled cells are <code>--on-accent</code>. It has no information button. A card with no active step shows its step text muted (<code>.hstep.none</code>). A muted line (<code>.hline</code>, 14px) may stand under the meter. Plan &rsaquo; Progress uses it for the Fitness progression.</p></div>
   <div class="demo"><div class="hgrid">
     <div class="hcard h-ok"><div class="hhead"><span class="hname"><b>Core</b><span class="hsep"> &mdash; </span><span class="hstep">Plank</span><span class="sr"> (good)</span></span></div><ol class="hmeter" aria-label="Step 3 of 5"><li class="on">1</li><li class="on">2</li><li class="on" aria-current="step">3</li><li>4</li><li>5</li></ol></div>
     <div class="hcard h-caution"><div class="hhead"><span class="hname"><b>Balance</b><span class="hsep"> &mdash; </span><span class="hstep">One-leg stand</span><span class="sr"> (fair)</span></span></div><ol class="hmeter" aria-label="Step 2 of 4"><li class="on">1</li><li class="on" aria-current="step">2</li><li>3</li><li>4</li></ol></div>
     <div class="hcard h-alert"><div class="hhead"><span class="hname"><b>Push-up</b><span class="hsep"> &mdash; </span><span class="hstep">Knee push-up</span><span class="sr"> (low)</span></span></div><ol class="hmeter" aria-label="Step 1 of 4"><li class="on" aria-current="step">1</li><li>2</li><li>3</li><li>4</li></ol></div>
     <div class="hcard h-danger"><div class="hhead"><span class="hname"><b>Pull-up</b><span class="hsep"> &mdash; </span><span class="hstep">Dead hang</span><span class="sr"> (very low)</span></span></div><ol class="hmeter" aria-label="Step 1 of 5"><li class="on" aria-current="step">1</li><li>2</li><li>3</li><li>4</li><li>5</li></ol></div>
     <div class="hcard h-none"><div class="hhead"><span class="hname"><b>Grip</b><span class="hsep"> &mdash; </span><span class="hstep">Hangbar</span><span class="sr"> (no data)</span></span></div><ol class="hmeter" aria-label="Step 1 of 3"><li class="on" aria-current="step">1</li><li>2</li><li>3</li></ol></div>
+    <div class="hcard h-accent"><div class="hhead"><span class="hname"><b>Core</b><span class="hsep"> &mdash; </span><span class="hstep">Plank</span></span></div><ol class="hmeter" aria-label="Step 2 of 4"><li class="on">1</li><li class="on" aria-current="step">2</li><li>3</li><li>4</li></ol><p class="hline">Next: Side plank on the knees</p></div>
   </div></div>
 </div>
 <div class="sg-el">

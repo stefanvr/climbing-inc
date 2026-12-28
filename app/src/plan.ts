@@ -32,4 +32,7 @@ export interface TestEntry { id: string; kind: "test" | "skip"; from: string; te
 export interface WarmupDose { date: string; item: string; dose: Dose }
 export interface DrillEntry { id: string; kind: "drills"; week: string; items?: { id: string }[]; text?: string }
 export interface Planning { activations: Activation[]; entries: (PlanningEntry | TestEntry | DrillEntry)[]; warmup_doses?: WarmupDose[] }
-export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule; planning?: Planning }
+export type Stage = "learning" | "refining" | "validating" | "familiar" | "not-a-priority";
+export interface Evaluation { id: string; date: string; skill: string; stage: Stage; reason?: string }
+export interface Progression { evaluations: Evaluation[] }
+export interface Plan { strategy: Strategy; program?: Program; schedule?: Schedule; planning?: Planning; progression?: Progression }

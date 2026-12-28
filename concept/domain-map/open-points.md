@@ -111,9 +111,9 @@ No open points.
 - **Progression** (gap). Progression is part of Plan, not of Track or Measure.
   There are two: the fitness progression (the climber's current step on the
   ladder of each side quest) and the climbing progression (the climber's
-  status of each skill). An Evaluation sets both and may change the
+  stage of each skill). An Evaluation sets both and may change the
   planning. The coach does it in chat now (`glossary.md`, Evaluation;
-  `03-plan.md`). The app shows the current step read-only. Measure results reach the progressions only through
+  `03-plan.md`). The view Progress of Plan shows both read-only. Measure results reach the progressions only through
   Evaluation; the map has no Measure to Progression edge. `04-track/measure.md`
   defers the current step; `04-track/training.md` defers the skill status.
 - **Analyse** (partly closed). `06-analyse.md` holds Stats, computed from the

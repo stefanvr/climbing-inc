@@ -45,8 +45,10 @@ Project terms, one meaning each. Lock a term before a scenario uses it.
 | Side quest assignment | The dated doses that Planning assigns to a habit or a micro exercise of a side quest, through its activations: start, dose change and stop. | locked |
 | Drill entry | A Planning entry that plans skills and drills of the Training catalog for one week (`concept/03-plan.md`, Drill entries). | locked |
 | Progression | The climber's current level in the plan: the Fitness progression and the Climbing progression. An Evaluation changes it. | locked |
-| Fitness progression | The climber's current step on the ladder of each side quest. An Evaluation changes it. Today reads it. | locked |
-| Climbing progression | The climber's status of each skill. | locked |
+| Fitness progression | The climber's current step on the ladder of each side quest: the active micro exercises of the side quest and the active habits whose exercise is a step of that ladder. A habit that is not on the ladder counts for nothing. An Evaluation changes it. Today reads it. | locked |
+| Climbing progression | The climber's stage of each skill. | locked |
+| Stage | The level of one skill in the Climbing progression: Learning, Refining, Validating, Familiar or Not a current priority. It is a label, not a grade (`concept/03-plan.md`, Progress). | locked |
+| Progress | The Plan view that shows the Fitness progression, one card for each ladder, and the Climbing progression, one card for each stage (`concept/03-plan.md`, Progress). | locked |
 | Evaluation | The coaching step between Track and Plan. The coach reads Track and Analyse, then updates Plan: the progressions and the planning. It happens in chat now. | locked |
 | Planning note | A dated text in Planning, such as a holiday minimum. It explains a deviation; it does not change the schedule. | locked |
 | Test entry | A Planning entry of the kind `test`: a test date, one date, with an optional text (`concept/03-plan.md`, Notes, tests and skips). | locked |

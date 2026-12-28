@@ -368,6 +368,37 @@ test("P10", "npm run build runs the plan data check", () => {
   if (!JSON.parse(readFileSync(APP + "package.json", "utf8")).scripts.build.includes("check-plan.mjs")) throw new Error("not in build");
 });
 
+// P59: the progression of the plan record: the evaluations of the skills. Each rule fails on its mutation; the real data passes.
+const evals = (d) => d.progression.evaluations;
+const evalOf = (d, id) => evals(d).find((e) => e.id === id);
+expectProblem("P59", (d) => { delete d.progression; }, "progression is required");
+expectProblem("P59", (d) => { d.progression = []; }, "progression is required");
+expectProblem("P59", (d) => { delete d.progression.evaluations; }, "evaluations must be a list");
+expectProblem("P59", (d) => { d.progression.extra = 1; }, "progression holds \"extra\"");
+expectProblem("P59", (d) => { delete evalOf(d, "eval-a").id; }, "id is required");
+expectProblem("P59", (d) => { evalOf(d, "eval-b").id = "eval-a"; }, "repeated id \"eval-a\"");
+expectProblem("P59", (d) => { delete evalOf(d, "eval-a").date; }, "date is required");
+expectProblem("P59", (d) => { evalOf(d, "eval-a").date = "2026-02-30"; }, "date is required");
+expectProblem("P59", (d) => { delete evalOf(d, "eval-a").skill; }, "is not a skill of the Training catalog");
+expectProblem("P59", (d) => { evalOf(d, "eval-a").skill = "TEST-999"; }, "skill \"TEST-999\" is not a skill of the Training catalog");
+expectProblem("P59", (d) => { evalOf(d, "eval-a").skill = "TEST-101"; }, "skill \"TEST-101\" is not a skill of the Training catalog");
+expectProblem("P59", (d) => { evalOf(d, "eval-a").stage = "master"; }, "stage must be learning, refining, validating, familiar or not-a-priority");
+expectProblem("P59", (d) => { delete evalOf(d, "eval-a").stage; }, "stage must be");
+expectProblem("P59", (d) => { evalOf(d, "eval-c").reason = " "; }, "reason must not be empty");
+expectProblem("P59", (d) => { evalOf(d, "eval-a").note = "x"; }, "holds \"note\"");
+test("P59", "the five stages, a reason, an empty list and several evaluations of one skill on one date pass", () => {
+  const d = plan();
+  for (const stage of ["learning", "refining", "validating", "familiar", "not-a-priority"]) evals(d).push({ id: `s-${stage}`, date: "2026-12-21", skill: "TEST-002", stage });
+  const e = plan(); e.progression.evaluations = [];
+  for (const x of [d, e]) { const p = validatePlan(x, catalog(), training()); if (p.length) throw new Error(JSON.stringify(p)); }
+});
+test("P59", "the real data has the ten evaluations in order, each id is <date>-<skill id in lower case>, and the reason is a line in the climber's words", () => {
+  const r = realPlan();
+  const got = r.progression.evaluations.map((e) => `${e.date} ${e.skill} ${e.stage}`);
+  if (got.length !== 10 || r.progression.evaluations.some((e) => e.id !== `${e.date}-${e.skill.toLowerCase()}`)) throw new Error(JSON.stringify(got));
+  if (r.progression.evaluations.filter((e) => e.reason !== undefined).length !== 1) throw new Error("one reason expected");
+});
+
 // P49 (P1): the Plan specs and scenarios name no item of the real plan or of the catalogs that it uses. The names are read from the data.
 test("P49", "the Plan specs and scenarios name no rule, focus, plan item, exercise, side quest set, skill or drill of the data", () => {
   const hits = findHits(SPEC_FILES.plan, planNames());
