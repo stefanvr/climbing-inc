@@ -555,6 +555,11 @@
         "id": "2027-01-18-drills",
         "kind": "drills",
         "week": "2027-01-18",
+        "items": [
+          {
+            "id": "MOV-001"
+          }
+        ],
         "text": "Thursday is lead: a 5c that you know from top-rope."
       },
       {
